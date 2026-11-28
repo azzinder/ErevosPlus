@@ -85,33 +85,39 @@ sul server di LPHL, senza numero di telefono, e-mail o account. Un invito da qua
 link, ti porta dentro subito, con quella persona già tra i tuoi contatti (vedi Invitare qualcuno di nuovo, in [Chat
 tramite un server](#relay)).
 
-La primissima volta che si avvia, Erevos si configura in pochi brevi passi, con un punto per ciascuno. Prima che si apra
-il suo primo spazio: **Benvenuto in Erevos**, con ciò che non dai (né numero di telefono, né e-mail, né nome utente, né
-account: aggiungi persone con un codice QR o un link) e un nome per i tuoi contatti se lo vuoi, con la lingua in alto{~;
-poi **Cosa userai?**, i moduli (vedi [Moduli](#modules)): ciò che disattivi non funziona affatto. Le chat di Erevos, il
-Telefono, gli SMS e la Raccolta sono attivi all’inizio}{+, le altre reti, sotto **Altre reti**, disattivate}. Poi, nello
-spazio:
+La primissima volta che si avvia, Erevos si configura in pochi brevi passi, con un punto per ciascuno, tutti prima che
+si apra il suo primo spazio: **Benvenuto in Erevos**, con ciò che non dai (né numero di telefono, né e-mail, né nome
+utente, né account: aggiungi persone con un codice QR o un link) e un nome per i tuoi contatti se lo vuoi, con la lingua
+in alto{~; poi **Cosa userai?**, i moduli (vedi [Moduli](#modules)): ciò che disattivi non funziona affatto. Le chat di
+Erevos, il Telefono, gli SMS e la Raccolta sono attivi all’inizio}{+, le altre reti, sotto **Altre reti**, disattivate}.
+Poi:
 
-1. **Quanto sei visibile?**: le tre scelte di [Quanto sei visibile?](#direct), con SPEED già scelta. Quando continui,
+1. **Quanto sei visibile?**: le tre scelte di [Quanto sei visibile?](#direct), con SPEED già scelta. A passi finiti,
    Erevos prende da solo un posto per i tuoi messaggi sul server di LPHL, senza invito e senza account (vedi **Un posto
    aperto** in [Chat tramite un server](#relay)), a meno che l’invito con cui Erevos è stato aperto non porti un server
-   suo. **Altro server (per utenti esperti)**, sotto le scelte, apre gli altri modi per entrare: un account su un
-   server, o un server tuo.
+   suo. **Altro server (per utenti esperti)**, sotto le scelte, sceglie invece gli altri modi per entrare, un account su
+   un server o un server tuo, la cui pagina si apre a passi finiti; **Usa il server di LPHL** torna a quello di LPHL.
 2. **Non perdere niente**: ogni autorizzazione che Erevos chiede, in cinque gruppi secondo ciò a cui servono (Notifiche,
    Chiamate, Messaggi, In background, Promemoria), con quante sono consentite. **Consenti tutto** pone prima le domande
    che Android pone in Erevos stesso{~, poi per Erevos come app Telefono e come app SMS}, poi apre una dopo l’altra ogni
    schermata delle impostazioni di Android, quando torni da quella prima; **Continua senza** le lascia a
-   **Impostazioni** → **Generali** → **Autorizzazioni**. In un browser il passo ha ciò che chiede il browser; l’app per
+   **Impostazioni** → **Generali** → **Autorizzazioni**. In un browser il passo ha ciò che chiede il browser, tranne le
+   notifiche a web app chiusa, che passano dal server: le offre la schermata principale a passi finiti. L’app per
    computer non ha questo passo.
 3. **Tienilo al sicuro**: una password per Erevos, digitata due volte, con un indicatore e quattro consigli per averne
    una più forte, l’impronta o il volto, e dove vanno i backup automatici: **Su questo dispositivo**, in una cartella
    che scegli, **WebDAV** (Nextcloud, ownCloud e altri) o, su Android, **Google Drive**, che prima dice che cosa Google
    sa allora, ciascuno impostato nella schermata Backup che apre **Fatto** (vedi [Backup](#backup)).
 
-Poi la schermata principale dice **Pronto**, con il tuo nome, e offre **È accanto a me** e **È lontano** per il tuo
-primo contatto, con ciò che un posto gratuito sul server di LPHL può fare ogni giorno e una riga per un’autorizzazione
-ancora mancante. Fino a **Fatto**, i passi ricompaiono all’avvio di Erevos. Aperto con un invito, Erevos lo mostra a
-passi finiti.
+La freccia indietro, accanto al pulsante principale in ogni passo dopo il primo, e il tasto indietro di Android tornano
+di un passo, con tutto come l’hai lasciato, e niente ne viene usato prima di **Fatto**, tranne le autorizzazioni{~, con
+Erevos come app Telefono e come app SMS}, che Android mantiene dal momento in cui le concedi. Allora il primo spazio si
+apre già visibile quanto hai scelto, bloccato con la tua password se ne hai scritta una, che non chiede di nuovo, e con
+l’impronta o il volto attivi se l’hai scelto. La schermata principale dice **Pronto**, con il tuo nome, e offre **È
+accanto a me** e **È lontano** per il tuo primo contatto, con ciò che un posto gratuito sul server di LPHL può fare ogni
+giorno e una riga per un’autorizzazione ancora mancante. Fino a **Fatto**, Erevos riparte dal passo in cui l’hai
+lasciato, con ciò che hai scelto, tranne la password, che non viene mai conservata: la scrivi di nuovo. Aperto con un
+invito, Erevos lo mostra a passi finiti.
 
 - **Il nome:** non è un nome utente: nessuno lo cerca, e non deve essere unico. Va, cifrato, solo a chi aggiungi, e **Il
   mio nome** sotto Impostazioni → Privacy e sicurezza lo cambia.
@@ -432,7 +438,7 @@ Cerca solo quando **Cerca telefoni vicini** è attivo, in **Per utenti esperti**
   vicino può essere trovato qualche minuto dopo; i collegamenti già attivi restano attivi, e appena Erevos è visibile
   cerca con la stessa frequenza di prima.
 - **Portata:** qualche decina di metri all’aperto, meno attraverso i muri.
-- **Wi-Fi Aware:** più veloce, ma non tutti i telefoni ce l’hanno. Il Bluetooth funziona su tutti. Per fermarlo,
+- **Wi-Fi Aware:** più veloce, ma non tutti i telefoni ce l’hanno. Il Bluetooth funziona su tutti; con esso due telefoni si collegano anche quando solo uno vede l’altro, un minuto o due dopo. Per fermarlo,
   disattiva **Cerca con Wi-Fi Aware**, sopra **Trova Erevos sulla stessa rete Wi-Fi**.
 - **La stessa rete Wi-Fi o un hotspot:** i telefoni su una stessa rete Wi-Fi, o sull’hotspot di un telefono, si
   trovano e si parlano direttamente, anche quando quella rete Wi-Fi non ha internet; anche l’app desktop. Se Android
@@ -650,7 +656,7 @@ Un server che richiede un token fa entrare un telefono in quattro modi. Ogni mod
 lì, così chi gestisce il server può togliere un singolo telefono da solo.
 
 - **Un posto aperto:** un server che li dà, come quello di LPHL, dà da solo un posto a un telefono che lì non ne ha uno,
-  senza invito e senza account. Al primo avvio, quando scegli quanto sei visibile, Erevos ne prende uno sul server di
+  senza invito e senza account. Al primo avvio, a passi finiti, Erevos ne prende uno sul server di
   LPHL e ci crea la tua coda (vedi [Per iniziare](#start)); **Usa il server di LPHL**, nella schermata principale di uno
   spazio senza server e senza chat, ne prende uno anch’esso. Il telefono fa il suo token da solo e dà al server solo il
   suo SHA-256. Un posto così è per le tue chat: non può invitare né prestare posti. Ogni giorno può creare 20 code, far
@@ -3739,7 +3745,7 @@ La Raccolta è un posto cifrato per le tue foto, i tuoi file e le tue cartelle, 
 - **Fuori dalla Raccolta:** una foto si apre a schermo intero, per scorrere e ingrandire, con **Invia a una chat**, **Salva sul telefono**, **Informazioni** ed **Elimina**. Salvare sul telefono o aprire un file con un’altra app lo porta fuori non cifrato, e Erevos lo dice prima. Inviare a una chat lascia la copia della Raccolta dov’è. Dalla Raccolta di un luogo nascosto i file vanno solo alle chat e ai gruppi di quel luogo nascosto, mai a quelli dello spazio, e la Raccolta dello spazio mai a un luogo nascosto. Scorri, o usa le frecce, per la foto successiva o la precedente; **Presentazione** in alto le mostra una dopo l’altra, ogni 4 secondi, fino a un tocco.
 - **Da una chat:** **+** sotto il campo del messaggio, poi **Raccolta**, apre la Raccolta del luogo di quella chat: tocca le foto o i file da inviare, poi **Invia**, e vanno in quella chat.
 - **Backup:** un backup contiene la Raccolta insieme al resto del telefono. **Impostazioni** → **Dati e dispositivi** → **Raccolta**, o i tre puntini nella Raccolta, possono lasciare quella Raccolta fuori dai backup fatti mentre è aperta: ogni Raccolta ha la sua scelta.
-- **Su un server WebDAV:** nelle impostazioni della Raccolta, **Anche su un server WebDAV** copia i file di questa Raccolta così come sono, sempre cifrati, in una cartella su un server che scegli tu, Nextcloud, ownCloud o qualsiasi server che parli WebDAV: indica l’indirizzo della cartella, un nome utente e, meglio, una password per app, poi tocca **Connetti**; **Prova la connessione** li verifica prima. Ogni spazio e ogni luogo nascosto ha la sua scelta e il suo server; per primo viene proposto il server dei backup. Va solo ciò che non c’è ancora, un pezzo alla volta, mentre il luogo è aperto, e dopo un calo della rete riprende da dove si era fermata; un file eliminato qui viene eliminato anche lì. Nient’altro nella cartella viene toccato. Il server vede solo pezzi con nomi casuali, in una sottocartella dal nome casuale, e non può aprirli. Un telefono a cui manca un file, come dopo un backup ripristinato su un telefono nuovo, lo prende da lì quando lo apre, e tiene solo i pezzi che si aprono con la chiave del file. Erevos mostra quanto ne è già arrivato, con **Annulla**: ciò che è arrivato resta, e la volta successiva arriva solo il resto; musica, video, PDF e **Apri con un’altra app** lo recuperano anche loro prima. Finché tutto è copiato, i backup fatti con il luogo aperto possono lasciarne fuori i pezzi, anche dopo un riavvio di Erevos, finché non si aggiunge o elimina un file. Ha un proprio interruttore **Tramite Tor**, disattivato finché non lo attivi: attivo, la copia va solo tramite Tor, qualunque sia l’impostazione Tor dello spazio, quindi il server non vede il tuo indirizzo IP; è più lento e aspetta mentre Tor si avvia. Dove non c’è Tor, nell’app per computer e nell’app web, un server con l’interruttore attivo non riceve nulla. Sotto il server, una riga dice quanto dei file propri di questa Raccolta, cifrati, è lì, e quando l’ultima copia è iniziata e finita; le foto delle chat e i backup non ne fanno parte. Dopo ogni copia Erevos rilegge l’elenco della cartella, e una parte che lì non è intera riparte con la copia successiva. **Verifica** guarda senza cambiare nulla: ogni parte è lì, della sua dimensione, e 4 di esse, scelte a caso, vengono scaricate e si aprono con la loro chiave, così si nota una parte che il server ha cambiato o scambiato. **Riporta i file che non sono su questo telefono** scarica subito ogni file che qui non è intero, come dopo un backup ripristinato su un telefono nuovo, con **Annulla**: ciò che è arrivato resta, ed Erevos dice quanti sono tornati e quanti nemmeno il server ha interi.
+- **Su un server WebDAV:** nelle impostazioni della Raccolta, **Anche su un server WebDAV** copia i file di questa Raccolta così come sono, sempre cifrati, in una cartella su un server che scegli tu, Nextcloud, ownCloud o qualsiasi server che parli WebDAV: indica l’indirizzo della cartella, un nome utente e, meglio, una password per app, poi tocca **Connetti**; **Prova la connessione** li verifica prima. Ogni spazio e ogni luogo nascosto ha la sua scelta e il suo server; per primo viene proposto il server dei backup. Va solo ciò che non c’è ancora, un pezzo alla volta, mentre il luogo è aperto, e dopo un calo della rete riprende da dove si era fermata; un file eliminato qui viene eliminato anche lì, con la copia successiva. Nient’altro nella cartella viene toccato, nemmeno i pezzi di file che questo telefono non conosce, come quelli di un altro telefono la cui Raccolta, ripristinata da un backup di questo, si copia nella stessa cartella. Ma un file eliminato su un telefono così va via anche dal server, e da ogni telefono che lo ha solo lì: dopo un passaggio, non eliminare nulla nella Raccolta del telefono vecchio. Il server vede solo pezzi con nomi casuali, in una sottocartella dal nome casuale, e non può aprirli. Un telefono a cui manca un file, come dopo un backup ripristinato su un telefono nuovo, lo prende da lì quando lo apre, e tiene solo i pezzi che si aprono con la chiave del file; se il server non lo ha intero, Erevos lo dice subito e tiene ciò che è arrivato. Erevos mostra quanto ne è già arrivato, con **Annulla**: ciò che è arrivato resta, e la volta successiva arriva solo il resto; musica, video, PDF e **Apri con un’altra app** lo recuperano anche loro prima. Finché tutto è copiato, i backup fatti con il luogo aperto possono lasciarne fuori i pezzi, anche dopo un riavvio di Erevos, finché non si aggiunge o elimina un file. Prima di lasciarli fuori, ogni backup chiede al server, e li include se gliene manca qualcuno. Ha un proprio interruttore **Tramite Tor**, disattivato finché non lo attivi: attivo, la copia va solo tramite Tor, qualunque sia l’impostazione Tor dello spazio, quindi il server non vede il tuo indirizzo IP; è più lento e aspetta mentre Tor si avvia. Dove non c’è Tor, nell’app per computer e nell’app web, un server con l’interruttore attivo non riceve nulla. Sotto il server, una riga dice quanto dei file propri di questa Raccolta, cifrati, è lì, e quando l’ultima copia è iniziata e finita; le foto delle chat e i backup non ne fanno parte. Dopo ogni copia Erevos rilegge l’elenco della cartella, e una parte che lì non è intera riparte con la copia successiva. Un file che non è intero né su questo telefono né sul server viene detto per nome dopo la copia: solo un telefono che lo ha ancora può rimandarlo lì, e fino ad allora i backup includono i file di questa Raccolta; se non ce l’ha nessuno, eliminalo dalla Raccolta. **Verifica** guarda senza cambiare nulla: ogni parte è lì, della sua dimensione, e 4 di esse, scelte a caso, vengono scaricate e si aprono con la loro chiave, così si nota una parte che il server ha cambiato o scambiato. **Riporta i file che non sono su questo telefono** scarica subito ogni file che qui non è intero, come dopo un backup ripristinato su un telefono nuovo, con **Annulla**: ciò che è arrivato resta, ed Erevos dice quanti sono tornati e quanti nemmeno il server ha interi.
 - **Con Nextcloud, come quello di LPHL:** in quel modulo, e in **Aggiungi un server** dei backup, scrivi l’indirizzo del tuo Nextcloud in **Il tuo Nextcloud** e tocca **Accedi con Nextcloud**: accedi nel browser, come per Fasouli, con Authentik o come vi si accede, e scegli **Concedi accesso**. Erevos riceve una password per app tutta sua e riempie il modulo con la sua cartella nei tuoi file, **Erevos/Collection** o **Erevos/Backups**, creata se manca, accanto a quella di Fasouli, che non legge mai; poi tocca **Connetti**. Quella password si revoca in Nextcloud → Impostazioni → Sicurezza. L’accesso segue l’interruttore **Tramite Tor** del server per cui si fa: attivo, Erevos interroga il tuo Nextcloud solo tramite Tor, ma la pagina nel browser va come sempre.
 - **Sui tuoi dispositivi collegati:** nelle impostazioni della Raccolta, **Anche sui miei dispositivi collegati** manda quella Raccolta ai [dispositivi collegati](#devices) del suo spazio o luogo nascosto, e l’interruttore vale per tutti. Un file aggiunto, rinominato, spostato o eliminato su uno lo è su tutti. Le miniature arrivano subito; il file stesso arriva subito sulla stessa Wi-Fi, altrimenti quando lo apri, dal server WebDAV se la Raccolta ne ha uno, o tramite il server fino a 100 MB. Ogni pezzo viene tenuto solo quando si apre con la chiave del file, e un trasferimento interrotto riprende dal pezzo che mancava. Un file viene eliminato altrove solo quando viene eliminato su uno dei tuoi dispositivi, mai perché lì manca. La Raccolta di un luogo nascosto va solo ai dispositivi collegati di quel luogo.
 - **Musica, video e PDF:** un PDF si legge pagina per pagina dentro Erevos (Android 11 e successivi), decifrato solo in memoria. Musica e video si riproducono direttamente dai loro pezzi cifrati, mai da una copia: un video a schermo intero, la musica con le successive della cartella, che continua a schermo spento, con riproduci, pausa, successivo e precedente nella notifica e sulla schermata di blocco del telefono, e lì solo questi. L’elenco continua dopo che lo spazio si è bloccato, a meno che **Ferma la riproduzione quando lo spazio si blocca** sia attivo nelle impostazioni della Raccolta; **Ferma** e il pulsante antipanico lo terminano. La notifica dice solo **In riproduzione**, a meno che **Mostra il titolo nella notifica** sia attivo. **Apri con un’altra app** passa il file mentre viene decifrato, senza copie sul telefono, finché non esci dalla Raccolta; l’altra app può tenerne una sua.
@@ -4043,7 +4049,7 @@ la sua password.
 
 - **Un telefono alla volta:** i due telefoni leggono le stesse code del server, e un messaggio va a quello che lo
   prende per primo, così l’altro non lo riceve mai. Tieni chiuso quello vecchio dal backup in poi, e cancellalo alla
-  fine.
+  fine.{~ Fino ad allora, non eliminare nessun file della sua Raccolta: andrebbe via anche dal server della Raccolta, e il telefono nuovo potrebbe averlo solo lì.}
 - **I tuoi contatti:** ogni spazio conserva il suo server, il suo token e il suo server di casa, quindi non c’è niente da
   scrivere di nuovo né inviti da chiedere. I tuoi contatti ti scrivono come prima.
 - **Chat nascoste:** ogni posto nascosto arriva con il backup, ciascuno con il suo PIN, e niente sul telefono nuovo dice
@@ -4062,7 +4068,7 @@ la sua password.
   Android tiene per ogni telefono resta lì, come ciò che permette a Erevos{~; la cronologia delle chiamate e i suoi
   numeri bloccati arrivano anch’essi con **Includi le chiamate nei backup** attivo}.
 - **Un file mancante:** se un file del backup manca o è danneggiato, Erevos dice quale e non cambia niente, a meno che
-  tu non scelga di ripristinare il resto senza di esso.
+  tu non scelga di ripristinare il resto senza di esso: allora le chat mostrano le foto che conteneva come non presenti su questo telefono.
 - **Se il telefono vecchio è perso:** ripristina il tuo backup più recente sul telefono nuovo appena puoi, anche dal
   tuo server, poi tocca **Il vecchio telefono è perso** sotto **Backup**, così non legge più niente di tuo sui server.
   Se hai perso la password del backup, gli amici che ne hanno i pezzi possono restituirtela, vedi
@@ -4733,7 +4739,7 @@ Su Android, **Aggiornamenti** dice anche quali versioni sono proposte a questo t
   Telegram, Messenger, Signal, Session, Matrix, XMPP e Nostr; versioni 3.1.x). All'inizio è scelta quella che hai.
   Ognuna è un'app a sé, con i suoi dati, quindi sceglierne un'altra è un passaggio, non un aggiornamento: **Cerca
   aggiornamenti** la trova e chiede **Passa a …**. Questo Erevos fa allora una copia di tutto, cifrata, qui sul
-  telefono (ogni spazio, con i suoi contatti, messaggi e impostazioni), e Android installa l'altra app accanto a
+  telefono (ogni spazio, con i suoi contatti, messaggi e impostazioni{~, e i file della Raccolta, anche se tenuta fuori dai backup, a meno che il suo server WebDAV non li abbia tutti interi}), e Android installa l'altra app accanto a
   questa, se non c'è già. Aprila entro un giorno: chiede se portare le tue chat e le prende; niente lascia il
   telefono. Gli spazi si aprono poi con le loro password, come dopo ogni ripristino. Gli SMS e le chiamate del
   telefono restano nel telefono: rendi la nuova app l'app per SMS e telefono, se li usi. Da quando il passaggio è

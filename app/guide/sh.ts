@@ -83,29 +83,37 @@ za vaše poruke na LPHL-ovom serveru, bez broja telefona, e-pošte ili računa. 
 kod ili link, odmah vas uvodi unutra, s tom osobom kao kontaktom (pogledajte Pozivanje nekoga novog, pod [Razgovor preko
 servera](#relay)).
 
-Pri sasvim prvom pokretanju Erevos se postavlja u nekoliko kratkih koraka, s tačkom za svaki. Prije nego se otvori
-njegov prvi prostor: **Dobro došli u Erevos**, s onim što ne dajete (ni broj telefona, ni e-poštu, ni korisničko ime, ni
-račun: ljude dodajete QR kodom ili linkom) i imenom za vaše kontakte ako ga želite, s jezikom na vrhu{~; zatim **Što
-ćete koristiti?**, moduli (pogledajte [Moduli](#modules)): ono što isključite uopće ne radi. Razgovori Erevosa, Telefon,
-SMS i Zbirka isprva su uključeni}{+, druge mreže, pod **Druge mreže**, isključene}. Zatim, u prostoru:
+Pri sasvim prvom pokretanju Erevos se postavlja u nekoliko kratkih koraka, s tačkom za svaki, i svi su prije nego se
+otvori njegov prvi prostor: **Dobro došli u Erevos**, s onim što ne dajete (ni broj telefona, ni e-poštu, ni korisničko
+ime, ni račun: ljude dodajete QR kodom ili linkom) i imenom za vaše kontakte ako ga želite, s jezikom na vrhu{~; zatim
+**Što ćete koristiti?**, moduli (pogledajte [Moduli](#modules)): ono što isključite uopće ne radi. Razgovori Erevosa,
+Telefon, SMS i Zbirka isprva su uključeni}{+, druge mreže, pod **Druge mreže**, isključene}. Zatim:
 
-1. **Koliko ste vidljivi?**: tri izbora iz [Koliko ste vidljivi?](#direct), s već izabranim SPEED. Kad nastavite, Erevos
-   sam uzima mjesto za vaše poruke na LPHL-ovom serveru, bez pozivnice i bez računa (pogledajte **Otvoreno mjesto** pod
-   [Razgovor preko servera](#relay)), osim ako pozivnica s kojom je Erevos otvoren ne donosi vlastiti server. **Drugi
-   server (za napredne korisnike)**, ispod izbora, otvara druge načine ulaska: račun na serveru ili vlastiti server.
+1. **Koliko ste vidljivi?**: tri izbora iz [Koliko ste vidljivi?](#direct), s već izabranim SPEED. Kad se koraci završe,
+   Erevos sam uzima mjesto za vaše poruke na LPHL-ovom serveru, bez pozivnice i bez računa (pogledajte **Otvoreno
+   mjesto** pod [Razgovor preko servera](#relay)), osim ako pozivnica s kojom je Erevos otvoren ne donosi vlastiti
+   server. **Drugi server (za napredne korisnike)**, ispod izbora, umjesto toga bira druge načine ulaska, račun na
+   serveru ili vlastiti server, čija se stranica otvara kad se koraci završe; **Koristi LPHL-ov server** vraća na
+   LPHL-ov.
 2. **Ne propustite ništa**: svaka dozvola koju Erevos traži, u pet grupa prema tome čemu služe (Obavijesti, Pozivi,
    Poruke, U pozadini, Podsjetnici), s brojem dozvoljenih. **Dopusti sve** prvo postavlja pitanja koja Android postavlja
    u samom Erevosu{~, zatim za Erevos kao aplikaciju za telefon i kao aplikaciju za SMS}, pa jedan za drugim otvara
    svaki ekran Androidovih postavki, kad se vratite s prethodnog; **Nastavite bez njih** ih ostavlja za **Postavke** →
-   **Općenito** → **Dozvole**. U pregledniku korak ima ono što pita preglednik; aplikacija za računar nema taj korak.
+   **Općenito** → **Dozvole**. U pregledniku korak ima ono što pita preglednik, osim obavijesti dok je web aplikacija
+   zatvorena, koje idu preko servera: nudi ih početni ekran kad se koraci završe. Aplikacija za računar nema taj korak.
 3. **Čuvajte ga sigurnim**: lozinka za Erevos, upisana dva puta, s mjeračem i četiri savjeta za jaču, otisak prsta ili
    lice, i kamo idu automatske rezervne kopije: **Na ovom uređaju**, u folder koji izaberete, **WebDAV** (Nextcloud,
    ownCloud i drugi) ili, na Androidu, **Google Drive**, koji prvo kaže što Google tada zna, svako postavljeno na ekranu
    Rezervnih kopija koji otvara **Gotovo** (pogledajte [Rezervne kopije](#backup)).
 
-Zatim početni ekran kaže **Spremno**, s vašim imenom, i nudi **Uz mene je** i **Daleko je** za vaš prvi kontakt, s onim
-što besplatno mjesto na LPHL-ovom serveru smije svaki dan i retkom za dozvolu koja još nedostaje. Do **Gotovo** koraci
-se opet prikazuju kad se Erevos pokrene. Otvoren s pozivnicom, Erevos je prikazuje kad se koraci završe.
+Strelica nazad, pored glavnog dugmeta na svakom koraku poslije prvog, i Androidova tipka nazad vraćaju za jedan korak,
+sa svim kako ste ostavili, i ništa od toga se ne koristi prije **Gotovo**, osim dozvola{~, zajedno s Erevosom kao
+aplikacijom za telefon i za SMS}, koje Android zadržava od trenutka kad ih date. Tada se prvi prostor otvara već onoliko
+vidljiv koliko ste izabrali, zaključan vašom lozinkom ako ste je upisali, koju ne traži ponovo, i s uključenim otiskom
+prsta ili licem ako ste to izabrali. Početni ekran kaže **Spremno**, s vašim imenom, i nudi **Uz mene je** i **Daleko
+je** za vaš prvi kontakt, s onim što besplatno mjesto na LPHL-ovom serveru smije svaki dan i retkom za dozvolu koja još
+nedostaje. Do **Gotovo** Erevos se ponovo pokreće na koraku na kojem ste stali, s onim što ste izabrali, osim lozinke,
+koja se nikad ne čuva: upišete je ponovo. Otvoren s pozivnicom, Erevos je prikazuje kad se koraci završe.
 
 - **Ime:** nije korisničko ime: nitko ga ne traži i ne mora biti jedinstveno. Ide, šifrirano, samo onima koje dodate, a
   mijenja ga **Moje ime** pod Postavke → Privatnost i sigurnost.
@@ -419,7 +427,7 @@ mene**, u Novom razgovoru, traži i bez toga, dok je njegova stranica otvorena, 
   Wi-Fi mreži druge čuje dvadeset sekundi od svake dvije minute. Telefon u blizini tako može biti pronađen nekoliko
   minuta kasnije; aktivne veze ostaju aktivne, a čim je Erevos na ekranu, traži jednako često kao i prije.
 - **Domet:** nekoliko desetina metara na otvorenom, manje kroz zidove.
-- **Wi-Fi Aware:** brži, ali ga nemaju svi telefoni. Bluetooth radi na svima. Da ga zaustavite, isključite **Traži
+- **Wi-Fi Aware:** brži, ali ga nemaju svi telefoni. Bluetooth radi na svima; preko njega se dva telefona povežu i kad samo jedan vidi drugi, minut-dva kasnije. Da ga zaustavite, isključite **Traži
   preko Wi-Fi Aware**, iznad **Pronađi Erevos na istoj Wi-Fi mreži**.
 - **Ista Wi-Fi mreža ili hotspot:** telefoni na jednoj Wi-Fi mreži, ili na hotspotu jednog telefona, pronalaze jedni
   druge i komuniciraju direktno, čak i kad ta Wi-Fi mreža nema interneta; isto važi i za desktop aplikaciju. Ako
@@ -629,7 +637,7 @@ Server koji traži token pušta telefon na četiri načina. Svaki način završa
 onaj ko vodi server može ukloniti bilo koji pojedinačni telefon.
 
 - **Otvoreno mjesto:** server koji ih daje, kao LPHL-ov, sam daje mjesto telefonu koji ga tamo nema, bez pozivnice i bez
-  računa. Pri prvom pokretanju, kad izaberete koliko ste vidljivi, Erevos uzima jedno na LPHL-ovom serveru i tamo pravi
+  računa. Pri prvom pokretanju, kad se koraci završe, Erevos uzima jedno na LPHL-ovom serveru i tamo pravi
   vaš red (pogledajte [Prvi koraci](#start)); **Koristi LPHL-ov server**, na početnom ekranu prostora bez servera i bez
   razgovora, također uzima jedno. Telefon sam pravi svoj token i serveru daje samo njegov SHA-256. Takvo mjesto je za
   vaše vlastite razgovore: ne može pozivati ni posuđivati mjesta. Svaki dan može napraviti 20 redova, provući kroz
@@ -3556,7 +3564,7 @@ Zbirka je šifrirano mjesto za vaše fotografije, datoteke i foldere, u svakom p
 - **Iz Zbirke van:** fotografija se otvara preko cijelog ekrana, za listanje i zumiranje, s **Pošalji u razgovor**, **Spremi na telefon**, **Informacije** i **Izbriši**. Spremanje na telefon ili otvaranje datoteke drugom aplikacijom izvodi je nešifriranu, a Erevos to kaže unaprijed. Slanje u razgovor ostavlja kopiju u Zbirci. Iz Zbirke skrivenog mjesta datoteke idu samo u razgovore i grupe tog skrivenog mjesta, nikad u one prostora, a Zbirka prostora nikad u skriveno mjesto. Prevucite, ili koristite strelice, za sljedeću ili prethodnu fotografiju; **Projekcija slajdova** gore ih prikazuje jednu za drugom, svake 4 sekunde, do dodira.
 - **Iz razgovora:** **+** ispod polja poruke, pa **Zbirka**, otvara Zbirku mjesta tog razgovora: dodirnite fotografije ili datoteke za slanje, pa **Pošalji**, i idu u taj razgovor.
 - **Sigurnosne kopije:** sigurnosna kopija sadrži Zbirku s ostatkom telefona. **Postavke** → **Podaci i uređaji** → **Zbirka**, ili tri tačke u Zbirci, mogu ostaviti tu Zbirku izvan kopija napravljenih dok je otvorena: svaka Zbirka ima svoj izbor.
-- **Na WebDAV serveru:** u podešavanjima Zbirke, **I na WebDAV serveru** kopira datoteke te Zbirke kakve jesu, i dalje šifrovane, u folder na serveru koji izabereš, Nextcloud, ownCloud ili bilo koji koji govori WebDAV: upiši adresu foldera, korisničko ime i, najbolje, lozinku za aplikaciju, pa dodirni **Poveži**; **Provjeri vezu** ih prvo provjeri. Svaki prostor i svako skriveno mjesto ima svoj izbor i svoj server; prvo se nudi server sigurnosnih kopija. Ide samo ono čega tamo još nema, dio po dio, dok je mjesto otvoreno, i nastavlja gdje je stalo kad mreža padne; datoteka obrisana ovdje briše se i tamo. Ništa drugo u folderu se ne dira. Server vidi samo dijelove sa nasumičnim imenima, u podfolderu sa nasumičnim imenom, i ne može ih otvoriti. Telefon kojem nedostaje datoteka, kao nakon sigurnosne kopije vraćene na novi telefon, uzima je odande kad je otvori, i čuva samo dijelove koji se otvaraju ključem datoteke. Erevos pokazuje koliko je od nje stiglo, s **Otkaži**: ono što je stiglo ostaje, a sljedeći put stiže samo ostatak; muzika, video snimci, PDF-ovi i **Otvori drugom aplikacijom** je takođe prvo preuzimaju. Dok je sve kopirano, sigurnosne kopije napravljene dok je mjesto otvoreno mogu izostaviti njegove dijelove, i nakon ponovnog pokretanja Erevosa, dok se ne doda ili obriše neka datoteka. Ima svoj prekidač **Preko Tora**, isključen dok ga ne uključite: uključen, kopija ide samo preko Tora, bez obzira na Tor podešavanje prostora, pa server ne vidi vašu IP adresu; sporije je i čeka dok se Tor pokreće. Gdje nema Tora, u aplikaciji za računar i u web-aplikaciji, server s uključenim prekidačem ne dobija ništa. Ispod servera, red kaže koliko je vlastitih datoteka ove Zbirke, šifrovanih, tamo, i kad je posljednja kopija počela i završila; fotografije iz razgovora i rezervne kopije nisu među njima. Nakon svake kopije Erevos ponovo izlista folder, a dio koji tamo nije cijel ide ponovo sa sljedećom kopijom. **Provjeri** gleda bez ikakve promjene: svaki dio je tu, svoje veličine, a 4 od njih, nasumično izabrana, preuzimaju se i otvaraju svojim ključem, pa se vidi dio koji je server promijenio ili zamijenio. **Vrati datoteke kojih nema na ovom telefonu** odmah preuzima svaku datoteku koja ovdje nije cijela, kao nakon rezervne kopije vraćene na novi telefon, s **Otkaži**: ono što je stiglo ostaje, a Erevos kaže koliko ih se vratilo i koliko ih ni server nema cijelih.
+- **Na WebDAV serveru:** u podešavanjima Zbirke, **I na WebDAV serveru** kopira datoteke te Zbirke kakve jesu, i dalje šifrovane, u folder na serveru koji izabereš, Nextcloud, ownCloud ili bilo koji koji govori WebDAV: upiši adresu foldera, korisničko ime i, najbolje, lozinku za aplikaciju, pa dodirni **Poveži**; **Provjeri vezu** ih prvo provjeri. Svaki prostor i svako skriveno mjesto ima svoj izbor i svoj server; prvo se nudi server sigurnosnih kopija. Ide samo ono čega tamo još nema, dio po dio, dok je mjesto otvoreno, i nastavlja gdje je stalo kad mreža padne; datoteka obrisana ovdje briše se i tamo, sa sljedećim kopiranjem. Ništa drugo u folderu se ne dira, čak ni dijelovi datoteka koje ovaj telefon ne poznaje, kao oni drugog telefona čija se Zbirka, vraćena iz sigurnosne kopije ovog, kopira u isti folder. Ali datoteka obrisana na takvom telefonu nestaje i sa servera, i sa svakog telefona koji je ima samo tamo: nakon prelaska ne briši ništa u Zbirci starog telefona. Server vidi samo dijelove sa nasumičnim imenima, u podfolderu sa nasumičnim imenom, i ne može ih otvoriti. Telefon kojem nedostaje datoteka, kao nakon sigurnosne kopije vraćene na novi telefon, uzima je odande kad je otvori, i čuva samo dijelove koji se otvaraju ključem datoteke; ako je server nema cijelu, Erevos to odmah kaže i čuva ono što je stiglo. Erevos pokazuje koliko je od nje stiglo, s **Otkaži**: ono što je stiglo ostaje, a sljedeći put stiže samo ostatak; muzika, video snimci, PDF-ovi i **Otvori drugom aplikacijom** je takođe prvo preuzimaju. Dok je sve kopirano, sigurnosne kopije napravljene dok je mjesto otvoreno mogu izostaviti njegove dijelove, i nakon ponovnog pokretanja Erevosa, dok se ne doda ili obriše neka datoteka. Prije nego što ih izostavi, svaka sigurnosna kopija pita server, i uzima ih ako mu neki nedostaje. Ima svoj prekidač **Preko Tora**, isključen dok ga ne uključite: uključen, kopija ide samo preko Tora, bez obzira na Tor podešavanje prostora, pa server ne vidi vašu IP adresu; sporije je i čeka dok se Tor pokreće. Gdje nema Tora, u aplikaciji za računar i u web-aplikaciji, server s uključenim prekidačem ne dobija ništa. Ispod servera, red kaže koliko je vlastitih datoteka ove Zbirke, šifrovanih, tamo, i kad je posljednja kopija počela i završila; fotografije iz razgovora i rezervne kopije nisu među njima. Nakon svake kopije Erevos ponovo izlista folder, a dio koji tamo nije cijel ide ponovo sa sljedećom kopijom. Datoteka koja nije cijela ni na ovom telefonu ni na serveru navodi se po imenu nakon kopije: samo telefon koji je još ima može je ponovo poslati tamo, a do tada sigurnosne kopije uzimaju datoteke ove Zbirke; ako je nema nijedan, obriši je iz Zbirke. **Provjeri** gleda bez ikakve promjene: svaki dio je tu, svoje veličine, a 4 od njih, nasumično izabrana, preuzimaju se i otvaraju svojim ključem, pa se vidi dio koji je server promijenio ili zamijenio. **Vrati datoteke kojih nema na ovom telefonu** odmah preuzima svaku datoteku koja ovdje nije cijela, kao nakon rezervne kopije vraćene na novi telefon, s **Otkaži**: ono što je stiglo ostaje, a Erevos kaže koliko ih se vratilo i koliko ih ni server nema cijelih.
 - **Sa Nextcloudom, kao LPHL-ovim:** u tom obrascu, i u **Dodaj server** rezervnih kopija, upiši adresu svog Nextclouda pod **Tvoj Nextcloud** i dodirni **Prijava preko Nextclouda**: prijavi se u pregledaču, kao u Fasouliju, preko Authentika ili kako se već tamo prijavljuje, i izaberi **Odobri pristup**. Erevos dobija svoju lozinku za aplikaciju i popunjava obrazac svojom fasciklom u tvojim datotekama, **Erevos/Collection** ili **Erevos/Backups**, napravljenom ako je nema, pored Fasoulijeve, koju nikad ne čita; zatim dodirni **Poveži**. Tu lozinku opozivaš u Nextcloud → Podešavanja → Bezbednost. Prijava slijedi prekidač **Preko Tora** servera za koji se prijavljuje: uključen, Erevos pita vaš Nextcloud samo preko Tora, ali sama stranica u pregledaču ide kao i uvijek.
 - **Na tvojim povezanim uređajima:** u podešavanjima Zbirke, **I na mojim povezanim uređajima** šalje tu Zbirku na [povezane uređaje](#devices) njenog prostora ili skrivenog mjesta, a prekidač važi za sve. Datoteka dodana, preimenovana, premještena ili obrisana na jednom takva je na svima. Sličice stižu odmah; sama datoteka stiže odmah na istom Wi-Fi-ju, inače kad je otvoriš, sa WebDAV servera ako ga Zbirka ima, ili preko servera do 100 MB. Svaki komad se čuva tek kad se otvori ključem datoteke, a prekinut prijenos nastavlja od komada koji je falio. Datoteka se drugdje briše samo kad se obriše na jednom od tvojih uređaja, nikad zato što tamo fali. Zbirka skrivenog mjesta ide samo na povezane uređaje tog mjesta.
 - **Muzika, video i PDF:** PDF se čita stranicu po stranicu unutar Erevosa (Android 11 i noviji), dešifriran samo u memoriji. Muzika i video se reproduciraju direktno iz svojih šifriranih dijelova, nikad iz kopije: video preko cijelog ekrana, muzika sa sljedećima iz foldera, i nastavlja s ugašenim ekranom, s reprodukcijom, pauzom, sljedećim i prethodnim u obavještenju i na zaključanom ekranu telefona, i tamo samo s tim. Popis nastavlja nakon što se prostor zaključa, osim ako je u postavkama Zbirke uključeno **Zaustavi reprodukciju kad se prostor zaključa**; **Zaustavi** i dugme za paniku ga završavaju. Obavještenje pokazuje samo **Reprodukcija**, osim ako je uključeno **Prikaži naslov u obavještenju**. **Otvori drugom aplikacijom** predaje datoteku dok se dešifrira, bez kopije na telefonu, dok ne izađete iz Zbirke; druga aplikacija može zadržati svoju.
@@ -3846,7 +3854,7 @@ svojom lozinkom.
    briše redove na serverima koje čita novi telefon.
 
 - **Jedan telefon odjednom:** oba telefona čitaju iste redove na serverima, a poruka ide onom koji je prvi uzme, pa je
-  drugi nikad ne dobije. Držite stari zatvoren od kopije nadalje, i obrišite ga na kraju.
+  drugi nikad ne dobije. Držite stari zatvoren od kopije nadalje, i obrišite ga na kraju.{~ Do tada ne brišite nijednu datoteku njegove Zbirke: nestala bi i sa servera Zbirke, a novi telefon je možda ima samo tamo.}
 - **Vaši kontakti:** svaki prostor zadržava svoj server, svoj token i svoj kućni server, pa nema ničega za ponovno
   upisivanje ni pozivnice za traženje. Vaši kontakti vam pišu kao prije.
 - **Skriveni razgovori:** svako skriveno mjesto dolazi s kopijom, svako sa svojim PIN-om, a ništa na novom telefonu ne
@@ -3865,7 +3873,7 @@ svojom lozinkom.
   telefon ostaje tamo, kao ono što dopušta Erevosu{~; historija poziva i njegovi blokirani brojevi dolaze također kad je
   uključeno **Stavljaj pozive u rezervne kopije**}.
 - **Nedostaje datoteka:** ako datoteka kopije nedostaje ili je oštećena, Erevos kaže koja i ne mijenja ništa, osim ako
-  izaberete da vratite ostalo bez nje.
+  izaberete da vratite ostalo bez nje: tada razgovori prikazuju fotografije koje je sadržavala kao da nisu na ovom telefonu.
 - **Ako je stari telefon izgubljen:** vratite najnoviju kopiju na novi telefon čim možete, i sa svog servera, zatim
   dodirnite **Stari telefon je izgubljen** pod **Rezervne kopije**, da ne čita ništa više vaše na serverima. Ako ste
   izgubili lozinku kopije, prijatelji koji drže njene dijelove mogu je vratiti, pogledajte
@@ -4507,7 +4515,7 @@ Na Androidu, **Ažuriranja** kažu i koje se verzije nude ovom telefonu:
   Telegram, Messenger, Signal, Session, Matrix, XMPP i Nostr; verzije 3.1.x). Na početku je odabrano ono što imate.
   Svaki je posebna aplikacija, s vlastitim podacima, pa je odabir drugog prelazak, a ne ažuriranje: **Provjeri
   ažuriranja** ga pronalazi i pita **Pređi na …**. Ovaj Erevos tada pravi kopiju svega, šifrovanu, ovdje na telefonu
-  (svaki prostor, s njegovim kontaktima, porukama i postavkama), a Android instalira drugu aplikaciju pored ove, ako
+  (svaki prostor, s njegovim kontaktima, porukama i postavkama{~, i datoteke Zbirke, i kad je izvan sigurnosnih kopija, osim ako ih njen WebDAV server ima sve cijele}), a Android instalira drugu aplikaciju pored ove, ako
   već nije tu. Otvorite je u roku od jednog dana: pita da li da donese vaše razgovore i preuzima ih; ništa ne napušta
   telefon. Prostori se zatim otvaraju svojim lozinkama, kao nakon svakog vraćanja. SMS i pozivi telefona ostaju u
   telefonu: postavite novu aplikaciju kao aplikaciju za SMS i telefon, ako ih koristite. Od trenutka prelaska stara

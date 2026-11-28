@@ -7,16 +7,20 @@ import {
   chunkFiles,
   collectionGeneration,
   FillStoppedError,
+  forgetServerWhole,
   itemsWhole,
   loadCollection,
   noteServerWhole,
   openPlaces,
   placeIsOpen,
+  serverDropped,
+  serverHoldsAll,
   serverWhole,
   setCollectionServer,
   setMissingFiller,
   watchCollections,
   wholeMark,
+  type Collection,
   type CollectionItem,
   type CollectionPlace,
   type CollectionServer,
@@ -42,9 +46,11 @@ import { plural } from './i18n';
 // subfolder (PROPFIND), sends each chunk not there, or there with another size, one at a time
 // (PUT), each tried again a few times after a while when the network fails, lists it again to see
 // that every chunk sent is there, of its size, before the copy counts as whole, and deletes there
-// the chunks the catalogue no longer names (DELETE). Nothing else in the subfolder is touched: only
-// names of chunks. So a copy cut short goes on where it stopped the next time, and one with
-// nothing new changes nothing.
+// the chunks of the files deleted here (DELETE; CollectionServer `drop`). Nothing else in the
+// subfolder is touched, not even a chunk the catalogue does not name and never deleted: it may be
+// another phone's whose Collection copies to the same folder, as one restored from a backup of
+// this one, or a linked device's new file this one has not heard of yet. So a copy cut short goes
+// on where it stopped the next time, and one with nothing new changes nothing.
 //
 // The owner can check the copies there (checkCollectionServer): every chunk the catalogue names is
 // listed, of its size, and a few, picked at random, are fetched and opened with their file's key.
@@ -153,7 +159,8 @@ export async function connectCollectionServer(place: CollectionPlace, address: s
   const url = await testCollectionServer(address, user, password, tor);
   const before = (await loadCollection(place)).server;
   const same = before?.url === url;
-  const server: CollectionServer = { on: true, url, user: user.trim(), password, folder: same ? before.folder : toHex(randomBytes(12)), last: same ? before.last : 0 };
+  // The same folder keeps what is still to be deleted there.
+  const server: CollectionServer = { on: true, url, user: user.trim(), password, folder: same ? before.folder : toHex(randomBytes(12)), last: same ? before.last : 0, ...(same && before.drop ? { drop: before.drop } : {}) };
   await ensureFolder(server, tor);
   await setCollectionServer(place, server);
   return server;
@@ -174,13 +181,6 @@ export async function forgetCollectionServer(place: CollectionPlace): Promise<vo
 }
 
 // Each place's status, and who watches it.
-// A chunk on the server that the catalogue here does not name is deleted only once it has not been
-// named for this long, over copies one after another: with the Collection on linked devices that
-// copy to the same folder, one whose catalogue has not yet heard of another's new file would else
-// delete that file's chunks. When each was first seen unnamed, by place, folder and name.
-const UNNAMED_MS = 60 * 60_000;
-const unnamedSince = new Map<string, number>();
-
 const statuses = new Map<string, ServerStatus>();
 const statusWatchers = new Map<string, Set<(status: ServerStatus) => void>>();
 
@@ -206,10 +206,100 @@ function setStatus(place: CollectionPlace, status: ServerStatus): void {
 
 const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
+// The files of `collection` with a chunk among `names` (CHUNK_FILE's), counting a file's small
+// picture as the file's own.
+function filesWith(collection: Pick<Collection, 'items'>, names: ReadonlySet<string>): CollectionItem[] {
+  const ids = new Set([...names].map((name) => name.slice(PREFIX.length, PREFIX.length + 32)));
+  return collection.items.filter((item) => ids.has(item.file.id) || (!!item.thumb && ids.has(item.thumb.id)));
+}
+
+/** How many of the files whole nowhere lostText names, the first ones. */
+const LOST_NAMED = 3;
+
+// That `files` of the Collection are whole neither on this phone nor on its server, named, the
+// first LOST_NAMED of them, so the owner can find them; and what ends it.
+const lostText = (files: CollectionItem[]) =>
+  plural(
+    files.length,
+    '{n} file of this Collection ({names}) is not whole here or on the server. A phone that still has it can send it there again; if none has it, delete it from the Collection.',
+    '{n} files of this Collection ({names}) are not whole here or on the server. A phone that still has them can send them there again; if none has them, delete them from the Collection.',
+    { names: files.slice(0, LOST_NAMED).map((item) => item.file.name).join(', ') + (files.length > LOST_NAMED ? ', …' : '') },
+  );
+
+// How long a backup or a move waits for a place's server to list its folder (listedWhole).
+const LIST_WITHIN_MS = 60_000;
+
+// Whether the folder of the Collection's server, listed now, has every chunk the catalogue names,
+// of its size where the server says sizes: null when it cannot be listed, within LIST_WITHIN_MS.
+async function listedWhole(collection: Collection): Promise<boolean | null> {
+  const server = collection.server;
+  if (!server || !CAN_CLOUD_BACKUP) return null;
+  const folder = serverFolder(server, collection.serverTor === true);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    const files = await Promise.race([
+      listFolder(folder, (name) => CHUNK_FILE.test(name)),
+      new Promise<null>((resolve) => {
+        timer = setTimeout(() => resolve(null), LIST_WITHIN_MS);
+        (timer as { unref?: () => void }).unref?.();
+      }),
+    ]);
+    if (!files) return null;
+    const there = new Map(files.map((file) => [file.name, file.size]));
+    for (const [name, size] of chunkFiles(collection)) {
+      const listed = there.get(name);
+      if (listed === undefined || (listed > 0 && listed !== size)) return false;
+    }
+    return true;
+  } catch {
+    return null;
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+/**
+ * What a backup made now leaves out of the open places' Collections, as backupSkips says, checked
+ * with their servers first: the chunks of one its owner keeps out of backups, and of one whose
+ * copies on its server count as whole, only while the server's folder, listed now, still has every
+ * chunk it names. A folder listed without some, as after another phone with the same Collection
+ * deleted there what it does not have, leaves out nothing of that place, and its copies count as
+ * whole no more (forgetServerWhole); one that cannot be listed leaves its chunks out as before.
+ *
+ * A move to another edition on this phone (`move`, lib/edition-move.ts) brings everything here: a
+ * Collection kept out of backups goes into it whole, and one on a server is left out only once its
+ * folder, listed now, has every chunk it names.
+ */
+export async function checkedCollectionSkips({ move = false }: { move?: boolean } = {}): Promise<Set<string>> {
+  const skip = new Set<string>();
+  for (const place of openPlaces()) {
+    let collection: Collection;
+    try {
+      collection = await loadCollection(place);
+    } catch {
+      // Not read: nothing of it is left out.
+      continue;
+    }
+    if (collection.items.length === 0) continue;
+    const all = () => {
+      for (const name of chunkFiles(collection).keys()) skip.add(name);
+    };
+    if (!collection.backup && !move) {
+      all();
+      continue;
+    }
+    if (!serverHoldsAll(place, collection)) continue;
+    const whole = await listedWhole(collection);
+    if (whole === false) await forgetServerWhole(place, collection.server!.folder).catch(() => undefined);
+    else if (whole || !move) all();
+  }
+  return skip;
+}
+
 /**
  * Copies the place's Collection to its server once, now: sends the chunks not there whole, then
- * deletes there those the catalogue no longer names. Returns how it went; one that failed says why
- * in `error`, and the next one goes on from there. Stops with `signal`.
+ * deletes there those of the files deleted here. Returns how it went; one that failed says why in
+ * `error`, and the next one goes on from there. Stops with `signal`.
  */
 export async function copyToServer(place: CollectionPlace, signal?: AbortSignal, now: () => number = Date.now): Promise<ServerStatus> {
   const generation = collectionGeneration(place);
@@ -238,7 +328,8 @@ export async function copyToServer(place: CollectionPlace, signal?: AbortSignal,
     }
     status = { ...status, done };
     setStatus(place, status);
-    // Those not on this phone either: nothing to send, nor to look for after.
+    // Those not on this phone either: nothing to send, nor to look for after. The copy is not whole
+    // with them, as only a phone that still has them can send them there again.
     const lost = new Set<string>();
     for (const [name, size] of missing) {
       if (signal?.aborted) throw new Stopped();
@@ -246,7 +337,6 @@ export async function copyToServer(place: CollectionPlace, signal?: AbortSignal,
       const bytes = await readChunk(id, n);
       if (!bytes || bytes.length !== size) {
         lost.add(name);
-        status = { ...status, total: status.total - size };
         continue;
       }
       await retried(async () => check(await askServer(folder, 'PUT', name, { headers: { 'Content-Type': 'application/octet-stream' }, body: bytes })), signal);
@@ -265,22 +355,22 @@ export async function copyToServer(place: CollectionPlace, signal?: AbortSignal,
       }
       if (short > 0) throw new CloudError(plural(short, 'After the copy, {n} of its pieces is not on the server whole: the next copy sends it again.', 'After the copy, {n} of its pieces are not on the server whole: the next copy sends them again.'));
     }
-    // Only names of chunks, and only those the catalogue has not named for a while.
-    const prefix = `${nameOf(place)}|${server.folder}|`;
-    for (const key of [...unnamedSince.keys()]) {
-      if (key.startsWith(prefix) && (wanted.has(key.slice(prefix.length)) || !there.has(key.slice(prefix.length)))) unnamedSince.delete(key);
-    }
-    for (const name of there.keys()) {
-      if (wanted.has(name)) continue;
-      if (signal?.aborted) throw new Stopped();
-      const since = unnamedSince.get(prefix + name);
-      if (since === undefined) {
-        unnamedSince.set(prefix + name, now());
-        continue;
+    // Only the chunks of files deleted here. One the catalogue does not name, and never deleted,
+    // stays: deleting it could take a file from another phone that has only the server for it.
+    const drop = new Set(server.drop ?? []);
+    if (drop.size > 0) {
+      for (const name of there.keys()) {
+        if (wanted.has(name) || !drop.has(name.slice(PREFIX.length, PREFIX.length + 32))) continue;
+        if (signal?.aborted) throw new Stopped();
+        await retried(async () => check(await askServer(folder, 'DELETE', name), [404]), signal);
       }
-      if (now() - since < UNNAMED_MS) continue;
-      await retried(async () => check(await askServer(folder, 'DELETE', name), [404]), signal);
-      unnamedSince.delete(prefix + name);
+      await serverDropped(place, server.folder, [...drop]).catch(() => undefined);
+    }
+    // Files the catalogue names that are whole neither here nor there: the copies are not whole, so
+    // backups and moves no longer leave this Collection's chunks out for the server to give back.
+    if (lost.size > 0) {
+      await forgetServerWhole(place, server.folder).catch(() => undefined);
+      throw new CloudError(lostText(filesWith(collection, lost)));
     }
     const last = now();
     serverWhole(place, generation);
@@ -401,7 +491,9 @@ export async function fetchChunk(folder: CloudServer, ref: FileRef, n: number): 
  * Fetches from the server's folder `folder` the chunks of `ref` not on this phone, keeping each
  * that opens: how many are still missing. How far it is goes to `progress`, the chunks here
  * already counted as done; `signal` stops it (FillStoppedError) between chunks, and what came
- * stays, so the next fetch goes on from there.
+ * stays, so the next fetch goes on from there. It stops at the first chunk the server does not
+ * have whole: the file cannot be whole from there, and asking for each of the rest, one request
+ * after another, kept a large file at 0% for minutes over a slow network before it said so.
  */
 export async function fetchMissingChunks(folder: CloudServer, ref: FileRef, { signal, progress }: FillOptions = {}): Promise<number> {
   const here = await chunksHere(ref.id);
@@ -409,17 +501,13 @@ export async function fetchMissingChunks(folder: CloudServer, ref: FileRef, { si
   for (let n = 0; n < ref.count; n++) if (here.has(n)) done++;
   const tell = () => progress?.({ done, total: ref.count, bytes: Math.min(ref.size, Math.round((ref.size * done) / ref.count)), size: ref.size });
   tell();
-  let missing = 0;
   try {
     for (let n = 0; n < ref.count; n++) {
       if (signal?.aborted) throw new FillStoppedError();
       if (here.has(n)) continue;
       const bytes = await retried(() => fetchChunk(folder, ref, n), signal);
       if (signal?.aborted) throw new FillStoppedError();
-      if (!bytes) {
-        missing++;
-        continue;
-      }
+      if (!bytes) break;
       await saveChunk(ref.id, n, bytes);
       done++;
       tell();
@@ -427,7 +515,7 @@ export async function fetchMissingChunks(folder: CloudServer, ref: FileRef, { si
   } catch (error) {
     throw error instanceof Stopped ? new FillStoppedError() : error;
   }
-  return missing;
+  return ref.count - done;
 }
 
 /**

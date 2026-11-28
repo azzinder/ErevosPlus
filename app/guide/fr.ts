@@ -88,34 +88,41 @@ comme plus bas, Erevos prend de lui-même une place pour tes messages sur le ser
 e-mail ni compte. Une invitation de quelqu’un qui l’utilise, un code QR ou un lien, te fait entrer tout de suite, avec
 cette personne comme contact (voir Inviter quelqu’un de nouveau, sous [Discuter par un serveur](#relay)).
 
-Au tout premier démarrage, Erevos se configure en quelques courtes étapes, avec un point pour chacune. Avant l’ouverture
-de son premier espace : **Bienvenue sur Erevos**, avec ce que tu ne donnes pas (ni numéro de téléphone, ni e-mail, ni
-nom d’utilisateur, ni compte : tu ajoutes des gens avec un code QR ou un lien) et un nom pour tes contacts si tu en veux
-un, avec la langue en haut{~ ; puis **Que vas-tu utiliser ?**, les modules (voir [Modules](#modules)) : ce que tu
-désactives ne tourne pas du tout. Les discussions d’Erevos, le Téléphone, les SMS et la Collection sont d’abord
-activés}{+, les autres réseaux, sous **Autres réseaux**, désactivés}. Ensuite, dans l’espace :
+Au tout premier démarrage, Erevos se configure en quelques courtes étapes, avec un point pour chacune, toutes avant
+l’ouverture de son premier espace : **Bienvenue sur Erevos**, avec ce que tu ne donnes pas (ni numéro de téléphone, ni
+e-mail, ni nom d’utilisateur, ni compte : tu ajoutes des gens avec un code QR ou un lien) et un nom pour tes contacts si
+tu en veux un, avec la langue en haut{~ ; puis **Que vas-tu utiliser ?**, les modules (voir [Modules](#modules)) : ce
+que tu désactives ne tourne pas du tout. Les discussions d’Erevos, le Téléphone, les SMS et la Collection sont d’abord
+activés}{+, les autres réseaux, sous **Autres réseaux**, désactivés}. Ensuite :
 
 1. **À quel point es-tu visible ?** : les trois choix de [À quel point es-tu visible ?](#direct), avec SPEED déjà
-   choisi. Quand tu continues, Erevos prend de lui-même une place pour tes messages sur le serveur de LPHL, sans
-   invitation ni compte (voir **Une place ouverte** sous [Discuter par un serveur](#relay)), sauf si l’invitation avec
-   laquelle Erevos a été ouvert apporte un serveur à elle. **Autre serveur (pour les utilisateurs avancés)**, sous les
-   choix, ouvre les autres façons d’entrer : un compte sur un serveur, ou un serveur à toi.
+   choisi. Une fois les étapes terminées, Erevos prend de lui-même une place pour tes messages sur le serveur de LPHL,
+   sans invitation ni compte (voir **Une place ouverte** sous [Discuter par un serveur](#relay)), sauf si l’invitation
+   avec laquelle Erevos a été ouvert apporte un serveur à elle. **Autre serveur (pour les utilisateurs avancés)**, sous
+   les choix, choisit à la place les autres façons d’entrer, un compte sur un serveur ou un serveur à toi, dont la page
+   s’ouvre une fois les étapes terminées ; **Utiliser le serveur de LPHL** revient à celui de LPHL.
 2. **Ne rate rien** : toutes les autorisations qu’Erevos demande, en cinq groupes selon leur usage (Notifications,
    Appels, Messages, En arrière-plan, Rappels), avec le nombre de celles qui sont accordées. **Tout autoriser** pose
    d’abord les questions qu’Android pose dans Erevos même{~, puis pour Erevos comme app Téléphone et comme app SMS},
    puis ouvre chaque écran des réglages d’Android à la suite, quand tu reviens du précédent ; **Continuer sans** les
-   laisse à **Réglages** → **Général** → **Autorisations**. Dans un navigateur, l’étape a ce que demande le navigateur ;
-   l’app de bureau n’a pas cette étape.
+   laisse à **Réglages** → **Général** → **Autorisations**. Dans un navigateur, l’étape a ce que demande le navigateur,
+   sauf les notifications quand l’app web est fermée, qui passent par le serveur : l’écran d’accueil les propose une
+   fois les étapes terminées. L’app de bureau n’a pas cette étape.
 3. **Garde-le en sécurité** : un mot de passe pour Erevos, tapé deux fois, avec un indicateur et quatre conseils pour en
    avoir un plus solide, l’empreinte ou le visage, et où vont les sauvegardes automatiques : **Sur cet appareil**, dans
    un dossier que tu choisis, **WebDAV** (Nextcloud, ownCloud et d’autres) ou, sur Android, **Google Drive**, qui dit
    d’abord ce que Google sait alors, chacune réglée sur l’écran des Sauvegardes qu’ouvre **Terminé** (voir
    [Sauvegardes](#backup)).
 
-Ensuite l’écran d’accueil dit **Prêt**, avec ton nom, et propose **La personne est à côté de moi** et **La personne est
-loin** pour ton premier contact, avec ce qu’une place gratuite sur le serveur de LPHL peut faire chaque jour et une
-ligne pour une autorisation qui manque encore. Jusqu’à **Terminé**, les étapes réapparaissent au démarrage d’Erevos.
-Ouvert avec une invitation, Erevos la montre une fois les étapes terminées.
+La flèche retour, à côté du bouton principal à chaque étape après la première, et la touche retour d’Android reviennent
+d’une étape, avec tout comme tu l’as laissé, et rien n’en est utilisé avant **Terminé**, sauf les autorisations{~, avec
+Erevos comme app Téléphone et comme app SMS}, qu’Android garde dès que tu les accordes. Alors le premier espace s’ouvre
+déjà aussi visible que tu l’as choisi, verrouillé par ton mot de passe si tu en as tapé un, qu’il ne redemande pas, et
+avec l’empreinte ou le visage activé si tu l’as choisi. L’écran d’accueil dit **Prêt**, avec ton nom, et propose **La
+personne est à côté de moi** et **La personne est loin** pour ton premier contact, avec ce qu’une place gratuite sur le
+serveur de LPHL peut faire chaque jour et une ligne pour une autorisation qui manque encore. Jusqu’à **Terminé**, Erevos
+redémarre à l’étape où tu t’es arrêté, avec ce que tu as choisi, sauf le mot de passe, qui n’est jamais gardé : tu le
+tapes à nouveau. Ouvert avec une invitation, Erevos la montre une fois les étapes terminées.
 
 - **Le nom :** ce n’est pas un nom d’utilisateur : personne ne le cherche, et il n’a pas besoin d’être unique. Il part,
   chiffré, seulement vers ceux que tu ajoutes, et **Mon nom**, sous Réglages → Confidentialité et sécurité, le change.
@@ -454,7 +461,7 @@ discussion, cherche sans lui, tant que sa page est ouverte, pour ajouter un cont
   téléphone à proximité peut donc être trouvé quelques minutes plus tard ; les liaisons établies le restent, et dès
   qu’Erevos s’affiche, il cherche aussi souvent qu’avant.
 - **Portée :** quelques dizaines de mètres en plein air, moins à travers les murs.
-- **Wi-Fi Aware :** plus rapide, mais tous les téléphones ne l’ont pas. Le Bluetooth fonctionne sur tous. Pour
+- **Wi-Fi Aware :** plus rapide, mais tous les téléphones ne l’ont pas. Le Bluetooth fonctionne sur tous ; par lui, deux téléphones se relient même quand un seul voit l’autre, une minute ou deux plus tard. Pour
   l’arrêter, désactive **Chercher avec Wi-Fi Aware**, au-dessus de **Trouver Erevos sur le même Wi-Fi**.
 - **Le même Wi-Fi ou un point d’accès :** les téléphones sur un même Wi-Fi, ou sur le point d’accès d’un téléphone, se
   trouvent et se parlent directement, même quand ce Wi-Fi n’a pas internet ; l’app pour ordinateur aussi. Si Android
@@ -683,8 +690,8 @@ Un serveur qui demande un jeton laisse entrer un téléphone de quatre façons. 
 téléphone sur ce serveur, si bien que celui qui fait tourner le serveur peut retirer n’importe quel téléphone à lui seul.
 
 - **Une place ouverte :** un serveur qui en donne, comme celui de LPHL, donne de lui-même une place à un téléphone qui
-  n’en a pas là-bas, sans invitation ni compte. Au premier démarrage, une fois que tu as choisi à quel point tu es
-  visible, Erevos en prend une sur le serveur de LPHL et y crée ta file d’attente (voir [Premiers pas](#start)) ;
+  n’en a pas là-bas, sans invitation ni compte. Au premier démarrage, une fois ses étapes terminées, Erevos en prend une
+  sur le serveur de LPHL et y crée ta file d’attente (voir [Premiers pas](#start)) ;
   **Utiliser le serveur de LPHL**, sur l’écran d’accueil d’un espace sans serveur et sans discussions, en prend une
   aussi. Le téléphone fait son jeton lui-même et ne donne au serveur que son SHA-256. Une telle place est pour tes
   propres discussions : elle ne peut ni inviter ni prêter de places. Chaque jour, elle peut créer 20 files d’attente,
@@ -3915,7 +3922,7 @@ La Collection est un endroit chiffré pour tes photos, tes fichiers et tes dossi
 - **Hors de la Collection :** une photo s’ouvre en plein écran, pour balayer et zoomer, avec **Envoyer à une discussion**, **Enregistrer sur le téléphone**, **Informations** et **Supprimer**. Enregistrer sur le téléphone ou ouvrir un fichier avec une autre app le sort non chiffré, et Erevos le dit d’abord. Envoyer à une discussion laisse la copie de la Collection où elle est. Depuis la Collection d’un lieu caché, les fichiers vont seulement aux discussions et aux groupes de ce lieu caché, jamais à ceux de l’espace, et la Collection de l’espace jamais à un lieu caché. Glisse, ou utilise les flèches, pour la photo suivante ou la précédente ; **Diaporama** en haut les montre l’une après l’autre, toutes les 4 secondes, jusqu’à un toucher.
 - **Depuis une discussion :** **+** sous le champ du message, puis **Collection**, ouvre la Collection du lieu de cette discussion : touche les photos ou fichiers à envoyer, puis **Envoyer**, et ils partent dans cette discussion.
 - **Sauvegardes :** une sauvegarde contient la Collection avec le reste du téléphone. **Réglages** → **Données et appareils** → **Collection**, ou les trois points dans la Collection, peuvent laisser cette Collection hors des sauvegardes faites pendant qu’elle est ouverte : chaque Collection a son propre choix.
-- **Sur un serveur WebDAV :** dans les réglages de la Collection, **Aussi sur un serveur WebDAV** copie les fichiers de cette Collection tels quels, toujours chiffrés, dans un dossier sur un serveur de ton choix, Nextcloud, ownCloud ou tout serveur qui parle WebDAV : donne l’adresse du dossier, un nom d’utilisateur et, de préférence, un mot de passe d’application, puis touche **Connecter** ; **Tester la connexion** les vérifie d’abord. Chaque espace et chaque lieu caché a son propre choix et son propre serveur ; le serveur des sauvegardes est proposé en premier. Seul ce qui n’y est pas encore part, un morceau à la fois, tant que le lieu est ouvert, et la copie reprend là où elle s’est arrêtée après une coupure du réseau ; un fichier supprimé ici l’est aussi là-bas. Rien d’autre dans le dossier n’est touché. Le serveur ne voit que des morceaux aux noms aléatoires, dans un sous-dossier au nom aléatoire, et ne peut pas les ouvrir. Un téléphone à qui il manque un fichier, comme après une sauvegarde restaurée sur un nouveau téléphone, va le chercher là-bas à l’ouverture, et ne garde que les morceaux qui s’ouvrent avec la clé du fichier. Erevos montre combien en est déjà arrivé, avec **Annuler** : ce qui est arrivé reste, et la fois suivante seul le reste vient ; la musique, les vidéos, les PDF et **Ouvrir avec une autre application** le récupèrent aussi d’abord. Tant que tout est copié, les sauvegardes faites pendant que le lieu est ouvert peuvent laisser ses morceaux de côté, même après un redémarrage d’Erevos, jusqu’à ce qu’un fichier soit ajouté ou supprimé. Elle a son propre interrupteur **Par Tor**, désactivé tant que tu ne l’actives pas : activé, la copie passe uniquement par Tor, quel que soit le réglage Tor de l’espace, donc le serveur ne voit pas ton adresse IP ; c’est plus lent, et cela attend pendant le démarrage de Tor. Là où il n’y a pas de Tor, dans l’appli de bureau et dans l’appli web, un serveur dont l’interrupteur est activé ne reçoit rien. Sous le serveur, une ligne dit quelle part des fichiers propres à cette Collection, chiffrés, s’y trouve, et quand la dernière copie a commencé et fini ; les photos des discussions et les sauvegardes n’en font pas partie. Après chaque copie, Erevos relit la liste du dossier, et une partie qui n’y est pas entière repart avec la copie suivante. **Vérifier** regarde sans rien changer : chaque partie est là, à sa taille, et 4 d’entre elles, prises au hasard, sont téléchargées et s’ouvrent avec leur clé, si bien qu’une partie modifiée ou échangée par le serveur se voit. **Récupérer les fichiers absents de ce téléphone** va chercher tout de suite chaque fichier qui n’est pas entier ici, comme après une sauvegarde restaurée sur un nouveau téléphone, avec **Annuler** : ce qui est arrivé reste, et Erevos dit combien sont revenus et combien le serveur n’a pas entiers non plus.
+- **Sur un serveur WebDAV :** dans les réglages de la Collection, **Aussi sur un serveur WebDAV** copie les fichiers de cette Collection tels quels, toujours chiffrés, dans un dossier sur un serveur de ton choix, Nextcloud, ownCloud ou tout serveur qui parle WebDAV : donne l’adresse du dossier, un nom d’utilisateur et, de préférence, un mot de passe d’application, puis touche **Connecter** ; **Tester la connexion** les vérifie d’abord. Chaque espace et chaque lieu caché a son propre choix et son propre serveur ; le serveur des sauvegardes est proposé en premier. Seul ce qui n’y est pas encore part, un morceau à la fois, tant que le lieu est ouvert, et la copie reprend là où elle s’est arrêtée après une coupure du réseau ; un fichier supprimé ici l’est aussi là-bas, à la copie suivante. Rien d’autre dans le dossier n’est touché, pas même les morceaux de fichiers que ce téléphone ne connaît pas, comme ceux d’un autre téléphone dont la Collection, restaurée depuis une sauvegarde de celui-ci, se copie dans le même dossier. Mais un fichier supprimé sur un tel téléphone part aussi du serveur, et de chaque téléphone qui ne l’a que là : après un changement de téléphone, ne supprime rien dans la Collection de l’ancien. Le serveur ne voit que des morceaux aux noms aléatoires, dans un sous-dossier au nom aléatoire, et ne peut pas les ouvrir. Un téléphone à qui il manque un fichier, comme après une sauvegarde restaurée sur un nouveau téléphone, va le chercher là-bas à l’ouverture, et ne garde que les morceaux qui s’ouvrent avec la clé du fichier ; si le serveur ne l’a pas entier, Erevos le dit tout de suite et garde ce qui est arrivé. Erevos montre combien en est déjà arrivé, avec **Annuler** : ce qui est arrivé reste, et la fois suivante seul le reste vient ; la musique, les vidéos, les PDF et **Ouvrir avec une autre application** le récupèrent aussi d’abord. Tant que tout est copié, les sauvegardes faites pendant que le lieu est ouvert peuvent laisser ses morceaux de côté, même après un redémarrage d’Erevos, jusqu’à ce qu’un fichier soit ajouté ou supprimé. Avant de les laisser de côté, chaque sauvegarde interroge le serveur, et les prend si l’un d’eux lui manque. Elle a son propre interrupteur **Par Tor**, désactivé tant que tu ne l’actives pas : activé, la copie passe uniquement par Tor, quel que soit le réglage Tor de l’espace, donc le serveur ne voit pas ton adresse IP ; c’est plus lent, et cela attend pendant le démarrage de Tor. Là où il n’y a pas de Tor, dans l’appli de bureau et dans l’appli web, un serveur dont l’interrupteur est activé ne reçoit rien. Sous le serveur, une ligne dit quelle part des fichiers propres à cette Collection, chiffrés, s’y trouve, et quand la dernière copie a commencé et fini ; les photos des discussions et les sauvegardes n’en font pas partie. Après chaque copie, Erevos relit la liste du dossier, et une partie qui n’y est pas entière repart avec la copie suivante. Un fichier entier ni sur ce téléphone ni sur le serveur est signalé par son nom après la copie : seul un téléphone qui l’a encore peut l’y renvoyer, et d’ici là les sauvegardes prennent les fichiers de cette Collection ; si aucun ne l’a, supprime-le de la Collection. **Vérifier** regarde sans rien changer : chaque partie est là, à sa taille, et 4 d’entre elles, prises au hasard, sont téléchargées et s’ouvrent avec leur clé, si bien qu’une partie modifiée ou échangée par le serveur se voit. **Récupérer les fichiers absents de ce téléphone** va chercher tout de suite chaque fichier qui n’est pas entier ici, comme après une sauvegarde restaurée sur un nouveau téléphone, avec **Annuler** : ce qui est arrivé reste, et Erevos dit combien sont revenus et combien le serveur n’a pas entiers non plus.
 - **Avec Nextcloud, comme celui de LPHL :** dans ce formulaire, et dans **Ajouter un serveur** des sauvegardes, tape l’adresse de ton Nextcloud sous **Ton Nextcloud** et touche **Se connecter avec Nextcloud** : connecte-toi dans le navigateur, comme pour Fasouli, par Authentik ou comme il se connecte, et choisis **Accorder l’accès**. Erevos reçoit son propre mot de passe d’application et remplit le formulaire avec son propre dossier dans tes fichiers, **Erevos/Collection** ou **Erevos/Backups**, créé s’il manque, à côté de celui de Fasouli, qu’il ne lit jamais ; puis touche **Connecter**. Ce mot de passe se retire dans Nextcloud → Paramètres → Sécurité. La connexion suit l’interrupteur **Par Tor** du serveur pour lequel elle se fait : activé, Erevos interroge ton Nextcloud uniquement par Tor, mais la page du navigateur elle-même passe comme d’habitude.
 - **Sur tes appareils associés :** dans les réglages de la Collection, **Aussi sur mes appareils associés** envoie cette Collection aux [appareils associés](#devices) de son espace ou lieu caché, et l’interrupteur vaut pour tous. Un fichier ajouté, renommé, déplacé ou supprimé sur l’un l’est sur tous. Les miniatures arrivent tout de suite ; le fichier lui-même arrive tout de suite sur le même Wi-Fi, sinon quand tu l’ouvres, depuis le serveur WebDAV si la Collection en a un, ou par le serveur jusqu’à 100 Mo. Chaque morceau n’est gardé qu’une fois ouvert avec la clé du fichier, et un transfert coupé reprend au morceau qui manquait. Un fichier n’est supprimé ailleurs que s’il est supprimé sur l’un de tes appareils, jamais parce qu’il y manque. La Collection d’un lieu caché ne va qu’aux appareils associés de ce lieu.
 - **Musique, vidéos et PDF :** un PDF se lit page par page dans Erevos (Android 11 et plus récent), déchiffré en mémoire seulement. La musique et les vidéos se lisent directement depuis leurs morceaux chiffrés, jamais depuis une copie : une vidéo en plein écran, la musique avec les suivantes du dossier, qui continue écran éteint, avec lecture, pause, suivant et précédent dans la notification et sur l’écran de verrouillage du téléphone, et seulement cela là. La liste continue une fois l’espace verrouillé, sauf si **Arrêter la lecture quand l’espace se verrouille** est activé dans les réglages de la Collection ; **Arrêter** et le bouton de panique y mettent fin. La notification indique seulement **Lecture en cours**, sauf si **Afficher le titre dans la notification** est activé. **Ouvrir avec une autre application** transmet le fichier à mesure qu’il est déchiffré, sans copie sur le téléphone, jusqu’à ce que tu quittes la Collection ; l’autre application peut en garder une à elle.
@@ -4243,7 +4250,7 @@ porte, scellée avec son mot de passe.
 
 - **Un téléphone à la fois :** les deux téléphones lisent les mêmes files d’attente des serveurs, et un message va à celui
   qui le prend le premier, donc l’autre ne le reçoit jamais. Garde l’ancien fermé dès la sauvegarde et efface-le à la
-  fin.
+  fin.{~ D’ici là, ne supprime aucun fichier de sa Collection : il partirait aussi du serveur de la Collection, et le nouveau téléphone ne l’a peut-être que là.}
 - **Tes contacts :** chaque espace garde son serveur, son jeton et son serveur d’attache, donc rien à retaper et aucune
   invitation à demander. Tes contacts t’écrivent comme avant.
 - **Discussions masquées :** chaque lieu caché vient avec la sauvegarde, chacun avec son code PIN, et rien sur le
@@ -4263,7 +4270,7 @@ porte, scellée avec son mot de passe.
   qu’Android garde pour chaque téléphone y reste, comme ce qu’il permet à Erevos{~ ; l’historique des appels et ses
   numéros bloqués viennent aussi avec **Inclure les appels dans les sauvegardes** activé}.
 - **Un fichier manque :** si un fichier de la sauvegarde manque ou est abîmé, Erevos dit lequel et ne change rien, sauf
-  si tu choisis de restaurer le reste sans lui.
+  si tu choisis de restaurer le reste sans lui : les discussions montrent alors les photos qu’il contenait comme absentes de ce téléphone.
 - **Si l’ancien téléphone est perdu :** restaure ta sauvegarde la plus récente sur le nouveau téléphone dès que tu
   peux, depuis ton serveur aussi, puis appuie sur **L’ancien téléphone est perdu** sous **Sauvegardes**, pour qu’il ne
   lise plus rien de toi sur les serveurs. Si tu as perdu le mot de passe de la sauvegarde, les amis qui en gardent les morceaux
@@ -4973,7 +4980,7 @@ Sur Android, **Mises à jour** indique aussi quelles versions sont proposées à
   (tout cela, avec Telegram, Messenger, Signal, Session, Matrix, XMPP et Nostr ; versions 3.1.x). Au début, celle que
   tu as est choisie. Chacune est une app à part, avec ses propres données, donc en choisir une autre est un passage,
   pas une mise à jour : **Rechercher des mises à jour** la trouve et demande **Passer à …**. Cet Erevos fait alors une
-  copie de tout, chiffrée, ici sur le téléphone (chaque espace, avec ses contacts, messages et réglages), et Android
+  copie de tout, chiffrée, ici sur le téléphone (chaque espace, avec ses contacts, messages et réglages{~, et les fichiers de la Collection, même tenue hors des sauvegardes, sauf si son serveur WebDAV les a tous entiers}), et Android
   installe l'autre app à côté de celle-ci, si elle n'y est pas déjà. Ouvre-la dans la journée : elle demande s'il faut
   reprendre tes discussions, et les prend ; rien ne quitte le téléphone. Les espaces s'ouvrent ensuite avec leurs mots
   de passe, comme après toute restauration. Les SMS et appels du téléphone restent dans le téléphone : fais de la

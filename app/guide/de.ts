@@ -86,34 +86,44 @@ selbst einen Platz für deine Nachrichten auf dem Server von LPHL, ohne Telefonn
 von jemandem, der es nutzt, ein QR-Code oder Link, holt dich sofort herein, mit dieser Person als Kontakt (siehe „Jemand
 Neues einladen“ unter [Chat über einen Server](#relay)).
 
-Beim allerersten Start richtet Erevos sich in ein paar kurzen Schritten ein, mit einem Punkt für jeden. Bevor sein
+Beim allerersten Start richtet Erevos sich in ein paar kurzen Schritten ein, mit einem Punkt für jeden, alle, bevor sein
 erster Bereich öffnet: **Willkommen bei Erevos**, mit dem, was du nicht hergibst (keine Telefonnummer, E-Mail, kein
 Benutzername und kein Konto: du fügst Leute per QR-Code oder Link hinzu), und einem Namen für deine Kontakte, wenn du
 einen möchtest, mit der Sprache oben{~; dann **Was wirst du nutzen?**, die Module (siehe [Module](#modules)): Was du
 ausschaltest, läuft gar nicht. Die Chats von Erevos, das Telefon, die SMS und die Sammlung sind zuerst an}{+, die
-anderen Netzwerke, unter **Andere Netzwerke**, aus}. Dann, im Bereich:
+anderen Netzwerke, unter **Andere Netzwerke**, aus}. Dann:
 
 1. **Wie sichtbar bist du?**: die drei Wahlmöglichkeiten von [Wie sichtbar bist du?](#direct), mit SPEED schon gewählt.
-   Wenn du weitergehst, nimmt Erevos sich von selbst einen Platz für deine Nachrichten auf dem Server von LPHL, ohne
-   Einladung und ohne Konto (siehe **Ein offener Platz** unter [Chat über einen Server](#relay)), es sei denn, die
-   Einladung, mit der Erevos geöffnet wurde, bringt einen eigenen Server mit. **Anderer Server (für Fortgeschrittene)**
-   unter den Wahlmöglichkeiten öffnet die anderen Wege hinein: ein Konto auf einem Server oder ein eigener Server.
+   Sobald die Schritte durch sind, nimmt Erevos sich von selbst einen Platz für deine Nachrichten auf dem Server von
+   LPHL, ohne Einladung und ohne Konto (siehe **Ein offener Platz** unter [Chat über einen Server](#relay)), es sei
+   denn, die Einladung, mit der Erevos geöffnet wurde, bringt einen eigenen Server mit. **Anderer Server (für
+   Fortgeschrittene)** unter den Wahlmöglichkeiten wählt stattdessen die anderen Wege hinein, ein Konto auf einem Server
+   oder einen eigenen Server, deren Seite sich öffnet, sobald die Schritte durch sind; **Server von LPHL nutzen** geht
+   zu dem von LPHL zurück.
 2. **Verpasse nichts**: jede Berechtigung, um die Erevos bittet, in fünf Gruppen nach dem, wofür sie sind
    (Benachrichtigungen, Anrufe, Nachrichten, Im Hintergrund, Erinnerungen), mit der Zahl der erlaubten. **Alle
    erlauben** stellt zuerst die Fragen, die Android in Erevos selbst stellt{~, dann für Erevos als Telefon-App und als
    SMS-App}, und öffnet dann jeden Bildschirm der Android-Einstellungen nacheinander, wenn du von dem davor
    zurückkommst; **Ohne sie weiter** überlässt sie **Einstellungen** → **Allgemein** → **Berechtigungen**. In einem
-   Browser hat der Schritt, wonach der Browser fragt; die Desktop-App hat keinen solchen Schritt.
+   Browser hat der Schritt, wonach der Browser fragt, außer den Benachrichtigungen bei geschlossener Web-App, die über
+   den Server gehen: Die bietet der Startbildschirm an, sobald die Schritte durch sind. Die Desktop-App hat keinen
+   solchen Schritt.
 3. **Halte es sicher**: ein Passwort für Erevos, zweimal eingegeben, mit einer Stärkeanzeige und vier Tipps für ein
    stärkeres, der Fingerabdruck oder das Gesicht, und wohin automatische Backups gehen: **Auf diesem Gerät**, in einen
    Ordner, den du wählst, **WebDAV** (Nextcloud, ownCloud und andere) oder, auf Android, **Google Drive**, das zuerst
    sagt, was Google dann weiß, jedes auf dem Backups-Bildschirm eingerichtet, den **Fertig** öffnet (siehe
    [Backups](#backup)).
 
-Dann sagt der Startbildschirm **Bereit**, mit deinem Namen, und bietet **Die Person ist neben mir** und **Die Person ist
-weit weg** für deinen ersten Kontakt an, mit dem, was ein kostenloser Platz auf dem Server von LPHL am Tag darf, und
-einer Zeile für eine noch fehlende Berechtigung. Bis **Fertig** erscheinen die Schritte beim Start von Erevos wieder.
-Wird Erevos mit einer Einladung geöffnet, zeigt es sie, sobald die Schritte durch sind.
+Der Zurück-Pfeil neben dem Hauptknopf, auf jedem Schritt nach dem ersten, und die Zurück-Taste von Android gehen einen
+Schritt zurück, mit allem, wie du es gelassen hast, und nichts davon wird vor **Fertig** verwendet, außer den
+Berechtigungen{~, samt Erevos als Telefon-App und als SMS-App}, die Android behält, sobald du sie erlaubst. Dann öffnet
+der erste Bereich schon so sichtbar, wie du gewählt hast, mit deinem Passwort gesperrt, wenn du eines eingegeben hast,
+nach dem er nicht noch einmal fragt, und mit Fingerabdruck oder Gesicht, wenn du das gewählt hast. Der Startbildschirm
+sagt **Bereit**, mit deinem Namen, und bietet **Die Person ist neben mir** und **Die Person ist weit weg** für deinen
+ersten Kontakt an, mit dem, was ein kostenloser Platz auf dem Server von LPHL am Tag darf, und einer Zeile für eine noch
+fehlende Berechtigung. Bis **Fertig** startet Erevos wieder bei dem Schritt, bei dem du aufgehört hast, mit dem, was du
+gewählt hast, außer dem Passwort, das nie gespeichert wird: Du gibst es noch einmal ein. Wird Erevos mit einer Einladung
+geöffnet, zeigt es sie, sobald die Schritte durch sind.
 
 - **Der Name:** er ist kein Benutzername: niemand sucht danach, und er muss nicht eindeutig sein. Er geht verschlüsselt
   nur an die, die du hinzufügst, und **Mein Name** unter Einstellungen → Datenschutz und Sicherheit ändert ihn.
@@ -454,7 +464,7 @@ hinzuzufügen.
   anderen zwanzig Sekunden von jeweils zwei Minuten. Ein Telefon in der Nähe wird daher womöglich ein paar Minuten
   später gefunden; bestehende Verbindungen bleiben bestehen, und sobald Erevos sichtbar ist, sucht es so oft wie zuvor.
 - **Reichweite:** ein paar Dutzend Meter im Freien, weniger durch Wände.
-- **Wi-Fi Aware:** schneller, aber nicht jedes Telefon hat es. Bluetooth funktioniert auf allen. Um es abzuschalten,
+- **Wi-Fi Aware:** schneller, aber nicht jedes Telefon hat es. Bluetooth funktioniert auf allen; darüber verbinden sich zwei Telefone auch, wenn nur eines das andere sieht, ein, zwei Minuten später. Um es abzuschalten,
   schalte **Mit Wi-Fi Aware suchen** aus, über **Erevos im selben WLAN finden**.
 - **Dasselbe WLAN oder ein Hotspot:** Telefone in einem WLAN oder im Hotspot eines Telefons finden sich und sprechen
   direkt miteinander, auch wenn dieses WLAN kein Internet hat; die Desktop-App ebenso. Wenn Android fragt, ob es in
@@ -689,8 +699,8 @@ Ein Server, der ein Token braucht, lässt ein Telefon auf vier Wegen herein. Jed
 Telefons dort, sodass, wer den Server betreibt, jedes einzelne Telefon für sich allein herausnehmen kann.
 
 - **Ein offener Platz:** Ein Server, der sie vergibt, wie der von LPHL, gibt einem Telefon, das dort noch keinen Platz
-  hat, von selbst einen, ohne Einladung und ohne Konto. Beim ersten Start, sobald du gewählt hast, wie sichtbar du bist,
-  nimmt Erevos einen auf dem Server von LPHL und legt dort deine Warteschlange an (siehe [Erste Schritte](#start));
+  hat, von selbst einen, ohne Einladung und ohne Konto. Beim ersten Start, sobald seine Schritte durch sind, nimmt
+  Erevos einen auf dem Server von LPHL und legt dort deine Warteschlange an (siehe [Erste Schritte](#start));
   **Server von LPHL nutzen** auf dem Startbildschirm eines Bereichs ohne Server und ohne Chats nimmt auch einen. Das
   Telefon macht sein Token selbst und gibt dem Server nur dessen SHA-256. Ein solcher Platz ist für deine eigenen Chats:
   Er kann niemanden einladen und keine Plätze verleihen. Am Tag darf er 20 Warteschlangen machen, 50 MB an Dateien über
@@ -3950,7 +3960,7 @@ Die Sammlung ist ein verschlüsselter Ort für deine Fotos, Dateien und Ordner, 
 - **Aus der Sammlung heraus:** ein Foto öffnet sich auf dem ganzen Bildschirm, zum Wischen und Zoomen, mit **An einen Chat senden**, **Auf dem Telefon speichern**, **Informationen** und **Löschen**. Auf dem Telefon speichern oder eine Datei mit einer anderen App öffnen bringt sie unverschlüsselt heraus, und Erevos sagt das vorher. Beim Senden an einen Chat bleibt die Kopie in der Sammlung. Aus der Sammlung eines versteckten Ortes gehen Dateien nur an die Chats und Gruppen dieses versteckten Ortes, nie an die des Bereichs, und die Sammlung des Bereichs nie an einen versteckten Ort. Wische oder nutze die Pfeile für das nächste oder vorige Foto; **Diashow** oben zeigt sie nacheinander, alle 4 Sekunden, bis zu einem Tippen.
 - **Aus einem Chat:** **+** unter dem Nachrichtenfeld, dann **Sammlung**, öffnet die Sammlung des Ortes dieses Chats: die zu sendenden Fotos oder Dateien antippen, dann **Senden**, und sie gehen in diesen Chat.
 - **Sicherungen:** eine Sicherung enthält die Sammlung mit dem Rest des Telefons. **Einstellungen** → **Daten und Geräte** → **Sammlung**, oder die drei Punkte in der Sammlung, können diese Sammlung aus den Sicherungen lassen, die gemacht werden, während sie geöffnet ist: jede Sammlung hat ihre eigene Wahl.
-- **Auf einem WebDAV-Server:** in den Einstellungen der Sammlung kopiert **Auch auf einem WebDAV-Server** die Dateien dieser Sammlung so, wie sie sind, weiterhin verschlüsselt, in einen Ordner auf einem Server deiner Wahl, Nextcloud, ownCloud oder jeder, der WebDAV spricht: gib die Adresse des Ordners, einen Benutzernamen und am besten ein App-Passwort an und tippe auf **Verbinden**; **Verbindung testen** prüft sie vorher. Jeder Bereich und jeder versteckte Ort hat seine eigene Wahl und seinen eigenen Server; zuerst wird der Server der Sicherungen vorgeschlagen. Es geht nur, was noch nicht dort ist, ein Stück nach dem anderen, solange der Ort geöffnet ist, und nach einem Netzausfall geht es dort weiter, wo es aufhörte; eine hier gelöschte Datei wird auch dort gelöscht. Sonst wird im Ordner nichts angerührt. Der Server sieht nur Stücke mit zufälligen Namen in einem Unterordner mit zufälligem Namen und kann sie nicht öffnen. Ein Telefon, dem eine Datei fehlt, etwa nach einer Sicherung, die auf einem neuen Telefon wiederhergestellt wurde, holt sie beim Öffnen von dort und behält nur Stücke, die sich mit dem Schlüssel der Datei öffnen lassen. Erevos zeigt, wie viel davon schon gekommen ist, mit **Abbrechen**: Was da ist, bleibt, und beim nächsten Mal kommt nur der Rest; Musik, Videos, PDFs und **Mit einer anderen App öffnen** holen sie auch zuerst. Solange alles kopiert ist, dürfen Sicherungen, die bei geöffnetem Ort gemacht werden, seine Stücke auslassen, auch nach einem Neustart von Erevos, bis eine Datei hinzugefügt oder gelöscht wird. Er hat einen eigenen Schalter **Über Tor**, aus, solange du ihn nicht einschaltest: Eingeschaltet geht die Kopie nur über Tor, was auch die Tor-Einstellung des Bereichs sagt, der Server sieht deine IP-Adresse also nicht; es ist langsamer und wartet, während Tor startet. Wo es kein Tor gibt, in der Desktop-App und in der Web-App, bekommt ein Server mit eingeschaltetem Schalter nichts. Unter dem Server sagt eine Zeile, wie viel von den eigenen Dateien dieser Sammlung, verschlüsselt, dort ist und wann die letzte Kopie begann und endete; die Fotos der Chats und die Backups gehören nicht dazu. Nach jeder Kopie listet Erevos den Ordner erneut, und ein Teil, der dort nicht ganz ist, geht mit der nächsten Kopie noch einmal. **Prüfen** sieht nach, ohne etwas zu ändern: Jeder Teil ist da, in seiner Größe, und 4 davon, zufällig gewählt, werden geladen und öffnen sich mit ihrem Schlüssel, sodass einer auffällt, den der Server verändert oder vertauscht hat. **Dateien zurückholen, die nicht auf diesem Telefon sind** holt sofort jede Datei, die hier nicht ganz ist, etwa nach einem auf einem neuen Telefon wiederhergestellten Backup, mit **Abbrechen**: Was kam, bleibt, und Erevos sagt, wie viele zurückkamen und wie viele auch der Server nicht ganz hat.
+- **Auf einem WebDAV-Server:** in den Einstellungen der Sammlung kopiert **Auch auf einem WebDAV-Server** die Dateien dieser Sammlung so, wie sie sind, weiterhin verschlüsselt, in einen Ordner auf einem Server deiner Wahl, Nextcloud, ownCloud oder jeder, der WebDAV spricht: gib die Adresse des Ordners, einen Benutzernamen und am besten ein App-Passwort an und tippe auf **Verbinden**; **Verbindung testen** prüft sie vorher. Jeder Bereich und jeder versteckte Ort hat seine eigene Wahl und seinen eigenen Server; zuerst wird der Server der Sicherungen vorgeschlagen. Es geht nur, was noch nicht dort ist, ein Stück nach dem anderen, solange der Ort geöffnet ist, und nach einem Netzausfall geht es dort weiter, wo es aufhörte; eine hier gelöschte Datei wird auch dort gelöscht, mit der nächsten Kopie. Sonst wird im Ordner nichts angerührt, auch nicht die Stücke von Dateien, die dieses Telefon nicht kennt, wie die eines anderen Telefons, dessen Sammlung, aus einer Sicherung dieses hier wiederhergestellt, in denselben Ordner kopiert. Eine auf einem solchen Telefon gelöschte Datei verschwindet aber auch vom Server, und von jedem Telefon, das sie nur dort hat: Lösche nach einem Umzug nichts in der Sammlung des alten Telefons. Der Server sieht nur Stücke mit zufälligen Namen in einem Unterordner mit zufälligem Namen und kann sie nicht öffnen. Ein Telefon, dem eine Datei fehlt, etwa nach einer Sicherung, die auf einem neuen Telefon wiederhergestellt wurde, holt sie beim Öffnen von dort und behält nur Stücke, die sich mit dem Schlüssel der Datei öffnen lassen; hat der Server sie nicht ganz, sagt Erevos es sofort und behält, was kam. Erevos zeigt, wie viel davon schon gekommen ist, mit **Abbrechen**: Was da ist, bleibt, und beim nächsten Mal kommt nur der Rest; Musik, Videos, PDFs und **Mit einer anderen App öffnen** holen sie auch zuerst. Solange alles kopiert ist, dürfen Sicherungen, die bei geöffnetem Ort gemacht werden, seine Stücke auslassen, auch nach einem Neustart von Erevos, bis eine Datei hinzugefügt oder gelöscht wird. Bevor eine Sicherung sie auslässt, fragt sie den Server, und sie nimmt sie auf, sollte ihm eines fehlen. Er hat einen eigenen Schalter **Über Tor**, aus, solange du ihn nicht einschaltest: Eingeschaltet geht die Kopie nur über Tor, was auch die Tor-Einstellung des Bereichs sagt, der Server sieht deine IP-Adresse also nicht; es ist langsamer und wartet, während Tor startet. Wo es kein Tor gibt, in der Desktop-App und in der Web-App, bekommt ein Server mit eingeschaltetem Schalter nichts. Unter dem Server sagt eine Zeile, wie viel von den eigenen Dateien dieser Sammlung, verschlüsselt, dort ist und wann die letzte Kopie begann und endete; die Fotos der Chats und die Backups gehören nicht dazu. Nach jeder Kopie listet Erevos den Ordner erneut, und ein Teil, der dort nicht ganz ist, geht mit der nächsten Kopie noch einmal. Eine Datei, die weder auf diesem Telefon noch auf dem Server ganz ist, wird nach der Kopie mit Namen genannt: Nur ein Telefon, das sie noch hat, kann sie wieder dorthin senden, und bis dahin nehmen Sicherungen die Dateien dieser Sammlung auf; hat sie keines, lösche sie aus der Sammlung. **Prüfen** sieht nach, ohne etwas zu ändern: Jeder Teil ist da, in seiner Größe, und 4 davon, zufällig gewählt, werden geladen und öffnen sich mit ihrem Schlüssel, sodass einer auffällt, den der Server verändert oder vertauscht hat. **Dateien zurückholen, die nicht auf diesem Telefon sind** holt sofort jede Datei, die hier nicht ganz ist, etwa nach einem auf einem neuen Telefon wiederhergestellten Backup, mit **Abbrechen**: Was kam, bleibt, und Erevos sagt, wie viele zurückkamen und wie viele auch der Server nicht ganz hat.
 - **Mit Nextcloud, etwa der von LPHL:** in diesem Formular und bei **Server hinzufügen** der Sicherungen gib unter **Deine Nextcloud** ihre Adresse ein und tippe auf **Mit Nextcloud anmelden**: Melde dich im Browser an, wie bei Fasouli, über Authentik oder wie sie sonst anmeldet, und wähle **Zugriff gewähren**. Erevos bekommt ein eigenes App-Passwort und füllt das Formular mit seinem eigenen Ordner in deinen Dateien, **Erevos/Collection** oder **Erevos/Backups**, angelegt, falls er fehlt, neben dem von Fasouli, den es nie liest; dann tippe auf **Verbinden**. Das App-Passwort nimmst du unter Nextcloud → Einstellungen → Sicherheit zurück. Die Anmeldung folgt dem Schalter **Über Tor** des Servers, für den sie anmeldet: Eingeschaltet fragt Erevos deine Nextcloud nur über Tor, aber die Seite im Browser selbst geht wie immer.
 - **Auf deinen verknüpften Geräten:** in den Einstellungen der Sammlung schickt **Auch auf meinen verknüpften Geräten** diese Sammlung auf die [verknüpften Geräte](#devices) ihres Bereichs oder versteckten Ortes, und der Schalter gilt für alle. Eine Datei, die auf einem hinzugefügt, umbenannt, verschoben oder gelöscht wird, ist es auf allen. Kleine Bilder kommen sofort; die Datei selbst kommt im selben WLAN sofort, sonst wenn du sie öffnest, vom WebDAV-Server, falls die Sammlung einen hat, oder über den Server bis 100 MB. Jedes Stück wird nur behalten, wenn es sich mit dem Schlüssel der Datei öffnet, und eine abgebrochene Übertragung geht beim fehlenden Stück weiter. Eine Datei wird anderswo nur gelöscht, wenn sie auf einem deiner Geräte gelöscht wird, nie, weil sie dort fehlt. Die Sammlung eines versteckten Ortes geht nur auf dessen eigene verknüpfte Geräte.
 - **Musik, Videos und PDFs:** ein PDF liest sich Seite für Seite in Erevos (Android 11 und neuer), nur im Speicher entschlüsselt. Musik und Videos spielen direkt aus ihren verschlüsselten Stücken, nie aus einer Kopie: ein Video auf dem ganzen Bildschirm, Musik mit den nächsten Stücken des Ordners, weiter bei ausgeschaltetem Bildschirm, mit Abspielen, Pause, Weiter und Zurück in der Benachrichtigung und auf dem Sperrbildschirm des Telefons, und dort nur damit. Die Liste läuft weiter, nachdem der Bereich gesperrt ist, außer **Wiedergabe stoppen, wenn der Bereich sperrt** ist in den Einstellungen der Sammlung an; **Stoppen** und die Panik-Taste beenden sie. Die Benachrichtigung zeigt nur **Wiedergabe**, außer **Titel in der Benachrichtigung zeigen** ist an. **Mit einer anderen App öffnen** gibt die Datei weiter, während sie entschlüsselt wird, ohne Kopie auf dem Telefon, bis du die Sammlung verlässt; die andere App kann eine eigene behalten.
@@ -4265,7 +4275,7 @@ trägt es, versiegelt mit seinem Passwort.
    löschen**. Nicht auf **Von überall löschen**: Das löscht die Server-Warteschlangen, die das neue Telefon liest.
 
 - **Ein Telefon auf einmal:** Beide Telefone lesen dieselben Server-Warteschlangen, und eine Nachricht geht an das, das
-  sie zuerst abholt, das andere bekommt sie nie. Lass das alte ab dem Backup geschlossen und lösche es am Ende.
+  sie zuerst abholt, das andere bekommt sie nie. Lass das alte ab dem Backup geschlossen und lösche es am Ende.{~ Lösche bis dahin keine Datei seiner Sammlung: Sie verschwände auch vom Server der Sammlung, und das neue Telefon hat sie vielleicht nur dort.}
 - **Deine Kontakte:** Jeder Bereich behält seinen Server, sein Token und seinen Heimserver, also musst du nichts neu
   eintippen und keine Einladung erbitten. Deine Kontakte schreiben dir wie zuvor.
 - **Versteckte Chats:** Jeder versteckte Ort kommt mit dem Backup, jeder mit seiner PIN, und nichts auf dem neuen
@@ -4285,7 +4295,7 @@ trägt es, versiegelt mit seinem Passwort.
   Backup. Was Android für jedes Telefon einzeln aufbewahrt, bleibt dort, wie das, was es Erevos erlaubt{~; der
   Anrufverlauf und seine gesperrten Nummern kommen auch mit, wenn **Anrufe in Backups aufnehmen** an ist}.
 - **Eine Datei fehlt:** Fehlt eine Datei des Backups oder ist sie beschädigt, sagt Erevos, welche, und ändert nichts,
-  außer du wählst, den Rest ohne sie wiederherzustellen.
+  außer du wählst, den Rest ohne sie wiederherzustellen: Dann zeigen die Chats die Fotos, die sie enthielt, als nicht auf diesem Telefon.
 - **Wenn das alte Telefon verloren ist:** Stelle dein neuestes Backup so bald wie möglich auf dem neuen Telefon wieder
   her, auch von deinem Server, tippe dann unter **Backups** auf **Das alte Telefon ist verloren**, damit es nichts
   mehr von dir auf den Servern liest. Hast du das Passwort des Backups verloren, können Freunde, die seine Teile halten, es
@@ -4988,7 +4998,7 @@ Unter Android sagt **Updates** auch, welche Versionen diesem Telefon angeboten w
   Telegram, Messenger, Signal, Session, Matrix, XMPP und Nostr; Versionen 3.1.x). Anfangs ist die gewählt, die du
   hast. Jede ist eine eigene App mit eigenen Daten, also ist die Wahl einer anderen ein Umzug, kein Update: **Nach
   Updates suchen** findet sie und fragt **Umzug zu …**. Dieses Erevos macht dann eine Kopie von allem, verschlüsselt,
-  hier auf dem Telefon (jeder Bereich, mit seinen Kontakten, Nachrichten und Einstellungen), und Android installiert
+  hier auf dem Telefon (jeder Bereich, mit seinen Kontakten, Nachrichten und Einstellungen{~, und die Dateien der Sammlung, auch wenn sie aus Sicherungen herausgehalten wird, außer ihr WebDAV-Server hat sie alle ganz}), und Android installiert
   die andere App neben dieser, falls sie nicht schon da ist. Öffne sie innerhalb eines Tages: Sie fragt, ob sie deine
   Chats holen soll, und übernimmt sie; nichts verlässt das Telefon. Die Bereiche öffnen sich dann mit ihren
   Passwörtern, wie nach jeder Wiederherstellung. SMS und Anrufe des Telefons bleiben im Telefon: Mach die neue App zur

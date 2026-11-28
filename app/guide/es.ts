@@ -85,33 +85,40 @@ solo un sitio para tus mensajes en el servidor de LPHL, sin número de teléfono
 alguien que lo use, un código QR o un enlace, te mete dentro al instante, con esa persona como contacto (ver Invitar a
 alguien nuevo, en [Chatear a través de un servidor](#relay)).
 
-La primera vez que se inicia, Erevos se configura en unos pocos pasos cortos, con un punto para cada uno. Antes de que
-se abra su primer espacio: **Te damos la bienvenida a Erevos**, con lo que no entregas (ni número de teléfono, ni
+La primera vez que se inicia, Erevos se configura en unos pocos pasos cortos, con un punto para cada uno, todos antes de
+que se abra su primer espacio: **Te damos la bienvenida a Erevos**, con lo que no entregas (ni número de teléfono, ni
 correo, ni nombre de usuario, ni cuenta: añades gente con un código QR o un enlace) y un nombre para tus contactos si
 quieres uno, con el idioma arriba{~; luego **¿Qué vas a usar?**, los módulos (ver [Módulos](#modules)): lo que
 desactivas no funciona en absoluto. Los chats de Erevos, el Teléfono, los SMS y la Colección están activados al
-principio}{+, las otras redes, en **Otras redes**, desactivadas}. Después, en el espacio:
+principio}{+, las otras redes, en **Otras redes**, desactivadas}. Después:
 
-1. **¿Cuánto se te ve?**: las tres opciones de [¿Cuánto se te ve?](#direct), con SPEED ya elegida. Al continuar, Erevos
-   toma por sí solo un sitio para tus mensajes en el servidor de LPHL, sin invitación ni cuenta (ver **Un sitio
-   abierto** en [Chatear a través de un servidor](#relay)), salvo que la invitación con la que se abrió Erevos traiga un
-   servidor propio. **Otro servidor (para usuarios avanzados)**, bajo las opciones, abre las otras formas de entrar: una
-   cuenta en un servidor o un servidor propio.
+1. **¿Cuánto se te ve?**: las tres opciones de [¿Cuánto se te ve?](#direct), con SPEED ya elegida. Cuando terminan los
+   pasos, Erevos toma por sí solo un sitio para tus mensajes en el servidor de LPHL, sin invitación ni cuenta (ver **Un
+   sitio abierto** en [Chatear a través de un servidor](#relay)), salvo que la invitación con la que se abrió Erevos
+   traiga un servidor propio. **Otro servidor (para usuarios avanzados)**, bajo las opciones, elige en su lugar las
+   otras formas de entrar, una cuenta en un servidor o un servidor propio, cuya página se abre cuando terminan los
+   pasos; **Usar el servidor de LPHL** vuelve al de LPHL.
 2. **No te pierdas nada**: cada permiso que pide Erevos, en cinco grupos según para qué sirven (Notificaciones,
    Llamadas, Mensajes, En segundo plano, Recordatorios), con cuántos están permitidos. **Permitir todo** hace primero
    las preguntas que hace Android en el propio Erevos{~, luego las de Erevos como app de teléfono y como app de SMS}, y
    después abre cada pantalla de los ajustes de Android una tras otra, al volver de la anterior; **Continuar sin ellos**
-   los deja para **Ajustes** → **General** → **Permisos**. En un navegador el paso tiene lo que pregunta el navegador;
-   la aplicación de escritorio no tiene este paso.
+   los deja para **Ajustes** → **General** → **Permisos**. En un navegador el paso tiene lo que pregunta el navegador,
+   salvo las notificaciones con la app web cerrada, que pasan por el servidor: las ofrece la pantalla de inicio cuando
+   terminan los pasos. La aplicación de escritorio no tiene este paso.
 3. **Mantenlo seguro**: una contraseña para Erevos, escrita dos veces, con un medidor y cuatro consejos para una más
    fuerte, la huella o la cara, y adónde van las copias automáticas: **En este dispositivo**, en una carpeta que eliges,
    **WebDAV** (Nextcloud, ownCloud y otros) o, en Android, **Google Drive**, que primero dice lo que Google sabe
    entonces, cada una configurada en la pantalla de Copias de seguridad que abre **Hecho** (ver [Copias de
    seguridad](#backup)).
 
-Luego la pantalla de inicio dice **Listo**, con tu nombre, y ofrece **Está a mi lado** y **Está lejos** para tu primer
-contacto, con lo que puede hacer cada día un sitio gratuito en el servidor de LPHL y una línea para un permiso que aún
-falte. Hasta **Hecho**, los pasos vuelven a salir cuando se inicia Erevos. Si Erevos se abrió con una invitación, la
+La flecha de volver, junto al botón principal en cada paso después del primero, y el botón de atrás de Android vuelven
+un paso, con todo como lo dejaste, y nada de ello se usa antes de **Hecho**, salvo los permisos{~, con Erevos como app
+de teléfono y como app de SMS}, que Android mantiene desde el momento en que los das. Entonces el primer espacio se abre
+ya tan visible como elegiste, bloqueado con tu contraseña si escribiste una, que no vuelve a pedir, y con la huella o la
+cara activada si lo elegiste. La pantalla de inicio dice **Listo**, con tu nombre, y ofrece **Está a mi lado** y **Está
+lejos** para tu primer contacto, con lo que puede hacer cada día un sitio gratuito en el servidor de LPHL y una línea
+para un permiso que aún falte. Hasta **Hecho**, Erevos vuelve a empezar en el paso donde lo dejaste, con lo que
+elegiste, salvo la contraseña, que nunca se guarda: la escribes de nuevo. Si Erevos se abrió con una invitación, la
 muestra cuando terminan los pasos.
 
 - **El nombre:** no es un nombre de usuario: nadie lo busca, y no tiene que ser único. Va, cifrado, solo a quienes
@@ -434,7 +441,7 @@ Solo **A mi lado**, en Chat nuevo, busca sin él, mientras su página está abie
   cercano puede encontrarse unos minutos más tarde; los enlaces que ya están activos siguen activos, y en cuanto Erevos
   se ve, busca con la misma frecuencia de antes.
 - **Alcance:** unas decenas de metros al aire libre, menos a través de paredes.
-- **Wi-Fi Aware:** más rápido, pero no todos los teléfonos lo tienen. Bluetooth funciona en todos. Para detenerlo,
+- **Wi-Fi Aware:** más rápido, pero no todos los teléfonos lo tienen. Bluetooth funciona en todos; por él dos teléfonos se conectan aunque solo uno vea al otro, un minuto o dos después. Para detenerlo,
   desactiva **Buscar con Wi-Fi Aware**, encima de **Buscar Erevos en la misma Wi-Fi**.
 - **La misma Wi-Fi o un punto de acceso:** los teléfonos en una misma Wi-Fi, o en el punto de acceso de un teléfono,
   se encuentran y hablan directamente, aunque esa Wi-Fi no tenga internet; la app de escritorio también. Si Android
@@ -649,7 +656,7 @@ Un servidor que pide token deja entrar a un teléfono de cuatro formas. Cada for
 así que quien gestiona el servidor puede sacar a cualquier teléfono por separado.
 
 - **Un sitio abierto:** un servidor que los da, como el de LPHL, da por sí solo uno a un teléfono que no tiene sitio
-  allí, sin invitación ni cuenta. En el primer inicio, cuando eliges cuánto se te ve, Erevos toma uno en el servidor de
+  allí, sin invitación ni cuenta. En el primer inicio, cuando terminan sus pasos, Erevos toma uno en el servidor de
   LPHL y crea allí tu cola (ver [Primeros pasos](#start)); **Usar el servidor de LPHL**, en la pantalla de inicio de un
   espacio sin servidor y sin chats, también toma uno. El teléfono crea su token él mismo y da al servidor solo su
   SHA-256. Un sitio así es para tus propios chats: no puede invitar ni prestar sitios. Cada día puede crear 20 colas,
@@ -3720,7 +3727,7 @@ La Colección es un lugar cifrado para tus fotos, archivos y carpetas, en cada e
 - **Fuera de la Colección:** una foto se abre a pantalla completa, para deslizar y hacer zoom, con **Enviar a un chat**, **Guardar en el teléfono**, **Información** y **Borrar**. Guardar en el teléfono o abrir un archivo con otra app lo saca sin cifrar, y Erevos lo avisa antes. Enviar a un chat deja la copia de la Colección donde está. Desde la Colección de un lugar oculto los archivos van solo a los chats y grupos de ese lugar oculto, nunca a los del espacio, y la Colección del espacio nunca a un lugar oculto. Desliza, o usa las flechas, para la foto siguiente o la anterior; **Presentación** arriba las muestra una tras otra, cada 4 segundos, hasta un toque.
 - **Desde un chat:** **+** bajo el campo del mensaje y luego **Colección** abre la Colección del lugar de ese chat: toca las fotos o archivos que quieras enviar y luego **Enviar**, y van a ese chat.
 - **Copias de seguridad:** una copia guarda la Colección con el resto del teléfono. **Ajustes** → **Datos y dispositivos** → **Colección**, o los tres puntos dentro de la Colección, pueden dejar esa Colección fuera de las copias que se hacen mientras está abierta: cada Colección tiene su propia elección.
-- **En un servidor WebDAV:** en los ajustes de la Colección, **También en un servidor WebDAV** copia los archivos de esa Colección tal como están, cifrados, a una carpeta en un servidor que eliges, Nextcloud, ownCloud o cualquiera que hable WebDAV: da la dirección de la carpeta, un nombre de usuario y, mejor, una contraseña de aplicación, y toca **Conectar**; **Probar la conexión** los comprueba antes. Cada espacio y cada lugar oculto tiene su propia elección y su propio servidor; primero se propone el servidor de las copias de seguridad. Solo va lo que aún no está allí, una pieza cada vez, mientras el lugar está abierto, y sigue donde se quedó si cae la red; un archivo borrado aquí se borra también allí. Nada más de la carpeta se toca. El servidor solo ve piezas con nombres al azar, en una subcarpeta con un nombre al azar, y no puede abrirlas. Un teléfono al que le falta un archivo, como tras restaurar una copia en un teléfono nuevo, lo trae de allí al abrirlo, y solo guarda piezas que se abren con la clave del archivo. Erevos muestra cuánto ha llegado ya, con **Cancelar**: lo que llegó se queda, y la próxima vez solo llega el resto; la música, los vídeos, los PDF y **Abrir con otra aplicación** también lo traen primero. Mientras todo está copiado, las copias de seguridad hechas con el lugar abierto pueden dejar fuera sus piezas, también después de que Erevos vuelva a arrancar, hasta que se añada o se borre un archivo. Tiene su propio interruptor **Por Tor**, desactivado salvo que lo actives: activado, la copia va solo por Tor, diga lo que diga el ajuste de Tor del espacio, así que el servidor no ve tu dirección IP; es más lento y espera mientras Tor arranca. Donde no hay Tor, en la aplicación de escritorio y en la app web, un servidor con él activado no recibe nada. Bajo el servidor, una línea dice cuánto de los archivos propios de esta Colección, cifrados, está en él, y cuándo empezó y terminó la última copia; las fotos de los chats y las copias de seguridad no están entre ellos. Tras cada copia, Erevos vuelve a listar la carpeta, y una parte que no está entera allí vuelve a ir con la siguiente copia. **Comprobar** mira sin cambiar nada: cada parte está ahí, con su tamaño, y 4 de ellas, elegidas al azar, se descargan y se abren con su clave, así que se nota una que el servidor cambió o sustituyó. **Traer de vuelta los archivos que no están en este teléfono** trae al instante cada archivo que no está entero aquí, como tras restaurar una copia en un teléfono nuevo, con **Cancelar**: lo que llegó se queda, y Erevos dice cuántos volvieron y cuántos tampoco tiene enteros el servidor.
+- **En un servidor WebDAV:** en los ajustes de la Colección, **También en un servidor WebDAV** copia los archivos de esa Colección tal como están, cifrados, a una carpeta en un servidor que eliges, Nextcloud, ownCloud o cualquiera que hable WebDAV: da la dirección de la carpeta, un nombre de usuario y, mejor, una contraseña de aplicación, y toca **Conectar**; **Probar la conexión** los comprueba antes. Cada espacio y cada lugar oculto tiene su propia elección y su propio servidor; primero se propone el servidor de las copias de seguridad. Solo va lo que aún no está allí, una pieza cada vez, mientras el lugar está abierto, y sigue donde se quedó si cae la red; un archivo borrado aquí se borra también allí, con la copia siguiente. Nada más de la carpeta se toca, ni siquiera las piezas de archivos que este teléfono no conoce, como las de otro teléfono cuya Colección, restaurada de una copia de seguridad de este, se copia en la misma carpeta. Pero un archivo borrado en un teléfono así se va también del servidor, y de cada teléfono que solo lo tiene allí: tras un traslado, no borres nada en la Colección del teléfono viejo. El servidor solo ve piezas con nombres al azar, en una subcarpeta con un nombre al azar, y no puede abrirlas. Un teléfono al que le falta un archivo, como tras restaurar una copia en un teléfono nuevo, lo trae de allí al abrirlo, y solo guarda piezas que se abren con la clave del archivo; si el servidor no lo tiene entero, Erevos lo dice enseguida y guarda lo que llegó. Erevos muestra cuánto ha llegado ya, con **Cancelar**: lo que llegó se queda, y la próxima vez solo llega el resto; la música, los vídeos, los PDF y **Abrir con otra aplicación** también lo traen primero. Mientras todo está copiado, las copias de seguridad hechas con el lugar abierto pueden dejar fuera sus piezas, también después de que Erevos vuelva a arrancar, hasta que se añada o se borre un archivo. Antes de dejarlas fuera, cada copia de seguridad pregunta al servidor, y las incluye si le falta alguna. Tiene su propio interruptor **Por Tor**, desactivado salvo que lo actives: activado, la copia va solo por Tor, diga lo que diga el ajuste de Tor del espacio, así que el servidor no ve tu dirección IP; es más lento y espera mientras Tor arranca. Donde no hay Tor, en la aplicación de escritorio y en la app web, un servidor con él activado no recibe nada. Bajo el servidor, una línea dice cuánto de los archivos propios de esta Colección, cifrados, está en él, y cuándo empezó y terminó la última copia; las fotos de los chats y las copias de seguridad no están entre ellos. Tras cada copia, Erevos vuelve a listar la carpeta, y una parte que no está entera allí vuelve a ir con la siguiente copia. Un archivo que no está entero ni en este teléfono ni en el servidor se dice por su nombre tras la copia: solo un teléfono que aún lo tenga puede volver a enviarlo allí, y hasta entonces las copias de seguridad incluyen los archivos de esta Colección; si no lo tiene ninguno, bórralo de la Colección. **Comprobar** mira sin cambiar nada: cada parte está ahí, con su tamaño, y 4 de ellas, elegidas al azar, se descargan y se abren con su clave, así que se nota una que el servidor cambió o sustituyó. **Traer de vuelta los archivos que no están en este teléfono** trae al instante cada archivo que no está entero aquí, como tras restaurar una copia en un teléfono nuevo, con **Cancelar**: lo que llegó se queda, y Erevos dice cuántos volvieron y cuántos tampoco tiene enteros el servidor.
 - **Con Nextcloud, como el de LPHL:** en ese formulario, y en **Añadir un servidor** de las copias de seguridad, escribe la dirección de tu Nextcloud en **Tu Nextcloud** y toca **Iniciar sesión con Nextcloud**: inicia sesión en el navegador, como en Fasouli, con Authentik o como se inicie allí, y elige **Conceder acceso**. Erevos obtiene una contraseña de aplicación propia y rellena el formulario con su propia carpeta en tus archivos, **Erevos/Collection** o **Erevos/Backups**, creada si no existe, junto a la de Fasouli, que nunca lee; luego toca **Conectar**. Esa contraseña se retira en Nextcloud → Configuración → Seguridad. El inicio de sesión sigue el interruptor **Por Tor** del servidor para el que se hace: activado, Erevos pregunta a tu Nextcloud solo por Tor, pero la página del navegador en sí va como siempre.
 - **En tus dispositivos vinculados:** en los ajustes de la Colección, **También en mis dispositivos vinculados** envía esa Colección a los [dispositivos vinculados](#devices) de su espacio o lugar oculto, y el interruptor vale para todos. Un archivo añadido, renombrado, movido o borrado en uno lo está en todos. Las miniaturas llegan enseguida; el archivo en sí llega enseguida en la misma Wi-Fi, si no cuando lo abres, desde el servidor WebDAV si la Colección tiene uno, o por el servidor hasta 100 MB. Cada trozo se guarda solo cuando abre con la clave del archivo, y una transferencia cortada sigue desde el trozo que faltaba. Un archivo se borra en otro lugar solo cuando se borra en uno de tus dispositivos, nunca porque falte allí. La Colección de un lugar oculto va solo a los dispositivos vinculados de ese lugar.
 - **Música, vídeos y PDF:** un PDF se lee página a página dentro de Erevos (Android 11 y posteriores), descifrado solo en la memoria. La música y los vídeos se reproducen directamente desde sus trozos cifrados, nunca desde una copia: un vídeo a pantalla completa, la música con las siguientes de la carpeta, sin parar con la pantalla apagada, con reproducir, pausa, siguiente y anterior en la notificación y en la pantalla de bloqueo del teléfono, y solo eso allí. La lista sigue después de que el espacio se bloquee, salvo que **Detener la reproducción cuando el espacio se bloquea** esté activado en los ajustes de la Colección; **Detener** y el botón de pánico la terminan. La notificación solo dice **Reproduciendo**, salvo que **Mostrar el título en la notificación** esté activado. **Abrir con otra aplicación** entrega el archivo a medida que se descifra, sin copia en el teléfono, hasta que salgas de la Colección; la otra aplicación puede quedarse con una propia.
@@ -4025,7 +4032,7 @@ ajustes. Ningún servidor guarda una copia por ti, así que nada pasa solo: lo l
    de todas partes**: eso borra las colas de los servidores que lee el teléfono nuevo.
 
 - **Un teléfono a la vez:** los dos teléfonos leen las mismas colas de los servidores, y un mensaje va a quien lo recoge
-  primero, así que el otro nunca lo recibe. Deja el viejo cerrado desde la copia y bórralo al final.
+  primero, así que el otro nunca lo recibe. Deja el viejo cerrado desde la copia y bórralo al final.{~ Hasta entonces, no borres ningún archivo de su Colección: se iría también del servidor de la Colección, y puede que el teléfono nuevo solo lo tenga allí.}
 - **Tus contactos:** cada espacio conserva su servidor, su token y su servidor de casa, así que no hay nada que escribir de
   nuevo ni invitación que pedir. Tus contactos te escriben como antes.
 - **Chats ocultos:** cada lugar oculto viene con la copia, cada uno con su PIN, y nada en el teléfono nuevo dice que
@@ -4044,7 +4051,7 @@ ajustes. Ningún servidor guarda una copia por ti, así que nada pasa solo: lo l
   guarda para cada teléfono se queda allí, como lo que permite a Erevos{~; el historial de llamadas y sus números
   bloqueados vienen también con **Incluir las llamadas en las copias** activado}.
 - **Falta un archivo:** si falta un archivo de la copia o está dañado, Erevos dice cuál y no cambia nada, a menos que
-  elijas restaurar el resto sin él.
+  elijas restaurar el resto sin él: entonces los chats muestran las fotos que contenía como no presentes en este teléfono.
 - **Si el teléfono viejo se pierde:** restaura tu copia más reciente en el teléfono nuevo cuanto antes, también desde
   tu servidor, y luego toca **El teléfono anterior se perdió** en **Copias de seguridad**, para que no lea nada más
   tuyo en los servidores. Si perdiste la contraseña de la copia, los amigos que guardan sus piezas pueden devolvértela, mira
@@ -4717,7 +4724,7 @@ En Android, **Actualizaciones** dice también qué versiones se ofrecen a este t
   Telegram, Messenger, Signal, Session, Matrix, XMPP y Nostr; versiones 3.1.x). Al principio está elegida la que
   tienes. Cada una es una app aparte, con sus propios datos, así que elegir otra es un traslado, no una actualización:
   **Buscar actualizaciones** la encuentra y pregunta **Pasar a …**. Este Erevos hace entonces una copia de todo,
-  cifrada, aquí en el teléfono (cada espacio, con sus contactos, mensajes y ajustes), y Android instala la otra app
+  cifrada, aquí en el teléfono (cada espacio, con sus contactos, mensajes y ajustes{~, y los archivos de la Colección, también si se deja fuera de las copias de seguridad, salvo que su servidor WebDAV los tenga todos enteros}), y Android instala la otra app
   junto a esta, si no está ya. Ábrela en el plazo de un día: pregunta si traer tus chats y los toma; nada sale del
   teléfono. Los espacios se abren luego con sus contraseñas, como tras cualquier restauración. Los SMS y las llamadas
   del teléfono se quedan en el teléfono: haz de la nueva app la app de SMS y de teléfono, si los usas. Desde que se

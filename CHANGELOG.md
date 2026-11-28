@@ -8,6 +8,113 @@ Until then releases were numbered `0.1.<run of the release workflow>`, so some n
 and 0.1.15 never came out.
 4.0.0-rc.6 is the first release with a macOS build. After 4.0.0-rc.10 comes 6.0.0-rc.1, and after 7.0.2 comes 7.2.0-beta.1 (7.1 and 7.3 are Erevos+). After 7.2.0-rc.2 comes 3.0.0-beta.1: since then the second number says the edition (3.0.x Erevos, 3.1.x Erevos+, 3.2.x Erevos Lite), and What's new in the app starts again there. **Not audited.**
 
+## 3.1.0-rc.5 (2026-11-28)
+
+The fifth release candidate of Erevos+: Erevos 3.0.0-rc.5 with every network.
+
+### For you
+
+- Everything Erevos 3.0.0-rc.5 brought (below), in Erevos+: Back and Next at the first start, with nothing used until
+  **Done** (#79); a chat photo a backup or a move did not bring says it is not on this phone (#80); the Collection asks
+  its server first, and a copy there deletes only what was deleted here; and phones nearby link sooner over Bluetooth
+  (#81).
+
+### Under the hood
+
+- Erevos+ 3.1.0-rc.5 merges Erevos main at 3.0.0-rc.5 (`ec5722dc`). Erevos+'s backups keep the other networks' sign-ins
+  and accounts as before, now beside the Collection check that asks its server first (`checkedCollectionSkips`).
+
+## 3.2.0-rc.5 (2026-11-28)
+
+The fifth release candidate of Erevos Lite: Erevos 3.0.0-rc.5 for Erevos's own chats and calls, with what is below.
+
+### For you
+
+- What Erevos 3.0.0-rc.5 brought: **Back and Next at the first start**: its four steps, **Welcome to Erevos**, **How
+  visible are you?**, **Miss nothing** and **Keep it safe**, now come before the first space opens, and the back arrow
+  beside the main button, or Android's back key, goes back a step with everything as you left it. Nothing of them is
+  used until **Done**, but for the permissions, which Android keeps from the moment you allow them, also when you go
+  back: then the first space opens already as visible as you chose, locked with your password if you typed one, without
+  asking for it again. Should Erevos Lite close in between, it starts again at the step you left, with what you chose,
+  but for the password, which is never kept.
+- And from Erevos 3.0.0-rc.5: **a photo not on this phone says so**: a photo of a chat that a backup or a move did not
+  bring, only its place in the chat, shows **Photo · not on this phone**, and opened, **This photo is not on this
+  phone.**, instead of **Opening the photo…** for ever. And **phones nearby link sooner over Bluetooth**, also when only
+  one of the two sees the other: within a minute or two, instead of up to 12 minutes later.
+
+### Under the hood
+
+- As in Erevos 3.0.0-rc.5: the first start's choices are kept until **Done** only on the device, in its keystore, and
+  the password only in memory; the first space is made at **Done** with its mode written into it, so it reaches no
+  server before then, and with INVISIBLE the place on LPHL's server is asked for only through Tor.
+- As in Erevos 3.0.0-rc.5: over Bluetooth, a phone that sees one whose nonce says it dials, while no link comes for 40
+  seconds, changes its own nonce at once, so either may dial the next time.
+
+## 3.0.0-rc.5 (2026-11-28)
+
+### For you
+
+- **Back and Next at the first start** (#79): all its steps, **Welcome to Erevos**, **What will you use?** (not in
+  Erevos Lite), **How visible are you?**, **Miss nothing** and **Keep it safe**, now come before the first space opens,
+  and the back arrow beside the main button, or Android's back key, goes back a step with everything as you left it:
+  until now the space opened before **How visible are you?**, where the back arrow had nothing behind it. Nothing of
+  them is used until **Done**, but for the permissions, and Erevos as the phone app and the SMS app, which Android keeps
+  from the moment you allow them, also when you go back: then the first space is made and opens already as visible as
+  you chose, locked with your password if you typed one, without asking for it again, and the fingerprint or face,
+  LPHL's server or the page of another server, and the Backups screen follow. Should Erevos close, or Android take it
+  away while its settings show, it starts again at the step you left, with what you chose, but for the password, which
+  is never kept: you type it again. In a browser, notifications while the web app is closed are offered on the home
+  screen once the space is open, as they need its server.
+- **A photo not on this phone says so** (#80): a photo of a chat that a backup or a move did not bring, only its place in
+  the chat, now shows **Photo · not on this phone**, and opened, **This photo is not on this phone.** with only
+  **Close**, and that whoever sent it can send it again, instead of **Opening the photo…** for ever.
+- **The Collection says at once what its server lacks** (#80): a video or another file not on this phone, fetched from
+  the Collection's WebDAV server as it opens, stops at the first piece the server does not have whole and says the file
+  is not on this device, keeping what came before it, instead of asking for each of the other pieces first, one after
+  another, at 0% for minutes over a slow network.
+- **Backups ask the Collection's server first** (#80): a backup, automatic or by hand, leaves out the Collection's files
+  because its WebDAV server has them only once it has listed the server's folder, within a minute, and takes them in
+  should a piece be missing there or of another size; the Backups screen then no longer says they are left out. With the
+  server not answering, a backup leaves them out as before. A move to another edition brings the Collection's files,
+  also when the Collection is kept out of backups, unless its server, asked right then, has them all whole. A copy to
+  the server that finds files whole neither on this phone nor on the server names them, the first three, and says that a
+  phone that still has them can send them there again, and that those no phone has can be deleted from the Collection,
+  which ends it. Moving from another phone, Erevos and Erevos+ now say too not to delete files of the Collection on the
+  old phone: they go from its server too.
+- **Phones nearby link sooner over Bluetooth** (#81): when only one of two phones sees the other, as may happen between a
+  phone without Wi-Fi Aware and a Pixel, they now link within a minute or two, instead of up to 12 minutes later.
+
+### Under the hood
+
+- The first start's choices are kept until **Done** only on the device, in its keystore, written one at a time with the
+  last one last, and taken out at **Done**, or when the start turns into a move from another phone or a linked device
+  instead; the password is held in memory only. At **Done** the first space is made with its mode written into it before
+  it opens, so it reaches no server before then, and with INVISIBLE the place on LPHL's server is asked for only through
+  Tor, once Tor is ready or after two minutes. A first start left half way by an earlier version, with its space open
+  already, goes on as before.
+- A photo read to show and not found is kept as such by its id alone, in memory, while a screen with photos is open, and
+  read again as before; a photo still coming is never read, so never said to be missing.
+- A copy of the Collection to its server no longer counts as whole while a file the catalogue names is whole neither on
+  this phone nor there: until now such a file was left out of the count, the copy counted as whole, and backups and
+  moves left the Collection's files out for the server to give back, which it could not. The mark kept with the server
+  that its copies were whole is then taken out, in the Collection and in this run of Erevos, so backups take the
+  Collection's files until a copy is whole again.
+- That mark, kept in the Collection and so in its backups, may be old: another phone whose Collection copies to the same
+  folder may have deleted pieces there since. So neither a backup nor a move leaves the files out on the mark alone any
+  more: each lists the folder first (PROPFIND), and a piece missing there or of another size takes the mark out.
+- A copy of the Collection to its server deletes there only the chunks of the files deleted here, and no other chunk the
+  catalogue does not name: until now it deleted every such chunk an hour after it first saw it, so another phone whose
+  Collection, restored from an older backup of this one, copies to the same folder could delete there the files only the
+  server kept for this phone, as after a move, while this one still counted its copies as whole. The ids of the files
+  deleted here, and of those a linked device deleted, are kept with the server, sealed in the Collection and so in its
+  backups, until a copy has deleted them there, also while copying is off or the server cannot be reached; a server
+  given again at the same address keeps them, as a linked device does when the server's password changes. A chunk left
+  there by a file this phone never deleted stays.
+- Over Bluetooth the phone with the lower random number (nonce) dials. One that sees a phone whose nonce says it dials,
+  while no Bluetooth link is up and no phone connects for 40 seconds, now changes its own nonce at once instead of at the
+  next turn, 9 to 12 minutes later, so either may dial the next time: once in 40 seconds at most, within Android's limit
+  on scans started.
+
 ## 3.1.0-rc.4 (2026-11-27)
 
 The fourth release candidate of Erevos+: Erevos 3.0.0-rc.4 with every network, with what is below.

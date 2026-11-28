@@ -13,6 +13,8 @@ export const setupText: Record<string, string> = {
   'Open Backups': 'Backups öffnen',
   'One phone at a time: after the backup, do not open Erevos on the old phone, and delete it there once new messages come here.':
     'Immer nur ein Telefon: Öffne Erevos nach dem Backup nicht auf dem alten Telefon und lösche es dort, sobald neue Nachrichten hier ankommen.',
+  'Do not delete files of the Collection on the old phone either: they go from its server too, and this phone may have them only there.':
+    'Lösche auch keine Dateien der Sammlung auf dem alten Telefon: Sie verschwinden auch von ihrem Server, und dieses Telefon hat sie vielleicht nur dort.',
   'On the old phone: Settings → Data and devices → Backups → Make a backup. Copy it here with every file whose name starts as its name, all in one folder, then restore it. A backup on your server needs no copying.':
     'Auf dem alten Telefon: Einstellungen → Daten und Geräte → Backups → Backup erstellen. Kopiere es hierher, mit jeder Datei, deren Name wie sein Name beginnt, alles in einem Ordner, und stelle es dann wieder her. Ein Backup auf deinem Server muss nicht kopiert werden.',
   'Start without a backup': 'Ohne Backup anfangen',
@@ -100,4 +102,7 @@ export const setupText: Record<string, string> = {
   'What you leave off does not run at all. Change them any time.':
     'Was du ausgeschaltet lässt, läuft gar nicht. Du kannst es jederzeit ändern.',
   'Other networks': 'Andere Netzwerke',
+  'Another server · you set it once the setup is done': 'Anderer Server · du richtest ihn ein, sobald du fertig bist',
+  'Erevos closed before the password was kept: type it again.': 'Erevos wurde geschlossen, bevor das Passwort gespeichert war: Gib es noch einmal ein.',
+  'To open it with your fingerprint or face too, turn that on here.': 'Um es auch mit Fingerabdruck oder Gesicht zu öffnen, schalte das hier ein.',
 };

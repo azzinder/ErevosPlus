@@ -80,31 +80,39 @@ iPhone. If you are new to it, just open it: at its first start, as below, Erevos
 LPHL's server by itself, with no phone number, email or account. An invite from someone who uses it, one QR code or
 link, brings you in with them as a contact at once (see Inviting someone new, under [Chat through a server](#relay)).
 
-The very first time Erevos starts, it sets itself up in a few short steps, with a dot for each. Before its first space
-opens: **Welcome to Erevos**, with what you do not give (no phone number, email, user name or account: you add people
-with a QR code or a link) and a name for your contacts if you want one, with the language at the top{~; then **What
-will you use?**, the modules (see [Modules](#modules)): what you turn off does not run at all. Erevos's chats, the
-Phone, the SMS and the Collection are on at first}{+, the other networks, under **Other networks**, off}. Then, in the
-space:
+The very first time Erevos starts, it sets itself up in a few short steps, with a dot for each, all of them before its
+first space opens: **Welcome to Erevos**, with what you do not give (no phone number, email, user name or account: you
+add people with a QR code or a link) and a name for your contacts if you want one, with the language at the top{~; then
+**What will you use?**, the modules (see [Modules](#modules)): what you turn off does not run at all. Erevos's chats,
+the Phone, the SMS and the Collection are on at first}{+, the other networks, under **Other networks**, off}. Then:
 
-1. **How visible are you?**: the three choices of [How visible are you?](#direct), with SPEED chosen already. As you
-   continue, Erevos takes a place for your messages on LPHL's server by itself, with no invite and no account (see
-   **An open place** under [Chat through a server](#relay)), unless the invite Erevos was opened with brings a server
-   of its own. **Another server (for advanced users)**, under the choices, opens the other ways in: an account at a
-   server, or a server of your own.
-2. **Miss nothing**: every permission Erevos asks for, in five groups by what they are for (Notices, Calls, Messages,
-   In the background, Reminders), with how many are allowed. **Allow all** asks the questions Android asks in Erevos
-   itself first{~, then for Erevos as the phone app and as the SMS app}, then opens each screen of Android's settings
-   in turn, as you come back from the one before; **Continue without them** leaves them for **Settings** → **General**
-   → **Permissions**. In a browser the step has what the browser asks about; the computer app has no such step.
+1. **How visible are you?**: the three choices of [How visible are you?](#direct), with SPEED chosen already. Once the
+   steps are done, Erevos takes a place for your messages on LPHL's server by itself, with no invite and no account (see
+   **An open place** under [Chat through a server](#relay)), unless the invite Erevos was opened with brings a server of
+   its own. **Another server (for advanced users)**, under the choices, chooses the other ways in instead, an account at
+   a server or a server of your own, whose page opens once the steps are done; **Use LPHL’s server** goes back to
+   LPHL's.
+2. **Miss nothing**: every permission Erevos asks for, in five groups by what they are for (Notices, Calls, Messages, In
+   the background, Reminders), with how many are allowed. **Allow all** asks the questions Android asks in Erevos itself
+   first{~, then for Erevos as the phone app and as the SMS app}, then opens each screen of Android's settings in turn,
+   as you come back from the one before; **Continue without them** leaves them for **Settings** → **General** →
+   **Permissions**. In a browser the step has what the browser asks about, but for notifications while the web app is
+   closed, which go through the server: the home screen offers them once the steps are done. The computer app has no
+   such step.
 3. **Keep it safe**: a password for Erevos, typed twice, with a meter and four tips for a stronger one, the fingerprint
    or face, and where automatic backups go: **On this device**, in a folder you choose, **WebDAV** (Nextcloud,
    ownCloud and others), or on Android **Google Drive**, which first says what Google then knows, each set up on the
    Backups screen that **Done** opens (see [Backups](#backup)).
 
-Then the home screen says **Ready**, with your name, and offers **They are beside me** and **They are far away** for
-your first contact, with what a free place on LPHL's server may do each day and a line for a permission still missing.
-Until **Done**, the steps show again when Erevos starts. Opened with an invite, Erevos shows it once the steps are done.
+The back arrow, beside the main button on every step after the first, and Android's back key go back a step, with
+everything as you left it, and nothing of it is used until **Done**, but for the permissions{~, with Erevos as the phone
+app and as the SMS app}, which Android keeps from the moment you allow them. Then the first space opens already as
+visible as you chose, locked with your password if you typed one, which it does not ask for again, and with the
+fingerprint or face turned on if you chose it. The home screen says **Ready**, with your name, and offers **They are
+beside me** and **They are far away** for your first contact, with what a free place on LPHL's server may do each day
+and a line for a permission still missing. Until **Done**, Erevos starts again at the step you left, with what you
+chose, but for the password, which is never kept: you type it again. Opened with an invite, Erevos shows it once the
+steps are done.
 
 - **The name:** it is not a user name: no one searches for it, and it need not be unique. It goes, encrypted, only to
   those you add, and **My name** under Settings → Privacy and security changes it.
@@ -404,7 +412,7 @@ It looks only once **Look for phones nearby** is on, under **For advanced users*
   minute in every five, and on the same Wi-Fi it hears the others twenty seconds in every two minutes. A phone nearby
   may so be found a few minutes later; links that are up stay up, and once Erevos shows it looks as often as before.
 - **Range:** a few tens of metres in the open, less through walls.
-- **Wi-Fi Aware:** faster, but not every phone has it. Bluetooth works on all of them. To stop it, turn off **Look
+- **Wi-Fi Aware:** faster, but not every phone has it. Bluetooth works on all of them; over it two phones link even when only one of them sees the other, a minute or two later. To stop it, turn off **Look
   with Wi-Fi Aware**, above **Find Erevos on the same Wi-Fi**.
 - **The same Wi-Fi or a hotspot:** phones on one Wi-Fi, or on one phone's hotspot, find each other and talk directly,
   even when that Wi-Fi has no internet; the desktop app too. If Android asks whether to stay on a Wi-Fi with no
@@ -605,7 +613,7 @@ A server that needs a token lets a phone in four ways. Each way ends with a toke
 runs the server can take any one phone out alone.
 
 - **An open place:** a server that gives them, as LPHL's does, gives a phone with no place there one by itself, with no
-  invite and no account. At the first start, once you choose how visible you are, Erevos takes one on LPHL's server and
+  invite and no account. At the first start, once its steps are done, Erevos takes one on LPHL's server and
   makes your queue there (see [Getting started](#start)); **Use LPHL’s server**, on the home screen of a space with no
   server and no chats, takes one too. The phone makes its token itself and gives the server only its SHA-256. Such a
   place is for your own chats: it cannot invite or lend places. Each day it may make 20 queues, move 50 MB of files
@@ -3451,7 +3459,7 @@ The Collection is an encrypted place for your photos, files and folders, in ever
 - **Out of the Collection:** a photo opens on the whole screen, to swipe and zoom, with **Send to a chat**, **Save to phone**, **Information** and **Delete**. Saving to the phone, or opening a file with another app, takes it out unencrypted, and Erevos says so first. Sending to a chat leaves the Collection's copy where it is. From a hidden place's Collection, files go only to the chats and groups of that hidden place, never to the space's, and the space's Collection never to a hidden place's. Swipe, or use the arrows, for the next photo or the one before; **Slideshow** at the top shows them one after the other, every 4 seconds, till a tap.
 - **From a chat:** **+** under the message field, then **Collection**, opens the Collection of that chat's place: tap the photos or files to send, then **Send**, and they go in that chat.
 - **Backups:** a backup holds the Collection with the rest of the phone. **Settings** → **Data and devices** → **Collection**, or the three dots in the Collection, can leave that Collection out of the backups made while it is open: each Collection has its own choice.
-- **On a WebDAV server:** in the Collection's settings, **Also on a WebDAV server** copies that Collection's files as they are, still encrypted, to a folder on a server you choose, Nextcloud, ownCloud or any that speaks WebDAV: give the folder's address, a user name and, best, an app password, then tap **Connect**; **Test the connection** checks them first. Each space and hidden place has its own choice and server; the backups' server is offered first. Only what is not there yet goes, a piece at a time, while the place is open, going on where it stopped after the network drops, and a file deleted here is deleted there too; nothing else in the folder is touched. The server sees only pieces with random names, in a subfolder with a random name, and cannot open them. A phone that lacks a file, as after a backup restored on a new phone, fetches it from there as it opens, and keeps only pieces that open with the file's key. Erevos shows how much of it has come, with **Cancel**: what came stays, and the next time only the rest comes; music, videos, PDFs and **Open with another app** fetch it first too. While everything is copied, backups made while the place is open may leave its pieces out, after Erevos starts again too, until a file is added or deleted. It has a **Through Tor** switch of its own, off unless you turn it on: with it on, the copy goes only through Tor, whatever the space's Tor setting, so the server does not see your IP address; it is slower, and waits while Tor starts. Where there is no Tor, in the desktop app and the web app, a server with it on gets nothing. Under the server, a line says how much of this Collection's own files, encrypted, is on it, and when the last copy began and ended; the chats' photos and backups are not among them. After each copy Erevos lists the folder again, and a piece that is not there whole goes again with the next copy. **Check** looks without changing anything: every piece is there, of its size, and 4 of them, picked at random, are fetched and open with their key, so one the server changed or swapped shows. **Bring back the files not on this phone** fetches at once every file not whole here, as after a backup restored on a new phone, with **Cancel**: what came stays, and Erevos says how many came back and how many the server does not have whole either.
+- **On a WebDAV server:** in the Collection's settings, **Also on a WebDAV server** copies that Collection's files as they are, still encrypted, to a folder on a server you choose, Nextcloud, ownCloud or any that speaks WebDAV: give the folder's address, a user name and, best, an app password, then tap **Connect**; **Test the connection** checks them first. Each space and hidden place has its own choice and server; the backups' server is offered first. Only what is not there yet goes, a piece at a time, while the place is open, going on where it stopped after the network drops, and a file deleted here is deleted there too, with the next copy; nothing else in the folder is touched, not even the pieces of files this phone does not know, as those of another phone whose Collection, restored from a backup of this one, copies to the same folder. But a file deleted on such a phone goes from the server too, and from every phone that has it only there: after a move, delete nothing in the old phone's Collection. The server sees only pieces with random names, in a subfolder with a random name, and cannot open them. A phone that lacks a file, as after a backup restored on a new phone, fetches it from there as it opens, and keeps only pieces that open with the file's key; should the server not have it whole, Erevos says so at once, keeping what came. Erevos shows how much of it has come, with **Cancel**: what came stays, and the next time only the rest comes; music, videos, PDFs and **Open with another app** fetch it first too. While everything is copied, backups made while the place is open may leave its pieces out, after Erevos starts again too, until a file is added or deleted. Before leaving them out, each backup asks the server, and takes them in should it lack any. It has a **Through Tor** switch of its own, off unless you turn it on: with it on, the copy goes only through Tor, whatever the space's Tor setting, so the server does not see your IP address; it is slower, and waits while Tor starts. Where there is no Tor, in the desktop app and the web app, a server with it on gets nothing. Under the server, a line says how much of this Collection's own files, encrypted, is on it, and when the last copy began and ended; the chats' photos and backups are not among them. After each copy Erevos lists the folder again, and a piece that is not there whole goes again with the next copy. A file whole neither on this phone nor on the server is named after the copy: only a phone that still has it can send it there again, and until then backups take this Collection's files; if none has it, delete it from the Collection. **Check** looks without changing anything: every piece is there, of its size, and 4 of them, picked at random, are fetched and open with their key, so one the server changed or swapped shows. **Bring back the files not on this phone** fetches at once every file not whole here, as after a backup restored on a new phone, with **Cancel**: what came stays, and Erevos says how many came back and how many the server does not have whole either.
 - **With Nextcloud, as LPHL’s:** in that form, and in the backups’ **Add a server**, type your Nextcloud’s address under **Your Nextcloud** and tap **Sign in with Nextcloud**: sign in in the browser, as Fasouli does, through Authentik or however it signs in, and choose **Grant access**. Erevos gets an app password of its own and fills the form with its own folder in your files, **Erevos/Collection** or **Erevos/Backups**, made if it is not there, beside Fasouli’s, which it never reads; then tap **Connect**. Take that app password back in Nextcloud → Settings → Security. The sign-in follows the **Through Tor** switch of the server it signs in for: with it on, Erevos asks your Nextcloud only through Tor, but the browser page itself goes as the browser always does.
 - **On your linked devices:** in the Collection's settings, **On my linked devices too** sends that Collection to the [linked devices](#devices) of its space or hidden place, and the switch goes to all of them. A file added, renamed, moved or deleted on one is so on all. Small pictures come at once; a file itself comes at once on the same Wi-Fi, else when you open it, from the WebDAV server if the Collection has one, or through the server up to 100 MB. Each piece is kept only once it opens with the file's key, and a transfer cut off goes on from the piece that was missing. A file is deleted elsewhere only when it is deleted on one of your devices, never because it is missing there. A hidden place's Collection goes only to that place's own linked devices.
 - **Music, videos and PDFs:** a PDF reads page by page inside Erevos (Android 11 and later), decrypted in memory only. Music and videos play straight from their encrypted pieces, never from a copy: a video on the whole screen, music with the next ones in the folder, going on with the screen off, with play, pause, next and previous in the notification and on the phone's lock screen, and only those there. The list goes on after the space locks, unless **Stop playing when the space locks** is on in the Collection's settings; **Stop** and the panic button end it. The notification says only **Playing** unless **Show the title in the notification** is on. **Open with another app** hands the file over as it is decrypted, with no copy on the phone, until you leave the Collection; the other app may keep one of its own.
@@ -3722,7 +3730,7 @@ keeps a copy of it for you, so nothing comes over by itself: the backup carries 
    everywhere**: that deletes the server queues the new phone reads.
 
 - **One phone at a time:** both phones read the same server queues, and a message goes to whichever takes it first,
-  so the other never gets it. Keep the old one closed from the backup on, and wipe it at the end.
+  so the other never gets it. Keep the old one closed from the backup on, and wipe it at the end.{~ Until then, delete no file of its Collection: it would go from the Collection's server too, and the new phone may have it only there.}
 - **Your contacts:** each space keeps its server, its token and its home server, so there is nothing to type again and
   no invite to ask for. Your contacts write to you as before.
 - **Hidden chats:** every hidden place comes with the backup, each with its PIN, and nothing on the new phone tells
@@ -3739,7 +3747,7 @@ keeps a copy of it for you, so nothing comes over by itself: the backup carries 
   What Android keeps for each phone stays there, as what it lets Erevos do{~; the call history and its blocked numbers
   come too with **Put the calls in backups** on}.
 - **A file missing:** with a file of the backup missing or damaged, Erevos says which and changes nothing, unless you
-  choose to restore the rest without it.
+  choose to restore the rest without it: then the chats show the photos it held as not on this phone.
 - **If the old phone is lost:** restore your newest backup on the new phone as soon as you can, from your server too,
   then tap **The old phone was lost** under **Backups**, so it reads nothing more of yours on the servers.
   If you lost the backup's password, friends holding its pieces can give it back, see
@@ -4360,7 +4368,7 @@ On Android, **Updates** also says which releases are offered to this phone:
   Signal, Session, Matrix, XMPP and Nostr; versions 3.1.x). The one you have is chosen at first. Each is an app of its
   own, with its own data, so choosing another is a move, not an update: **Check for updates** finds it and asks **Move
   to …**. This Erevos then makes a copy of everything, encrypted, here on the phone (every space, with its contacts,
-  messages and settings), and Android installs the other app beside this one, if it is not there already. Open it
+  messages and settings{~, and the Collection's files, also when it is kept out of backups, unless its WebDAV server has them all whole}), and Android installs the other app beside this one, if it is not there already. Open it
   within a day: it asks whether to bring your chats, and takes them; nothing leaves the phone. The spaces then open
   with their passwords, as after any restore. The phone's SMS and calls stay in the phone: make the new app the SMS
   and phone app, if you use them. From the moment the move is made, the old app receives and sends nothing and shows

@@ -30,13 +30,43 @@ export const NEXT: Changes = {
 
 export const VERSIONS: WhatsNew[] = [
   {
+    version: '3.1.0-rc.5',
+    forYou: [
+      mark("**Release candidate 5**: Erevos+ with everything Erevos 3.0.0-rc.5 brought: Back and Next at the first start, a chat photo that is not on this phone says so, the Collection asks its server first, and phones nearby link sooner over Bluetooth."),
+    ],
+    underTheHood: [],
+  },
+  {
+    version: '3.2.0-rc.5',
+    forYou: [
+      mark("**Release candidate 5**: Erevos Lite with what Erevos 3.0.0-rc.5 brought to its chats: Back and Next at the first start, whose four steps now all come before the first space opens, with nothing used until **Done** but the permissions, which Android keeps from the moment you allow them; the space then opens already as visible as you chose and locked with your password if you typed one, without asking for it again. See [Getting started](#start)."),
+      mark("**And from Erevos 3.0.0-rc.5**: a photo of a chat that a backup or a move did not bring says it is not on this phone, instead of **Opening the photo…** for ever, and phones nearby link sooner over Bluetooth, also when only one of the two sees the other."),
+    ],
+    underTheHood: [],
+  },
+  {
+    version: '3.0.0-rc.5',
+    forYou: [
+      mark("**Back and Next at the first start**: all its steps now come before the first space opens, and the back arrow, or Android's back key, goes back a step with everything as you left it. Until **Done**, nothing is used but the permissions, which Android keeps from the moment you allow them; then the space opens already as visible as you chose, locked with your password if you typed one, without asking for it again. Should Erevos close in between, it starts again at the step you left. See [Getting started](#start)."),
+      mark("**A photo not on this phone says so**: a photo of a chat that a backup or a move did not bring, only its place in the chat, now shows **Photo · not on this phone**, and opened says so too, instead of **Opening the photo…** for ever."),
+      mark("**The Collection says at once what its server lacks**: a file not on this phone, fetched from the Collection's server as it opens, stops at the first piece the server does not have and says so, instead of staying at 0% for minutes. See [Collection](#collection)."),
+      mark("**Backups ask the Collection's server first**: before a backup leaves out the Collection's files because its WebDAV server has them, Erevos now asks the server, and takes them in should it lack any. A move to another edition brings them, also when the Collection is kept out of backups, unless the server, asked right then, has them all whole. A copy to the server says how many files are whole neither on this phone nor on the server. See [Collection](#collection)."),
+      mark("**Phones nearby link sooner over Bluetooth**, also when only one of the two sees the other: within a minute or two, instead of up to 12 minutes. See [Chat with a nearby phone](#nearby)."),
+    ],
+    underTheHood: [
+      mark("Until **Done**, the first start's choices are kept only on this device and the password only in memory; the first space is made then, already as visible as chosen, so it reaches no server before, and with INVISIBLE only through Tor."),
+      mark("A copy to the Collection's server now deletes there only the files deleted here, never pieces it does not know: another phone whose Collection, restored from a backup of this one, copies to the same folder could until now delete there the files only the server kept for this phone."),
+      mark("Over Bluetooth, the phone with the lower random number dials: one that sees a phone that should dial it, while no phone connects for 40 seconds, now takes a new number at once instead of 9 to 12 minutes later, so that one of the two dials."),
+    ],
+  },
+  {
     version: '3.1.0-rc.4',
     forYou: [
       mark("**Release candidate 4**: Erevos+ with everything Erevos 3.0.0-rc.4 brought, and what is below."),
       mark("**INVISIBLE for every network**: in Erevos+, in a space on **INVISIBLE** every account of the other networks goes only through Tor too, whatever its own Tor choice, and none of their calls goes or rings. See [How visible are you?](#direct)."),
-    mark("**Messenger's chats read elsewhere are read here too**: in Erevos+, a Messenger message you read in **In its case**, on Facebook or in Messenger's own app no longer stays unread in Erevos+."),
-    mark("**Messenger's case no longer locks you out**: in Erevos+, after half a minute in Messenger **In its case**, or on Facebook, Erevos+ no longer locks as if you had left it, nor closes the page. The lock's time now counts only from when you leave Erevos+ itself."),
-    mark("**Telegram and Messenger in backups**: in Erevos+, a backup now holds Messenger's sign-in and each space's Telegram sign-in, encrypted, and after a restore they are signed in again; their chats come back as far as each network keeps them. Use such a sign-in on one phone only: on the old phone delete Erevos+, but do not sign out there, or the new phone is signed out too. See [Backups](#backup)."),
+      mark("**Messenger's chats read elsewhere are read here too**: in Erevos+, a Messenger message you read in **In its case**, on Facebook or in Messenger's own app no longer stays unread in Erevos+."),
+      mark("**Messenger's case no longer locks you out**: in Erevos+, after half a minute in Messenger **In its case**, or on Facebook, Erevos+ no longer locks as if you had left it, nor closes the page. The lock's time now counts only from when you leave Erevos+ itself."),
+      mark("**Telegram and Messenger in backups**: in Erevos+, a backup now holds Messenger's sign-in and each space's Telegram sign-in, encrypted, and after a restore they are signed in again; their chats come back as far as each network keeps them. Use such a sign-in on one phone only: on the old phone delete Erevos+, but do not sign out there, or the new phone is signed out too. See [Backups](#backup)."),
     ],
     underTheHood: [],
   },
