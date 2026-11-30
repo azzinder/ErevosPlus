@@ -67,10 +67,6 @@ export const cloudBackup: Record<string, string> = {
     "Automatische Backups brauchen einen Ordner auf {device}: Wähle einen.",
   "Sent a backup to {server}.":
     "Backup an {server} gesendet.",
-  "Making the backup: photos, files and voice messages, {percent}%…":
-    "Backup wird erstellt: Fotos, Dateien und Sprachnachrichten, {percent} %…",
-  "Putting back photos, files and voice messages: {percent}%…":
-    "Fotos, Dateien und Sprachnachrichten werden wiederhergestellt: {percent} %…",
   "Choose the files":
     "Dateien wählen",
   "Choose the folder":
@@ -300,4 +296,17 @@ export const cloudBackup: Record<string, string> = {
     "Nicht mehr an Google Drive gesendet",
   "The Erevos from F-Droid keeps to services anyone may run, so it sends no backups to Google Drive. Those already there stay until you delete them. Stop sending also takes back, at Google, Erevos's access to your Google Drive.":
     "Das Erevos aus F-Droid bleibt bei Diensten, die jeder selbst betreiben kann, daher sendet es keine Backups an Google Drive. Die schon dort sind, bleiben, bis du sie löschst. „Nicht mehr senden“ nimmt Erevos außerdem bei Google den Zugriff auf dein Google Drive wieder.",
+  "The server stopped waiting: the connection was too slow (408). Send again on a faster connection.":
+    "Der Server hat aufgehört zu warten: Die Verbindung war zu langsam (408). Sende es noch einmal über eine schnellere Verbindung.",
+  "The server keeps a file there, or the folder, locked (423), as a server may for up to an hour after it cut an upload off. Try again later, on a fast connection.":
+    "Der Server hält dort eine Datei oder den Ordner gesperrt (423), wie es ein Server bis zu einer Stunde lang tun kann, nachdem er ein Hochladen abgebrochen hat. Versuche es später noch einmal, über eine schnelle Verbindung.",
+  "Backup progress": "Fortschritt der Backups",
+  "Restoring the backup…":
+    "Backup wird wiederhergestellt…",
+  "Putting back photos, files and voice messages…":
+    "Fotos, Dateien und Sprachnachrichten werden wiederhergestellt…",
+  "Putting back chats, contacts and settings…":
+    "Chats, Kontakte und Einstellungen werden wiederhergestellt…",
+  "Keep Erevos open until it is done: then it opens again as the backup has it.":
+    "Lass Erevos offen, bis es fertig ist: Dann öffnet es sich wieder so, wie das Backup es hat.",
 };

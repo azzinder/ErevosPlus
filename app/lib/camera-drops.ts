@@ -29,7 +29,8 @@ export type DroppedItem = { name: string; mime: string; kind: FileKind; w?: numb
  * Encrypts what the camera took into chunks, as a file of the Collection is, and seals its key for
  * the space whose public key is `to`, with its small picture (`thumb`, a JPEG) when there is one.
  * The chunks are noted as being written until their note is kept (lib/pending-chunks.ts), so an
- * Erevos that stops in between leaves none of them. If any of it cannot be kept, nothing is.
+ * Erevos that stops in between leaves none of them. If any of it cannot be kept, nothing is. Those
+ * who listen (onDropKept) are told once it is kept.
  */
 export async function keepDropped(to: Uint8Array, source: Source, item: DroppedItem, thumb?: Uint8Array, at = Date.now()): Promise<void> {
   if (source.size > MAX_COLLECTION_FILE) throw new CollectionFileTooLargeError();
@@ -48,9 +49,46 @@ export async function keepDropped(to: Uint8Array, source: Source, item: DroppedI
   }
   // Named by their note from now on: no start deletes them.
   await releaseChunks([file.id, ...(small ? [small.id] : [])]).catch(() => undefined);
+  for (const listen of [...keeps]) {
+    try {
+      listen();
+    } catch {
+      // A listener's trouble is its own.
+    }
+  }
 }
 
 let taking: Promise<number> = Promise.resolve(0);
+const comings = new Set<(place: CollectionPlace, came: number) => void>();
+
+/**
+ * Tells `listen` each time what the camera took while Erevos was locked comes into a Collection
+ * (takeDrops), with whose and how many: a screen that read the list before it came in, as the
+ * Collection may as the password opens the space and then the Collection, reads it again.
+ * Returns how to stop.
+ */
+export function onDropsTaken(listen: (place: CollectionPlace, came: number) => void): () => void {
+  comings.add(listen);
+  return () => {
+    comings.delete(listen);
+  };
+}
+
+const keeps = new Set<() => void>();
+
+/**
+ * Tells `listen` each time the camera kept one more photo or video with Erevos locked
+ * (keepDropped). One still being kept as the password opened the space was not there yet when the
+ * space, and then the Collection, looked for what waits, and came in only at some later opening:
+ * the Collection looks again as it is kept. Returns how to stop.
+ */
+export function onDropKept(listen: () => void): () => void {
+  keeps.add(listen);
+  return () => {
+    keeps.delete(listen);
+  };
+}
+
 
 /**
  * What the camera took while Erevos was locked comes into the Collection of the space open now
@@ -60,7 +98,8 @@ let taking: Promise<number> = Promise.resolve(0);
  * A note another space's key does not open is left for its space. One of this space's that is
  * not as the camera writes it, or whose chunks are gone (a backup restored since), goes with what
  * chunks it names. Should the catalogue not be saved, the note stays, and is tried again the next
- * time; one whose file the Collection has already is not added twice. One run at a time.
+ * time; one whose file the Collection has already is not added twice. One run at a time. Those
+ * who listen (onDropsTaken) are told when any came in.
  */
 export function takeDrops(place: CollectionPlace): Promise<number> {
   const run = taking
@@ -88,6 +127,14 @@ export function takeDrops(place: CollectionPlace): Promise<number> {
         await forgetDrop(name);
         came++;
       }
+      if (came > 0)
+        for (const listen of [...comings]) {
+          try {
+            listen(place, came);
+          } catch {
+            // A listener's trouble is its own.
+          }
+        }
       return came;
     });
   taking = run;

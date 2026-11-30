@@ -5,20 +5,27 @@
 import { useSyncExternalStore } from 'react';
 
 import type { Checked } from './backup-check';
+import { backupProgress, backupProgressEnded } from './backup-notice';
 
 // A backup into a folder being made (Settings → Backups → Make a backup): how far it is, and what
 // came of it, kept outside the screen. So leaving the screen, or Erevos, while it is made and
-// coming back shows it still going, and then how it ended, as if the screen had stayed open.
+// coming back shows it still going, and then how it ended, as if the screen had stayed open. A
+// backup being restored says how far it is the same way (`restoring`), under Restore a backup and
+// in its own notice, until Erevos closes the space to open the backup's.
 //
 // Only in the space it was begun in. What came of it names the backup's file and folder, and counts
 // the phone's SMS and calls: a space opened after that one closed is shown none of it, nor that a
 // backup is being made. So when the space closes (app/_layout.tsx closeSpace) all of it goes, and a
 // backup still being made then ends unseen: what it says is kept only in the turn it began in, and
-// the phone's notice that names the backup (lib/backup-notice.ts) is not shown for it either.
+// the phone's notice that names the backup (lib/backup-notice.ts) is not shown for it either. How
+// far it is shows in Android's notification area as well (backupProgress), until it ends or its
+// space closes.
 
 export interface Making {
   step: string;
   percent: number | null;
+  /** A backup being restored, not made. */
+  restoring?: boolean;
 }
 
 export interface MadeNote {
@@ -65,7 +72,10 @@ export function beginBackupMaking(): BackupTold {
   const mine = turn;
   return {
     making: (making) => {
-      if (mine === turn) set({ ...state, making });
+      if (mine !== turn) return;
+      set({ ...state, making });
+      if (making) backupProgress(making.step, making.percent, making.restoring === true);
+      else backupProgressEnded();
     },
     note: (note) => {
       if (mine === turn) set({ ...state, note });
@@ -82,6 +92,7 @@ export function clearBackupMadeNote(): void {
 /** The space closed: nothing of a backup made in it stays, and one still being made says no more. */
 export function forgetBackupMaking(): void {
   turn++;
+  backupProgressEnded();
   if (state !== NOTHING) set(NOTHING);
 }
 

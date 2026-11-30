@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AppState, BackHandler, FlatList, Image, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -26,7 +26,7 @@ import { CAN_EDIT, editPhoto, type Cut, type Turn } from '../lib/collection-edit
 import { cleanedPhoto, itemPlace } from '../lib/collection-export';
 import { copyToSend, dropOpened, openBytesWithOtherApp, openWithOtherApp } from '../lib/collection-out';
 import { placeShown, usePlayer } from '../lib/collection-play';
-import { takeDrops } from '../lib/camera-drops';
+import { onDropKept, onDropsTaken, takeDrops } from '../lib/camera-drops';
 import { spaceCollection, useCollectionPlace } from '../lib/collection-place';
 import { enterHiddenScreen } from '../lib/hidden-contacts';
 import { fileLook, folderTiles, folderTilesFor, gridEntries, inFolder, isPhoto, playKind, search, tabOf, type FileLook, type FileTab, type GridEntry } from '../lib/collection-view';
@@ -311,20 +311,30 @@ function OpenCollection() {
       setNote(errorText(error));
     }
   }, [place]);
-  useEffect(() => {
-    void reload();
-  }, [reload]);
+  // Read as the screen shows, and again each time it shows anew: back from the Collection's
+  // settings, what they changed holds at once, as deleting the gallery's originals after an import,
+  // which until now held only once the Collection was opened again.
+  useFocusEffect(
+    useCallback(() => {
+      void reload();
+    }, [reload]),
+  );
   // What the camera took for this space while Erevos was locked comes in as it opens, should it
-  // not have yet (lib/camera-drops.ts): the list is read again then.
+  // not have yet (lib/camera-drops.ts), and the list is read again whenever some comes in: once
+  // the password is given, Erevos opens the Collection, and what the space brings in as it opens
+  // may well come only after this screen read its list, which then showed without it until the
+  // Collection was opened again. A photo or video the camera was still keeping as the password was
+  // given comes in once it is kept.
   useEffect(() => {
     if (!place || inHidden || !CAN_TAKE_PHOTO) return;
-    let live = true;
-    takeDrops(place).then(
-      (came) => live && came > 0 && void reload(),
-      () => undefined,
-    );
+    const stop = onDropsTaken((into) => {
+      if (into.holder === place.holder && into.space === place.space) void reload();
+    });
+    const stopKept = onDropKept(() => void takeDrops(place).catch(() => undefined));
+    takeDrops(place).catch(() => undefined);
     return () => {
-      live = false;
+      stop();
+      stopKept();
     };
   }, [place, inHidden, reload]);
 
@@ -567,7 +577,7 @@ function OpenCollection() {
 
   if (inHidden && !place) {
     return (
-      <View style={[styles.screen, styles.closed, { paddingTop: insets.top + space.xl }]}>
+      <View style={[styles.screen, styles.closed, { paddingTop: space.xl }]}>
         <Text tone="muted">{t('The hidden chats are closed.')}</Text>
         <Button title={t('Back')} kind="secondary" compact onPress={back} />
       </View>
@@ -575,7 +585,7 @@ function OpenCollection() {
   }
   if (!CAN_COLLECT) {
     return (
-      <View style={[styles.screen, styles.closed, { paddingTop: insets.top + space.xl }]}>
+      <View style={[styles.screen, styles.closed, { paddingTop: space.xl }]}>
         <Text tone="muted">{t('The Collection is on the phone only.')}</Text>
       </View>
     );
@@ -737,8 +747,10 @@ function OpenCollection() {
 
   const bottomRoom = insets.bottom + 96;
 
+  // The screen's backdrop already starts below the status bar (components/backdrop.tsx), so the
+  // Collection does not add it again (#85).
   return (
-    <View style={[styles.screen, { paddingTop: insets.top }]}>
+    <View style={styles.screen}>
       {header}
       {tab === 'photos' ? (
         <FlatList

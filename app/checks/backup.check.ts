@@ -14,7 +14,7 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync, utimesSync, writeFileSy
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { test } from 'node:test';
+import { mock, test } from 'node:test';
 
 import { decryptBytes, encryptBytes, HARD, hardCost, nodeStyleGcm, randomBytes, setGcm, setHardCost, setPbkdf2, sha256Bytes, toHex, utf8Decode, utf8Encode, webCryptoPbkdf2 } from '../lib/crypto';
 import { SmsLink } from '../lib/sms-link';
@@ -62,6 +62,7 @@ import {
   CloudError,
   cloudParts,
   cloudServer,
+  cloudStatusText,
   cloudThroughTor,
   fetchFromCloud,
   listCloud,
@@ -76,6 +77,7 @@ import {
   startCloudBackup,
   stopCloudBackup,
   type CloudBackup,
+  type CloudReuse,
 } from '../lib/backup-cloud';
 import { setCore, type Core } from '../lib/core';
 import { setThroughTor, setTorReady } from '../lib/relay';
@@ -110,11 +112,12 @@ import { phoneCallsEntry } from '../lib/backup-calls';
 import { checkedWhole, checkListed, loadChecks } from '../lib/backup-check';
 import { folderPlace, loadLedger, saveLedger, serverPlace, type Ledger } from '../lib/backup-ledger';
 import { backupMaking, beginBackupMaking, clearBackupMadeNote, forgetBackupMaking, onBackupMaking } from '../lib/backup-making';
+import { backupProgressEnded, setBackupProgressPace } from '../lib/backup-notice';
 import { phoneSettingsForBackup, putPhoneSettings } from '../lib/backup-native';
 import { deleteBackupFiles, listBackupFiles, partsIn, writeBackup } from '../lib/backup-place';
 import { rulesFrom, rulesJson } from '../lib/phone-rules';
 import { blobs, files, stampsTold } from './files-memory';
-import { nativeFolders } from './device-memory';
+import { nativeFolders, onFolderWrite, progressGone, progressShown } from './device-memory';
 import { folders, looks, sending, sendOn, writes } from './folder-memory';
 import { panic } from './panic-memory';
 import { clearPhone, phone as phoneModule } from './phone-memory';
@@ -308,6 +311,182 @@ t('what a backup being made says shows only in the space it began in: gone when 
   const from = layout.indexOf('function closeSpace(): void {');
   assert.ok(from > 0);
   assert.ok(layout.slice(from, layout.indexOf('\n}\n', from)).includes('  forgetBackupMaking();\n'));
+});
+
+// While a backup is being made, a quiet notice shows how far it is (lib/backup-notice.ts): only once
+// it went on for a few seconds, then as it changes, at most once a second, and once a minute all the
+// same, as Android takes it away by itself a few minutes after the last, should Erevos stop.
+t('a backup that takes more than a few seconds shows how far it is in a notice, which goes when it ends or its space closes', async () => {
+  // One left from a check before goes first, with its timer, which is a real one.
+  backupProgressEnded();
+  progressShown.length = 0;
+  progressGone.times = 0;
+  mock.timers.enable({ apis: ['setInterval', 'Date'], now: 1_000_000 });
+  try {
+    const notice = (text: string, percent: number) => ({ title: 'Making the backup…', text, percent, channel: 'Backup progress' });
+    // One that ends within a few seconds shows none, as before.
+    const quick = beginBackupMaking();
+    quick.making({ step: 'Gathering…', percent: null });
+    mock.timers.tick(2_000);
+    quick.making(null);
+    mock.timers.tick(5_000);
+    assert.deepEqual(progressShown, []);
+    assert.equal(progressGone.times, 0);
+
+    // One that goes on shows after three seconds, its bar moving to and fro while how far is not known.
+    const long = beginBackupMaking();
+    long.making({ step: 'Gathering…', percent: null });
+    mock.timers.tick(2_000);
+    assert.deepEqual(progressShown, []);
+    mock.timers.tick(1_000);
+    assert.deepEqual(progressShown, [notice('Gathering…', -1)]);
+    // Then what it says as it changes, the latest once a second.
+    long.making({ step: 'Encrypting…', percent: 40 });
+    long.making({ step: 'Encrypting…', percent: 41 });
+    mock.timers.tick(1_000);
+    assert.deepEqual(progressShown.slice(1), [notice('Encrypting… 41%', 41)]);
+    // Not changing, again only once a minute after the last.
+    mock.timers.tick(59_000);
+    assert.equal(progressShown.length, 2);
+    mock.timers.tick(1_000);
+    assert.deepEqual(progressShown.slice(2), [notice('Encrypting… 41%', 41)]);
+    // It ends: the notice goes, and nothing shows after.
+    long.making(null);
+    assert.equal(progressGone.times, 1);
+    mock.timers.tick(70_000);
+    assert.equal(progressShown.length, 3);
+
+    // One whose space closes as it is made: its notice goes then, and what it says after shows nowhere.
+    const closed = beginBackupMaking();
+    closed.making({ step: 'Encrypting…', percent: 10 });
+    mock.timers.tick(5_000);
+    assert.deepEqual(progressShown.slice(3), [notice('Encrypting… 10%', 10)]);
+    forgetBackupMaking();
+    assert.equal(progressGone.times, 2);
+    closed.making({ step: 'Encrypting…', percent: 90 });
+    mock.timers.tick(70_000);
+    closed.making(null);
+    assert.equal(progressShown.length, 4);
+    assert.equal(progressGone.times, 2);
+  } finally {
+    backupProgressEnded();
+    mock.timers.reset();
+  }
+});
+
+// A backup being restored by hand shows how far it is the same way (#92): under Restore a backup
+// and in its own notice, until Erevos closes the space to open the backup's.
+t('a backup being restored shows how far it is, under Restore a backup and in a notice of its own, until Erevos opens as the backup has it', async () => {
+  backupProgressEnded();
+  progressShown.length = 0;
+  progressGone.times = 0;
+  mock.timers.enable({ apis: ['setInterval', 'Date'], now: 2_000_000 });
+  try {
+    const notice = (text: string, percent: number) => ({ title: 'Restoring the backup…', text, percent, channel: 'Backup progress' });
+    const restoring = beginBackupMaking();
+    restoring.making({ step: 'Putting back photos, files and voice messages…', percent: 0, restoring: true });
+    assert.equal(backupMaking().making?.restoring, true);
+    mock.timers.tick(3_000);
+    assert.deepEqual(progressShown, [notice('Putting back photos, files and voice messages… 0%', 0)]);
+    restoring.making({ step: 'Putting back photos, files and voice messages…', percent: 57, restoring: true });
+    mock.timers.tick(1_000);
+    assert.deepEqual(progressShown.slice(1), [notice('Putting back photos, files and voice messages… 57%', 57)]);
+    // Then the phone's SMS, how far not known.
+    restoring.making({ step: 'Putting the SMS back into the phone…', percent: null, restoring: true });
+    mock.timers.tick(1_000);
+    assert.deepEqual(progressShown.slice(2), [notice('Putting the SMS back into the phone…', -1)]);
+    // Erevos closes the space to open the backup's: the notice goes, and the screen shows it no more.
+    forgetBackupMaking();
+    assert.equal(progressGone.times, 1);
+    assert.equal(backupMaking().making, null);
+    restoring.making(null);
+    mock.timers.tick(70_000);
+    assert.equal(progressShown.length, 3);
+    assert.equal(progressGone.times, 1);
+    // A backup made after it says it is made again, not restored.
+    const made = beginBackupMaking();
+    made.making({ step: 'Encrypting…', percent: 5 });
+    mock.timers.tick(3_000);
+    assert.equal(progressShown[3]?.title, 'Making the backup…');
+    made.making(null);
+  } finally {
+    backupProgressEnded();
+    mock.timers.reset();
+  }
+
+  // The screen: how far it is told from the start of a restore to its end, whatever ends it, and
+  // shown under Restore a backup, not as a backup being made.
+  const screen = readFileSync(join(import.meta.dirname, '..', 'app', 'backup.tsx'), 'utf8');
+  assert.match(screen, /const restoring = beginBackupMaking\(\);\s*restoring\.making\(\s*names\.length\s*\?\s*\{ step: t\("Putting back photos, files and voice messages…"\), percent: 0, restoring: true \}\s*:\s*\{ step: t\("Putting back chats, contacts and settings…"\), percent: null, restoring: true \},\s*\);\s*try \{/);
+  assert.match(screen, /await restoreBackup\(\s*backup,\s*source\?\.read \?\? null,\s*progress\(false, restoring\),/);
+  // Once the last of its photos, files and voice messages is back, it says the chats, contacts and
+  // settings go back, not those at 100%.
+  assert.match(screen, /return \(done: number, all: number\) => \{\s*(\/\/[^\n]*\s*)*if \(!making && done >= all\) \{\s*made\.making\(\{ step: t\("Putting back chats, contacts and settings…"\), percent: null, restoring: true \}\);\s*return;\s*\}/);
+  assert.match(screen, /\} finally \{\s*restoring\.making\(null\);\s*setBusy\(false\);\s*release\(\);\s*\}/);
+  // At the end of the card of Restore a backup, under whichever list it was chosen from.
+  assert.match(screen, /\{making\?\.restoring \? \(\s*<MakingBar making=\{making\} hint=\{t\("Keep Erevos open until it is done: then it opens again as the backup has it\."\)\} \/>\s*\) : null\}\s*<\/Card>\s*<SectionTitle title=\{t\("A lost phone"\)\} \/>/);
+  assert.match(screen, /\{making && !making\.restoring \? \(\s*<MakingBar making=\{making\} hint=\{t\("Keep Erevos open until it is done: a notice says when\."\)\} \/>/);
+  assert.match(screen, /making && !making\.restoring\s*\? t\("Making the backup…"\)/);
+  // The restore's steps after the files are said on its bar too.
+  assert.match(screen, /restoring\.making\(\{ step: t\("Putting the SMS back into the phone…"\), percent: null, restoring: true \}\);/);
+  assert.match(screen, /restoring\.making\(\{ step: t\("Putting the calls back into the phone…"\), percent: null, restoring: true \}\);/);
+});
+
+// An automatic one too, into the folder and to the server alike (lib/backup-folder.ts runAutoBackup),
+// and its notice goes when it ends, as it does when it fails.
+t('an automatic backup shows how far it is in the notice, saving into its folder and sending to the server, and the notice goes when it ends', async () => {
+  const there = new Map<string, Uint8Array>();
+  const uri = 'content://com.android.externalstorage.documents/tree/primary%3AAuto';
+  folders.set(uri, new Map());
+  backupProgressEnded();
+  progressShown.length = 0;
+  progressGone.times = 0;
+  // The notice's time goes on as each file is written, in the folder or on the server: so it shows
+  // what the backup says then.
+  mock.timers.enable({ apis: ['setInterval'] });
+  setBackupProgressPace({ showAfter: 0, every: 1 });
+  onFolderWrite.run = () => mock.timers.tick(1);
+  let server = true;
+  setCloudHttp(async (method, url, headers, body) => {
+    if (method === 'PUT') mock.timers.tick(1);
+    return server ? davServer(there, () => 'app-pass')(method, url, headers, body) : { status: 503, bytes: new Uint8Array(0) };
+  });
+  try {
+    await phone();
+    photos(3);
+    const start = new Date(2026, 5, 1, 3, 12).getTime();
+    await startAutoBackup(1, uri, await backupKey('auto-pass'));
+    await startCloudBackup('https://cloud.example/dav/Backups', 'me', 'app-pass');
+    const run = await runAutoBackup(false, start);
+    assert.equal(run.auto?.error, '');
+    assert.equal(run.cloud?.error, '');
+    const said = progressShown.map((shown) => shown.text);
+    assert.ok(said.some((text) => /^Encrypting and saving… \d+%$/.test(text)), said.join(' | '));
+    assert.ok(said.some((text) => /^Encrypting and sending… \d+%$/.test(text)), said.join(' | '));
+    assert.ok(progressShown.every((shown) => shown.title === 'Making the backup…' && shown.channel === 'Backup progress'));
+    assert.equal(progressGone.times, 1);
+    const shown = progressShown.length;
+    mock.timers.tick(10);
+    assert.equal(progressShown.length, shown);
+
+    // One that fails, the server not answering, ends its notice all the same.
+    server = false;
+    const failed = await runAutoBackup(true, start + 86_400_000);
+    assert.notEqual(failed.cloud?.error, '');
+    const after = progressShown.length;
+    assert.ok(after > shown);
+    assert.equal(progressGone.times, 2);
+    mock.timers.tick(10);
+    assert.equal(progressShown.length, after);
+  } finally {
+    onFolderWrite.run = () => undefined;
+    setCloudHttp(null);
+    setBackupProgressPace(null);
+    backupProgressEnded();
+    mock.timers.reset();
+    await stopCloudBackup();
+    await stopAutoBackup();
+  }
 });
 
 // The copy lies outside every space, and only the space that keeps it can take it away
@@ -905,7 +1084,7 @@ t('sends automatic backups to a WebDAV folder under random names, keeps the newe
   assert.equal(await loadCloudBackup(), null);
 });
 
-t('a part the server misses for a moment, busy (503), slow (408), locked (423) or out of reach, goes again, and only one it keeps missing ends the backup', async () => {
+t('a part the server misses for a moment, busy (503), slow (408) or out of reach, goes again, and only one it keeps missing ends the backup', async () => {
   const there = new Map<string, Uint8Array>();
   const server = davServer(there, () => 'app-pass');
   // The PUTs the server misses next, each as it says: a status, or no answer at all.
@@ -925,7 +1104,7 @@ t('a part the server misses for a moment, busy (503), slow (408), locked (423) o
     let cloud = await startCloudBackup('https://cloud.example/dav/Backups', 'me', 'app-pass');
     await phone();
     const key = await backupKey('backup-pass');
-    misses = [503, 'unreached', 408, 423];
+    misses = [503, 'unreached', 408, 408];
     cloud = await sendToCloud(cloud, toServer(key), 3, 1);
     assert.equal(cloud.error, '');
     assert.equal(cloud.last, 1);
@@ -947,6 +1126,166 @@ t('a part the server misses for a moment, busy (503), slow (408), locked (423) o
     assert.equal(asked.filter((method) => method === 'PUT').length, 1);
   } finally {
     setCloudRetry([2_000, 10_000, 30_000, 60_000, 120_000, 300_000]);
+    setCloudHttp(null);
+    await stopCloudBackup();
+  }
+});
+
+t('a piece the server keeps locked (423), as Nextcloud does for an hour after it cut an upload off, goes at once under its next name, the backup under another random one, and only a folder locked whole ends it, in plain words', async () => {
+  const there = new Map<string, Uint8Array>();
+  const server = davServer(there, () => 'app-pass');
+  // The names the server keeps locked, for a PUT and a DELETE alike; which PUTs, counted from 1,
+  // find their name locked; and with `all`, every one.
+  const locked = new Set<string>();
+  let lockAt = new Set<number>();
+  let all = false;
+  const puts: string[] = [];
+  const deletes: string[] = [];
+  setCloudHttp(async (method, url, headers, body) => {
+    const name = url.slice(url.lastIndexOf('/') + 1);
+    if (method === 'PUT') {
+      puts.push(name);
+      if (all || lockAt.has(puts.length)) locked.add(name);
+    }
+    if (method === 'DELETE') deletes.push(name);
+    if ((method === 'PUT' || method === 'DELETE') && locked.has(name)) return { status: 423, bytes: new Uint8Array(0) };
+    return server(method, url, headers, body);
+  });
+  // A name locked is not asked again after a wait: these would show it, as an hour would.
+  setCloudRetry([1, 1, 1, 1]);
+  try {
+    let cloud = await startCloudBackup('https://cloud.example/dav/Backups', 'me', 'app-pass');
+    const { clip } = await phone();
+    const key = await backupKey('backup-pass');
+
+    // Its one part finds its name locked: asked once, it goes under the next name, then the backup.
+    lockAt = new Set([1]);
+    cloud = await sendToCloud(cloud, toServer(key), 3, 1);
+    assert.equal(cloud.error, '');
+    assert.equal(cloud.last, 1);
+    const [first] = cloud.names;
+    const { seed, count } = cloud.parts[first];
+    assert.equal(count, 2);
+    assert.deepEqual(puts, [partName(seed, 0), partName(seed, 1), first]);
+    assert.deepEqual([...there.keys()].sort(), [partName(seed, 1), first].sort());
+    assert.deepEqual(cloud.unfinished, []);
+
+    // The backup itself finds its name locked: it goes under another random name, and the locked
+    // one is asked to go, as it would be there whole had the server ended that upload after all.
+    puts.length = 0;
+    deletes.length = 0;
+    lockAt = new Set([2]);
+    cloud = await sendToCloud(cloud, toServer(key), 3, 2);
+    assert.equal(cloud.error, '');
+    assert.equal(cloud.last, 2);
+    const second = cloud.names[1];
+    assert.equal(puts.length, 3);
+    assert.equal(puts[0], partName(cloud.parts[second].seed, 0));
+    assert.equal(puts[2], second);
+    assert.match(puts[1], /^[0-9a-f]{24}$/);
+    assert.notEqual(puts[1], second);
+    assert.deepEqual(deletes, [puts[1]]);
+    assert.ok(there.has(second) && !there.has(puts[1]));
+    assert.equal(cloud.parts[second].count, 1);
+    // The server would not delete it either while it kept it locked: the name is kept, to go next
+    // time. Had the server ended that upload after all, a whole backup is there under it until
+    // then, outside those kept.
+    const stray = puts[1];
+    assert.deepEqual(cloud.locked, [stray]);
+    assert.deepEqual((await loadCloudBackup())?.locked, [stray]);
+    locked.delete(stray);
+    there.set(stray, there.get(second)!);
+
+    // A folder that keeps every name locked, as while it is being deleted: three names for the
+    // first part, then it ends, saying so in plain words; what it left goes once the folder lets it.
+    puts.length = 0;
+    deletes.length = 0;
+    all = true;
+    const failed = await sendToCloud(cloud, toServer(key), 3, 3);
+    // The name kept locked before went first, with the backup it held.
+    assert.equal(deletes[0], stray);
+    assert.ok(!there.has(stray));
+    assert.deepEqual(failed.locked, []);
+    assert.match(failed.error, /locked \(423\)/);
+    assert.match(failed.error, /up to an hour/);
+    assert.equal(failed.last, 2);
+    assert.equal(puts.length, 3);
+    assert.equal(new Set(puts).size, 3);
+    assert.equal(failed.unfinished.length, 1);
+    assert.deepEqual(puts, [0, 1, 2].map((n) => partName(failed.unfinished[0].seed, n)));
+    all = false;
+    locked.clear();
+    cloud = await sendToCloud(failed, toServer(key), 3, 4);
+    assert.equal(cloud.error, '');
+    assert.deepEqual(cloud.unfinished, []);
+    assert.equal(cloud.names.length, 3);
+    // On the server only the backups kept and the parts they went under.
+    const kept = cloud.names.flatMap((sent) => [sent, ...Array.from({ length: cloud.parts[sent].count }, (_, n) => partName(cloud.parts[sent].seed, n))]);
+    for (const name of there.keys()) assert.ok(kept.includes(name), name);
+
+    // The first one opens from the server whole, its part from the name it went under.
+    const reach = cloudServer('https://cloud.example/dav/Backups', 'me', 'app-pass');
+    const opened = await openBackup(await fetchFromCloud(reach, first), 'backup-pass');
+    assert.deepEqual(opened.parts!.names, [partName(seed, 1)]);
+    const parts = await cloudParts(reach);
+    assert.deepEqual(parts.missing(opened.parts!.names), []);
+    wipe();
+    await restoreBackup(opened, parts.read);
+    assert.deepEqual(await loadClip(clip), new Uint8Array([1, 2, 3, 4]));
+
+    // What the screen says of a server too slow, or of one that keeps something locked.
+    assert.equal(cloudStatusText(408), 'The server stopped waiting: the connection was too slow (408). Send again on a faster connection.');
+    assert.match(cloudStatusText(423)!, /^The server keeps a file there, or the folder, locked \(423\)/);
+    assert.equal(cloudStatusText(502), 'The server answered 502.');
+  } finally {
+    setCloudRetry([2_000, 10_000, 30_000, 60_000, 120_000, 300_000]);
+    setCloudHttp(null);
+    await stopCloudBackup();
+  }
+});
+
+t('an automatic backup that names a part of the one before still says so when a part of its own went under its next name', async () => {
+  const there = new Map<string, Uint8Array>();
+  const server = davServer(there, () => 'app-pass');
+  // With `lockNext`, the next PUT finds its name locked, then and after.
+  const locked = new Set<string>();
+  let lockNext = false;
+  setCloudHttp(async (method, url, headers, body) => {
+    const name = url.slice(url.lastIndexOf('/') + 1);
+    if (method === 'PUT' && lockNext) {
+      lockNext = false;
+      locked.add(name);
+    }
+    if ((method === 'PUT' || method === 'DELETE') && locked.has(name)) return { status: 423, bytes: new Uint8Array(0) };
+    return server(method, url, headers, body);
+  });
+  try {
+    let cloud = await startCloudBackup('https://cloud.example/dav/Backups', 'me', 'app-pass');
+    await phone();
+    const key = await backupKey('backup-pass');
+    // As automatic backups make them (lib/backup-folder.ts), with the book of what each named.
+    const book = new Map<string, PartMade[]>();
+    const auto = (parts: PartSink, reuse?: CloudReuse) => makeBackup(key, { parts, bare: true, ...reuse });
+    cloud = await sendToCloud(cloud, auto, 3, 1, book);
+    assert.equal(cloud.error, '');
+    const [first] = cloud.names;
+    assert.deepEqual(cloud.parts[first], { seed: cloud.parts[first].seed, count: 1 });
+
+    // A new photo: the next names the part of the first and one of its own, which went under its
+    // second name. It says it is shared all the same, so the part of the first stays while it is kept.
+    addPhoto(1024);
+    lockNext = true;
+    cloud = await sendToCloud(cloud, auto, 3, 2, book);
+    assert.equal(cloud.error, '');
+    const second = cloud.names[1];
+    const { seed } = cloud.parts[second];
+    assert.deepEqual(cloud.parts[second], { seed, count: 2, shared: true });
+    assert.deepEqual(
+      book.get(second)!.map((part) => part.name),
+      [partName(cloud.parts[first].seed, 0), partName(seed, 1)],
+    );
+    assert.ok(there.has(partName(seed, 1)) && !there.has(partName(seed, 0)));
+  } finally {
     setCloudHttp(null);
     await stopCloudBackup();
   }
@@ -1378,7 +1717,7 @@ t("holds the panic password, the phone's settings, and automatic backups' and th
   // On a phone with automatic backups of its own: they go on into its folder, and the server's
   // list of what this phone sent there stays, with the name and password the backup held.
   const mine = { ...auto, folder: 'content://here', last: 9, key: 'bWluZQ==' };
-  const sent = { ...cloud, password: 'old', names: ['fedcba9876543210'], parts: {}, unfinished: [{ seed: 'cd'.repeat(16), count: 16 }], last: 11 };
+  const sent = { ...cloud, password: 'old', names: ['fedcba9876543210'], parts: {}, unfinished: [{ seed: 'cd'.repeat(16), count: 16 }], locked: ['ab'.repeat(12)], last: 11 };
   store.set('erevos.backup-auto', JSON.stringify(mine));
   store.set('erevos.backup-cloud', JSON.stringify(sent));
   // And settings the backup does not hold go: all but whether the camera opens with Erevos locked,
@@ -1399,7 +1738,7 @@ t("holds the panic password, the phone's settings, and automatic backups' and th
   assert.deepEqual(JSON.parse(store.get('erevos.backup-auto')!), { ...mine, folder: 'content://elsewhere', last: 12, error: '' });
   assert.deepEqual(JSON.parse(store.get('erevos.backup-cloud')!), { ...sent, error: '' });
   await restoreBackup(await openBackup(file, 'backup-pass'), fromShelf);
-  assert.deepEqual(JSON.parse(store.get('erevos.backup-cloud')!), { ...cloud, password: 'pw', names: sent.names, parts: sent.parts, unfinished: sent.unfinished, last: 11, error: '' });
+  assert.deepEqual(JSON.parse(store.get('erevos.backup-cloud')!), { ...cloud, password: 'pw', names: sent.names, parts: sent.parts, unfinished: sent.unfinished, locked: sent.locked, last: 11, error: '' });
 
   // Sending to another server, the backup's is put in place whole.
   store.set('erevos.backup-cloud', JSON.stringify({ ...sent, url: 'https://other.example/dav/' }));
@@ -2336,7 +2675,16 @@ test('of a folder of automatic backups only the parts none of the newest names g
 
 t('made every 6 hours for days as photos come and go, with backups by hand, a new password and the ledger lost between: the folder and the server keep the newest backups and every part they name, and each restores as the phone was then', async () => {
   const there = new Map<string, Uint8Array>();
-  setCloudHttp(async (method, url, headers, body) => davServer(there, () => 'app-pass')(method, url, headers, body));
+  // Now and then the server keeps a name locked, as after it cut an upload off (423), until the
+  // next run: what was to go under it goes under another.
+  const locked = new Set<string>();
+  let puts = 0;
+  setCloudHttp(async (method, url, headers, body) => {
+    const name = url.slice(url.lastIndexOf('/') + 1);
+    if (method === 'PUT' && ++puts % 7 === 3) locked.add(name);
+    if ((method === 'PUT' || method === 'DELETE') && locked.has(name)) return { status: 423, bytes: new Uint8Array(0) };
+    return davServer(there, () => 'app-pass')(method, url, headers, body);
+  });
   const uri = 'content://com.android.externalstorage.documents/tree/primary%3AErevos';
   folders.set(uri, new Map());
   const folder = folders.get(uri)!;
@@ -2433,6 +2781,8 @@ t('made every 6 hours for days as photos come and go, with backups by hand, a ne
     let cloud: CloudBackup | null = null;
     for (let run = 0; run < 13; run++) {
       const at = start + run * HOURS;
+      // Hours later, the server let go of what it kept locked.
+      locked.clear();
       // What changed on the phone since; nothing before the second.
       if (run !== 1) {
         if (random() < 0.6) photo();
@@ -2704,6 +3054,7 @@ t('the parts a server keeps for the backups that name them are kept as runs of t
       parts: { '0123456789abcdef': { seed, count: 0, shared: true } },
       held: [{ seed: 'cd'.repeat(16), left: '0-2,5' }, { seed: 'ef'.repeat(16), left: '3-1' }, { seed: 'nope', left: '1' }, { seed: 'cd'.repeat(16), left: '' }],
       unfinished: [],
+      locked: ['ab'.repeat(12), 'nope', 5, '../x'],
       last: 7,
       error: '',
     }),
@@ -2711,6 +3062,7 @@ t('the parts a server keeps for the backups that name them are kept as runs of t
   const cloud = await loadCloudBackup();
   assert.deepEqual(cloud?.held, [{ seed: 'cd'.repeat(16), left: '0-2,5' }]);
   assert.deepEqual(cloud?.parts['0123456789abcdef'], { seed, count: 0, shared: true });
+  assert.deepEqual(cloud?.locked, ['ab'.repeat(12)]);
 });
 
 t("the desktop app's shell tells each of the app's files' size and when it was written, for automatic backups to name again the parts of those as they were", async () => {

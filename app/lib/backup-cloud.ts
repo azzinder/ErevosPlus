@@ -99,8 +99,10 @@ export type CloudHeld = { seed: string; left: string };
 
 /** Where backups go on a server. `names` are the backups sent, oldest first, `parts` the parts of
  *  each, `held` those of backups gone that others name, `unfinished` those of backups that never
- *  ended, to delete. `last` milliseconds, 0 if none went yet. `tor`: the server is reached only
- *  through Tor; left out while the switch is off, as at first. */
+ *  ended, to delete, and `locked` the names the server kept locked for a backup itself, to delete
+ *  too: one holds the backup whole should the server have ended that upload after all. `last`
+ *  milliseconds, 0 if none went yet. `tor`: the server is reached only through Tor; left out while
+ *  the switch is off, as at first. */
 export type CloudBackup = {
   url: string;
   user: string;
@@ -110,6 +112,7 @@ export type CloudBackup = {
   parts: Record<string, CloudParts>;
   held: CloudHeld[];
   unfinished: CloudParts[];
+  locked: string[];
   last: number;
   error: string;
 };
@@ -210,6 +213,15 @@ export class CloudError extends Error {}
 /** The server could not be reached for this request: it may be, a moment later. */
 export class Unreached extends CloudError {}
 
+/** The server keeps that name, or its folder, locked (423): as Nextcloud keeps a file for up to an
+ *  hour after it cut its upload off, there too slow for its own time limit. Asked again under the
+ *  same name minutes later, it says the same, so a backup sends that piece under another name. */
+export class Locked extends CloudError {}
+
+/** The server says the folder asked for is not there (404, or 409 as some say of one whose parent
+ *  is not there): as after it, or a folder above it, was deleted on the server. */
+export class Missing extends CloudError {}
+
 /** The folder's address as Erevos uses it: https, ending in /. Throws CloudError with why not. */
 export function cloudFolder(address: string): string {
   // Without what follows ? or #, which a folder's address has no use for.
@@ -237,6 +249,8 @@ export function cloudStatusText(status: number): string | null {
   if (status === 401 || status === 403) return t('The server did not take that user name and password.');
   if (status === 404 || status === 409) return t('That folder is not on the server. Make it there first.');
   if (status === 507) return t('The server has no room left for it.');
+  if (status === 408) return t('The server stopped waiting: the connection was too slow (408). Send again on a faster connection.');
+  if (status === 423) return t('The server keeps a file there, or the folder, locked (423), as a server may for up to an hour after it cut an upload off. Try again later, on a fast connection.');
   return t('The server answered {status}.', { status });
 }
 
@@ -310,6 +324,7 @@ export function sentOf(value: Partial<Record<keyof BareSent, unknown>>): BareSen
     parts,
     held: Array.isArray(value.held) ? value.held.map(heldOf).filter((of): of is CloudHeld => of !== null) : [],
     unfinished: Array.isArray(value.unfinished) ? value.unfinished.map(partsOf).filter((of): of is CloudParts => of !== null) : [],
+    locked: Array.isArray(value.locked) ? value.locked.filter((name): name is string => typeof name === 'string' && isBackupName(name)) : [],
     last: typeof value.last === 'number' ? value.last : 0,
     error: typeof value.error === 'string' ? value.error : '',
   };
@@ -350,6 +365,7 @@ export async function startCloudBackup(address: string, user: string, password: 
     parts: same ? before.parts : {},
     held: same ? before.held : [],
     unfinished: same ? before.unfinished : [],
+    locked: same ? before.locked : [],
     last: 0,
     error: '',
   };
@@ -409,11 +425,13 @@ export async function tryAgain(send: () => Promise<{ said: string | null; again:
 }
 
 // Sends `bytes` to the server as `name`, again after a while when the server is busy or cannot be
-// reached for a moment. Throws CloudError with why not.
+// reached for a moment. Throws Locked at once when the server keeps that name locked, else
+// CloudError with why not.
 function put(cloud: CloudBackup, name: string, bytes: Uint8Array): Promise<void> {
   return tryAgain(async () => {
     try {
       const { status } = await ask('PUT', cloud.url + name, { ...authorization(cloud), 'Content-Type': 'application/octet-stream' }, bytes, undefined, cloud.tor === true);
+      if (status === 423) throw new Locked(cloudStatusText(status) ?? '');
       return { said: cloudStatusText(status), again: passing(status) };
     } catch (error) {
       if (!(error instanceof Unreached)) throw error;
@@ -438,6 +456,7 @@ export type BareSent = {
   parts: Record<string, CloudParts>;
   held: CloudHeld[];
   unfinished: CloudParts[];
+  locked: string[];
   last: number;
   error: string;
 };
@@ -446,7 +465,8 @@ export type BareSent = {
  *  Erevos made in Google Drive (lib/google-drive.ts). */
 export type BarePlace = {
   /** Sends `bytes` there as `name`, again after a while when the place is busy or cannot be
-   *  reached for a moment (tryAgain). Throws CloudError with why not. */
+   *  reached for a moment (tryAgain). Throws Locked when the place keeps that name locked, so
+   *  that what goes there may go under another; else CloudError with why not. */
   put(name: string, bytes: Uint8Array): Promise<void>;
   /** Deletes `name` there: whether it is gone now, as one already gone is. */
   gone(name: string): Promise<boolean>;
@@ -469,12 +489,25 @@ async function partsGone(place: BarePlace, { seed, count }: CloudParts): Promise
   return true;
 }
 
+// Deletes there the names the place kept locked for a backup itself (BareSent.locked): those it
+// would not delete yet, as while it still keeps them locked, to try again next time.
+async function lockedLeft(place: BarePlace, names: readonly string[]): Promise<string[]> {
+  const left: string[] = [];
+  for (const was of names) if (!(await place.gone(was))) left.push(was);
+  return left;
+}
+
 // How many parts' names are kept ahead of those sent, so the keystore is written once for so many.
 const AHEAD = 16;
 
+// How many names a part of a backup, or the backup itself, may take while the place keeps each
+// locked (Locked): locked a third time, it is the folder itself.
+const LOCKED_NAMES = 3;
+
 // Deletes there the backups sent but the `keep` newest, with the parts of theirs no backup kept
-// there names, and the parts of those that never ended: the settings as they are after it. One the
-// place would not delete stays, to be tried again next time. `book` (lib/backup-ledger.ts) says
+// there names, the parts of those that never ended, and the names it kept locked for a backup
+// itself: the settings as they are after it. One the place would not delete stays, to be tried
+// again next time. `book` (lib/backup-ledger.ts) says
 // which parts each automatic backup there names, and loses those that go.
 async function tidy<S extends BareSent>(place: BarePlace, next: S, keep: number, book?: Map<string, PartMade[]>): Promise<S> {
   const old = next.names.slice(0, Math.max(0, next.names.length - keep));
@@ -511,7 +544,7 @@ async function tidy<S extends BareSent>(place: BarePlace, next: S, keep: number,
   }
   const unfinished: CloudParts[] = [];
   for (const of of next.unfinished) if (!(await partsGone(place, of))) unfinished.push(of);
-  return { ...next, names, parts, held: still, unfinished };
+  return { ...next, names, parts, held: still, unfinished, locked: await lockedLeft(place, next.locked) };
 }
 
 /** What an automatic backup sent to a server is given to name again earlier parts there, and told
@@ -522,7 +555,9 @@ export type CloudReuse = { earlier: PartMade[]; made: (parts: PartMade[]) => voi
  * Sends a bare backup (lock/backup.ts) to the server: first deletes there what a backup that never
  * ended left, and those beyond the `keep` newest, so a server short of room has it again; then
  * `make` makes it, giving each part as it is made, which goes at once under its own name, then the
- * backup itself, which goes last under a random name. Then deletes there the older ones it sent but
+ * backup itself, which goes last under a random name; one the server keeps locked (Locked) goes
+ * under another, the folder itself locked ends it, and a name kept locked is deleted, then or
+ * next time. Then deletes there the older ones it sent but
  * the `keep` newest, with the parts no backup kept there names. Returns the settings as they are
  * after it; one that failed says why in `error`. With `book` (lib/backup-ledger.ts), as automatic
  * backups give it, `make` is given the parts of the backups kept there that the folder lists whole,
@@ -560,7 +595,7 @@ export async function sendBare<S extends BareSent>(
   const seed = toHex(randomBytes(SEED_BYTES));
   const without = (list: CloudParts[]) => list.filter((of) => of.seed !== seed);
   try {
-    if (next.unfinished.length || next.names.length > keep || next.held.length) await save(await tidy(place, next, keep, book));
+    if (next.unfinished.length || next.locked.length || next.names.length > keep || next.held.length) await save(await tidy(place, next, keep, book));
     let reuse: CloudReuse | undefined;
     let made: PartMade[] = [];
     if (book) {
@@ -576,27 +611,53 @@ export async function sendBare<S extends BareSent>(
       }
       reuse = { earlier, made: (parts) => (made = parts) };
     }
+    // The names of its parts taken (partName), and of them those its parts went under: a name the
+    // place kept locked is taken, and not gone under.
     let count = 0;
-    const name = toHex(randomBytes(12));
+    let own = 0;
+    let name = toHex(randomBytes(12));
     try {
       const bytes = await make(async (part) => {
-        // Kept before they go, so those of a backup cut short are deleted next time. The backup
-        // read this entry before its first part (lock/backup.ts), so it holds no such seed of its own.
-        if (count % AHEAD === 0) await save({ ...next, unfinished: [...without(next.unfinished), { seed, count: count + AHEAD }] });
-        const at = partName(seed, count);
-        count++;
-        await place.put(at, part);
-        return at;
+        // One the place keeps locked, as a server may for up to an hour after it cut its upload off
+        // (Locked), goes under the next name; the locked one is deleted with the backup's parts.
+        for (let tries = 1; ; tries++) {
+          // Kept before they go, so those of a backup cut short are deleted next time. The backup
+          // read this entry before its first part (lock/backup.ts), so it holds no such seed of its own.
+          if (count % AHEAD === 0) await save({ ...next, unfinished: [...without(next.unfinished), { seed, count: count + AHEAD }] });
+          const at = partName(seed, count);
+          count++;
+          try {
+            await place.put(at, part);
+            own++;
+            return at;
+          } catch (error) {
+            if (!(error instanceof Locked) || tries >= LOCKED_NAMES) throw error;
+          }
+        }
       }, reuse);
-      await place.put(name, bytes);
+      // The backup itself the same way, under another random name. A name kept locked may yet hold
+      // it whole, should the server end that upload after all: kept before another is taken, and
+      // deleted, so only the one kept stays; one the server would not delete yet goes next time.
+      for (let tries = 1; ; tries++) {
+        try {
+          await place.put(name, bytes);
+          break;
+        } catch (error) {
+          if (!(error instanceof Locked)) throw error;
+          await save({ ...next, locked: [...next.locked, name] });
+          if (tries >= LOCKED_NAMES) throw error;
+          name = toHex(randomBytes(12));
+        }
+      }
     } catch (error) {
       // What went of it goes again: now, if the place lets it, else next time.
+      next = { ...next, locked: await lockedLeft(place, next.locked) };
       if (count && (await partsGone(place, { seed, count })) && (await place.gone(name))) next = { ...next, unfinished: without(next.unfinished) };
       throw error;
     }
     // Kept at once, so its parts are never taken for those of one that never ended. One that names
     // parts of others says so, even with none of its own.
-    const shared = made.length > count;
+    const shared = made.length > own;
     book?.set(name, made);
     await save({
       ...next,
@@ -606,6 +667,7 @@ export async function sendBare<S extends BareSent>(
       last: now,
       error: '',
     });
+    // Then the older ones, and the names kept locked for it.
     next = await tidy(place, next, keep, book);
   } catch (error) {
     next = {
@@ -656,7 +718,7 @@ async function listing(server: CloudServer): Promise<string> {
     server.tor === true,
   );
   const said = cloudStatusText(answer.status);
-  if (said) throw new CloudError(said);
+  if (said) throw answer.status === 404 || answer.status === 409 ? new Missing(said) : new CloudError(said);
   return utf8Decode(answer.bytes);
 }
 

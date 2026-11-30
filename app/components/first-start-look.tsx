@@ -58,16 +58,21 @@ export function Gradient({ from, to, x1 = 0, y1 = 0, x2 = 1, y2 = 1 }: { from: s
   const id = useGradientId();
   const a = svgColor(from);
   const b = svgColor(to);
+  // The drawing sits in a view of its own that covers the parent. On Android a percentage width of
+  // an absolute child counts the parent without its padding, so a drawing straight in a padded
+  // parent (the main button, padded 20 on each side) stopped 40 short of its right end.
   return (
-    <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" preserveAspectRatio="none" pointerEvents="none">
-      <Defs>
-        <LinearGradient id={id} x1={x1} y1={y1} x2={x2} y2={y2}>
-          <Stop offset="0" stopColor={a.color} stopOpacity={a.opacity} />
-          <Stop offset="1" stopColor={b.color} stopOpacity={b.opacity} />
-        </LinearGradient>
-      </Defs>
-      <Rect x="0" y="0" width="100%" height="100%" fill={`url(#${id})`} />
-    </Svg>
+    <View style={StyleSheet.absoluteFill} pointerEvents="none">
+      <Svg width="100%" height="100%" preserveAspectRatio="none">
+        <Defs>
+          <LinearGradient id={id} x1={x1} y1={y1} x2={x2} y2={y2}>
+            <Stop offset="0" stopColor={a.color} stopOpacity={a.opacity} />
+            <Stop offset="1" stopColor={b.color} stopOpacity={b.opacity} />
+          </LinearGradient>
+        </Defs>
+        <Rect x="0" y="0" width="100%" height="100%" fill={`url(#${id})`} />
+      </Svg>
+    </View>
   );
 }
 
@@ -117,9 +122,11 @@ const MAX_WIDTH = 560;
 export function StartScreen({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
   const look = useStartLook();
   const insets = useSafeAreaInsets();
+  // The screen's backdrop (components/backdrop.tsx) already starts below the status bar: the ground
+  // goes up under it, as in the design, and the body starts below it once, not twice (#85).
   return (
     <LookContext.Provider value={look}>
-      <KeyboardPaddedView inset={insets.bottom} style={{ flex: 1, backgroundColor: look.ground[1] }}>
+      <KeyboardPaddedView inset={insets.bottom} style={{ flex: 1, marginTop: -insets.top, backgroundColor: look.ground[1] }}>
         <Ground look={look} />
         <KeyboardAwareScrollView
           style={{ flex: 1 }}

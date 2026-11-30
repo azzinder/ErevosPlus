@@ -8,6 +8,84 @@ Until then releases were numbered `0.1.<run of the release workflow>`, so some n
 and 0.1.15 never came out.
 4.0.0-rc.6 is the first release with a macOS build. After 4.0.0-rc.10 comes 6.0.0-rc.1, and after 7.0.2 comes 7.2.0-beta.1 (7.1 and 7.3 are Erevos+). After 7.2.0-rc.2 comes 3.0.0-beta.1: since then the second number says the edition (3.0.x Erevos, 3.1.x Erevos+, 3.2.x Erevos Lite), and What's new in the app starts again there. **Not audited.**
 
+## Unreleased
+
+### For you
+
+- **The web app on an iPhone keeps clear of its top edge** (#85): Erevos added to an iPhone's home screen now starts
+  below the status bar and the notch or Dynamic Island, as on a phone, so the buttons at the top, beside the search,
+  show and can be tapped; until now every screen began under them. In a light look the strip behind the clock and the
+  battery is dark, as the iPhone writes them in white there. The Collection, a part turned off shown in place of a chat,
+  and the screens of a move to another edition no longer leave the status bar's height empty twice above them.
+- **The first start's main button looks right** (#82): on Android its colour now reaches its right end, on every step.
+  Until now it stopped short of it by the button's two inner margins, with the dark ground showing there; in a browser
+  it was right already.
+- **The screen stays on while a video plays** (#83): on Android a TV channel or a video of the Collection now keeps the
+  screen on as it plays, also while it loads or while a channel dropped on the way is asked again; paused, at its end or
+  stopped, the screen goes off again as the phone sets. Until now the screen dimmed and then locked, and with **Stop
+  playing when the space locks** on, the channel then stopped too.
+- **The gallery's original goes at once** (#84): with **Delete the original from the gallery after importing** just
+  turned on in **Collection settings**, the very next photo or video brought in from the gallery or the phone's files is
+  now deleted from the gallery too, once you confirm in Android's window. Until now the Collection's screen kept its
+  settings as they were when it opened, so the original stayed, with nothing said, until the Collection was opened again.
+- **A backup to a server gets past a locked file** (#86): when the server keeps a file it is sent locked (it answers
+  423), as Nextcloud does for up to an hour after it cut off an upload that took longer than it allows, that piece of
+  the backup, or the backup itself, now goes at once under another name, and the backup goes on; a name the server kept
+  locked for the backup itself is deleted after it, at the next backup if need be, so no second copy of it stays there
+  should the server end that upload after all. Until now Erevos asked again under the same name for some nine minutes,
+  in vain, and then stopped the whole backup with **The server answered 423**. Only a folder that keeps every name
+  locked still stops it, and the screen now says in plain words what that means, and what a server's 408 means: a
+  connection too slow for it.
+- **A backup shows how far it is in Android's notifications** (#88): while a backup is being made, by hand or
+  automatically, into a folder, to a server or to Google Drive, a quiet notice now shows how far it is, with a bar, as
+  the backup screen does, so it can be followed with Erevos in the background; it goes when the backup ends. One that
+  ends within a few seconds, as most automatic ones do, shows none, and one made by hand stops showing as its space
+  closes, as its screen does.
+- **A backup takes the Collection in once its copy on the server is gone** (#90): when the Collection's folder on its
+  WebDAV server is not there any more, as after it, or a folder above it, was deleted on the server, a backup now takes
+  the Collection's files in, as it does when the server lacks any of them, and the Collection no longer counts its copy
+  there as whole. Until now Erevos took the missing folder for a server out of reach and left the files out still,
+  trusting the copy it had checked before, so a phone restored from such a backup had them nowhere.
+- **The guide says that last seen can match** (#87): its times are exact, so when you go from a space to its hidden
+  chats, or to another space, the one you leave shows the very minute the other opened, and a contact you have in both
+  may tell by it that both are you. The guide now says so in every language, and that **Last seen** turned off in one of
+  the two keeps them apart.
+- **What the camera took with Erevos locked shows as it comes in** (#91): once the password is given, Erevos opens the
+  Collection, and what the camera took with Erevos locked may come in only a moment after the Collection showed its
+  list. That list was not read again, so the photo or video seemed missing until the Collection was opened anew. Now
+  the Collection shows it as it comes in.
+- **A restore shows how far it is** (#92): while a backup is being restored by hand, from a file, a server or Google
+  Drive, at the first start too, a bar under **Restore a backup** now shows how far it is, as when one is made, and on
+  Android a quiet notice in the notifications too, until Erevos opens again as the backup has it. Until now only a line
+  of text said how far its photos, files and voice messages were.
+- **A photo is not lost when the camera closes right after it** (#91): **Close**, or Back, right after a photo or a
+  video now waits until it is kept, saying so, and only then closes the camera. Until now it closed at once and let go
+  of the camera in the middle of the photo, whose shutter was already heard: the photo was lost unseen, and with Erevos
+  locked the password then opened a Collection without it, for good. Should it not be kept, the camera now stays open
+  and says why. After 15 seconds it closes all the same, and what is still being kept goes on being kept. A photo or
+  video the locked camera was still keeping as the password was given now comes into the open Collection as soon as it
+  is kept, instead of only at a later opening.
+- **A banner says when only texts go, and when everything goes again** (#89): when the server cannot be reached for
+  20 seconds and texts still go another way, by Nostr, the phones nearby, LoRa or SMS, a banner under the **Ways** line
+  on home now says **Only texts go now**, and by which ways, as photos, files and voice messages wait for the server;
+  with no way at all, **Nothing goes now**. When the server answers again, **Everything goes again** shows for ten
+  seconds. A tap opens **Ways**, and **✕** hides it until it says something else. A moment's trouble, as when the phone
+  changes network, shows nothing.
+
+### Under the hood
+
+- In a browser every screen was told the screen's edges were nothing: expo-router's provider there measures none. A
+  provider of react-native-safe-area-context now reads them from the browser (`env(safe-area-inset-*)`), as the page
+  already covers the whole screen (`viewport-fit=cover`).
+- The Collection's screen reads its settings again each time it shows, so every change in **Collection settings** holds
+  as soon as you are back. Until now, until the Collection was opened again, a station or a channel could still play
+  straight right after **Play through Tor** was turned on, a radio or TV list be fetched straight right after **Through
+  Tor**, the channels' logos still come after **Show channel logos** was turned off, and a photo taken out still keep
+  where and when it was taken after **Photos leave with their place and time** was turned off.
+- `cargo audit` passes again (`.cargo/audit.toml`): RUSTSEC-2026-0620 (curve25519-dalek, a wrong result in its AVX-512
+  backend) is let through, as that backend is never built here: the core builds with stable Rust, and no build turns
+  on AVX-512.
+
 ## 3.1.0-rc.5 (2026-11-28)
 
 The fifth release candidate of Erevos+: Erevos 3.0.0-rc.5 with every network.
@@ -775,7 +853,6 @@ The second release candidate of Erevos Lite: Erevos 3.0.0-rc.2 for Erevos's own 
 - The invite of **Far away** can be taken back from the relay while no phone used it (`lib/sms-relay.ts`
   `takeBackShortInvite`), and a message pasted whole, the invite's words with its link, is read as the link alone
   (`lib/open-link.ts`).
-
 
 ## 3.1.0-rc.1 (2026-11-23)
 
