@@ -24,7 +24,9 @@ export type Changes = { forYou: string[]; underTheHood: string[] };
 export type WhatsNew = Changes & { version: string };
 
 export const NEXT: Changes = {
-  forYou: [],
+  forYou: [
+    mark("**New keys in a verified Telegram chat wait for you**: in Erevos+, when a Telegram chat with ErevosGram encryption that you marked verified gets other keys, nothing you write goes until you compare the new safety number and choose **Use the new keys** or **Keep the verified keys**. Until now what you wrote next went to the new keys, with only a warning."),
+  ],
   underTheHood: [],
 };
 

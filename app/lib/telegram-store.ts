@@ -22,7 +22,7 @@ import { PlaceLives, type PlaceKey } from './place-lives';
 import { addHistory, applyUpdate, freshCounts, freshLeft, freshMessage, heardUnread, readLocally, newTgState, phoneRequest, readMessage, saidError, setLater, tdError, telegramKeys, textRequest, type TgList, type TgMessage, type TgState } from './telegram';
 import { entitiesOf } from './telegram-marks';
 import { TelegramCalls, type CallsNativeLike, type TgCall } from './telegram-calls';
-import { isWire, TelegramSeal, type SealInfo, type Shown } from './telegram-seal';
+import { HeldError, isWire, TelegramSeal, type SealInfo, type Shown } from './telegram-seal';
 
 // The open space's Telegram as the screens use it (the ErevosGram build: app/telegram.tsx,
 // app/telegram-chat.tsx, docs/erevosgram.md): TDLib runs for the space while it is open, once the
@@ -554,8 +554,14 @@ export async function telegramRead(chatId: number, ids: number[]): Promise<void>
 export async function telegramSend(chatId: number, text: string, replyTo?: number, preview = false): Promise<void> {
   const it = need();
   const info = (await it.seal.infos()).get(chatId);
-  if (info?.sealed) await it.seal.send(chatId, text, replyTo);
-  else await request(it, textRequest(chatId, text, replyTo, false, undefined, preview));
+  if (info?.sealed) {
+    try {
+      await it.seal.send(chatId, text, replyTo);
+    } catch (error) {
+      if (error instanceof HeldError) throw new Error(t('Their keys changed. Choose at the top of the chat which keys to use, then send again.'));
+      throw error;
+    }
+  } else await request(it, textRequest(chatId, text, replyTo, false, undefined, preview));
 }
 
 /**
@@ -1251,7 +1257,10 @@ export function telegramSeals(): Promise<Map<number, SealInfo>> {
 export const telegramInvite = (chatId: number) => need().seal.invite(chatId);
 export const telegramAccept = (chatId: number) => need().seal.accept(chatId);
 export const telegramDecline = (chatId: number) => need().seal.decline(chatId);
-export const telegramSafetyNumber = (chatId: number) => need().seal.safetyNumber(chatId);
+export const telegramSafetyNumber = (chatId: number, ofHeld = false) => need().seal.safetyNumber(chatId, ofHeld);
+/** Other keys that started a conversation in a verified chat (lib/telegram-seal.ts held): taken, or the verified ones kept. */
+export const telegramUseHeld = (chatId: number) => need().seal.useHeld(chatId);
+export const telegramKeepVerified = (chatId: number) => need().seal.keepVerified(chatId);
 export const telegramVerified = (chatId: number, verified: boolean) => need().seal.setVerified(chatId, verified);
 
 /** Takes in what the ErevosGram app kept of its encryption (lib/telegram-seal.ts adopt). */

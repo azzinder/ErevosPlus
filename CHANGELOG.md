@@ -8,6 +8,23 @@ Until then releases were numbered `0.1.<run of the release workflow>`, so some n
 and 0.1.15 never came out.
 4.0.0-rc.6 is the first release with a macOS build. After 4.0.0-rc.10 comes 6.0.0-rc.1, and after 7.0.2 comes 7.2.0-beta.1 (7.1 and 7.3 are Erevos+). After 7.2.0-rc.2 comes 3.0.0-beta.1: since then the second number says the edition (3.0.x Erevos, 3.1.x Erevos+, 3.2.x Erevos Lite), and What's new in the app starts again there. **Not audited.**
 
+## Unreleased
+
+### For you
+
+- Erevos+: **new keys in a verified Telegram chat wait for you**. When a Telegram chat with ErevosGram encryption that
+  you marked verified gets a valid first message from other keys, the verified conversation stays the one written to
+  and the new one is held aside: nothing you write goes until you compare the new safety number and choose **Use the
+  new keys** or **Keep the verified keys**. Until now it took over by itself, with only a warning, so anyone who could
+  write into the Telegram chat, Telegram too, and had seen our invitation there could have become the one written to.
+  Accepting an invitation with other keys no longer keeps the old **Verified** mark either.
+
+### Under the hood
+
+- `lib/telegram-seal.ts`: `held`, `useHeld`, `keepVerified`, and `send` refuses with `HeldError` while keys are held;
+  a following message of the held conversation opens there. Unverified chats move to new keys as before. Checks in
+  `checks/telegram-seal.check.ts`, red on the code before. From the AI-assisted security review of 2026-12-01 (TG-01).
+
 ## 3.1.0-rc.6 (2026-12-01)
 
 The sixth release candidate of Erevos+: Erevos 3.0.0-rc.6 with every network.

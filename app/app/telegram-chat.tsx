@@ -104,6 +104,8 @@ import {
   telegramChatNotify,
   telegramShown,
   telegramVerified,
+  telegramUseHeld,
+  telegramKeepVerified,
 } from '../lib/telegram-store';
 import type { TgSponsored } from '../lib/telegram-store';
 import { clearOld, telegramErevosSticker, telegramFileOf, telegramPickFile, telegramPickPhoto } from '../lib/telegram-out';
@@ -364,7 +366,7 @@ function TelegramChat() {
     if (!ready || !isPrivate) return;
     let alive = true;
     telegramSeals().then(
-      (all) => alive && setSeal(all.get(chatId) ?? { state: 'NONE', verified: false, keysChanged: false, sealed: false }),
+      (all) => alive && setSeal(all.get(chatId) ?? { state: 'NONE', verified: false, keysChanged: false, sealed: false, held: false }),
       () => undefined,
     );
     return () => {
@@ -1287,6 +1289,22 @@ function Pill({ seal, busy, number, showNumber, onToggle, chatId, run }: {
   chatId: number;
   run: (work: () => Promise<unknown>) => void;
 }) {
+  // The safety number of keys held aside in a verified chat, to compare before they are taken.
+  const [heldNumber, setHeldNumber] = useState<string | null>(null);
+  useEffect(() => {
+    if (!seal.held) {
+      setHeldNumber(null);
+      return;
+    }
+    let alive = true;
+    telegramSafetyNumber(chatId, true).then(
+      (n) => alive && setHeldNumber(n),
+      () => undefined,
+    );
+    return () => {
+      alive = false;
+    };
+  }, [seal.held, chatId]);
   if (seal.state === 'NONE') {
     return (
       <Card>
@@ -1335,7 +1353,21 @@ function Pill({ seal, busy, number, showNumber, onToggle, chatId, run }: {
   }
   return (
     <>
-      {seal.keysChanged ? (
+      {seal.held ? (
+        <Card>
+          <Text variant="bodyStrong">{`⚠️ ${t('Their keys changed')}`}</Text>
+          <Text tone="muted">
+            {t('This chat was verified, and other keys started it again. Nothing you write goes until you choose. Compare this new safety number with them by another way than this chat: if it is the same on their phone, use the new keys; if not, someone may be in between, so keep the verified ones.')}
+          </Text>
+          <Text selectable variant="bodyStrong" style={{ fontFamily: 'monospace' }}>
+            {heldNumber ?? '…'}
+          </Text>
+          <Row wrap>
+            <Button title={t('Use the new keys')} compact disabled={busy} onPress={() => run(() => telegramUseHeld(chatId))} />
+            <Button title={t('Keep the verified keys')} kind="secondary" compact disabled={busy} onPress={() => run(() => telegramKeepVerified(chatId))} />
+          </Row>
+        </Card>
+      ) : seal.keysChanged ? (
         <Card>
           <Text variant="bodyStrong">{`⚠️ ${t('Their keys changed')}`}</Text>
           <Text tone="muted">{t('They may have a new phone, or someone may be in between. Compare the safety number with them by another way before you trust this chat again.')}</Text>

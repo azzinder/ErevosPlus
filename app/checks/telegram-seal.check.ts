@@ -14,7 +14,7 @@ import { test } from 'node:test';
 
 import { setCore, type Core } from '../lib/core';
 import { utf8Encode } from '../lib/crypto';
-import { b64d, b64e, INVITE, isInvite, isWire, PIECE_BYTES, pieces, SEALED, TelegramSeal, wireKey, type SealData, type SealStore } from '../lib/telegram-seal';
+import { b64d, b64e, HeldError, INVITE, isInvite, isWire, PIECE_BYTES, pieces, SEALED, TelegramSeal, wireKey, type SealData, type SealStore } from '../lib/telegram-seal';
 
 const built = new URL('./.core/erevos_ffi.js', import.meta.url);
 const ready = existsSync(built);
@@ -238,4 +238,91 @@ t('what the ErevosGram app kept comes in, and its chats go on', async () => {
   await fresh.invite(100);
   assert.deepEqual(await fresh.adopt(kept!), { chats: 0, account: false });
   assert.deepEqual(await fresh.adopt(kept!, true), { chats: 1, account: true });
+});
+
+// A verified chat (TG-01 of the AI-assisted security review of 2026-12-01): anyone who can write
+// into the Telegram chat, Telegram too, and saw our invitation there, can make a valid first
+// message with keys of their own. It must not quietly become the conversation written to.
+async function verifiedWithOutsider() {
+  const { chat, a, b, read } = await pair();
+  await a.invite(100);
+  const seenInvite = chat.msgs[0].text;
+  await read('b');
+  await b.accept(200);
+  await read('a');
+  await a.setVerified(100, true);
+  const pinned = await a.safetyNumber(100);
+  const forged: string[] = [];
+  const outsider = new TelegramSeal(memory(), { send: async (_c, wire) => void forged.push(wire), recent: async () => [], remove: async () => undefined }, () => LINE);
+  await outsider.shown(200, 99901, seenInvite, false);
+  await outsider.accept(200);
+  const first = forged.find((wire) => wire.startsWith(SEALED));
+  assert.ok(first);
+  await a.shown(100, 99902, first, false);
+  return { chat, a, b, read, pinned, outsider, forged };
+}
+
+t('a verified peer is not replaced by a valid first message from other keys: nothing goes until the person chooses', async () => {
+  const { chat, a, b, pinned } = await verifiedWithOutsider();
+  assert.equal(await a.safetyNumber(100), pinned);
+  const info = (await a.infos()).get(100);
+  assert.deepEqual({ verified: info?.verified, keysChanged: info?.keysChanged, held: info?.held, sealed: info?.sealed }, { verified: true, keysChanged: true, held: true, sealed: true });
+  // The held keys' own number, to compare by another way.
+  const other = await a.safetyNumber(100, true);
+  assert.ok(other && other !== pinned);
+  // Nothing goes, to either keys, while the choice waits.
+  const before = chat.msgs.length;
+  await assert.rejects(a.send(100, 'not yet'), HeldError);
+  assert.equal(chat.msgs.length, before);
+  // Kept: the verified conversation goes on with B, as before.
+  await a.keepVerified(100);
+  assert.deepEqual({ held: (await a.infos()).get(100)?.held, verified: (await a.infos()).get(100)?.verified, changed: (await a.infos()).get(100)?.keysChanged }, { held: false, verified: true, changed: false });
+  await a.send(100, 'still to B');
+  const m = chat.msgs[chat.msgs.length - 1];
+  assert.deepEqual(await b.shown(200, m.id, m.text, false), { kind: 'text', text: 'still to B' });
+});
+
+t('held keys taken by the person: the chat goes on with them, not verified, and their later messages open', async () => {
+  const { chat, a, outsider, forged } = await verifiedWithOutsider();
+  // A following message of the held conversation, before the choice: it opens there.
+  await outsider.send(200, 'from the new keys');
+  const following = forged[forged.length - 1];
+  assert.deepEqual(await a.shown(100, 99903, following, false), { kind: 'text', text: 'from the new keys' });
+  await a.useHeld(100);
+  const info = (await a.infos()).get(100);
+  assert.deepEqual({ held: info?.held, verified: info?.verified, keysChanged: info?.keysChanged }, { held: false, verified: false, keysChanged: false });
+  await a.send(100, 'to the new keys');
+  const m = chat.msgs[chat.msgs.length - 1];
+  assert.deepEqual(await outsider.shown(200, m.id, m.text, false), { kind: 'text', text: 'to the new keys' });
+});
+
+t('an unverified chat still moves to new keys by itself, and says so only when it was verified', async () => {
+  const { chat, a, b, read } = await pair();
+  await a.invite(100);
+  const seenInvite = chat.msgs[0].text;
+  await read('b');
+  await b.accept(200);
+  await read('a');
+  const forged: string[] = [];
+  const other = new TelegramSeal(memory(), { send: async (_c, wire) => void forged.push(wire), recent: async () => [], remove: async () => undefined }, () => LINE);
+  await other.shown(200, 99901, seenInvite, false);
+  await other.accept(200);
+  await a.shown(100, 99902, forged.find((w) => w.startsWith(SEALED))!, false);
+  const info = (await a.infos()).get(100);
+  assert.deepEqual({ held: info?.held, verified: info?.verified }, { held: false, verified: false });
+});
+
+t('accepting an invitation with other keys in a verified chat does not carry the old check over', async () => {
+  const { chat, a, b, read } = await pair();
+  await a.invite(100);
+  await read('b');
+  await b.accept(200);
+  await read('a');
+  await a.setVerified(100, true);
+  const b2 = new TelegramSeal(memory(), { send: async (_c, text) => void chat.msgs.push({ id: 600, text, from: 'b' }), recent: async () => [], remove: async () => undefined }, () => LINE);
+  await b2.invite(200);
+  await read('a');
+  await a.accept(100);
+  const info = (await a.infos()).get(100);
+  assert.deepEqual({ state: info?.state, verified: info?.verified }, { state: 'ACTIVE', verified: false });
 });

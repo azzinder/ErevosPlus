@@ -45,6 +45,12 @@ export type SealChat = {
   verified?: boolean;
   changed?: boolean;
   bundle_in?: string;
+  /**
+   * A conversation another identity started in a chat whose keys were verified, held aside: what is
+   * written still goes to the verified keys, never to these, until the person takes them
+   * (`useHeld`) or keeps the verified ones. Only Erevos+ keeps it; the ErevosGram app does not.
+   */
+  held?: { conv: string; peer: string };
   invites?: number[];
   /** Hash of the wire text → what it said, or '!' for one that cannot be opened here. */
   msgs?: Record<string, SealBody | '!'>;
@@ -63,7 +69,7 @@ export type Shown = { kind: 'text'; text: string } | { kind: 'hello' | 'invite-i
  * What the chat screen needs to know of a chat. `sealed`: it has a conversation, so what is written
  * goes sealed, also while an invitation with other keys waits for an answer (INVITE_IN).
  */
-export type SealInfo = { state: SealState; verified: boolean; keysChanged: boolean; sealed: boolean };
+export type SealInfo = { state: SealState; verified: boolean; keysChanged: boolean; sealed: boolean; held: boolean };
 
 export const b64e = (bytes: Uint8Array) => toBase64(bytes).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 export const b64d = (text: string) => {
@@ -122,6 +128,14 @@ function describe(body: SealBody | '!'): Shown {
   if (body.t === 'hello') return { kind: 'hello' };
   if (body.t === 'invite') return { kind: 'invite-in' };
   return { kind: 'unreadable' };
+}
+
+/** Thrown by `send` while other keys wait for the person's choice in a verified chat. */
+export class HeldError extends Error {
+  constructor() {
+    super('Their keys changed: choose which keys to use first');
+    this.name = 'HeldError';
+  }
 }
 
 /** What the caller does with Telegram: send a text, and delete messages for everyone. */
@@ -195,7 +209,7 @@ export class TelegramSeal {
     return this.run(async () => {
       const out = new Map<number, SealInfo>();
       for (const [id, c] of Object.entries((await this.state()).chats)) {
-        if (c.state !== 'NONE') out.set(Number(id), { state: c.state, verified: !!c.verified, keysChanged: !!c.changed, sealed: !!c.conv });
+        if (c.state !== 'NONE') out.set(Number(id), { state: c.state, verified: !!c.verified, keysChanged: !!c.changed, sealed: !!c.conv, held: !!c.held });
       }
       return out;
     });
@@ -224,11 +238,15 @@ export class TelegramSeal {
       const bundle = b64d(c.bundle_in);
       const hello: SealBody = { t: 'hello' };
       const started = await startConversation(await this.account(data), bundle, encode(hello));
+      const peer = b64e(await bundleIdentity(bundle));
+      // Keys taken by the person's own choice: the old ones' check does not carry over to them.
+      if (c.peer !== peer) c.verified = false;
       c.conv = b64e(started.conversation);
-      c.peer = b64e(await bundleIdentity(bundle));
+      c.peer = peer;
       c.mine = true;
       c.state = 'ACTIVE';
       delete c.bundle_in;
+      delete c.held;
       const wire = SEALED + b64e(started.packet);
       (c.msgs ??= {})[wireKey(wire)] = hello;
       await this.keep(data);
@@ -255,6 +273,9 @@ export class TelegramSeal {
       const data = await this.state();
       const c = this.chat(data, chatId);
       if (!c.conv) throw new Error('This chat is not encrypted');
+      // Other keys started a conversation in a verified chat: nothing goes, to either, until the
+      // person chooses (`useHeld`, `keepVerified`).
+      if (c.held) throw new HeldError();
       const all = pieces(text);
       for (let i = 0; i < all.length; i++) {
         const body: SealBody = { t: 'text', s: all[i] };
@@ -269,10 +290,11 @@ export class TelegramSeal {
   }
 
   /** The sixty digits to compare with the other person; null before the chat is encrypted. */
-  safetyNumber(chatId: number): Promise<string | null> {
+  safetyNumber(chatId: number, ofHeld = false): Promise<string | null> {
     return this.run(async () => {
       const data = await this.state();
-      const peer = data.chats[String(chatId)]?.peer;
+      const c = data.chats[String(chatId)];
+      const peer = ofHeld ? c?.held?.peer : c?.peer;
       if (!peer) return null;
       return safetyNumber(await accountIdentity(await this.account(data)), b64d(peer));
     });
@@ -284,6 +306,35 @@ export class TelegramSeal {
       const c = data.chats[String(chatId)];
       if (!c) return;
       c.verified = verified;
+      c.changed = false;
+      await this.keep(data);
+    });
+  }
+
+  /** Takes the held keys: the chat goes on with them, not verified, and the old conversation ends. */
+  useHeld(chatId: number): Promise<void> {
+    return this.run(async () => {
+      const data = await this.state();
+      const c = data.chats[String(chatId)];
+      if (!c?.held) return;
+      c.conv = c.held.conv;
+      c.peer = c.held.peer;
+      c.mine = false;
+      c.verified = false;
+      c.changed = false;
+      c.state = 'ACTIVE';
+      delete c.held;
+      await this.keep(data);
+    });
+  }
+
+  /** Keeps the verified keys: the held conversation is dropped, and what it brought stays as opened. */
+  keepVerified(chatId: number): Promise<void> {
+    return this.run(async () => {
+      const data = await this.state();
+      const c = data.chats[String(chatId)];
+      if (!c?.held) return;
+      delete c.held;
       c.changed = false;
       await this.keep(data);
     });
@@ -336,9 +387,17 @@ export class TelegramSeal {
         // No conversation yet: its first message has not been opened. Not kept as failed, so it
         // opens once the first one has.
         if (!c.conv) return { kind: 'unreadable' };
-        const opened = await open(b64d(c.conv), packet);
-        c.conv = b64e(opened.conversation);
-        plain = opened.plaintext;
+        try {
+          const opened = await open(b64d(c.conv), packet);
+          c.conv = b64e(opened.conversation);
+          plain = opened.plaintext;
+        } catch (error) {
+          // One of the held conversation's: it opens there, and that one moves on, still held.
+          if (!c.held) throw error;
+          const opened = await open(b64d(c.held.conv), packet);
+          c.held.conv = b64e(opened.conversation);
+          plain = opened.plaintext;
+        }
       } else {
         return this.fail(data, c, key);
       }
@@ -365,6 +424,15 @@ export class TelegramSeal {
     // Both accepted each other's invitation at once: the conversation started by the side with
     // the lower identity key wins on both phones.
     const keepOurs = c.state === 'ACTIVE' && !!c.mine && compare(mine, theirsBytes) < 0;
+    // Other keys in a chat whose keys were verified: anyone who can write into the chat, Telegram
+    // too, could have made this first message from the invitation we once put there. The verified
+    // conversation stays the one written to, and this one is held until the person chooses.
+    if (!keepOurs && c.conv && c.verified && c.peer && c.peer !== theirs) {
+      c.held = { conv: b64e(accepted.conversation), peer: theirs };
+      c.changed = true;
+      void this.cleanUp(data, chatId).catch(() => undefined);
+      return accepted.plaintext;
+    }
     if (!keepOurs) {
       const samePeer = c.peer === theirs;
       c.conv = b64e(accepted.conversation);
@@ -372,6 +440,7 @@ export class TelegramSeal {
       c.mine = false;
       c.state = 'ACTIVE';
       delete c.bundle_in;
+      delete c.held;
       if (!samePeer) {
         if (c.verified) c.changed = true;
         c.verified = false;
