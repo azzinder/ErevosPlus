@@ -311,4 +311,72 @@ export const cloudBackup: Record<string, string> = {
     "Επαναφορά συνομιλιών, επαφών και ρυθμίσεων…",
   "Keep Erevos open until it is done: then it opens again as the backup has it.":
     "Κράτα το Erevos ανοιχτό μέχρι να τελειώσει: μετά ανοίγει ξανά όπως το έχει το αντίγραφο.",
+  "The last confirmed backup":
+    "Το τελευταίο επιβεβαιωμένο αντίγραφο",
+  "Automatic backups are off, so Erevos has none to confirm. Turn them on under Automatic backups, below.":
+    "Τα αυτόματα αντίγραφα ασφαλείας είναι κλειστά, οπότε το Erevos δεν έχει κάποιο να επιβεβαιώσει. Άνοιξέ τα πιο κάτω, στα «Αυτόματα αντίγραφα ασφαλείας».",
+  "{when}, in {place}.":
+    "{when}, σε: {place}.",
+  "None yet: the first is made while Erevos is open.":
+    "Κανένα ακόμα: το πρώτο γίνεται όσο το Erevos είναι ανοιχτό.",
+  "It is older than automatic backups should leave it. Keep Erevos open for a moment, or press Back up now.":
+    "Είναι παλαιότερο από όσο θα έπρεπε με τα αυτόματα αντίγραφα. Κράτα το Erevos ανοιχτό για λίγο ή πάτησε «Αντίγραφο τώρα».",
+  "It holds every space, with its chats, photos and files, and the phone’s SMS and calls.":
+    "Περιέχει κάθε χώρο, με τις συνομιλίες, τις φωτογραφίες και τα αρχεία του, και τα SMS και τις κλήσεις του τηλεφώνου.",
+  "It holds every space, with its chats, photos and files, and the phone’s SMS.":
+    "Περιέχει κάθε χώρο, με τις συνομιλίες, τις φωτογραφίες και τα αρχεία του, και τα SMS του τηλεφώνου.",
+  "It holds every space, with its chats, photos and files, and the phone’s calls.":
+    "Περιέχει κάθε χώρο, με τις συνομιλίες, τις φωτογραφίες και τα αρχεία του, και τις κλήσεις του τηλεφώνου.",
+  "It holds every space, with its chats, photos and files.":
+    "Περιέχει κάθε χώρο, με τις συνομιλίες, τις φωτογραφίες και τα αρχεία του.",
+  "Restore test, {when}: the password is right, and the newest backup opens in every place it goes to.":
+    "Δοκιμή επαναφοράς, {when}: ο κωδικός είναι σωστός και το νεότερο αντίγραφο ανοίγει σε κάθε μέρος όπου πηγαίνει.",
+  "Restore test, {when}: the password is right, but a backup has a problem. See Check the backups, below.":
+    "Δοκιμή επαναφοράς, {when}: ο κωδικός είναι σωστός, αλλά ένα αντίγραφο έχει πρόβλημα. Δες τον «Έλεγχο αντιγράφων» πιο κάτω.",
+  "Restore test":
+    "Δοκιμή επαναφοράς",
+  "Type the password of automatic backups, as a restore would ask for it. Erevos checks it is the right one, then reads the newest backup back from each place and opens it. Nothing Erevos keeps here changes.":
+    "Γράψε τον κωδικό των αυτόματων αντιγράφων, όπως θα τον ζητούσε μια επαναφορά. Το Erevos ελέγχει ότι είναι ο σωστός, μετά ξαναδιαβάζει το νεότερο αντίγραφο από κάθε μέρος και το ανοίγει. Τίποτα από όσα κρατά εδώ το Erevos δεν αλλάζει.",
+  "Test":
+    "Δοκιμή",
+  "Every space, with its contacts, chats and hidden chats, as they were when the backup was made.":
+    "Κάθε χώρος, με τις επαφές, τις συνομιλίες και τις κρυφές συνομιλίες του, όπως ήταν όταν έγινε το αντίγραφο.",
+  "Every space, with its contacts, chats, photos, files and hidden chats, as they were when the backup was made.":
+    "Κάθε χώρος, με τις επαφές, τις συνομιλίες, τις φωτογραφίες, τα αρχεία και τις κρυφές συνομιλίες του, όπως ήταν όταν έγινε το αντίγραφο.",
+  "Your settings, such as the language and the notices.":
+    "Οι ρυθμίσεις σου, όπως η γλώσσα και οι ειδοποιήσεις.",
+  "What was written or received after the backup was made.":
+    "Ό,τι γράφτηκε ή ήρθε μετά το αντίγραφο.",
+  "The phone’s SMS.":
+    "Τα SMS του τηλεφώνου.",
+  "The phone’s calls and blocked numbers.":
+    "Οι κλήσεις του τηλεφώνου και οι αποκλεισμένοι αριθμοί.",
+  "Nostr, if the backup has it: its key and its chats.":
+    "Nostr, αν το έχει το αντίγραφο: το κλειδί του και οι συνομιλίες του.",
+  "XMPP, if the backup has it: the account, its contacts and its chats.":
+    "XMPP, αν το έχει το αντίγραφο: ο λογαριασμός, οι επαφές και οι συνομιλίες του.",
+  "Chats that went on after the backup start a new encrypted conversation by themselves. A contact whose Erevos is older may have to send you their contact link again.":
+    "Οι συνομιλίες που συνεχίστηκαν μετά το αντίγραφο ξεκινούν μόνες τους νέα κρυπτογραφημένη συνομιλία. Μια επαφή με παλαιότερο Erevos ίσως χρειαστεί να σου στείλει ξανά τον σύνδεσμο επαφής της.",
+  "A group that moved on much since then: ask to be added again.":
+    "Μια ομάδα που προχώρησε πολύ από τότε: ζήτα να σε προσθέσουν ξανά.",
+  "Matrix, if the backup has it: the space signs in again, as a new device. Its Security Key opens the messages from before.":
+    "Matrix, αν το έχει το αντίγραφο: ο χώρος συνδέεται ξανά, ως νέα συσκευή. Το Κλειδί Ασφαλείας του ανοίγει τα παλιά μηνύματα.",
+  "XMPP, if the backup has it: it goes on as a new device, and every encrypted conversation begins again.":
+    "XMPP, αν το έχει το αντίγραφο: συνεχίζει ως νέα συσκευή, και κάθε κρυπτογραφημένη συνομιλία ξεκινά από την αρχή.",
+  "Automatic backups, on another phone: choose their folder again under Backups.":
+    "Τα αυτόματα αντίγραφα, σε άλλο κινητό: διάλεξε ξανά τον φάκελό τους στα «Αντίγραφα ασφαλείας».",
+  "The backup’s photos, files and voice messages: you chose to restore without them.":
+    "Οι φωτογραφίες, τα αρχεία και τα φωνητικά του αντιγράφου: διάλεξες επαναφορά χωρίς αυτά.",
+  "The SMS in the backup: Erevos is not the SMS app.":
+    "Τα SMS του αντιγράφου: το Erevos δεν είναι η εφαρμογή SMS.",
+  "The calls in the backup: Erevos is not the phone app.":
+    "Οι κλήσεις του αντιγράφου: το Erevos δεν είναι η εφαρμογή τηλεφώνου.",
+  "XMPP, if the backup has it: messages encrypted to the old device after the backup.":
+    "XMPP, αν το έχει το αντίγραφο: μηνύματα που κρυπτογραφήθηκαν για την παλιά συσκευή μετά το αντίγραφο.",
+  "What comes back":
+    "Τι επανέρχεται",
+  "What starts or connects again":
+    "Τι ξεκινά ή συνδέεται ξανά",
+  "What does not come back":
+    "Τι δεν επανέρχεται",
 };

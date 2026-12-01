@@ -877,7 +877,7 @@ que una empresa que emite certificados también puede darle a otra persona, por 
 propia del servidor solo está en el propio servidor, así que nadie entre medias puede hacerse pasar por él, y un certificado
 renovado no cambia nada.
 
-### El número de seguridad
+### El número de seguridad {#safety}
 
 Abre el chat, toca su nombre y luego **Número de seguridad**. Los dos teléfonos muestran los mismos 60 dígitos para
 vosotros dos. Comparadlos en persona o en una llamada: si coinciden, no hay nadie en medio. Si son distintos, no confíes
@@ -1608,7 +1608,11 @@ que un SMS normal}. Los chats ocultos y los ordenadores no la tienen.
   de batería, y cuándo está activado «No molestar» sin dejar pasar las llamadas de Erevos. En teléfonos Huawei, Honor,
   Xiaomi, OPPO, realme, OnePlus, vivo, Samsung y ASUS también dice dónde está el ajuste propio del fabricante, que
   Erevos no puede leer: toca **Ya lo hice** una vez configurado. Tras cada versión nueva, y la primera vez, se abre
-  solo cuando las llamadas o los mensajes necesitan algo. En la app web muestra lo que permite el navegador, ver
+  solo cuando las llamadas o los mensajes necesitan algo.
+  En el inicio, una línea sobre los chats dice si el teléfono está listo para recibir también con Erevos cerrado: cuando
+  falta algo de lo que necesitan las llamadas y los mensajes, dice qué, y **Arreglar** abre **Permisos**; con **Solo
+  mientras Erevos está a la vista**, lo dice, y un toque abre ese ajuste.
+  En la app web muestra lo que permite el navegador, ver
   [En un iPhone](#iphone).
 - **Una llamada a la vez.** Una llamada sigue mientras te mueves entre pantallas del espacio. Termina cuando el espacio
   se cierra, y una llamada en los chats ocultos cuando estos se cierran, cosa que no hacen durante una llamada. Quitar
@@ -1632,6 +1636,18 @@ suenan sin nombre, si lo permites.
 > va a páginas como las del historial, entre ellas. Los mensajes eliminados pueden quedarse un tiempo en el
 > almacenamiento del teléfono, sellados como el resto, hasta que algo se escribe encima. Los mensajes enviados o
 > recibidos de cerca se guardan de la misma manera.
+
+### Por qué Erevos pide permisos (Android) {#permissions}
+
+**Ajustes** → **General** → **Permisos** enumera cada cosa que Android deja hacer a Erevos, con para qué sirve y un
+botón que abre la pregunta o el ajuste del propio Android. Lo que necesitan las llamadas y los mensajes va primero; el
+resto puedes dejarlo hasta que uses aquello para lo que sirve.
+
+**Por qué:** Erevos espera él mismo en su servidor, sin ningún servicio push de Google ni del fabricante del teléfono
+en medio que le diga que ha llegado algo, así que nadie más sabe cuándo te escriben. Android solo deja que una app lo
+haga con la pantalla apagada cuando puede funcionar en segundo plano, con batería, y mostrar sus notificaciones; y una
+llamada necesita el micrófono y poder mostrarse sobre la pantalla de bloqueo. Sin ellos, las llamadas y los mensajes
+llegan solo mientras Erevos está a la vista.
 
 ## Chats de grupo {#groups}
 
@@ -3777,6 +3793,10 @@ uno, cuyos nombres empiezan como el de la copia; una copia automática usa tambi
 mantén junta toda la carpeta. Está en **Ajustes** → **Datos y dispositivos** →
 **Copias de seguridad**.
 
+**Por qué:** un teléfono se pierde, se rompe o se cambia, y ningún servidor guarda nada de Erevos para devolverlo: sin
+una copia, los chats, las fotos y las claves que tiene se van con él. Una copia se cifra con una contraseña propia
+antes de salir de Erevos, así que el lugar que la guarda no lee nada de ella.
+
 [+] La cuenta y los chats de Session entran en una copia de seguridad, cifrados con su contraseña y la del primer espacio (una copia hecha desde otro espacio los tiene como el primer espacio los guardó la última vez), y restaurar los devuelve, cifrados de nuevo en el teléfono nuevo, en cuanto se abre el primer espacio; un teléfono con otra cuenta de Session conserva la suya, y Erevos lo dice; sus fotos y archivos no, vuelven de Session mientras los guarde. También entra el historial de Signal, cifrado del mismo modo: sus chats y mensajes, sin sus fotos y archivos, y no su enlace con la cuenta, sus claves ni sus números de seguridad. Tras restaurar, registra o vincula Signal de nuevo; en cuanto se abre el primer espacio, los mensajes antiguos se ven en sus chats junto a los nuevos, solo para leer. También entra el inicio de sesión de Messenger, cifrado del mismo modo, nunca una contraseña, y el de Telegram de cada espacio, cifrado con la clave de ese espacio: tras restaurar vuelven a tener la sesión iniciada, Messenger en cuanto se abre el primer espacio y Telegram en cuanto se abre su espacio, si el teléfono no tiene la sesión iniciada en otra cuenta; sus chats vuelven hasta donde cada red los guarda. Una sesión restaurada así es la del teléfono antiguo: úsala solo en un teléfono, y en el antiguo borra Erevos+ en vez de cerrar la sesión, porque cerrarla allí la cierra también en el nuevo. Tras restaurar, Erevos lo dice una vez, cuando vuelve cada sesión. Lo que Erevos guarda de ellos también entra: las notificaciones de cada chat, la elección de Tor y las claves del cifrado ErevosGram.
 
 1. **Hacer una copia de seguridad:** en **Hacer una copia de seguridad**, toca **En una carpeta**, elige una carpeta
@@ -3850,6 +3870,7 @@ mantén junta toda la carpeta. Está en **Ajustes** → **Datos y dispositivos**
   su carpeta sigue necesitando las contraseñas de los espacios para leer los chats.
 - **Qué ocupa espacio:** en Android, **Medir** en **Qué ocupa espacio** muestra cuánto espacio ocupa Erevos en el teléfono, por tipo: {~la Colección con |}las fotos y archivos de los chats, los mensajes de voz, el historial de chats, Tor y los restos de escrituras que no terminaron. Cada copia automática lo contiene todo, así se ve por qué una es grande. Solo se miran los nombres y tamaños de los archivos, en el teléfono, y no se envía nada.
 - **Restos:** las fotos y archivos que ya ningún chat{~, Colección ni| ni} importación nombra, como los de una importación que se cortó a medias, se quedan en el teléfono y en cada copia. En **Restos**, escribe uno a uno, o varios a la vez separados por comas o espacios, el PIN de cada uno de tus chats ocultos y la contraseña de cualquier otro espacio, y toca **Buscar restos**: Erevos lee qué archivos nombra cada uno y este espacio, y muestra cuánto no nombra ninguno. **Borrarlos** los borra, después de que lo confirmes una vez más. Un lugar que no abriste allí pierde sus fotos y archivos: abre todos primero. Un archivo escrito en el último día nunca se toma{~, ni lo que la cámara tomó con Erevos bloqueado mientras espera a su espacio}, y las copias ya hechas lo conservan todo.
+- **La última copia confirmada:** donde se pueden hacer copias automáticas, la tarjeta de arriba del todo en **Copias de seguridad** dice cuándo se hizo la más reciente que se sabe que está ahí y dónde, qué contiene una copia, si es más antigua de lo que debería y por qué falló la última, si falló. **Prueba de restauración** pide la contraseña de las copias automáticas, como lo haría una restauración, comprueba que es la correcta y luego vuelve a leer la copia más reciente de cada lugar y la abre, como **Comprobar ahora**. Nada de lo que Erevos guarda cambia: te dice que aún sabes la contraseña y que la copia se abre, antes del día en que la necesites.
 - **Comprobar las copias:** tras cada copia en una carpeta, automática o hecha a mano, en Android y en la app de escritorio, Erevos la vuelve a leer de la carpeta: se abre con su contraseña, cada parte que nombra está ahí, con su tamaño, y dos partes elegidas al azar se leen enteras. En la carpeta de una app en la nube, puede que esa app todavía esté enviando la copia a su servidor mientras Erevos la lee: entonces una comprobación que no la encuentra entera vuelve a mirar unas cuantas veces durante unos cuatro minutos. Tras una copia hecha a mano, **Comprobar de nuevo** bajo lo que halló su comprobación vuelve a mirar una vez más, mientras su espacio siga abierto. De un servidor solo mira entonces la lista: la copia y cada parte que nombra están ahí, cada una con el tamaño con que se envió, así que no se descarga nada. **Comprobar ahora** además descarga la copia más reciente del servidor y diez de sus partes. Una parte que falta o está dañada se ve en rojo: haz una copia ahora y vuelve a comprobar. **Comprobación completa de la carpeta** lee entera cada parte de ahí y la compara con el SHA-256 que la copia anotó para ella: unos minutos con muchos GB, y nada sale del teléfono.
 - **En un servidor:** la copia que va allí está sellada con su contraseña como las demás, y esa contraseña nunca sale
   del teléfono, así que el servidor no puede abrirla. Su nombre es aleatorio y el archivo parece bytes aleatorios, de
@@ -3888,6 +3909,8 @@ mantén junta toda la carpeta. Está en **Ajustes** → **Datos y dispositivos**
   cifrado con su propia contraseña, y nada dice cuántos son. Una copia guarda, cifrada con el resto, cuándo se hizo; una
   de antes de esta versión lo dice solo si lo dice el nombre de su archivo (erevos-backup-2026-11-30-0501…), y un Erevos
   más antiguo no lo tiene en cuenta.
+  Antes de **Sustituirlo todo** dice además, en tres listas cortas, qué vuelve, qué empieza o se conecta de nuevo y qué
+  no vuelve, según cada parte de Erevos y lo que guarda esta copia.
 - **Chats que siguieron después de la copia:** restaurar devuelve las claves de cada conversación como estaban entonces.
   Los mensajes que llegaron después de la copia y ya se leyeron no están en ella. Una conversación que siguió después de
   la copia dejaría de abrir mensajes nuevos, así que cada chat restaurado, el del espacio y el de cada lugar oculto al

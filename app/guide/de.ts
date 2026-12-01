@@ -932,7 +932,7 @@ eine Firma, die Zertifikate ausstellt, auch jemand anderem geben kann, aus Verse
 Schlüssel des Servers liegt nur auf dem Server selbst, also kann sich niemand dazwischen als ihn ausgeben, und ein erneuertes
 Zertifikat ändert nichts.
 
-### Die Sicherheitsnummer
+### Die Sicherheitsnummer {#safety}
 
 Öffne den Chat, tippe auf seinen Namen und dann auf **Sicherheitsnummer**. Beide Telefone zeigen dieselben 60 Ziffern
 für euch beide. Vergleicht sie persönlich oder bei einem Anruf: Wenn sie übereinstimmen, ist niemand dazwischen. Wenn
@@ -1722,7 +1722,11 @@ Versteckte Chats und Computer haben das nicht.
   durchgelassen werden. Auf Telefonen von Huawei, Honor, Xiaomi, OPPO, realme, OnePlus, vivo, Samsung und ASUS sagt es
   auch, wo die eigene Einstellung des Herstellers ist, die Erevos nicht lesen kann: Tippe auf **Erledigt**, sobald sie
   gesetzt ist. Nach jeder neuen Version, und beim ersten Mal, öffnet es sich von selbst, wenn Anrufe oder Nachrichten
-  etwas brauchen. In der Web-App zeigt es, was der Browser erlaubt, siehe [Auf einem iPhone](#iphone).
+  etwas brauchen.
+  Auf der Startseite sagt eine Zeile über den Chats, ob das Telefon bereit ist, auch bei geschlossenem Erevos zu
+  empfangen: Fehlt etwas davon, was Anrufe und Nachrichten brauchen, sagt sie was, und **Beheben** öffnet
+  **Berechtigungen**; mit **Nur, solange Erevos sichtbar ist** sagt sie das, und ein Tippen öffnet diese Einstellung.
+  In der Web-App zeigt es, was der Browser erlaubt, siehe [Auf einem iPhone](#iphone).
 - **Ein Anruf nach dem anderen.** Ein Anruf geht weiter, während du zwischen Bildschirmen des Bereichs wechselst. Er
   endet, wenn sich der Bereich schließt, und ein Anruf in versteckten Chats, wenn diese sich schließen, was sie während
   eines Anrufs nicht tun. Erevos aus den letzten Apps wegzuwischen beendet einen Anruf ebenfalls.
@@ -1746,6 +1750,18 @@ Nachricht kam, oder klingeln ohne Namen, wenn du es erlaubst.
 > Seiten wie die des Verlaufs, zwischen sie. Gelöschte Nachrichten können eine Weile im Speicher des Telefons bleiben,
 > versiegelt wie der Rest, bis etwas darüber geschrieben wird. In der Nähe gesendete oder empfangene Nachrichten werden
 > genauso aufbewahrt.
+
+### Warum Erevos nach Berechtigungen fragt (Android) {#permissions}
+
+**Einstellungen** → **Allgemein** → **Berechtigungen** führt alles auf, was Android Erevos tun lässt, mit dem Zweck
+und einer Schaltfläche, die Androids eigene Frage oder Einstellung öffnet. Was Anrufe und Nachrichten brauchen, steht
+zuerst; den Rest kannst du lassen, bis du das nutzt, wofür er gedacht ist.
+
+**Warum:** Erevos wartet selbst an seinem Server, ohne einen Push-Dienst von Google oder vom Hersteller des Telefons
+dazwischen, der ihm sagt, dass etwas gekommen ist; so erfährt niemand sonst, wann dir jemand schreibt. Android lässt
+eine App das bei ausgeschaltetem Bildschirm nur tun, wenn sie im Hintergrund und im Akkubetrieb laufen und ihre
+Benachrichtigungen zeigen darf; und ein Anruf braucht das Mikrofon und muss sich über dem Sperrbildschirm zeigen
+dürfen. Ohne sie kommen Anrufe und Nachrichten nur, solange Erevos zu sehen ist.
 
 ## Gruppenchats {#groups}
 
@@ -4009,6 +4025,10 @@ eigenen Passwort versiegelt, und das Backup wird noch einmal mit einem eigenen P
 und Sprachnachrichten kommen in eigene Dateien daneben, bis zu 4 MB jede, deren Namen wie der des Backups anfangen;
 ein automatisches Backup nutzt auch die Dateien der früheren: Halte den ganzen Ordner zusammen. Backups findest du unter **Einstellungen** → **Daten und Geräte** → **Backups**.
 
+**Warum:** Ein Telefon geht verloren, geht kaputt oder wird ersetzt, und kein Server bewahrt etwas von Erevos auf, um
+es zurückzubringen: Ohne Backup sind die Chats, die Fotos und die Schlüssel darauf mit ihm weg. Ein Backup wird mit
+einem eigenen Passwort verschlüsselt, bevor es Erevos verlässt, sodass der Ort, der es aufbewahrt, nichts davon liest.
+
 [+] Das Konto und die Chats von Session kommen in eine Sicherung, verschlüsselt mit ihrem Passwort und dem des ersten Bereichs (eine Sicherung aus einem anderen Bereich hält sie, wie der erste Bereich sie zuletzt behielt), und eine Wiederherstellung bringt sie zurück, auf dem neuen Telefon neu verschlüsselt, sobald der erste Bereich öffnet; ein Telefon mit einem anderen Session-Konto behält seines, und Erevos sagt es; seine Fotos und Dateien nicht, sie kommen wieder von Session, solange es sie aufbewahrt. Auch der Verlauf von Signal kommt hinein, ebenso verschlüsselt: seine Chats und Nachrichten, ohne ihre Fotos und Dateien, und nicht seine Verbindung zum Konto, seine Schlüssel oder seine Sicherheitsnummern. Nach dem Wiederherstellen registrierst oder verknüpfst du Signal neu; sobald der erste Bereich öffnet, stehen die alten Nachrichten in ihren Chats neben den neuen, nur zum Lesen. Auch die Anmeldung von Messenger kommt hinein, ebenso verschlüsselt, nie ein Passwort, und die Telegram-Anmeldung jedes Bereichs, verschlüsselt mit dem Schlüssel dieses Bereichs: Nach dem Wiederherstellen sind sie wieder angemeldet, Messenger sobald der erste Bereich öffnet und Telegram sobald sein Bereich öffnet, wo das Telefon nicht bei einem anderen Konto angemeldet ist; ihre Chats kommen so weit zurück, wie jedes Netz sie aufbewahrt. Eine so wiederhergestellte Anmeldung ist die des alten Telefons: Nutze sie nur auf einem Telefon und lösche auf dem alten Telefon Erevos+, statt dich abzumelden, denn eine Abmeldung dort meldet auch das neue Telefon ab. Nach der Wiederherstellung sagt Erevos das einmal, sobald jede Anmeldung zurückkommt. Was Erevos von ihnen hält, kommt ebenfalls mit: die Benachrichtigungen jedes Chats, die Tor-Wahl und die Schlüssel der ErevosGram-Verschlüsselung.
 
 1. **Backup erstellen:** Tippe unter **Backup erstellen** auf **In einen Ordner**, wähle einen Ordner (auf dem
@@ -4084,6 +4104,7 @@ ein automatisches Backup nutzt auch die Dateien der früheren: Halte den ganzen 
   brauchen. Wer ihren Ordner öffnet, braucht trotzdem die Passwörter der Bereiche, um die Chats zu lesen.
 - **Was Platz belegt:** Unter Android zeigt **Messen** bei **Was Platz belegt**, wie viel Platz Erevos auf dem Telefon belegt, nach Art: {~die Sammlung mit den|die} Fotos und Dateien der Chats, Sprachnachrichten, Chatverlauf, Tor und Reste unvollendeter Schreibvorgänge. Jedes automatische Backup enthält all das, so sieht man, warum eines groß ist. Nur Namen und Größen der Dateien werden angesehen, auf dem Telefon, und nichts wird gesendet.
 - **Reste:** Fotos und Dateien, die kein Chat{~, keine Sammlung} und kein Import mehr nennt, etwa die eines mittendrin abgebrochenen Imports, bleiben auf dem Telefon und in jedem Backup. Gib unter **Reste** einzeln, oder mehrere auf einmal durch Komma oder Leerzeichen getrennt, die PIN jedes deiner versteckten Chats und das Passwort jedes anderen Bereichs ein und tippe auf **Reste suchen**: Erevos liest, welche Dateien jeder davon und dieser Bereich nennen, und zeigt, wie viel keiner nennt. **Sie löschen** löscht diese, nachdem du es noch einmal bestätigt hast. Ein Ort, den du dort nicht geöffnet hast, verliert seine Fotos und Dateien: Öffne zuerst alle. Eine am letzten Tag geschriebene Datei wird nie erfasst{~, auch nicht, was die Kamera bei gesperrtem Erevos aufgenommen hat, solange es auf seinen Bereich wartet}, und bereits erstellte Backups behalten alles.
+- **Das letzte bestätigte Backup:** Wo automatische Backups möglich sind, sagt die Karte ganz oben in **Backups**, wann das neueste, von dem bekannt ist, dass es da ist, gemacht wurde und wo, was ein Backup enthält, ob es älter ist, als es sein sollte, und warum das letzte fehlgeschlagen ist, falls es das ist. **Wiederherstellungstest** fragt nach dem Passwort der automatischen Backups, wie es eine Wiederherstellung täte, prüft, ob es das richtige ist, liest dann das neueste Backup von jedem Ort zurück und öffnet es, wie **Jetzt prüfen**. Nichts von dem, was Erevos aufbewahrt, ändert sich: Du erfährst, dass du das Passwort noch kennst und dass sich das Backup öffnen lässt, bevor der Tag kommt, an dem du es brauchst.
 - **Backups prüfen:** Nach jedem Backup in einen Ordner, automatisch oder von Hand, auf Android und in der Desktop-App, liest Erevos es aus dem Ordner zurück: Es öffnet sich mit seinem Passwort, jeder Teil, den es nennt, ist da, in seiner Größe, und zwei zufällig gewählte Teile werden ganz gelesen. Im Ordner einer Cloud-App schickt diese App das Backup vielleicht noch an ihren Server, während Erevos es liest: Dann schaut eine Prüfung, die es nicht ganz findet, innerhalb von etwa vier Minuten noch ein paar Mal nach. Nach einem von Hand gemachten Backup schaut **Erneut prüfen** unter dem, was seine Prüfung gefunden hat, noch einmal nach, solange sein Bereich offen bleibt. Von einem Server sieht es dann nur die Liste an: Das Backup und jeder Teil, den es nennt, sind da, jeweils in der Größe, mit der sie gesendet wurden, also wird nichts heruntergeladen. **Jetzt prüfen** lädt außerdem das neueste Backup des Servers und zehn seiner Teile herunter. Ein fehlender oder beschädigter Teil erscheint rot: Mach jetzt ein Backup und prüfe dann erneut. **Ordner vollständig prüfen** liest jeden Teil dort ganz und vergleicht ihn mit dem SHA-256, den das Backup für ihn festgehalten hat: einige Minuten bei vielen GB, und nichts verlässt das Telefon.
 - **Auf einem Server:** Das Backup, das dorthin geht, ist wie die anderen mit seinem Passwort versiegelt, und dieses
   Passwort verlässt nie das Telefon, also kann der Server es nicht öffnen. Sein Name ist zufällig und die Datei sieht
@@ -4125,6 +4146,8 @@ ein automatisches Backup nutzt auch die Dateien der früheren: Halte den ganzen 
   Bereichen darin wird nichts gesagt: Jeder ist weiter mit seinem eigenen Passwort verschlüsselt, und nichts sagt, wie
   viele es sind. Ein Backup behält, mit dem Rest verschlüsselt, wann es gemacht wurde; eines von vor dieser Version sagt
   es nur, wenn sein Dateiname es sagt (erevos-backup-2026-11-30-0501…), und ein älteres Erevos beachtet es nicht.
+  Vor **Alles ersetzen** sagt es außerdem in drei kurzen Listen, was zurückkommt, was neu beginnt oder sich neu
+  verbindet und was nicht zurückkommt, für jeden Teil von Erevos und das, was dieses Backup enthält.
 - **Chats, die nach dem Backup weitergingen:** Das Wiederherstellen setzt die Schlüssel jeder Unterhaltung so zurück,
   wie sie damals waren. Nachrichten, die nach dem Backup kamen und schon gelesen waren, sind nicht darin. Eine
   Unterhaltung, die nach dem Backup weiterging, würde keine neuen Nachrichten mehr öffnen, also beginnt jeder

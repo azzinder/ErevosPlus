@@ -309,4 +309,72 @@ export const cloudBackup: Record<string, string> = {
     "Restaurando conversas, contatos e configurações…",
   "Keep Erevos open until it is done: then it opens again as the backup has it.":
     "Mantenha o Erevos aberto até terminar: depois ele abre de novo como o backup o tem.",
+  "The last confirmed backup":
+    "O último backup confirmado",
+  "Automatic backups are off, so Erevos has none to confirm. Turn them on under Automatic backups, below.":
+    "Os backups automáticos estão desativados, então o Erevos não tem nenhum para confirmar. Ative-os mais abaixo, em “Backups automáticos”.",
+  "{when}, in {place}.":
+    "{when}, em {place}.",
+  "None yet: the first is made while Erevos is open.":
+    "Nenhum ainda: o primeiro é feito enquanto o Erevos está aberto.",
+  "It is older than automatic backups should leave it. Keep Erevos open for a moment, or press Back up now.":
+    "Ele é mais antigo do que os backups automáticos deveriam deixar. Mantenha o Erevos aberto por um momento ou toque em “Fazer backup agora”.",
+  "It holds every space, with its chats, photos and files, and the phone’s SMS and calls.":
+    "Ele contém todos os espaços, com suas conversas, fotos e arquivos, e os SMS e as chamadas do telefone.",
+  "It holds every space, with its chats, photos and files, and the phone’s SMS.":
+    "Ele contém todos os espaços, com suas conversas, fotos e arquivos, e os SMS do telefone.",
+  "It holds every space, with its chats, photos and files, and the phone’s calls.":
+    "Ele contém todos os espaços, com suas conversas, fotos e arquivos, e as chamadas do telefone.",
+  "It holds every space, with its chats, photos and files.":
+    "Ele contém todos os espaços, com suas conversas, fotos e arquivos.",
+  "Restore test, {when}: the password is right, and the newest backup opens in every place it goes to.":
+    "Teste de restauração, {when}: a senha está certa e o backup mais recente abre em cada lugar para onde vai.",
+  "Restore test, {when}: the password is right, but a backup has a problem. See Check the backups, below.":
+    "Teste de restauração, {when}: a senha está certa, mas um backup tem um problema. Veja “Verificar as cópias”, mais abaixo.",
+  "Restore test":
+    "Teste de restauração",
+  "Type the password of automatic backups, as a restore would ask for it. Erevos checks it is the right one, then reads the newest backup back from each place and opens it. Nothing Erevos keeps here changes.":
+    "Digite a senha dos backups automáticos, como uma restauração pediria. O Erevos verifica se é a certa, depois lê de volta o backup mais recente de cada lugar e o abre. Nada do que o Erevos guarda aqui muda.",
+  "Test":
+    "Testar",
+  "Every space, with its contacts, chats and hidden chats, as they were when the backup was made.":
+    "Todos os espaços, com seus contatos, conversas e conversas ocultas, como estavam quando o backup foi feito.",
+  "Every space, with its contacts, chats, photos, files and hidden chats, as they were when the backup was made.":
+    "Todos os espaços, com seus contatos, conversas, fotos, arquivos e conversas ocultas, como estavam quando o backup foi feito.",
+  "Your settings, such as the language and the notices.":
+    "Suas configurações, como o idioma e as notificações.",
+  "What was written or received after the backup was made.":
+    "O que foi escrito ou recebido depois do backup.",
+  "The phone’s SMS.":
+    "Os SMS do telefone.",
+  "The phone’s calls and blocked numbers.":
+    "As chamadas do telefone e os números bloqueados.",
+  "Nostr, if the backup has it: its key and its chats.":
+    "Nostr, se o backup tiver: sua chave e suas conversas.",
+  "XMPP, if the backup has it: the account, its contacts and its chats.":
+    "XMPP, se o backup tiver: a conta, seus contatos e suas conversas.",
+  "Chats that went on after the backup start a new encrypted conversation by themselves. A contact whose Erevos is older may have to send you their contact link again.":
+    "As conversas que continuaram depois do backup começam sozinhas uma nova conversa criptografada. Um contato cujo Erevos é mais antigo talvez precise enviar de novo o link de contato dele.",
+  "A group that moved on much since then: ask to be added again.":
+    "Um grupo que avançou muito desde então: peça para ser adicionado de novo.",
+  "Matrix, if the backup has it: the space signs in again, as a new device. Its Security Key opens the messages from before.":
+    "Matrix, se o backup tiver: o espaço entra de novo, como um dispositivo novo. A chave de segurança dele abre as mensagens de antes.",
+  "XMPP, if the backup has it: it goes on as a new device, and every encrypted conversation begins again.":
+    "XMPP, se o backup tiver: continua como um dispositivo novo, e cada conversa criptografada começa de novo.",
+  "Automatic backups, on another phone: choose their folder again under Backups.":
+    "Os backups automáticos, em outro telefone: escolha de novo a pasta deles em “Backups”.",
+  "The backup’s photos, files and voice messages: you chose to restore without them.":
+    "As fotos, os arquivos e as mensagens de voz do backup: você escolheu restaurar sem eles.",
+  "The SMS in the backup: Erevos is not the SMS app.":
+    "Os SMS do backup: o Erevos não é o app de SMS.",
+  "The calls in the backup: Erevos is not the phone app.":
+    "As chamadas do backup: o Erevos não é o app de telefone.",
+  "XMPP, if the backup has it: messages encrypted to the old device after the backup.":
+    "XMPP, se o backup tiver: mensagens criptografadas para o dispositivo antigo depois do backup.",
+  "What comes back":
+    "O que volta",
+  "What starts or connects again":
+    "O que começa ou se conecta de novo",
+  "What does not come back":
+    "O que não volta",
 };

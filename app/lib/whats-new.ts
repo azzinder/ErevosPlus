@@ -24,18 +24,44 @@ export type Changes = { forYou: string[]; underTheHood: string[] };
 export type WhatsNew = Changes & { version: string };
 
 export const NEXT: Changes = {
-  forYou: [
-    mark("**Ways say in a word whether messages go, and what to do first**: on top of **Ways**, and after the **Ways** line on home, **Sending**, **Connecting…**, **Waiting** or **No connection**; when something keeps them, **What to do first** says what, with a button to where it is done. The card of the phones nearby names your contacts near now. See [How Erevos picks the path](#paths)."),
-    mark("**Ways say whom SMS is ready for**: the SMS card of **Ways** names the contacts it is ready for, and those with no number linked, which it cannot reach; when SMS is turned on but Erevos is not the SMS app, **What to do first** says so. See [SMS](#sms)."),
-    mark("**Chats moved into hidden chats heal themselves too**: a chat moved from the space into its hidden chats now also starts a new encrypted conversation by itself, with the space's key, after a restore or when its messages stop opening, so its safety number stays the same, and the messages already in it stay. See [Backups](#backup)."),
-    mark("**A long chat's details open at once**: **Details**, and **Media, links and files** in them, no longer hold a long chat for seconds as they open and close; their count shows as soon as it is known."),
-    mark("**New keys in a verified Telegram chat wait for you**: in Erevos+, when a Telegram chat with ErevosGram encryption that you marked verified gets other keys, nothing you write goes until you compare the new safety number and choose **Use the new keys** or **Keep the verified keys**. Until now what you wrote next went to the new keys, with only a warning."),
-    mark("**One card when a network cannot connect**: in Erevos+, Telegram, Matrix, XMPP, Signal, Session and Messenger say alike what happened, that the chats already here stay on this phone, encrypted, and offer **Try again**, which tries now instead of after the wait."),
-  ],
+  forYou: [],
   underTheHood: [],
 };
 
 export const VERSIONS: WhatsNew[] = [
+  {
+    version: '3.1.0-rc.7',
+    forYou: [
+      mark("**Release candidate 7**: Erevos+ with everything Erevos 3.0.0-rc.7 brought: Ways that say in a word whether messages go and what to do first, a line on home that says whether the phone is ready to receive with Erevos+ closed, a card on Backups with the last confirmed backup and a restore test, three lists before a restore that say what comes back, a small Why? with the guide's own answer, chats moved into hidden chats that heal themselves, and a long chat's details that open at once."),
+      mark("**New keys in a verified Telegram chat wait for you**: in Erevos+, when a Telegram chat with ErevosGram encryption that you marked verified gets other keys, nothing you write goes until you compare the new safety number and choose **Use the new keys** or **Keep the verified keys**. Until now what you wrote next went to the new keys, with only a warning."),
+      mark("**One card when a network cannot connect**: in Erevos+, Telegram, Matrix, XMPP, Signal, Session and Messenger say alike what happened, that the chats already here stay on this phone, encrypted, and offer **Try again**, which tries now instead of after the wait."),
+      mark("**A restore says what comes back of the other networks too**: in Erevos+, the lists before **Replace everything** also say what comes back of Session and Signal, and that Telegram and Messenger are signed in again, where this phone can have them. See [Backups](#backup)."),
+    ],
+    underTheHood: [
+      mark("Signal's database is kept with SQLCipher 4.20.0 (SQLite 3.54.1) instead of 4.10.0; the one already on the phone opens as it is."),
+    ],
+  },
+  {
+    version: '3.2.0-rc.7',
+    forYou: [
+      mark("**Release candidate 7**: Erevos Lite with what Erevos 3.0.0-rc.7 brought to its chats: chats moved into hidden chats that start anew by themselves, a long chat's details that open at once, Ways that say in a word whether messages go and what to do first, a line on home that says whether the phone is ready to receive with Erevos closed, a card on Backups with the last confirmed backup and a restore test, three lists before a restore that say what comes back, and a small Why? with the guide's own answer."),
+    ],
+    underTheHood: [],
+  },
+  {
+    version: '3.0.0-rc.7',
+    forYou: [
+      mark("**A small Why? where you choose**: on **Tor**, under a chat's **Safety number**, on **Backups** and on **Permissions**, **Why?** opens the guide's own answer for that part, with a button to read the rest. See [Through Tor](#tor)."),
+      mark("**A restore says first what comes back**: before **Replace everything**, three short lists say what comes back, what starts or connects again, and what does not come back, for every part of Erevos and what the backup holds. See [Backups](#backup)."),
+      mark("**Backups say first whether you have one, and let you test a restore**: the card at the top of **Backups** says when the last confirmed automatic backup was made and where, what it holds, and why the last one failed, if it did. **Restore test** asks for the password as a restore would and opens the newest backup from each place, changing nothing. See [Backups](#backup)."),
+      mark("**Home says whether the phone is ready to receive**: on Android, a line above the chats says whether calls and messages come even with Erevos closed; when something they need is missing, it says what, and **Fix** opens **Permissions**. See [Chat through a server](#relay)."),
+      mark("**Ways say in a word whether messages go, and what to do first**: on top of **Ways**, and after the **Ways** line on home, **Sending**, **Connecting…**, **Waiting** or **No connection**; when something keeps them, **What to do first** says what, with a button to where it is done. The card of the phones nearby names your contacts near now. See [How Erevos picks the path](#paths)."),
+      mark("**Ways say whom SMS is ready for**: the SMS card of **Ways** names the contacts it is ready for, and those with no number linked, which it cannot reach; when SMS is turned on but Erevos is not the SMS app, **What to do first** says so. See [SMS](#sms)."),
+      mark("**Chats moved into hidden chats heal themselves too**: a chat moved from the space into its hidden chats now also starts a new encrypted conversation by itself, with the space's key, after a restore or when its messages stop opening, so its safety number stays the same, and the messages already in it stay. See [Backups](#backup)."),
+      mark("**A long chat's details open at once**: **Details**, and **Media, links and files** in them, no longer hold a long chat for seconds as they open and close; their count shows as soon as it is known."),
+    ],
+    underTheHood: [],
+  },
   {
     version: '3.1.0-rc.6',
     forYou: [

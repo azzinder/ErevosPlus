@@ -924,7 +924,7 @@ serveur, ce qu’une entreprise qui délivre des certificats peut aussi donner �
 contrainte. La clé propre du serveur n’est que sur le serveur lui-même, si bien que personne entre les deux ne peut se faire
 passer pour lui, et un certificat renouvelé ne change rien.
 
-### Le numéro de sécurité
+### Le numéro de sécurité {#safety}
 
 Ouvre la discussion, appuie sur son nom puis sur **Numéro de sécurité**. Les deux téléphones montrent les mêmes 60
 chiffres pour vous deux. Compare-les en personne ou lors d’un appel : s’ils correspondent, personne n’est entre vous.
@@ -1701,7 +1701,11 @@ chiffré{~, pas plus qu’un SMS ordinaire}. Les discussions masquées et les or
   les téléphones Huawei, Honor, Xiaomi, OPPO, realme, OnePlus, vivo, Samsung et ASUS, il dit aussi où se trouve le
   réglage propre du fabricant, qu’Erevos ne peut pas lire : appuie sur **C’est fait** une fois qu’il est réglé. Après
   chaque nouvelle version, et la première fois, il s’ouvre tout seul quand les appels ou les messages ont besoin de
-  quelque chose. Dans l’app web, il montre ce que le navigateur permet, voir [Sur un iPhone](#iphone).
+  quelque chose.
+  Sur l’accueil, une ligne au-dessus des discussions dit si le téléphone est prêt à recevoir même Erevos fermé : quand
+  il manque une des choses dont les appels et les messages ont besoin, elle dit laquelle, et **Corriger** ouvre
+  **Autorisations** ; avec **Seulement quand Erevos est affiché**, elle le dit, et un toucher ouvre ce réglage.
+  Dans l’app web, il montre ce que le navigateur permet, voir [Sur un iPhone](#iphone).
 - **Un appel à la fois.** Un appel continue pendant que tu passes d’un écran de l’espace à l’autre. Il se termine quand
   l’espace se ferme, et un appel dans les discussions masquées quand elles se ferment, ce qu’elles ne font pas pendant
   un appel. Balayer Erevos hors des applis récentes termine aussi un appel.
@@ -1724,6 +1728,18 @@ message est arrivé, ou sonnent sans nom, si tu le leur permets.
 > discussions masquées, utilisés ou non ; ce qui est plus grand va dans des pages comme celles de l’historique, parmi
 > elles. Les messages supprimés peuvent rester un moment dans le stockage du téléphone, scellés comme le reste, jusqu’à
 > ce que quelque chose soit écrit par-dessus. Les messages envoyés ou reçus à proximité sont gardés de la même façon.
+
+### Pourquoi Erevos demande des autorisations (Android) {#permissions}
+
+**Réglages** → **Général** → **Autorisations** liste chaque chose qu’Android laisse faire à Erevos, avec ce à quoi
+elle sert et un bouton qui ouvre la question ou le réglage d’Android lui-même. Ce dont les appels et les messages ont
+besoin vient en premier ; le reste peut attendre que tu utilises ce à quoi il sert.
+
+**Pourquoi :** Erevos attend lui-même auprès de son serveur, sans service push de Google ou du fabricant du téléphone
+entre les deux pour lui dire que quelque chose est arrivé : personne d’autre n’apprend donc quand on t’écrit. Android
+ne laisse une appli faire cela écran éteint que si elle peut tourner en arrière-plan, sur batterie, et afficher ses
+notifications ; et un appel a besoin du micro et de s’afficher par-dessus l’écran de verrouillage. Sans elles, les
+appels et les messages n’arrivent que tant qu’Erevos est affiché.
 
 ## Discussions de groupe {#groups}
 
@@ -3972,6 +3988,10 @@ fichiers à part, à côté d’elle, de 4 Mo au plus chacun, dont le nom commen
 automatique utilise aussi les fichiers de celles d’avant : garde tout le dossier ensemble. C’est
 sous **Réglages** → **Données et appareils** → **Sauvegardes**.
 
+**Pourquoi :** un téléphone se perd, se casse ou se remplace, et aucun serveur ne garde quoi que ce soit d’Erevos pour
+le ramener : sans sauvegarde, les discussions, les photos et les clés qu’il contient partent avec lui. Une sauvegarde
+est chiffrée avec un mot de passe à elle avant de quitter Erevos, si bien que l’endroit qui la garde n’en lit rien.
+
 [+] Le compte et les conversations de Session entrent dans une sauvegarde, chiffrés avec son mot de passe et celui du premier espace (une sauvegarde faite depuis un autre espace les tient tels que le premier espace les a gardés la dernière fois), et une restauration les ramène, chiffrés de nouveau sur le nouveau téléphone, dès que le premier espace s’ouvre ; un téléphone avec un autre compte Session garde le sien, et Erevos le dit ; ses photos et fichiers non, ils reviennent de Session tant qu’il les garde. L’historique de Signal y entre aussi, chiffré de la même façon : ses conversations et messages, sans leurs photos et fichiers, et pas son lien avec le compte, ses clés ni ses numéros de sécurité. Après une restauration, réinscrivez ou reliez de nouveau Signal ; dès que le premier espace s’ouvre, les anciens messages s’affichent dans leurs conversations à côté des nouveaux, en lecture seule. La connexion de Messenger y entre aussi, chiffrée de la même façon, jamais un mot de passe, et la connexion Telegram de chaque espace, chiffrée avec la clé de cet espace : après une restauration, ils sont de nouveau connectés, Messenger dès que le premier espace s’ouvre et Telegram dès que son espace s’ouvre, si le téléphone n’est pas connecté à un autre compte ; leurs conversations reviennent dans la mesure où chaque réseau les garde. Une connexion ainsi restaurée est celle de l’ancien téléphone : utilisez-la sur un seul téléphone, et sur l’ancien supprimez Erevos+ plutôt que de vous déconnecter, car s’y déconnecter déconnecte aussi le nouveau. Après la restauration, Erevos le dit une fois, à mesure que chaque connexion revient. Ce qu’Erevos garde d’eux y entre aussi : les notifications de chaque conversation, le choix de Tor et les clés du chiffrement ErevosGram.
 
 1. **Créer une sauvegarde :** sous **Créer une sauvegarde**, appuie sur **Dans un dossier**, choisis un dossier (sur
@@ -4050,6 +4070,7 @@ sous **Réglages** → **Données et appareils** → **Sauvegardes**.
   chaque fois. Celui qui ouvre leur dossier a quand même besoin des mots de passe des espaces pour lire les discussions.
 - **Ce qui prend de la place :** sur Android, **Mesurer** sous **Ce qui prend de la place** montre la place qu’Erevos prend sur le téléphone, par type : {~la Collection avec |}les photos et fichiers des discussions, les messages vocaux, l’historique des discussions, Tor et les restes d’écritures inachevées. Chaque sauvegarde automatique contient tout cela, on voit ainsi pourquoi elle est grosse. Seuls les noms et tailles des fichiers sont regardés, sur le téléphone, et rien n’est envoyé.
 - **Restes :** les photos et fichiers qu’aucune discussion{~, Collection|} ou importation ne nomme plus, comme ceux d’une importation interrompue, restent sur le téléphone et dans chaque sauvegarde. Sous **Restes**, tape un à un, ou plusieurs ensemble séparés par des virgules ou des espaces, le PIN de chacune de tes discussions cachées et le mot de passe de tout autre espace, puis touche **Chercher les restes** : Erevos lit quels fichiers chacun d’eux et cet espace nomment, et montre combien aucun ne nomme. **Les supprimer** les supprime, après une confirmation de plus. Un lieu que tu n’as pas ouvert là perd ses photos et fichiers : ouvre-les tous d’abord. Un fichier écrit le dernier jour n’est jamais pris{~, pas plus que ce que l’appareil photo a pris quand Erevos était verrouillé, tant que cela attend son espace}, et les sauvegardes déjà faites gardent tout.
+- **La dernière sauvegarde confirmée :** là où des sauvegardes automatiques peuvent se faire, la carte tout en haut de **Sauvegardes** dit quand la plus récente dont on sait qu’elle est là a été faite et où, ce que contient une sauvegarde, si elle est plus ancienne qu’elle ne devrait, et pourquoi la dernière a échoué, si c’est le cas. **Test de restauration** demande le mot de passe des sauvegardes automatiques, comme le ferait une restauration, vérifie que c’est le bon, puis relit la sauvegarde la plus récente à chaque endroit et l’ouvre, comme **Vérifier maintenant**. Rien de ce qu’Erevos garde ne change : tu sais ainsi que tu connais encore le mot de passe et que la sauvegarde s’ouvre, avant le jour où tu en auras besoin.
 - **Vérifier les sauvegardes :** après chaque sauvegarde dans un dossier, automatique ou faite à la main, sur Android et dans l’app de bureau, Erevos la relit depuis le dossier : elle s’ouvre avec son mot de passe, chaque partie qu’elle nomme est là, à sa taille, et deux parties prises au hasard sont lues en entier. Dans le dossier d’une app cloud, cette app est peut-être encore en train d’envoyer la sauvegarde à son serveur pendant qu’Erevos la lit : une vérification qui ne la trouve pas entière regarde alors encore quelques fois pendant environ quatre minutes. Après une sauvegarde faite à la main, **Vérifier à nouveau** sous ce que sa vérification a trouvé regarde encore une fois, tant que son espace reste ouvert. D’un serveur, il ne regarde alors que la liste : la sauvegarde et chaque partie qu’elle nomme sont là, chacune à la taille avec laquelle elle a été envoyée, donc rien n’est téléchargé. **Vérifier maintenant** télécharge en plus la dernière sauvegarde du serveur et dix de ses parties. Une partie manquante ou endommagée s’affiche en rouge : fais une sauvegarde maintenant, puis vérifie à nouveau. **Vérification complète du dossier** lit en entier chaque partie qui s’y trouve et la compare avec le SHA-256 que la sauvegarde a noté pour elle : quelques minutes pour beaucoup de Go, et rien ne quitte le téléphone.
 - **Sur un serveur :** la sauvegarde envoyée là-bas est scellée avec son mot de passe comme les autres, et ce mot de
   passe ne quitte jamais le téléphone, donc le serveur ne peut pas l’ouvrir. Son nom est aléatoire et le fichier
@@ -4090,6 +4111,8 @@ sous **Réglages** → **Données et appareils** → **Sauvegardes**.
   espaces qu’elle contient : chacun reste chiffré avec son propre mot de passe, et rien ne dit combien il y en a. Une
   sauvegarde garde, chiffré avec le reste, le moment où elle a été faite ; une d’avant cette version ne le dit que si le
   nom de son fichier le dit (erevos-backup-2026-11-30-0501…), et un Erevos plus ancien n’en tient pas compte.
+  Avant **Tout remplacer**, il dit aussi, en trois courtes listes, ce qui revient, ce qui recommence ou se reconnecte
+  et ce qui ne revient pas, selon chaque partie d’Erevos et ce que contient cette sauvegarde.
 - **Les discussions qui ont continué après la sauvegarde :** restaurer remet les clés de chaque conversation telles
   qu’elles étaient alors. Les messages arrivés après la sauvegarde et déjà lus n’y sont pas. Une conversation qui a
   continué après la sauvegarde n’ouvrirait plus les nouveaux messages, si bien que chaque discussion restaurée, celle de

@@ -8,10 +8,17 @@ Until then releases were numbered `0.1.<run of the release workflow>`, so some n
 and 0.1.15 never came out.
 4.0.0-rc.6 is the first release with a macOS build. After 4.0.0-rc.10 comes 6.0.0-rc.1, and after 7.0.2 comes 7.2.0-beta.1 (7.1 and 7.3 are Erevos+). After 7.2.0-rc.2 comes 3.0.0-beta.1: since then the second number says the edition (3.0.x Erevos, 3.1.x Erevos+, 3.2.x Erevos Lite), and What's new in the app starts again there. **Not audited.**
 
-## Unreleased
+## 3.1.0-rc.7 (2026-12-01)
+
+The seventh release candidate of Erevos+: Erevos 3.0.0-rc.7 with every network, with what is below.
 
 ### For you
 
+- Everything Erevos 3.0.0-rc.7 brought (below), in Erevos+: Ways that say in a word whether messages go and what to
+  do first; a line on home that says whether the phone is ready to receive with Erevos+ closed; the card on
+  **Backups** with the last confirmed backup and **Restore test**; three lists before a restore; a small **Why?**;
+  chats moved into hidden chats that heal themselves (#96); and a long chat's details that open at once. From the
+  usability review of 2026-12-01 (2, 5, 8, 12, 14).
 - Erevos+: **new keys in a verified Telegram chat wait for you**. When a Telegram chat with ErevosGram encryption that
   you marked verified gets a valid first message from other keys, the verified conversation stays the one written to
   and the new one is held aside: nothing you write goes until you compare the new safety number and choose **Use the
@@ -23,6 +30,63 @@ and 0.1.15 never came out.
   **Try again**, which tries now instead of after the wait; in a chat, **Connection settings** opens the account's
   screen. When only you can fix it (a refused password, a sign-in to do again), the card says so and offers no
   **Try again**. From the usability review of 2026-12-01 (10).
+- Erevos+: **a restore says what comes back of the other networks too**. The three lists before **Replace
+  everything** also say that Session comes back with its account and chats, that Signal's old chats come back to read
+  only and Signal is registered or linked again, and that Telegram and Messenger are signed in again and their chats
+  come again from them, each with «if the backup has it». They are said on Android only, where these networks run,
+  and on a new phone too, where **Other networks** are still off. The line on home counts a network you turned on as
+  something that receives with Erevos+ closed.
+
+### Under the hood
+
+- Erevos+ 3.1.0-rc.7 merges Erevos main at 3.0.0-rc.7 and Erevos Lite 3.2.0-rc.7 (`4f7e8fbf`). The guide keeps
+  Erevos+'s own wording where it names Erevos.
+- `lib/telegram-seal.ts`: `held`, `useHeld`, `keepVerified`, and `send` refuses with `HeldError` while keys are held;
+  a following message of the held conversation opens there. `SealInfo.held` is the held key, and `useHeld(chatId, peer)`
+  takes only the keys whose safety number the screen showed: if a later first message from yet other keys replaced
+  them, the card says the keys changed again and nothing is taken. While keys are held the bar does not say Verified,
+  and the card says that messages from the new keys show in the chat too. Unverified chats move to new keys as before. Checks in
+  `checks/telegram-seal.check.ts`, red on the code before. From the AI-assisted security review of 2026-12-01 (TG-01).
+- Erevos+ Signal: the database is kept with SQLCipher 4.20.0 (SQLite 3.54.1) instead of 4.10.0 (SQLite 3.50.4,
+  RUSTSEC-2026-0459). The Signal database is made by the app in its own folder and never comes from outside, so the
+  advisory could not be reached; it is updated anyway. Databases made by the older version open as before (checked).
+  SQLCipher 4.20 checks what the crypto setup returns, so the vendored `rusqlite_custom_crypto_setup` now returns
+  `SQLITE_OK`; the old `ctx_free.patch` is gone (fixed upstream). From the same review.
+- `components/network-trouble.tsx`: the card. `lib/wake-early.ts`: a pause between tries that «Try again» cuts short;
+  XMPP and Matrix pause through it and start their waits over when woken (`xmppTryAgain`, `matrixTryAgain`);
+  `telegramTryAgain` opens TDLib again if it did not open, or sets its way again; `msgTryAgain` starts Signal, Session
+  or Messenger again, or sets its way again. The stores mark a problem only the person can fix (`needsYou`: Matrix signed
+  out or restored, XMPP password refused, Telegram's sign-in from a backup not back); the card then says so, with no
+  «Try again», XMPP does not retry the refused password, and Telegram's notice is not wiped by a tap. Checks in
+  `checks/network-trouble.check.ts`.
+
+## 3.2.0-rc.7 (2026-12-01)
+
+The seventh release candidate of Erevos Lite: Erevos 3.0.0-rc.7 for Erevos's own chats and calls, with what is below.
+
+### For you
+
+- What Erevos 3.0.0-rc.7 brought: **chats moved into hidden chats heal themselves too**: a chat moved from the space
+  into its hidden chats now also starts a new encrypted conversation by itself, with the space's key, after a restore
+  or when its contact's messages stop opening; the messages already in it stay, and its safety number stays the same.
+  And **a long chat's details open at once**.
+- **Ways say in a word whether messages go, and what to do first**: on top of **Ways**, and after the **Ways** line on
+  home, **Sending**, **Connecting…**, **Waiting** or **No connection**; **What to do first** says what keeps them,
+  with a button to where it is done, and the card of the phones nearby names your contacts near now.
+- **Home says whether the phone is ready to receive**: on Android, a line above the chats says whether calls and
+  messages come even with Erevos Lite closed; when something they need is missing, it says what, and **Fix** opens
+  **Permissions**.
+- **Backups say first whether you have one**: a card at the top of **Backups** says when the last confirmed automatic
+  backup was made and where, and why the last one failed, if it did; **Restore test** asks for the password as a
+  restore would and opens the newest backup from each place, changing nothing. And **a restore says first what comes
+  back**: three short lists before **Replace everything**.
+- **A small Why? where you choose**: on **Tor**, under a chat's **Safety number**, on **Backups** and on
+  **Permissions**, **Why?** opens the guide's own answer for that part.
+
+## 3.0.0-rc.7 (2026-12-01)
+
+### For you
+
 - **Chats moved into hidden chats heal themselves too** (#96): a chat moved from the space into its hidden chats keeps
   the space's key, so its safety number stays the same, and so it never started a new encrypted conversation: when its
   two phones went on where neither could follow, as after one of them was put back from an older backup, it stayed at
@@ -44,27 +108,28 @@ and 0.1.15 never came out.
 - **Ways say whom SMS is ready for**: the SMS card of **Ways** names the contacts it is ready for, and those it cannot
   reach, with no number linked; and when SMS is turned on but Erevos is not the SMS app, so that nothing goes by SMS,
   **What to do first** says so, with **Make Erevos the SMS app**.
+- **Home says whether the phone is ready to receive**: on Android, a line above the chats says whether calls and
+  messages come even with Erevos closed. When something they need there is missing, it stands out, says what by
+  name, and **Fix** opens **Permissions**; when **Only while Erevos shows** is chosen, it says so, and a tap opens
+  that setting. Before, only **Permissions** said it, by itself once after each new version. What it reads is the
+  phone's, the same in every space.
+- **Backups say first whether you have one**: where automatic backups can be made, a card at the top of **Backups**
+  says when the last confirmed one was made and where, what a backup holds, whether it is older than it should be,
+  and why the last one failed, if it did. **Restore test** there asks for the password of automatic backups, as a
+  restore would, checks it is the right one, then reads the newest backup back from each place and opens it. Nothing
+  Erevos keeps changes. Before, the screen began with its choices, and nothing asked whether the password was still
+  known before the day it was needed.
+- **A restore says first what comes back**: before **Replace everything**, three short lists say what comes back,
+  what starts or connects again, and what does not come back, for every part of Erevos and what the backup holds:
+  the phone's SMS and calls only when it has them, and whether they go back in. Before, the question said only that
+  everything would be replaced, and the rest was in the guide.
+- **A small Why? where you choose**: on **Tor**, under a chat's **Safety number**, on **Backups** and, on Android, on
+  **Permissions**, **Why?** opens the guide's own answer for that part, in the app's language, with a button to read
+  the rest there. The guide gained what it lacked for them: why to keep a backup, and why Erevos asks for
+  permissions on Android.
 
 ### Under the hood
 
-- `lib/telegram-seal.ts`: `held`, `useHeld`, `keepVerified`, and `send` refuses with `HeldError` while keys are held;
-  a following message of the held conversation opens there. `SealInfo.held` is the held key, and `useHeld(chatId, peer)`
-  takes only the keys whose safety number the screen showed: if a later first message from yet other keys replaced
-  them, the card says the keys changed again and nothing is taken. While keys are held the bar does not say Verified,
-  and the card says that messages from the new keys show in the chat too. Unverified chats move to new keys as before. Checks in
-  `checks/telegram-seal.check.ts`, red on the code before. From the AI-assisted security review of 2026-12-01 (TG-01).
-- Erevos+ Signal: the database is kept with SQLCipher 4.20.0 (SQLite 3.54.1) instead of 4.10.0 (SQLite 3.50.4,
-  RUSTSEC-2026-0459). The Signal database is made by the app in its own folder and never comes from outside, so the
-  advisory could not be reached; it is updated anyway. Databases made by the older version open as before (checked).
-  SQLCipher 4.20 checks what the crypto setup returns, so the vendored `rusqlite_custom_crypto_setup` now returns
-  `SQLITE_OK`; the old `ctx_free.patch` is gone (fixed upstream). From the same review.
-- `components/network-trouble.tsx`: the card. `lib/wake-early.ts`: a pause between tries that «Try again» cuts short;
-  XMPP and Matrix pause through it and start their waits over when woken (`xmppTryAgain`, `matrixTryAgain`);
-  `telegramTryAgain` opens TDLib again if it did not open, or sets its way again; `msgTryAgain` starts Signal, Session
-  or Messenger again, or sets its way again. The stores mark a problem only the person can fix (`needsYou`: Matrix signed
-  out or restored, XMPP password refused, Telegram's sign-in from a backup not back); the card then says so, with no
-  «Try again», XMPP does not retry the refused password, and Telegram's notice is not wiped by a tap. Checks in
-  `checks/network-trouble.check.ts`.
 - Hidden chats are handed the account of the space they are in, held in memory only while both are open, for the chats
   moved into them from it (#96): with it they start a new conversation with such a contact, open a first packet started
   with the space's prekeys only from a contact whose chat moved from it, never from someone new, and give such a contact

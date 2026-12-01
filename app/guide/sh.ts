@@ -846,7 +846,7 @@ Od tada ovaj prostor nikad ne pristupa tom serveru bez provjere.
 certifikate može ga dati i nekom drugom, greškom ili pod prisilom. Vlastiti ključ servera nalazi se samo na samom
 serveru, pa niko između ne može da se predstavi kao server, a obnovljeni certifikat ništa ne mijenja.
 
-### Sigurnosni broj
+### Sigurnosni broj {#safety}
 
 Otvorite razgovor, dodirnite njegovo ime, a zatim **Sigurnosni broj**. Oba telefona prikazuju istih 60 cifara za vas
 dvoje. Uporedite ih uživo ili u pozivu: ako se podudaraju, niko nije između. Ako se razlikuju, ne vjerujte tom
@@ -1546,7 +1546,11 @@ Skriveni razgovori i računari to nemaju.
   ili na vibraciji, kad je uključena ušteda baterije i kad je uključeno Ne ometaj, a Erevos pozivi nisu propušteni
   kroz njega. Na Huawei, Honor, Xiaomi, OPPO, realme, OnePlus, vivo, Samsung i ASUS telefonima kaže i gdje je vlastita
   postavka proizvođača, koju Erevos ne može pročitati: dodirnite **Gotovo** kad je postavljena. Nakon svake nove
-  verzije, i prvi put, otvara se sama kad pozivima ili porukama nešto treba. U web-aplikaciji prikazuje ono što
+  verzije, i prvi put, otvara se sama kad pozivima ili porukama nešto treba.
+  Na početnom ekranu, red iznad razgovora kaže da li je telefon spreman za primanje i kad je Erevos zatvoren: kad
+  nedostaje nešto što pozivima i porukama treba, kaže šta, a **Popravi** otvara **Dozvole**; uz **Samo dok je Erevos na
+  ekranu** kaže to, a dodir otvara tu postavku.
+  U web-aplikaciji prikazuje ono što
   preglednik dozvoljava, pogledajte [Na iPhoneu](#iphone).
 - **Jedan poziv istovremeno.** Poziv traje dok se krećete između ekrana prostora. Završava se kad se prostor zatvori,
   a poziv u skrivenim razgovorima kad se oni zatvore, što se tokom poziva ne dešava. Prevlačenje Erevosa iz nedavnih
@@ -1570,6 +1574,17 @@ to dozvolite.
 > stranice poput stranica historije, među njih. Obrisane poruke mogu neko vrijeme ostati u memoriji telefona,
 > zapečaćene kao i ostalo, dok se preko njih nešto ne upiše. Poruke poslane ili primljene u blizini čuvaju se na isti
 > način.
+
+### Zašto Erevos traži dozvole (Android) {#permissions}
+
+**Postavke** → **Općenito** → **Dozvole** navodi sve što Android dopušta Erevosu, s onim čemu služi i dugmetom koje
+otvara Androidovo vlastito pitanje ili postavku. Ono što trebaju pozivi i poruke dolazi prvo; ostalo možete ostaviti
+dok ne počnete koristiti ono čemu služi.
+
+**Zašto:** Erevos sam čeka na svom serveru, bez push usluge Googlea ili proizvođača telefona između koja bi mu rekla
+da je nešto stiglo, pa niko drugi ne saznaje kada vam neko piše. Android to dopušta aplikaciji s ugašenim ekranom samo
+kada smije raditi u pozadini, na bateriji, i prikazivati svoje obavijesti; a pozivu trebaju mikrofon i prikaz preko
+zaključanog ekrana. Bez njih pozivi i poruke stižu samo dok je Erevos prikazan.
 
 ## Grupni razgovori {#groups}
 
@@ -3613,6 +3628,10 @@ zapečaćena vlastitom lozinkom. Njene fotografije, datoteke i glasovne poruke i
 svaka, čija imena počinju kao njeno; automatska kopija koristi i datoteke prethodnih: držite zajedno cijeli folder. Nalazi se pod **Postavke** → **Podaci i uređaji** →
 **Rezervne kopije**.
 
+**Zašto:** telefon se izgubi, pokvari ili zamijeni, a nijedan server ne čuva ništa od Erevosa da bi ga vratio: bez
+rezervne kopije, razgovori, fotografije i ključevi na njemu nestaju s njim. Rezervna kopija se šifrira vlastitom
+lozinkom prije nego što napusti Erevos, pa mjesto koje je čuva ne čita ništa iz nje.
+
 [+] Nalog i razgovori Sessiona ulaze u sigurnosnu kopiju, šifrovani njenom lozinkom i lozinkom prvog prostora (kopija iz drugog prostora ih ima kakve ih je prvi prostor zadnji put sačuvao), a vraćanje ih donosi nazad, ponovo šifrovane na novom telefonu, čim se otvori prvi prostor; telefon s drugim Session nalogom zadržava svoj, i Erevos to kaže; njegove fotografije i datoteke ne, vraćaju se iz Sessiona dok ih čuva. Ulazi i istorija Signala, šifrovana na isti način: razgovori i poruke, bez svojih fotografija i datoteka, i ne njegova veza s nalogom, ključevi ni sigurnosni brojevi. Nakon vraćanja ponovo registruj ili poveži Signal; čim se otvori prvi prostor, stare poruke se vide u svojim razgovorima pored novih, samo za čitanje. Ulazi i prijava Messengera, šifrovana na isti način, nikad lozinka, i Telegram prijava svakog prostora, šifrovana ključem tog prostora: nakon vraćanja ponovo su prijavljeni, Messenger čim se otvori prvi prostor, a Telegram čim se otvori njegov prostor, ako telefon nije prijavljen na drugi nalog; njihovi razgovori se vraćaju onoliko koliko ih svaka mreža čuva. Ovako vraćena prijava je prijava starog telefona: koristi je samo na jednom telefonu, a na starom obriši Erevos+ umjesto da se odjaviš, jer se odjavom tamo odjavljuje i novi. Posle vraćanja Erevos to kaže jednom, kako se svaka prijava vrati. Ono što Erevos čuva o njima takođe ulazi: obavještenja svakog razgovora, izbor Tora i ključevi ErevosGram šifriranja.
 
 1. **Napravi rezervnu kopiju:** pod **Napravi rezervnu kopiju** dodirnite **U folder**, izaberite folder (na telefonu,
@@ -3681,6 +3700,7 @@ svaka, čija imena počinju kao njeno; automatska kopija koristi i datoteke pret
   njihov folder i dalje trebaju lozinke prostora da bi čitao razgovore.
 - **Šta zauzima prostor:** na Androidu, **Izmjeri** pod **Šta zauzima prostor** pokazuje koliko prostora Erevos zauzima na telefonu, po vrsti: {~Zbirka s fotografijama i datotekama|fotografije i datoteke} iz razgovora, glasovne poruke, historija razgovora, Tor i ostaci nedovršenih upisa. Svaka automatska rezervna kopija sadrži sve to, pa se tako vidi zašto je velika. Gledaju se samo imena i veličine datoteka, na telefonu, i ništa se ne šalje.
 - **Ostaci:** fotografije i datoteke koje više ne navodi nijedan razgovor{~, Zbirka|} ni uvoz, poput onih iz uvoza prekinutog na pola, ostaju na telefonu i u svakoj rezervnoj kopiji. Pod **Ostaci** upiši jedan po jedan, ili više odjednom odvojenih zarezom ili razmakom, PIN svakog svog skrivenog razgovora i lozinku svakog drugog prostora, pa dodirni **Pronađi ostatke**: Erevos čita koje datoteke navodi svako od njih i ovaj prostor, i pokazuje koliko ne navodi nijedno. **Obriši ih** ih briše, nakon još jedne potvrde. Mjesto koje tamo nisi otvorio gubi svoje fotografije i datoteke: prvo otvori sva. Datoteka upisana u posljednjem danu nikad se ne uzima{~, kao ni ono što je kamera snimila dok je Erevos bio zaključan, dok čeka svoj prostor}, a već napravljene rezervne kopije čuvaju sve.
+- **Posljednja potvrđena rezervna kopija:** tamo gdje se mogu praviti automatske rezervne kopije, kartica na vrhu **Rezervnih kopija** kaže kada je napravljena najnovija za koju se zna da je tu i gdje, šta rezervna kopija sadrži, da li je starija nego što bi smjela biti i zašto posljednja nije uspjela, ako nije. **Proba vraćanja** traži lozinku automatskih rezervnih kopija, kao što bi je tražilo vraćanje, provjerava da je prava, zatim ponovo čita najnoviju rezervnu kopiju sa svakog mjesta i otvara je, kao **Provjeri sada**. Ništa od onoga što Erevos čuva se ne mijenja: saznajete da još znate lozinku i da se rezervna kopija otvara, prije dana kada vam zatreba.
 - **Provjera rezervnih kopija:** nakon svake kopije u mapu, automatske ili napravljene ručno, na Androidu i u aplikaciji za računar, Erevos je ponovo čita iz mape: otvara se svojom lozinkom, svaki dio koji navodi je tu, svoje veličine, a dva nasumično odabrana dijela čitaju se cijela. U mapi aplikacije u oblaku ta aplikacija možda još šalje kopiju na svoj server dok je Erevos čita: tada provjera koja je ne nađe cijelu pogleda ponovo nekoliko puta tijekom otprilike četiri minute. Nakon kopije napravljene ručno, **Provjeri ponovo** ispod onoga što je njena provjera našla pogleda još jednom, dok njen prostor ostaje otvoren. Na serveru tada gleda samo popis: kopija i svaki dio koji navodi su tu, svaki veličine s kojom je poslan, pa se ništa ne preuzima. **Provjeri sada** uz to preuzima najnoviju kopiju sa servera i deset njenih dijelova. Dio koji nedostaje ili je oštećen prikazuje se crveno: napravi kopiju sada, pa provjeri ponovo. **Potpuna provjera mape** čita cijeli svaki dio tamo i uspoređuje ga sa SHA-256 koji je kopija za njega zapisala: nekoliko minuta za mnogo GB, i ništa ne napušta telefon.
 - **Na serveru:** rezervna kopija koja ide tamo zapečaćena je svojom lozinkom kao i ostale, a ta lozinka nikad ne
   napušta telefon, pa je server ne može otvoriti. Ime joj je nasumično, a datoteka izgleda kao nasumični bajtovi,
@@ -3717,6 +3737,8 @@ svaka, čija imena počinju kao njeno; automatska kopija koristi i datoteke pret
   lozinkom, a ništa ne kaže koliko ih je. Rezervna kopija čuva, šifrirano s ostalim, kad je napravljena; ona od prije
   ove verzije to kaže samo ako to kaže ime njene datoteke (erevos-backup-2026-11-30-0501…), a stariji Erevos to ne uzima
   u obzir.
+  Prije **Zamijeni sve** kaže i, u tri kratke liste, šta se vraća, šta počinje ili se povezuje iznova i šta se ne
+  vraća, prema svakom dijelu Erevosa i onome što ova rezervna kopija sadrži.
 - **Razgovori koji su se nastavili nakon kopije:** vraćanje vraća ključeve svakog razgovora kakvi su tada bili. Poruke
   koje su stigle nakon kopije i već su pročitane nisu u njoj. Razgovor koji se nastavio nakon kopije prestao bi otvarati
   nove poruke, pa svaki vraćeni razgovor, onaj prostora i onaj svakog skrivenog mjesta kad se otvori, sam i tiho

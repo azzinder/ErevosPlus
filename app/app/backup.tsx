@@ -11,7 +11,9 @@ import {
   MIN_BACKUP_PASSWORD,
   PasswordSheet,
 } from "../components/PasswordSheet";
+import { BackupHealthCard } from "../components/backup-health";
 import { useMode } from "../components/mode-picker";
+import { WhyLink } from "../components/why-link";
 import { NextcloudSignIn } from "../components/nextcloud-sign-in";
 import { serverTorLine, TorSwitch } from "../components/tor-switch";
 import {
@@ -81,6 +83,7 @@ import {
   pickParts,
   PICKS_PART_FILES,
   checkBackupsNow,
+  isAutoBackupPassword,
   checkFolderFully,
   checkMadeBackup,
   checkSentBackup,
@@ -107,9 +110,12 @@ import {
   type Checked,
   type Checks,
 } from "../lib/backup-check";
+import { backupHealth, coverageLine, type BackupPlace } from "../lib/backup-health";
 import { phoneSettingsForBackup } from "../lib/backup-native";
 import { afterRestore, beforeRestore } from "../lib/backup-settings";
 import { backupSummary, type BackupSummary } from "../lib/backup-summary";
+import { editionModules, modulesHere } from "../lib/modules";
+import { restoreText, restoreTold } from "../lib/restore-told";
 import {
   backsUpSms,
   canBackUpSms,
@@ -193,13 +199,15 @@ import { beginBackupMaking, clearBackupMadeNote, useBackupMaking, type BackupTol
 // phone's, so the button and what it says are the same in every space. After a restore of a
 // backup from another phone, the card points at it; nothing moves until it is pressed.
 
-// What the password sheet is for: a backup made now, automatic backups' password, or a backup to open.
+// What the password sheet is for: a backup made now, automatic backups' password, a backup to open,
+// or the restore test, which asks for automatic backups' password as a restore would.
 // A backup to open says the server or the Google Drive it came from, if one: its parts are there too.
 type Asking =
   | { kind: "make"; folder: string }
   | { kind: "auto"; every: number; folder: string }
   | { kind: "open"; bytes: Uint8Array; name: string; server?: CloudServer; drive?: DriveAccount }
   | { kind: "cloud" }
+  | { kind: "test" }
   | null;
 
 // A backup file larger than this is not one Erevos made: every space's chats are far smaller. One
@@ -299,6 +307,8 @@ export default function Backups() {
   // The server automatic backups go to as well, and what is typed to add one or to restore from one.
   const [cloud, setCloud] = useState<CloudBackup | null>(null);
   const [checks, setChecks] = useState<Checks>({ folder: null, server: null, drive: null });
+  // What the restore test found, said in the card at the top until the screen closes.
+  const [tested, setTested] = useState<{ at: number; whole: boolean } | null>(null);
   const [checking, setChecking] = useState(false);
   const [fully, setFully] = useState("");
   const stopFull = useRef(false);
@@ -1117,6 +1127,27 @@ export default function Backups() {
 
   async function submit(password: string): Promise<boolean | void> {
     if (!asking) return;
+    if (asking.kind === "test") {
+      // As a restore would ask: the key kept here opens the backups whatever is remembered.
+      if ((await isAutoBackupPassword(password)) !== true) return false;
+      setAsking(null);
+      say("");
+      setChecking(true);
+      const start = Date.now();
+      try {
+        const found = await checkBackupsNow();
+        setChecks(found);
+        const made = [auto?.folder ? found.folder : null, cloud ? found.server : null, drive ? found.drive : null].filter(
+          (checked): checked is Checked => !!checked,
+        );
+        setTested({ at: Date.now(), whole: made.some((checked) => checked.at >= start) && made.every(checkedWhole) });
+      } catch (error) {
+        say(errorText(error), true);
+      } finally {
+        setChecking(false);
+      }
+      return;
+    }
     if (asking.kind === "make") {
       const key = await backupKey(password);
       setAsking(null);
@@ -1357,10 +1388,22 @@ export default function Backups() {
         if (!withoutCalls) return;
       }
       const held = await heldLines(backup, opening.name);
+      // What comes back, what starts again and what does not, for every module this edition has:
+      // a restore replaces everything, so what is on here now says nothing of what the backup brings.
+      const told = restoreText(
+        restoreTold({
+          // Telegram, Signal, Session and Messenger (Erevos+) only where their engines run.
+          modules: editionModules().filter((m) => !(m === "telegram" || m === "signal" || m === "session" || m === "messenger") || modulesHere().includes(m)),
+          sms: sms ? (putSms ? "put" : "left") : null,
+          calls: calls ? (putCalls ? "put" : "left") : null,
+          partsLeft: without,
+          auto: CAN_AUTO_BACKUP,
+        }),
+      );
       if (
         await confirm(
           t("Replace everything"),
-          `${held ? `${held}\n\n` : ""}${t(
+          `${held ? `${held}\n\n` : ""}${told}\n\n${t(
             "Every space on {device}, with its contacts, messages and hidden chats, will be replaced by what the backup holds. What is here now and not in the backup is gone for good. Then Erevos opens as it was when the backup was made, with the passwords used then.",
             { device: t(THIS_DEVICE) },
           )}`,
@@ -1480,6 +1523,15 @@ export default function Backups() {
   const autoOn = CAN_AUTO_BACKUP && !!auto;
   // When automatic backups with no folder last went to the server or Google Drive.
   const sentLast = Math.max(cloud?.last ?? 0, drive?.last ?? 0);
+  // The card at the top: the last backup known to be there, in every place automatic ones go to.
+  const places: BackupPlace[] = auto
+    ? [
+        ...(auto.folder ? [{ where: "folder" as const, last: auto.last, error: "", checked: checks.folder }] : []),
+        ...(cloud ? [{ where: "server" as const, last: cloud.last, error: cloud.error, checked: checks.server }] : []),
+        ...(drive ? [{ where: "drive" as const, last: drive.last, error: drive.error, checked: checks.drive }] : []),
+      ]
+    : [];
+  const health = backupHealth(auto && { every: auto.every, error: auto.error }, places);
   // A server's fields, with Connect and Cancel, where a server is added.
   const addForm = (
     <>
@@ -1515,6 +1567,27 @@ export default function Backups() {
         <Text variant="caption" tone="muted" style={hint}>
           {t(NETWORKS_LEFT)}
         </Text>
+      ) : null}
+      <WhyLink id="backup" />
+
+      {CAN_AUTO_BACKUP ? (
+        <BackupHealthCard
+          health={health}
+          when={health.kind !== "off" && health.at ? whenText(health.at) : ""}
+          place={
+            health.kind === "off" || !health.where
+              ? ""
+              : health.where === "folder" && auto
+                ? folderLabel(auto.folder)
+                : health.where === "server" && cloud
+                  ? cloudLabel(cloud)
+                  : "Google Drive"
+          }
+          holds={coverageLine(canBackUpSms() && smsToo, canBackUpCalls() && callsToo)}
+          tested={tested ? { when: clockText(tested.at), whole: tested.whole } : null}
+          testing={checking}
+          onTest={auto?.hard && health.kind !== "off" && health.at ? () => setAsking({ kind: "test" }) : null}
+        />
       ) : null}
 
       {form === "start" && !cloud ? (
@@ -2360,11 +2433,20 @@ export default function Backups() {
         title={
           sheet?.kind === "open"
             ? t("Open {name}", { name: sheet.name })
-            : sheet?.kind === "auto"
+            : sheet?.kind === "test"
+              ? t("Restore test")
+              : sheet?.kind === "auto"
               ? t("Password for automatic backups")
               : t("Password for this backup")
         }
-        repeat={sheet?.kind !== "open"}
+        repeat={sheet?.kind !== "open" && sheet?.kind !== "test"}
+        asks={
+          sheet?.kind === "test"
+            ? t(
+                "Type the password of automatic backups, as a restore would ask for it. Erevos checks it is the right one, then reads the newest backup back from each place and opens it. Nothing Erevos keeps here changes.",
+              )
+            : undefined
+        }
         least={MIN_BACKUP_PASSWORD}
         hint={[
           t(
@@ -2380,7 +2462,7 @@ export default function Backups() {
         ]
           .filter(Boolean)
           .join("\n\n")}
-        submitLabel={sheet?.kind === "open" ? t("Open") : t("Save")}
+        submitLabel={sheet?.kind === "open" ? t("Open") : sheet?.kind === "test" ? t("Test") : t("Save")}
         onClose={() => setAsking(null)}
         onSubmit={submit}
       />

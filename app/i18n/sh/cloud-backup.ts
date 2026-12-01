@@ -309,4 +309,72 @@ export const cloudBackup: Record<string, string> = {
     "Vraćaju se razgovori, kontakti i podešavanja…",
   "Keep Erevos open until it is done: then it opens again as the backup has it.":
     "Držite Erevos otvoren dok ne završi: onda se ponovo otvara onakav kakvim ga ima rezervna kopija.",
+  "The last confirmed backup":
+    "Posljednja potvrđena rezervna kopija",
+  "Automatic backups are off, so Erevos has none to confirm. Turn them on under Automatic backups, below.":
+    "Automatske rezervne kopije su isključene, pa Erevos nema nijednu da potvrdi. Uključite ih niže, pod „Automatske rezervne kopije“.",
+  "{when}, in {place}.":
+    "{when}, u: {place}.",
+  "None yet: the first is made while Erevos is open.":
+    "Još nijedna: prva se pravi dok je Erevos otvoren.",
+  "It is older than automatic backups should leave it. Keep Erevos open for a moment, or press Back up now.":
+    "Starija je nego što bi automatske rezervne kopije smjele dopustiti. Ostavite Erevos otvoren na trenutak ili pritisnite „Napravi kopiju sada“.",
+  "It holds every space, with its chats, photos and files, and the phone’s SMS and calls.":
+    "Sadrži svaki prostor, s njegovim razgovorima, fotografijama i datotekama, te SMS-ove i pozive telefona.",
+  "It holds every space, with its chats, photos and files, and the phone’s SMS.":
+    "Sadrži svaki prostor, s njegovim razgovorima, fotografijama i datotekama, te SMS-ove telefona.",
+  "It holds every space, with its chats, photos and files, and the phone’s calls.":
+    "Sadrži svaki prostor, s njegovim razgovorima, fotografijama i datotekama, te pozive telefona.",
+  "It holds every space, with its chats, photos and files.":
+    "Sadrži svaki prostor, s njegovim razgovorima, fotografijama i datotekama.",
+  "Restore test, {when}: the password is right, and the newest backup opens in every place it goes to.":
+    "Proba vraćanja, {when}: lozinka je ispravna, a najnovija rezervna kopija se otvara na svakom mjestu na koje ide.",
+  "Restore test, {when}: the password is right, but a backup has a problem. See Check the backups, below.":
+    "Proba vraćanja, {when}: lozinka je ispravna, ali jedna rezervna kopija ima problem. Pogledajte „Provjera rezervnih kopija“, niže.",
+  "Restore test":
+    "Proba vraćanja",
+  "Type the password of automatic backups, as a restore would ask for it. Erevos checks it is the right one, then reads the newest backup back from each place and opens it. Nothing Erevos keeps here changes.":
+    "Upišite lozinku automatskih rezervnih kopija, onako kako bi je vraćanje tražilo. Erevos provjerava da je prava, zatim ponovo čita najnoviju rezervnu kopiju sa svakog mjesta i otvara je. Ništa od onoga što Erevos ovdje čuva se ne mijenja.",
+  "Test":
+    "Probaj",
+  "Every space, with its contacts, chats and hidden chats, as they were when the backup was made.":
+    "Svaki prostor, s njegovim kontaktima, razgovorima i skrivenim razgovorima, kakvi su bili kada je rezervna kopija napravljena.",
+  "Every space, with its contacts, chats, photos, files and hidden chats, as they were when the backup was made.":
+    "Svaki prostor, s njegovim kontaktima, razgovorima, fotografijama, datotekama i skrivenim razgovorima, kakvi su bili kada je rezervna kopija napravljena.",
+  "Your settings, such as the language and the notices.":
+    "Vaše postavke, kao što su jezik i obavijesti.",
+  "What was written or received after the backup was made.":
+    "Ono što je napisano ili primljeno nakon rezervne kopije.",
+  "The phone’s SMS.":
+    "SMS-ovi telefona.",
+  "The phone’s calls and blocked numbers.":
+    "Pozivi telefona i blokirani brojevi.",
+  "Nostr, if the backup has it: its key and its chats.":
+    "Nostr, ako ga rezervna kopija ima: njegov ključ i njegovi razgovori.",
+  "XMPP, if the backup has it: the account, its contacts and its chats.":
+    "XMPP, ako ga rezervna kopija ima: nalog, njegovi kontakti i njegovi razgovori.",
+  "Chats that went on after the backup start a new encrypted conversation by themselves. A contact whose Erevos is older may have to send you their contact link again.":
+    "Razgovori koji su se nastavili nakon rezervne kopije sami počinju novi šifrirani razgovor. Kontakt koji ima stariji Erevos možda će vam morati ponovo poslati svoj link za kontakt.",
+  "A group that moved on much since then: ask to be added again.":
+    "Grupa koja je od tada mnogo odmakla: zatražite da vas ponovo dodaju.",
+  "Matrix, if the backup has it: the space signs in again, as a new device. Its Security Key opens the messages from before.":
+    "Matrix, ako ga rezervna kopija ima: prostor se ponovo prijavljuje, kao novi uređaj. Njegov sigurnosni ključ otvara ranije poruke.",
+  "XMPP, if the backup has it: it goes on as a new device, and every encrypted conversation begins again.":
+    "XMPP, ako ga rezervna kopija ima: nastavlja kao novi uređaj, a svaki šifrirani razgovor počinje iznova.",
+  "Automatic backups, on another phone: choose their folder again under Backups.":
+    "Automatske rezervne kopije, na drugom telefonu: ponovo izaberite njihov folder pod „Rezervne kopije“.",
+  "The backup’s photos, files and voice messages: you chose to restore without them.":
+    "Fotografije, datoteke i glasovne poruke iz rezervne kopije: izabrali ste vraćanje bez njih.",
+  "The SMS in the backup: Erevos is not the SMS app.":
+    "SMS-ovi iz rezervne kopije: Erevos nije aplikacija za SMS.",
+  "The calls in the backup: Erevos is not the phone app.":
+    "Pozivi iz rezervne kopije: Erevos nije aplikacija za telefon.",
+  "XMPP, if the backup has it: messages encrypted to the old device after the backup.":
+    "XMPP, ako ga rezervna kopija ima: poruke šifrirane za stari uređaj nakon rezervne kopije.",
+  "What comes back":
+    "Šta se vraća",
+  "What starts or connects again":
+    "Šta počinje ili se povezuje iznova",
+  "What does not come back":
+    "Šta se ne vraća",
 };

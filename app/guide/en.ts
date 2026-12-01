@@ -818,7 +818,7 @@ that your server proved its own key. From then on, this space never reaches that
 company that issues certificates can also give someone else, by mistake or when made to. The server's own key is only on
 the server itself, so no one in between can pass for it, and a renewed certificate changes nothing.
 
-### The safety number
+### The safety number {#safety}
 
 Open the chat, tap its name and then **Safety number**. Both phones show the same 60 digits for the two of you. Compare them
 in person or on a call: if they match, no one is in between. If they differ, do not trust that chat, and add the
@@ -1483,7 +1483,11 @@ call goes over the phone company's network and is not encrypted{~, as a plain SM
   battery saver is on, and when Do Not Disturb is on while Erevos calls are not let through it. On Huawei, Honor,
   Xiaomi, OPPO, realme, OnePlus, vivo, Samsung and ASUS phones it also says where the maker's own setting is, which
   Erevos cannot read: tap **I did it** once it is set. After each new version, and the first time, it opens by itself
-  when calls or messages need something. In the web app it shows what the browser allows, see [On an iPhone](#iphone).
+  when calls or messages need something.
+  On home, a line above the chats says whether the phone is ready to receive with Erevos closed: when one of those for
+  calls and messages is missing, it says which, and **Fix** opens **Permissions**; with **Only while Erevos shows**, it
+  says so, and a tap opens that setting.
+  In the web app it shows what the browser allows, see [On an iPhone](#iphone).
 - **One call at a time.** A call goes on while you move between screens of the space. It ends when the space closes,
   and a call in hidden chats when they close, which they do not do during a call. Swiping Erevos away from
   the recent apps ends a call too.
@@ -1505,6 +1509,17 @@ space, otherwise only say that a message came, or ring with no name, if you let 
 > history's, among them. Deleted
 > messages can stay for a while in the phone's storage, sealed like the rest, until something is written over them.
 > Messages sent or received nearby are kept the same way.
+
+### Why Erevos asks for permissions (Android) {#permissions}
+
+**Settings** → **General** → **Permissions** lists each thing Android lets Erevos do, with what it is for and a button
+that opens Android's own question or setting. Those that calls and messages need come first; the rest you can leave
+until you use what they are for.
+
+**Why:** Erevos waits at its server itself, with no push service of Google or of the phone's maker in between to tell
+it that something came, so no one else learns when you are written to. Android lets an app do that with the screen off
+only when it may run in the background, on battery, and show its notices; and a call needs the microphone and to show
+over the lock screen. Without them, calls and messages come only while Erevos shows.
 
 ## Group chats {#groups}
 
@@ -3507,6 +3522,10 @@ each space stays sealed with its own password, and the backup is sealed again wi
 files and voice messages go in files of their own beside it, up to 4 MB each, whose names start as the backup's; an
 automatic backup uses the files of the ones before it too: keep the whole folder together. It is under **Settings** → **Data and devices** → **Backups**.
 
+**Why:** a phone gets lost, breaks or is replaced, and no server keeps anything of Erevos to bring it back: without a
+backup, the chats, the photos and the keys on it are gone with it. A backup is encrypted with a password of its own
+before it leaves Erevos, so the place that keeps it reads nothing of it.
+
 [+] Session's account and chats go into a backup, sealed with its password and the first space's (a backup made from another space holds them as the first space last kept them), and a restore brings them back, sealed again on the new phone, once the first space opens; a phone with another Session account keeps its own, and Erevos says so; its photos and files do not, and come again from Session while it keeps them. Signal's history goes in too, sealed the same way: its chats and messages, without their photos and files, and not its link to the account, its keys or its safety numbers. After a restore, register or link Signal again; once the first space opens, the old messages show in their chats beside the new ones, to read only. Messenger's sign-in goes in too, sealed the same way, never a password, and each space's Telegram sign-in, sealed with that space's key: after a restore they are signed in again, Messenger once the first space opens and Telegram as its space opens, where the phone is not signed in to another account; their chats come back as far as each network keeps them. A sign-in so restored is the old phone's own: use it on one phone only, and on the old phone delete Erevos+ rather than sign out, as signing out there signs the new phone out too. After the restore Erevos says so once, as each sign-in goes back. What Erevos keeps of them goes in as well: each chat's notifications, the Tor choices, and the keys of the ErevosGram encryption.
 
 1. **Make a backup:** under **Make a backup**, tap **Into a folder**, choose a folder (on the phone, a memory card, or
@@ -3572,6 +3591,7 @@ automatic backup uses the files of the ones before it too: keep the whole folder
   folder still needs the spaces' passwords to read the chats.
 - **What takes room:** on Android, **Measure** under **What takes room** shows how much room Erevos takes on the phone, by kind: {~the Collection with |}the chats' photos and files, voice messages, chat history, Tor, and what writes that did not end left over. Each automatic backup holds it all, so this tells why one is large. Only the files' names and sizes are looked at, on the phone, and nothing is sent.
 - **Leftovers:** photos and files no chat{~, Collection|} or import names any more, as those of an import that stopped in its middle, stay on the phone and in every backup. Under **Leftovers**, type one at a time, or several at once separated by commas or spaces, the PIN of each of your hidden chats and the password of any other space, then tap **Find leftovers**: Erevos reads which files each of them and this space name, and shows how much none of them names. **Delete them** deletes those, after you say so once more. A place you did not open there loses its photos and files: open every one first. A file written in the last day is never taken{~, nor what the camera took with Erevos locked while it waits for its space}, and backups already made keep everything.
+- **The last confirmed backup:** where automatic backups can be made, the card at the top of **Backups** says when the newest one known to be there was made and where, what a backup holds, whether it is older than it should be, and why the last one failed, if it did. **Restore test** asks for the password of automatic backups, as a restore would, checks it is the right one, then reads the newest backup back from each place and opens it, as **Check now** does. Nothing Erevos keeps changes: it tells you that you still know the password and that the backup opens, before the day you need it.
 - **Check the backups:** after each backup into a folder, automatic or made by hand, on Android and in the desktop app, Erevos reads it back from the folder: it opens with its password, every part it names is there, of its size, and two parts picked at random are read through. In a cloud app's folder, that app may still be sending the backup to its server as Erevos reads it: then a check that does not find it whole looks again a few times over about four minutes. After a backup made by hand, **Check again** under what its check found looks once more, while its space stays open. Of a server it then only looks at the listing: the backup and every part it names are there, each of the size it was sent with, so nothing is downloaded. **Check now** also downloads the server’s newest backup and ten of its parts. A part missing or damaged shows in red: back up now, then check again. **Full check of the folder** reads every part there through and compares it with the SHA-256 the backup wrote down for it: a few minutes for many GB, and nothing leaves the phone.
 - **On a server:** the backup sent there is sealed with its password like the others, and that password never leaves
   the phone, so the server cannot open it. Its name is random and the file looks like random bytes, of one of a few
@@ -3606,6 +3626,8 @@ automatic backup uses the files of the ones before it too: keep the whole folder
   back unawares. Nothing of the spaces inside it is said: each is still encrypted with its own password, and nothing
   says how many there are. A backup keeps, encrypted with the rest, when it was made; one from before this version says
   it only if its file name does (erevos-backup-2026-11-30-0501…), and an older Erevos does not heed it.
+  Before **Replace everything** it also says, in three short lists, what comes back, what starts or connects again,
+  and what does not come back, for every part of Erevos and what this backup holds.
 - **Chats that went on after the backup:** restoring puts back each conversation's keys as they were then. Messages that
   came after the backup and were already read are not in it. A conversation that went on after the backup would stop
   opening new messages, so each restored chat, the space's and each hidden place's as it opens, starts a new
