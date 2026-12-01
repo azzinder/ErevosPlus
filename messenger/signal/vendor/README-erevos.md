@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # libsignal-service-rs, vendored
 
 `libsignal-service-rs/` is [libsignal-service-rs](https://github.com/whisperfish/libsignal-service-rs)
-(AGPL-3.0) at commit `7a7526741dfd9ad4c4894717f22651eb0506fb7e`, the one presage `4b81740` uses,
+(AGPL-3.0) at commit `bd40cb49a66c770c27f9f41fd3df029d068de025` (libsignal v0.108.2), the one presage `529da9b` uses,
 taken in by `[patch]` in `../Cargo.toml`. Left out: `.github/` and `rust-toolchain`. Changed, only so
 that Signal can go through Erevos's Tor (each change is marked `Erevos:`):
 
@@ -14,13 +14,15 @@ that Signal can go through Erevos's Tor (each change is marked `Erevos:`):
 - `src/push_service/mod.rs`: the one HTTP client (REST, the message websocket, attachments, groups,
   profiles) goes through that proxy, else direct with `no_proxy()`, never the process's proxy variables.
 - `src/websocket/directory.rs`: contact discovery by phone number (CDSI, libsignal-net) goes through it too.
-- `Cargo.toml`: reqwest's `socks` feature.
+- `src/grpc/mod.rs`: the gRPC channels to the chat server (sending messages, devices), new with this
+  commit, go through it too, by a SOCKS5 connector of our own; a proxy set that cannot be used fails them.
+- `Cargo.toml`: reqwest's `socks` feature; `tokio-socks` and `hyper-util` for the gRPC connector.
 
 When presage moves to a newer libsignal-service-rs, take that commit again and make the same changes.
 
 # presage, vendored
 
-`presage/` is presage's own crate (AGPL-3.0) at commit `4b81740`, also taken in by `[patch]`, changed
+`presage/` is presage's own crate (AGPL-3.0) at commit `529da9b`, also taken in by `[patch]`, changed
 only where marked `Erevos:` in `src/manager/registered.rs`: link previews are fetched through the same
 proxy (else direct), `drop_connections()` lets the kept websockets go when the proxy changes, and
 `send_read_sync()` tells the account's other devices what was read here, and `send_message_signed()`

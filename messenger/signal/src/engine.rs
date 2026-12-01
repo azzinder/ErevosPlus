@@ -425,11 +425,9 @@ impl Inner {
                 }
             });
             match Manager::link_secondary_device(store, SignalServers::Production, device, tx).await {
-                Ok(mut m) => {
-                    // Ask the main phone for its contacts at once, so chats get their names.
-                    if let Err(e) = m.request_contacts().await {
-                        me.note(format!("contacts sync: {e}"));
-                    }
+                Ok(m) => {
+                    // The contacts and groups come with the link, from Signal's storage service
+                    // (presage syncs them as it links), so the chats get their names.
                     *me.self_uuid.borrow_mut() = m.registration_data().service_ids.aci;
                     *me.account.borrow_mut() = Account::Ready(m);
                     me.emit(json!({"type": "signalLinked"}));
@@ -600,10 +598,6 @@ impl Inner {
                     while let Some(item) = stream.next().await {
                         match item {
                             Received::QueueEmpty => self.note("caught up"),
-                            Received::Contacts => {
-                                let m2 = m.clone();
-                                self.load_chats(&m2).await;
-                            }
                             Received::DecryptionError(sid) => self.note(format!("could not decrypt a message from {}", sid.service_id_string())),
                             Received::Content(content) => {
                                 if let ContentBody::CallMessage(cm) = &content.body {
@@ -1197,11 +1191,11 @@ impl Inner {
             }
         }
         match &thread {
-            Thread::Contact(sid) => m.send_message_signed(*sid, dm.clone(), ts, self.pni_signed_to(sid)).await.map_err(err)?,
+            Thread::Contact(sid) => m.send_message_signed(*sid, dm.clone(), ts, self.pni_signed_to(sid)).await.map(drop).map_err(err)?,
             Thread::Group(mk) => {
                 let revision = m.store().group(*mk).await.ok().flatten().map(|g: Group| g.revision).unwrap_or(0);
                 dm.group_v2 = Some(GroupContextV2 { master_key: Some(mk.to_vec()), revision: Some(revision), ..Default::default() });
-                m.send_message_to_group(mk, dm.clone(), ts).await.map_err(err)?
+                m.send_message_to_group(mk, dm.clone(), ts).await.map(drop).map_err(err)?
             }
         }
         let me = *self.self_uuid.borrow();
@@ -1369,12 +1363,12 @@ impl Inner {
         }
         let body = ContentBody::EditMessage(presage::proto::EditMessage { target_sent_timestamp: Some(ts), data_message: Some(dm.clone()) });
         match &thread {
-            Thread::Contact(sid) => m.send_message_signed(*sid, body, now, self.pni_signed_to(sid)).await.map_err(err)?,
+            Thread::Contact(sid) => m.send_message_signed(*sid, body, now, self.pni_signed_to(sid)).await.map(drop).map_err(err)?,
             Thread::Group(mk) => {
                 let revision = m.store().group(*mk).await.ok().flatten().map(|g: Group| g.revision).unwrap_or(0);
                 dm.group_v2 = Some(GroupContextV2 { master_key: Some(mk.to_vec()), revision: Some(revision), ..Default::default() });
                 let body = ContentBody::EditMessage(presage::proto::EditMessage { target_sent_timestamp: Some(ts), data_message: Some(dm) });
-                m.send_message_to_group(mk, body, now).await.map_err(err)?
+                m.send_message_to_group(mk, body, now).await.map(drop).map_err(err)?
             }
         }
         self.emit(json!({"type": "edited", "thread": key, "id": id, "text": text}));
