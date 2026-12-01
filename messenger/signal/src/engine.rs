@@ -605,6 +605,13 @@ impl Inner {
                                 } else {
                                     self.take(&m, &content, true).await;
                                 }
+                                // Another device changed the contacts or groups: presage has
+                                // synced them from the storage service before giving this, so
+                                // the chats are read again with their names as they are now.
+                                if storage_changed(&content) {
+                                    let m2 = m.clone();
+                                    self.load_chats(&m2).await;
+                                }
                             }
                         }
                     }
@@ -1752,6 +1759,14 @@ impl Inner {
         self.ask_profile(&m, u);
         Ok(json!({"key": k, "thread": k}))
     }
+}
+
+/// Whether `c` is another device telling us to fetch the storage service again (contacts, groups,
+/// settings), which presage does as it receives it.
+fn storage_changed(c: &Content) -> bool {
+    use presage::proto::sync_message::{fetch_latest::Type, Content as SyncContent};
+    matches!(&c.body, ContentBody::SynchronizeMessage(s)
+        if matches!(&s.content, Some(SyncContent::FetchLatest(f)) if f.r#type() == Type::StorageManifest))
 }
 
 fn snippet_of(c: &Content) -> String {

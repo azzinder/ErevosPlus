@@ -18,6 +18,7 @@ pub mod engine;
 pub mod events;
 pub mod groups;
 pub mod history;
+mod vendor_guard;
 pub mod keys;
 
 #[cfg(target_os = "android")]

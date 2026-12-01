@@ -18,6 +18,10 @@ that Signal can go through Erevos's Tor (each change is marked `Erevos:`):
   commit, go through it too, by a SOCKS5 connector of our own; a proxy set that cannot be used fails them.
 - `Cargo.toml`: reqwest's `socks` feature; `tokio-socks` and `hyper-util` for the gRPC connector.
 
+`src/vendor_guard.rs` checks the vendored sources for any other way out (a tonic channel, a reqwest
+client, another dialer) and fails until it goes through the proxy too: run `cargo test` after taking a
+newer commit.
+
 When presage moves to a newer libsignal-service-rs, take that commit again and make the same changes.
 
 # presage, vendored
