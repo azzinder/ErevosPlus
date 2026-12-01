@@ -83,7 +83,7 @@ import { loadCurrentSpaceData } from '../lock/space-data';
 import { keepRelayLine, knownRelayLine, relayLineOf, type RelayLine } from '../lib/relay-line';
 import { GoesBanner } from '../components/goes-banner';
 import { waysNow } from '../lib/ways';
-import { HUES, NO_INPUT, useWays } from '../lib/ways-read';
+import { HUES, NO_INPUT, stateColor, useWays } from '../lib/ways-read';
 import { radius, shape, space, withAlpha, type Colors } from '../theme/colors';
 import { useStyles, useTheme } from '../theme/context';
 import Contacts from './contacts';
@@ -814,7 +814,8 @@ function Home() {
   const waysShown = waysNow(waysRead?.input ?? NO_INPUT, waysWaiting);
   // Until the ways were read once, no dot: one drawn from nothing would say the relay is off.
   const shownWays = waysRead ? waysShown.ways.filter((way) => way.id !== 'tor') : [];
-  const waysLabel = waysRead ? `${t('Ways')}. ${waysShown.lead} ${waysShown.waiting}` : t('Ways');
+  // In a word after it, whether messages go, wait or have no way (lib/ways.ts), once read.
+  const waysLabel = waysRead ? `${t('Ways')}, ${waysShown.word}, ${waysShown.lead} ${waysShown.waiting}` : t('Ways');
 
   // The bar at the top, with the name and its buttons, stays where it is while the list scrolls (#12).
   const topBar = (
@@ -915,35 +916,48 @@ function Home() {
       {erevosOn ? (
         <View style={styles.statusRow}>
           {/* With a relay, the line is the Ways (app/ways.tsx): a dot for each way out, full when it
-              works, faint when it is on but reaches no one, a ring when it is off, and how many of the
-              space's own messages wait to go. Before, it says what the relay still needs. */}
+              works, faint when it is on but reaches no one, a ring when it is off; in a word, whether
+              messages go, wait or have no way; and how many of the space's own messages wait to go.
+              Before, it says what the relay still needs. */}
           {relay === 'ready' ? (
             <Pressable
               onPress={() => router.push('/ways')}
               accessibilityRole="button"
               accessibilityLabel={waysLabel}
-              style={({ pressed }) => [styles.status, pressed && styles.pressed]}
+              style={({ pressed }) => [styles.status, styles.statusWraps, pressed && styles.pressed]}
             >
-              <View style={styles.wayDots}>
-                {shownWays.map((way) => {
-                  const hue = HUES[way.id][scheme === 'dark' ? 1 : 0];
-                  return (
-                    <View
-                      key={way.id}
-                      style={[styles.dot, way.look === 'off' ? { borderWidth: 1.5, borderColor: colors.textFaint, borderStyle: 'dashed' } : { backgroundColor: way.look === 'up' ? hue : withAlpha(hue, 0.35) }]}
-                    />
-                  );
-                })}
-              </View>
-              <Text variant="caption" tone="muted" style={styles.statusText}>
-                {t('Ways')}
-              </Text>
-              {waysWaiting > 0 ? (
-                <Text variant="caption" color={colors.warning} style={[styles.statusText, fontStyle('600')]}>
-                  {plural(waysWaiting, '· {n} waits to go', '· {n} wait to go')}
+              {/* In two parts, each kept together: where the line is too long for the screen (a narrow one, large
+                  letters, a long word), what waits goes under the word, with the chevron, never past the edge. */}
+              <View style={styles.statusPart}>
+                <View style={styles.wayDots}>
+                  {shownWays.map((way) => {
+                    const hue = HUES[way.id][scheme === 'dark' ? 1 : 0];
+                    return (
+                      <View
+                        key={way.id}
+                        style={[styles.dot, way.look === 'off' ? { borderWidth: 1.5, borderColor: colors.textFaint, borderStyle: 'dashed' } : { backgroundColor: way.look === 'up' ? hue : withAlpha(hue, 0.35) }]}
+                      />
+                    );
+                  })}
+                </View>
+                <Text variant="caption" tone="muted" style={styles.statusText}>
+                  {t('Ways')}
                 </Text>
+                {waysRead ? (
+                  <Text variant="caption" color={stateColor(waysShown.state, colors)} style={[styles.statusText, fontStyle('600')]}>
+                    {`· ${waysShown.word}`}
+                  </Text>
+                ) : null}
+                {waysWaiting > 0 ? null : <ChevronIcon color={colors.textFaint} size={12} />}
+              </View>
+              {waysWaiting > 0 ? (
+                <View style={styles.statusPart}>
+                  <Text variant="caption" color={colors.warning} style={[styles.statusText, fontStyle('600')]}>
+                    {plural(waysWaiting, '· {n} waits to go', '· {n} wait to go')}
+                  </Text>
+                  <ChevronIcon color={colors.textFaint} size={12} />
+                </View>
               ) : null}
-              <ChevronIcon color={colors.textFaint} size={12} />
             </Pressable>
           ) : relay === 'unknown' ? (
             // Not read yet: the line's place is kept, and it says nothing it does not know.
@@ -1485,8 +1499,10 @@ const makeStyles = (colors: Colors) =>
       ...(fontStyle('400') ?? {}),
       ...(Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : {}),
     },
+    // Never wider than the screen: a text too long for its line goes on in the next (statusText).
     status: {
       flexDirection: 'row',
+      maxWidth: '100%',
       alignItems: 'center',
       alignSelf: 'flex-start',
       gap: space.sm,
@@ -1497,8 +1513,20 @@ const makeStyles = (colors: Colors) =>
       borderWidth: 1,
       borderColor: withAlpha(colors.border, 0.6),
     },
+    // The Ways line: what does not fit beside the rest goes under it, each part (statusPart) kept together.
+    statusWraps: {
+      flexWrap: 'wrap',
+      rowGap: 2,
+    },
+    statusPart: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: space.sm,
+      flexShrink: 1,
+    },
     statusText: {
       fontSize: 12,
+      flexShrink: 1,
     },
     // The line before the relay's state is read: its height only, nothing drawn.
     statusUnknown: {

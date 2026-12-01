@@ -336,6 +336,22 @@ test('a bare web name with a known ending is a link too, as Telegram and Signal 
   assert.deepEqual(urls('https://example.org/a.com'), ['https://example.org/a.com']);
 });
 
+test('a text or a word with neither a dot nor a colon holds no link, and is not looked at for one', () => {
+  assert.deepEqual(splitLinks(''), []);
+  assert.deepEqual(splitLinks('καλημέρα, τι κάνεις;'), [{ text: 'καλημέρα, τι κάνεις;' }]);
+  assert.deepEqual(splitLinks('localhost wwwexamplecom httpsexample'), [{ text: 'localhost wwwexamplecom httpsexample' }]);
+  // Among words that have one, those that do not are kept as they are.
+  assert.deepEqual(splitLinks('γεια σου, δες example.org τώρα: https://a.org/x καλά.'), [
+    { text: 'γεια σου, δες ' },
+    { text: 'example.org', url: 'https://example.org' },
+    { text: ' τώρα: ' },
+    { text: 'https://a.org/x', url: 'https://a.org/x' },
+    { text: ' καλά.' },
+  ]);
+  const source = readFileSync(join(import.meta.dirname, '../lib/links.ts'), 'utf8');
+  assert.match(source, /if \(!mayLink\(text\)\) return text \? \[\{ text \}\] : \[\];/);
+});
+
 test('a very long run of names, dots and dashes is read in one go, with no pattern inside a pattern (it closed the app on Hermes)', () => {
   const source = readFileSync(join(import.meta.dirname, '../lib/links.ts'), 'utf8');
   assert.ok(!/new RegExp|\)\+|\)\*/.test(source.replace(/\/\/.*$/gm, '')), 'no repeating group in lib/links.ts');

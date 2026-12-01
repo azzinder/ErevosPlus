@@ -23,6 +23,27 @@ and 0.1.15 never came out.
   **Try again**, which tries now instead of after the wait; in a chat, **Connection settings** opens the account's
   screen. When only you can fix it (a refused password, a sign-in to do again), the card says so and offers no
   **Try again**. From the usability review of 2026-12-01 (10).
+- **Chats moved into hidden chats heal themselves too** (#96): a chat moved from the space into its hidden chats keeps
+  the space's key, so its safety number stays the same, and so it never started a new encrypted conversation: when its
+  two phones went on where neither could follow, as after one of them was put back from an older backup, it stayed at
+  one tick both ways, however long it waited, as 3.0.0-rc.6 healed only the chats that were never moved. Now it starts
+  one too, with the space's key, after a restore or when its contact's messages stop opening, and takes the one the
+  other phone starts; the messages already in it stay as they are, and both phones send again their messages of the
+  last two weeks that still have one tick.
+- **A long chat's details open at once**: **Details**, and **Media, links and files** in them, went through the
+  photos, videos, files and links of the whole chat, with what was imported into it, each time they opened, and again
+  as each message came while they showed: in a long chat that held the screen for seconds as they opened, and as they
+  closed. Now they open and close at once; their count shows as soon as it is known, and the list a wheel until then.
+- **Ways say in a word whether your messages go, and what to do first**: on top of **Ways**, and after the **Ways** line
+  on home, a word says how they go now: **Sending**; **Connecting…**, while the server is asked for the first time in a
+  run or Tor starts; **Waiting**, when a way is on but reaches no one now; or **No connection**, when none is on. When
+  something keeps them, **What to do first** says what, with a button to where it is done: set a server when nothing
+  takes messages, or check the phone's internet when the server does not answer. On a narrow screen, how many wait
+  goes under the word on home, so the line never runs past the edge. The card of the phones nearby names those of
+  your contacts near now. Only the open space's contacts are named, never those of its hidden chats.
+- **Ways say whom SMS is ready for**: the SMS card of **Ways** names the contacts it is ready for, and those it cannot
+  reach, with no number linked; and when SMS is turned on but Erevos is not the SMS app, so that nothing goes by SMS,
+  **What to do first** says so, with **Make Erevos the SMS app**.
 
 ### Under the hood
 
@@ -44,6 +65,20 @@ and 0.1.15 never came out.
   out or restored, XMPP password refused, Telegram's sign-in from a backup not back); the card then says so, with no
   «Try again», XMPP does not retry the refused password, and Telegram's notice is not wiped by a tap. Checks in
   `checks/network-trouble.check.ts`.
+- Hidden chats are handed the account of the space they are in, held in memory only while both are open, for the chats
+  moved into them from it (#96): with it they start a new conversation with such a contact, open a first packet started
+  with the space's prekeys only from a contact whose chat moved from it, never from someone new, and give such a contact
+  the space's newer prekeys, once each, counted as given only once what went held them. Put back from a backup while the
+  space's chats are not open yet, as when hidden chats open first, such a chat starts its new conversation as soon as
+  they are, before what waits goes, never waiting on them. Nothing of it is written to the space, and the space never
+  uses its hidden chats' account, so what it sends never depends on them. A chat moved from another space, or from
+  hidden chats into the space, still cannot start anew, as the account it speaks as is not open with it. A new
+  conversation that cannot start from a contact's newer prekeys now leaves theirs as it is, and the message that brought
+  them is taken.
+- A chat's media are gone through a little at a time, the screen getting its turn every 12 ms, and each message only
+  once while it stays as it is (`lib/chat-media.ts`). Looking for web addresses (`lib/links.ts`) skips a text with
+  neither a dot nor a colon, which every link has; in Erevos+ its own link reader, which uses no pattern inside a
+  pattern, keeps going over the rest one character at a time.
 
 ## 3.1.0-rc.6 (2026-12-01)
 

@@ -74,8 +74,13 @@ function linkAt(text: string, at: number): number {
   return -1;
 }
 
-/** The words, in order, each web address apart with where it opens. */
+/**
+ * The words, in order, each web address apart with where it opens. A link is not written without a
+ * dot or a colon, so a text with neither is not looked at at all: most words hold none, and a long
+ * chat's media (lib/chat-media.ts) go over every word of it.
+ */
 export function splitLinks(text: string): TextPart[] {
+  if (!mayLink(text)) return text ? [{ text }] : [];
   const parts: TextPart[] = [];
   let last = 0;
   for (let at = 0; at < text.length; ) {
@@ -94,6 +99,12 @@ export function splitLinks(text: string): TextPart[] {
   }
   if (last < text.length) parts.push({ text: text.slice(last) });
   return parts;
+}
+
+// Whether `text` holds what every link has: `://` and `www.` a colon or a dot, a bare name the dot
+// before its ending.
+function mayLink(text: string): boolean {
+  return text.includes('.') || text.includes(':');
 }
 
 /**
