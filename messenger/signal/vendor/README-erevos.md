@@ -44,4 +44,9 @@ that hand SQLCipher a name (`get_provider_name`, `get_cipher`, `get_provider_ver
 crates' `README.md`. Both bundled sources stay: the app uses SQLCipher, while sqlx's macros build
 plain SQLite on the build machine.
 
+Erevos: the bundled SQLCipher in `libsqlite3-sys/sqlcipher/` is v4.20.0 (SQLite 3.54.1) instead of
+the fork's v4.10.0 (SQLite 3.50.4, RUSTSEC-2026-0459), made with `upgrade_sqlcipher.sh`; the fork's
+`ctx_free.patch` is gone because 4.20.0 has that fix, and `sqlcipher.h` has its `sqliteInt.h` include
+commented out. The plain `sqlite3/` copy is used only by sqlx's macros on the build machine.
+
 When presage moves to a newer revision, check whether the fork has the fix and drop these copies if so.

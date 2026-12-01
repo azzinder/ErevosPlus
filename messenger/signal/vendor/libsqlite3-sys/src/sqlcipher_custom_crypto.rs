@@ -8,7 +8,9 @@ use sqlcipher_crypto_provider::{
 use super::bindings::*;
 
 #[unsafe(no_mangle)]
-pub extern "C" fn rusqlite_custom_crypto_setup(_p: *mut sqlcipher_provider) {
+// Erevos: SQLCipher 4.20 declares the setup as `int (*)(sqlcipher_provider *)` and stops when it
+// does not return SQLITE_OK, so this returns 0 instead of nothing.
+pub extern "C" fn rusqlite_custom_crypto_setup(_p: *mut sqlcipher_provider) -> c_int {
     let p = unsafe { &mut *_p };
     // int (*init)(void);
     p.init = Some(init);
@@ -58,6 +60,7 @@ pub extern "C" fn rusqlite_custom_crypto_setup(_p: *mut sqlcipher_provider) {
     p.get_provider_version = Some(get_provider_version);
     // sqlcipher_provider *next;
     p.next = core::ptr::null_mut();
+    SQLITE_OK as c_int
 }
 
 extern "C" fn init() -> i32 {

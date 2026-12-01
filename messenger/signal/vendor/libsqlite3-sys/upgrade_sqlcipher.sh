@@ -8,7 +8,7 @@ mkdir -p "$SCRIPT_DIR/../target" "$SCRIPT_DIR/sqlcipher"
 export SQLCIPHER_LIB_DIR="$SCRIPT_DIR/sqlcipher"
 export SQLCIPHER_INCLUDE_DIR="$SQLCIPHER_LIB_DIR"
 
-SQLCIPHER_VERSION="4.10.0"
+SQLCIPHER_VERSION="4.20.0"
 # Download and generate sqlcipher amalgamation
 mkdir -p $SCRIPT_DIR/sqlcipher.src
 [ -e "v${SQLCIPHER_VERSION}.tar.gz" ] || curl -sfL -O "https://github.com/sqlcipher/sqlcipher/archive/v${SQLCIPHER_VERSION}.tar.gz"
@@ -25,12 +25,12 @@ cp sqlite3.c src/sqlcipher.h sqlite3.h sqlite3ext.h "$SCRIPT_DIR/sqlcipher/"
 # ```
 # This `sed` comments out that specific function.
 sed -i 's#int sqlcipher_codec_pragma#//int sqlcipher_codec_pragma#' "$SCRIPT_DIR/sqlcipher/sqlcipher.h"
+# Erevos: since 4.20 src/sqlcipher.h includes the internal sqliteInt.h, which is not part of
+# the amalgamation; the bundled build only needs the provider types, so it is commented out.
+sed -i 's@^#include "sqliteInt.h"@/* #include "sqliteInt.h" */@' "$SCRIPT_DIR/sqlcipher/sqlcipher.h"
+cp LICENSE.md "$SCRIPT_DIR/sqlcipher/LICENSE"
 cd "$SCRIPT_DIR"
-# SQLCipher versions 4.10 and older call `ctx_free` at one point
-# with a direct pointer (`void *`), not `void **`, despite what the
-# public header declares. This is fixed in commit c89bab0b4 (SQLCipher ≥ 4.10).
-# ctx_free.patch backports this change to 4.10.0 in the amalgamation.
-patch < ctx_free.patch
+# Erevos: ctx_free.patch (backport of c89bab0b4) is no longer needed: 4.20.0 has the fix.
 rm -rf "v${SQLCIPHER_VERSION}.tar.gz" sqlcipher.src
 
 # Regenerate bindgen file for sqlcipher
