@@ -12,8 +12,8 @@
 # Takes long the first time (Android SDK, OpenSSL, then TDLib for each ABI).
 set -euo pipefail
 
-# Pinned TDLib commit, the same as the ErevosGram app's. Change only on purpose.
-TD_COMMIT="4c6377aa7386c39217878a9a56d581922ad37ca4"
+# Pinned TDLib commit: 1.8.71 («Update version to 1.8.71.»). Change only on purpose.
+TD_COMMIT="f10611ee1f03f91ddae8185483a1ccfd3d664668"
 ABIS="${ABIS:-arm64-v8a}"
 API_LEVEL=26
 
