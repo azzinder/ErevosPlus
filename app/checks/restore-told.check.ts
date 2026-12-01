@@ -46,8 +46,8 @@ test('each other network that is on says what it does, and only then', async () 
   // Erevos+: Session and Signal's old chats come back, Signal, Telegram and Messenger are signed in again.
   assert.ok(told.back.some((line) => line.startsWith('Session, if the backup has it: the account and its chats')));
   assert.ok(told.back.includes('Signal, if the backup has it: its chats and messages, to read only, once the first space opens.'));
-  assert.ok(told.again.includes('Signal: register or link it again. Its new chats then show beside the old ones.'));
-  assert.ok(told.gone.includes('Signal: the photos and files of its old chats, its keys and its safety numbers.'));
+  assert.ok(told.again.includes('Signal, if the backup has it: register or link it again. Its new chats then show beside the old ones.'));
+  assert.ok(told.gone.includes('Signal, if the backup has it: the photos and files of its old chats, its keys and its safety numbers.'));
   assert.ok(told.again.some((line) => line.startsWith('Telegram, if the backup has it: each space is signed in again as it opens')));
   assert.ok(told.again.some((line) => line.startsWith('Messenger, if the backup has it: it is signed in again once the first space opens')));
   for (const [network, others] of [['session', /Signal|Telegram|Messenger/], ['signal', /Session|Telegram|Messenger/], ['telegram', /Session|Signal|Messenger/], ['messenger', /Session|Signal|Telegram/]] as const) {

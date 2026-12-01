@@ -47,8 +47,8 @@ export function restoreTold({ modules, sms, calls, partsLeft, auto }: RestoreAsk
   if (on.has('session')) back.push(t('Session, if the backup has it: the account and its chats, once the first space opens. Their photos and files come again from Session, while it keeps them.'));
   if (on.has('signal')) {
     back.push(t('Signal, if the backup has it: its chats and messages, to read only, once the first space opens.'));
-    again.push(t('Signal: register or link it again. Its new chats then show beside the old ones.'));
-    gone.push(t('Signal: the photos and files of its old chats, its keys and its safety numbers.'));
+    again.push(t('Signal, if the backup has it: register or link it again. Its new chats then show beside the old ones.'));
+    gone.push(t('Signal, if the backup has it: the photos and files of its old chats, its keys and its safety numbers.'));
   }
   if (on.has('telegram')) again.push(t('Telegram, if the backup has it: each space is signed in again as it opens, and its chats come again from Telegram. On the old phone delete the app without signing out: signing out there signs this phone out too.'));
   if (on.has('messenger')) again.push(t('Messenger, if the backup has it: it is signed in again once the first space opens, and its chats come again from Meta. On the old phone delete the app without signing out.'));
