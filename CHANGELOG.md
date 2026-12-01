@@ -22,7 +22,10 @@ and 0.1.15 never came out.
 ### Under the hood
 
 - `lib/telegram-seal.ts`: `held`, `useHeld`, `keepVerified`, and `send` refuses with `HeldError` while keys are held;
-  a following message of the held conversation opens there. Unverified chats move to new keys as before. Checks in
+  a following message of the held conversation opens there. `SealInfo.held` is the held key, and `useHeld(chatId, peer)`
+  takes only the keys whose safety number the screen showed: if a later first message from yet other keys replaced
+  them, the card says the keys changed again and nothing is taken. While keys are held the bar does not say Verified,
+  and the card says that messages from the new keys show in the chat too. Unverified chats move to new keys as before. Checks in
   `checks/telegram-seal.check.ts`, red on the code before. From the AI-assisted security review of 2026-12-01 (TG-01).
 - Erevos+ Signal: the database is kept with SQLCipher 4.20.0 (SQLite 3.54.1) instead of 4.10.0 (SQLite 3.50.4,
   RUSTSEC-2026-0459). The Signal database is made by the app in its own folder and never comes from outside, so the

@@ -69,7 +69,12 @@ export type Shown = { kind: 'text'; text: string } | { kind: 'hello' | 'invite-i
  * What the chat screen needs to know of a chat. `sealed`: it has a conversation, so what is written
  * goes sealed, also while an invitation with other keys waits for an answer (INVITE_IN).
  */
-export type SealInfo = { state: SealState; verified: boolean; keysChanged: boolean; sealed: boolean; held: boolean };
+/**
+ * `held`: the public key of the identity whose conversation is held aside in a verified chat (see
+ * SealChat `held`), or null. A key, not a yes/no, so that a screen showing one held safety number can
+ * see when another identity's conversation took its place, and take only the keys it showed.
+ */
+export type SealInfo = { state: SealState; verified: boolean; keysChanged: boolean; sealed: boolean; held: string | null };
 
 export const b64e = (bytes: Uint8Array) => toBase64(bytes).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 export const b64d = (text: string) => {
@@ -209,7 +214,7 @@ export class TelegramSeal {
     return this.run(async () => {
       const out = new Map<number, SealInfo>();
       for (const [id, c] of Object.entries((await this.state()).chats)) {
-        if (c.state !== 'NONE') out.set(Number(id), { state: c.state, verified: !!c.verified, keysChanged: !!c.changed, sealed: !!c.conv, held: !!c.held });
+        if (c.state !== 'NONE') out.set(Number(id), { state: c.state, verified: !!c.verified, keysChanged: !!c.changed, sealed: !!c.conv, held: c.held?.peer ?? null });
       }
       return out;
     });
@@ -311,12 +316,26 @@ export class TelegramSeal {
     });
   }
 
-  /** Takes the held keys: the chat goes on with them, not verified, and the old conversation ends. */
-  useHeld(chatId: number): Promise<void> {
+  /** The safety number of the held keys, only while the keys held are still `peer`'s. */
+  heldSafetyNumber(chatId: number, peer: string): Promise<string | null> {
+    return this.run(async () => {
+      const data = await this.state();
+      const held = data.chats[String(chatId)]?.held;
+      if (!held || held.peer !== peer) return null;
+      return safetyNumber(await accountIdentity(await this.account(data)), b64d(peer));
+    });
+  }
+
+  /**
+   * Takes the held keys: the chat goes on with them, not verified, and the old conversation ends.
+   * Only the keys `peer`, the ones whose safety number was shown: false, and nothing changes, when
+   * another identity's conversation is held by now (a later first message replaced it).
+   */
+  useHeld(chatId: number, peer: string): Promise<boolean> {
     return this.run(async () => {
       const data = await this.state();
       const c = data.chats[String(chatId)];
-      if (!c?.held) return;
+      if (!c?.held || c.held.peer !== peer) return false;
       c.conv = c.held.conv;
       c.peer = c.held.peer;
       c.mine = false;
@@ -325,6 +344,7 @@ export class TelegramSeal {
       c.state = 'ACTIVE';
       delete c.held;
       await this.keep(data);
+      return true;
     });
   }
 

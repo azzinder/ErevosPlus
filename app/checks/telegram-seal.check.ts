@@ -259,24 +259,25 @@ async function verifiedWithOutsider() {
   const first = forged.find((wire) => wire.startsWith(SEALED));
   assert.ok(first);
   await a.shown(100, 99902, first, false);
-  return { chat, a, b, read, pinned, outsider, forged };
+  return { chat, a, b, read, pinned, outsider, forged, seenInvite };
 }
 
 t('a verified peer is not replaced by a valid first message from other keys: nothing goes until the person chooses', async () => {
   const { chat, a, b, pinned } = await verifiedWithOutsider();
   assert.equal(await a.safetyNumber(100), pinned);
   const info = (await a.infos()).get(100);
-  assert.deepEqual({ verified: info?.verified, keysChanged: info?.keysChanged, held: info?.held, sealed: info?.sealed }, { verified: true, keysChanged: true, held: true, sealed: true });
+  assert.deepEqual({ verified: info?.verified, keysChanged: info?.keysChanged, held: typeof info?.held, sealed: info?.sealed }, { verified: true, keysChanged: true, held: 'string', sealed: true });
   // The held keys' own number, to compare by another way.
   const other = await a.safetyNumber(100, true);
   assert.ok(other && other !== pinned);
+  assert.equal(await a.heldSafetyNumber(100, info!.held!), other);
   // Nothing goes, to either keys, while the choice waits.
   const before = chat.msgs.length;
   await assert.rejects(a.send(100, 'not yet'), HeldError);
   assert.equal(chat.msgs.length, before);
   // Kept: the verified conversation goes on with B, as before.
   await a.keepVerified(100);
-  assert.deepEqual({ held: (await a.infos()).get(100)?.held, verified: (await a.infos()).get(100)?.verified, changed: (await a.infos()).get(100)?.keysChanged }, { held: false, verified: true, changed: false });
+  assert.deepEqual({ held: (await a.infos()).get(100)?.held, verified: (await a.infos()).get(100)?.verified, changed: (await a.infos()).get(100)?.keysChanged }, { held: null, verified: true, changed: false });
   await a.send(100, 'still to B');
   const m = chat.msgs[chat.msgs.length - 1];
   assert.deepEqual(await b.shown(200, m.id, m.text, false), { kind: 'text', text: 'still to B' });
@@ -288,9 +289,10 @@ t('held keys taken by the person: the chat goes on with them, not verified, and 
   await outsider.send(200, 'from the new keys');
   const following = forged[forged.length - 1];
   assert.deepEqual(await a.shown(100, 99903, following, false), { kind: 'text', text: 'from the new keys' });
-  await a.useHeld(100);
+  const shown = (await a.infos()).get(100)!.held!;
+  assert.equal(await a.useHeld(100, shown), true);
   const info = (await a.infos()).get(100);
-  assert.deepEqual({ held: info?.held, verified: info?.verified, keysChanged: info?.keysChanged }, { held: false, verified: false, keysChanged: false });
+  assert.deepEqual({ held: info?.held, verified: info?.verified, keysChanged: info?.keysChanged }, { held: null, verified: false, keysChanged: false });
   await a.send(100, 'to the new keys');
   const m = chat.msgs[chat.msgs.length - 1];
   assert.deepEqual(await outsider.shown(200, m.id, m.text, false), { kind: 'text', text: 'to the new keys' });
@@ -309,7 +311,7 @@ t('an unverified chat still moves to new keys by itself, and says so only when i
   await other.accept(200);
   await a.shown(100, 99902, forged.find((w) => w.startsWith(SEALED))!, false);
   const info = (await a.infos()).get(100);
-  assert.deepEqual({ held: info?.held, verified: info?.verified }, { held: false, verified: false });
+  assert.deepEqual({ held: info?.held, verified: info?.verified }, { held: null, verified: false });
 });
 
 t('accepting an invitation with other keys in a verified chat does not carry the old check over', async () => {
@@ -325,4 +327,33 @@ t('accepting an invitation with other keys in a verified chat does not carry the
   await a.accept(100);
   const info = (await a.infos()).get(100);
   assert.deepEqual({ state: info?.state, verified: info?.verified }, { state: 'ACTIVE', verified: false });
+});
+
+t('held keys replaced by a third identity before the choice: the keys whose number was shown are not swapped for the new ones', async () => {
+  const { chat, a, b, outsider, forged, seenInvite } = await verifiedWithOutsider();
+  const shownPeer = (await a.infos()).get(100)!.held!;
+  const shownNumber = await a.heldSafetyNumber(100, shownPeer);
+  assert.ok(shownNumber);
+  // Someone else who saw the invitation starts it once more, before the person chooses.
+  const third: string[] = [];
+  const intruder = new TelegramSeal(memory(), { send: async (_c, wire) => void third.push(wire), recent: async () => [], remove: async () => undefined }, () => LINE);
+  await intruder.shown(200, 99901, seenInvite, false);
+  await intruder.accept(200);
+  await a.shown(100, 99904, third.find((w) => w.startsWith(SEALED))!, false);
+  const now = (await a.infos()).get(100)!.held;
+  assert.ok(now && now !== shownPeer, 'another identity is held now');
+  // The number shown before is no longer the held keys', and taking those keys is refused.
+  assert.equal(await a.heldSafetyNumber(100, shownPeer), null);
+  assert.equal(await a.useHeld(100, shownPeer), false);
+  const info = (await a.infos()).get(100);
+  assert.deepEqual({ held: info?.held, verified: info?.verified }, { held: now, verified: true });
+  // Nothing went to the third identity, and the verified chat with B is still there to keep.
+  await assert.rejects(a.send(100, 'not yet'), HeldError);
+  await a.keepVerified(100);
+  await a.send(100, 'to B still');
+  const m = chat.msgs[chat.msgs.length - 1];
+  assert.deepEqual(await b.shown(200, m.id, m.text, false), { kind: 'text', text: 'to B still' });
+  assert.notDeepEqual(await intruder.shown(200, m.id, m.text, false).catch(() => null), { kind: 'text', text: 'to B still' });
+  assert.notDeepEqual(await outsider.shown(200, m.id, m.text, false).catch(() => null), { kind: 'text', text: 'to B still' });
+  void forged;
 });

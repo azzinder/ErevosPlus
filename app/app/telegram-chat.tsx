@@ -105,6 +105,7 @@ import {
   telegramShown,
   telegramVerified,
   telegramUseHeld,
+  telegramHeldNumber,
   telegramKeepVerified,
 } from '../lib/telegram-store';
 import type { TgSponsored } from '../lib/telegram-store';
@@ -366,7 +367,7 @@ function TelegramChat() {
     if (!ready || !isPrivate) return;
     let alive = true;
     telegramSeals().then(
-      (all) => alive && setSeal(all.get(chatId) ?? { state: 'NONE', verified: false, keysChanged: false, sealed: false, held: false }),
+      (all) => alive && setSeal(all.get(chatId) ?? { state: 'NONE', verified: false, keysChanged: false, sealed: false, held: null }),
       () => undefined,
     );
     return () => {
@@ -1289,22 +1290,29 @@ function Pill({ seal, busy, number, showNumber, onToggle, chatId, run }: {
   chatId: number;
   run: (work: () => Promise<unknown>) => void;
 }) {
-  // The safety number of keys held aside in a verified chat, to compare before they are taken.
-  const [heldNumber, setHeldNumber] = useState<string | null>(null);
+  // The safety number of keys held aside in a verified chat, to compare before they are taken: read
+  // for the held keys themselves, again whenever other keys take their place (then said so), and
+  // «Use the new keys» takes only the keys whose number shows.
+  const [heldShown, setHeldShown] = useState<{ peer: string; number: string } | null>(null);
+  const [heldAgain, setHeldAgain] = useState(false);
+  const lastHeld = useRef<string | null>(null);
   useEffect(() => {
-    if (!seal.held) {
-      setHeldNumber(null);
-      return;
-    }
+    const peer = seal.held;
+    if (lastHeld.current && peer && peer !== lastHeld.current) setHeldAgain(true);
+    if (!peer) setHeldAgain(false);
+    lastHeld.current = peer;
+    setHeldShown(null);
+    if (!peer) return;
     let alive = true;
-    telegramSafetyNumber(chatId, true).then(
-      (n) => alive && setHeldNumber(n),
+    telegramHeldNumber(chatId, peer).then(
+      (n) => alive && n && setHeldShown({ peer, number: n }),
       () => undefined,
     );
     return () => {
       alive = false;
     };
   }, [seal.held, chatId]);
+  const heldReady = !!heldShown && heldShown.peer === seal.held;
   if (seal.state === 'NONE') {
     return (
       <Card>
@@ -1359,11 +1367,17 @@ function Pill({ seal, busy, number, showNumber, onToggle, chatId, run }: {
           <Text tone="muted">
             {t('This chat was verified, and other keys started it again. Nothing you write goes until you choose. Compare this new safety number with them by another way than this chat: if it is the same on their phone, use the new keys; if not, someone may be in between, so keep the verified ones.')}
           </Text>
+          {heldAgain ? (
+            <Text variant="bodyStrong">{t('The keys changed again: this is another safety number. Compare this one.')}</Text>
+          ) : null}
           <Text selectable variant="bodyStrong" style={{ fontFamily: 'monospace' }}>
-            {heldNumber ?? '…'}
+            {heldReady ? heldShown!.number : '…'}
+          </Text>
+          <Text variant="caption" tone="muted">
+            {t('Messages that came with the new keys show in the chat too. Until you choose, they are not from the verified keys.')}
           </Text>
           <Row wrap>
-            <Button title={t('Use the new keys')} compact disabled={busy} onPress={() => run(() => telegramUseHeld(chatId))} />
+            <Button title={t('Use the new keys')} compact disabled={busy || !heldReady} onPress={() => heldReady && run(() => telegramUseHeld(chatId, heldShown!.peer))} />
             <Button title={t('Keep the verified keys')} kind="secondary" compact disabled={busy} onPress={() => run(() => telegramKeepVerified(chatId))} />
           </Row>
         </Card>
@@ -1375,8 +1389,8 @@ function Pill({ seal, busy, number, showNumber, onToggle, chatId, run }: {
       ) : null}
       <Pressable onPress={onToggle} accessibilityRole="button" accessibilityHint={t('Shows the safety number')}>
         <Card>
-          <Text>{`🔒 ${t('Encrypted end to end (ErevosGram)')}${seal.verified ? ` · ${t('Verified')}` : ''}`}</Text>
-          {showNumber ? (
+          <Text>{`🔒 ${t('Encrypted end to end (ErevosGram)')}${seal.verified && !seal.held ? ` · ${t('Verified')}` : ''}`}</Text>
+          {showNumber && !seal.held ? (
             <>
               <Text tone="muted">{t('Compare this safety number with the one on their phone, by another way than this chat. If the two are the same, nobody sits in between.')}</Text>
               <Text selectable variant="bodyStrong" style={{ fontFamily: 'monospace' }}>

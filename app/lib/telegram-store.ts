@@ -1259,7 +1259,12 @@ export const telegramAccept = (chatId: number) => need().seal.accept(chatId);
 export const telegramDecline = (chatId: number) => need().seal.decline(chatId);
 export const telegramSafetyNumber = (chatId: number, ofHeld = false) => need().seal.safetyNumber(chatId, ofHeld);
 /** Other keys that started a conversation in a verified chat (lib/telegram-seal.ts held): taken, or the verified ones kept. */
-export const telegramUseHeld = (chatId: number) => need().seal.useHeld(chatId);
+/** The held keys' safety number, while they are still `peer`'s. */
+export const telegramHeldNumber = (chatId: number, peer: string) => need().seal.heldSafetyNumber(chatId, peer);
+/** Takes only the held keys `peer`, whose number was shown: refused when others are held by now. */
+export async function telegramUseHeld(chatId: number, peer: string): Promise<void> {
+  if (!(await need().seal.useHeld(chatId, peer))) throw new Error(t('The keys changed again. Compare the new safety number before you choose.'));
+}
 export const telegramKeepVerified = (chatId: number) => need().seal.keepVerified(chatId);
 export const telegramVerified = (chatId: number, verified: boolean) => need().seal.setVerified(chatId, verified);
 
