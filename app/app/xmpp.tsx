@@ -14,6 +14,7 @@ import { XmppRegister } from '../components/xmpp-register';
 import { SayTypingSwitch } from '../components/say-typing';
 import { AccountTorChoice } from '../components/account-tor';
 import { pickAvatar } from '../lib/pick-avatar';
+import { NetworkTrouble } from '../components/network-trouble';
 import { Button, Card, Chip, Field, Input, Page, Row, SectionTitle, Text } from '../components/ui';
 import { ask } from '../lib/alert';
 import { shownLine } from '../lib/call-lines';
@@ -30,7 +31,7 @@ import { isSound } from '../lib/xmpp-files';
 import type { AccountTor } from '../lib/account-tor';
 import { canXmppTor } from '../lib/xmpp-net';
 import { fingerprint } from '../lib/xmpp-omemo';
-import { onXmppChange, runXmpp, xmppAddContact, xmppBlock, xmppCreateGroup, xmppDecline, xmppDeclineInvite, xmppJoinGroup, xmppNow, xmppPushOn, xmppSetAvatar, xmppSetPush, xmppSetSayTyping, xmppSetTor, xmppSignIn, xmppSignOut, xmppTor } from '../lib/xmpp-store';
+import { onXmppChange, runXmpp, xmppAddContact, xmppBlock, xmppCreateGroup, xmppDecline, xmppDeclineInvite, xmppJoinGroup, xmppNow, xmppPushOn, xmppSetAvatar, xmppSetPush, xmppSetSayTyping, xmppSetTor, xmppSignIn, xmppSignOut, xmppTor, xmppTryAgain } from '../lib/xmpp-store';
 import { radius, space } from '../theme/colors';
 import { useColors } from '../theme/context';
 
@@ -185,8 +186,9 @@ export default function XmppScreen() {
       {own}
       <Text tone="muted">{t('Signed in as {id}', { id: state.jid })}</Text>
       <Text variant="caption" tone="muted">
-        {online ? t('Connected.') : problem ? problem : t('Connecting…')}
+        {online ? t('Connected.') : problem ? t('Not connected.') : t('Connecting…')}
       </Text>
+      {online ? null : <NetworkTrouble network="XMPP" problem={problem} tryAgain={xmppTryAgain} />}
       <Text variant="caption" tone="muted">
         {t('Not anonymous: the XMPP server sees who talks with whom, and when.')}
       </Text>

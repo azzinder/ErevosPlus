@@ -26,6 +26,7 @@ export type WhatsNew = Changes & { version: string };
 export const NEXT: Changes = {
   forYou: [
     mark("**New keys in a verified Telegram chat wait for you**: in Erevos+, when a Telegram chat with ErevosGram encryption that you marked verified gets other keys, nothing you write goes until you compare the new safety number and choose **Use the new keys** or **Keep the verified keys**. Until now what you wrote next went to the new keys, with only a warning."),
+    mark("**One card when a network cannot connect**: in Erevos+, Telegram, Matrix, XMPP, Signal, Session and Messenger say alike what happened, that the chats already here stay on this phone, encrypted, and offer **Try again**, which tries now instead of after the wait."),
   ],
   underTheHood: [],
 };

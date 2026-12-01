@@ -2330,6 +2330,7 @@ razgovori odvojeni i označeni, za ljude do kojih biste inače došli samo preko
 - **Blokiranje:** **Blokiraj**, u razgovoru s jednom osobom, dodaje je na popis ignorisanih vašeg računa: ništa njeno
   ne stiže do vašeg Matrix računa, ni u jednoj od njegovih aplikacija, i ne javlja joj se. **Blokirani kontakti**, na
   Matrix ekranu, navodi ih, s **Odblokiraj**.
+- **Kad ne može da se poveže:** kartica kaže šta se desilo i da razgovori koji su već ovdje ostaju na ovom telefonu, šifrovani. **Pokušajte ponovo** pokušava odmah umjesto poslije čekanja; u razgovoru, **Podešavanja veze** otvaraju ekran naloga.
 
 ## XMPP {#xmpp}
 
@@ -2510,6 +2511,7 @@ odvojeni i označeni, za ljude do kojih biste inače došli samo preko XMPP-a.
   Ključ koji se razlikuje ne označava ništa i kaže to: neko je možda između, ili su promijenili aplikaciju. Ništa se
   ne šalje.
 - **Blokirani kontakti:** XMPP ekran navodi koga račun blokira, s **Odblokiraj**.
+- **Kad ne može da se poveže:** kartica kaže šta se desilo i da razgovori koji su već ovdje ostaju na ovom telefonu, šifrovani. **Pokušajte ponovo** pokušava odmah umjesto poslije čekanja; u razgovoru, **Podešavanja veze** otvaraju ekran naloga.
 
 ## Razgovori s drugim Nostr aplikacijama {#nostr-chats}
 
@@ -2698,6 +2700,7 @@ Samo u Erevos+, na Androidu, prostor se može prijaviti na tvoj Telegram račun 
 - **Skriveni razgovori:** svako skriveno mjesto može imati vlastiti Telegram račun, koji se nigdje ne vidi izvan njegovih skrivenih razgovora. Vidi [Skriveni razgovori](#hidden).
 - **Napuštanje:** **Napusti Telegram na ovom telefonu**, pri dnu Telegram ekrana, traži da izabereš: **Odjavi se i na Telegramu** skida ovaj telefon s tvojih uređaja na Telegramu, a **Samo zaboravi ovdje** ga ostavlja na popisu tamo dok ga ne ukloniš u aplikaciji Telegram. U oba slučaja Erevos briše ono što je Telegram čuvao na ovom telefonu i ErevosGram ključeve, pa se šifrirani razgovori ne mogu ponovo čitati.
 - **Fotografije i datoteke:** fotografija, glasovna poruka, video ili datoteka preuzima se s Telegrama tek kad to zatražiš, pa se prikaže ili spremi. Glasovne poruke i video zasad se prikazuju kao datoteke.
+- **Kad ne može da se poveže:** kartica kaže šta se desilo i da razgovori koji su već ovdje ostaju na ovom telefonu, šifrovani. **Pokušajte ponovo** pokušava odmah umjesto poslije čekanja; u razgovoru, **Podešavanja veze** otvaraju ekran naloga.
 
 ## Messenger {#messenger}
 
@@ -2714,6 +2717,7 @@ Samo u Erevos+, na Androidu, Erevos se može prijaviti na tvoj Facebook Messenge
 - **Obavijesti i čitanje:** nove poruke te obavještavaju i broje se na Erevosovoj ikoni, kao ostali razgovori. Otvaranje razgovora označava ga pročitanim, i ostaje pročitan dok netko opet ne napiše, čak i prije nego što Messenger za to sazna. Svaki razgovor ima vlastite **Obavijesti** ispod polja za poruku: utišan, ili s vlastitim zvukom.
 - **Preko Tora:** **Tor za ovaj Messenger račun**, na Messenger zaslonu i prije prijave, po zadanom je **Isključeno**, i Metini serveri vide tvoju internet adresu; **Kao prostor** prati **Postavke** → **Server i mreže** → **Tor**; **Uvijek preko Tora** šalje račun, njegovu prijavu i njegove slike samo preko Tora. **Preko Tora** ispod razgovora šalje cijeli račun preko Tora, jer Messenger ima jednu vezu za sve svoje razgovore. Meta može tražiti potvrdu, ili neko vrijeme zaključati, račun koji se prijavljuje preko Tora. Vidi [Ko vidi vašu internet adresu](#ip).
 - **Odjava:** **Odjavi se sa Messenger na ovom telefonu** vadi njegove razgovore iz Erevosa; možeš se ponovo prijaviti. Sigurnosne kopije čuvaju obavijesti svakog razgovora, izbor Tora i prijavu, šifrirano: nakon vraćanja Messenger je ponovo prijavljen. Koristi je samo na jednom telefonu: na starom obriši Erevos+, ali se tamo ne odjavljuj, inače se odjavljuje i novi. Vidi [Sigurnosne kopije](#backup).
+- **Kad ne može da se poveže:** kartica kaže šta se desilo i da razgovori koji su već ovdje ostaju na ovom telefonu, šifrovani. **Pokušajte ponovo** pokušava odmah umjesto poslije čekanja; u razgovoru, **Podešavanja veze** otvaraju ekran naloga.
 
 ## Signal {#signal}
 
@@ -2729,6 +2733,7 @@ Samo u Erevos+, na Androidu, Erevos može držati tvoj Signal račun i razgovara
 - **Opcije razgovora:** kao kod Messengera, dugme s klizačima pored mjesta gdje pišete, ili **⋯** gore.
 - **Preko Tora:** **Tor za ovaj Signal račun**, i prije prijave, radi kao za Messenger: po zadanom **Isključeno**, pa Signalovi serveri vide tvoju internet adresu. S **Uvijek preko Tora**, i registracija, njen captcha i povezivanje idu preko Tora. **Preko Tora** ispod razgovora šalje cijeli račun preko Tora.
 - **Odjava:** **Odjavi se sa Signal na ovom telefonu** vadi njegove razgovore iz Erevosa. Sigurnosne kopije čuvaju obavijesti svakog razgovora i izbor Tora, ne račun: nakon vraćanja, registriraj se ili se ponovo poveži.
+- **Kad ne može da se poveže:** kartica kaže šta se desilo i da razgovori koji su već ovdje ostaju na ovom telefonu, šifrovani. **Pokušajte ponovo** pokušava odmah umjesto poslije čekanja; u razgovoru, **Podešavanja veze** otvaraju ekran naloga.
 
 ## Session {#session}
 
@@ -2745,6 +2750,7 @@ Samo u Erevos+, na Androidu, Erevos može držati Session račun i razgovarati s
 - **Opcije razgovora:** kao kod Messengera, dugme s klizačima pored mjesta gdje pišete, ili **⋯** gore.
 - **Preko Tora:** **Tor za ovaj Session račun** radi kao za Messenger i Signal, po zadanom **Isključeno**. Sessionovo onion rutiranje već krije tvoju internet adresu od ljudi kojima pišeš; prvi Session čvor je vidi, osim ako račun ide preko Tora.
 - **Odjava:** **Odjavi se sa Session na ovom telefonu** prvo pita, jer bez tvojih 13 reči za oporavak račun ne može da se vrati. Sigurnosne kopije Erevos+ čuvaju račun i njegove razgovore, šifrovane lozinkom kopije, a vraćanje ih donosi nazad; bez kopije, njegove riječi vraćaju račun.
+- **Kad ne može da se poveže:** kartica kaže šta se desilo i da razgovori koji su već ovdje ostaju na ovom telefonu, šifrovani. **Pokušajte ponovo** pokušava odmah umjesto poslije čekanja; u razgovoru, **Podešavanja veze** otvaraju ekran naloga.
 
 ## SMS {#sms}
 

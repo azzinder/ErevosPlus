@@ -39,6 +39,7 @@ import { useSayTyping } from '../components/say-typing';
 import { PhoneSign, ShortcutTile, VideoSign } from '../components/shortcut-tile';
 import { IconButton } from '../components/composer';
 import { CloseIcon, MoreIcon, OptionsIcon, PlusIcon } from '../components/icons';
+import { NetworkTrouble } from '../components/network-trouble';
 import { Button, Card, Chip, Input, OptionList, Page, Row, SectionTitle, Sheet, Text, TextButton } from '../components/ui';
 import { ask } from '../lib/alert';
 import { currentCall } from '../lib/call';
@@ -63,7 +64,7 @@ import { t } from '../lib/i18n';
 import { mimeOfName } from '../lib/matrix-media';
 import type { Nameable } from '../lib/mentions';
 import { cardFile, withNick } from '../lib/message-carry';
-import { actingWhere, useNetworkWhere } from '../lib/network-place';
+import { actingWhere, useNetworkWhere, whereParams } from '../lib/network-place';
 import { pickFile } from '../lib/pick-file';
 import { CAN_TAKE_PHOTOS, pickPhoto } from '../lib/pick-photo';
 import { useSharedFiles, useSharedWords } from '../lib/shared-here';
@@ -121,6 +122,7 @@ import {
   type XmppSticker,
   xmppActingTor,
   xmppSetChatTor,
+  xmppTryAgain,
 } from '../lib/xmpp-store';
 import { checkedChatNotify } from '../lock/chat-notify';
 import { openOwnSticker, type OwnSticker } from '../lock/sticker-data';
@@ -1004,7 +1006,8 @@ function XmppChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
               </IconButton>
               <MicButton voice={voice} disabled={sending || unsent !== null || !!changed} />
             </Row>
-            {note || now.problem ? <Text tone="muted">{note || now.problem}</Text> : null}
+            {now.online ? null : <NetworkTrouble network="XMPP" problem={now.problem} tryAgain={xmppTryAgain} settings={{ pathname: '/xmpp', params: whereParams(where) }} />}
+            {note ? <Text tone="muted">{note}</Text> : null}
             <NetworkPanel
               open={panelOpen}
               onClose={() => setAttaching(false)}

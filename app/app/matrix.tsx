@@ -18,6 +18,7 @@ import { MatrixVerifyCard } from '../components/matrix-verify-card';
 import { OwnPicture } from '../components/network-picture';
 import { SayOnlineSwitch, SayTypingSwitch } from '../components/say-typing';
 import { pickAvatar } from '../lib/pick-avatar';
+import { NetworkTrouble } from '../components/network-trouble';
 import { Button, Card, Chip, Field, Input, Page, Row, SectionTitle, Sheet, Text } from '../components/ui';
 import { ask } from '../lib/alert';
 import { doorIsOpen } from '../lib/closed-notices';
@@ -56,6 +57,7 @@ import {
   matrixSetTor,
   matrixTorWay,
   runMatrix,
+  matrixTryAgain,
 } from '../lib/matrix-store';
 import { useNetworkWhere, whereParams } from '../lib/network-place';
 import { askReadAll, toRead } from '../lib/read-all';
@@ -387,7 +389,8 @@ export default function MatrixScreen() {
         />
       ))}
 
-      {note || problem ? <Text tone="muted">{note || problem}</Text> : null}
+      <NetworkTrouble network="Matrix" problem={problem} tryAgain={matrixTryAgain} />
+      {note ? <Text tone="muted">{note}</Text> : null}
 
       <Sheet visible={!!optionsRoom} onClose={() => setOptionsFor(null)} title={optionsRoom ? shownRoomName(optionsRoom) : undefined}>
         <Button

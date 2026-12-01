@@ -2560,6 +2560,7 @@ discussions Matrix restent donc à part et marquées, pour les personnes que tu 
 - **Bloquer :** **Bloquer**, dans une discussion avec une personne, l’ajoute à la liste d’ignorés de ton compte : rien
   d’elle n’atteint ton compte Matrix, dans aucune de ses applis, et elle n’est pas prévenue. **Contacts bloqués**, sur
   l’écran Matrix, les liste, avec **Débloquer**.
+- **Quand il ne peut pas se connecter :** une carte dit ce qui s’est passé et que les discussions déjà ici restent sur ce téléphone, chiffrées. **Réessayer** essaie tout de suite au lieu d’attendre ; dans une discussion, **Réglages de connexion** ouvre l’écran du compte.
 
 ## XMPP {#xmpp}
 
@@ -2761,6 +2762,7 @@ discussions XMPP restent donc à part et marquées, pour les personnes que tu ne
   marqué vérifié. Une clé qui diffère ne marque rien et le dit : quelqu’un est peut-être entre vous, ou ils ont changé
   d’appli. Rien n’est envoyé.
 - **Contacts bloqués :** l’écran XMPP liste qui le compte bloque, avec **Débloquer**.
+- **Quand il ne peut pas se connecter :** une carte dit ce qui s’est passé et que les discussions déjà ici restent sur ce téléphone, chiffrées. **Réessayer** essaie tout de suite au lieu d’attendre ; dans une discussion, **Réglages de connexion** ouvre l’écran du compte.
 
 ## Discussions avec d’autres applis Nostr {#nostr-chats}
 
@@ -2974,6 +2976,7 @@ Uniquement dans Erevos+, sur Android, un espace peut se connecter à votre compt
 - **Discussions masquées :** chaque lieu masqué peut avoir un compte Telegram à lui, qui n’apparaît nulle part en dehors de ses discussions masquées. Voir [Discussions masquées](#hidden).
 - **Quitter :** **Quitter Telegram sur ce téléphone**, en bas de l’écran Telegram, vous demande de choisir : **Se déconnecter aussi chez Telegram** retire ce téléphone de vos appareils chez Telegram, et **Seulement l’oublier ici** le laisse listé là-bas jusqu’à ce que vous le retiriez dans l’application Telegram. Dans les deux cas, Erevos supprime ce que Telegram gardait sur ce téléphone et les clés ErevosGram : les conversations chiffrées ne peuvent plus être lues.
 - **Photos et fichiers :** une photo, un message vocal, une vidéo ou un fichier n’est récupéré chez Telegram que lorsque vous le demandez, puis affiché ou enregistré. Les messages vocaux et les vidéos s’affichent pour l’instant comme des fichiers.
+- **Quand il ne peut pas se connecter :** une carte dit ce qui s’est passé et que les discussions déjà ici restent sur ce téléphone, chiffrées. **Réessayer** essaie tout de suite au lieu d’attendre ; dans une discussion, **Réglages de connexion** ouvre l’écran du compte.
 
 ## Messenger {#messenger}
 
@@ -2990,6 +2993,7 @@ Uniquement dans Erevos+, sur Android, Erevos peut se connecter à ton compte Fac
 - **Notifications et lecture :** les nouveaux messages te notifient et comptent sur l’icône d’Erevos, comme ceux des autres discussions. Ouvrir une discussion la marque lue, et elle le reste jusqu’à ce que quelqu’un écrive de nouveau, même avant que Messenger ne le sache. Chaque discussion a ses propres **Notifications** sous sa zone de message : en sourdine, ou avec un son à elle.
 - **Par Tor :** **Tor pour ce compte Messenger**, sur l’écran Messenger et aussi avant la connexion, est **Désactivé** par défaut, et les serveurs de Meta voient ton adresse internet ; **Comme l’espace** suit **Réglages** → **Serveur et réseaux** → **Tor** ; **Toujours par Tor** envoie le compte, sa connexion et ses images uniquement par Tor. **Par Tor** sous une discussion envoie tout le compte par Tor, car Messenger n’a qu’une connexion pour toutes ses discussions. Meta peut demander une confirmation, ou verrouiller un temps, un compte qui se connecte par Tor. Voir [Qui voit ton adresse internet](#ip).
 - **Déconnexion :** **Se déconnecter de Messenger sur ce téléphone** retire ses discussions d’Erevos ; tu peux te reconnecter. Les sauvegardes gardent les notifications de chaque discussion, le choix de Tor et la connexion, chiffrés : après une restauration, Messenger est de nouveau connecté. Ne l’utilise que sur un seul téléphone : sur l’ancien, supprime Erevos+, mais ne t’y déconnecte pas, sinon le nouveau est déconnecté aussi. Voir [Sauvegardes](#backup).
+- **Quand il ne peut pas se connecter :** une carte dit ce qui s’est passé et que les discussions déjà ici restent sur ce téléphone, chiffrées. **Réessayer** essaie tout de suite au lieu d’attendre ; dans une discussion, **Réglages de connexion** ouvre l’écran du compte.
 
 ## Signal {#signal}
 
@@ -3005,6 +3009,7 @@ Uniquement dans Erevos+, sur Android, Erevos peut tenir ton compte Signal et dis
 - **Options de la discussion :** comme pour Messenger, le bouton à curseurs à côté de là où tu écris, ou **⋯** en haut.
 - **Par Tor :** **Tor pour ce compte Signal**, aussi avant la connexion, fonctionne comme pour Messenger : **Désactivé** par défaut, donc les serveurs de Signal voient ton adresse internet. Avec **Toujours par Tor**, l’inscription, son captcha et la liaison passent aussi par Tor. **Par Tor** sous une discussion envoie tout le compte par Tor.
 - **Déconnexion :** **Se déconnecter de Signal sur ce téléphone** retire ses discussions d’Erevos. Les sauvegardes gardent les notifications de chaque discussion et le choix de Tor, pas le compte : après une restauration, inscris-toi ou lie de nouveau.
+- **Quand il ne peut pas se connecter :** une carte dit ce qui s’est passé et que les discussions déjà ici restent sur ce téléphone, chiffrées. **Réessayer** essaie tout de suite au lieu d’attendre ; dans une discussion, **Réglages de connexion** ouvre l’écran du compte.
 
 ## Session {#session}
 
@@ -3021,6 +3026,7 @@ Uniquement dans Erevos+, sur Android, Erevos peut tenir un compte Session et dis
 - **Options de la discussion :** comme pour Messenger, le bouton à curseurs à côté de là où tu écris, ou **⋯** en haut.
 - **Par Tor :** **Tor pour ce compte Session** fonctionne comme pour Messenger et Signal, **Désactivé** par défaut. Le routage en oignon de Session cache déjà ton adresse internet aux personnes à qui tu écris ; le premier nœud Session la voit, sauf si le compte passe par Tor.
 - **Déconnexion :** **Se déconnecter de Session sur ce téléphone** demande d’abord, car sans tes 13 mots de récupération le compte ne peut pas revenir. Les sauvegardes d’Erevos+ gardent le compte et ses conversations, chiffrés avec le mot de passe de la sauvegarde, et une restauration les ramène ; sans sauvegarde, ses mots récupèrent le compte.
+- **Quand il ne peut pas se connecter :** une carte dit ce qui s’est passé et que les discussions déjà ici restent sur ce téléphone, chiffrées. **Réessayer** essaie tout de suite au lieu d’attendre ; dans une discussion, **Réglages de connexion** ouvre l’écran du compte.
 
 ## SMS {#sms}
 

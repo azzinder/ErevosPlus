@@ -86,4 +86,10 @@ export const msgText: Record<string, string> = {
   "Open Messenger": "Άνοιγμα Messenger",
   "Through Tor, if Messenger goes through Tor: then calls do not work, and links out do not open.": "Μέσω Tor, αν το Messenger πηγαίνει μέσω Tor: τότε οι κλήσεις δεν δουλεύουν και οι σύνδεσμοι προς τα έξω δεν ανοίγουν.",
   "Messenger opens in its case: Meta’s own page, closed in by Erevos.": "Το Messenger ανοίγει στη θήκη του: η ίδια η σελίδα της Meta, κλεισμένη μέσα στο Erevos.",
+  "Not connected.": "Χωρίς σύνδεση.",
+  "{network} is not connected": "Το {network} δεν είναι συνδεδεμένο",
+  "What happened: {problem}": "Τι έγινε: {problem}",
+  "The chats already here stay on this phone, encrypted. Messages sent to you meanwhile usually wait on its servers and come when it connects again.": "Οι συνομιλίες που είναι ήδη εδώ μένουν σε αυτό το κινητό, κρυπτογραφημένες. Όσα σου στέλνουν στο μεταξύ συνήθως περιμένουν στους servers του και έρχονται μόλις συνδεθεί ξανά.",
+  "Trying…": "Δοκιμάζει…",
+  "Connection settings": "Ρυθμίσεις σύνδεσης",
 };

@@ -18,6 +18,10 @@ and 0.1.15 never came out.
   new keys** or **Keep the verified keys**. Until now it took over by itself, with only a warning, so anyone who could
   write into the Telegram chat, Telegram too, and had seen our invitation there could have become the one written to.
   Accepting an invitation with other keys no longer keeps the old **Verified** mark either.
+- Erevos+: **one card when a network cannot connect**. Telegram, Matrix, XMPP, Signal, Session and Messenger, on their
+  screen and in their chats, show alike what happened, that the chats already here stay on this phone, encrypted, and
+  **Try again**, which tries now instead of after the wait; in a chat, **Connection settings** opens the account's
+  screen. From the usability review of 2026-12-01 (10).
 
 ### Under the hood
 
@@ -32,6 +36,10 @@ and 0.1.15 never came out.
   advisory could not be reached; it is updated anyway. Databases made by the older version open as before (checked).
   SQLCipher 4.20 checks what the crypto setup returns, so the vendored `rusqlite_custom_crypto_setup` now returns
   `SQLITE_OK`; the old `ctx_free.patch` is gone (fixed upstream). From the same review.
+- `components/network-trouble.tsx`: the card. `lib/wake-early.ts`: a pause between tries that «Try again» cuts short;
+  XMPP and Matrix pause through it and start their waits over when woken (`xmppTryAgain`, `matrixTryAgain`);
+  `telegramTryAgain` opens TDLib again if it did not open, or sets its way again; `msgTryAgain` starts Signal, Session
+  or Messenger again, or sets its way again. Checks in `checks/network-trouble.check.ts`.
 
 ## 3.1.0-rc.6 (2026-12-01)
 

@@ -86,4 +86,10 @@ export const msgText: Record<string, string> = {
   "Open Messenger": "Otvori Messenger",
   "Through Tor, if Messenger goes through Tor: then calls do not work, and links out do not open.": "Preko Tora, ako Messenger ide preko Tora: tada pozivi ne rade, a linkovi prema van se ne otvaraju.",
   "Messenger opens in its case: Meta’s own page, closed in by Erevos.": "Messenger se otvara u svojoj futroli: sama Metina stranica, zatvorena u Erevosu.",
+  "Not connected.": "Nije povezano.",
+  "{network} is not connected": "{network} nije povezan",
+  "What happened: {problem}": "Šta se desilo: {problem}",
+  "The chats already here stay on this phone, encrypted. Messages sent to you meanwhile usually wait on its servers and come when it connects again.": "Razgovori koji su već ovdje ostaju na ovom telefonu, šifrovani. Ono što ti u međuvremenu pošalju obično čeka na njegovim serverima i stigne kad se ponovo poveže.",
+  "Trying…": "Pokušava se…",
+  "Connection settings": "Podešavanja veze",
 };

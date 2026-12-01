@@ -86,4 +86,10 @@ export const msgText: Record<string, string> = {
   "Open Messenger": "Abrir Messenger",
   "Through Tor, if Messenger goes through Tor: then calls do not work, and links out do not open.": "Através do Tor, se o Messenger passa pelo Tor: então as chamadas não funcionam e as ligações para fora não abrem.",
   "Messenger opens in its case: Meta’s own page, closed in by Erevos.": "O Messenger abre na sua capa: a própria página da Meta, fechada pelo Erevos.",
+  "Not connected.": "Sem ligação.",
+  "{network} is not connected": "O {network} não está ligado",
+  "What happened: {problem}": "O que aconteceu: {problem}",
+  "The chats already here stay on this phone, encrypted. Messages sent to you meanwhile usually wait on its servers and come when it connects again.": "As conversas que já estão aqui ficam neste telemóvel, cifradas. O que te enviarem entretanto costuma esperar nos servidores dele e chega quando voltar a ligar-se.",
+  "Trying…": "A tentar…",
+  "Connection settings": "Definições de ligação",
 };

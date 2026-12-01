@@ -29,6 +29,7 @@ import { beforePanel, usePanelBack } from '../components/panel-close';
 import { CloseIcon, OptionsIcon, PhoneIcon, PlusIcon, SearchIcon, VideoIcon } from '../components/icons';
 import { NetworkChatNotify } from '../components/network-chat-notify';
 import { SelectBar } from '../components/select-bar';
+import { NetworkTrouble } from '../components/network-trouble';
 import { Button, Card, Chip, Input, OptionList, Page, Row, Sheet, Text, TextButton } from '../components/ui';
 import { ask, confirm } from '../lib/alert';
 import { callPermissions } from '../lib/call-permissions';
@@ -105,6 +106,7 @@ import {
   telegramShown,
   telegramVerified,
   telegramUseHeld,
+  telegramTryAgain,
   telegramHeldNumber,
   telegramKeepVerified,
 } from '../lib/telegram-store';
@@ -1173,7 +1175,12 @@ function TelegramChat() {
             }
           />
         ) : null}
-        {note || now.problem ? <Text tone="muted">{note || now.problem}</Text> : null}
+        {where === 'space' ? (
+          <NetworkTrouble network="Telegram" problem={now.problem} tryAgain={telegramTryAgain} settings={{ pathname: '/telegram', params: whereParams(where) }} />
+        ) : now.problem ? (
+          <Text tone="muted">{now.problem}</Text>
+        ) : null}
+        {note ? <Text tone="muted">{note}</Text> : null}
         <MessageMenu
           visible={!!menuMessage && menuable(menuMessage) && shown && menuCan?.id === menuMessage.id}
           onClose={() => {

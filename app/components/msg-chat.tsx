@@ -20,6 +20,7 @@ import { SessionCallButtons, SessionGroupButton } from './session-more';
 import { MicButton, RecordingLine, useVoiceCapture } from './matrix-voice';
 import { usePhotoQuality } from './network-carry';
 import { XmppStickerSheet } from './xmpp-stickers';
+import { NetworkTrouble } from './network-trouble';
 import { Button, Input, OptionList, Row, Sheet, Text } from './ui';
 import { ComposerPanel, IconButton } from './composer';
 import { beforePanel, usePanelBack } from './panel-close';
@@ -31,7 +32,7 @@ import { t } from '../lib/i18n';
 import { callsOff, callsOffNote } from '../lib/modes';
 import { SERVICE_NAMES, type MsgMessage, type MsgService } from '../lib/messenger';
 import { accountThroughTor } from '../lib/account-tor';
-import { messengerMedia, messengerMediaThroughTor, messengerNow, msgTorNow, msgDelete, msgNotifyOf, msgOpenChat, msgReact, msgReadChat, msgSetNotify, msgSend, msgSendFile, onMessengerChange, msgChatTor, msgSetChatTor, signalCallStart } from '../lib/messenger-store';
+import { messengerMedia, messengerMediaThroughTor, messengerNow, msgTorNow, msgDelete, msgNotifyOf, msgOpenChat, msgReact, msgReadChat, msgSetNotify, msgSend, msgSendFile, onMessengerChange, msgChatTor, msgSetChatTor, msgTryAgain, signalCallStart } from '../lib/messenger-store';
 import { callPermissions } from '../lib/call-permissions';
 import { SignalVideoView } from '../modules/erevos-messenger';
 import { mimeOfName } from '../lib/matrix-media';
@@ -354,6 +355,7 @@ function MsgChat({ service }: { service: MsgService }) {
         {/* A short chat keeps the field at the bottom of the screen, not under its last message (#61). */}
         <View style={{ flexGrow: 1, marginTop: -space.md }} />
         {answered ? <Quote name={answered.mine ? t('You') : answered.name} line={lineOf(answered)} onClose={() => setReplyId(null)} /> : null}
+        <NetworkTrouble network={SERVICE_NAMES[service]} problem={state.status} tryAgain={() => msgTryAgain(service)} settings={`/${service}`} />
         {note ? (
           <Text variant="caption" color={colors.danger}>
             {note}

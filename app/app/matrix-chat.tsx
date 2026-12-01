@@ -37,6 +37,7 @@ import { SelectBar, selectAction, useSelection } from '../components/select-bar'
 import { PhoneSign, ShortcutTile, VideoSign } from '../components/shortcut-tile';
 import { IconButton } from '../components/composer';
 import { CloseIcon, MoreIcon, OptionsIcon, PlusIcon } from '../components/icons';
+import { NetworkTrouble } from '../components/network-trouble';
 import { Button, Chip, Input, OptionList, Page, Row, Sheet, Text } from '../components/ui';
 import { WhoRead } from '../components/who-read';
 import { ask } from '../lib/alert';
@@ -100,6 +101,7 @@ import {
   matrixWriting,
   onMatrixChange,
   runMatrix,
+  matrixTryAgain,
 } from '../lib/matrix-store';
 import { isVerified } from '../lib/matrix-verify';
 import { cardFile } from '../lib/message-carry';
@@ -915,7 +917,8 @@ function MatrixChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
           </IconButton>
           <MicButton voice={voice} disabled={sending || !!changed} />
         </Row>
-        {note || now.problem ? <Text tone="muted">{note || now.problem}</Text> : null}
+        <NetworkTrouble network="Matrix" problem={now.problem} tryAgain={matrixTryAgain} settings={{ pathname: '/matrix', params: whereParams(where) }} />
+        {note ? <Text tone="muted">{note}</Text> : null}
         <NetworkPanel
           open={panelOpen}
           onClose={() => setAttaching(false)}

@@ -291,6 +291,24 @@ async function startOne(service: MsgService): Promise<void> {
   }
 }
 
+/**
+ * «Try again» on a problem (components/network-trouble.tsx): a service on that did not start
+ * starts again; a running one takes its way (Tor or not) again, and its problem goes if that works.
+ */
+export async function msgTryAgain(service: MsgService): Promise<void> {
+  if (!wanted.has(service)) return;
+  if (!started.has(service)) {
+    await startOne(service);
+    return;
+  }
+  try {
+    await msgWay(service);
+    set(service, { ...states[service], status: '' });
+  } catch (e) {
+    set(service, { ...states[service], status: e instanceof Error ? e.message : String(e) });
+  }
+}
+
 /** Starts the engines of the services on (their modules), each with an account here. */
 export async function startMessenger(on: readonly MsgService[]): Promise<void> {
   if (!native) return;

@@ -2451,6 +2451,7 @@ parte e segnate, per le persone che altrimenti raggiungeresti solo su Matrix.
 - **Bloccare:** **Blocca**, in una chat con una persona, la aggiunge alla lista degli ignorati del tuo account: niente
   di suo raggiunge il tuo account Matrix, in nessuna delle sue app, e non viene avvisata. **Contatti bloccati**, nella
   schermata Matrix, li elenca, con **Sblocca**.
+- **Quando non riesce a collegarsi:** una scheda dice cosa è successo e che le chat già qui restano su questo telefono, cifrate. **Riprova** tenta subito invece che dopo l’attesa; in una chat, **Impostazioni di connessione** apre la schermata dell’account.
 
 ## XMPP {#xmpp}
 
@@ -2640,6 +2641,7 @@ segnate, per le persone che altrimenti raggiungeresti solo su XMPP.
   segnato come verificato. Una chiave diversa non segna nulla e lo dice: qualcuno potrebbe stare in mezzo, o hanno
   cambiato app. Non si invia nulla.
 - **Contatti bloccati:** la schermata XMPP elenca chi l’account blocca, con **Sblocca**.
+- **Quando non riesce a collegarsi:** una scheda dice cosa è successo e che le chat già qui restano su questo telefono, cifrate. **Riprova** tenta subito invece che dopo l’attesa; in una chat, **Impostazioni di connessione** apre la schermata dell’account.
 
 ## Chat con altre app Nostr {#nostr-chats}
 
@@ -2836,6 +2838,7 @@ Solo in Erevos+, su Android, uno spazio può accedere al tuo account Telegram e 
 - **Chat nascoste:** ogni luogo nascosto può avere un account Telegram tutto suo, che non compare da nessuna parte fuori dalle sue chat nascoste. Vedi [Chat nascoste](#hidden).
 - **Uscire:** **Esci da Telegram su questo telefono**, in fondo alla schermata di Telegram, ti chiede di scegliere: **Disconnetti anche su Telegram** toglie questo telefono dai tuoi dispositivi su Telegram, e **Dimentica solo qui** lo lascia nell’elenco di là finché non lo rimuovi dall’app di Telegram. In entrambi i casi Erevos cancella ciò che Telegram teneva su questo telefono e le chiavi di ErevosGram, quindi le chat cifrate non si possono più leggere.
 - **Foto e file:** una foto, un messaggio vocale, un video o un file viene scaricato da Telegram solo quando lo chiedi, poi mostrato o salvato. I messaggi vocali e i video per ora appaiono come file.
+- **Quando non riesce a collegarsi:** una scheda dice cosa è successo e che le chat già qui restano su questo telefono, cifrate. **Riprova** tenta subito invece che dopo l’attesa; in una chat, **Impostazioni di connessione** apre la schermata dell’account.
 
 ## Messenger {#messenger}
 
@@ -2852,6 +2855,7 @@ Solo in Erevos+, su Android, Erevos può accedere al tuo account Facebook Messen
 - **Notifiche e lettura:** i nuovi messaggi ti notificano e contano sull’icona di Erevos, come le altre chat. Aprire una chat la segna come letta, e resta letta finché qualcuno non scrive di nuovo, anche prima che Messenger lo sappia. Ogni chat ha le sue **Notifiche** sotto la casella del messaggio: silenziata, o con un suono suo.
 - **Tramite Tor:** **Tor per questo account Messenger**, nella schermata di Messenger e anche prima dell’accesso, è **Disattivato** per impostazione predefinita, e i server di Meta vedono il tuo indirizzo internet; **Come lo spazio** segue **Impostazioni** → **Server e reti** → **Tor**; **Sempre tramite Tor** manda l’account, il suo accesso e le sue foto solo tramite Tor. **Tramite Tor** sotto una chat manda tutto l’account tramite Tor, perché Messenger ha una sola connessione per tutte le sue chat. Meta può chiedere di confermare, o bloccare per un po’, un account che accede tramite Tor. Vedi [Chi vede il tuo indirizzo internet](#ip).
 - **Uscire:** **Esci da Messenger su questo telefono** toglie le sue chat da Erevos; puoi accedere di nuovo. I backup conservano le notifiche di ogni chat, la scelta di Tor e l’accesso, cifrati: dopo un ripristino Messenger è di nuovo connesso. Usalo su un solo telefono: sul vecchio elimina Erevos+, ma non disconnetterti lì, altrimenti viene disconnesso anche il nuovo. Vedi [Backup](#backup).
+- **Quando non riesce a collegarsi:** una scheda dice cosa è successo e che le chat già qui restano su questo telefono, cifrate. **Riprova** tenta subito invece che dopo l’attesa; in una chat, **Impostazioni di connessione** apre la schermata dell’account.
 
 ## Signal {#signal}
 
@@ -2867,6 +2871,7 @@ Solo in Erevos+, su Android, Erevos può tenere il tuo account Signal e chattare
 - **Opzioni della chat:** come per Messenger, il pulsante a cursori accanto a dove scrivi, o **⋯** in alto.
 - **Tramite Tor:** **Tor per questo account Signal**, anche prima dell’accesso, funziona come per Messenger: **Disattivato** per impostazione predefinita, quindi i server di Signal vedono il tuo indirizzo internet. Con **Sempre tramite Tor**, anche la registrazione, il suo captcha e il collegamento passano da Tor. **Tramite Tor** sotto una chat manda tutto l’account tramite Tor.
 - **Uscire:** **Esci da Signal su questo telefono** toglie le sue chat da Erevos. I backup conservano le notifiche di ogni chat e la scelta di Tor, non l’account: dopo un ripristino, registrati o collega di nuovo.
+- **Quando non riesce a collegarsi:** una scheda dice cosa è successo e che le chat già qui restano su questo telefono, cifrate. **Riprova** tenta subito invece che dopo l’attesa; in una chat, **Impostazioni di connessione** apre la schermata dell’account.
 
 ## Session {#session}
 
@@ -2883,6 +2888,7 @@ Solo in Erevos+, su Android, Erevos può tenere un account Session e chattare co
 - **Opzioni della chat:** come per Messenger, il pulsante a cursori accanto a dove scrivi, o **⋯** in alto.
 - **Tramite Tor:** **Tor per questo account Session** funziona come per Messenger e Signal, **Disattivato** per impostazione predefinita. L’instradamento a cipolla di Session già nasconde il tuo indirizzo internet a chi scrivi; il primo nodo di Session lo vede, a meno che l’account passi da Tor.
 - **Uscire:** **Esci da Session su questo telefono** chiede prima, perché senza le tue 13 parole di recupero l’account non può tornare. I backup di Erevos+ conservano l’account e le sue chat, cifrati con la password del backup, e un ripristino li riporta; senza backup, le sue parole recuperano l’account.
+- **Quando non riesce a collegarsi:** una scheda dice cosa è successo e che le chat già qui restano su questo telefono, cifrate. **Riprova** tenta subito invece che dopo l’attesa; in una chat, **Impostazioni di connessione** apre la schermata dell’account.
 
 ## SMS {#sms}
 

@@ -90,6 +90,7 @@ import { actingWhere, type NetworkWhere } from './network-place';
 import { PlaceLives, type PlaceKey } from './place-lives';
 import { checkedWriting, type WritingAccount } from './chat-writing';
 import { dropUnsent, sendAgain, sendHeld, unsentIn } from './matrix-writing';
+import { WakeEarly } from './wake-early';
 
 // The open space's Matrix account as the screens use it (app/matrix.tsx, app/matrix-chat.tsx):
 // loaded from its sealed value (lock/matrix-data.ts), synced with its homeserver while it runs,
@@ -295,6 +296,17 @@ export function matrixAct<T>(use: (state: MatrixState) => Promise<T>): Promise<T
 // The accounts told they are offline this run (loop).
 const toldOffline = new WeakSet<MatrixState>();
 
+const tries = new WakeEarly();
+
+/**
+ * «Try again» on a connection problem (components/network-trouble.tsx): a try waiting to be made
+ * is made now, and the open space's account, if it is not trying, tries once more.
+ */
+export function matrixTryAgain(): void {
+  tries.wake();
+  if (live && !live.stopped && live.state && !live.running) void loop(live);
+}
+
 async function loop(it: Live): Promise<void> {
   if (it.running) return;
   it.running = true;
@@ -343,8 +355,8 @@ async function loop(it: Live): Promise<void> {
         }
         it.problem = reason(error);
         told();
-        await new Promise((resolve) => setTimeout(resolve, wait));
-        wait = Math.min(wait * 2, 60_000);
+        // «Try again» (matrixTryAgain) cuts the wait short, and the waits start over.
+        wait = (await tries.sleep(wait)) ? 2000 : Math.min(wait * 2, 60_000);
       }
     }
   } finally {

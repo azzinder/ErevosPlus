@@ -10,6 +10,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ChatRow } from '../components/chat-row';
 import { TelegramKeys } from '../components/telegram-keys';
 import { AccountTorChoice } from '../components/account-tor';
+import { NetworkTrouble } from '../components/network-trouble';
 import { Button, Card, Chip, Field, Input, Page, Row, SectionTitle, Text, TextButton, Toggle } from '../components/ui';
 import { ask } from '../lib/alert';
 import { t } from '../lib/i18n';
@@ -40,6 +41,7 @@ import {
   telegramTorChoice,
   telegramCanTor,
   telegramShown,
+  telegramTryAgain,
 } from '../lib/telegram-store';
 import { space } from '../theme/colors';
 import { useColors } from '../theme/context';
@@ -199,9 +201,9 @@ export default function TelegramScreen() {
         <Text variant="title">Telegram</Text>
         {own}
         {about}
-        {step ?? <Text tone="muted">{problem || t('Starting Telegram…')}</Text>}
+        {step ?? (problem && where === 'space' ? <NetworkTrouble network="Telegram" problem={problem} tryAgain={telegramTryAgain} /> : <Text tone="muted">{problem || t('Starting Telegram…')}</Text>)}
         {tor ? <Card>{tor}</Card> : null}
-        {note || problem ? <Text tone="muted">{note || problem}</Text> : null}
+        {note || (step && problem) ? <Text tone="muted">{note || problem}</Text> : null}
         {state ? <TextButton title={t('Stop signing in')} onPress={() => void run(() => telegramLeave(false))} /> : null}
       </Page>
     );
@@ -354,6 +356,7 @@ export default function TelegramScreen() {
             {state.connection === 'ready' ? '' : `${t('Connecting…')} `}
             {t('Telegram can read your normal chats. Only a chat where you both use ErevosGram encryption is encrypted end to end.')} {t('Erevos is not made by Telegram. It uses the Telegram API.')}
           </Text>
+          {where === 'space' ? <NetworkTrouble network="Telegram" problem={problem} tryAgain={telegramTryAgain} /> : problem ? <Text tone="muted">{problem}</Text> : null}
           {note ? <Text tone="muted">{note}</Text> : null}
         </View>
       }

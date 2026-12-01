@@ -2586,6 +2586,7 @@ Matrix-Chats getrennt und markiert, für die Menschen, die du sonst nur über Ma
 - **Blockieren:** **Blockieren**, in einem Chat mit einer Person, setzt sie auf die Ignorierliste deines Kontos:
   Nichts von ihr erreicht dein Matrix-Konto, in keiner seiner Apps, und sie erfährt es nicht. **Blockierte Kontakte**,
   auf dem Matrix-Bildschirm, listet sie auf, mit **Blockierung aufheben**.
+- **Wenn es keine Verbindung bekommt:** Eine Karte sagt, was passiert ist und dass die Chats, die schon hier sind, verschlüsselt auf diesem Telefon bleiben. **Erneut versuchen** versucht es sofort statt nach der Wartezeit; in einem Chat öffnen die **Verbindungseinstellungen** den Bildschirm des Kontos.
 
 ## XMPP {#xmpp}
 
@@ -2787,6 +2788,7 @@ getrennt und markiert, für die Menschen, die du sonst nur über XMPP erreichst.
   markiert. Ein abweichender Schlüssel markiert nichts und sagt es: Jemand könnte dazwischen sein, oder sie haben ihre
   App gewechselt. Nichts wird gesendet.
 - **Blockierte Kontakte:** Der XMPP-Bildschirm listet auf, wen das Konto blockiert, mit **Blockierung aufheben**.
+- **Wenn es keine Verbindung bekommt:** Eine Karte sagt, was passiert ist und dass die Chats, die schon hier sind, verschlüsselt auf diesem Telefon bleiben. **Erneut versuchen** versucht es sofort statt nach der Wartezeit; in einem Chat öffnen die **Verbindungseinstellungen** den Bildschirm des Kontos.
 
 ## Chats mit anderen Nostr-Apps {#nostr-chats}
 
@@ -3006,6 +3008,7 @@ Nur in Erevos+, auf Android, kann sich ein Bereich bei deinem Telegram-Konto anm
 - **Versteckte Chats:** jeder versteckte Ort kann ein eigenes Telegram-Konto haben, das nirgends außerhalb seiner versteckten Chats erscheint. Siehe [Versteckte Chats](#hidden).
 - **Verlassen:** **Telegram auf diesem Telefon verlassen**, unten auf dem Telegram-Bildschirm, lässt dich wählen: **Auch bei Telegram abmelden** nimmt dieses Telefon aus deinen Geräten bei Telegram, und **Nur hier vergessen** lässt es dort aufgelistet, bis du es in der Telegram-App entfernst. In beiden Fällen löscht Erevos, was Telegram auf diesem Telefon gespeichert hat, und die ErevosGram-Schlüssel, sodass verschlüsselte Chats nicht mehr lesbar sind.
 - **Fotos und Dateien:** ein Foto, eine Sprachnachricht, ein Video oder eine Datei wird nur bei Telegram abgeholt, wenn du es verlangst, und dann gezeigt oder gespeichert. Sprachnachrichten und Videos erscheinen vorerst als Dateien.
+- **Wenn es keine Verbindung bekommt:** Eine Karte sagt, was passiert ist und dass die Chats, die schon hier sind, verschlüsselt auf diesem Telefon bleiben. **Erneut versuchen** versucht es sofort statt nach der Wartezeit; in einem Chat öffnen die **Verbindungseinstellungen** den Bildschirm des Kontos.
 
 ## Messenger {#messenger}
 
@@ -3022,6 +3025,7 @@ Nur in Erevos+, auf Android, kann Erevos sich bei deinem Facebook-Messenger-Kont
 - **Benachrichtigungen und Lesen:** neue Nachrichten benachrichtigen dich und zählen am Symbol von Erevos, wie die anderen Chats. Öffnest du einen Chat, gilt er als gelesen und bleibt es, bis jemand wieder schreibt, auch bevor Messenger davon weiß. Jeder Chat hat unter seinem Nachrichtenfeld seine eigenen **Benachrichtigungen**: stumm oder mit einem eigenen Ton.
 - **Über Tor:** **Tor für dieses Messenger-Konto**, auf dem Messenger-Bildschirm und auch vor dem Anmelden, ist standardmäßig **Aus**, und die Server von Meta sehen deine Internetadresse; **Wie der Bereich** folgt **Einstellungen** → **Server und Netze** → **Tor**; **Immer über Tor** schickt das Konto, seine Anmeldung und seine Bilder nur über Tor. **Über Tor** unter einem Chat schickt das ganze Konto über Tor, da Messenger eine Verbindung für alle seine Chats hat. Meta kann ein Konto, das sich über Tor anmeldet, zur Bestätigung auffordern oder eine Weile sperren. Siehe [Wer deine Internetadresse sieht](#ip).
 - **Abmelden:** **Auf diesem Telefon von Messenger abmelden** nimmt seine Chats aus Erevos; du kannst dich wieder anmelden. Sicherungen behalten die Benachrichtigungen jedes Chats, die Tor-Wahl und die Anmeldung, verschlüsselt: nach einer Wiederherstellung ist Messenger wieder angemeldet. Nutze sie nur auf einem Telefon: Lösche Erevos+ auf dem alten Telefon, melde dich dort aber nicht ab, sonst wird auch das neue abgemeldet. Siehe [Sicherungen](#backup).
+- **Wenn es keine Verbindung bekommt:** Eine Karte sagt, was passiert ist und dass die Chats, die schon hier sind, verschlüsselt auf diesem Telefon bleiben. **Erneut versuchen** versucht es sofort statt nach der Wartezeit; in einem Chat öffnen die **Verbindungseinstellungen** den Bildschirm des Kontos.
 
 ## Signal {#signal}
 
@@ -3037,6 +3041,7 @@ Nur in Erevos+, auf Android, kann Erevos dein Signal-Konto halten und mit Mensch
 - **Chat-Optionen:** wie bei Messenger, die Regler-Taste neben dem Schreibfeld, oder **⋯** oben.
 - **Über Tor:** **Tor für dieses Signal-Konto**, auch vor dem Anmelden, funktioniert wie bei Messenger: standardmäßig **Aus**, sodass die Server von Signal deine Internetadresse sehen. Mit **Immer über Tor** gehen auch das Registrieren, sein Captcha und das Verknüpfen über Tor. **Über Tor** unter einem Chat schickt das ganze Konto über Tor.
 - **Abmelden:** **Auf diesem Telefon von Signal abmelden** nimmt seine Chats aus Erevos. Sicherungen behalten die Benachrichtigungen jedes Chats und die Tor-Wahl, nicht das Konto: registriere oder verknüpfe dich nach einer Wiederherstellung neu.
+- **Wenn es keine Verbindung bekommt:** Eine Karte sagt, was passiert ist und dass die Chats, die schon hier sind, verschlüsselt auf diesem Telefon bleiben. **Erneut versuchen** versucht es sofort statt nach der Wartezeit; in einem Chat öffnen die **Verbindungseinstellungen** den Bildschirm des Kontos.
 
 ## Session {#session}
 
@@ -3053,6 +3058,7 @@ Nur in Erevos+, auf Android, kann Erevos ein Session-Konto halten und mit Mensch
 - **Chat-Optionen:** wie bei Messenger, die Regler-Taste neben dem Schreibfeld, oder **⋯** oben.
 - **Über Tor:** **Tor für dieses Session-Konto** funktioniert wie bei Messenger und Signal, standardmäßig **Aus**. Das Onion-Routing von Session hält deine Internetadresse schon vor den Menschen fern, denen du schreibst; der erste Session-Knoten sieht sie, außer das Konto geht über Tor.
 - **Abmelden:** **Auf diesem Telefon von Session abmelden** fragt zuerst, denn ohne deine 13 Wiederherstellungswörter kann das Konto nicht zurückkommen. Die Sicherungen von Erevos+ behalten das Konto und seine Chats, verschlüsselt mit dem Passwort der Sicherung, und eine Wiederherstellung bringt sie zurück; ohne Sicherung holen seine Wörter das Konto zurück.
+- **Wenn es keine Verbindung bekommt:** Eine Karte sagt, was passiert ist und dass die Chats, die schon hier sind, verschlüsselt auf diesem Telefon bleiben. **Erneut versuchen** versucht es sofort statt nach der Wartezeit; in einem Chat öffnen die **Verbindungseinstellungen** den Bildschirm des Kontos.
 
 ## SMS {#sms}
 

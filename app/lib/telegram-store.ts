@@ -290,6 +290,29 @@ function start(holder: Holder, space: number, key: Uint8Array, pocket?: number):
   return it;
 }
 
+/**
+ * «Try again» on a problem (components/network-trouble.tsx): the open space's Telegram, if it did
+ * not open, opens again; if it is open, it takes its way (Tor or not) again. TDLib tries the
+ * connection itself all along.
+ */
+export async function telegramTryAgain(): Promise<void> {
+  const it = live;
+  if (!it || it.stopped || !it.data?.account) return;
+  if (!it.running) {
+    it.problem = '';
+    told();
+    await run(it);
+    return;
+  }
+  try {
+    await torWay(it);
+    it.problem = '';
+  } catch (error) {
+    it.problem = reason(error);
+  }
+  told();
+}
+
 async function run(it: Live): Promise<void> {
   if (!native || it.running || it.stopped) return;
   it.running = true;

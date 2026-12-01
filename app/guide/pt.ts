@@ -2417,6 +2417,7 @@ conversas Matrix ficam à parte e marcadas, para as pessoas que você só alcan�
 - **Bloquear:** **Bloquear**, numa conversa com uma pessoa, a coloca na lista de ignorados da sua conta: nada dela
   chega à sua conta do Matrix, em nenhum dos apps dela, e ela não fica sabendo. **Contatos bloqueados**, na tela do
   Matrix, os lista, com **Desbloquear**.
+- **Quando não consegue ligar-se:** um cartão diz o que aconteceu e que as conversas que já estão aqui ficam neste telemóvel, cifradas. **Tentar de novo** tenta já em vez de depois da espera; numa conversa, **Definições de ligação** abre o ecrã da conta.
 
 ## XMPP {#xmpp}
 
@@ -2607,6 +2608,7 @@ conversas XMPP ficam à parte e marcadas, para as pessoas que você só alcança
   como conferido. Uma chave diferente não marca nada e avisa: alguém pode estar no meio, ou eles trocaram de app. Nada
   é enviado.
 - **Contatos bloqueados:** a tela do XMPP lista quem a conta bloqueia, com **Desbloquear**.
+- **Quando não consegue ligar-se:** um cartão diz o que aconteceu e que as conversas que já estão aqui ficam neste telemóvel, cifradas. **Tentar de novo** tenta já em vez de depois da espera; numa conversa, **Definições de ligação** abre o ecrã da conta.
 
 ## Conversas com outros apps Nostr {#nostr-chats}
 
@@ -2810,6 +2812,7 @@ Só no Erevos+, no Android, um espaço pode entrar na tua conta do Telegram e co
 - **Conversas ocultas:** cada lugar oculto pode ter uma conta do Telegram própria, que não aparece em lado nenhum fora das suas conversas ocultas. Vê [Conversas ocultas](#hidden).
 - **Sair:** **Sair do Telegram neste telemóvel**, no fundo do ecrã do Telegram, pede-te que escolhas: **Terminar sessão também no Telegram** tira este telemóvel dos teus dispositivos no Telegram, e **Só esquecer aqui** deixa-o na lista de lá até o removeres na aplicação do Telegram. Nos dois casos o Erevos apaga o que o Telegram guardava neste telemóvel e as chaves do ErevosGram, por isso as conversas cifradas já não podem ser lidas.
 - **Fotos e ficheiros:** uma foto, uma mensagem de voz, um vídeo ou um ficheiro só é descarregado do Telegram quando o pedes, e depois é mostrado ou guardado. As mensagens de voz e os vídeos aparecem por agora como ficheiros.
+- **Quando não consegue ligar-se:** um cartão diz o que aconteceu e que as conversas que já estão aqui ficam neste telemóvel, cifradas. **Tentar de novo** tenta já em vez de depois da espera; numa conversa, **Definições de ligação** abre o ecrã da conta.
 
 ## Messenger {#messenger}
 
@@ -2826,6 +2829,7 @@ Só no Erevos+, no Android, o Erevos pode entrar na tua conta do Facebook Messen
 - **Notificações e leitura:** as mensagens novas notificam-te e contam no ícone do Erevos, como as outras conversas. Abrir uma conversa marca-a como lida, e ela fica lida até alguém escrever de novo, mesmo antes de o Messenger saber. Cada conversa tem as suas próprias **Notificações** por baixo da caixa da mensagem: silenciada, ou com um som próprio.
 - **Pelo Tor:** **Tor para esta conta do Messenger**, no ecrã do Messenger e também antes de iniciar sessão, está **Desativado** por padrão, e os servidores da Meta veem o teu endereço de internet; **Como o espaço** segue **Configurações** → **Servidor e redes** → **Tor**; **Sempre pelo Tor** leva a conta, a sua sessão e as suas fotos só pelo Tor. **Pelo Tor** numa conversa leva a conta inteira pelo Tor, porque o Messenger tem uma só ligação para todas as suas conversas. A Meta pode pedir confirmação, ou bloquear por um tempo, uma conta que entra pelo Tor. Veja [Quem vê o seu endereço de internet](#ip).
 - **Terminar sessão:** **Terminar sessão no Messenger neste telemóvel** tira as suas conversas do Erevos; podes iniciar sessão de novo. As cópias de segurança guardam as notificações de cada conversa, a escolha do Tor e a sessão, cifradas: depois de restaurar, o Messenger volta a ter a sessão iniciada. Usa-a num só telemóvel: no antigo apaga o Erevos+, mas não termines a sessão lá, senão o novo também a perde. Vê [Cópias de segurança](#backup).
+- **Quando não consegue ligar-se:** um cartão diz o que aconteceu e que as conversas que já estão aqui ficam neste telemóvel, cifradas. **Tentar de novo** tenta já em vez de depois da espera; numa conversa, **Definições de ligação** abre o ecrã da conta.
 
 ## Signal {#signal}
 
@@ -2841,6 +2845,7 @@ Só no Erevos+, no Android, o Erevos pode ter a tua conta do Signal e conversar 
 - **Opções da conversa:** como no Messenger, o botão de controles deslizantes ao lado de onde você escreve, ou **⋯** no topo.
 - **Pelo Tor:** **Tor para esta conta do Signal**, também antes de iniciar sessão, funciona como no Messenger: **Desativado** por padrão, por isso os servidores do Signal veem o teu endereço de internet. Com **Sempre pelo Tor**, o registo, o seu captcha e a ligação passam também pelo Tor. **Pelo Tor** numa conversa leva a conta inteira pelo Tor.
 - **Terminar sessão:** **Terminar sessão no Signal neste telemóvel** tira as suas conversas do Erevos. As cópias de segurança guardam as notificações de cada conversa e a escolha do Tor, não a conta: depois de restaurar, regista-te ou liga de novo.
+- **Quando não consegue ligar-se:** um cartão diz o que aconteceu e que as conversas que já estão aqui ficam neste telemóvel, cifradas. **Tentar de novo** tenta já em vez de depois da espera; numa conversa, **Definições de ligação** abre o ecrã da conta.
 
 ## Session {#session}
 
@@ -2857,6 +2862,7 @@ Só no Erevos+, no Android, o Erevos pode ter uma conta do Session e conversar c
 - **Opções da conversa:** como no Messenger, o botão de controles deslizantes ao lado de onde você escreve, ou **⋯** no topo.
 - **Pelo Tor:** **Tor para esta conta do Session** funciona como no Messenger e no Signal, **Desativado** por padrão. O encaminhamento em cebola do Session já esconde o teu endereço de internet de quem escreves; o primeiro nó do Session vê-o, a não ser que a conta vá pelo Tor.
 - **Terminar sessão:** **Terminar sessão no Session neste telemóvel** pergunta primeiro, porque sem as tuas 13 palavras de recuperação a conta não pode voltar. As cópias de segurança do Erevos+ guardam a conta e as suas conversas, cifradas com a palavra-passe da cópia, e restaurar trá-las de volta; sem cópia, as suas palavras recuperam a conta.
+- **Quando não consegue ligar-se:** um cartão diz o que aconteceu e que as conversas que já estão aqui ficam neste telemóvel, cifradas. **Tentar de novo** tenta já em vez de depois da espera; numa conversa, **Definições de ligação** abre o ecrã da conta.
 
 ## SMS {#sms}
 

@@ -86,6 +86,7 @@ import { sweepXmppRules, xmppRulesDue } from './xmpp-rules';
 import { ensureTor } from './tor';
 import { accountTorOf, type AccountTor } from './account-tor';
 import { onTorWay } from './relay';
+import { WakeEarly } from './wake-early';
 
 // The open space's XMPP account as the screens use it (app/xmpp.tsx, app/xmpp-chat.tsx): loaded
 // from its sealed value (lock/xmpp-data.ts), connected to its server while the space is open, and
@@ -298,8 +299,8 @@ async function loop(it: Live): Promise<void> {
         }
         it.problem = reason(error);
         told();
-        await new Promise((resolve) => setTimeout(resolve, wait));
-        wait = Math.min(wait * 2, 120_000);
+        // «Try again» (xmppTryAgain) cuts the wait short, and the waits start over.
+        wait = (await tries.sleep(wait)) ? 2000 : Math.min(wait * 2, 120_000);
       }
     }
   } finally {
@@ -361,6 +362,18 @@ export async function xmppSetPush(on: boolean): Promise<void> {
   // Kept at once, as the door reads it from what is kept.
   await saveXmpp(it.space, it.key, it.state, it.holder);
   await followDoor(it.space, it.key).catch(() => undefined);
+}
+
+const tries = new WakeEarly();
+
+/**
+ * «Try again» on a connection problem (components/network-trouble.tsx): a try waiting to be made
+ * is made now, and the open space's account, if it stopped trying (its password was refused),
+ * tries once more.
+ */
+export function xmppTryAgain(): void {
+  tries.wake();
+  if (live && !live.stopped && live.state && !live.running) void loop(live);
 }
 
 /** Loads the open space's account, once, and connects it while the space stays open. */
