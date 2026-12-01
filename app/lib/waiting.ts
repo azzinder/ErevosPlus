@@ -34,6 +34,11 @@ type Chats = Pick<SpaceChats, 'e2e' | 'history'>;
 // as sending and had not sent yet when it closed, its chats still opening, waits the same way
 // (keepUnsent), rather than go with the screen.
 //
+// So do ours that went with no word of having come, once a new conversation started with their
+// contact as one of the two phones went on where the other could not follow (lib/e2e.ts
+// sendAgainDue, startAgainBroken): marked waiting again, they go again in the new one, each with its
+// tag, so their phone shows once one it had already.
+//
 // Each try seals the message anew, which moves the conversation on, and a contact's phone can skip
 // only so many it never got. So a message is tried only when there is a way for it, and after a
 // failed try it waits longer each time before the next.
@@ -146,6 +151,12 @@ export function sendWaiting(chats: Chats, place: SendPlace, now = Date.now()): P
 
 async function sendAll({ e2e, history }: Chats, place: SendPlace, now: number): Promise<Went[]> {
   const went: Went[] = [];
+  // Ours that may never have opened on their phone wait to go again, in the conversation started
+  // anew with them (lib/e2e.ts sendAgainDue), before the others that wait.
+  for (const { identity, since } of e2e.sendAgainDue()) {
+    await history.sendAgain(`${CONTACT_PREFIX}${identity}`, since);
+    await e2e.sentAgain(identity);
+  }
   if (place.relayUp && place.sends) {
     went.push(...(await holdAgain({ e2e, history }, place, now)));
     if (ownerLooks()) went.push(...(await rearmSafety({ e2e, history }, place, now)));
@@ -548,7 +559,8 @@ export type Resealed = { sealed: { sender: string; relay: string; relayKey: stri
  * Hands what hidden chats sealed for a contact to the relay, through `target`, after the
  * conversation's first packet if the relay has not taken that yet, the last packet saying what they
  * carry (`mark`), and then the copies for the endpoints of their account (lib/e2e.ts copiesAfter);
- * with no relay between the two, to Nostr when they read there (lib/nostr-chats.ts nostrOnlyWay).
+ * with no relay between the two, to Nostr when they read there (lib/nostr-chats.ts nostrOnlyWay),
+ * and there too when they read there and the relay did not take it (orNostr), which it then says.
  * With `waits` (it is to go again as it is, with its tag), those go though the relay said their
  * queue is full, and when there were any, it throws OwedError. Otherwise it throws what failed: one
  * with the relay out of reach, say, is not sent, and copies nothing, as hidden chats keep nothing
@@ -585,13 +597,16 @@ export async function handOverHidden(
     if (!nostr) throw new Error(t('Type the server address in Server first.'));
     return e2e.copiesAfter(sealed.copies, nostr(), waits && 'full');
   }
+  let went: 'nostr' | void;
   try {
     const send = orNostr(e2e, target, identity, sealed, packets, () => sendSealed(target, sealed, packets, sentMark(sealed, mark), () => e2e.firstSent(identity)));
-    await e2e.copiesAfter(sealed.copies, send(), waits && 'full');
+    went = await e2e.copiesAfter(sealed.copies, send(), waits && 'full');
   } catch (error) {
     throw waits && sealed.copies > 0 && isQueueFull(error) ? new OwedError(error) : error;
   }
-  return 'relay';
+  // The relay did not take it and a Nostr server did (orNostr): the message says so, not that it
+  // went through the server.
+  return went === 'nostr' ? 'nostr' : 'relay';
 }
 
 /** What hidden chats owe contacts' accounts (OwedError), in memory only: tried again while they stay open. */

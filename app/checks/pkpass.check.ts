@@ -411,18 +411,61 @@ t('the screen: a pass opens as a card, Straight only after Tor did not get there
   assert.match(read('lib/backup-http.web.ts'), /export async function straightRequest\([^)]*\): Promise<HttpAnswer> \{\s*if \(throughTor\(\)\) throw new AllThroughTorError\(\);/);
 });
 
-t('the phone draws Aztec, PDF417 and Code 128 with ZXing, and nothing else', () => {
+t('the phone draws with ZXing the kinds of a pass and of a card, all but QR codes, and nothing else; and reads each of them, QR codes too, from a photo', () => {
   const kotlin = read('modules/erevos-contacts/android/src/main/java/expo/modules/erevoscontacts/Barcodes.kt');
-  assert.match(kotlin, /"aztec" -> BarcodeFormat\.AZTEC/);
-  assert.match(kotlin, /"pdf417" -> BarcodeFormat\.PDF_417/);
-  assert.match(kotlin, /"code128" -> BarcodeFormat\.CODE_128/);
-  assert.match(kotlin, /else -> throw IllegalArgumentException/);
+  const drawn = ['"aztec" to BarcodeFormat.AZTEC', '"pdf417" to BarcodeFormat.PDF_417', '"code128" to BarcodeFormat.CODE_128', '"datamatrix" to BarcodeFormat.DATA_MATRIX', '"code39" to BarcodeFormat.CODE_39', '"code93" to BarcodeFormat.CODE_93', '"codabar" to BarcodeFormat.CODABAR', '"ean13" to BarcodeFormat.EAN_13', '"ean8" to BarcodeFormat.EAN_8', '"upca" to BarcodeFormat.UPC_A', '"upce" to BarcodeFormat.UPC_E', '"itf" to BarcodeFormat.ITF'];
+  for (const kind of drawn) assert.ok(kotlin.includes(kind), kind);
+  assert.equal((kotlin.match(/" to BarcodeFormat\./g) ?? []).length, drawn.length);
+  // QR codes only by their name, for what is read.
+  assert.match(kotlin, /\+ \(BarcodeFormat\.QR_CODE to "qr"\)/);
+  assert.match(kotlin, /val kind = KINDS\[format\] \?: throw IllegalArgumentException/);
   assert.match(kotlin, /EncodeHintType\.MARGIN to 0/);
-  assert.match(read('modules/erevos-contacts/android/src/main/java/expo/modules/erevoscontacts/ErevosContactsModule.kt'), /AsyncFunction\("barcodeRows"\) \{ format: String, text: String, charset: String -> Barcodes\.rows\(format, text, charset\) \}/);
+  // What a card's photo is read for: every kind drawn, and QR codes; a Codabar as it prints, with its start and end.
+  const reader = read('modules/erevos-contacts/android/src/main/java/expo/modules/erevoscontacts/BarcodeReader.kt');
+  for (const kind of ['QR_CODE', 'AZTEC', 'PDF_417', 'DATA_MATRIX', 'CODE_128', 'CODE_39', 'CODE_93', 'CODABAR', 'EAN_13', 'EAN_8', 'UPC_A', 'UPC_E', 'ITF']) assert.ok(reader.includes(`BarcodeFormat.${kind},`), kind);
+  assert.match(reader, /DecodeHintType\.RETURN_CODABAR_START_END to true/);
+  const module = read('modules/erevos-contacts/android/src/main/java/expo/modules/erevoscontacts/ErevosContactsModule.kt');
+  assert.match(module, /AsyncFunction\("barcodeRows"\) \{ format: String, text: String, charset: String -> Barcodes\.rows\(format, text, charset\) \}/);
+  assert.match(module, /AsyncFunction\("readBarcode"\) \{ uri: String -> QrReader\.readAny\(context\(\), uri\) \}/);
   assert.match(read('modules/erevos-contacts/android/build.gradle'), /implementation 'com\.google\.zxing:core:3\.5\.3'/);
 });
 
-t('while a barcode shows, Android keeps the screen on and at full brightness, on the window it is drawn in', () => {
+t('a card’s photos are taken with Erevos’s own camera, into memory: no camera app of the phone, no file, nothing kept but in the card', () => {
+  const photos = read('lib/collection-card-photo.ts');
+  // No other app takes them; the phone's photos are only picked.
+  assert.doesNotMatch(photos, /launchCameraAsync|requestCameraPermissionsAsync/);
+  assert.match(photos, /export const CAN_TAKE_CARD_PHOTO = cameraView\(\) !== null && !!collectionNative\?\.photoAtMost;/);
+  // A side is drawn smaller in memory and read there, the barcode alone read and let go; the photo as taken is zeroed.
+  const side = photos.slice(photos.indexOf('export async function cardSideOf('));
+  assert.match(side, /drawn = await collectionNative\.photoAtMost\(bytes, PHOTO_SIDE, PHOTO_QUALITY\);/);
+  assert.match(side, /barcode: await barcodeIn\(side\)/);
+  assert.match(side, /\} finally \{\s*bytes\.fill\(0\);/);
+  assert.doesNotMatch(side, /File\(|Paths|ImageManipulator|saveAsync|thumbOf/);
+  const barcode = photos.slice(photos.indexOf('export async function barcodeInPhoto('), photos.indexOf('export async function takeCardSide('));
+  assert.match(barcode, /return \(await barcodeIn\(bytes\)\) \?\? 'none';\s*\} finally \{\s*bytes\.fill\(0\);/);
+  assert.doesNotMatch(barcode, /File\(|Paths|ImageManipulator|saveAsync/);
+  // The maker opens Erevos's camera, which hands each photo over and keeps nothing of it: no Collection, no copies.
+  const maker = read('components/card-maker.tsx');
+  assert.match(maker, /<ErevosCamera\s+visible=\{visible && shooting !== null\}\s+place=\{null\}\s+folder=""/);
+  assert.match(maker, /onPhoto: photographed,/);
+  assert.match(maker, /if \(shot === 'barcode'\) await readNumber\(\(\) => barcodeInPhoto\(photo\)\);\s*else if \(shot\) await takeSide\(shot, \(\) => cardSideOf\(photo\)\);/);
+  const camera = read('components/erevos-camera.tsx');
+  assert.match(camera, /if \(handOver\) await handOver\.onPhoto\(photo\);\s*else if \(sealTo\) await dropPicture/);
+  assert.match(camera, /const modes: Mode\[\] = handOver \? \['photo'\] :/);
+  // On the phone, read and drawn in memory, never written.
+  const reader = read('modules/erevos-contacts/android/src/main/java/expo/modules/erevoscontacts/QrReader.kt');
+  const inMemory = reader.slice(reader.indexOf('private fun pixelsIn('), reader.indexOf('private fun pixelsOf(bitmap'));
+  assert.match(inMemory, /BitmapFactory\.decodeByteArray\(photo, 0, photo\.size, options\)/);
+  assert.doesNotMatch(inMemory, /File|cacheDir|openInputStream|write/);
+  assert.match(read('modules/erevos-contacts/android/src/main/java/expo/modules/erevoscontacts/ErevosContactsModule.kt'), /AsyncFunction\("readBarcodeIn"\) \{ photo: ByteArray -> QrReader\.readAnyIn\(photo\) \}/);
+  const clean = read('modules/erevos-collection/android/src/main/java/expo/modules/erevoscollection/CleanPhoto.kt');
+  const atMost = clean.slice(clean.indexOf('fun atMost('), clean.indexOf('private fun thumbOf('));
+  assert.match(atMost, /BitmapFactory\.decodeByteArray\(jpeg, 0, jpeg\.size, options\)/);
+  assert.doesNotMatch(atMost, /File|cacheDir|write/);
+  assert.match(read('modules/erevos-collection/android/src/main/java/expo/modules/erevoscollection/ErevosCollectionModule.kt'), /AsyncFunction\("photoAtMost"\) \{ photo: ByteArray, most: Int, quality: Int ->\s*val clean = CleanPhoto\.atMost\(photo, most, quality\.coerceIn\(1, 100\)\)/);
+});
+
+t('while a barcode shows, Android keeps the screen on and at full brightness, on the window it is drawn in; not in the card maker, where nothing scans it', () => {
   const light = read('modules/erevos-collection/android/src/main/java/expo/modules/erevoscollection/PassLight.kt');
   assert.match(light, /override fun onAttachedToWindow\(\) \{\s*super\.onAttachedToWindow\(\)\s*keepScreenOn = true/);
   assert.match(light, /if \(count == 0\) bright\(root, WindowManager\.LayoutParams\.BRIGHTNESS_OVERRIDE_FULL\)/);
@@ -438,6 +481,9 @@ t('while a barcode shows, Android keeps the screen on and at full brightness, on
   assert.match(module, /View\(VideoView::class\) \{\}[\s\S]*View\(PassLight::class\) \{\}/);
   assert.match(read('modules/erevos-collection/index.ts'), /requireNativeViewManager<ViewProps>\('ErevosCollection', 'PassLight'\)/);
   const screen = read('components/collection-pass.tsx');
-  assert.match(screen, /function BarcodeView\([^)]*\) \{\s*const Light = collectionPassLight\(\);/);
+  assert.match(screen, /function BarcodeView\([^)]*light = true[^)]*\) \{\s*const Light = light \? collectionPassLight\(\) : null;/);
   assert.match(screen, /<View style=\{styles\.barcode\}>\s*\{Light \? <Light pointerEvents="none"/);
+  // A card the owner made shows its barcode so too; the maker's preview leaves the screen as it is.
+  assert.match(read('components/collection-card.tsx'), /<BarcodeView barcode=\{barcode\} width=\{[^}]+\} \/>/);
+  assert.match(read('components/card-maker.tsx'), /<BarcodeView barcode=\{barcode\} width=\{[^}]+\} light=\{false\} \/>/);
 });

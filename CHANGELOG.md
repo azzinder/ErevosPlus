@@ -25,7 +25,7 @@ The sixth release candidate of Erevos+: Erevos 3.0.0-rc.6 with every network.
 - Erevos+ 3.1.0-rc.6 merges Erevos main at 3.0.0-rc.6 and Erevos Lite 3.2.0-rc.6 (`c3f560a4`). The guide keeps
   Erevos+'s own wording where it names Erevos.
 
-## 3.2.0-rc.6 (2026-11-30)
+## 3.2.0-rc.6 (2026-12-01)
 
 The sixth release candidate of Erevos Lite: Erevos 3.0.0-rc.6 for Erevos's own chats and calls, with what is below.
 
@@ -52,13 +52,26 @@ The sixth release candidate of Erevos Lite: Erevos 3.0.0-rc.6 for Erevos's own c
 - **The first start's main button looks right**: its colour now reaches its right end, on every step. And the guide now
   says that last seen can match: going from a space to its hidden chats, or to another space, the one you leave shows
   the very minute the other opened, and **Last seen** turned off in one of the two keeps them apart.
+- And from Erevos 3.0.0-rc.6: **chats that stopped opening start anew by themselves**: when the two phones of a chat
+  went on where neither could follow, as after one of them was put back from an older backup, both stayed at one tick;
+  now Erevos Lite starts a new encrypted conversation with that contact by itself, and both phones send again, by
+  themselves, their messages from the last two weeks that still have one tick. **A very long word no longer closes
+  Erevos Lite** as a chat with it opens. **Hidden chats say when a text went through Nostr.** And **before a restore, a
+  backup says when it was made** and how large it is, so one older than the chats is not put back unawares.
 
 ### Under the hood
 
 - As in Erevos 3.0.0-rc.6: `cargo audit` passes again: RUSTSEC-2026-0620 (curve25519-dalek, a wrong result in its
-  AVX-512 backend) is let through, as that backend is never built here.
+  AVX-512 backend) is let through, as that backend is never built here; Tor's copy is now 5.1.0, which has the fix.
+- As in Erevos 3.0.0-rc.6: Expo 58.1.0 with its modules; on Android a download through Expo's fetch that streams whose
+  connection breaks now ends in an error, where it could wait for ever or be taken whole though cut short.
+  The tools that build the app are updated too (cross-spawn 7.1.2).
+- As in Erevos 3.0.0-rc.6: a packet of a known contact that opens in none of the conversations with them, and is no
+  copy of one that did, starts a new conversation at most once an hour; its first message, as every one of a
+  conversation started anew, has both sides send again what had no word of having come in the last 14 days. A backup
+  keeps when it was made, encrypted with the rest.
 
-## 3.0.0-rc.6 (2026-11-30)
+## 3.0.0-rc.6 (2026-12-01)
 
 ### For you
 
@@ -149,7 +162,7 @@ The sixth release candidate of Erevos Lite: Erevos 3.0.0-rc.6 for Erevos's own c
   are left out, wherever the others go. Contacts imported before stay where they went: **Keep only in Erevos** on one
   moves it in.
 - **Boarding passes and tickets in the Collection** (#95): a .pkpass file, as airlines, venues and shops send them for
-  Apple Wallet, now opens in the Collection's **Files** as a card, in its own colours, with its barcode large on white
+  Apple Wallet, now opens in the Collection's **Cards** as a card, in its own colours, with its barcode large on white
   to be scanned (a QR code everywhere; Aztec, PDF417 and Code 128 on Android, elsewhere as their text) and its
   **Details** below; one expired, or voided by its issuer, says so. A .pkpasses file shows the passes it holds, and can
   keep each as its own file. **Update the pass** asks the pass's issuer for its newest version, such as a new gate or
@@ -158,6 +171,43 @@ The sixth release candidate of Erevos Lite: Erevos 3.0.0-rc.6 for Erevos's own c
   without Tor, and the screen says first that the issuer's server then sees your IP address; while the space sends
   everything through Tor there is no **Straight**. On Android the screen stays on and at full brightness while a pass's
   barcode shows, for the scanner. Until now Erevos could only open such a file with another app.
+- **Chats that stopped opening start anew by themselves** (#96): when the two phones of a chat went on where neither
+  could follow, as when one of them was put back from a backup made before the chat's last messages, neither opened
+  what the other sent, both stayed at one tick, and nothing said why. Now, when a contact's message opens in none of
+  the conversations with them, and is no copy of one that did, Erevos starts a new encrypted conversation with them by
+  itself, at most once an hour, as it does after a restore, and both talk in it again; the messages already in the
+  chat stay as they are. Its first message says that what went before may never have opened there: then both phones
+  send again, by themselves, their messages to the other from the last two weeks that still have one tick, each as it
+  was, so the other phone shows once one it had already; not one held for later, a safety message or a photo to see
+  once. After a restore they now go again too. In hidden chats, when the server cannot be reached, the first message
+  of such a conversation now goes through the contact's Nostr servers as well, before the texts after it.
+- **A very long word no longer closes Erevos** (#96): on Android, opening a chat with a message that holds a very long
+  run of text with no space in it closed Erevos, each time that chat opened, as looking for links in it went past what
+  Android's JavaScript allows. Each run of text with no space is now looked at alone, and one that cannot be gone
+  through stays words: the chat opens, and its links work as before.
+- **Hidden chats say when a text went through Nostr** (#96): a text of hidden chats that the server did not take, and a
+  Nostr server did, now says **Went through Nostr** in its menu, as the space's chats do; until now it said it went
+  through the server.
+- **Cards in the Collection** (#97): a new **Cards** tab, between **TV** and **Files**, holds the cards you make and the
+  passes, which open from there now. **New card**, from the **+** in **Cards** or in the Collection's **+**, makes one:
+  a name, then **Take a photo of the barcode** or **From a photo**, read on the phone, or the number typed. The kind of
+  barcode is found by itself (an EAN-13, EAN-8 or UPC-A when the digits and their check digit say so, else Code 128), or
+  chosen; **No barcode** for a card with a number only. On Android every kind cards print is read and drawn: EAN-13,
+  EAN-8, UPC-A, UPC-E, Code 128, Code 39, Code 93, Codabar, ITF, QR, Data Matrix, Aztec and PDF417. A card can hold
+  photos of its **Front side** and **Back side** too, both sides as one card, for an identity card, a driving licence or
+  a health card; a barcode on such a photo is read as well. The camera for them is Erevos's own, as the Collection's
+  is: no other app sees the photo, and it is held in memory only, until the card is saved, encrypted. Opening a card
+  shows its barcode large on white with its number under it, the screen on and at full brightness while it shows, as
+  for a pass, then its photos; **Change the card** changes it. In **Cards** the favourites come first (**Favourite** in the menu of a card or a pass), then those
+  opened most on this phone, then the newest. A card is encrypted like every file of the Collection, and goes into
+  backups and to linked devices as they do. On a computer and in a browser only QR codes are read and drawn; other
+  barcodes show their number there.
+- **Before a restore, a backup says what it holds** (#97): once its password opens it, and before **Replace
+  everything**, a backup now says when it was made, how large it is with its photos, files and voice messages, how many
+  of the phone's SMS and calls it holds, and that what was written after that is not in it: so one older than the chats
+  is not put back unawares. One made on this phone says so too, unless Erevos was installed on it anew since, as after
+  the phone was formatted. Nothing of the spaces in it is said, each still encrypted with its own password, not even how
+  many there are. One made before this version says when only by its file's name.
 
 ### Under the hood
 
@@ -171,7 +221,17 @@ The sixth release candidate of Erevos Lite: Erevos 3.0.0-rc.6 for Erevos's own c
   where and when it was taken after **Photos leave with their place and time** was turned off.
 - `cargo audit` passes again (`.cargo/audit.toml`): RUSTSEC-2026-0620 (curve25519-dalek, a wrong result in its AVX-512
   backend) is let through, as that backend is never built here: the core builds with stable Rust, and no build turns
-  on AVX-512.
+  on AVX-512. Tor's copy (arti's, `crates/erevos-tor`) is now curve25519-dalek 5.1.0, which has the fix, so a build
+  with AVX-512 turned on would get it too; the core's 4.1.3 has no fixed 4.x yet, and the exception stays for it alone.
+- Expo 58.1.0, with its modules as it expects them (expo-modules-core 58.2.0, expo-router 58.0.33, expo-file-system
+  58.0.15, expo-crypto 58.0.9). On Android a download through Expo's fetch that streams (`lib/net-fetch.native.ts`,
+  for the downloads read with a limit) whose connection breaks now ends in an error, where it could wait for an end
+  that never came, or be taken whole though cut short. expo-router no longer brings
+  @react-native-masked-view/masked-view, which only an iPhone's own header used, so the Android app has one native
+  module less. Element Call 0.29.0, which only Erevos+ shows, for Matrix calls: its background blur is now background
+  effects, which, as the blur before, cannot run here, as Erevos leaves their model out. The tools that build the app
+  are updated too (cross-spawn 7.1.2, for `npm audit`); minimatch 10 stays, as its fix is in a version
+  @expo/fingerprint does not take, and it runs only while the app is built.
 - The Immich server's address and API key are kept with the Collection of their space or hidden place, encrypted with
   it, and so in its backups, as the WebDAV server's password is; no linked device is sent them. A copy for the gallery
   is decrypted from the Collection's pieces as it is written there, and nowhere else (`Gallery.kt`, Android's
@@ -190,6 +250,27 @@ The sixth release candidate of Erevos Lite: Erevos 3.0.0-rc.6 for Erevos's own c
   photos with); QR codes by Erevos's own encoder, everywhere. While a barcode shows, the screen is kept on and at full
   brightness on the window the Collection's viewer draws it in (`PassLight.kt`), as the window under the viewer,
   covered, would not count; once the barcode is gone, the phone's own setting holds again.
+- A packet sealed for this chat whose contact is known, that opens in none of the conversations with them, starts a new
+  one from the newest prekeys they gave (`startAgainBroken`), sent in at once, at most once an hour (`restartedAt`),
+  unless it is a copy of one that opened: each chat now keeps the latest 32 chains their packets opened in, by the first
+  bytes of the chain's key and the highest number seen there (`Contact.chains`), so a copy of a packet, or one of this
+  chat's own copies on another device, starts nothing. Every first message of a conversation started anew now carries
+  `ag`: the Erevos that takes it, and the one that started it, mark their messages to the other from the last 14 days
+  that have no word of having come as waiting again (`Contact.sendAgain`, `History.sendAgain`), sealed anew in the
+  conversation they send in now, each with its tag, so the receiver keeps one; never on a linked device. The first
+  packet of a conversation the relay has not taken now goes in the same Nostr wrap as the texts after it (`nostrWay`,
+  `orNostr`), as with no relay between the two.
+- A card is one JSON file of the Collection (`lib/collection-card.ts`, `.erevoscard`), its photos JPEGs at most 1600
+  points on their longer side, drawn anew so they hold nothing of where and when they were taken; read at most 8 MB,
+  each photo 3 MB, and refused should it say a newer version. A photo Erevos's camera takes for a card is drawn smaller
+  in memory (`CleanPhoto.atMost`) and its barcode read there (`QrReader.readAnyIn`): it is never written, not even to
+  the cache, and no camera app of the phone takes it. Every kind of barcode is read from a photo by ZXing's
+  `MultiFormatReader` (`BarcodeReader.kt`) as QR codes were, also with the photo turned a quarter, a Codabar with its
+  start and end letters, and drawn by ZXing's writers (`Barcodes.kt`), a Data Matrix square; an EAN's or a UPC's check
+  digit is checked before it is kept. The favourites (`stars`) are kept in the Collection's catalogue, encrypted with
+  it; how often each card was opened (`uses`) too, this device's own, as where a film was left.
+- A backup now keeps when it was made, in the table of its parts, encrypted with the rest; an Erevos from before does
+  not heed it.
 
 ## 3.1.0-rc.5 (2026-11-28)
 

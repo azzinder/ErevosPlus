@@ -346,3 +346,20 @@ test('a very long run of names, dots and dashes is read in one go, with no patte
   assert.deepEqual(found, [`https://${'y'.repeat(50_000)}`]);
   assert.deepEqual(urls(`(${'ab-cd.'.repeat(30)}gr) and «t.me/x»`), [`https://${'ab-cd.'.repeat(30)}gr`, 'https://t.me/x']);
 });
+
+test('each run of words with no space keeps the words and links around it , as Erevos main checks it', () => {
+  assert.deepEqual(splitLinks('a https://a.org/x,\tb\n(www.b.org) c.example.com/p?q=1.  '), [
+    { text: 'a ' },
+    { text: 'https://a.org/x', url: 'https://a.org/x' },
+    { text: ',\tb\n(' },
+    { text: 'www.b.org', url: 'https://www.b.org' },
+    { text: ') ' },
+    { text: 'c.example.com/p?q=1', url: 'https://c.example.com/p?q=1' },
+    { text: '.  ' },
+  ]);
+  assert.deepEqual(urls('me@mail.org photo.jpg t.me/name'), ['https://t.me/name']);
+  const run = `${'a.'.repeat(30000)}x`;
+  const parts = splitLinks(`see https://a.org ${run} and www.b.org`);
+  assert.equal(parts.map((part) => part.text).join(''), `see https://a.org ${run} and www.b.org`);
+  assert.deepEqual(urls(`see https://a.org ${run} and www.b.org`), ['https://a.org', 'https://www.b.org']);
+});
