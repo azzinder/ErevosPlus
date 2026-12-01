@@ -2437,7 +2437,7 @@ chats de Matrix van aparte y marcados, para las personas a las que solo llegarí
 - **Bloquear:** **Bloquear**, en un chat con una persona, la añade a la lista de ignorados de tu cuenta: nada suyo
   llega a tu cuenta de Matrix, en ninguna de sus apps, y no se le avisa. **Contactos bloqueados**, en la pantalla de
   Matrix, los lista, con **Desbloquear**.
-- **Cuando no puede conectarse:** una tarjeta dice qué pasó y que los chats que ya están aquí se quedan en este teléfono, cifrados. **Volver a intentarlo** lo intenta ahora en vez de tras la espera; en un chat, **Ajustes de conexión** abre la pantalla de la cuenta.
+- **Cuando no puede conectarse:** una tarjeta dice qué pasó y que los chats que ya están aquí se quedan en este teléfono, cifrados. **Volver a intentarlo** lo intenta ahora en vez de tras la espera; en un chat, **Ajustes de conexión** abre la pantalla de la cuenta. Cuando solo tú puedes arreglarlo, como una contraseña rechazada o un inicio de sesión que hay que repetir, la tarjeta lo dice y no ofrece **Volver a intentarlo**.
 
 ## XMPP {#xmpp}
 
@@ -2627,7 +2627,7 @@ de XMPP van aparte y marcados, para las personas a las que solo llegarías por X
   como comprobado. Una clave que difiere no marca nada y lo dice: puede haber alguien en medio, o cambiaron de app. No
   se envía nada.
 - **Contactos bloqueados:** la pantalla de XMPP lista a quién bloquea la cuenta, con **Desbloquear**.
-- **Cuando no puede conectarse:** una tarjeta dice qué pasó y que los chats que ya están aquí se quedan en este teléfono, cifrados. **Volver a intentarlo** lo intenta ahora en vez de tras la espera; en un chat, **Ajustes de conexión** abre la pantalla de la cuenta.
+- **Cuando no puede conectarse:** una tarjeta dice qué pasó y que los chats que ya están aquí se quedan en este teléfono, cifrados. **Volver a intentarlo** lo intenta ahora en vez de tras la espera; en un chat, **Ajustes de conexión** abre la pantalla de la cuenta. Cuando solo tú puedes arreglarlo, como una contraseña rechazada o un inicio de sesión que hay que repetir, la tarjeta lo dice y no ofrece **Volver a intentarlo**.
 
 ## Chats con otras apps de Nostr {#nostr-chats}
 
@@ -2827,7 +2827,7 @@ Solo en Erevos+, en Android, un espacio puede iniciar sesión en tu cuenta de Te
 - **Chats ocultos:** cada lugar oculto puede tener una cuenta de Telegram propia, que no aparece en ningún sitio fuera de sus chats ocultos. Mira [Chats ocultos](#hidden).
 - **Salir:** **Salir de Telegram en este teléfono**, al final de la pantalla de Telegram, te pide elegir: **Cerrar sesión también en Telegram** quita este teléfono de tus dispositivos en Telegram, y **Solo olvidarlo aquí** lo deja en la lista de allí hasta que lo quites en la aplicación de Telegram. En ambos casos Erevos borra lo que Telegram guardaba en este teléfono y las claves de ErevosGram, así que los chats cifrados no se pueden volver a leer.
 - **Fotos y archivos:** una foto, un mensaje de voz, un vídeo o un archivo se descarga de Telegram solo cuando lo pides, y luego se muestra o se guarda. Los mensajes de voz y los vídeos se muestran por ahora como archivos.
-- **Cuando no puede conectarse:** una tarjeta dice qué pasó y que los chats que ya están aquí se quedan en este teléfono, cifrados. **Volver a intentarlo** lo intenta ahora en vez de tras la espera; en un chat, **Ajustes de conexión** abre la pantalla de la cuenta.
+- **Cuando no puede conectarse:** una tarjeta dice qué pasó y que los chats que ya están aquí se quedan en este teléfono, cifrados. **Volver a intentarlo** lo intenta ahora en vez de tras la espera; en un chat, **Ajustes de conexión** abre la pantalla de la cuenta. Cuando solo tú puedes arreglarlo, como una contraseña rechazada o un inicio de sesión que hay que repetir, la tarjeta lo dice y no ofrece **Volver a intentarlo**.
 
 ## Messenger {#messenger}
 
@@ -2844,7 +2844,7 @@ Solo en Erevos+, en Android, Erevos puede iniciar sesión en tu cuenta de Facebo
 - **Notificaciones y lectura:** los mensajes nuevos te notifican y cuentan en el icono de Erevos, como los de otros chats. Abrir un chat lo marca como leído, y sigue leído hasta que alguien escriba de nuevo, incluso antes de que Messenger lo sepa. Cada chat tiene sus propias **Notificaciones** bajo su cuadro de mensaje: silenciado, o con un sonido propio.
 - **Por Tor:** **Tor para esta cuenta de Messenger**, en la pantalla de Messenger y también antes de iniciar sesión, está en **Desactivado** por defecto, y los servidores de Meta ven tu dirección de internet; **Como el espacio** sigue **Ajustes** → **Servidor y redes** → **Tor**; **Siempre por Tor** envía la cuenta, su inicio de sesión y sus imágenes solo por Tor. **Por Tor** bajo un chat envía toda la cuenta por Tor, pues Messenger tiene una sola conexión para todos sus chats. Meta puede pedir confirmación, o bloquear un tiempo, una cuenta que inicia sesión por Tor. Consulta [Quién ve tu dirección de internet](#ip).
 - **Cerrar sesión:** **Cerrar sesión de Messenger en este teléfono** saca sus chats de Erevos; puedes iniciar sesión de nuevo. Las copias de seguridad guardan las notificaciones de cada chat, la elección de Tor y el inicio de sesión, cifrados: tras restaurar, Messenger vuelve a tener la sesión iniciada. Úsalo en un solo teléfono: en el antiguo borra Erevos+, pero no cierres la sesión allí, o el nuevo también la pierde. Consulta [Copias de seguridad](#backup).
-- **Cuando no puede conectarse:** una tarjeta dice qué pasó y que los chats que ya están aquí se quedan en este teléfono, cifrados. **Volver a intentarlo** lo intenta ahora en vez de tras la espera; en un chat, **Ajustes de conexión** abre la pantalla de la cuenta.
+- **Cuando no puede conectarse:** una tarjeta dice qué pasó y que los chats que ya están aquí se quedan en este teléfono, cifrados. **Volver a intentarlo** lo intenta ahora en vez de tras la espera; en un chat, **Ajustes de conexión** abre la pantalla de la cuenta. Cuando solo tú puedes arreglarlo, como una contraseña rechazada o un inicio de sesión que hay que repetir, la tarjeta lo dice y no ofrece **Volver a intentarlo**.
 
 ## Signal {#signal}
 
@@ -2860,7 +2860,7 @@ Solo en Erevos+, en Android, Erevos puede tener tu cuenta de Signal y chatear co
 - **Opciones del chat:** como en Messenger, el botón de los deslizadores junto a donde escribes, o **⋯** arriba.
 - **Por Tor:** **Tor para esta cuenta de Signal**, también antes de iniciar sesión, funciona como en Messenger: **Desactivado** por defecto, así que los servidores de Signal ven tu dirección de internet. Con **Siempre por Tor**, el registro, su captcha y la vinculación también pasan por Tor. **Por Tor** bajo un chat envía toda la cuenta por Tor.
 - **Cerrar sesión:** **Cerrar sesión de Signal en este teléfono** saca sus chats de Erevos. Las copias de seguridad guardan las notificaciones de cada chat y la elección de Tor, no la cuenta: tras restaurar, regístrate o vincula de nuevo.
-- **Cuando no puede conectarse:** una tarjeta dice qué pasó y que los chats que ya están aquí se quedan en este teléfono, cifrados. **Volver a intentarlo** lo intenta ahora en vez de tras la espera; en un chat, **Ajustes de conexión** abre la pantalla de la cuenta.
+- **Cuando no puede conectarse:** una tarjeta dice qué pasó y que los chats que ya están aquí se quedan en este teléfono, cifrados. **Volver a intentarlo** lo intenta ahora en vez de tras la espera; en un chat, **Ajustes de conexión** abre la pantalla de la cuenta. Cuando solo tú puedes arreglarlo, como una contraseña rechazada o un inicio de sesión que hay que repetir, la tarjeta lo dice y no ofrece **Volver a intentarlo**.
 
 ## Session {#session}
 
@@ -2877,7 +2877,7 @@ Solo en Erevos+, en Android, Erevos puede tener una cuenta de Session y chatear 
 - **Opciones del chat:** como en Messenger, el botón de los deslizadores junto a donde escribes, o **⋯** arriba.
 - **Por Tor:** **Tor para esta cuenta de Session** funciona como en Messenger y Signal, **Desactivado** por defecto. El enrutamiento cebolla de Session ya oculta tu dirección de internet a quienes escribes; el primer nodo de Session la ve salvo que la cuenta vaya por Tor.
 - **Cerrar sesión:** **Cerrar sesión de Session en este teléfono** pregunta antes, porque sin tus 13 palabras de recuperación la cuenta no puede volver. Las copias de seguridad de Erevos+ guardan la cuenta y sus chats, cifrados con la contraseña de la copia, y restaurar los devuelve; sin copia, sus palabras recuperan la cuenta.
-- **Cuando no puede conectarse:** una tarjeta dice qué pasó y que los chats que ya están aquí se quedan en este teléfono, cifrados. **Volver a intentarlo** lo intenta ahora en vez de tras la espera; en un chat, **Ajustes de conexión** abre la pantalla de la cuenta.
+- **Cuando no puede conectarse:** una tarjeta dice qué pasó y que los chats que ya están aquí se quedan en este teléfono, cifrados. **Volver a intentarlo** lo intenta ahora en vez de tras la espera; en un chat, **Ajustes de conexión** abre la pantalla de la cuenta. Cuando solo tú puedes arreglarlo, como una contraseña rechazada o un inicio de sesión que hay que repetir, la tarjeta lo dice y no ofrece **Volver a intentarlo**.
 
 ## SMS {#sms}
 

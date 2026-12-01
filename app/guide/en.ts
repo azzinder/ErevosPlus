@@ -2265,7 +2265,7 @@ marked, for the people you would otherwise reach only on Matrix.
 - **Blocking:** **Block**, in a chat with one person, adds them to your account's ignore list: nothing of theirs
   reaches your Matrix account, in any of its apps, and they are not told. **Blocked contacts**, on the Matrix screen,
   lists them, with **Unblock**.
-- **When it cannot connect:** a card says what happened and that the chats already here stay on this phone, encrypted. **Try again** tries now instead of after the wait; in a chat, **Connection settings** opens the account's screen.
+- **When it cannot connect:** a card says what happened and that the chats already here stay on this phone, encrypted. **Try again** tries now instead of after the wait; in a chat, **Connection settings** opens the account's screen. When only you can fix it, such as a refused password or a sign-in to do again, the card says so and offers no **Try again**.
 
 ## XMPP {#xmpp}
 
@@ -2443,7 +2443,7 @@ the people you would otherwise reach only on XMPP.
   Conversations does. Photograph theirs there: each of their devices whose key matches is marked checked. A key that
   differs marks nothing and says so: someone may be in between, or they changed their app. Nothing is sent.
 - **Blocked contacts:** the XMPP screen lists whom the account blocks, with **Unblock**.
-- **When it cannot connect:** a card says what happened and that the chats already here stay on this phone, encrypted. **Try again** tries now instead of after the wait; in a chat, **Connection settings** opens the account's screen.
+- **When it cannot connect:** a card says what happened and that the chats already here stay on this phone, encrypted. **Try again** tries now instead of after the wait; in a chat, **Connection settings** opens the account's screen. When only you can fix it, such as a refused password or a sign-in to do again, the card says so and offers no **Try again**.
 
 ## Chats with other Nostr apps {#nostr-chats}
 
@@ -2631,7 +2631,7 @@ Only in Erevos+, on Android, a space can sign in to your Telegram account and ch
 - **Hidden chats:** each hidden place can have a Telegram account of its own, that shows nowhere outside its hidden chats. See [Hidden chats](#hidden).
 - **Leaving:** **Leave Telegram on this phone**, at the bottom of the Telegram screen, asks you to choose: **Log out at Telegram too** takes this phone off your devices at Telegram, and **Only forget it here** leaves it listed there until you remove it in the Telegram app. Either way Erevos deletes what Telegram kept on this phone and the ErevosGram keys, so encrypted chats cannot be read again.
 - **Photos and files:** a photo, a voice message, a video or a file is fetched from Telegram only when you ask, then shown or saved. Voice messages and videos show as files for now.
-- **When it cannot connect:** a card says what happened and that the chats already here stay on this phone, encrypted. **Try again** tries now instead of after the wait; in a chat, **Connection settings** opens the account's screen.
+- **When it cannot connect:** a card says what happened and that the chats already here stay on this phone, encrypted. **Try again** tries now instead of after the wait; in a chat, **Connection settings** opens the account's screen. When only you can fix it, such as a refused password or a sign-in to do again, the card says so and offers no **Try again**.
 
 ## Messenger {#messenger}
 
@@ -2648,7 +2648,7 @@ Only in Erevos+, on Android, Erevos can sign in to your Facebook Messenger accou
 - **Notifications and reading:** new messages notify you and count on Erevos's icon, as other chats do. Opening a chat marks it read, and it stays read until someone writes again, even before Messenger has heard of it. Each chat has its own **Notifications** below its message box: muted, or with a sound of its own.
 - **Through Tor:** **Tor for this Messenger account**, on the Messenger screen and before signing in too, is **Off** by default, and Meta's servers see your internet address; **As the space** follows **Settings** → **Server and networks** → **Tor**; **Always through Tor** sends the account, its sign-in and its pictures only through Tor. **Through Tor** under a chat sends the whole account through Tor, as Messenger has one connection for all its chats. Meta may ask to confirm, or lock for a while, an account that signs in through Tor. See [Who sees your internet address](#ip).
 - **Signing out:** **Sign out of Messenger on this phone** takes its chats out of Erevos; you can sign in again. Backups keep each chat's notifications, the Tor choice and the sign-in, encrypted: after a restore Messenger is signed in again. Use it on one phone only: on the old phone delete Erevos+, but do not sign out there, or the new phone is signed out too. See [Backups](#backup).
-- **When it cannot connect:** a card says what happened and that the chats already here stay on this phone, encrypted. **Try again** tries now instead of after the wait; in a chat, **Connection settings** opens the account's screen.
+- **When it cannot connect:** a card says what happened and that the chats already here stay on this phone, encrypted. **Try again** tries now instead of after the wait; in a chat, **Connection settings** opens the account's screen. When only you can fix it, such as a refused password or a sign-in to do again, the card says so and offers no **Try again**.
 
 ## Signal {#signal}
 
@@ -2664,7 +2664,7 @@ Only in Erevos+, on Android, Erevos can hold your Signal account and chat with p
 - **Chat options:** as for Messenger, the sliders button beside where you write, or **⋯** at the top.
 - **Through Tor:** **Tor for this Signal account**, before signing in too, works as for Messenger: **Off** by default, so Signal's servers see your internet address. With **Always through Tor**, registering, its captcha and linking go through Tor too. **Through Tor** under a chat sends the whole account through Tor.
 - **Signing out:** **Sign out of Signal on this phone** takes its chats out of Erevos. Backups keep each chat's notifications and the Tor choice, not the account: after a restore, register or link again.
-- **When it cannot connect:** a card says what happened and that the chats already here stay on this phone, encrypted. **Try again** tries now instead of after the wait; in a chat, **Connection settings** opens the account's screen.
+- **When it cannot connect:** a card says what happened and that the chats already here stay on this phone, encrypted. **Try again** tries now instead of after the wait; in a chat, **Connection settings** opens the account's screen. When only you can fix it, such as a refused password or a sign-in to do again, the card says so and offers no **Try again**.
 
 ## Session {#session}
 
@@ -2681,7 +2681,7 @@ Only in Erevos+, on Android, Erevos can hold a Session account and chat with peo
 - **Chat options:** as for Messenger, the sliders button beside where you write, or **⋯** at the top.
 - **Through Tor:** **Tor for this Session account** works as for Messenger and Signal, **Off** by default. Session's onion routing already keeps your internet address from the people you write to; the first Session node sees it unless the account goes through Tor.
 - **Signing out:** **Sign out of Session on this phone** asks first, because without your 13 recovery words the account cannot come back. Erevos+'s backups keep the account and its chats, sealed with the backup's password, and a restore brings them back; without a backup, its words bring the account back.
-- **When it cannot connect:** a card says what happened and that the chats already here stay on this phone, encrypted. **Try again** tries now instead of after the wait; in a chat, **Connection settings** opens the account's screen.
+- **When it cannot connect:** a card says what happened and that the chats already here stay on this phone, encrypted. **Try again** tries now instead of after the wait; in a chat, **Connection settings** opens the account's screen. When only you can fix it, such as a refused password or a sign-in to do again, the card says so and offers no **Try again**.
 
 ## SMS {#sms}
 

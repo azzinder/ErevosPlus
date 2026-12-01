@@ -917,7 +917,7 @@ function MatrixChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
           </IconButton>
           <MicButton voice={voice} disabled={sending || !!changed} />
         </Row>
-        <NetworkTrouble network="Matrix" problem={now.problem} tryAgain={matrixTryAgain} settings={{ pathname: '/matrix', params: whereParams(where) }} />
+        <NetworkTrouble network="Matrix" problem={now.problem} needsYou={now.needsYou} tryAgain={matrixTryAgain} settings={{ pathname: '/matrix', params: whereParams(where) }} />
         {note ? <Text tone="muted">{note}</Text> : null}
         <NetworkPanel
           open={panelOpen}

@@ -21,7 +21,8 @@ and 0.1.15 never came out.
 - Erevos+: **one card when a network cannot connect**. Telegram, Matrix, XMPP, Signal, Session and Messenger, on their
   screen and in their chats, show alike what happened, that the chats already here stay on this phone, encrypted, and
   **Try again**, which tries now instead of after the wait; in a chat, **Connection settings** opens the account's
-  screen. From the usability review of 2026-12-01 (10).
+  screen. When only you can fix it (a refused password, a sign-in to do again), the card says so and offers no
+  **Try again**. From the usability review of 2026-12-01 (10).
 
 ### Under the hood
 
@@ -39,7 +40,10 @@ and 0.1.15 never came out.
 - `components/network-trouble.tsx`: the card. `lib/wake-early.ts`: a pause between tries that «Try again» cuts short;
   XMPP and Matrix pause through it and start their waits over when woken (`xmppTryAgain`, `matrixTryAgain`);
   `telegramTryAgain` opens TDLib again if it did not open, or sets its way again; `msgTryAgain` starts Signal, Session
-  or Messenger again, or sets its way again. Checks in `checks/network-trouble.check.ts`.
+  or Messenger again, or sets its way again. The stores mark a problem only the person can fix (`needsYou`: Matrix signed
+  out or restored, XMPP password refused, Telegram's sign-in from a backup not back); the card then says so, with no
+  «Try again», XMPP does not retry the refused password, and Telegram's notice is not wiped by a tap. Checks in
+  `checks/network-trouble.check.ts`.
 
 ## 3.1.0-rc.6 (2026-12-01)
 

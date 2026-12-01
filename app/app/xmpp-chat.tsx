@@ -1006,7 +1006,7 @@ function XmppChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
               </IconButton>
               <MicButton voice={voice} disabled={sending || unsent !== null || !!changed} />
             </Row>
-            {now.online ? null : <NetworkTrouble network="XMPP" problem={now.problem} tryAgain={xmppTryAgain} settings={{ pathname: '/xmpp', params: whereParams(where) }} />}
+            {now.online ? null : <NetworkTrouble network="XMPP" problem={now.problem} needsYou={now.needsYou} tryAgain={xmppTryAgain} settings={{ pathname: '/xmpp', params: whereParams(where) }} />}
             {note ? <Text tone="muted">{note}</Text> : null}
             <NetworkPanel
               open={panelOpen}

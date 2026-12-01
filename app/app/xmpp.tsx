@@ -188,7 +188,13 @@ export default function XmppScreen() {
       <Text variant="caption" tone="muted">
         {online ? t('Connected.') : problem ? t('Not connected.') : t('Connecting…')}
       </Text>
-      {online ? null : <NetworkTrouble network="XMPP" problem={problem} tryAgain={xmppTryAgain} />}
+      {online ? null : <NetworkTrouble
+          network="XMPP"
+          problem={problem}
+          needsYou={now.needsYou}
+          fix={t('If the password was changed in another app, sign out below and sign in with the new one: Erevos then forgets the chats kept here.')}
+          tryAgain={xmppTryAgain}
+        />}
       <Text variant="caption" tone="muted">
         {t('Not anonymous: the XMPP server sees who talks with whom, and when.')}
       </Text>

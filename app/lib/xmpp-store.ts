@@ -108,6 +108,8 @@ type Live = {
   loaded: boolean;
   /** What went wrong last, for the screen. */
   problem: string;
+  /** The problem above when only the person can fix it (sign in again), not another try: no «Try again» then. */
+  needsYou?: string;
   stopped: boolean;
   running: boolean;
   connection: XmppConnection | null;
@@ -141,9 +143,9 @@ export function setXmppConnect(next: typeof connectXmpp | undefined): void {
 }
 
 /** The open space's account as it is now, or the open hidden place's: null while it loads, or when there is none. */
-export function xmppNow(where: NetworkWhere = 'space'): { loaded: boolean; state: XmppState | null; problem: string; online: boolean } {
+export function xmppNow(where: NetworkWhere = 'space'): { loaded: boolean; state: XmppState | null; problem: string; online: boolean; needsYou: boolean } {
   const it = where === 'place' ? places.shown() : live;
-  return { loaded: it?.loaded ?? false, state: it?.state ?? null, problem: it?.problem ?? '', online: Boolean(it?.connection?.isOpen) };
+  return { loaded: it?.loaded ?? false, state: it?.state ?? null, problem: it?.problem ?? '', online: Boolean(it?.connection?.isOpen), needsYou: !!it?.problem && it.problem === it.needsYou };
 }
 
 /** The account the screen on top acts on. */
@@ -294,6 +296,7 @@ async function loop(it: Live): Promise<void> {
         // The server no longer takes the password: the account is kept, and asks for it again.
         if (error instanceof XmppError && (error.condition === 'not-authorized' || error.condition === 'conflict')) {
           it.problem = reason(error);
+          it.needsYou = it.problem;
           told();
           return;
         }
@@ -373,7 +376,8 @@ const tries = new WakeEarly();
  */
 export function xmppTryAgain(): void {
   tries.wake();
-  if (live && !live.stopped && live.state && !live.running) void loop(live);
+  // A password the server refused: the same one again does not help (the card offers no «Try again» then).
+  if (live && !live.stopped && live.state && !live.running && live.problem !== live.needsYou) void loop(live);
 }
 
 /** Loads the open space's account, once, and connects it while the space stays open. */

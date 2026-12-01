@@ -43,17 +43,20 @@ test('XMPP and Matrix pause between tries through it, and start the waits over w
 });
 
 test('every network screen and chat shows the card, with «Try again» to its own store', () => {
+  // The card's own attributes, in any order or lines, up to its end.
+  const card = (network: string, retry: string, inChat: boolean) =>
+    new RegExp(`<NetworkTrouble\\s+network=${network}\\s+problem=[^>]*?tryAgain=${retry}${inChat ? '[^>]*?settings=' : ''}`);
   const shows: [string, RegExp][] = [
-    ['app/telegram.tsx', /<NetworkTrouble network="Telegram" problem=\{problem\} tryAgain=\{telegramTryAgain\} \/>/],
-    ['app/telegram-chat.tsx', /<NetworkTrouble network="Telegram" problem=\{now\.problem\} tryAgain=\{telegramTryAgain\} settings=/],
-    ['app/matrix.tsx', /<NetworkTrouble network="Matrix" problem=\{problem\} tryAgain=\{matrixTryAgain\} \/>/],
-    ['app/matrix-chat.tsx', /<NetworkTrouble network="Matrix" problem=\{now\.problem\} tryAgain=\{matrixTryAgain\} settings=/],
-    ['app/xmpp.tsx', /<NetworkTrouble network="XMPP" problem=\{problem\} tryAgain=\{xmppTryAgain\} \/>/],
-    ['app/xmpp-chat.tsx', /<NetworkTrouble network="XMPP" problem=\{now\.problem\} tryAgain=\{xmppTryAgain\} settings=/],
-    ['components/msg-account.tsx', /<NetworkTrouble network=\{name\} problem=\{state\.status\} tryAgain=\{\(\) => msgTryAgain\(service\)\} \/>/],
-    ['components/msg-chat.tsx', /<NetworkTrouble network=\{SERVICE_NAMES\[service\]\} problem=\{state\.status\} tryAgain=\{\(\) => msgTryAgain\(service\)\} settings=/],
+    ['app/telegram.tsx', card('"Telegram"', '\\{telegramTryAgain\\}', false)],
+    ['app/telegram-chat.tsx', card('"Telegram"', '\\{telegramTryAgain\\}', true)],
+    ['app/matrix.tsx', card('"Matrix"', '\\{matrixTryAgain\\}', false)],
+    ['app/matrix-chat.tsx', card('"Matrix"', '\\{matrixTryAgain\\}', true)],
+    ['app/xmpp.tsx', card('"XMPP"', '\\{xmppTryAgain\\}', false)],
+    ['app/xmpp-chat.tsx', card('"XMPP"', '\\{xmppTryAgain\\}', true)],
+    ['components/msg-account.tsx', card('\\{name\\}', '\\{\\(\\) => msgTryAgain\\(service\\)\\}', false)],
+    ['components/msg-chat.tsx', card('\\{SERVICE_NAMES\\[service\\]\\}', '\\{\\(\\) => msgTryAgain\\(service\\)\\}', true)],
   ];
-  for (const [path, card] of shows) assert.match(source(path), card, path);
+  for (const [path, shown] of shows) assert.match(source(path), shown, path);
   // The problem is no longer only a grey line where the card stands.
   for (const path of ['app/telegram-chat.tsx', 'app/matrix-chat.tsx', 'app/xmpp-chat.tsx']) {
     assert.doesNotMatch(source(path), /\{note \|\| now\.problem \? <Text tone="muted">\{note \|\| now\.problem\}<\/Text> : null\}/, path);
@@ -66,4 +69,27 @@ test('the card says what happened, that the chats here are safe, and has «Try a
     assert.ok(text.includes(said), said);
   }
   assert.match(text, /if \(!problem\) return null;/);
+});
+
+test('a problem only the person can fix says so, with no «Try again», and a tap does not wipe it', () => {
+  const card = source('components/network-trouble.tsx');
+  const needs = card.slice(card.indexOf('if (needsYou) {'), card.indexOf('  return (\n    <Card style={{ borderColor: colors.danger }}>\n      <Text variant="bodyStrong">{`⚠️ ${t(\'{network} is not connected\''));
+  assert.ok(needs.includes("t('{network} needs you', { network })"));
+  assert.ok(needs.includes("t('Trying again does not fix this."));
+  assert.ok(!needs.includes("t('Try again')"), 'no «Try again» when it needs the person');
+  assert.ok(!needs.includes('usually wait'), 'no waiting line when it needs the person');
+  // Each store marks those problems, and tells the screens.
+  const matrix = source('lib/matrix-store.ts');
+  assert.match(matrix, /it\.problem = t\('The Matrix server signed this device out\. Sign in again\.'\);\n\s+it\.needsYou = it\.problem;/);
+  assert.match(matrix, /it\.problem = t\('A backup was restored here: sign in to Matrix again[^']*'\);\n\s+it\.needsYou = it\.problem;/);
+  const xmpp = source('lib/xmpp-store.ts');
+  assert.match(xmpp, /error\.condition === 'not-authorized' \|\| error\.condition === 'conflict'\)\) \{\n\s+it\.problem = reason\(error\);\n\s+it\.needsYou = it\.problem;/);
+  assert.match(xmpp, /!live\.running && live\.problem !== live\.needsYou\) void loop\(live\);/);
+  const telegram = source('lib/telegram-store.ts');
+  assert.match(telegram, /it\.problem = t\("Telegram's sign-in from the backup could not go back: \{error\}"[^;]*;\n\s+it\.needsYou = it\.problem;/);
+  assert.match(telegram, /if \(it\.problem && it\.problem === it\.needsYou\) return;\n  if \(!it\.running\) \{/);
+  for (const text of [matrix, xmpp, telegram]) assert.match(text, /needsYou: !!it\?\.problem && it\.problem === it\.needsYou/);
+  for (const path of ['app/telegram.tsx', 'app/telegram-chat.tsx', 'app/matrix.tsx', 'app/matrix-chat.tsx', 'app/xmpp.tsx', 'app/xmpp-chat.tsx']) {
+    assert.match(source(path), /needsYou=\{now\.needsYou\}/, path);
+  }
 });

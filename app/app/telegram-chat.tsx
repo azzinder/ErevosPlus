@@ -1176,7 +1176,7 @@ function TelegramChat() {
           />
         ) : null}
         {where === 'space' ? (
-          <NetworkTrouble network="Telegram" problem={now.problem} tryAgain={telegramTryAgain} settings={{ pathname: '/telegram', params: whereParams(where) }} />
+          <NetworkTrouble network="Telegram" problem={now.problem} needsYou={now.needsYou} tryAgain={telegramTryAgain} settings={{ pathname: '/telegram', params: whereParams(where) }} />
         ) : now.problem ? (
           <Text tone="muted">{now.problem}</Text>
         ) : null}

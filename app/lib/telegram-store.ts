@@ -79,6 +79,8 @@ type Live = {
   running: boolean;
   stopped: boolean;
   problem: string;
+  /** The problem above when only the person can fix it (sign in again), not another try: no «Try again» then. */
+  needsYou?: string;
   saving: Promise<void>;
 };
 
@@ -298,6 +300,8 @@ function start(holder: Holder, space: number, key: Uint8Array, pocket?: number):
 export async function telegramTryAgain(): Promise<void> {
   const it = live;
   if (!it || it.stopped || !it.data?.account) return;
+  // A problem only the person can fix (the backup's sign-in did not go back) is not wiped by a tap.
+  if (it.problem && it.problem === it.needsYou) return;
   if (!it.running) {
     it.problem = '';
     told();
@@ -406,6 +410,7 @@ async function restoredSignIn(it: Live): Promise<void> {
   } catch (error) {
     // TDLib opens without it: Telegram asks to sign in, as before backups held it.
     it.problem = t("Telegram's sign-in from the backup could not go back: {error}", { error: reason(error) });
+    it.needsYou = it.problem;
   }
 }
 
@@ -481,9 +486,9 @@ function need(): Live {
 }
 
 /** The space's Telegram as it is now (or the open hidden place's). */
-export function telegramNow(where: NetworkWhere = 'space'): { loaded: boolean; account: boolean; state: TgState | null; problem: string } {
+export function telegramNow(where: NetworkWhere = 'space'): { loaded: boolean; account: boolean; state: TgState | null; problem: string; needsYou: boolean } {
   const it = acting(where);
-  return { loaded: it?.loaded ?? false, account: it?.data?.account ?? false, state: it && !it.stopped ? it.state : null, problem: it?.problem ?? '' };
+  return { loaded: it?.loaded ?? false, account: it?.data?.account ?? false, state: it && !it.stopped ? it.state : null, problem: it?.problem ?? '', needsYou: !!it?.problem && it.problem === it.needsYou };
 }
 
 /** Starts signing in: TDLib starts for this space and asks for the phone number. */

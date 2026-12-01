@@ -92,4 +92,8 @@ export const msgText: Record<string, string> = {
   "The chats already here stay on this phone, encrypted. Messages sent to you meanwhile usually wait on its servers and come when it connects again.": "Οι συνομιλίες που είναι ήδη εδώ μένουν σε αυτό το κινητό, κρυπτογραφημένες. Όσα σου στέλνουν στο μεταξύ συνήθως περιμένουν στους servers του και έρχονται μόλις συνδεθεί ξανά.",
   "Trying…": "Δοκιμάζει…",
   "Connection settings": "Ρυθμίσεις σύνδεσης",
+  "{network} needs you": "Το {network} σε χρειάζεται",
+  "Trying again does not fix this. The chats already here stay on this phone, encrypted.": "Μια νέα δοκιμή δεν το διορθώνει. Οι συνομιλίες που είναι ήδη εδώ μένουν σε αυτό το κινητό, κρυπτογραφημένες.",
+  "Open {network}": "Άνοιξε το {network}",
+  "If the password was changed in another app, sign out below and sign in with the new one: Erevos then forgets the chats kept here.": "Αν ο κωδικός άλλαξε σε άλλη εφαρμογή, αποσυνδέσου παρακάτω και συνδέσου με τον νέο: το Erevos τότε ξεχνά τις συνομιλίες που κρατά εδώ.",
 };

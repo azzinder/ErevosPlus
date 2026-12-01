@@ -92,4 +92,8 @@ export const msgText: Record<string, string> = {
   "The chats already here stay on this phone, encrypted. Messages sent to you meanwhile usually wait on its servers and come when it connects again.": "Razgovori koji su već ovdje ostaju na ovom telefonu, šifrovani. Ono što ti u međuvremenu pošalju obično čeka na njegovim serverima i stigne kad se ponovo poveže.",
   "Trying…": "Pokušava se…",
   "Connection settings": "Podešavanja veze",
+  "{network} needs you": "{network} te treba",
+  "Trying again does not fix this. The chats already here stay on this phone, encrypted.": "Ponovni pokušaj to ne rješava. Razgovori koji su već ovdje ostaju na ovom telefonu, šifrovani.",
+  "Open {network}": "Otvori {network}",
+  "If the password was changed in another app, sign out below and sign in with the new one: Erevos then forgets the chats kept here.": "Ako je lozinka promijenjena u drugoj aplikaciji, odjavi se ispod i prijavi s novom: Erevos tada zaboravlja razgovore sačuvane ovdje.",
 };

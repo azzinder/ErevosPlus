@@ -92,4 +92,8 @@ export const msgText: Record<string, string> = {
   "The chats already here stay on this phone, encrypted. Messages sent to you meanwhile usually wait on its servers and come when it connects again.": "Los chats que ya están aquí se quedan en este teléfono, cifrados. Lo que te envíen mientras tanto suele esperar en sus servidores y llega cuando vuelva a conectarse.",
   "Trying…": "Intentando…",
   "Connection settings": "Ajustes de conexión",
+  "{network} needs you": "{network} te necesita",
+  "Trying again does not fix this. The chats already here stay on this phone, encrypted.": "Volver a intentarlo no lo arregla. Los chats que ya están aquí se quedan en este teléfono, cifrados.",
+  "Open {network}": "Abrir {network}",
+  "If the password was changed in another app, sign out below and sign in with the new one: Erevos then forgets the chats kept here.": "Si la contraseña se cambió en otra app, cierra la sesión abajo e inicia con la nueva: Erevos olvida entonces los chats guardados aquí.",
 };

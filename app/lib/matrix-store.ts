@@ -114,6 +114,8 @@ type Live = {
   loaded: boolean;
   /** What went wrong last, for the screen. */
   problem: string;
+  /** The problem above when only the person can fix it (sign in again), not another try: no «Try again» then. */
+  needsYou?: string;
   stopped: boolean;
   running: boolean;
   queue: Promise<unknown>;
@@ -143,9 +145,9 @@ const told = () => listeners.forEach((listener) => listener());
 onVerificationChange(told);
 
 /** The open space's account as it is now, or the open hidden place's: null while it loads, or when there is none. */
-export function matrixNow(where: NetworkWhere = 'space'): { loaded: boolean; state: MatrixState | null; problem: string } {
+export function matrixNow(where: NetworkWhere = 'space'): { loaded: boolean; state: MatrixState | null; problem: string; needsYou: boolean } {
   const it = where === 'place' ? places.shown() : live;
-  return { loaded: it?.loaded ?? false, state: it?.state ?? null, problem: it?.problem ?? '' };
+  return { loaded: it?.loaded ?? false, state: it?.state ?? null, problem: it?.problem ?? '', needsYou: !!it?.problem && it.problem === it.needsYou };
 }
 
 /** How the account `where` reaches its homeserver (lib/account-tor.ts): its own way once signed in, or the one chosen for signing in; Off unless chosen. */
@@ -349,6 +351,7 @@ async function loop(it: Live): Promise<void> {
         if (error instanceof MatrixError && error.code === 'M_UNKNOWN_TOKEN') {
           it.state = null;
           it.problem = t('The Matrix server signed this device out. Sign in again.');
+          it.needsYou = it.problem;
           keepSoon(it);
           told();
           return;
@@ -476,6 +479,7 @@ function start(holder: Holder, space: number, key: Uint8Array, pocket?: number):
         if (state.restored !== undefined && !(await restoreWasMove(restore))) {
           state = null;
           it.problem = t('A backup was restored here: sign in to Matrix again, as a new device. Your Security Key opens the messages from before.');
+          it.needsYou = it.problem;
         } else state.restored = restore;
         await saveMatrix(space, key, state, holder);
       }

@@ -20,6 +20,8 @@ export function NetworkTrouble({
   problem,
   tryAgain,
   settings,
+  needsYou = false,
+  fix,
 }: {
   /** The network's name, as it shows: Telegram, Matrix, XMPP, Signal, Session, Messenger. */
   network: string;
@@ -29,6 +31,10 @@ export function NetworkTrouble({
   tryAgain: () => void | Promise<void>;
   /** The account's screen, from a chat: «Connection settings» opens it. */
   settings?: Parameters<typeof router.push>[0];
+  /** Only the person can fix it (sign in again): said so, with no «Try again» and no waiting line. */
+  needsYou?: boolean;
+  /** With `needsYou`: what the person does about it, where the problem's own words do not say. */
+  fix?: string;
 }) {
   const colors = useColors();
   const [trying, setTrying] = useState(false);
@@ -50,6 +56,22 @@ export function NetworkTrouble({
       if (alive.current) setTrying(false);
     });
   };
+
+  if (needsYou) {
+    return (
+      <Card style={{ borderColor: colors.danger }}>
+        <Text variant="bodyStrong">{`⚠️ ${t('{network} needs you', { network })}`}</Text>
+        <Text selectable>{problem}</Text>
+        {fix ? <Text>{fix}</Text> : null}
+        <Text variant="caption">{t('Trying again does not fix this. The chats already here stay on this phone, encrypted.')}</Text>
+        {settings ? (
+          <Row wrap>
+            <Button title={t('Open {network}', { network })} compact onPress={() => router.push(settings)} />
+          </Row>
+        ) : null}
+      </Card>
+    );
+  }
 
   return (
     <Card style={{ borderColor: colors.danger }}>

@@ -389,7 +389,7 @@ export default function MatrixScreen() {
         />
       ))}
 
-      <NetworkTrouble network="Matrix" problem={problem} tryAgain={matrixTryAgain} />
+      <NetworkTrouble network="Matrix" problem={problem} needsYou={now.needsYou} tryAgain={matrixTryAgain} />
       {note ? <Text tone="muted">{note}</Text> : null}
 
       <Sheet visible={!!optionsRoom} onClose={() => setOptionsFor(null)} title={optionsRoom ? shownRoomName(optionsRoom) : undefined}>
