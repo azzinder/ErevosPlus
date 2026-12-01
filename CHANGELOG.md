@@ -8,7 +8,57 @@ Until then releases were numbered `0.1.<run of the release workflow>`, so some n
 and 0.1.15 never came out.
 4.0.0-rc.6 is the first release with a macOS build. After 4.0.0-rc.10 comes 6.0.0-rc.1, and after 7.0.2 comes 7.2.0-beta.1 (7.1 and 7.3 are Erevos+). After 7.2.0-rc.2 comes 3.0.0-beta.1: since then the second number says the edition (3.0.x Erevos, 3.1.x Erevos+, 3.2.x Erevos Lite), and What's new in the app starts again there. **Not audited.**
 
-## Unreleased
+## 3.1.0-rc.6 (2026-12-01)
+
+The sixth release candidate of Erevos+: Erevos 3.0.0-rc.6 with every network.
+
+### For you
+
+- Everything Erevos 3.0.0-rc.6 brought (below), in Erevos+: the camera's photos and videos can also go to the phone's
+  gallery and to your own Immich server, each only if you turn it on, with an **Immich** tab in the Collection (#93);
+  boarding passes and tickets (.pkpass) in the Collection; a .vcf file's contacts kept only in Erevos+; a backup to a
+  server that gets past a locked file; backups and restores that show how far they are, in Android's notifications too;
+  a banner that says when only texts go; and the fixes for #82 to #92.
+
+### Under the hood
+
+- Erevos+ 3.1.0-rc.6 merges Erevos main at 3.0.0-rc.6 and Erevos Lite 3.2.0-rc.6 (`c3f560a4`). The guide keeps
+  Erevos+'s own wording where it names Erevos.
+
+## 3.2.0-rc.6 (2026-11-30)
+
+The sixth release candidate of Erevos Lite: Erevos 3.0.0-rc.6 for Erevos's own chats and calls, with what is below.
+
+### For you
+
+- What Erevos 3.0.0-rc.6 brought: **a backup to a server gets past a locked file**: when the server keeps a file it is
+  sent locked (it answers 423), as Nextcloud does for up to an hour after it cut off an upload that took longer than it
+  allows, that piece of the backup, or the backup itself, now goes at once under another name, and the backup goes on,
+  instead of stopping some nine minutes later with **The server answered 423**. The screen now says in plain words what
+  a 423 or a 408 means.
+- And from Erevos 3.0.0-rc.6: **a backup shows how far it is in Android's notifications**, made by hand or
+  automatically, with a bar, as the backup screen does; one that ends within a few seconds shows none. **A restore shows
+  how far it is** too: a bar under **Restore a backup**, and a quiet notice in the notifications, until Erevos Lite
+  opens again as the backup has it.
+- **A banner says when only texts go, and when everything goes again**: when the server cannot be reached for 20 seconds
+  and texts still go another way, a banner under the **Ways** line on home says **Only texts go now**, and by which
+  ways, as photos, files and voice messages wait for the server; with no way at all, **Nothing goes now**. When the
+  server answers again, **Everything goes again** shows for ten seconds.
+- **A .vcf file's contacts can stay only in Erevos Lite**: **Import from a .vcf file** in the menu of Contacts now keeps
+  a file's contacts **Only in Erevos** as it starts, sealed in this space with their photos, where no other app sees
+  them, nor any account the phone syncs with. Until now it always saved them in Android's own contacts, where every app
+  allowed to read contacts sees them: **On this phone only** meant Android's contacts on this phone, not Erevos Lite
+  alone. Both are still there under **Kept in**, and each choice says who sees them; so does a new contact's.
+- **The first start's main button looks right**: its colour now reaches its right end, on every step. And the guide now
+  says that last seen can match: going from a space to its hidden chats, or to another space, the one you leave shows
+  the very minute the other opened, and **Last seen** turned off in one of the two keeps them apart.
+
+### Under the hood
+
+- As in Erevos 3.0.0-rc.6: `cargo audit` passes again: RUSTSEC-2026-0620 (curve25519-dalek, a wrong result in its
+  AVX-512 backend) is let through, as that backend is never built here.
+
+## 3.0.0-rc.6 (2026-11-30)
 
 ### For you
 
@@ -71,6 +121,43 @@ and 0.1.15 never came out.
   with no way at all, **Nothing goes now**. When the server answers again, **Everything goes again** shows for ten
   seconds. A tap opens **Ways**, and **✕** hides it until it says something else. A moment's trouble, as when the phone
   changes network, shows nothing.
+- **The camera's photos and videos can go to the gallery and to Immich too** (#93): in **Collection settings**,
+  **Camera photos and videos go to the gallery too** puts a copy of each photo or video Erevos's camera takes into the
+  phone's gallery, in an Erevos folder (Android 10 and later), and under **Immich**, **Camera photos and videos go to
+  Immich too** sends a copy of each to your own Immich server, once you give its address and an API key made in Immich
+  (**Connect**, **Test the connection**). Both start off. There, outside Erevos, the copies are not encrypted: any app
+  that may see the phone's photos sees the gallery's, and so does wherever the gallery copies them, such as Google
+  Photos, and the Immich server, and whoever runs it, sees Immich's. The Collection keeps its own encrypted, as before,
+  and deleting one leaves the other. Only what Erevos's camera takes goes: never a file brought in from the phone, nor
+  one that came from a linked device. What it took with Erevos locked goes once the password is given. Immich's copies
+  wait for Wi-Fi, as a video can use up much of a data plan, unless **Over mobile data too** under **Immich** is on;
+  **Send now** sends them at once. With **Through Tor** under **Immich**, or a space on **INVISIBLE**, they go only
+  through Tor, up to 64 MB a file, never straight. A copy that could not go says so: the gallery's on the camera and in
+  **Collection settings**, and it is written when the space or hidden place opens again, as is one cut off by Erevos
+  closing; Immich's under **Immich**, where **Send now** tries again; one Immich did not take, or too large, is said
+  and left.
+- **The Collection shows what is on Immich** (#93): with **Show Immich in the Collection** on, an **Immich** tab after
+  **Files** lists the server's photos and videos, newest first, as Immich keeps them; a tap opens a photo, or plays a
+  video. They are fetched as they show, through Tor as above, and held in memory only, never written to the phone.
+- **A .vcf file's contacts can stay only in Erevos** (#94): **Import from a .vcf file** in the menu of Contacts now
+  keeps a file's contacts **Only in Erevos** as it starts, sealed in this space with their photos, where no other app
+  sees them, nor any account the phone syncs with. Until now it always saved them in Android's own contacts, on this
+  phone or in an account the phone syncs with, where every app allowed to read contacts sees them, the phone's own
+  Phone and Contacts apps too, and an account takes them to its server: **On this phone only** meant Android's
+  contacts on this phone, not Erevos alone. Both are still there under **Kept in**, now always shown, and each choice
+  says who sees them; so does a new contact's. A file's contacts already among yours, on the phone or only in Erevos,
+  are left out, wherever the others go. Contacts imported before stay where they went: **Keep only in Erevos** on one
+  moves it in.
+- **Boarding passes and tickets in the Collection** (#95): a .pkpass file, as airlines, venues and shops send them for
+  Apple Wallet, now opens in the Collection's **Files** as a card, in its own colours, with its barcode large on white
+  to be scanned (a QR code everywhere; Aztec, PDF417 and Code 128 on Android, elsewhere as their text) and its
+  **Details** below; one expired, or voided by its issuer, says so. A .pkpasses file shows the passes it holds, and can
+  keep each as its own file. **Update the pass** asks the pass's issuer for its newest version, such as a new gate or
+  seat, only through Tor, so the issuer sees that the pass asks, not your IP address; the new version takes the old
+  one's place, with the same name. Should Tor not get there, or the issuer's server turn Tor away, **Straight** asks
+  without Tor, and the screen says first that the issuer's server then sees your IP address; while the space sends
+  everything through Tor there is no **Straight**. On Android the screen stays on and at full brightness while a pass's
+  barcode shows, for the scanner. Until now Erevos could only open such a file with another app.
 
 ### Under the hood
 
@@ -85,6 +172,24 @@ and 0.1.15 never came out.
 - `cargo audit` passes again (`.cargo/audit.toml`): RUSTSEC-2026-0620 (curve25519-dalek, a wrong result in its AVX-512
   backend) is let through, as that backend is never built here: the core builds with stable Rust, and no build turns
   on AVX-512.
+- The Immich server's address and API key are kept with the Collection of their space or hidden place, encrypted with
+  it, and so in its backups, as the WebDAV server's password is; no linked device is sent them. A copy for the gallery
+  is decrypted from the Collection's pieces as it is written there, and nowhere else (`Gallery.kt`, Android's
+  MediaStore, pending until whole and deleted should it fail). A copy for Immich goes from memory up to 32 MB, or 64 MB
+  through Tor; a larger one is read from the Collection's pieces as it goes, straight, on Android 8 and later and up to
+  2 GB. Immich's videos play in Erevos's own player, straight or through Tor as the rest goes. Whether the network is
+  metered is Android's word (`isActiveNetworkMetered`), and the copies still waiting for the gallery are kept by id in
+  the Collection's own catalogue, encrypted with it, as those for Immich are.
+- A pass is read in memory only (`lib/pkpass.ts`), each part of its zip unpacked into room of the size the zip says and
+  refused should it come out larger or shorter, the whole pass at most 10 MB and a .pkpasses at most 10 passes. Its
+  signature is not checked: it shows what its file says. Its issuer is asked only at an https address that is no IP
+  address and no local name, with the pass's own key (`Authorization: ApplePass`), and what comes is kept only if it is
+  the same pass, by its type and serial number, as a new file in the old one's place. **Straight** goes through a
+  request of its own that never takes Tor (`straightHttp`), refused while the space sends everything through Tor. Aztec,
+  PDF417 and Code 128 are drawn on Android by ZXing (`Barcodes.kt`, the library Erevos already reads QR codes from
+  photos with); QR codes by Erevos's own encoder, everywhere. While a barcode shows, the screen is kept on and at full
+  brightness on the window the Collection's viewer draws it in (`PassLight.kt`), as the window under the viewer,
+  covered, would not count; once the barcode is gone, the phone's own setting holds again.
 
 ## 3.1.0-rc.5 (2026-11-28)
 

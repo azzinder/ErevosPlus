@@ -12,14 +12,16 @@ import { NowPlayingScreen } from '../components/collection-now-playing';
 import { NowPlaying } from '../components/collection-player';
 import { AddToPlaylistSheet, PlaylistScreen } from '../components/collection-playlist';
 import { AddStationSheet, StationsList } from '../components/collection-radio';
+import { dropImmichPictures, ImmichList } from '../components/collection-immich';
 import { AddChannelsSheet, ChannelsList } from '../components/collection-tv';
 import { CollectionEdit } from '../components/collection-edit';
 import { ErevosCamera } from '../components/erevos-camera';
 import { CollectionViewer, addedText } from '../components/collection-viewer';
-import { BackIcon, CameraIcon, CheckIcon, CloseIcon, FileIcon, FolderIcon, MoveIcon, MusicIcon, PhotoIcon, PlusIcon, SearchIcon, SendIcon, TrashIcon, MoreIcon, GearIcon, VideoIcon } from '../components/icons';
+import { BackIcon, CameraIcon, CheckIcon, CloseIcon, FileIcon, FolderIcon, MoveIcon, MusicIcon, PhotoIcon, PlusIcon, SearchIcon, SendIcon, TrashIcon, MoreIcon, GearIcon, PassIcon, VideoIcon } from '../components/icons';
 import { Button, Chip, Input, Sheet, Text } from '../components/ui';
 import { fileSize } from '../lib/attachments';
 import { choose, confirm } from '../lib/alert';
+import { CAN_SAVE_TO_GALLERY } from '../lib/collection-gallery';
 import { CAN_COLLECT, CAN_PICK_GALLERY, CAN_TAKE_PHOTO, importFromFiles } from '../lib/collection-import';
 import { TooLargeToSaveError, memoryUri, mostSavedOut, onCollectionMemoryDropped, releaseMemoryUri } from '../lib/collection-memory';
 import { CAN_EDIT, editPhoto, type Cut, type Turn } from '../lib/collection-edit';
@@ -63,7 +65,9 @@ import { useColors, useStyles } from '../theme/context';
 // the folders that hold any of its files above it (Files the empty ones too), and Music its playlists
 // (components/collection-playlist.tsx), which songs chosen or a song's menu are added to; Radio has
 // the place's internet radio stations instead of files (components/collection-radio.tsx), and TV
-// its TV channels, from IPTV lists (components/collection-tv.tsx). A tap opens one (components/
+// its TV channels, from IPTV lists (components/collection-tv.tsx), and, on the phone, Immich the
+// photos and videos on the owner's Immich server, when its settings show it there
+// (components/collection-immich.tsx), never kept on the phone. A tap opens one (components/
 // collection-viewer.tsx); held down it starts choosing, to move, send or delete several; + brings
 // in a photo from the camera or a file from the phone (lib/collection-import.ts), and deletes a
 // photo or video picked from the gallery there when the owner chose so. While music of the
@@ -92,12 +96,24 @@ const BUSY_AT_ONCE = Platform.OS !== 'web';
 // The largest file saved out from here.
 const MOST_SAVED_OUT = mostSavedOut();
 
-// Radio: the place's internet radio stations (components/collection-radio.tsx), not files; TV its channels (components/collection-tv.tsx).
-type Tab = FileTab | 'radio' | 'tv';
+// Radio: the place's internet radio stations (components/collection-radio.tsx), not files; TV its
+// channels (components/collection-tv.tsx); Immich what is on the owner's Immich server
+// (components/collection-immich.tsx).
+type Tab = FileTab | 'radio' | 'tv' | 'immich';
+// The Immich tab is the phone's: a page could not ask the server (it allows no other site).
+const IMMICH_HERE = Platform.OS !== 'web';
 // A new playlist's `id` is 'add' when it takes the files being added to a playlist (listing).
 type Naming = { what: 'folder' | 'rename-folder' | 'rename-file' | 'playlist'; id: string; text: string } | null;
 
 const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error)).split('\n')[0];
+
+// What the camera's row in + says: where its photos and videos go, as the Collection's settings say (lib/camera-copies.ts).
+function cameraLine(gallery: boolean, immich: boolean): string {
+  if (gallery && immich) return t('Photos and videos straight here, with Erevos’s own camera. As this Collection’s settings say, a copy goes to the phone’s gallery and to your Immich server too, not encrypted there.');
+  if (gallery) return t('Photos and videos straight here, with Erevos’s own camera. As this Collection’s settings say, a copy goes to the phone’s gallery too, not encrypted there.');
+  if (immich) return t('Photos and videos straight here, with Erevos’s own camera. As this Collection’s settings say, a copy goes to your Immich server too, not encrypted there.');
+  return t('Photos and videos straight here, with Erevos’s own camera: no other app sees them, and they never go to the gallery.');
+}
 
 // The small pictures shown, by file id, as addresses an Image can show: kept while the screen is
 // open, so a grid scrolled again does not open them again, and let go of when it closes.
@@ -295,6 +311,7 @@ function OpenCollection() {
     () => () => {
       dropThumbs();
       dropOpened();
+      dropImmichPictures();
     },
     [],
   );
@@ -358,7 +375,12 @@ function OpenCollection() {
   // The files of the tab shown, which a tap opens among.
   const listed = tab === 'photos' ? photos : tab === 'videos' ? videos : tab === 'music' ? music : tab === 'files' ? files : [];
   const entries = useMemo(() => gridEntries(photos), [photos]);
-  const tiles = useMemo(() => (tab === 'radio' || tab === 'tv' ? [] : folderTilesFor(there, tab)), [data, tab]);
+  const tiles = useMemo(() => (tab === 'radio' || tab === 'tv' || tab === 'immich' ? [] : folderTilesFor(there, tab)), [data, tab]);
+  // The Immich tab shows while the settings say so, and is left once they no longer do.
+  const immichShown = IMMICH_HERE && there.immich?.show === true;
+  useEffect(() => {
+    if (data && tab === 'immich' && !immichShown) setTab('photos');
+  }, [data, tab, immichShown]);
   const allFolders = useMemo(() => folderTiles(there), [data]);
   const side = Math.floor((Math.min(width, 760) - 2) / 3);
 
@@ -699,6 +721,7 @@ function OpenCollection() {
         <Chip label={t('Radio')} count={(there.stations ?? []).length} selected={tab === 'radio'} onPress={() => setTab('radio')} />
         <Chip label={t('TV')} count={(there.channels ?? []).length} selected={tab === 'tv'} onPress={() => setTab('tv')} />
         <Chip label={t('Files')} count={files.length} selected={tab === 'files'} onPress={() => setTab('files')} />
+        {immichShown ? <Chip label="Immich" selected={tab === 'immich'} onPress={() => setTab('immich')} /> : null}
       </ScrollView>
       {note ? (
         <Pressable onPress={() => setNote('')} accessibilityRole="button" accessibilityLabel={t('Close')}>
@@ -775,6 +798,15 @@ function OpenCollection() {
           onAdd={() => setAddingStation(true)}
           onChanged={() => void reload()}
           onPlaying={() => setNowPlaying(true)}
+          bottom={bottomRoom}
+        />
+      ) : tab === 'immich' && there.immich && !searching ? (
+        <ImmichList
+          header={top}
+          immich={there.immich}
+          tor={there.immichTor === true}
+          options={{ showTitle: there.showTitle === true, stopOnLock: there.stopOnLock === true }}
+          side={side}
           bottom={bottomRoom}
         />
       ) : tab === 'tv' ? (
@@ -858,7 +890,7 @@ function OpenCollection() {
             </ActionTile>
           )}
         </View>
-      ) : (
+      ) : tab === 'immich' ? null : (
         <Pressable
           onPress={() => (tab === 'radio' ? setAddingStation(true) : tab === 'tv' ? setAddingChannels(true) : setAdding(true))}
           accessibilityRole="button"
@@ -874,7 +906,7 @@ function OpenCollection() {
           <AddRow
             icon={<CameraIcon color={colors.primary} size={22} />}
             title={t('Camera')}
-            text={t('Photos and videos straight here, with Erevos’s own camera: no other app sees them, and they never go to the gallery.')}
+            text={cameraLine(there.cameraGallery === true && CAN_SAVE_TO_GALLERY, there.immich?.send === true)}
             onPress={() => {
               setAdding(false);
               setNote('');
@@ -1037,6 +1069,7 @@ function OpenCollection() {
         onOpenWith={(item) => void openWith(item)}
         onEdit={CAN_EDIT ? setEditing : undefined}
         playOptions={{ showTitle: there.showTitle === true, stopOnLock: there.stopOnLock === true, place }}
+        onChanged={() => void reload()}
       />
       <CollectionEdit item={editing} onClose={() => setEditing(null)} onSave={saveEdited} />
       {CAN_TAKE_PHOTO ? (
@@ -1117,13 +1150,14 @@ function AddRow({ icon, title, text, onPress, colors }: { icon: ReactNode; title
   );
 }
 
-// What colours a file's icon: PDFs and text warm, the others quiet.
+// What colours a file's icon: PDFs, passes and text warm, the others quiet.
 function lookColor(look: FileLook, colors: Colors): string {
-  return look === 'pdf' ? colors.danger : look === 'text' ? colors.primary : look === 'archive' ? colors.success : colors.textMuted;
+  return look === 'pdf' ? colors.danger : look === 'text' || look === 'pass' ? colors.primary : look === 'archive' ? colors.success : colors.textMuted;
 }
 
 function FileRow({ item, on, choosing, onPress, onLongPress, onMenu, colors }: { item: CollectionItem; on: boolean; choosing: boolean; onPress: () => void; onLongPress: () => void; onMenu: () => void; colors: Colors }) {
-  const tint = lookColor(fileLook(item), colors);
+  const look = fileLook(item);
+  const tint = lookColor(look, colors);
   return (
     <Pressable
       onPress={onPress}
@@ -1133,7 +1167,7 @@ function FileRow({ item, on, choosing, onPress, onLongPress, onMenu, colors }: {
       style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.lg, paddingVertical: space.md, backgroundColor: on ? withAlpha(colors.primary, 0.14) : 'transparent' }, pressed && { opacity: 0.7 }]}
     >
       <View style={{ width: 40, height: 40, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: withAlpha(tint, 0.16) }}>
-        {on ? <CheckIcon color={colors.primary} size={20} /> : playKind(item) === 'audio' ? <MusicIcon color={tint} size={22} /> : playKind(item) === 'video' ? <VideoIcon color={tint} size={22} /> : <FileIcon color={tint} size={22} />}
+        {on ? <CheckIcon color={colors.primary} size={20} /> : playKind(item) === 'audio' ? <MusicIcon color={tint} size={22} /> : playKind(item) === 'video' ? <VideoIcon color={tint} size={22} /> : look === 'pass' ? <PassIcon color={tint} size={22} /> : <FileIcon color={tint} size={22} />}
       </View>
       <View style={{ flex: 1 }}>
         <Text variant="bodyStrong" numberOfLines={1}>

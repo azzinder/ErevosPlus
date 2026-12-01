@@ -71,6 +71,16 @@ export type CollectionFolder = { id: string; name: string; at: number };
  */
 export type CollectionServer = { on: boolean; url: string; user: string; password: string; folder: string; last: number; whole?: string; drop?: string[] };
 
+/**
+ * An Immich server of the owner's (immich.app, lib/collection-immich.ts): its address (https, its
+ * root, ending in /), an API key made there for Erevos, whether the photos and videos Erevos's
+ * camera takes go to it too (`send`), and whether the Collection shows the photos and videos on it
+ * (`show`, its Immich tab); and the files the camera took that wait to go to it, by id, the oldest
+ * first (`waiting`, MAX_IMMICH_WAITING): this device's own, as is the server itself, which no
+ * linked device is sent.
+ */
+export type CollectionImmich = { url: string; key: string; send: boolean; show: boolean; waiting?: string[] };
+
 /** What was deleted, and when. */
 export type Gone = { id: string; at: number };
 
@@ -109,6 +119,16 @@ export type Collection = {
   playTor?: boolean;
   /** TV channels, by their https link, from IPTV lists or one at a time (lib/collection-tv.ts). */
   channels?: CollectionChannel[];
+  /** Each photo and video Erevos's camera takes goes to the phone's gallery too, not encrypted there (lib/collection-gallery.ts). */
+  cameraGallery?: boolean;
+  /** The photos and videos the camera took whose copy waits to be written into the gallery, by id, the oldest first (lib/camera-copies.ts, MAX_GALLERY_WAITING): this device's own. */
+  galleryWaiting?: string[];
+  /** The owner's Immich server, when given (lib/collection-immich.ts). */
+  immich?: CollectionImmich;
+  /** What goes to `immich` and comes from it goes only through Tor, whatever the space's Tor way (lib/collection-immich.ts). */
+  immichTor?: boolean;
+  /** What the camera took goes to `immich` over a metered network too (mobile data, a hotspot); otherwise it waits for another, such as Wi-Fi (lib/collection-immich.ts). */
+  immichMetered?: boolean;
 };
 
 /**
@@ -134,8 +154,8 @@ export type CollectionPosition = { id: string; ms: number; at: number };
 export type CollectionPlaylist = { id: string; name: string; items: string[]; at: number };
 
 /** The place's own choices for its Collection, besides backups: each off until turned on. */
-export type CollectionOption = 'deleteOriginals' | 'exportWhole' | 'stopOnLock' | 'showTitle' | 'devices' | 'showLogos' | 'serverTor' | 'listsTor' | 'playTor';
-const OPTIONS: CollectionOption[] = ['deleteOriginals', 'exportWhole', 'stopOnLock', 'showTitle', 'devices', 'showLogos', 'serverTor', 'listsTor', 'playTor'];
+export type CollectionOption = 'deleteOriginals' | 'exportWhole' | 'stopOnLock' | 'showTitle' | 'devices' | 'showLogos' | 'serverTor' | 'listsTor' | 'playTor' | 'cameraGallery' | 'immichTor' | 'immichMetered';
+const OPTIONS: CollectionOption[] = ['deleteOriginals', 'exportWhole', 'stopOnLock', 'showTitle', 'devices', 'showLogos', 'serverTor', 'listsTor', 'playTor', 'cameraGallery', 'immichTor', 'immichMetered'];
 
 export const FILE = 'erevos-collection';
 const BLOCK = 16 * 1024;
@@ -146,6 +166,14 @@ export const COLLECTION_CHUNKS = 4096;
 export const MAX_COLLECTION_FILE = COLLECTION_CHUNKS * room(CHUNK_SIZES[CHUNK_SIZES.length - 1]);
 /** How many deletions are remembered, the newest. */
 export const MAX_GONE = 2000;
+/** How many of the camera's files wait to go to the Immich server at most, the newest (CollectionImmich `waiting`). */
+export const MAX_IMMICH_WAITING = 2000;
+/** How many of the camera's files wait for their copy in the gallery at most, the newest (Collection `galleryWaiting`). */
+export const MAX_GALLERY_WAITING = 2000;
+/** The longest API key of an Immich server kept: Immich's own are some 40 to 50 characters. */
+const MAX_IMMICH_KEY = 200;
+/** Whether `key` can be an Immich server's API key: printable characters, no space, MAX_IMMICH_KEY at most. */
+export const IMMICH_KEY = new RegExp(`^[\\x21-\\x7e]{1,${MAX_IMMICH_KEY}}$`);
 /** How many files deleted here, the newest, wait to be deleted on the server too (CollectionServer `drop`). */
 export const MAX_DROP = 5000;
 export const MAX_FOLDER_NAME = 60;
@@ -174,6 +202,16 @@ function serverOf(value: unknown): CollectionServer | null {
   const whole = typeof v.whole === 'string' && MARK.test(v.whole) ? { whole: v.whole } : {};
   const ids = Array.isArray(v.drop) ? [...new Set(v.drop.filter((id): id is string => typeof id === 'string' && ID.test(id)))].slice(-MAX_DROP) : [];
   return { on: v.on === true, url: v.url, user: v.user, password: v.password, folder: v.folder, last: isTime(v.last) ? v.last : 0, ...whole, ...(ids.length > 0 ? { drop: ids } : {}) };
+}
+
+// An Immich server as kept: its address https and its root, ending in /, with no user or password
+// in it; its API key a word of printable characters, which goes as a header (lib/collection-immich.ts).
+function immichOf(value: unknown): CollectionImmich | null {
+  const v = value as Partial<CollectionImmich> | null;
+  if (!v || typeof v.url !== 'string' || !/^https:\/\/[^\s/@?#]+\/(?:[^\s?#]*\/)?$/.test(v.url) || v.url.length > 2048) return null;
+  if (typeof v.key !== 'string' || !IMMICH_KEY.test(v.key)) return null;
+  const ids = Array.isArray(v.waiting) ? [...new Set(v.waiting.filter((id): id is string => typeof id === 'string' && ID.test(id)))].slice(-MAX_IMMICH_WAITING) : [];
+  return { url: v.url, key: v.key, send: v.send === true, show: v.show === true, ...(ids.length > 0 ? { waiting: ids } : {}) };
 }
 
 // The Collection with the chunks of `out`, files it no longer has, to be deleted on its server too,
@@ -231,6 +269,8 @@ function checked(value: unknown): Collection {
   const on: Partial<Record<CollectionOption, true>> = {};
   for (const option of OPTIONS) if (v?.[option] === true) on[option] = true;
   const server = serverOf(v?.server);
+  const immich = immichOf(v?.immich);
+  const galleryWaiting = Array.isArray(v?.galleryWaiting) ? [...new Set(v.galleryWaiting.filter((id): id is string => typeof id === 'string' && ID.test(id)))].slice(-MAX_GALLERY_WAITING) : [];
   const itemIds = new Set(items.map((i) => i.id));
   const playlists: CollectionPlaylist[] = [];
   for (const l of Array.isArray(v?.playlists) ? v.playlists : []) {
@@ -274,6 +314,8 @@ function checked(value: unknown): Collection {
     backup: v?.backup !== false,
     ...on,
     ...(server ? { server } : {}),
+    ...(immich ? { immich } : {}),
+    ...(galleryWaiting.length > 0 ? { galleryWaiting } : {}),
     ...(positions.length > 0 ? { positions: positions.slice(-MAX_POSITIONS) } : {}),
     ...(playlists.length > 0 ? { playlists } : {}),
     ...(stations.length > 0 ? { stations } : {}),
@@ -822,12 +864,15 @@ export function setCollectionBackup(place: CollectionPlace, on: boolean): Promis
   return change(place, async (c) => ({ next: c.backup === on ? null : { ...c, backup: on }, result: undefined }));
 }
 
-/** Turns one of the place's own choices for its Collection on or off. */
+/** Turns one of the place's own choices for its Collection on or off. With the gallery's copies turned off, those still waiting go no more. */
 export function setCollectionOption(place: CollectionPlace, option: CollectionOption, on: boolean): Promise<void> {
   return change(place, async (c) => {
     if ((c[option] === true) === on) return { next: null, result: undefined };
     const { [option]: _was, ...rest } = c;
-    return { next: on ? { ...rest, [option]: true } : rest, result: undefined };
+    if (on) return { next: { ...rest, [option]: true }, result: undefined };
+    if (option !== 'cameraGallery') return { next: rest, result: undefined };
+    const { galleryWaiting: _waiting, ...left } = rest as Collection;
+    return { next: left, result: undefined };
   });
 }
 
@@ -837,6 +882,66 @@ export function setCollectionServer(place: CollectionPlace, server: CollectionSe
     const { server: _was, ...rest } = c;
     return { next: server ? { ...rest, server } : rest, result: undefined };
   });
+}
+
+/**
+ * Gives the place's Collection an Immich server, or changes how it is used; null forgets it. The
+ * files waiting to go stay while the address does, and go with it.
+ */
+export function setCollectionImmich(place: CollectionPlace, immich: Omit<CollectionImmich, 'waiting'> | null): Promise<void> {
+  return change(place, async (c) => {
+    const { immich: was, ...rest } = c;
+    if (!immich) return { next: was ? rest : null, result: undefined };
+    const waiting = was && was.url === immich.url && immich.send ? (was.waiting ?? []) : [];
+    const next = immichOf({ ...immich, waiting });
+    if (!next) throw new Error('Not an Immich server');
+    return { next: { ...rest, immich: next }, result: undefined };
+  });
+}
+
+/**
+ * Adds files the camera took (by id) to those that wait to go to the place's Immich server, when it
+ * has one they go to; or, with `done`, takes those that went, or are gone here, off. No change to
+ * tell of: which of them went is this device's own.
+ */
+export function immichWaiting(place: CollectionPlace, ids: string[], done = false): Promise<void> {
+  if (ids.length === 0) return Promise.resolve();
+  return change(
+    place,
+    async (c) => {
+      const at = c.immich;
+      if (!at || (!done && !at.send)) return { next: null, result: undefined };
+      const was = at.waiting ?? [];
+      const out = new Set(ids);
+      const waiting = done ? was.filter((id) => !out.has(id)) : [...was.filter((id) => !out.has(id)), ...ids.filter((id) => ID.test(id))].slice(-MAX_IMMICH_WAITING);
+      if (waiting.length === was.length && waiting.every((id, i) => was[i] === id)) return { next: null, result: undefined };
+      const { waiting: _was, ...server } = at;
+      return { next: { ...c, immich: waiting.length > 0 ? { ...server, waiting } : server }, result: undefined };
+    },
+    true,
+  );
+}
+
+/**
+ * Adds photos and videos the camera took (by id) to those whose copy waits to be written into the
+ * phone's gallery, when the place's camera copies go there; or, with `done`, takes those written, or
+ * gone here, off. No change to tell of: which of them were written is this device's own.
+ */
+export function galleryWaiting(place: CollectionPlace, ids: string[], done = false): Promise<void> {
+  if (ids.length === 0) return Promise.resolve();
+  return change(
+    place,
+    async (c) => {
+      if (!done && !c.cameraGallery) return { next: null, result: undefined };
+      const was = c.galleryWaiting ?? [];
+      const out = new Set(ids);
+      const waiting = done ? was.filter((id) => !out.has(id)) : [...was.filter((id) => !out.has(id)), ...ids.filter((id) => ID.test(id))].slice(-MAX_GALLERY_WAITING);
+      if (waiting.length === was.length && waiting.every((id, i) => was[i] === id)) return { next: null, result: undefined };
+      const { galleryWaiting: _was, ...rest } = c;
+      return { next: waiting.length > 0 ? { ...rest, galleryWaiting: waiting } : rest, result: undefined };
+    },
+    true,
+  );
 }
 
 /**
