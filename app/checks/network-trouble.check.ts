@@ -83,11 +83,14 @@ test('a problem only the person can fix says so, with no «Try again», and a ta
   assert.match(matrix, /it\.problem = t\('The Matrix server signed this device out\. Sign in again\.'\);\n\s+it\.needsYou = it\.problem;/);
   assert.match(matrix, /it\.problem = t\('A backup was restored here: sign in to Matrix again[^']*'\);\n\s+it\.needsYou = it\.problem;/);
   const xmpp = source('lib/xmpp-store.ts');
-  assert.match(xmpp, /error\.condition === 'not-authorized' \|\| error\.condition === 'conflict'\)\) \{\n\s+it\.problem = reason\(error\);\n\s+it\.needsYou = it\.problem;/);
+  assert.match(xmpp, /if \(error\.condition === 'not-authorized'\) it\.needsYou = it\.problem;/);
+  assert.doesNotMatch(xmpp, /condition === 'conflict'\) it\.needsYou/);
   assert.match(xmpp, /!live\.running && live\.problem !== live\.needsYou\) void loop\(live\);/);
   const telegram = source('lib/telegram-store.ts');
   assert.match(telegram, /it\.problem = t\("Telegram's sign-in from the backup could not go back: \{error\}"[^;]*;\n\s+it\.needsYou = it\.problem;/);
   assert.match(telegram, /if \(it\.problem && it\.problem === it\.needsYou\) return;\n  if \(!it\.running\) \{/);
+  // Signed in again by the person: the notice goes, and the backup's sign-in is not put back later.
+  assert.match(telegram, /if \(!wasReady && it\.state\.auth\.kind === 'ready'\) \{[\s\S]{0,700}?if \(it\.needsYou && it\.problem === it\.needsYou\) \{\n\s+it\.problem = '';\n\s+it\.needsYou = undefined;[\s\S]{0,120}?void restoreDoneFor\(it\.slot\)/);
   for (const text of [matrix, xmpp, telegram]) assert.match(text, /needsYou: !!it\?\.problem && it\.problem === it\.needsYou/);
   for (const path of ['app/telegram.tsx', 'app/telegram-chat.tsx', 'app/matrix.tsx', 'app/matrix-chat.tsx', 'app/xmpp.tsx', 'app/xmpp-chat.tsx']) {
     assert.match(source(path), /needsYou=\{now\.needsYou\}/, path);

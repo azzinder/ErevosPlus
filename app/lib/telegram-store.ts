@@ -152,6 +152,14 @@ function take(slot: string, updates: string[]): void {
     if (!wasReady && it.state.auth.kind === 'ready') {
       void request(it, { '@type': 'loadChats', chat_list: { '@type': 'chatListMain' }, limit: 100 }).catch(() => undefined);
       for (const id of it.data?.homeFolders ?? []) void request(it, { '@type': 'loadChats', chat_list: { '@type': 'chatListFolder', chat_folder_id: id }, limit: 100 }).catch(() => undefined);
+      // The person signed in themselves: the notice that the backup's sign-in did not come back is
+      // done with, and that sign-in is not put back over this one on a later opening.
+      if (it.needsYou && it.problem === it.needsYou) {
+        it.problem = '';
+        it.needsYou = undefined;
+        changed = true;
+      }
+      void restoreDoneFor(it.slot).catch(() => undefined);
     }
     if (update['@type'] === 'updateNewMessage') {
       const raw = update.message as { chat_id?: number; id?: number; is_outgoing?: boolean; date?: number } | undefined;
@@ -387,6 +395,13 @@ export async function telegramRestored(id: string): Promise<void> {
  */
 export function restoredSignInNote(put: boolean): string | null {
   return put === true ? t("Telegram is signed in from the backup. On the old phone delete Erevos+ without signing out: signing out there signs this phone out too.") : null;
+}
+
+// A slot signed in on this phone after a restore: the backup's sign-in is not put in place for it later.
+async function restoreDoneFor(slot: Live['slot']): Promise<void> {
+  const pending = checkedTelegramRestore(await secureGet(RESTORE_PENDING));
+  if (!pending || pending.done.includes(slot)) return;
+  await secureSet(RESTORE_PENDING, JSON.stringify({ id: pending.id, done: [...pending.done, slot] }));
 }
 
 // The backup's sign-in of `it`, put in place before its Telegram first opens after a restore,

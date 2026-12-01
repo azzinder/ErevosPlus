@@ -296,7 +296,9 @@ async function loop(it: Live): Promise<void> {
         // The server no longer takes the password: the account is kept, and asks for it again.
         if (error instanceof XmppError && (error.condition === 'not-authorized' || error.condition === 'conflict')) {
           it.problem = reason(error);
-          it.needsYou = it.problem;
+          // A refused password needs the person; signed in elsewhere as this device does not:
+          // «Try again» (xmppTryAgain) takes the device back, as no try is made by itself.
+          if (error.condition === 'not-authorized') it.needsYou = it.problem;
           told();
           return;
         }
