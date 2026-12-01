@@ -28,9 +28,20 @@ def copyElementCall = tasks.register('copyElementCall', Sync) {
   from(elementCall) {
     exclude '**/*.map', '**/vision_wasm_internal*', '**/selfie_segmenter*', '**/matrix_sdk_crypto_wasm*', '**/*.woff'
   }
+  // Its «Background effects», which cannot run without the model left out above, yet whose «Add
+  // image» would keep the user's own picture, not encrypted, in the window's storage: turned off,
+  // with the same pattern as pwa/element-call.mjs (NO_BACKGROUND).
+  filesMatching('assets/*.js') {
+    filter { String line -> line.replaceAll('(?<![\\w$])[A-Za-z_$][\\w$]*&&(\\(0,[A-Za-z_$][\\w$]*\\.jsxs\\)\\([A-Za-z_$][\\w$]*,\\{title:[A-Za-z_$][\\w$]*\\(`settings\\.background_effects_header`\\))', '!1&&$1') }
+  }
   into("${elementCallAssets}/element-call")
   doFirst {
     if (!elementCall.exists()) throw new GradleException("Element Call is missing: run npm ci in app/ first (${elementCall})")
+  }
+  doLast {
+    def off = java.util.regex.Pattern.compile('!1&&\\(0,[\\w$]+\\.jsxs\\)\\([\\w$]+,\\{title:[\\w$]+\\(`settings\\.background_effects_header`')
+    def on = fileTree("${elementCallAssets}/element-call/assets") { include '*.js' }.files.findAll { it.text.contains('settings.background_effects_header') }
+    if (on.size() != 1 || !off.matcher(on[0].text).find()) throw new GradleException("Element Call's «Background effects» are not where Erevos turns them off: look at it before it goes out.")
   }
 }
 

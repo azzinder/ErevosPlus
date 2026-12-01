@@ -34,6 +34,13 @@ import { fileURLToPath } from 'node:url';
 export const CALL_CSP =
   "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: data:; font-src 'self' data:; connect-src 'self' blob: data: https: wss:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'";
 
+/** Element Call's «Background effects» in its settings, which shows only where they could run:
+ *  without the model left out below they cannot, yet its «Add image» would keep the user's own
+ *  picture, not encrypted, in the frame's storage. Erevos turns the whole choice off, here and in
+ *  the Android window (app/modules/erevos-webcall/android/build.gradle, the same pattern), and
+ *  stops should Element Call's code no longer have it once. */
+export const NO_BACKGROUND = /(?<![\w$])[A-Za-z_$][\w$]*&&(\(0,[A-Za-z_$][\w$]*\.jsxs\)\([A-Za-z_$][\w$]*,\{title:[A-Za-z_$][\w$]*\(`settings\.background_effects_header`\))/g;
+
 /** What Erevos leaves out of Element Call, as on Android. */
 const LEFT_OUT = [/\.map$/, /vision_wasm_internal/, /selfie_segmenter/, /matrix_sdk_crypto_wasm/, /\.woff$/];
 
@@ -187,12 +194,23 @@ export function makeElementCall(dist, out) {
 
   fs.rmSync(out, { recursive: true, force: true });
   fs.mkdirSync(out, { recursive: true });
+  let backgrounds = 0;
   for (const full of walk(dist)) {
     const name = path.relative(dist, full).split(path.sep).join('/');
     if (name === 'index.html' || name === 'config.json' || LEFT_OUT.some((r) => r.test(name))) continue;
     fs.mkdirSync(path.dirname(path.join(out, name)), { recursive: true });
-    fs.copyFileSync(full, path.join(out, name));
+    if (/^assets\/[\w.-]+\.js$/.test(name)) {
+      const code = fs.readFileSync(full, 'utf8');
+      const found = code.match(NO_BACKGROUND)?.length ?? 0;
+      if (found === 0 && !code.includes('background_effects_header')) {
+        fs.copyFileSync(full, path.join(out, name));
+        continue;
+      }
+      backgrounds += found === 0 ? 2 : found;
+      fs.writeFileSync(path.join(out, name), code.replace(NO_BACKGROUND, '!1&&$1'));
+    } else fs.copyFileSync(full, path.join(out, name));
   }
+  if (backgrounds !== 1) throw new Error("Element Call's «Background effects» are not where this turns them off: look at it before it goes out.");
   fs.writeFileSync(path.join(out, 'index.html'), html);
   fs.writeFileSync(path.join(out, 'erevos-call.js'), `${inline.map((match) => match[1].trim()).join('\n')}\n${ADDED}`);
   fs.writeFileSync(path.join(out, 'config.json'), '{}\n');

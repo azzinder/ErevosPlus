@@ -149,7 +149,7 @@ test('a web app built without Element Call serves as before', async () => {
 
 // Element Call as the web app and the computer carry it.
 const made = mkdtempSync(join(tmpdir(), 'erevos-element-call-'));
-const tool = (await import('../../pwa/element-call.mjs')) as { makeElementCall: (dist: string, out: string) => void; CALL_CSP: string };
+const tool = (await import('../../pwa/element-call.mjs')) as { makeElementCall: (dist: string, out: string) => void; CALL_CSP: string; NO_BACKGROUND: RegExp };
 tool.makeElementCall(DIST, made);
 
 test('Element Call runs no inline script, reports to no one, and leaves out what Android leaves out', () => {
@@ -164,6 +164,17 @@ test('Element Call runs no inline script, reports to no one, and leaves out what
   for (const name of ['start.html', 'start.js', 'erevos-call.js']) assert.ok(existsSync(join(made, name)), name);
   // Every name one the worker takes.
   for (const name of names) assert.match(`/element-call/assets/${name}`, /^\/[\w.@/-]+$/);
+});
+
+test("Element Call's «Background effects», whose «Add image» would keep a picture unencrypted, are turned off, on Android with the same pattern", () => {
+  const code = readdirSync(join(made, 'assets')).filter((n) => n.endsWith('.js')).map((n) => readFileSync(join(made, 'assets', n), 'utf8')).filter((c) => c.includes('settings.background_effects_header'));
+  assert.equal(code.length, 1);
+  assert.match(code[0], /!1&&\(0,[\w$]+\.jsxs\)\([\w$]+,\{title:[\w$]+\(`settings\.background_effects_header`/);
+  assert.equal(code[0].match(tool.NO_BACKGROUND), null);
+  // build.gradle's pattern is NO_BACKGROUND's, written for Groovy ('\\w' there is '\w').
+  const gradle = readFileSync(join(import.meta.dirname, '../modules/erevos-webcall/android/build.gradle'), 'utf8');
+  const there = /line\.replaceAll\('([^']+)', '!1&&\$1'\)/.exec(gradle)?.[1].replace(/\\\\/g, '\\');
+  assert.equal(there, tool.NO_BACKGROUND.source);
 });
 
 test('the worker and the computer give Element Call the policy pwa/element-call.mjs says', () => {
