@@ -8,12 +8,6 @@ Until then releases were numbered `0.1.<run of the release workflow>`, so some n
 and 0.1.15 never came out.
 4.0.0-rc.6 is the first release with a macOS build. After 4.0.0-rc.10 comes 6.0.0-rc.1, and after 7.0.2 comes 7.2.0-beta.1 (7.1 and 7.3 are Erevos+). After 7.2.0-rc.2 comes 3.0.0-beta.1: since then the second number says the edition (3.0.x Erevos, 3.1.x Erevos+, 3.2.x Erevos Lite), and What's new in the app starts again there. **Not audited.**
 
-## Unreleased
-
-### Under the hood
-
-- Erevos+: Messenger's engine moves to mautrix-meta v0.2611.0, its November release, from a commit of 7 November (`messenger/go.mod`), with what it asks for: whatsmeow of 16 November, mautrix v0.33.0, libsignal v0.2.3, util v0.11.1 and Go's own x libraries. In what the engine uses of it (`pkg/messagix`) only Instagram's app name changed, which Erevos+ does not use; the engine builds and its tests pass as before. From the monthly check. Requested by the maintainer.
-
 ## 3.1.0-rc.6 (2026-12-01)
 
 The sixth release candidate of Erevos+: Erevos 3.0.0-rc.6 with every network.
@@ -24,12 +18,27 @@ The sixth release candidate of Erevos+: Erevos 3.0.0-rc.6 with every network.
   gallery and to your own Immich server, each only if you turn it on, with an **Immich** tab in the Collection (#93);
   boarding passes and tickets (.pkpass) in the Collection; a .vcf file's contacts kept only in Erevos+; a backup to a
   server that gets past a locked file; backups and restores that show how far they are, in Android's notifications too;
-  a banner that says when only texts go; and the fixes for #82 to #92.
+  a banner that says when only texts go; chats that stopped opening heal themselves and their one-tick messages go
+  again (#96); cards in the Collection from a barcode or a number, and a backup that says what it holds before a
+  restore (#97); and the fixes for #82 to #92.
 
 ### Under the hood
 
-- Erevos+ 3.1.0-rc.6 merges Erevos main at 3.0.0-rc.6 and Erevos Lite 3.2.0-rc.6 (`c3f560a4`). The guide keeps
-  Erevos+'s own wording where it names Erevos.
+- Erevos+ 3.1.0-rc.6 merges Erevos main at 3.0.0-rc.6 and Erevos Lite 3.2.0-rc.6 (`db07ec1a`), with Expo 58.1.0 and
+  Element Call 0.29.0. The guide keeps Erevos+'s own wording where it names Erevos. Erevos+ keeps its own link reader,
+  which uses no pattern inside a pattern, and runs Erevos main's link checks on it too.
+- Element Call's **Background effects**, new in 0.29, cannot run in Erevos+, which leaves out their model; their
+  **Add image** would still have kept your own picture, not encrypted, in the call window's storage. The web app, the
+  computer and the Android window now turn the whole choice off, with one pattern, and the build stops should Element
+  Call's code no longer have it.
+- Signal's library moves to libsignal 0.108 (through presage 529da9b), with url 2.5.9 for RUSTSEC-2026-0592; messages
+  now go over Signal's new gRPC connections, through Tor too when it is on. Contacts are read again after another
+  device changes them, and a check makes sure every connection goes through the proxy.
+- Telegram's library moves to TDLib 1.8.71 (was 1.8.69).
+- Messenger's engine moves to mautrix-meta v0.2611.0, its November release, from a commit of 7 November
+  (`messenger/go.mod`), with what it asks for: whatsmeow of 16 November, mautrix v0.33.0, libsignal v0.2.3, util
+  v0.11.1 and Go's own x libraries. In what the engine uses of it (`pkg/messagix`) only Instagram's app name changed,
+  which Erevos+ does not use; the engine builds and its tests pass as before. From the monthly check.
 
 ## 3.2.0-rc.6 (2026-12-01)
 

@@ -33,8 +33,11 @@ export const VERSIONS: WhatsNew[] = [
     version: '3.1.0-rc.6',
     forYou: [
       mark("**Release candidate 6**: Erevos+ with everything Erevos 3.0.0-rc.6 brought: the camera's photos and videos to the gallery and to Immich too, if you turn it on, boarding passes and tickets in the Collection, a .vcf file's contacts kept only in Erevos, backups and restores that show how far they are, and a banner that says when only texts go."),
+      mark("**Also from Erevos 3.0.0-rc.6**: chats that stopped opening heal themselves, a very long word no longer closes Erevos, hidden chats say when a text went through Nostr, the Collection keeps cards from a barcode or a number, and a backup says what it holds before a restore. See [Backups](#backup)."),
     ],
-    underTheHood: [],
+    underTheHood: [
+      mark("Signal, Telegram and Messenger run on newer engines: libsignal 0.108, whose new connections go through Tor too when it is on, TDLib 1.8.71 and mautrix-meta v0.2611.0. Element Call's **Background effects**, which cannot run in Erevos+, are no longer offered, so no picture of yours is kept for them unencrypted."),
+    ],
   },
   {
     version: '3.2.0-rc.6',
