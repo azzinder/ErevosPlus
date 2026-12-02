@@ -26,6 +26,7 @@ import { inviteLine, isInviteCame, shownLine } from '../lib/call-lines';
 import { onSpaceCallLine, spaceCalls } from '../lib/space-calls';
 import { rtc } from '../lib/webrtc';
 import { canChangeVoice, clearLeftovers, playVoice, useVoiceRecorder } from '../lib/audio';
+import { healLine } from '../lib/chat-heal';
 import { VOICE_KINDS, VOICE_NAMES, type VoiceKind } from '../lib/voice-change';
 import { isWeakSecret, WEAK_SECRET } from '../lib/password-strength';
 import { MAX_VOICE_MS, MIN_VOICE_MS, VoiceAssembler } from '../lib/voice';
@@ -43,7 +44,7 @@ import { watchHiddenAway } from '../lib/hidden-away';
 import { isPicking } from '../lib/picking';
 import { loadPhotoQuality, savePhotoQuality } from '../lib/photo-quality';
 import { saveFile, saveText } from '../lib/save-file';
-import { chatText, exportName } from '../lib/chat-export';
+import { chatText, exportAsked, exportName, importedWritten } from '../lib/chat-export';
 import { FileViewer, openRefWith, shownOf, useShownPhotos } from '../components/attachment';
 import { ComposerPanel, DraftComposer, IconButton, useDraft, type ComposerTile, type ComposerWay, type SendWay } from '../components/composer';
 import { ConnectPicker, useCanConnect } from '../components/connect-picker';
@@ -219,7 +220,7 @@ import { onPiece } from '../lib/nostr-pieces';
 import { useNfcShare } from '../lib/nfc-share';
 import { answerInvites, answerTextInvite, contactCard, expireTextInvites, linkInviter, refreshSmsLink, spaceSmsLink, takeInviteAnswer } from '../lib/sms-relay';
 import { inviteId, onTextInviteOffered, parseTextInvite, type TextInvite } from '../lib/text-invite';
-import { carriedFor, contactTarget, markOf, relayFor, ringOffer, sendSealed, sentMark, setLastSeen, setTellOpen, spaceChats, type SpaceChats } from '../lib/space-chats';
+import { carriedFor, markOf, relayFor, ringOffer, sealedTarget, sendSealed, sentMark, setLastSeen, setTellOpen, spaceChats, type SpaceChats } from '../lib/space-chats';
 import { placeChats, setPlaceLastSeen, setPlaceTellOpen } from '../lib/place-chats';
 import { myNameAt, setMyNameAt } from '../lib/my-name';
 import { answerPlaceGroupCalls, placeGroupsAt } from '../lib/place-groups';
@@ -1155,12 +1156,23 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   }
 
   // Hands the relay the first packets of conversations started here that it has not taken yet:
-  // until it does, the contact cannot read anything else from this chat.
+  // until it does, the contact cannot read anything else from this chat. Then this chat's newest
+  // prekeys for the contacts a packet of whose opened in none of their conversations, so they can
+  // start one that opens here (lib/e2e.ts keysOffers). Those of a chat that goes only through Tor
+  // go on its own circuits, both kinds.
   async function sendPending(chats: E2E, target: Relay) {
-    for (const { identity, sender, relay, relayKey: key, first } of chats.pending()) {
+    for (const { identity, sender, relay, relayKey, first, torChat } of chats.pending()) {
       try {
-        await sendMessage(contactTarget(target, { relay, relayKey: key }), fromHex(sender), first, 'quiet');
+        await sendMessage(sealedTarget(target, { relay, relayKey, torChat }), fromHex(sender), first, 'quiet');
         await chats.firstSent(identity);
+      } catch {
+        // Tried again with the next message, or the next look at the relay.
+      }
+    }
+    for (const { identity, sender, relay, relayKey, packet, torChat } of await chats.keysOffers()) {
+      try {
+        await sendMessage(sealedTarget(target, { relay, relayKey, torChat }), fromHex(sender), packet, 'quiet');
+        await chats.keysOffered(identity);
       } catch {
         // Tried again with the next message, or the next look at the relay.
       }
@@ -2190,6 +2202,9 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   const selectedHidden = contacts.some((c) => `${CONTACT_PREFIX}${c.identity}` === selected && c.hide);
   const selectedTor = contacts.some((c) => `${CONTACT_PREFIX}${c.identity}` === selected && c.tor === true);
   const selectedVoice = contacts.find((c) => `${CONTACT_PREFIX}${c.identity}` === selected)?.voice;
+  // While the chat gets its encrypted conversation going again by itself, where that stands
+  // (lib/chat-heal.ts): for a chat that stays at one tick, what this phone did and when.
+  const selectedHeal = details && e2e && selected?.startsWith(CONTACT_PREFIX) ? healLine(e2e.healing(selected.slice(CONTACT_PREFIX.length))) : '';
   const selectedAccepted = contacts.some((c) => `${CONTACT_PREFIX}${c.identity}` === selected && !c.request);
   const linked = hiddenKey ? 0 : nearby.count();
   useEffect(() => {
@@ -5058,17 +5073,20 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     setViewing(message);
   }
 
-  // Writes the chat out as text where the owner picks (lib/chat-export.ts), once they say so.
-  // Hidden chats are not written out: a file outside Erevos would show they are there.
+  // Writes the chat out as text where the owner picks (lib/chat-export.ts), once they say so, with
+  // what was imported into it from another messenger (lock/archive.ts). A hidden place's too: the
+  // question says first that the file, outside Erevos, shows the chat is there.
   async function exportChat() {
-    if (!selectedContact || hiddenKey) return;
+    if (!selectedContact) return;
     setDetails(false);
     const them = selectedName;
-    const asked = t('Its messages are written to a text file, with their times and who wrote them, saved where you choose. The file is not encrypted: anyone who has it, or any app that reads where it is, can read the chat. Photos, files and voice messages are only named, and messages that disappear are left out.');
-    if (!(await choose(t('Export this chat?'), asked, t('Cancel'), t('Export')))) return;
+    // As kept now, not as the thread drew them: all of them, whatever it shows.
+    const brought = archive && selectedIdentity ? archive.linked(selectedIdentity) : [];
+    if (!(await choose(t('Export this chat?'), exportAsked({ hidden: !!hiddenKey, imported: brought.length > 0 }), t('Cancel'), t('Export')))) return;
     const now = Date.now();
     try {
-      const where = await saveText(exportName(them, now), chatText(messages.filter((m) => m.peer === selectedContact), them, now));
+      const written = [...importedWritten(brought.map((m) => ({ ...m, via: SOURCE_LABELS[m.source] })), mediaText), ...messages.filter((m) => m.peer === selectedContact)];
+      const where = await saveText(exportName(them, now), chatText(written, them, now));
       if (where) setNote(t('Saved in {where}. There it is outside Erevos, not sealed.', { where }));
     } catch (error) {
       setNote(t('Not saved. {error}', { error: errorText(error) }));
@@ -7157,6 +7175,14 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                             </Text>
                           </>
                         ) : null}
+                        {selectedHeal ? (
+                          <>
+                            <View style={styles.rule} />
+                            <Text variant="caption" tone="muted" style={styles.rowMore}>
+                              {selectedHeal}
+                            </Text>
+                          </>
+                        ) : null}
                         <View style={styles.rule} />
                         <DetailRow
                           title={t('Appear offline')}
@@ -7277,12 +7303,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                             ))}
                           </View>
                         ) : null}
-                        {!hiddenKey ? (
-                          <>
-                            <View style={styles.rule} />
-                            <DetailRow title={t('Export chat')} onPress={() => void exportChat()} />
-                          </>
-                        ) : null}
+                        <View style={styles.rule} />
+                        <DetailRow title={t('Export chat')} onPress={() => void exportChat()} />
                         {chatSms.number ? (
                           <>
                             <View style={styles.rule} />

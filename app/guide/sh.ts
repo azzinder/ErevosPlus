@@ -251,8 +251,8 @@ razgovoru**, **Mediji, linkovi i fajlovi**, **Idi na dan** i **Izvezi razgovor**
 XMPP-u ili Nostru, i }svaki SMS i MMS razgovora na telefonu; odlazak na stariji SMS učitava razgovor do njega. Ništa
 što upišete u pretragu ne napušta telefon. Fotografije i fajlovi su na popisu, a dodir vodi do svakog u razgovoru,
 gdje ga dodir donosi s njegovog servera kao i prije, pa nijedan server ne saznaje koje ste pogledali; slike MMS-a vide
-se na samom popisu. **Izvezi razgovor** ispisuje razgovor kao za kontakt, nakon istog pitanja; razgovori skrivenog
-mjesta se ne izvoze.
+se na samom popisu. **Izvezi razgovor** ispisuje razgovor kao za kontakt, nakon istog pitanja; i razgovor skrivenog
+mjesta, nakon što pitanje kaže da datoteka pokazuje da razgovor postoji.
 
 Dobar prvi sat:
 
@@ -1045,8 +1045,10 @@ s razgovorom. **Kao u aplikaciji** mu ponovo daje izgled aplikacije.
 Da biste razgovor sačuvali izvan Erevosa, dodirnite njegovo ime, a zatim **Izvezi razgovor**: njegove poruke idu u
 tekstualnu datoteku, svaki dan pod svojim datumom i svaka poruka sa svojim vremenom i autorom, sačuvanu u folderu
 koji izaberete (na računaru, gdje izaberete). Datoteka nije šifrirana: svako ko je ima, ili svaka aplikacija koja čita
-taj folder, može je pročitati. Fotografije, datoteke i glasovne poruke samo se navode po imenu, poruke koje nestaju
-se izostavljaju, a skriveni razgovori se ne izvoze, kako nijedna datoteka izvan Erevosa ne bi pokazala da postoje.
+taj folder, može je pročitati. Fotografije, datoteke i glasovne poruke samo se navode po imenu, a poruke koje nestaju se
+izostavljaju. Ono što je u razgovor uvezeno iz druge aplikacije za poruke zapisuje se s njim, i svaka poruka kaže odakle
+je došla; uvezeni razgovor ima **Izvezi razgovor** i na svom ekranu. I skriveni razgovor se može izvesti: pitanje prvo
+kaže da datoteka, izvan Erevosa, pokazuje da razgovor postoji, i da je Erevos tamo ne može ni sakriti ni izbrisati.
 
 **Zašto:** poruka koja nestaje se izostavlja, kao i citat takve poruke, jer je onaj ko ju je poslao htio da nestane,
 a ne da ostane u datoteci.
@@ -3750,7 +3752,15 @@ lozinkom prije nego što napusti Erevos, pa mjesto koje je čuva ne čita ništa
   sam i tiho započinje novi šifrirani razgovor s njim, najviše jednom na sat, a poruke koje su već u razgovoru ostaju
   kakve jesu. U skrivenim razgovorima, kad se server ne može dosegnuti, prva poruka novog razgovora ide i preko Nostr
   servera kontakta. Razgovor premješten iz prostora u njegove skrivene razgovore započinje novi razgovor ključem tog
-  prostora, pa njegov sigurnosni broj ostaje isti. S kontaktom čiji je {=Erevos} stariji, zamolite ga ponovo za njegov link
+  prostora, pa njegov sigurnosni broj ostaje isti.
+  Gdje su ključevi koje svaki telefon čuva od drugoga prestari da bi se njima započelo, kao nakon rezervne kopije
+  starije od najnovijih ključeva jednog telefona, ili u razgovoru davno premještenom u skrivene razgovore, svaki telefon
+  također sam daje drugome svoje najnovije ključeve, izvan razgovora, čim se poruka drugoga ne otvori, i novi razgovor
+  započinje njima, kad oba telefona imaju Erevos koji to radi. Skriveni razgovori sve ovo rade samo dok su otvoreni,
+  osim ako je uključeno **Primanje dok su zatvoreni**.
+  Dok razgovor to radi, njegovi **Detalji** u jednom redu kažu dokle je stigao na ovom telefonu: šta još treba da se
+  desi, ili u koliko sati je posljednji put započeo razgovor ili dao svoje ključeve, još jedan dan nakon toga.
+  S kontaktom čiji je {=Erevos} stariji, zamolite ga ponovo za njegov link
   za kontakt. Prije nego što
   vraćeni razgovor ponovo piše, njegovi razgovori preskaču ključeve koje su možda koristili od kopije, pa nijedan ključ
   nikad ne zapečaćuje dvije poruke: poruka zapečaćena dvaput omogućila bi onome ko je sačuvao oba paketa da ih pročita

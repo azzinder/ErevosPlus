@@ -8,6 +8,89 @@ Until then releases were numbered `0.1.<run of the release workflow>`, so some n
 and 0.1.15 never came out.
 4.0.0-rc.6 is the first release with a macOS build. After 4.0.0-rc.10 comes 6.0.0-rc.1, and after 7.0.2 comes 7.2.0-beta.1 (7.1 and 7.3 are Erevos+). After 7.2.0-rc.2 comes 3.0.0-beta.1: since then the second number says the edition (3.0.x Erevos, 3.1.x Erevos+, 3.2.x Erevos Lite), and What's new in the app starts again there. **Not audited.**
 
+## 3.1.0-rc.8 (2026-12-02)
+
+The eighth release candidate of Erevos+: Erevos 3.0.0-rc.8 with every network.
+
+### For you
+
+- Everything Erevos 3.0.0-rc.8 brought (below), in Erevos+: a chat whose two phones no longer hold keys to start anew
+  with heals by itself, each phone giving the other its newest keys outside the conversation (#96); a chat's
+  **Details** say where that stands; and **Export chat** for every Erevos chat, hidden ones and what was imported too
+  (#98). Both phones need a release candidate 8.
+
+### Under the hood
+
+- Erevos+ 3.1.0-rc.8 merges Erevos main at 3.0.0-rc.8 and Erevos Lite 3.2.0-rc.8 (`31fc9107`), with ws 7.5.14 and
+  terser 5.51.4, so `npm audit` passes again. The guide keeps Erevos+'s own wording where it names Erevos.
+
+## 3.2.0-rc.8 (2026-12-02)
+
+The eighth release candidate of Erevos Lite: Erevos 3.0.0-rc.8 for Erevos's own chats and calls, with what is below.
+
+### For you
+
+- What Erevos 3.0.0-rc.8 brought: **a chat whose two phones no longer hold keys to start anew with heals by itself**:
+  where each phone held only keys the other had thrown away, as after an older backup was put back or in a chat moved
+  into hidden chats long ago, the chat stayed at one tick both ways for good. Each phone now gives the other its
+  newest keys by itself, outside the conversation, and a new encrypted conversation starts from those; the messages
+  already in the chat stay, and its safety number stays the same. Both phones need this version.
+- **A chat's Details say where that stands**: what is still to happen on this phone, or at what time it last started
+  a conversation or gave its keys.
+- **Export chat for every chat, with what was imported**: hidden chats can be exported too, after a question that says
+  first that the file shows the chat exists, and what was imported into a chat is written out with it.
+
+## 3.0.0-rc.8 (2026-12-02)
+
+### For you
+
+- **A chat whose two phones no longer hold keys to start anew with heals by itself** (#96): when a conversation stops
+  opening, as after a backup was put back, Erevos starts a new one from the newest prekeys the contact gave it. But a
+  phone keeps only its last three sets of prekeys, one put back from a backup has none made after it, a chat that takes
+  a conversation keeps none of its starter's, and a chat moved into hidden chats neither gave nor took newer ones before
+  3.0.0-rc.7. So each phone could be left holding only prekeys the other had thrown away: then whatever either started
+  opened nothing, and the chat stayed at one tick both ways for good, with both chats open or not. A chat whose
+  contact's message does not open now also gives them its newest prekeys outside any conversation, encrypted with the
+  key they gave it for what it sends them, so the server cannot tell it from a message; a chat given some so starts a
+  new conversation with them at once, which the giver surely opens, and sends again its messages of the last two weeks
+  that still have one tick. With the prekeys goes the contact's identity key's own word that the key which signed them
+  is its own, and they are taken only with it, each once and within a month of being said, so the safety number stays
+  the same and nothing is trusted that a conversation would not have given. A first packet still waiting, and these
+  prekeys, go on a Tor-only chat's own circuits. A moved hidden chat on a phone restored before 3.0.0-rc.7
+  gives them the first time it opens, with no message come first. Both phones need this version: an Erevos from before
+  ignores what it is given. Hidden chats do this only while open, unless **Receive while closed** is on
+  (`lib/sealed-packet.ts` `keysPacket`; `E2E.keysOffers`, `takeKeys`, `Contact.offer`). While a chat does any of
+  this, its **Details** say in a line where it stands on this phone: that a new conversation is due or on its way to
+  the server, that its keys are about to be given, or at what time it last started one or gave them, for a day after.
+  So a chat that still stays at one tick shows on each phone what that phone did (`lib/chat-heal.ts`).
+- **A moved hidden chat on a phone restored before 3.0.0-rc.7 heals without waiting** (#96): 3.0.0-rc.7 let a chat moved
+  into hidden chats start a new encrypted conversation, but where the backup had been put back by an Erevos before it,
+  the restore was already counted as done, so the chat started one only once a new message from the other phone came and
+  failed to open. That took the other phone to write first and both hidden chats to be open in turn, a few times, as
+  hidden chats reach the server only while open, and nothing on the screen said so: meanwhile the chat stayed at one
+  tick both ways. Such a chat now starts its new conversation by itself, once, the first time its hidden chats are open
+  with their space after the update, and sends again in it its messages of the last two weeks that still have one tick,
+  never in the conversation that broke. The other phone takes it the next time its hidden chats are open
+  (`E2EData.anewFor`, `E2E.dueMoved`, `startDue`; `sendAgainDue` waits for the start).
+- **Export chat for every chat, with what was imported** (#98): **Export chat** in a chat's **Details** now also writes
+  out what was imported into the chat from Telegram, WhatsApp or Viber, each message in its place by time and saying
+  where it came from after who wrote it; one the other app gave no time keeps its place, with none. An imported chat has
+  **Export chat** on its own screen too. And hidden chats can be exported, their groups and their chats on other
+  networks as well: until now they never were, so that no file outside Erevos showed they are there, so the question
+  before the export now says first, in a paragraph of its own, that the file shows the chat exists, and that Erevos
+  cannot hide or delete it there. As before the file is plain text, not encrypted, and photos, files and voice messages
+  are only named (`lib/chat-export.ts` `importedWritten`, `exportAsked`).
+
+### Under the hood
+
+- A photo, a file or a chat saved out of Erevos on Android is written in Erevos's own cache first, not encrypted, then
+  copied into the folder you chose and deleted from the cache. Had Erevos stopped in between, that copy stayed in the
+  cache until the next save. It now also goes each time Erevos starts, before anything is unlocked (`lib/save-file.ts`
+  `clearUnsaved`, `app/_layout.tsx`).
+- `npm audit` passes again: ws goes to 7.5.14 (GHSA-37g9-w4hg-h9qr, memory used up through answers to pings) and terser
+  to 5.51.4 (GHSA-6jpm-p5cq-9q44). Both are among the tools that build Erevos and serve it while it is developed;
+  neither is in the app.
+
 ## 3.1.0-rc.7 (2026-12-01)
 
 The seventh release candidate of Erevos+: Erevos 3.0.0-rc.7 with every network, with what is below.

@@ -242,7 +242,7 @@ of an XMPP or Nostr chat, and }every SMS and MMS of the conversation on the phon
 conversation back to it. Nothing you type in the search leaves the phone. Photos and files are listed, and a tap goes
 to each in the chat, where a tap fetches it from its server as before, so no server learns which ones you looked at;
 an MMS's pictures show in the list itself. **Export chat** writes the chat out as for a contact, after the same
-question; a hidden place's chats are not exported.
+question; a hidden place's chat too, once the question has said that the file shows the chat exists.
 
 A good first hour:
 
@@ -1000,9 +1000,11 @@ colors, letters, wallpaper, messages and their text size), for that chat only. A
 
 To keep a chat outside Erevos, tap its name and then **Export chat**: its messages go into a text file, each day under its
 date and each message with its time and who wrote it, saved in the folder you pick (on a computer, where you choose). The
-file is not encrypted: anyone who has it, or any app that reads that folder, can read it. Photos, files and voice messages
-are only named, messages that disappear are left out, and hidden chats are not exported, so that no file outside Erevos
-shows they are there.
+file is not encrypted: anyone who has it, or any app that reads that folder, can read it. Photos, files and voice
+messages are only named, and messages that disappear are left out. What was imported into the chat from another
+messenger is written out with it, each message saying where it came from, and an imported chat has **Export chat** on
+its own screen too. A hidden chat can be exported as well: the question says first that the file, outside Erevos, shows
+that the chat exists, and that Erevos cannot hide or delete it there.
 
 **Why:** a message that disappears is left out, and so is a quote of one, as whoever sent it meant it to disappear,
 not to stay in a file.
@@ -3639,7 +3641,15 @@ before it leaves Erevos, so the place that keeps it reads nothing of it.
   encrypted conversation with them by itself, quietly, at most once an hour, and the messages already in the chat stay
   as they are. In hidden chats, when the server cannot be reached, the first message of the new conversation also goes
   through the contact's Nostr servers. A chat moved from the space into its hidden chats starts its new conversation
-  with the space's key, so its safety number stays the same. With a contact whose {=Erevos} is older, ask them for their
+  with the space's key, so its safety number stays the same.
+  Where the keys each phone holds of the other are too old to start with, as after a backup older than a phone's newest
+  keys, or in a chat moved into hidden chats long ago, each phone also gives the other its newest keys by itself,
+  outside the conversation, as soon as a message of theirs does not open, and the new conversation starts from those,
+  once both phones have an Erevos that does so. Hidden chats do all of this only while they are open, unless **Receive
+  while closed** is on.
+  While a chat does this, its **Details** say in a line where it stands on this phone: what is still to happen, or
+  at what time it last started a conversation or gave its keys, for a day after.
+  With a contact whose {=Erevos} is older, ask them for their
   contact link again.
   Before a restored chat writes again, its conversations skip ahead past the keys they may have used since the backup,
   so no key ever seals two messages: one sealed twice would let whoever kept both packets read the two together. In a

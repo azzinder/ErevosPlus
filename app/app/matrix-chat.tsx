@@ -985,7 +985,7 @@ function MatrixChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
           ) : null}
           {!room.invitedBy ? (
             <OptionList title={t('Find')}>
-              <HistoryButtons tools={history} exportable={where === 'space'} onRun={() => setMore(false)} />
+              <HistoryButtons tools={history} onRun={() => setMore(false)} />
             </OptionList>
           ) : null}
           {/* «Through Tor»: Matrix has one connection for the account, so on, the whole account goes only through Tor (lib/matrix.ts matrixWayOf). */}
@@ -1091,7 +1091,7 @@ function MatrixChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
           return true;
         }}
         earlier={room.before && !room.start ? loadEarlier : undefined}
-        exportable={where === 'space'}
+        hidden={where !== 'space'}
         shown={shown}
         say={setNote}
       />

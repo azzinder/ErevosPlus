@@ -270,7 +270,8 @@ ou Nostr, et }chaque SMS et MMS de la conversation sur le téléphone ; aller à
 jusqu’à lui. Rien de ce que tu tapes dans la recherche ne quitte le téléphone. Les photos et les fichiers sont listés,
 et un appui mène à chacun dans la discussion, où un appui le récupère sur son serveur comme avant, donc aucun serveur
 n’apprend lesquels tu as regardés ; les images d’un MMS s’affichent dans la liste même. **Exporter la discussion**
-l’écrit comme pour un contact, après la même question ; les discussions d’un emplacement masqué ne sont pas exportées.
+l’écrit comme pour un contact, après la même question ; celle d’un emplacement masqué aussi, une fois que la question a
+dit que le fichier montre que la discussion existe.
 
 Une bonne première heure :
 
@@ -1144,9 +1145,11 @@ l’app** lui redonne l’aspect de l’app.
 Pour garder une discussion hors d’Erevos, appuie sur son nom puis sur **Exporter la discussion** : ses messages vont
 dans un fichier texte, chaque jour sous sa date et chaque message avec son heure et son auteur, enregistré dans le
 dossier que tu choisis (sur un ordinateur, là où tu choisis). Le fichier n’est pas chiffré : quiconque l’a, ou toute app
-qui lit ce dossier, peut le lire. Les photos, fichiers et messages vocaux sont seulement nommés, les messages qui
-disparaissent sont exclus, et les discussions masquées ne sont pas exportées, pour qu’aucun fichier hors d’Erevos ne
-montre qu’elles sont là.
+qui lit ce dossier, peut le lire. Les photos, fichiers et messages vocaux sont seulement nommés, et les messages qui
+disparaissent sont exclus. Ce qui a été importé dans la discussion depuis une autre messagerie est écrit avec elle,
+chaque message disant d’où il vient, et une discussion importée a aussi **Exporter la discussion** sur son propre écran.
+Une discussion masquée s’exporte aussi : la question dit d’abord que le fichier, hors d’Erevos, montre que la discussion
+existe, et qu’Erevos ne peut ni le cacher ni le supprimer là-bas.
 
 **Pourquoi :** un message qui disparaît est exclu, de même qu’une citation de celui-ci, car son expéditeur voulait qu’il
 disparaisse, pas qu’il reste dans un fichier.
@@ -4126,7 +4129,17 @@ est chiffrée avec un mot de passe à elle avant de quitter Erevos, si bien que 
   conversation chiffrée avec lui, au plus une fois par heure, et les messages déjà dans la discussion restent tels
   quels. Dans les discussions masquées, quand le serveur est injoignable, le premier message de la nouvelle conversation
   passe aussi par les serveurs Nostr du contact. Une discussion déplacée de l’espace dans ses discussions masquées ouvre
-  sa nouvelle conversation avec la clé de l’espace, si bien que son numéro de sécurité reste le même. Avec un contact
+  sa nouvelle conversation avec la clé de l’espace, si bien que son numéro de sécurité reste le même.
+  Là où les clés que chaque téléphone garde de l’autre sont trop anciennes pour commencer avec, comme après une
+  sauvegarde plus ancienne que les clés les plus récentes d’un téléphone, ou dans une discussion déplacée il y a
+  longtemps dans les discussions masquées, chaque téléphone donne aussi de lui-même à l’autre ses clés les plus
+  récentes, hors de la conversation, dès qu’un message de l’autre ne s’ouvre pas, et la nouvelle conversation s’ouvre
+  avec celles-ci, une fois que les deux téléphones ont un Erevos qui le fait. Les discussions masquées ne font tout cela
+  que tant qu’elles sont ouvertes, sauf si **Recevoir une fois fermées** est activé.
+  Tant qu’une discussion fait cela, ses **Détails** disent en une ligne où elle en est sur ce téléphone : ce qui reste
+  à faire, ou à quelle heure elle a ouvert une conversation ou donné ses clés pour la dernière fois, pendant un jour
+  ensuite.
+  Avec un contact
   dont l’{=Erevos} est plus ancien, demande-lui de nouveau
   son lien de contact. Avant qu’une discussion restaurée écrive de nouveau, ses conversations sautent au-delà des clés
   qu’elles ont pu utiliser depuis la sauvegarde, si bien qu’aucune clé ne scelle jamais deux messages : une clé qui en

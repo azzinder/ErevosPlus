@@ -271,8 +271,8 @@ wie oben im Chat), die eines XMPP- oder Nostr-Chats und }jede SMS und MMS der Un
 zu einer älteren SMS lädt die Unterhaltung bis dorthin. Nichts, was du in die Suche tippst, verlässt das Telefon.
 Fotos und Dateien werden aufgelistet, und ein Tippen führt zu jeder im Chat, wo ein Tippen sie wie bisher von ihrem
 Server holt, sodass kein Server erfährt, welche du dir angesehen hast; die Bilder einer MMS zeigen sich direkt in der
-Liste. **Chat exportieren** schreibt den Chat wie bei einem Kontakt heraus, nach derselben Frage; die Chats eines
-versteckten Ortes werden nicht exportiert.
+Liste. **Chat exportieren** schreibt den Chat wie bei einem Kontakt heraus, nach derselben Frage; auch den Chat eines
+versteckten Ortes, nachdem die Frage gesagt hat, dass die Datei zeigt, dass es den Chat gibt.
 
 Eine gute erste Stunde:
 
@@ -1155,8 +1155,11 @@ Um einen Chat außerhalb von Erevos aufzubewahren, tippe auf seinen Namen und da
 Nachrichten kommen in eine Textdatei, jeder Tag unter seinem Datum und jede Nachricht mit ihrer Zeit und wer sie
 geschrieben hat, gespeichert in dem Ordner, den du wählst (auf einem Computer, wo du willst). Die Datei ist nicht
 verschlüsselt: Jeder, der sie hat, oder jede App, die diesen Ordner liest, kann sie lesen. Fotos, Dateien und
-Sprachnachrichten werden nur genannt, verschwindende Nachrichten werden weggelassen, und versteckte Chats werden nicht
-exportiert, damit keine Datei außerhalb von Erevos zeigt, dass es sie gibt.
+Sprachnachrichten werden nur genannt, und verschwindende Nachrichten werden weggelassen. Was aus einem anderen Messenger
+in den Chat importiert wurde, wird mitgeschrieben, jede Nachricht sagt, woher sie kam, und ein importierter Chat hat
+**Chat exportieren** auch auf seinem eigenen Bildschirm. Auch ein versteckter Chat lässt sich exportieren: Die Frage
+sagt zuerst, dass die Datei außerhalb von Erevos zeigt, dass es den Chat gibt, und dass Erevos sie dort weder verstecken
+noch löschen kann.
 
 **Warum:** Eine verschwindende Nachricht wird weggelassen, und ebenso ein Zitat daraus, da wer sie gesendet hat
 wollte, dass sie verschwindet, nicht dass sie in einer Datei bleibt.
@@ -4162,7 +4165,16 @@ einem eigenen Passwort verschlüsselt, bevor es Erevos verlässt, sodass der Ort
   die Nachrichten, die schon im Chat sind, bleiben, wie sie sind. In versteckten Chats geht, wenn der Server nicht
   erreichbar ist, die erste Nachricht der neuen Unterhaltung auch über die Nostr-Server des Kontakts. Ein Chat, der aus
   dem Bereich in seine versteckten Chats verschoben wurde, beginnt seine neue Unterhaltung mit dem Schlüssel des
-  Bereichs, sodass seine Sicherheitsnummer gleich bleibt. Bei einem Kontakt,
+  Bereichs, sodass seine Sicherheitsnummer gleich bleibt.
+  Wo die Schlüssel, die jedes Telefon vom anderen hält, zu alt sind, um damit zu beginnen, etwa nach einem Backup, das
+  älter ist als die neuesten Schlüssel eines Telefons, oder in einem Chat, der vor langer Zeit in versteckte Chats
+  verschoben wurde, gibt jedes Telefon dem anderen außerdem von selbst seine neuesten Schlüssel, außerhalb der
+  Unterhaltung, sobald eine Nachricht des anderen nicht aufgeht, und die neue Unterhaltung beginnt mit diesen, sobald
+  beide Telefone ein Erevos haben, das dies tut. Versteckte Chats tun all das nur, solange sie offen sind, es sei denn,
+  **Empfangen, wenn geschlossen** ist an.
+  Solange ein Chat das tut, sagen seine **Details** in einer Zeile, wo er auf diesem Telefon steht: was noch aussteht,
+  oder um wie viel Uhr er zuletzt eine Unterhaltung begonnen oder seine Schlüssel gegeben hat, einen Tag lang danach.
+  Bei einem Kontakt,
   dessen {=Erevos} älter ist, bitte ihn erneut um seinen Kontaktlink. Bevor ein wiederhergestellter Chat wieder schreibt,
   springen seine Unterhaltungen über die Schlüssel hinaus, die sie seit dem Backup genutzt haben könnten, sodass nie ein
   Schlüssel zwei Nachrichten versiegelt: Einer, der zweimal versiegelt, würde jedem, der beide Pakete aufbewahrt hat,

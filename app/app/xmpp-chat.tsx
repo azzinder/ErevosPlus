@@ -836,7 +836,7 @@ function XmppChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
           goTo(id);
           return true;
         }}
-        exportable={where === 'space'}
+        hidden={where !== 'space'}
         shown={shown}
         say={setNote}
       />
@@ -1084,7 +1084,7 @@ function XmppChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
                 />
               </OptionList>
               <OptionList title={t('Find')}>
-                <HistoryButtons tools={history} exportable={where === 'space'} onRun={() => setMore(false)} />
+                <HistoryButtons tools={history} onRun={() => setMore(false)} />
               </OptionList>
               {/* «Through Tor» for this chat or group: one connection carries the account's chats, so the whole account then goes only through Tor. Off unless turned on. */}
               {canXmppTor() ? <ChatTorSwitch network="XMPP" on={chat?.tor === true} disabled={!state} onChange={(on) => void xmppSetChatTor(jid, on).catch(fail)} /> : null}

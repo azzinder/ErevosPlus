@@ -15,7 +15,8 @@ import { acts, carriedOf, toCarry, type Carried } from './chat-parts';
 import { decodeCall, type CallSignal } from './call-signal';
 import { decodeGroup, encodeGroup, type GroupSignal } from './group-signal';
 import { isVoicePart, splitVoice, voiceIdOf, type VoicePart } from './voice';
-import { entryKey, isSealedPacket, openPacket, ownPacketKey, packetKeys, SEALED_OVERHEAD, sealedWith, sealPacket, type PacketKeys } from './sealed-packet';
+import { type Healing } from './chat-heal';
+import { entryKey, isSealedPacket, keysPacket, openPacket, ownPacketKey, packetKeys, readKeysPacket, SEALED_OVERHEAD, sealedWith, sealPacket, type PacketKeys } from './sealed-packet';
 import { bodyOf, checkedList, checkedPass, PASS_MARGIN, readPass, verifyList, verifyPass, type DeviceList, type Pass } from './device-list';
 import { blankWay, copiedAs, waysFor, withEarlyFirst, withRoutes, withUnverified } from './endpoints';
 import { fromBase64, fromBase64Url, fromHex, randomBytes, sha256Bytes, toBase64, toBase64Url, toHex, utf8Decode, utf8Encode } from './crypto';
@@ -85,7 +86,15 @@ import type { VoiceKind } from './voice-change';
 // So does a chat whose contact's packet, sealed with their mark, opens in none of their
 // conversations (E2E.startAgainBroken): one of the two phones went on where the other cannot
 // follow, as a phone put back from a backup made before what the two said since, and from then on
-// neither would open what the other sends, with nothing to say so. A chat moved into hidden chats
+// neither would open what the other sends, with nothing to say so. The prekeys each holds of the
+// other may be gone by then too: a phone keeps only its last MAX_PREKEYS, one put back from a backup
+// none made after it, and a chat that accepts a conversation keeps none of its starter's. A new
+// conversation started with such opens nothing, on either side, for good. So a chat whose contact's
+// packet opens in none also gives them its newest prekeys outside any conversation, sealed with the
+// key they gave it for packets (lib/sealed-packet.ts keysPacket; keysOffers), and one given some so
+// starts a new conversation with them at once (takeKeys), which the giver surely opens. A bundle
+// says whose it is and is signed by their identity key, as a contact link's is, so nothing is
+// trusted that a conversation would not have given. A chat moved into hidden chats
 // from the space, which its contact still knows by the space's identity (Contact.ownIdentity), does
 // all of this as the space's account, open in memory while the space is open with them (E2E.voice):
 // it starts a new conversation as it, takes one the contact starts with the space's prekeys, and
@@ -129,6 +138,11 @@ const KEPT_FOR = (MAX_PREKEYS - 1) * PREKEYS_EVERY;
 // theirs (E2E.startAgainBroken) another may start, should one of theirs still not open: their late
 // copies of what they sent before it, or a start their phone could not take.
 export const RESTART_AGAIN = 60 * 60 * 1000;
+// How long prekeys a contact gave outside a conversation (E2E.takeKeys) are taken after they said
+// them, by their clock: well within the time their phone keeps them, and no longer than a relay
+// keeps what waits. `KEYS_AHEAD`: how far ahead of this clock they may say it, clocks differing.
+export const KEYS_LAST = PREKEYS_EVERY;
+const KEYS_AHEAD = 24 * 3600 * 1000;
 /** How far back this chat's messages go again, those with no word of having come, once a new
  *  conversation started with their contact as one of the two phones went on where the other could
  *  not follow (Contact.sendAgain): as long as a relay keeps a message, well within the time their
@@ -850,6 +864,8 @@ export type Voice = {
   start(bundle: Uint8Array, plaintext: Uint8Array): Promise<core.Sealed>;
   accept(packet: Uint8Array): Promise<core.Opened>;
   prekeys(): { bundle: Uint8Array; at: number } | null;
+  /** Its identity's word that its bundles' signing key is its own (lib/core.ts accountBind); null with a core that cannot say it. */
+  bind(): Promise<Uint8Array | null>;
 };
 
 /** Which of a contact's conversations a packet opened in: their account's, or one of their endpoints' (by its identity). */
@@ -1120,6 +1136,7 @@ export class E2E {
     if (takesPart) e2e.fanout = await loadFanoutData(holder, space, key);
     if (takesPart && holder === 'space') await keepFanoutFile(space, key, e2e.fanout).catch(() => undefined);
     if (restore && data.restore !== restore && core.canRestore()) await e2e.putBack(restore, made);
+    else if (core.canRestore()) await e2e.dueMoved();
     return e2e;
   }
 
@@ -1147,6 +1164,7 @@ export class E2E {
         const newest = holds() ? this.data.prekeys?.[0] : undefined;
         return newest ? { bundle: fromBase64(newest.bundle), at: newest.at } : null;
       },
+      bind: async () => (holds() ? this.ownBind() : null),
     });
   }
 
@@ -1177,7 +1195,29 @@ export class E2E {
         return started === restored && this.waitsForSpace(restored) ? { ...restored, anewDue: now } : started;
       }),
     );
-    await this.save({ ...this.data, contacts, restore, ...(made ? {} : { putBack: now }), ready: undefined, gone: withGone(this.data.gone, ready) });
+    await this.save({ ...this.data, contacts, restore, anewFor: restore, ...(made ? {} : { putBack: now }), ready: undefined, gone: withGone(this.data.gone, ready) });
+  }
+
+  // Hidden chats a backup was put back for by an Erevos from before a chat moved here from the space
+  // could start anew (startAnew as the space's account, movedVoice): it started none with such a
+  // chat then, and marked the backup put back. Since then one starts only once a packet of their
+  // contact's opens in none here (startAgainBroken), which takes their phone to write first, both
+  // hidden chats open in turn, and nothing says so: the chat stays at one mark both ways meanwhile.
+  // Each such chat is due its new conversation now, once for that backup (E2EData.anewFor), started
+  // as the space's chats are open (startDue), and what it sent since with no word of having come
+  // goes again in it (Contact.sendAgain, held back until it started: sendAgainDue). An Erevos from
+  // before took none of their newer prekeys in such a chat either, and gave them none of the
+  // space's: the ones it holds of theirs, and they of it, may be thrown away by now, and then
+  // neither start opens. So the space's newest are due them too, outside any conversation
+  // (Contact.offer, keysOffers), for theirs to start one with. Not on a linked device, nor for a
+  // request not accepted.
+  private async dueMoved(): Promise<void> {
+    const restore = this.data.restore;
+    if (!restore || this.data.anewFor === restore) return;
+    const now = Date.now();
+    const due = (c: Contact) => this.spaceLater && !this.data.own && !!c.ownIdentity && c.anewDue === undefined && !c.request && c.conversations.length > 0;
+    const offer = (c: Contact) => (c.sealTo && c.sender && c.offer === undefined ? { offer: now } : {});
+    await this.save({ ...this.data, contacts: this.data.contacts.map((c) => (due(c) ? { ...c, anewDue: now, sendAgain: againSince(c, now), ...offer(c) } : c)), anewFor: restore });
   }
 
   // A new conversation with a contact a backup put back (putBack), started with the newest prekeys
@@ -1226,15 +1266,131 @@ export class E2E {
   // no word of having come may never have opened there either: it goes again, in the new one
   // (Contact.sendAgain). Once in RESTART_AGAIN at most (`restartedAt`), so their late copies of what
   // they sent before start no more; none while a first packet of this chat still waits, nor where
-  // startAnew starts none.
+  // startAnew starts none. Whether one started or not, this chat's newest prekeys are due them too,
+  // outside any conversation (Contact.offer, keysOffers): the ones they hold of it may be ones it no
+  // longer keeps, as may those it holds of theirs, and then neither start opens anything.
   private async startAgainBroken(identity: string, now = Date.now()): Promise<void> {
     const contact = this.find(identity);
     if (!contact || this.link?.through) return;
+    const offer = this.offersTo(contact, now) ? { offer: now } : {};
     const at = contact.restartedAt ?? 0;
-    if (at > 0 && at <= now && now - at < RESTART_AGAIN) return;
-    const started = await this.startAnew(contact, now, true);
-    if (started === contact) return;
-    await this.save(this.withContact({ ...started, restartedAt: now, sendAgain: againSince(contact, now) }));
+    const started = at > 0 && at <= now && now - at < RESTART_AGAIN ? contact : await this.startAnew(contact, now, true);
+    if (started !== contact) await this.save(this.withContact({ ...started, ...offer, restartedAt: now, sendAgain: againSince(contact, now) }));
+    else if (offer.offer !== undefined) await this.save(this.withContact({ ...contact, ...offer }));
+  }
+
+  // This chat's newest prekeys as it gives them outside a conversation: the space's, to one who knows
+  // this chat by the space's identity (movedVoice), as it takes what they start as the space; none
+  // while the space is not open here, nor to one who knows it by another identity. Its link's own
+  // while it has made none newer.
+  // With them, how to get its identity's word that their signing key is its own (`bind`), which
+  // the contact takes them by; none with a core from before, which cannot say it.
+  private keysToOffer(contact: Contact): { bundle: Uint8Array; made: number; bind: () => Promise<Uint8Array | null> } | null {
+    if (!core.canBind()) return null;
+    if (contact.ownIdentity) {
+      const voice = this.movedVoice(contact);
+      const theirs = voice?.prekeys();
+      return voice && theirs ? { bundle: theirs.bundle, made: theirs.at, bind: () => voice.bind() } : null;
+    }
+    const newest = this.data.prekeys?.[0];
+    const bind = () => this.ownBind();
+    return newest ? { bundle: fromBase64(newest.bundle), made: newest.at, bind } : { bundle: this.bundle, made: 0, bind };
+  }
+
+  // This account's identity saying its bundles' signing key is its own, made once while Erevos runs.
+  private bound: Promise<Uint8Array | null> | null = null;
+  private ownBind(): Promise<Uint8Array | null> {
+    return (this.bound ??= core.accountBind(this.account).then(
+      (bind) => bind,
+      () => {
+        this.bound = null;
+        return null;
+      },
+    ));
+  }
+
+  // Whether this chat's prekeys become due a contact outside any conversation now (Contact.offer):
+  // one who gave it a key to seal with and reads somewhere, while it has some to give, once in
+  // RESTART_AGAIN at most. Not from a linked device, nor to a request not accepted.
+  private offersTo(contact: Contact, now: number): boolean {
+    if (this.link?.through || this.data.own || contact.request || !contact.sealTo || !contact.sender || contact.offer !== undefined) return false;
+    const at = contact.offeredAt ?? 0;
+    if (at > 0 && at <= now && now - at < RESTART_AGAIN) return false;
+    return this.keysToOffer(contact) !== null;
+  }
+
+  /**
+   * This chat's newest prekeys for each contact they are due outside any conversation, as a packet
+   * of theirs opened in none of their conversations (startAgainBroken): sealed with the key they gave
+   * it for packets, with where it goes. Handed to the relay on its own and quietly, as a first packet
+   * is (`pending`); then `keysOffered`. Those of a chat moved here from the space wait while the
+   * space is not open. For a chat that goes only through Tor, the name of its own circuits
+   * (`torChat`), which they go on (lib/space-chats.ts sealedTarget).
+   */
+  async keysOffers(now = Date.now()): Promise<{ identity: string; sender: string; relay: string; relayKey: string; packet: Uint8Array; torChat?: string }[]> {
+    if (this.link?.through || this.data.own) return [];
+    const offers = [];
+    for (const contact of this.data.contacts) {
+      if (contact.offer === undefined || contact.request || !contact.sender || !contact.sealTo) continue;
+      const keys = this.keysToOffer(contact);
+      const bind = keys ? await keys.bind() : null;
+      if (!keys || !bind) continue;
+      const packet = sealPacket(this.keysOf(contact.sealTo), keysPacket(keys.bundle, keys.made, now, bind));
+      const torChat = contact.tor === true ? { torChat: circuitOf(contact.identity) } : {};
+      offers.push({ identity: contact.identity, sender: contact.sender, relay: contact.relay, relayKey: contact.relayKey, packet, ...torChat });
+    }
+    return offers;
+  }
+
+  /** The relay took the prekeys `keysOffers` gave for this contact. */
+  keysOffered(identity: string, now = Date.now()): Promise<void> {
+    return this.run(async () => {
+      const contact = this.find(identity);
+      if (contact?.offer === undefined) return;
+      const { offer: _offer, ...rest } = contact;
+      await this.save(this.withContact({ ...rest, offeredAt: now }));
+    });
+  }
+
+  // A contact's newest prekeys, given outside any conversation and sealed with this chat's key for
+  // their packets (keysOffers on their phone): a packet of this chat's opened in none of their
+  // conversations there. Taken only as theirs: the bundle holds as signed by the signing key it
+  // carries, and their identity key itself says that signing key is its own (lib/core.ts
+  // bundleBound), so not even one who holds this chat's key for their packets gives prekeys of
+  // their own under the contact's identity. Each once:
+  // one said no later than the last taken is a copy a relay sent again, or came late; nor one said
+  // longer ago than KEYS_LAST, whose prekeys their phone may be about to throw away. A new
+  // conversation starts with them at once, sent in from its first packet, as for one that broke
+  // (startAnew), and what this chat sent them with no word of having come goes again in it: they
+  // hold these prekeys now, so it opens there. One this chat started within RESTART_AGAIN with other
+  // prekeys of theirs, or whose first packet still waits, was started with ones they may no longer
+  // keep, and this takes its place; with the very prekeys it holds, nothing new starts so soon. A
+  // chat moved here from the space starts it once the space is open (Contact.anewDue, startDue).
+  // Not on a linked device, nor for a request not accepted, nor for someone whose only conversation
+  // is one this chat just started with their link, which says what a new one would not.
+  private async takeKeys(contact: Contact, given: { bundle: Uint8Array; made: number; at: number; bind: Uint8Array }, now = Date.now()): Promise<void> {
+    if (this.link?.through || this.data.own || contact.request || contact.conversations.length === 0) return;
+    if (given.at <= (contact.offerTaken ?? 0) || given.at > now + KEYS_AHEAD || now - given.at > KEYS_LAST) return;
+    if (!core.canBind()) return;
+    const whose = await core.bundleBound(given.bundle, given.bind).then((identity) => (identity ? toHex(identity) : ''), () => '');
+    if (whose !== contact.identity) return;
+    const bundle = toBase64(given.bundle);
+    const fresh = bundle !== contact.bundle;
+    const kept: Contact = { ...contact, offerTaken: given.at, ...(fresh ? { bundle, bundleAt: now } : {}) };
+    const at = contact.restartedAt ?? 0;
+    const lately = at > 0 && at <= now && now - at < RESTART_AGAIN;
+    const starts = fresh ? !(contact.first && contact.conversations.length < 2) : !contact.first && !lately;
+    if (!starts) {
+      await this.save(this.withContact(kept));
+      return;
+    }
+    const from: Contact = { ...kept, first: '' };
+    if (this.waitsForSpace(from)) {
+      await this.save(this.withContact({ ...from, anewDue: now, sendAgain: againSince(contact, now) }));
+      return;
+    }
+    const started = await this.startAnew(from, now, true);
+    await this.save(this.withContact(started === from ? kept : { ...started, restartedAt: now, sendAgain: againSince(contact, now) }));
   }
 
   // Whether a contact's new conversation waits for the space's chats to open: one who knows these
@@ -1261,7 +1417,11 @@ export class E2E {
           if (contact.anewDue === undefined || this.waitsForSpace(contact)) return contact;
           started = true;
           const { anewDue: _due, ...rest } = contact;
-          return this.startAnew(rest, now);
+          // One whose messages wait to go again in it (dueMoved) is sent in at once, as one started for
+          // a conversation that broke is: the one it would go on in is the one they cannot open.
+          const broken = rest.sendAgain !== undefined;
+          const anew = await this.startAnew(rest, now, broken);
+          return broken && anew !== rest ? { ...anew, restartedAt: now } : anew;
         }),
       );
       if (started) await this.save({ ...this.data, contacts });
@@ -1277,7 +1437,8 @@ export class E2E {
    */
   sendAgainDue(): { identity: string; since: number }[] {
     if (this.link?.through) return [];
-    return this.data.contacts.filter((c) => c.sendAgain !== undefined).map((c) => ({ identity: c.identity, since: c.sendAgain! }));
+    // Not while the new conversation they are to go in is still due (startDue): they would go in the one that broke.
+    return this.data.contacts.filter((c) => c.sendAgain !== undefined && c.anewDue === undefined).map((c) => ({ identity: c.identity, since: c.sendAgain! }));
   }
 
   /** Those messages to the contact are marked to go again (sendAgainDue). */
@@ -2063,6 +2224,14 @@ export class E2E {
   /** The voice the chat with `identity` changes its voice messages to, if any. */
   voiceOf(identity: string): VoiceKind | undefined {
     return this.find(identity)?.voice;
+  }
+
+  /** What the chat with `identity` still has to do to get its conversation going again, and when it last did (lib/chat-heal.ts). */
+  healing(identity: string): Healing {
+    const contact = this.find(identity);
+    if (!contact) return {};
+    const { anewDue, first, renew, offer, restartedAt, offeredAt } = contact;
+    return { anewDue, first, renew, offer, restartedAt, offeredAt };
   }
 
   /** Whether the chat with `identity` goes only through Tor (Contact.tor, lib/tor-chats.ts). */
@@ -3727,11 +3896,15 @@ export class E2E {
     });
   }
 
-  /** The first packets still waiting for the relay, if any, and where they go: a new conversation's, or a newer one's (`renew`). */
-  pending(): { identity: string; sender: string; relay: string; relayKey: string; spare: Spare | null; first: Uint8Array }[] {
+  /**
+   * The first packets still waiting for the relay, if any, and where they go: a new conversation's,
+   * or a newer one's (`renew`). For a chat that goes only through Tor, the name of its own circuits
+   * (`torChat`), which they go on (lib/space-chats.ts sealedTarget).
+   */
+  pending(): { identity: string; sender: string; relay: string; relayKey: string; spare: Spare | null; first: Uint8Array; torChat?: string }[] {
     return this.data.contacts
       .filter((contact) => (contact.first || contact.renew) && contact.sender)
-      .map(({ identity, sender, relay, relayKey, spare, first, renew }) => ({ identity, sender, relay, relayKey, spare: spare ?? null, first: fromBase64(first || renew!) }));
+      .map(({ identity, sender, relay, relayKey, spare, first, renew, tor }) => ({ identity, sender, relay, relayKey, spare: spare ?? null, first: fromBase64(first || renew!), ...(tor === true ? { torChat: circuitOf(identity) } : {}) }));
   }
 
   /** The relay took the first packet `pending` gave for this contact. */
@@ -3802,6 +3975,13 @@ export class E2E {
         const contact = this.data.contacts.find((c) => sealedWith(this.keysOf(this.ownPacketKey(c)), packet));
         const inner = contact ? openPacket(this.keysOf(this.ownPacketKey(contact)), packet) : null;
         if (contact) {
+          // Their newest prekeys, given outside any conversation: nothing to show, and no word of a
+          // conversation gone on, so nothing else starts with it.
+          const keys = inner ? readKeysPacket(inner) : null;
+          if (keys) {
+            await this.takeKeys(contact, keys);
+            return { kind: 'refused', reason: 'unknown', theirs: true };
+          }
           if (!inner || (await core.packetKind(inner)) !== 'following') return { kind: 'refused', reason: 'unknown', theirs: true };
           const received = theirs(await this.open(inner, null, { only: contact.identity, sealed: true, heard }));
           // Theirs, though it opened in none of their conversations, nor is it a copy of one that
@@ -3954,6 +4134,12 @@ export class E2E {
       // A new conversation they start is the one a backup put back could not start yet here
       // (startDue): none starts. A late copy of an old one is not.
       ...(stale && known.anewDue !== undefined ? { anewDue: known.anewDue } : {}),
+      // Prekeys given outside a conversation: which of theirs was taken last stays (takeKeys), and
+      // when this chat last gave its own. Ones still due them are needed no more: what they started
+      // opened here, so they hold prekeys this chat keeps. A late copy of an old one says nothing of that.
+      ...(known?.offerTaken ? { offerTaken: known.offerTaken } : {}),
+      ...(known?.offeredAt ? { offeredAt: known.offeredAt } : {}),
+      ...(stale && known.offer !== undefined ? { offer: known.offer } : {}),
       // One they started anew as what this chat sent no longer opened there, or as a backup was put
       // back on their phone (`ag`): what this chat sent them before may never have opened, and goes
       // again (sendAgainDue). A late copy of one asks nothing.

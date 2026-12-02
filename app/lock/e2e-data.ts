@@ -127,6 +127,16 @@ export type Contact = {
    *  moved into hidden chats from their space, whose account it starts as, while the space's chats
    *  were not open (lib/e2e.ts startDue). Missing once it started, or they started one. */
   anewDue?: number;
+  /** Since when (ms) this chat is to give them its newest prekeys outside any conversation, sealed
+   *  with the key they gave it for packets: a packet of theirs opened in none of their conversations,
+   *  and the prekeys they hold of this chat may be ones it no longer keeps (lib/e2e.ts keysOffers).
+   *  Gone once the relay took them; `offeredAt`: when it last did, as another goes only
+   *  RESTART_AGAIN later. */
+  offer?: number;
+  offeredAt?: number;
+  /** When the newest prekeys taken from them so were said (ms, their clock, lib/e2e.ts takeKeys): one
+   *  said no later is a copy, or came late, and is nothing new. Missing while none was taken. */
+  offerTaken?: number;
   /** The chains of the conversations with them that their packets opened in here, the latest
    *  MAX_CHAINS, newest first: each the first 8 bytes of the key its packets name (hex), a dot, and
    *  the highest number of theirs opened in it. One of theirs that opens in none of their
@@ -610,6 +620,10 @@ export type E2EData = {
   /** The restore of a backup (lock/restored.ts) the conversations were last moved past, or ''.
    *  Missing in what was kept before it. */
   restore: string;
+  /** The restore (`restore`) for which the chats moved here from the space were given their new
+   *  conversation, or were marked due one (lib/e2e.ts putBack, dueMoved): an Erevos from before
+   *  they could start one left it out, so each is due one, once. Missing in what was kept before it. */
+  anewFor?: string;
   /** The account's newer prekeys (lib/e2e.ts PREKEYS_EVERY), newest first, each its secret and
    *  bundle (base64) and when it was made (ms): contacts start their next conversations with the
    *  newest, and a first packet opens with any kept. Missing in what was kept before them. */
@@ -764,6 +778,9 @@ function checkedContact(value: unknown): Contact | null {
     ...(isBase64(v.renew) && v.renew ? { renew: v.renew } : {}),
     ...(isTime(v.restartedAt) && v.restartedAt > 0 ? { restartedAt: v.restartedAt } : {}),
     ...(isTime(v.anewDue) && v.anewDue > 0 ? { anewDue: v.anewDue } : {}),
+    ...(isTime(v.offer) && v.offer > 0 ? { offer: v.offer } : {}),
+    ...(isTime(v.offeredAt) && v.offeredAt > 0 ? { offeredAt: v.offeredAt } : {}),
+    ...(isTime(v.offerTaken) && v.offerTaken > 0 ? { offerTaken: v.offerTaken } : {}),
     ...(Array.isArray(v.chains) && v.chains.some(isChain) ? { chains: v.chains.filter(isChain).slice(0, MAX_CHAINS) } : {}),
     ...(isTime(v.sendAgain) ? { sendAgain: v.sendAgain } : {}),
     ...(isCount(v.dv) ? { dv: v.dv } : {}),
@@ -998,6 +1015,7 @@ function checked(value: unknown): E2EData {
     contacts,
     seen: Array.isArray(v.seen) ? v.seen.filter(isHex) : [],
     restore: isHex(v.restore) && v.restore.length === 32 ? v.restore : '',
+    ...(isHex(v.anewFor) && v.anewFor.length === 32 ? { anewFor: v.anewFor } : {}),
     ...(Array.isArray(v.prekeys) ? { prekeys: v.prekeys.map(checkedPrekeys).filter((p): p is Prekeys => p !== null).slice(0, MAX_PREKEYS) } : {}),
     ...(isBase64(v.endpoint) && v.endpoint ? { endpoint: v.endpoint } : {}),
     ...(own ? { own } : {}),

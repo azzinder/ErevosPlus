@@ -10,9 +10,10 @@
 // Run with: npm run check
 /// <reference types="node" />
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-import { chatText, exportName } from '../lib/chat-export';
+import { chatText, exportAsked, exportName, importedWritten } from '../lib/chat-export';
 import { handForward, takeForward } from '../lib/forward';
 import { firstLink, fitPreview, pageInfo } from '../lib/link-preview';
 import { acts, carriedOf, checkedCard, checkedChoices, checkedPlace, checkedPoll, choose, contentOf, EDIT_FOR, editableWords, geoLink, joinedText, MAX_CARD, MAX_EDIT, placeWords, pollOf, pollOpen, pollWords, stillEditable, tally, threadRoots, threadSizes, toCarry } from '../lib/chat-parts';
@@ -213,6 +214,76 @@ test('a group written out names who wrote each message, and each reaction and vo
   );
   assert.deepEqual(text.split('\n').slice(3), ['2026-10-18', '09:15  Bob: [Poll: Tea?]', '         Yes', '         No: Bob, You', '09:16  You: ok', '       👍 Carol  ❤️ Bob', '']);
   assert.ok(text.startsWith('Chat with Friends, written out of Erevos'));
+});
+
+test('what was imported into a chat is written out with it, each message saying where it came from, and one with no time keeps its place', () => {
+  const day = Date.UTC(2026, 9, 18, 9, 15);
+  const minute = 60_000;
+  const left = (kinds: string) => kinds.split(',').filter(Boolean).join(', ');
+  const imported = importedWritten(
+    [
+      { at: 0, sender: 'Anna', text: 'before any time', media: '', mine: false, via: 'Viber' },
+      { at: day, sender: 'Anna', text: 'from Viber', media: 'video', files: [{ kind: 'photo', name: 'sea.jpg' }, { kind: 'file', name: 'list.pdf' }], mine: false, via: 'Viber' },
+      { at: 0, sender: 'Me', text: 'no time, after it', media: '', mine: true, via: 'Viber' },
+      { at: day + 2 * minute, sender: '', text: 'from Telegram', media: '', mine: false, via: 'Telegram' },
+    ],
+    left,
+  );
+  const text = chatText([...imported, { mine: true, at: day + minute, text: 'in Erevos' }], 'Anna K', Date.UTC(2026, 9, 19, 14, 3));
+  assert.deepEqual(text.split('\n').slice(2), [
+    '',
+    '       Anna (Viber): before any time',
+    '',
+    '2026-10-18',
+    '09:15  Anna (Viber): [Photo: sea.jpg]',
+    '09:15  Anna (Viber): [File: list.pdf]',
+    '09:15  Anna (Viber): [video, not imported]',
+    '09:15  Anna (Viber): from Viber',
+    '       You (Viber): no time, after it',
+    '09:16  You: in Erevos',
+    '09:17  Anna K (Telegram): from Telegram',
+    '',
+  ]);
+  // An imported chat written out on its own says no messenger on each line.
+  const alone = chatText(importedWritten([{ at: day, sender: 'Anna', text: 'hi', media: '', mine: false }], left), 'Anna', day);
+  assert.deepEqual(alone.split('\n').slice(3), ['2026-10-18', '09:15  Anna: hi', '']);
+});
+
+test('the question before a chat is written out says more for a hidden chat and for one with imported messages', () => {
+  const plain = exportAsked();
+  assert.match(plain, /not encrypted/);
+  assert.doesNotMatch(plain, /hidden|imported into/);
+  assert.match(exportAsked({ imported: true }), /imported into this chat from another messenger is written out with it\.$/);
+  // A hidden chat's file shows it is there: said before all else, in a paragraph of its own.
+  const hidden = exportAsked({ hidden: true, imported: true });
+  assert.equal(hidden, `This chat is among hidden chats: the file, outside Erevos, shows that the chat exists, and Erevos cannot hide or delete it there.\n\n${exportAsked({ imported: true })}`);
+  assert.equal(exportAsked({ hidden: true }).split('\n\n')[1], plain);
+  // Every chat's own screen asks it so: a contact's and a group's, hidden or not, with what was
+  // imported; one on another network; and an imported chat's own.
+  const source = (file: string) => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
+  assert.match(source('app/chat.tsx'), /exportAsked\(\{ hidden: !!hiddenKey, imported: brought\.length > 0 \}\)/);
+  assert.doesNotMatch(source('app/chat.tsx'), /!hiddenKey \? \(\s*<>\s*<View style=\{styles\.rule\} \/>\s*<DetailRow title=\{t\('Export chat'\)\}/);
+  assert.match(source('components/group-messages.tsx'), /exportAsked\(\{ hidden: !!where\.at\.hidden \}\)/);
+  assert.match(source('components/chat-history.tsx'), /exportAsked\(\{ hidden \}\)/);
+  for (const screen of ['app/matrix-chat.tsx', 'app/nostr-chat.tsx', 'app/xmpp-chat.tsx']) {
+    assert.match(source(screen), /hidden=\{where !== 'space'\}/);
+    assert.doesNotMatch(source(screen), /exportable/);
+  }
+  assert.match(source('app/imported.tsx'), /<TextButton title=\{t\('Export chat'\)\} onPress=\{exportChat\} \/>/);
+});
+
+test('what a save that never ended left unencrypted in the cache goes as Erevos starts', () => {
+  const source = (file: string) => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
+  const save = source('lib/save-file.ts');
+  // Every save, a chat written out too, is written first in a folder of that name: only those go,
+  // and never one being written now.
+  assert.match(save, /const SAVING = 'erevos-save-';/);
+  assert.match(save, /new Directory\(Paths\.cache, `\$\{SAVING\}\$\{toHex\(randomBytes\(8\)\)\}`\)/);
+  assert.match(save, /export function clearUnsaved\(\): void \{\s*try \{\s*for \(const entry of Paths\.cache\.list\(\)\) \{\s*if \(entry instanceof Directory && entry\.name\.startsWith\(SAVING\) && !writing\.has\(entry\.uri\)\) entry\.delete\(\);/);
+  assert.match(save, /const name = freeName\(named, taken\);\s*clearUnsaved\(\);/);
+  // As Erevos starts, before anything is unlocked; on a computer no copy is kept on the way.
+  assert.match(source('app/_layout.tsx'), /useEffect\(\(\) => \{\s*if \(Platform\.OS === 'android'\) clearCameraCache\(\);\s*clearUnsaved\(\);\s*\}, \[\]\);/);
+  assert.match(source('lib/save-file.web.ts'), /export function clearUnsaved\(\): void \{\}/);
 });
 
 test('a preview is of the first https link, from what its page says of itself', () => {

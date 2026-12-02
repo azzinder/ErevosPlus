@@ -257,8 +257,9 @@ conversa do Matrix guarda (abaixo da busca, **Carregar mensagens anteriores** tr
 o topo da conversa faz), as de uma conversa do XMPP ou do Nostr, e }cada SMS e MMS da conversa no celular; ir para um
 SMS mais antigo carrega a conversa até ele. Nada do que você digita na busca sai do celular. Fotos e arquivos aparecem
 na lista, e um toque leva a cada um na conversa, onde um toque o traz do servidor dele como antes, então nenhum
-servidor sabe quais você olhou; as imagens de um MMS aparecem na própria lista. **Exportar conversa** escreve a
-conversa como para um contato, depois da mesma pergunta; as conversas de um lugar oculto não são exportadas.
+servidor sabe quais você olhou; as imagens de um MMS aparecem na própria lista. **Exportar conversa** escreve a conversa
+como para um contato, depois da mesma pergunta; a de um lugar oculto também, depois de a pergunta dizer que o arquivo
+mostra que a conversa existe.
 
 Uma boa primeira hora:
 
@@ -1077,9 +1078,11 @@ Como o nome, ela fica neste celular, selada com a conversa. **Igual ao app** dev
 Para guardar uma conversa fora do Erevos, toque no nome dela e depois em **Exportar conversa**: as mensagens dela vão
 para um arquivo de texto, cada dia sob a sua data e cada mensagem com o horário e quem a escreveu, salvo na pasta que
 você escolher (num computador, onde você escolher). O arquivo não é criptografado: qualquer pessoa que o tenha, ou
-qualquer app que leia essa pasta, pode lê-lo. Fotos, arquivos e mensagens de voz só são nomeados, as mensagens que
-desaparecem ficam de fora, e as conversas ocultas não são exportadas, para que nenhum arquivo fora do Erevos mostre que
-elas estão ali.
+qualquer app que leia essa pasta, pode lê-lo. Fotos, arquivos e mensagens de voz só são nomeados, e as mensagens que
+desaparecem ficam de fora. O que foi importado para a conversa de outro app de mensagens é gravado junto com ela, e cada
+mensagem diz de onde veio; uma conversa importada tem **Exportar conversa** também na própria tela. Uma conversa oculta
+também pode ser exportada: a pergunta diz primeiro que o arquivo, fora do Erevos, mostra que a conversa existe, e que o
+Erevos não pode escondê-lo nem apagá-lo lá.
 
 **Por quê:** uma mensagem que desaparece fica de fora, e uma citação dela também, porque quem a enviou queria que ela
 desaparecesse, não que ficasse num arquivo.
@@ -3904,7 +3907,15 @@ senha própria antes de sair do Erevos, então o lugar que o guarda não lê nad
   nova criptografada com ele, no máximo uma vez por hora, e as mensagens que já estão na conversa ficam como estão. Nas
   conversas ocultas, quando o servidor não pode ser alcançado, a primeira mensagem da conversa nova vai também pelos
   servidores Nostr do contato. Uma conversa movida do espaço para as conversas ocultas dele começa a conversa nova com a
-  chave do espaço, então o número de segurança dela continua o mesmo. Com um contato cujo {=Erevos} é mais antigo, peça de
+  chave do espaço, então o número de segurança dela continua o mesmo.
+  Onde as chaves que cada telefone guarda do outro são antigas demais para começar com elas, como depois de um backup
+  mais antigo que as chaves mais novas de um telefone, ou numa conversa movida para as conversas ocultas há muito tempo,
+  cada telefone também dá sozinho ao outro as suas chaves mais novas, fora da conversa, assim que uma mensagem do outro
+  não abre, e a conversa nova começa com elas, desde que os dois telefones tenham um Erevos que faça isso. As conversas
+  ocultas fazem tudo isso só enquanto estão abertas, a não ser que **Receber quando fechadas** esteja ligado.
+  Enquanto uma conversa faz isso, os **Detalhes** dela dizem numa linha em que ponto está neste telefone: o que ainda
+  falta acontecer, ou a que horas começou pela última vez uma conversa nova ou deu as suas chaves, por um dia depois.
+  Com um contato cujo {=Erevos} é mais antigo, peça de
   novo o link de contato dele. Antes de
   uma conversa restaurada escrever de novo, as conversas dela pulam adiante das chaves que podem ter usado desde o
   backup, para que nenhuma chave sele duas mensagens: uma selada duas vezes deixaria quem guardou os dois pacotes ler os

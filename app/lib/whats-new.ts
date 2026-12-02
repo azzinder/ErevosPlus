@@ -30,6 +30,29 @@ export const NEXT: Changes = {
 
 export const VERSIONS: WhatsNew[] = [
   {
+    version: '3.1.0-rc.8',
+    forYou: [
+      mark("**Release candidate 8**: Erevos+ with everything Erevos 3.0.0-rc.8 brought: a chat whose two phones held only keys the other had thrown away heals by itself, each phone giving the other its newest keys, a chat's Details say where that stands, and Export chat works in every chat, hidden ones and what was imported too. Both phones need this version."),
+    ],
+    underTheHood: [],
+  },
+  {
+    version: '3.2.0-rc.8',
+    forYou: [
+      mark("**Release candidate 8**: Erevos Lite with what Erevos 3.0.0-rc.8 brought to its chats: a chat whose two phones held only keys the other had thrown away heals by itself, each phone giving the other its newest keys, a chat's Details say where that stands, and Export chat works in every chat, hidden ones and what was imported too. Both phones need this version."),
+    ],
+    underTheHood: [],
+  },
+  {
+    version: '3.0.0-rc.8',
+    forYou: [
+      mark("**A chat heals by itself even where both phones' keys for a new conversation were too old**: when a message stops opening, as after a restore, each phone now also gives the other its newest keys by itself, outside the conversation, so the new encrypted conversation starts even where the keys each held of the other had long been thrown away, as in a chat moved into hidden chats months ago. Both phones need this version. While it does, the chat's **Details** say where it stands. See [Backups](#backup)."),
+      mark("**Export chat for every chat, with what was imported**: **Export chat** now also writes out what was imported into a chat from Telegram, WhatsApp or Viber, an imported chat has it on its own screen, and hidden chats can be exported too, after a question that says the file shows the chat exists. See [Imported chats](#import)."),
+      mark("**A hidden chat on a restored phone heals without waiting**: a chat moved into hidden chats, on a phone whose backup was put back before 3.0.0-rc.7, now starts its new encrypted conversation by itself the first time you open its hidden chats after the update, instead of waiting for a message from the other phone, and sends again its messages of the last two weeks that still have one tick (✓). See [Backups](#backup)."),
+    ],
+    underTheHood: [],
+  },
+  {
     version: '3.1.0-rc.7',
     forYou: [
       mark("**Release candidate 7**: Erevos+ with everything Erevos 3.0.0-rc.7 brought: Ways that say in a word whether messages go and what to do first, a line on home that says whether the phone is ready to receive with Erevos+ closed, a card on Backups with the last confirmed backup and a restore test, three lists before a restore that say what comes back, a small Why? with the guide's own answer, chats moved into hidden chats that heal themselves, and a long chat's details that open at once."),
