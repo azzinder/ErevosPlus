@@ -274,6 +274,13 @@ Server holt, sodass kein Server erfährt, welche du dir angesehen hast; die Bild
 Liste. **Chat exportieren** schreibt den Chat wie bei einem Kontakt heraus, nach derselben Frage; auch den Chat eines
 versteckten Ortes, nachdem die Frage gesagt hat, dass die Datei zeigt, dass es den Chat gibt.
 
+[+] **Auch bei Telegram, Signal, Session und Messenger:** Ein Chat dort hat **Chat exportieren** unter **Chat-Optionen**,
+nach derselben Frage. Die älteren Nachrichten eines Telegram-Chats werden zuerst von Telegram geholt, höchstens die
+letzten 5000, und es wird gesagt, wenn ältere dort geblieben sind; eine Nachricht mit ErevosGram-Verschlüsselung wird so
+geschrieben, wie dieses Telefon sie geöffnet hat, und eine, die es nie geöffnet hat, als gesperrte Nachricht. Von einem
+Signal-, Session- oder Messenger-Chat werden die Nachrichten geschrieben, die er hier zeigt, höchstens die letzten 400.
+Verschwindende Nachrichten bleiben draußen, wie es wollte, wer sie geschickt hat.
+
 Eine gute erste Stunde:
 
 1. Öffne **Einstellungen** → **Datenschutz und Sicherheit** → **Sperre und zweites Passwort** und lege ein Passwort

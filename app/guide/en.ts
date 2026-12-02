@@ -244,6 +244,12 @@ to each in the chat, where a tap fetches it from its server as before, so no ser
 an MMS's pictures show in the list itself. **Export chat** writes the chat out as for a contact, after the same
 question; a hidden place's chat too, once the question has said that the file shows the chat exists.
 
+[+] **On Telegram, Signal, Session and Messenger too:** a chat there has **Export chat** under **Chat options**, after the
+same question. A Telegram chat's older messages are fetched from Telegram first, its latest 5000 at most, and you are
+told when older ones stayed there; a message with ErevosGram encryption is written as this phone opened it, and one it
+never opened as a locked message. Of a Signal, Session or Messenger chat, the messages it shows here are written out,
+its latest 400 at most. Messages that disappear are left out, as whoever sent them meant them to go.
+
 A good first hour:
 
 1. Open **Settings** → **Privacy and security** → **Lock and second password** and set a password, so nobody who

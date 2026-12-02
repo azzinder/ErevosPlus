@@ -357,3 +357,31 @@ t('held keys replaced by a third identity before the choice: the keys whose numb
   assert.notDeepEqual(await outsider.shown(200, m.id, m.text, false).catch(() => null), { kind: 'text', text: 'to B still' });
   void forged;
 });
+
+t('what a message was opened to before is read without opening anything (Export chat)', async () => {
+  const { chat, a, b, bStore, read } = await pair();
+  await a.invite(100);
+  await read('b');
+  await b.accept(200);
+  await read('a');
+  await a.send(100, 'written out');
+  const sent = chat.msgs[chat.msgs.length - 1];
+  // Never opened on B: nothing is said of it, and nothing of B's is changed by asking.
+  const before = JSON.stringify(bStore.kept());
+  assert.equal(await b.openedBefore(200, sent.text), null);
+  assert.equal(JSON.stringify(bStore.kept()), before);
+  // Once the chat drew it, it is read from what was kept.
+  assert.deepEqual(await b.shown(200, sent.id, sent.text, false), { kind: 'text', text: 'written out' });
+  const after = JSON.stringify(bStore.kept());
+  assert.deepEqual(await b.openedBefore(200, sent.text), { kind: 'text', text: 'written out' });
+  assert.equal(JSON.stringify(bStore.kept()), after);
+  // An invitation never seen here, as an old one far back in the chat, is not taken by asking.
+  const other = await pair();
+  await other.a.invite(100);
+  const invitation = other.chat.msgs[0];
+  assert.equal(await b.openedBefore(200, invitation.text), null);
+  assert.equal(JSON.stringify(bStore.kept()), after);
+  assert.equal((await b.infos()).get(200)?.state, 'ACTIVE');
+  // Plain words are no wire text.
+  assert.equal(await b.openedBefore(200, 'hello'), null);
+});

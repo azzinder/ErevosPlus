@@ -364,6 +364,19 @@ export class TelegramSeal {
    * What a message of ours shows, opening it the first time it is seen. Null for text that is not
    * ours. Called for each message drawn and for each that comes in; opening happens once.
    */
+  /**
+   * What a message's wire text was opened to before, and nothing else: it opens nothing and changes
+   * nothing, so going through a chat's old messages to write it out (Export chat) can neither take
+   * an old invitation or first message again nor move the conversation. Null for one never opened here.
+   */
+  openedBefore(chatId: number, text: string): Promise<Shown | null> {
+    if (!isWire(text)) return Promise.resolve(null);
+    return this.run(async () => {
+      const kept = (await this.state()).chats[String(chatId)]?.msgs?.[wireKey(text)];
+      return kept ? describe(kept) : null;
+    });
+  }
+
   shown(chatId: number, messageId: number, text: string, outgoing: boolean): Promise<Shown | null> {
     if (!isWire(text)) return Promise.resolve(null);
     return this.run(async () => {

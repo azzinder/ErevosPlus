@@ -16,13 +16,27 @@ The eighth release candidate of Erevos+: Erevos 3.0.0-rc.8 with every network.
 
 - Everything Erevos 3.0.0-rc.8 brought (below), in Erevos+: a chat whose two phones no longer hold keys to start anew
   with heals by itself, each phone giving the other its newest keys outside the conversation (#96); a chat's
-  **Details** say where that stands; and **Export chat** for every Erevos chat, hidden ones and what was imported too
+  **Details** say where that stands; and **Export chat** for every chat, hidden ones and what was imported too
   (#98). Both phones need a release candidate 8.
+- Erevos+: **Export chat on Telegram, Signal, Session and Messenger too** (#98). A chat there has **Export chat** under
+  **Chat options**, after the same question as every export, a hidden place's warning first. A Telegram chat's older
+  messages are fetched from Telegram first, its latest 5000 at most, and the note says when older ones stayed there; a
+  message with ErevosGram encryption is written as this phone opened it, and one it never opened as a locked message.
+  Of a Signal, Session or Messenger chat, the messages it shows here are written out, its latest 400 at most, which is
+  all this phone can show of it. Messages that disappear are left out, photos and files are only named.
 
 ### Under the hood
 
 - Erevos+ 3.1.0-rc.8 merges Erevos main at 3.0.0-rc.8 and Erevos Lite 3.2.0-rc.8 (`31fc9107`), with ws 7.5.14 and
   terser 5.51.4, so `npm audit` passes again. The guide keeps Erevos+'s own wording where it names Erevos.
+- `lib/network-export.ts` asks and saves, `lib/chat-history-plus.ts` turns Telegram's and the engines' messages into
+  what `lib/chat-export.ts` writes out. `telegramWritten` (`lib/telegram-store.ts`) asks Telegram for the older pages
+  without putting them into the chat's own list, so the thread does not draw thousands of messages, and reads what a
+  message with ErevosGram encryption was opened to before with `openedBefore` (`lib/telegram-seal.ts`), which opens
+  nothing and changes nothing: an old invitation or first message far back in a chat is not taken again by an export.
+  A Telegram message that deletes itself (`self_destruct_type`, `auto_delete_in`) and a Signal or Session one that
+  disappears (`expiresIn`, which the engines already sent) are now marked as they are read, to be left out. Checks in
+  `checks/network-export.check.ts` and `checks/telegram-seal.check.ts`.
 
 ## 3.2.0-rc.8 (2026-12-02)
 

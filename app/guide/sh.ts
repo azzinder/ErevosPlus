@@ -254,6 +254,12 @@ gdje ga dodir donosi s njegovog servera kao i prije, pa nijedan server ne saznaj
 se na samom popisu. **Izvezi razgovor** ispisuje razgovor kao za kontakt, nakon istog pitanja; i razgovor skrivenog
 mjesta, nakon što pitanje kaže da datoteka pokazuje da razgovor postoji.
 
+[+] **I na Telegramu, Signalu, Sessionu i Messengeru:** razgovor tamo ima **Izvezi razgovor** u **Opcijama razgovora**,
+nakon istog pitanja. Starije poruke Telegram razgovora prvo se preuzimaju s Telegrama, najviše posljednjih 5000, i kaže
+vam se kad su starije ostale tamo; poruka s ErevosGram šifriranjem zapisuje se onako kako ju je ovaj telefon otvorio, a
+ona koju nikad nije otvorio kao zaključana poruka. Od razgovora na Signalu, Sessionu ili Messengeru zapisuju se poruke
+koje ovdje pokazuje, najviše posljednjih 400. Poruke koje nestaju ostaju vani, kako je htio onaj ko ih je poslao.
+
 Dobar prvi sat:
 
 1. Otvorite **Postavke** → **Privatnost i sigurnost** → **Zaključavanje i druga lozinka** i postavite lozinku, kako

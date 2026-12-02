@@ -262,6 +262,13 @@ server sa quali hai guardato; le immagini di un MMS si vedono nell’elenco stes
 per un contatto, dopo la stessa domanda; anche la chat di un luogo nascosto, dopo che la domanda ha detto che il file
 mostra che la chat esiste.
 
+[+] **Anche su Telegram, Signal, Session e Messenger:** una chat lì ha **Esporta chat** in **Opzioni della chat**, dopo la
+stessa domanda. I messaggi più vecchi di una chat Telegram vengono prima presi da Telegram, al massimo gli ultimi 5000, e
+ti viene detto quando ne sono rimasti lì di più vecchi; un messaggio con crittografia ErevosGram è scritto come questo
+telefono l’ha aperto, e uno che non ha mai aperto, come messaggio bloccato. Di una chat Signal, Session o Messenger
+vengono scritti i messaggi che mostra qui, al massimo gli ultimi 400. I messaggi che scompaiono restano fuori, come ha
+voluto chi li ha inviati.
+
 Una buona prima ora:
 
 1. Apri **Impostazioni** → **Privacy e sicurezza** → **Blocco e seconda password** e imposta una password, così nessuno

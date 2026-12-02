@@ -261,6 +261,13 @@ servidor sabe quais você olhou; as imagens de um MMS aparecem na própria lista
 como para um contato, depois da mesma pergunta; a de um lugar oculto também, depois de a pergunta dizer que o arquivo
 mostra que a conversa existe.
 
+[+] **No Telegram, Signal, Session e Messenger também:** uma conversa ali tem **Exportar conversa** em **Opções da
+conversa**, depois da mesma pergunta. As mensagens mais antigas de uma conversa do Telegram são buscadas primeiro no
+Telegram, no máximo as 5000 últimas, e você é avisado quando ficaram lá outras mais antigas; uma mensagem com criptografia
+ErevosGram é escrita como este celular a abriu, e uma que ele nunca abriu, como mensagem bloqueada. De uma conversa do
+Signal, do Session ou do Messenger, são escritas as mensagens que ela mostra aqui, no máximo as 400 últimas. As mensagens
+que desaparecem ficam de fora, como quis quem as enviou.
+
 Uma boa primeira hora:
 
 1. Abra **Configurações** → **Privacidade e segurança** → **Bloqueio e segunda senha** e defina uma senha, para que

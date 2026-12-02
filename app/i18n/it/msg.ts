@@ -102,4 +102,7 @@ export const msgText: Record<string, string> = {
   "Signal, if the backup has it: the photos and files of its old chats, its keys and its safety numbers.": "Signal, se il backup lo ha: le foto e i file delle sue vecchie chat, le sue chiavi e i suoi codici di sicurezza.",
   "Telegram, if the backup has it: each space is signed in again as it opens, and its chats come again from Telegram. On the old phone delete the app without signing out: signing out there signs this phone out too.": "Telegram, se il backup lo ha: ogni spazio accede di nuovo quando si apre, e le sue chat tornano da Telegram. Sul vecchio telefono elimina l’app senza uscire: uscire lì fa uscire anche questo telefono.",
   "Messenger, if the backup has it: it is signed in again once the first space opens, and its chats come again from Meta. On the old phone delete the app without signing out.": "Messenger, se il backup lo ha: accede di nuovo appena si apre il primo spazio, e le sue chat tornano da Meta. Sul vecchio telefono elimina l’app senza uscire.",
+  "Older messages are fetched from Telegram first, the latest {n} at most.": "I messaggi più vecchi vengono prima presi da Telegram, al massimo gli ultimi {n}.",
+  "Of a {network} chat, the messages it shows here are written out: its latest {n} at most.": "Di una chat {network} vengono scritti i messaggi che mostra qui: al massimo i suoi ultimi {n}.",
+  "Only the latest {n} messages were written out: the older ones are still on Telegram.": "Sono stati scritti solo gli ultimi {n} messaggi: i più vecchi sono ancora su Telegram.",
 };

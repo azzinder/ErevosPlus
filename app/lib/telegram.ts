@@ -129,6 +129,8 @@ export type TgMessage = {
   poll?: TgPoll;
   location?: { lat: number; lon: number };
   contact?: { name: string; phone: string; userId?: number };
+  /** It deletes itself: a secret chat's timer, a photo to see once, or the chat's own auto-delete. Left out of Export chat. */
+  vanishes?: true;
 };
 
 export type TgChatType = 'private' | 'secret' | 'group' | 'channel';
@@ -407,6 +409,7 @@ export function readMessage(state: TgState, v: unknown): TgMessage | null {
     ...interaction(m.interaction_info),
     ...(m.forward_info ? (forwardOf(m.forward_info) ? { forward: forwardOf(m.forward_info) } : {}) : {}),
     ...(m.is_pinned === true ? { pinned: true as const } : {}),
+    ...(m.self_destruct_type || num(m.auto_delete_in) > 0 ? { vanishes: true as const } : {}),
     ...laterOf(m.scheduling_state),
   };
 }

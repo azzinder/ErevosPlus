@@ -263,6 +263,13 @@ servidor como antes, así ningún servidor sabe cuáles miraste; las imágenes d
 **Exportar chat** escribe el chat como para un contacto, tras la misma pregunta; también el chat de un lugar oculto,
 después de que la pregunta diga que el archivo muestra que el chat existe.
 
+[+] **También en Telegram, Signal, Session y Messenger:** un chat de esas redes tiene **Exportar chat** en **Opciones del
+chat**, tras la misma pregunta. Los mensajes más antiguos de un chat de Telegram se traen primero de Telegram, como mucho
+los 5000 últimos, y se te dice cuándo quedaron allí otros más antiguos; un mensaje con cifrado ErevosGram se escribe como
+lo abrió este teléfono, y uno que nunca abrió, como mensaje bloqueado. De un chat de Signal, Session o Messenger se
+escriben los mensajes que muestra aquí, como mucho los 400 últimos. Los mensajes que desaparecen quedan fuera, como quiso
+quien los envió.
+
 Una buena primera hora:
 
 1. Abre **Ajustes** → **Privacidad y seguridad** → **Bloqueo y segunda contraseña** y pon una contraseña, para que nadie

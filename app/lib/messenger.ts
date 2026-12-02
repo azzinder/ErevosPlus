@@ -63,6 +63,8 @@ export type MsgMessage = {
   replyTo: MsgQuote | null;
   /** Person key → emoji. */
   reactions: Record<string, string>;
+  /** Signal, Session: it disappears, this many seconds after it was sent or read. Left out of Export chat. */
+  expiresIn?: number;
 };
 
 export type MsgState = {
@@ -201,6 +203,7 @@ function message(raw: Record<string, unknown>, before?: MsgMessage): MsgMessage 
     attachments: attachments(raw.attachments),
     replyTo: reply ? { id: str(reply.id), text: str(reply.text), sender: str(reply.sender), name: str(reply.name) } : null,
     reactions: before?.reactions ?? {},
+    ...(num(raw.expiresIn) > 0 ? { expiresIn: num(raw.expiresIn) } : {}),
   };
 }
 

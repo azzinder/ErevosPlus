@@ -581,6 +581,48 @@ export async function telegramOlder(chatId: number): Promise<number> {
   return added;
 }
 
+/** A page of a chat's history as Export chat asks for it. */
+export const EXPORT_PAGE = 100;
+
+/**
+ * A chat's messages to write it out (Export chat, app/telegram-chat.tsx): those the chat has here,
+ * and the older ones asked of Telegram a page at a time, `most` in all at most. The older ones are
+ * not put into the chat's own list, so the thread does not draw thousands of them. `whole` is
+ * false when older ones were left on Telegram. A message with ErevosGram encryption says what it
+ * was opened to before (`shown`, by its id); one never opened here is not opened now, as that could
+ * take an old invitation again (lib/telegram-seal.ts openedBefore): it is written as locked.
+ */
+export async function telegramWritten(chatId: number, most: number): Promise<{ messages: TgMessage[]; shown: Map<number, Shown>; whole: boolean }> {
+  const it = need();
+  const list = [...(it.state.messages[chatId] ?? [])];
+  const known = new Set(list.map((m) => m.id));
+  let from = list.reduce((least, m) => (least === 0 || m.id < least ? m.id : least), 0);
+  let whole = false;
+  while (list.length < most) {
+    const page = await request(it, { '@type': 'getChatHistory', chat_id: chatId, from_message_id: from, offset: 0, limit: EXPORT_PAGE, only_local: false });
+    let added = 0;
+    for (const v of (page.messages as unknown[] | undefined) ?? []) {
+      const m = readMessage(it.state, v);
+      if (!m || known.has(m.id)) continue;
+      known.add(m.id);
+      list.push(m);
+      added++;
+      if (from === 0 || m.id < from) from = m.id;
+    }
+    if (added === 0) {
+      whole = true;
+      break;
+    }
+  }
+  list.sort((a, b) => a.id - b.id);
+  const shown = new Map<number, Shown>();
+  for (const m of list) {
+    if (m.kind !== 'text' || !isWire(m.text)) continue;
+    shown.set(m.id, it.shown.get(`${chatId}:${m.id}`) ?? (await it.seal.openedBefore(chatId, m.text).catch(() => null)) ?? { kind: 'unreadable' });
+  }
+  return { messages: list, shown, whole };
+}
+
 /** Marks messages read: Telegram tells the other side, as read receipts. */
 export async function telegramRead(chatId: number, ids: number[]): Promise<void> {
   if (ids.length === 0) return;

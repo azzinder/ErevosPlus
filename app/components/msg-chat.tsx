@@ -31,6 +31,8 @@ import { CAN_COPY, copyText } from '../lib/clipboard';
 import { t } from '../lib/i18n';
 import { callsOff, callsOffNote } from '../lib/modes';
 import { SERVICE_NAMES, type MsgMessage, type MsgService } from '../lib/messenger';
+import { msgHistory } from '../lib/chat-history-plus';
+import { exportNetworkChat } from '../lib/network-export';
 import { accountThroughTor } from '../lib/account-tor';
 import { messengerMedia, messengerMediaThroughTor, messengerNow, msgTorNow, msgDelete, msgNotifyOf, msgOpenChat, msgReact, msgReadChat, msgSetNotify, msgSend, msgSendFile, onMessengerChange, msgChatTor, msgSetChatTor, msgTryAgain, signalCallStart } from '../lib/messenger-store';
 import { callPermissions } from '../lib/call-permissions';
@@ -427,6 +429,22 @@ function MsgChat({ service }: { service: MsgService }) {
           {key ? (
             <OptionList title={t('This chat')}>
               <NetworkChatNotify notify={msgNotifyOf(service, key)} calls={service !== 'messenger' && !chat?.group} onChange={(next) => msgSetNotify(service, key, next)} />
+              {/* Export chat, as every other chat has it (lib/network-export.ts): the messages the chat shows here. */}
+              <Button
+                title={t('Export chat')}
+                kind="secondary"
+                compact
+                onPress={() => {
+                  setMore(false);
+                  const name = chat?.name || SERVICE_NAMES[service];
+                  void exportNetworkChat({
+                    network: SERVICE_NAMES[service],
+                    name,
+                    read: async () => ({ messages: msgHistory(messengerNow(service).messages[key] ?? [], name, !!chat?.group), whole: true }),
+                    say: setNote,
+                  });
+                }}
+              />
             </OptionList>
           ) : null}
           {/* «Through Tor»: each service has one connection for all its chats, so it takes the whole account (lib/account-tor.ts). */}

@@ -49,6 +49,8 @@ import { CAN_PLACE } from '../lib/place';
 import type { Place } from '../lib/chat-parts';
 import { contactContent, locationContent } from '../lib/telegram-shares';
 import { chatList, nameOf, type TgMessage } from '../lib/telegram';
+import { telegramHistory, TELEGRAM_MOST } from '../lib/chat-history-plus';
+import { exportNetworkChat } from '../lib/network-export';
 import type { TgCan, TgMediaKind, TgQuiz, TgSticker } from '../lib/telegram-store';
 import type { SealInfo, Shown } from '../lib/telegram-seal';
 import {
@@ -104,6 +106,7 @@ import {
   telegramSetChatNotify,
   telegramChatNotify,
   telegramShown,
+  telegramWritten,
   telegramVerified,
   telegramUseHeld,
   telegramTryAgain,
@@ -1212,6 +1215,25 @@ function TelegramChat() {
                 onPress={() => {
                   setMore(false);
                   router.push({ pathname: '/telegram-info', params: { id: String(chatId), ...whereParams(where, keptHere) } });
+                }}
+              />
+              {/* Export chat, as every other chat has it (lib/network-export.ts): its older messages are fetched first, and a hidden one's warning comes first. */}
+              <Button
+                title={t('Export chat')}
+                kind="secondary"
+                compact
+                onPress={() => {
+                  setMore(false);
+                  void exportNetworkChat({
+                    network: 'Telegram',
+                    name: chat.title,
+                    hidden: where !== 'space' || keptHere,
+                    read: async () => {
+                      const all = await telegramWritten(chatId, TELEGRAM_MOST);
+                      return { messages: telegramHistory(all.messages, all.shown, (sender) => nameOf(state, sender), group), whole: all.whole };
+                    },
+                    say: setNote,
+                  });
                 }}
               />
             </OptionList>

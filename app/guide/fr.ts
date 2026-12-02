@@ -273,6 +273,13 @@ n’apprend lesquels tu as regardés ; les images d’un MMS s’affichent dans 
 l’écrit comme pour un contact, après la même question ; celle d’un emplacement masqué aussi, une fois que la question a
 dit que le fichier montre que la discussion existe.
 
+[+] **Sur Telegram, Signal, Session et Messenger aussi :** une discussion y a **Exporter la discussion** dans **Options de
+la discussion**, après la même question. Les messages plus anciens d’une discussion Telegram sont d’abord récupérés de
+Telegram, les 5000 derniers au plus, et il est dit quand de plus anciens y sont restés ; un message chiffré par ErevosGram
+est écrit tel que ce téléphone l’a ouvert, et un message qu’il n’a jamais ouvert, comme message verrouillé. D’une
+discussion Signal, Session ou Messenger, les messages qu’elle montre ici sont écrits, les 400 derniers au plus. Les
+messages éphémères sont laissés de côté, comme l’a voulu qui les a envoyés.
+
 Une bonne première heure :
 
 1. Ouvre **Réglages** → **Confidentialité et sécurité** → **Verrou et second mot de passe** et définis un mot de passe,
