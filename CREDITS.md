@@ -65,7 +65,7 @@ Every package the lockfiles hold, by part of Erevos, with its version, its licen
 
 ### The app's JavaScript packages
 
-Everything in `app/package-lock.json` that is not only for development: the packages the app is made of, and the tools Expo builds it with. 604 packages.
+Everything in `app/package-lock.json` that is not only for development: the packages the app is made of, and the tools Expo builds it with. 605 packages.
 
 | Package | Version | Licence |
 | --- | --- | --- |
@@ -460,6 +460,7 @@ Everything in `app/package-lock.json` that is not only for development: the pack
 | [lodash.throttle](https://github.com/lodash/lodash) | 4.1.1 | MIT |
 | [log-symbols](https://github.com/sindresorhus/log-symbols) | 2.2.0 | MIT |
 | [loose-envify](https://github.com/zertosh/loose-envify) | 1.4.0 | MIT |
+| [lottie-web](https://github.com/airbnb/lottie-web) | 5.12.2 | MIT |
 | [lru-cache](https://github.com/isaacs/node-lru-cache) | 5.1.1 | ISC |
 | [lru-cache](https://github.com/isaacs/node-lru-cache) | 10.4.3 | ISC |
 | [math-intrinsics](https://github.com/es-shims/math-intrinsics) | 1.1.0 | MIT |
@@ -676,7 +677,7 @@ Everything in `app/package-lock.json` that is not only for development: the pack
 
 ### The computer app
 
-Electron, which the computer app runs on, and the packages it needs (`desktop/package-lock.json`). The tools that pack the app (electron-builder) are not part of it. 13 packages.
+Electron, which the computer app runs on, and the packages it needs (`desktop/package-lock.json`). The tools that pack the app (electron-builder) are not part of it. 14 packages.
 
 | Package | Version | Licence |
 | --- | --- | --- |
@@ -687,6 +688,7 @@ Electron, which the computer app runs on, and the packages it needs (`desktop/pa
 | electron | 44.10.0 | MIT |
 | env-paths | 3.0.0 | MIT |
 | [graceful-fs](https://github.com/isaacs/node-graceful-fs) | 4.2.11 | ISC |
+| koffi | 2.16.3 | MIT |
 | [ms](https://github.com/vercel/ms) | 2.1.3 | MIT |
 | [progress](https://github.com/visionmedia/node-progress) | 2.0.3 | MIT |
 | [semver](https://github.com/npm/node-semver) | 7.8.5 | ISC |

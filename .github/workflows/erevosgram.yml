@@ -317,7 +317,61 @@ jobs:
   # (app.erevos.plus), data folder and files (erevos-plus-…), installed beside Erevos. The web build
   # with its core, Erevos+'s (EREVOS_EDITION plus), with Element Call for Matrix calls, is handed to
   # the Windows job. No Mac until the stable release.
+  # TDLib for Telegram on a computer (scripts/build-tdlib-desktop.sh), from source at the phone's
+  # commit, OpenSSL and zlib inside it; on Ubuntu 22.04, so that it runs on older Linux systems too.
+  # Kept in the cache by its commit, so only the first run is long.
+  tdjson:
+    if: ${{ inputs.desktop && !inputs.bridge }}
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            system: linux
+            file: libtdjson.so
+          - os: windows-latest
+            system: windows
+            file: tdjson.dll
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 150
+    permissions:
+      contents: read
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - name: TDLib's commit
+        id: td
+        run: echo "commit=$(sed -n 's/^TD_COMMIT="\([0-9a-f]*\)"$/\1/p' scripts/build-tdlib.sh)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        id: cache
+        with:
+          path: desktop/tdjson
+          key: tdjson-${{ steps.td.outputs.commit }}-${{ matrix.system }}-x64-v1
+      - name: Build TDLib
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          if [ "${{ matrix.system }}" = linux ]; then
+            sudo apt-get update -q
+            sudo apt-get install -y -q gperf ninja-build cmake libssl-dev zlib1g-dev
+          else
+            export VCPKG_ROOT="$VCPKG_INSTALLATION_ROOT"
+          fi
+          scripts/build-tdlib-desktop.sh
+      - if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: desktop/tdjson
+          key: tdjson-${{ steps.td.outputs.commit }}-${{ matrix.system }}-x64-v1
+      - run: test -s "desktop/tdjson/${{ matrix.file }}" && sha256sum "desktop/tdjson/${{ matrix.file }}"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: tdjson-${{ matrix.system }}
+          path: desktop/tdjson/${{ matrix.file }}
+          retention-days: 1
+
   desktop-linux:
+    needs: tdjson
     if: ${{ inputs.desktop && !inputs.bridge }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -344,6 +398,8 @@ jobs:
         working-directory: app
         env:
           EXPO_PUBLIC_SHELL: electron
+          # Telegram, through TDLib in the shell (desktop/telegram.js).
+          EXPO_PUBLIC_TELEGRAM: "1"
         run: |
           npm ci
           node scripts/build-web-core.mjs
@@ -358,11 +414,21 @@ jobs:
           name: erevosplus-desktop-web
           path: desktop-web.tar.gz
           retention-days: 1
-      - name: Make it Erevos+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: tdjson-linux
+          path: desktop/tdjson
+      - name: Make it Erevos+, with Telegram
         working-directory: desktop
+        env:
+          EREVOS_TG_API_ID: ${{ secrets.EREVOS_TG_API_ID }}
+          EREVOS_TG_API_HASH: ${{ secrets.EREVOS_TG_API_HASH }}
         run: |
           npm ci
           node set-edition.mjs plus
+          node telegram-keys.mjs
+          # TDLib answers through koffi, as the app asks it (telegram.js).
+          node -e 'const k = require("koffi"); const td = k.load("tdjson/libtdjson.so"); const run = td.func("const char * td_execute(const char *)"); const a = JSON.parse(run(JSON.stringify({ "@type": "getOption", name: "version" }))); if (a["@type"] !== "optionValueString") { console.error(a); process.exit(1); } console.log("TDLib", a.value)'
       - name: Start it and wait for its first screen
         working-directory: desktop
         run: xvfb-run -a npx electron . --smoke --no-sandbox --plain-secrets
@@ -393,7 +459,7 @@ jobs:
           retention-days: 3
 
   desktop-windows:
-    needs: desktop-linux
+    needs: [tdjson, desktop-linux]
     runs-on: windows-latest
     timeout-minutes: 30
     permissions:
@@ -416,11 +482,20 @@ jobs:
       - run: |
           tar -xzf desktop-web.tar.gz -C desktop
           test -f desktop/web/core/erevos_ffi_bg.wasm
-      - name: Make it Erevos+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: tdjson-windows
+          path: desktop/tdjson
+      - name: Make it Erevos+, with Telegram
         working-directory: desktop
+        env:
+          EREVOS_TG_API_ID: ${{ secrets.EREVOS_TG_API_ID }}
+          EREVOS_TG_API_HASH: ${{ secrets.EREVOS_TG_API_HASH }}
         run: |
           npm ci
           node set-edition.mjs plus
+          node telegram-keys.mjs
+          node -e 'const k = require("koffi"); const td = k.load(require("path").resolve("tdjson/tdjson.dll")); const run = td.func("const char * td_execute(const char *)"); const a = JSON.parse(run(JSON.stringify({ "@type": "getOption", name: "version" }))); if (a["@type"] !== "optionValueString") { console.error(a); process.exit(1); } console.log("TDLib", a.value)'
       - name: Build the installer and the portable app
         working-directory: desktop
         run: npx electron-builder --win nsis portable --x64 --publish never -c.extraMetadata.version=$EREVOS_VERSION
@@ -449,7 +524,7 @@ jobs:
   # the release computer signed it: deploy/web/publish-android.sh <version> <user@server>. The
   # bridge carries no web app: Erevos+'s own release does.
   publish:
-    needs: [apk, web, desktop-linux, desktop-windows]
+    needs: [apk, web, tdjson, desktop-linux, desktop-windows]
     # The computer app's jobs run only with desktop on; without it they are skipped, not missed.
     if: >-
       ${{ !cancelled() && inputs.publish && needs.apk.result == 'success' && needs.web.result == 'success'

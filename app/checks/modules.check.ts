@@ -41,6 +41,12 @@ test('the phone and the SMS only on Android, the Collection on Android and in th
   const WEB = ['erevos', 'nostr', 'matrix', 'xmpp', 'collection'];
   assert.deepEqual(modulesHere('web', null), WEB);
   assert.deepEqual(modulesHere('web', 'electron'), WEB);
+  // Telegram on a computer only in the desktop app of a build with it (Erevos+): TDLib runs in its shell.
+  assert.ok(modulesHere('web', 'electron', true, 'plus').includes('telegram'));
+  assert.ok(!modulesHere('web', null, true, 'plus').includes('telegram'));
+  assert.ok(!modulesHere('web', 'sailfish', true, 'plus').includes('telegram'));
+  assert.ok(!modulesHere('web', 'electron', true, 'erevos').includes('telegram'));
+  for (const m of ['messenger', 'signal', 'session'] as const) assert.ok(!modulesHere('web', 'electron', true, 'plus').includes(m), m);
   assert.deepEqual(modulesHere('web', 'sailfish'), WEB);
   assert.deepEqual(modulesHere('android', 'electron'), ANDROID);
   // A backup made on Android, read in the desktop app, a browser or on Sailfish OS: the Collection stays on there.
@@ -48,10 +54,12 @@ test('the phone and the SMS only on Android, the Collection on Android and in th
     assert.deepEqual([...(parseModules('["phone","collection","erevos"]', modulesHere('web', shell)) ?? [])], ['erevos', 'collection']);
 });
 
-test('Telegram only in the ErevosGram build for Android, before the Collection', () => {
+test('Telegram only in a build with TDLib (Erevos+ for Android, and its desktop app), before the Collection', () => {
   assert.deepEqual(modulesHere('android', null, true), ['erevos', 'phone', 'sms', 'nostr', 'matrix', 'xmpp', 'telegram', 'collection']);
   assert.deepEqual(modulesHere('android', null, false), ANDROID);
-  assert.deepEqual(modulesHere('web', 'electron', true), ['erevos', 'nostr', 'matrix', 'xmpp', 'collection']);
+  assert.deepEqual(modulesHere('web', 'electron', true), ['erevos', 'nostr', 'matrix', 'xmpp', 'telegram', 'collection']);
+  assert.deepEqual(modulesHere('web', 'electron', false), ['erevos', 'nostr', 'matrix', 'xmpp', 'collection']);
+  assert.deepEqual(modulesHere('web', null, true), ['erevos', 'nostr', 'matrix', 'xmpp', 'collection']);
   assert.equal(screenModule('telegram-chat'), 'telegram');
   // Telegram alone is a way to chat.
   assert.deepEqual([...(parseModules(JSON.stringify({ on: ['telegram'], known: MODULES }), modulesHere('android', null, true)) ?? [])], ['telegram']);

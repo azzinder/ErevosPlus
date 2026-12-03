@@ -106,8 +106,9 @@ const { backupRequest, isBackupFile } = require('./backups');
 const { ChunkServer, ChunkTaker, addresses: chunkAddresses } = require('./chunks');
 const EDITION = require('./edition');
 const { Lan } = require('./lan');
-const { Plays } = require('./play');
+const { Plays, rangeOf } = require('./play');
 const { AGENT, Streams } = require('./stream');
+const { SLOT, Telegram, findTelegram } = require('./telegram');
 
 const ORIGIN = 'app://erevos';
 const CALL_ORIGIN = 'app://element-call';
@@ -759,6 +760,7 @@ async function wipe(request, url) {
   lan = null;
   plays?.clear();
   streams?.clear();
+  telegram?.quit();
   picked.clear();
   dropSaving();
   const where = url.searchParams.get('folder');
@@ -819,6 +821,152 @@ async function wipe(request, url) {
   return left ? new Response(`Some of ${EDITION.NAME}'s files could not be deleted.`, { status: 500 }) : new Response(null, { status: 204 });
 }
 
+// Telegram, in Erevos+ (telegram.js): TDLib, once a space asks for it; null where this build has none.
+let telegram;
+function telegramNow() {
+  if (telegram !== undefined) return telegram;
+  telegram = null;
+  const found = EDITION.PLUS ? findTelegram(__dirname, process.resourcesPath) : null;
+  if (found) {
+    try {
+      telegram = new Telegram(dataPath('telegram'), found.library, found.keys, app.getVersion());
+    } catch (e) {
+      console.warn('telegram:', e?.message);
+    }
+  }
+  return telegram;
+}
+// The token of the addresses Telegram's files are shown at (/__tgfile/<token>?p=…), new each start.
+const TG_FILES = crypto.randomBytes(16).toString('hex');
+// What is written for TDLib to send (a photo, a voice message, a sticker): deleted once a day old.
+const TG_OUT_KEEP = 24 * 60 * 60 * 1000;
+const TG_MOST = 2000 * 1024 * 1024;
+const TG_VIDEO = /\.(mp4|m4v|mov|webm|mkv)$/i;
+const TG_TYPES = {
+  ...TYPES,
+  '.jpeg': 'image/jpeg',
+  '.gif': 'image/gif',
+  '.webp': 'image/webp',
+  '.mp4': 'video/mp4',
+  '.m4v': 'video/mp4',
+  '.mov': 'video/quicktime',
+  '.webm': 'video/webm',
+  '.oga': 'audio/ogg',
+  '.m4a': 'audio/mp4',
+  '.tgs': 'application/octet-stream',
+  '.pdf': 'application/pdf',
+};
+
+/** A name for a file written for TDLib: only its own letters, as Telegram shows it. */
+const tgOutName = (name) => (typeof name === 'string' ? name.replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').slice(-120) : '') || 'file';
+
+function clearTelegramOut(now = Date.now()) {
+  const dir = dataPath('telegram-out');
+  let names = [];
+  try {
+    names = fs.readdirSync(dir);
+  } catch {
+    return;
+  }
+  for (const name of names) {
+    try {
+      const file = path.join(dir, name);
+      if (now - fs.statSync(file).mtimeMs > TG_OUT_KEEP) fs.rmSync(file, { force: true });
+    } catch {
+      // Tried again with the next one written.
+    }
+  }
+}
+
+/**
+ * The page's Telegram (app/modules/erevos-telegram/index.web.ts): ?op= info, updates (?after=,
+ * waiting a while), open, send, close, wipe, signIn, putSignIn of a slot; out writes a file for
+ * TDLib to send; pick asks for one, which TDLib then reads where it lies.
+ */
+async function telegramRequest(request, url) {
+  const tg = telegramNow();
+  if (!tg) return new Response('Telegram is not in this app.', { status: 404 });
+  const op = url.searchParams.get('op');
+  const slot = url.searchParams.get('slot') ?? '';
+  if (op === 'info') return Response.json({ slots: tg.slots(), files: `${ORIGIN}/__tgfile/${TG_FILES}` });
+  if (op === 'updates') return Response.json(await tg.updatesAfter(Number(url.searchParams.get('after')) || 0));
+  if (op === 'out' && request.method === 'PUT') {
+    const bytes = Buffer.from(await request.arrayBuffer());
+    if (bytes.length > TG_MOST) return new Response('', { status: 413 });
+    clearTelegramOut();
+    const file = dataPath('telegram-out', `${crypto.randomBytes(8).toString('hex')}-${tgOutName(url.searchParams.get('name'))}`);
+    fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
+    fs.writeFileSync(file, bytes, { mode: 0o600 });
+    return Response.json({ path: file });
+  }
+  if (op === 'pick') {
+    const most = Math.min(Number(url.searchParams.get('most')) || TG_MOST, TG_MOST);
+    const result = await dialog.showOpenDialog(window ?? undefined, { properties: ['openFile'] });
+    const chosen = result.canceled ? undefined : result.filePaths[0];
+    if (!chosen) return new Response('', { status: 404 });
+    if (fs.statSync(chosen).size > most) return new Response('', { status: 413 });
+    return Response.json({ path: chosen, name: path.basename(chosen), video: TG_VIDEO.test(chosen) });
+  }
+  if (!SLOT.test(slot)) return new Response('bad slot', { status: 400 });
+  try {
+    if (op === 'open' && request.method === 'PUT') {
+      const { key, proxy } = JSON.parse(await request.text());
+      const bytes = Buffer.from(typeof key === 'string' ? key : '', 'base64');
+      try {
+        tg.open(slot, bytes, url.searchParams.get('lang') ?? 'en', typeof proxy === 'string' ? proxy : '');
+      } finally {
+        bytes.fill(0);
+      }
+      return new Response(null, { status: 204 });
+    }
+    if (op === 'send' && request.method === 'POST') return new Response(await tg.send(slot, await request.text()), { headers: { 'Content-Type': 'application/json' } });
+    if (op === 'close' && request.method === 'PUT') {
+      tg.close(slot);
+      return new Response(null, { status: 204 });
+    }
+    if (op === 'wipe' && request.method === 'PUT') {
+      tg.wipe(slot);
+      return new Response(null, { status: 204 });
+    }
+    if (op === 'signIn') {
+      const kept = tg.signIn(slot);
+      return kept === null ? new Response(null, { status: 204 }) : new Response(kept);
+    }
+    if (op === 'putSignIn' && request.method === 'PUT') return Response.json({ put: tg.putSignIn(slot, await request.text()) });
+  } catch (e) {
+    return new Response(e?.message || 'Telegram failed', { status: 500 });
+  }
+  return new Response('', { status: 405 });
+}
+
+/** A file of Telegram's (TDLib's downloads, or one written for it), by Range, as an <img> or <video> asks. */
+function telegramFile(request, url) {
+  if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('', { status: 405 });
+  const tg = telegram;
+  if (!tg || url.pathname !== `/__tgfile/${TG_FILES}`) return new Response('', { status: 404 });
+  const wanted = path.resolve(url.searchParams.get('p') ?? '');
+  const out = dataPath('telegram-out');
+  if (!tg.holds(wanted) && path.dirname(wanted) !== out) return new Response('', { status: 404 });
+  let size;
+  try {
+    const stat = fs.statSync(wanted);
+    if (!stat.isFile()) return new Response('', { status: 404 });
+    size = stat.size;
+  } catch {
+    return new Response('', { status: 404 });
+  }
+  const headers = { 'Content-Type': TG_TYPES[path.extname(wanted).toLowerCase()] ?? 'application/octet-stream', 'Accept-Ranges': 'bytes', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' };
+  const range = rangeOf(request.headers.get('range'), size);
+  if (range === false) return new Response('', { status: 416, headers: { ...headers, 'Content-Range': `bytes */${size}` } });
+  const [start, end] = range ?? [0, size - 1];
+  const length = size === 0 ? 0 : end - start + 1;
+  const status = range !== null ? 206 : 200;
+  const all = { ...headers, 'Content-Length': String(length), ...(range !== null ? { 'Content-Range': `bytes ${start}-${end}/${size}` } : {}) };
+  if (request.method === 'HEAD' || length === 0) return new Response(null, { status, headers: all });
+  const stream = fs.createReadStream(wanted, { start, end });
+  return new Response(require('node:stream').Readable.toWeb(stream), { status, headers: all });
+}
+
 // The Collection's files playing (play.js), with their keys: in this process's memory only.
 let plays = null;
 const playsNow = () => (plays ??= new Plays(dataPath('files')));
@@ -835,6 +983,8 @@ function handle(request) {
     if (url.pathname.startsWith('/__play/')) return playsNow().serve(request, url.pathname.slice('/__play/'.length));
     // hls.js asks with no header either: the random token in the address is the stream's alone (stream.js).
     if (url.pathname.startsWith('/__stream/')) return streamsNow().serve(request, url.pathname.slice('/__stream/'.length));
+    // An <img> or <video> asks with no header either: the random token in the address is Telegram's files' alone.
+    if (url.pathname.startsWith('/__tgfile/')) return telegramFile(request, url);
     if (request.headers.get('x-erevos-token') !== TOKEN) return new Response('', { status: 403 });
     if (url.pathname === '/__play') return playsNow().request(request, url);
     if (url.pathname === '/__stream') return streamsNow().request(request, url);
@@ -853,6 +1003,7 @@ function handle(request) {
     if (url.pathname === '/__webdav') return webdav(request, url);
     if (url.pathname === '/__window') return windowRequest(request, url);
     if (url.pathname === '/__wipe') return wipe(request, url);
+    if (url.pathname === '/__telegram') return telegramRequest(request, url);
     return new Response('', { status: 404 });
   }
   return serveFile(url.pathname);
@@ -957,6 +1108,8 @@ if (!app.requestSingleInstanceLock()) {
   app.on('activate', showWindow);
   app.on('before-quit', () => {
     quitting = true;
+    // TDLib's databases are closed as it quits (each keeps what it wrote even when it cannot).
+    telegram?.quit();
   });
   app.on('will-quit', dropSaving);
   app.whenReady().then(() => {

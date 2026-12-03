@@ -4,3 +4,7 @@ target/
 # TDLib for the ErevosGram build (scripts/build-tdlib.sh)
 /tdlib/
 /third-party/
+
+# TDLib and the Telegram API keys of Erevos+ on a computer (scripts/build-tdlib-desktop.sh, erevosgram.yml)
+/desktop/tdjson/
+/desktop/telegram-keys.json

@@ -9,7 +9,7 @@
  * side, each with its own data (edition.js). Any other edition leaves package.json as it is.
  */
 
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const edition = process.argv[2];
@@ -42,6 +42,20 @@ build.mac.artifactName = 'erevos-plus-macos-${arch}.${ext}';
 for (const [key, text] of Object.entries(build.mac.extendInfo)) build.mac.extendInfo[key] = named(text);
 build.nsis.artifactName = 'erevos-plus-windows-${arch}-setup.${ext}';
 build.portable.artifactName = 'erevos-plus-windows-${arch}-portable.${ext}';
+
+// Telegram (telegram.js): koffi, which loads TDLib, with only the builds for the systems Erevos+ is
+// made for; TDLib itself, built by the workflow into tdjson/, beside the app; the API id and hash it
+// wrote into telegram-keys.json. The plain Erevos has none of them.
+const KOFFI_BUILDS = ['linux_x64', 'win32_x64', 'darwin_arm64', 'darwin_x64'];
+build.files = build.files.filter((f) => f !== '!node_modules/koffi{,/**}');
+build.files.push(
+  'telegram-keys.json',
+  '!node_modules/koffi/{src,vendor,doc}{,/**}',
+  ...readdirSync(fileURLToPath(new URL('./node_modules/koffi/build/koffi/', import.meta.url)))
+    .filter((name) => !KOFFI_BUILDS.includes(name))
+    .map((name) => `!node_modules/koffi/build/koffi/${name}{,/**}`),
+);
+build.extraResources = [...(build.extraResources ?? []), { from: 'tdjson', to: 'tdjson', filter: ['**/*'] }];
 
 writeFileSync(file, `${JSON.stringify(pkg, null, 2)}\n`);
 console.log(`package.json now builds ${NAME} (${build.appId}).`);

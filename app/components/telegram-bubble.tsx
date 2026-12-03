@@ -12,7 +12,7 @@ import type { NetworkWhere } from '../lib/network-place';
 import type { TgMessage, TgPoll, TgReaction } from '../lib/telegram';
 import type { Shown } from '../lib/telegram-seal';
 import { telegramCustomEmoji, telegramDownload, telegramNow, type TgSticker } from '../lib/telegram-store';
-import { TelegramMediaView, TelegramStickerView } from '../modules/erevos-telegram';
+import { TelegramMediaView, TelegramStickerView, telegramFileUri } from '../modules/erevos-telegram';
 import { saveBytes } from '../lib/save-file';
 import { telegramLine } from '../lib/telegram-view';
 import { hideVideo, newVideoSlots, playsNow, showVideo, takeSlot } from '../lib/video-slots';
@@ -39,13 +39,13 @@ import { Button, Row, Text, TextButton } from './ui';
 
 const MARKS = { sent: '✓', read: '✓✓' } as const;
 
-/** A downloaded file's local path, once Telegram has fetched it to the phone. */
+/** A downloaded file's address, once Telegram has fetched it to the phone: a file:// link, or on a computer the shell's (modules/erevos-telegram). */
 export async function fetchPath(fileId: number, where: NetworkWhere): Promise<string> {
   const get = () => telegramNow(where).state?.files[fileId];
   if (!get()?.done) await telegramDownload(fileId);
   for (let waited = 0; ; waited++) {
     const f = get();
-    if (f?.done && f.path) return f.path.startsWith('file://') ? f.path : `file://${f.path}`;
+    if (f?.done && f.path) return telegramFileUri(f.path);
     if (waited > 8 && f && !f.downloading) throw new Error(t('The file could not be fetched.'));
     if (waited > 2400) throw new Error(t('The file could not be fetched.'));
     await new Promise((resolve) => setTimeout(resolve, 250));
@@ -54,7 +54,11 @@ export async function fetchPath(fileId: number, where: NetworkWhere): Promise<st
 
 /** A downloaded file's bytes. */
 export async function fetchFile(fileId: number, where: NetworkWhere): Promise<Uint8Array> {
-  return new File(await fetchPath(fileId, where)).bytes();
+  const uri = await fetchPath(fileId, where);
+  if (uri.startsWith('file://')) return new File(uri).bytes();
+  const answer = await fetch(uri);
+  if (!answer.ok) throw new Error(t('The file could not be fetched.'));
+  return new Uint8Array(await answer.arrayBuffer());
 }
 
 /** The type a file is saved and shown as, by what the message is. */

@@ -39,8 +39,9 @@ function platform(): string {
   }
 }
 
-// Telegram is only in a build with TDLib, for Android (modules/erevos-telegram, docs/erevosgram.md):
-// asked only when React Native is there, so the checks, in plain Node, can load this file.
+// Telegram is only in a build with TDLib: Erevos+ for Android, and Erevos+ on a computer, where TDLib
+// runs in the desktop shell (modules/erevos-telegram, docs/erevosgram.md). Asked only when React
+// Native is there, so the checks, in plain Node, can load this file.
 function telegramBuild(): boolean {
   try {
     return (require('../modules/erevos-telegram') as typeof import('../modules/erevos-telegram')).telegramNative !== null;
@@ -67,14 +68,14 @@ export function editionModules(edition: Edition = EDITION): Module[] {
 
 /**
  * The modules this device can run, of this build's edition (lib/edition.ts): Telegram only in a
- * build with it (Erevos+ for Android with TDLib); the phone and the SMS only on Android; the
+ * build with it (Erevos+ for Android with TDLib, and Erevos+ in the desktop app); the phone and the SMS only on Android; the
  * Collection on Android and in the web build: in the desktop app and on Sailfish OS (`shell`
  * 'electron' or 'sailfish') its chunks are files in the shell's own folder, in a plain browser they
  * are kept in the browser's storage (lib/web-store.ts), as much as it gives.
  */
-export function modulesHere(os: string = platform(), _shell: typeof SHELL = SHELL, telegram: boolean = os === 'android' && telegramBuild(), edition: Edition = EDITION): Module[] {
+export function modulesHere(os: string = platform(), shell: typeof SHELL = SHELL, telegram: boolean = (os === 'android' || shell === 'electron') && telegramBuild(), edition: Edition = EDITION): Module[] {
   return editionModules(edition).filter((m) => {
-    if (m === 'telegram') return os === 'android' && telegram;
+    if (m === 'telegram') return (os === 'android' || (os === 'web' && shell === 'electron')) && telegram;
     if (m === 'messenger' || m === 'signal' || m === 'session') return os === 'android' && messengerBuild();
     if (m === 'phone' || m === 'sms') return os === 'android';
     if (m === 'collection') return os === 'android' || os === 'web';

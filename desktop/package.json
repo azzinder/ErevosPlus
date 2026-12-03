@@ -32,6 +32,8 @@
       "backups.js",
       "chunks.js",
       "edition.js",
+      "telegram.js",
+      "!node_modules/koffi{,/**}",
       "play.js",
       "stream.js",
       "icon.png",
@@ -88,5 +90,8 @@
     "portable": {
       "artifactName": "erevos-windows-${arch}-portable.${ext}"
     }
+  },
+  "dependencies": {
+    "koffi": "2.16.3"
   }
 }

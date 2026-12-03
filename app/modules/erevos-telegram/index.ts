@@ -83,3 +83,16 @@ export const TelegramStickerView: ComponentType<ViewProps & { path: string }> | 
  * Null in every build without Telegram.
  */
 export const TelegramMediaView: ComponentType<ViewProps & { path: string; controls?: boolean }> | null = telegramNative ? requireNativeViewManager('ErevosTelegram', 'TelegramMediaView') : null;
+
+/** Nothing to ask first on the phone (index.web.ts asks the computer's shell). */
+export async function telegramReady(): Promise<void> {}
+
+/** A file TDLib downloaded, as the app shows it: on the phone a file:// link to it. */
+export function telegramFileUri(path: string): string {
+  return path.startsWith('file://') ? path : `file://${path}`;
+}
+
+/** Only on a computer (index.web.ts): the phone writes what it sends itself (lib/telegram-out.ts). */
+export function telegramOutFile(_name: string, _bytes: Uint8Array | Blob): Promise<string> {
+  return Promise.reject(new Error('Only on a computer'));
+}

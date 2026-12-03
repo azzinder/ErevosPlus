@@ -218,7 +218,7 @@ function TelegramChat() {
       // As a file picked here: Telegram can read it, even in a chat with ErevosGram encryption.
       if (sealedNow.current && !(await confirm(t('Send a file'), t('ErevosGram encryption covers only text. Telegram can read photos and files sent here. Send anyway?'), t('Send')))) return;
       if (!(await telegramSendGate(chatId, where))) return;
-      const out = telegramFileOf(file);
+      const out = await telegramFileOf(file);
       await telegramSendFile(chatId, out.path, out.kind);
     },
     (error) => setNote(error instanceof Error ? error.message : String(error)),

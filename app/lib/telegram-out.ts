@@ -60,7 +60,7 @@ export async function telegramPickPhoto(from: 'photos' | 'camera', quality: Phot
 }
 
 /** A photo or file Send to handed a Telegram chat (lib/shared-here.ts), read whole, as a copy TDLib sends: a photo as a photo, a video as a video. */
-export function telegramFileOf(file: { name: string; mime: string; bytes: Uint8Array }): TgOutgoing {
+export async function telegramFileOf(file: { name: string; mime: string; bytes: Uint8Array }): Promise<TgOutgoing> {
   if (file.bytes.length > TELEGRAM_MOST) throw new TooLargeError();
   clearOld();
   const name = safeName(file.name);

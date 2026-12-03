@@ -9,6 +9,8 @@ import { bitmapOf } from './bitmap.web';
 import { photoSize } from './photo';
 import { pickPieces } from './pick-file.web';
 import type { SharedFile } from './share-in';
+import { t } from './i18n';
+import { SHELL } from './shell';
 
 // Bringing files into the Collection (collection-import.ts), on a computer. In the desktop app
 // (SHELL 'electron'), a file picked in the computer's own file dialog, read a piece at a time
@@ -105,8 +107,24 @@ async function keepSource(place: CollectionPlace, folder: string, file: { name: 
   return addToCollection(place, file.source, { name: file.name, mime: file.mime, kind: photo ? 'photo' : 'file', w: size?.w, h: size?.h }, { folder, thumb, progress });
 }
 
-/** Telegram's files are not on the web. */
-export const importFromPath = (_place: CollectionPlace, _path: string, _name: string, _mime: string, _folder = '', _progress?: Progress): Promise<CollectionItem> => unavailable();
+/**
+ * A file Telegram downloaded, into the Collection: in Erevos+ on a computer from the desktop shell's
+ * address for it (modules/erevos-telegram telegramFileUri), read a piece at a time by Range, never
+ * whole. In a browser there is no Telegram.
+ */
+export async function importFromPath(place: CollectionPlace, path: string, name: string, mime: string, folder = '', progress?: Progress): Promise<CollectionItem> {
+  if (SHELL !== 'electron' || !path.startsWith('app://')) return unavailable();
+  const head = await fetch(path, { method: 'HEAD' });
+  const size = Number(head.headers.get('Content-Length'));
+  if (!head.ok || !Number.isFinite(size)) throw new Error(t('The file could not be fetched.'));
+  if (size > MAX_COLLECTION_FILE) throw new Error(t('This file is too large for the Collection.'));
+  const read = async (at: number, length: number) => {
+    const piece = await fetch(path, { headers: { Range: `bytes=${at}-${at + length - 1}` } });
+    if (!piece.ok) throw new Error(t('The file could not be fetched.'));
+    return new Uint8Array(await piece.arrayBuffer());
+  };
+  return keepSource(place, folder, { name: cleanFileName(name), mime: cleanMime(mime), source: { size, read } }, progress);
+}
 
 export const importShared = (_place: CollectionPlace, _shared: SharedFile, _folder: string, _progress?: Progress): Promise<CollectionItem> => unavailable();
 

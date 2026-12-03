@@ -169,7 +169,8 @@ function desktopPackages(root) {
   const first = 'node_modules/electron';
   if (!lock.packages[first]) throw new Error('desktop/package-lock.json does not hold electron');
   const keys = new Set();
-  const todo = [first];
+  // Electron, and what the app itself needs beside it (koffi, which loads Erevos+'s TDLib).
+  const todo = [first, ...Object.keys(lock.packages[''].dependencies ?? {}).map((name) => `node_modules/${name}`)];
   while (todo.length) {
     const key = todo.pop();
     if (keys.has(key) || !lock.packages[key]) continue;
