@@ -7848,7 +7848,14 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                     ))}
                     {placeArchive && placeOrdered?.archived.length === 0 ? <Text tone="muted">{t('Nothing archived.')}</Text> : null}
                     {placeRows.length === 0 ? <Text tone="muted">{t('No hidden chats yet. Add a contact below, or move a chat here from its details.')}</Text> : null}
-                    <ChatActions target={placeTarget} place={chatListPlace} where="place" onClose={() => setPlaceTarget(null)} onChanged={() => e2e && setContacts(e2e.contacts())} />
+                    <ChatActions
+                      target={placeTarget}
+                      place={chatListPlace}
+                      where="place"
+                      onClose={() => setPlaceTarget(null)}
+                      onChanged={() => e2e && setContacts(e2e.contacts())}
+                      onDeleteContact={(identity) => deleteMessages(`${CONTACT_PREFIX}${identity}`)}
+                    />
                     {(placeWhere && canGroup()) || canMatrix() || canXmpp() || canNostrChat() || hasCore() ? (
                       // The place's own accounts on the networks (lib/place-networks.ts), apart from the space's,
                       // and its own linked devices (app/devices.tsx), which the space's know nothing of. On a

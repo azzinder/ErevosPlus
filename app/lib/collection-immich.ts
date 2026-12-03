@@ -12,7 +12,7 @@ import { playVideoLink, sealedRef, type LiveOptions } from './collection-play';
 import { logoType } from './collection-tv';
 import { randomBytes, toHex, utf8Decode, utf8Encode } from './crypto';
 import { t } from './i18n';
-import { assetsOf, checkedImmichAddress, checkedImmichKey, fieldsOf, IMMICH_ID, IMMICH_PAGE, immichTrouble, ImmichTooLargeError, IN_MEMORY_MOST, multipart, sentOf, STREAMED_MOST, TOR_MOST, type ImmichAsset, type Sent } from './immich-api';
+import { albumsOf, assetsOf, checkedImmichAddress, checkedImmichKey, fieldsOf, folderAssetsOf, foldersOf, IMMICH_ID, IMMICH_PAGE, immichListTrouble, immichTrouble, ImmichTooLargeError, IN_MEMORY_MOST, multipart, sentOf, STREAMED_MOST, TOR_MOST, type ImmichAlbum, type ImmichAsset, type Sent } from './immich-api';
 import { onNetworkChange } from './network-change';
 import { throughTorNow, type HttpAnswer, type HttpMethod } from './net-http';
 import { throughTor } from './relay';
@@ -50,11 +50,20 @@ const THUMB_MOST = 4 * 1024 * 1024;
 const PREVIEW_MOST = 32 * 1024 * 1024;
 /** The most bytes of an answer that is not a picture. */
 const ANSWER_MOST = 4 * 1024 * 1024;
+// The most bytes of a list of albums, of folders, or of a folder's photos and videos, which the server gives whole.
+const LIST_MOST = 32 * 1024 * 1024;
 
-/** How Erevos tells Immich who asks: the API key, and only to the server's own address. */
-const asked = (immich: Pick<CollectionImmich, 'key'>, more: Record<string, string> = {}): Record<string, string> => ({ 'x-api-key': immich.key, Accept: 'application/json', ...more });
+/**
+ * Who asks the server: its address and the API key; or, for the photos Immich keeps locked, a
+ * session of the owner's own (lib/immich-session.ts), which Immich asks for there in place of a key.
+ */
+export type ImmichWho = Pick<CollectionImmich, 'url' | 'key'> & { session?: string };
 
-function jsonOf(bytes: Uint8Array): unknown {
+/** How Erevos tells Immich who asks: the session if there is one, else the API key, and only to the server's own address. */
+const whoHeader = (immich: Pick<ImmichWho, 'key' | 'session'>): Record<string, string> => (immich.session ? { 'x-immich-user-token': immich.session } : { 'x-api-key': immich.key });
+const asked = (immich: Pick<ImmichWho, 'key' | 'session'>, more: Record<string, string> = {}): Record<string, string> => ({ ...whoHeader(immich), Accept: 'application/json', ...more });
+
+export function jsonOf(bytes: Uint8Array): unknown {
   try {
     return JSON.parse(utf8Decode(bytes));
   } catch {
@@ -62,8 +71,8 @@ function jsonOf(bytes: Uint8Array): unknown {
   }
 }
 
-/** Asks the server `path` of its API, with the key, a JSON `body` if any: the answer, `most` bytes at most. */
-function ask(immich: Pick<CollectionImmich, 'url' | 'key'>, tor: boolean, method: HttpMethod, path: string, body?: unknown, most = ANSWER_MOST): Promise<HttpAnswer> {
+/** Asks the server `path` of its API, with the key (or the session), a JSON `body` if any: the answer, `most` bytes at most. */
+export function ask(immich: ImmichWho, tor: boolean, method: HttpMethod, path: string, body?: unknown, most = ANSWER_MOST): Promise<HttpAnswer> {
   const headers = asked(immich, body === undefined ? {} : { 'Content-Type': 'application/json' });
   return cloudRequest(method, `${immich.url}api/${path}`, headers, body === undefined ? undefined : utf8Encode(JSON.stringify(body)), most, tor);
 }
@@ -98,15 +107,48 @@ export async function connectImmich(place: CollectionPlace, address: string, key
 }
 
 /** A page of the newest photos and videos on the server (`page` from 1), as the Collection shows them: throws why not, in words. */
-export async function immichPage(immich: Pick<CollectionImmich, 'url' | 'key'>, tor: boolean, page: number): Promise<{ assets: ImmichAsset[]; next: number | null }> {
-  const answer = await ask(immich, tor, 'POST', 'search/metadata', { page, size: IMMICH_PAGE, order: 'desc', visibility: 'timeline', withDeleted: false });
-  const trouble = immichTrouble(answer.status);
+export async function immichPage(immich: Pick<CollectionImmich, 'url' | 'key'>, tor: boolean, page: number, album?: string): Promise<{ assets: ImmichAsset[]; next: number | null }> {
+  // An album's own, whether or not they show in the server's timeline; else the timeline's.
+  if (album !== undefined && !IMMICH_ID.test(album)) return { assets: [], next: null };
+  const which = album === undefined ? { visibility: 'timeline' } : { albumIds: [album] };
+  const answer = await ask(immich, tor, 'POST', 'search/metadata', { page, size: IMMICH_PAGE, order: 'desc', ...which, withDeleted: false });
+  const trouble = album === undefined ? immichTrouble(answer.status) : immichListTrouble(answer.status, 'albums');
   if (trouble) throw new Error(trouble);
   return assetsOf(jsonOf(answer.bytes));
 }
 
+/** The albums on the server, the owner's and those shared with them, by name: throws why not, in words. */
+export async function immichAlbums(immich: Pick<CollectionImmich, 'url' | 'key'>, tor: boolean): Promise<ImmichAlbum[]> {
+  const answer = await ask(immich, tor, 'GET', 'albums', undefined, LIST_MOST);
+  const trouble = immichListTrouble(answer.status, 'albums');
+  if (trouble) throw new Error(trouble);
+  const own = jsonOf(answer.bytes);
+  // Immich before 3 answers a plain albums with the owner's own alone; the ones shared with him
+  // come with shared=true (Immich 3 gives both to a plain one and leaves shared aside). Both are
+  // asked and kept once each; the shared ones missing leaves the own ones shown.
+  const shared = await ask(immich, tor, 'GET', 'albums?shared=true', undefined, LIST_MOST).catch(() => null);
+  const theirs = shared && shared.status >= 200 && shared.status < 300 ? jsonOf(shared.bytes) : [];
+  return albumsOf([...(Array.isArray(own) ? own : []), ...(Array.isArray(theirs) ? theirs : [])]);
+}
+
+/** The folders the server's photos and videos lie in, as it writes them (lib/immich-api.ts insideFolder walks them): throws why not, in words. */
+export async function immichFolders(immich: Pick<CollectionImmich, 'url' | 'key'>, tor: boolean): Promise<string[]> {
+  const answer = await ask(immich, tor, 'GET', 'view/folder/unique-paths', undefined, LIST_MOST);
+  const trouble = immichListTrouble(answer.status, 'folders');
+  if (trouble) throw new Error(trouble);
+  return foldersOf(jsonOf(answer.bytes));
+}
+
+/** The photos and videos right in the folder `path` (one of immichFolders), the newest first: throws why not, in words. */
+export async function immichFolder(immich: Pick<CollectionImmich, 'url' | 'key'>, tor: boolean, path: string): Promise<ImmichAsset[]> {
+  const answer = await ask(immich, tor, 'GET', `view/folder?path=${encodeURIComponent(path)}`, undefined, LIST_MOST);
+  const trouble = immichListTrouble(answer.status, 'folders');
+  if (trouble) throw new Error(trouble);
+  return folderAssetsOf(jsonOf(answer.bytes));
+}
+
 /** A photo's or video's small picture (`thumbnail`) or a photo as shown whole (`preview`), and its type: null when the server has none. */
-export async function immichPicture(immich: Pick<CollectionImmich, 'url' | 'key'>, tor: boolean, id: string, size: 'thumbnail' | 'preview'): Promise<{ bytes: Uint8Array; mime: string } | null> {
+export async function immichPicture(immich: ImmichWho, tor: boolean, id: string, size: 'thumbnail' | 'preview'): Promise<{ bytes: Uint8Array; mime: string } | null> {
   if (!IMMICH_ID.test(id)) return null;
   const answer = await cloudRequest('GET', `${immich.url}api/assets/${id}/thumbnail?size=${size}`, asked(immich, { Accept: 'image/*' }), undefined, size === 'preview' ? PREVIEW_MOST : THUMB_MOST, tor);
   const mime = answer.status === 200 ? logoType(answer.bytes) : null;
@@ -114,9 +156,9 @@ export async function immichPicture(immich: Pick<CollectionImmich, 'url' | 'key'
 }
 
 /** Where a video of the server plays from, with the headers it is asked with (the API key, which the player adds only to what it asks of the server). */
-export function immichVideo(immich: Pick<CollectionImmich, 'url' | 'key'>, id: string): { url: string; headers: Record<string, string> } | null {
+export function immichVideo(immich: ImmichWho, id: string): { url: string; headers: Record<string, string> } | null {
   if (!IMMICH_ID.test(id)) return null;
-  return { url: `${immich.url}api/assets/${id}/video/playback`, headers: { 'x-api-key': immich.key } };
+  return { url: `${immich.url}api/assets/${id}/video/playback`, headers: whoHeader(immich) };
 }
 
 /**
@@ -126,7 +168,7 @@ export function immichVideo(immich: Pick<CollectionImmich, 'url' | 'key'>, id: s
  * else straight. The player adds the API key only to what it asks of the server (Playing.kt
  * BySchemeDataSource).
  */
-export async function playImmichVideo(immich: Pick<CollectionImmich, 'url' | 'key'>, tor: boolean, asset: ImmichAsset, options: Omit<LiveOptions, 'tor'>): Promise<void> {
+export async function playImmichVideo(immich: ImmichWho, tor: boolean, asset: ImmichAsset, options: Omit<LiveOptions, 'tor'>): Promise<void> {
   const video = immichVideo(immich, asset.id);
   if (!video) throw new Error(t('This file could not be played.'));
   await playVideoLink({ id: asset.id, name: asset.name, ...video }, { ...options, tor: tor || throughTor() });
@@ -367,6 +409,21 @@ export function immichOpened(): void {
 /** The space locked or closed, or the panic button: nothing more goes until a place opens again (a file going now ends). */
 export function stopImmich(): void {
   for (const slot of [...slots.values()]) stopSlot(slot);
+  for (const stop of [...stopping]) {
+    try {
+      stop();
+    } catch {
+      // One's trouble is its own.
+    }
+  }
+}
+
+const stopping = new Set<() => void>();
+
+/** Calls `stop` each time the space locks or closes (stopImmich), as lib/immich-session.ts ends its sessions. */
+export function onImmichStop(stop: () => void): () => void {
+  stopping.add(stop);
+  return () => stopping.delete(stop);
 }
 
 // The phone changed network (onto Wi-Fi, say): what waits goes soon.

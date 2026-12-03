@@ -4,6 +4,60 @@
 
 // Srpskohrvatski za rezervne kopije na serveru (lib/backup-cloud.ts, app/backup.tsx) (i18n/sh/index.ts).
 export const cloudBackup: Record<string, string> = {
+  "Erevos has not kept this server’s key yet, so nothing was sent to it. Add the server again.":
+    "Erevos još nije sačuvao ključ ovog servera, pa mu ništa nije poslano. Dodajte server ponovo.",
+  "The server does not know this phone yet":
+    "Server još ne poznaje ovaj telefon",
+  "If you sign in there with a key and not a password, add this phone’s line to the file .ssh/authorized_keys of that user on the server, then try again:":
+    "Ako se tamo prijavljujete ključem, a ne lozinkom, dodajte red ovog telefona u datoteku .ssh/authorized_keys tog korisnika na serveru, pa pokušajte ponovo:",
+  "Is this your server?":
+    "Je li ovo vaš server?",
+  "Erevos reached {server}. The fingerprint of its key is:\n\n{fingerprint}\n\nIf you can, compare it with the one your server shows. Erevos keeps it, and from now on sends nothing to a server with another key.":
+    "Erevos je stigao do {server}. Otisak njegovog ključa je:\n\n{fingerprint}\n\nAko možete, uporedite ga s onim koji vaš server pokazuje. Erevos ga čuva i od sada ne šalje ništa serveru s drugim ključem.",
+  "It is mine":
+    "Moj je",
+  "WebDAV (Nextcloud)":
+    "WebDAV (Nextcloud)",
+  "SSH (SFTP)":
+    "SSH (SFTP)",
+  "The name or IP address you sign in to with SSH, like example.org.":
+    "Ime ili IP adresa na koju se prijavljujete putem SSH-a, kao example.org.",
+  "Port":
+    "Port",
+  "Leave it empty for 22, the usual one.":
+    "Ostavite prazno za 22, uobičajeni.",
+  "Folder":
+    "Folder",
+  "A folder that is already on the server: backups for one in that user’s home, or a whole path like /srv/backups.":
+    "Folder koji već postoji na serveru: backups za jedan u ličnom folderu tog korisnika, ili cijela putanja kao /srv/backups.",
+  "Leave it empty if the server takes only keys: then give it this phone’s key, below.":
+    "Ostavite prazno ako server prima samo ključeve: tada mu dajte ključ ovog telefona, ispod.",
+  "This phone’s key: for a server that takes keys, add this line to the file .ssh/authorized_keys of that user on the server. Its private half is kept in this phone’s keystore and, encrypted, in your backups.":
+    "Ključ ovog telefona: za server koji prima ključeve, dodajte ovaj red u datoteku .ssh/authorized_keys tog korisnika na serveru. Njegova privatna polovina čuva se u spremištu ključeva ovog telefona i, šifrirana, u vašim rezervnim kopijama.",
+  "Copy the line":
+    "Kopiraj red",
+  "That is not a server address. It is a name like example.org, or an IP address.":
+    "To nije adresa servera. To je ime kao example.org, ili IP adresa.",
+  "Put the user name in its own field, not in the address.":
+    "Korisničko ime upišite u njegovo polje, ne u adresu.",
+  "The port is a number from 1 to 65535. SSH usually has 22.":
+    "Port je broj od 1 do 65535. SSH obično ima 22.",
+  "That is not a folder. Type its path on the server, like backups or /srv/backups.":
+    "To nije folder. Upišite njegovu putanju na serveru, kao backups ili /srv/backups.",
+  "Backups over SSH go from the phone only: this Erevos has none.":
+    "Rezervne kopije putem SSH-a idu samo s telefona: ovaj Erevos to nema.",
+  "The server did not take that user name with the password or with Erevos’s key.":
+    "Server nije prihvatio to korisničko ime ni s lozinkom ni s Erevosovim ključem.",
+  "The server does not let that user read or write in that folder.":
+    "Server ne dopušta tom korisniku da čita ili piše u tom folderu.",
+  "The server’s key is not the one Erevos kept for it, so nothing was sent. If the server was set up again, remove it here and add it again; if not, someone may be standing between you and it.":
+    "Ključ servera nije onaj koji je Erevos sačuvao za njega, pa ništa nije poslano. Ako je server ponovo postavljen, uklonite ga ovdje i dodajte ponovo; ako nije, možda neko stoji između vas i njega.",
+  "The server could not do it ({status}). It may have no room left.":
+    "Server to nije mogao uraditi ({status}). Možda više nema mjesta.",
+  "The server did not show its key.":
+    "Server nije pokazao svoj ključ.",
+  "This build of Erevos has no SFTP.":
+    "Ova verzija Erevosa nema SFTP.",
   'Made a backup in {folder}, but it did not go to the server. {error}': 'Rezervna kopija napravljena u {folder}, ali nije otišla na server. {error}',
   'Made a backup in {folder} and sent it to {server}.': 'Rezervna kopija napravljena u {folder} i poslana na {server}.',
   'Stop sending to the server': 'Prestani slati na server',
@@ -135,8 +189,34 @@ export const cloudBackup: Record<string, string> = {
     "Ostaci nedovršenih upisa",
   "Cache":
     "Keš",
-  "Other: {name}":
-    "Ostalo: {name}",
+  "What you typed is not read yet. Tap Add first, then Find leftovers.":
+    "Ono što ste upisali još nije pročitano. Prvo dodirnite „Dodaj“, pa „Pronađi ostatke“.",
+  "Did you type every PIN and password?":
+    "Jeste li upisali svaki PIN i lozinku?",
+  "Read so far: this space only.":
+    "Pročitano do sada: samo ovaj prostor.",
+  "Read so far: this space and one more.":
+    "Pročitano do sada: ovaj prostor i još jedan.",
+  "Read so far: this space and {n} more.":
+    "Pročitano do sada: ovaj prostor i još {n}. | Pročitano do sada: ovaj prostor i još {n}. | Pročitano do sada: ovaj prostor i još {n}.",
+  "Photos and files of hidden chats, or of a space, whose PIN or password you did not type above are counted as leftovers, and deleting them loses them for good. Erevos cannot tell whether you have any: type each one first.":
+    "Fotografije i datoteke skrivenih razgovora, ili nekog prostora, čiji PIN ili lozinku niste upisali gore računaju se kao ostaci, i ako ih obrišete gube se zauvijek. Erevos ne može znati imate li takve: prvo upišite svaki.",
+  "Type them first":
+    "Prvo ću ih upisati",
+  "Every one is typed":
+    "Svi su upisani",
+  "Photos and videos taken while Erevos was locked":
+    "Fotografije i video snimci snimljeni dok je Erevos bio zaključan",
+  "Speech model, for In words":
+    "Model govora, za Riječima",
+  "Translation model":
+    "Model prevođenja",
+  "Erevos's folder in the phone's storage":
+    "Mapa Erevosa u memoriji telefona",
+  "Contacts, chats and settings, encrypted":
+    "Kontakti, razgovori i postavke, šifrirani",
+  "Android's own files for Erevos":
+    "Androidove datoteke za Erevos",
   "Some of what a place keeps could not be read, so nothing is taken for a leftover. Try again later.":
     "Dio onoga što neko mjesto čuva nije se mogao pročitati, pa se ništa ne smatra ostatkom. Pokušaj kasnije.",
   "Nothing opens with that. Check it and type it again.":

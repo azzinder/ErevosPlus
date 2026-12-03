@@ -68,18 +68,156 @@ export function immichTrouble(status: number): string | null {
 /** The photos and videos of an answer of search/metadata, as the Collection shows them, and the next page's number (null at the end); anything not as Immich writes it is left out. */
 export function assetsOf(json: unknown): { assets: ImmichAsset[]; next: number | null } {
   const found = (json as { assets?: { items?: unknown; nextPage?: unknown } } | null)?.assets;
+  const assets = listOf(found?.items);
+  const page = typeof found?.nextPage === 'string' ? Number.parseInt(found.nextPage, 10) : typeof found?.nextPage === 'number' ? found.nextPage : NaN;
+  return { assets, next: Number.isSafeInteger(page) && page > 1 ? page : null };
+}
+
+// The photos and videos of a list as Immich writes one, each once; anything else in it is left out.
+function listOf(items: unknown): ImmichAsset[] {
   const assets: ImmichAsset[] = [];
-  for (const one of Array.isArray(found?.items) ? found.items : []) {
+  const seen = new Set<string>();
+  for (const one of Array.isArray(items) ? items : []) {
     const x = one as { id?: unknown; type?: unknown; originalFileName?: unknown; fileCreatedAt?: unknown; localDateTime?: unknown; duration?: unknown } | null;
     if (typeof x?.id !== 'string' || !IMMICH_ID.test(x.id) || (x.type !== 'IMAGE' && x.type !== 'VIDEO')) continue;
     const id = x.id.toLowerCase();
-    if (assets.some((a) => a.id === id)) continue;
-    const name = typeof x.originalFileName === 'string' ? x.originalFileName.replace(/[\u0000-\u001f\u007f]/g, '').slice(0, 255) : '';
+    if (seen.has(id)) continue;
+    seen.add(id);
+    const name = typeof x.originalFileName === 'string' ? clean(x.originalFileName) : '';
     const when = Date.parse(typeof x.fileCreatedAt === 'string' ? x.fileCreatedAt : typeof x.localDateTime === 'string' ? x.localDateTime : '');
     assets.push({ id, video: x.type === 'VIDEO', name, at: Number.isFinite(when) ? when : 0, ms: durationOf(x.duration) });
   }
-  const page = typeof found?.nextPage === 'string' ? Number.parseInt(found.nextPage, 10) : typeof found?.nextPage === 'number' ? found.nextPage : NaN;
-  return { assets, next: Number.isSafeInteger(page) && page > 1 ? page : null };
+  return assets;
+}
+
+// A name as the server wrote it, with nothing that is not shown, 255 letters at most.
+const clean = (text: string) => text.replace(/[\u0000-\u001f\u007f]/g, '').slice(0, 255);
+
+/** An album on the Immich server: its id there, its name, how many photos and videos it has, and the one whose small picture stands for it (null for none). */
+export type ImmichAlbum = { id: string; name: string; count: number; cover: string | null };
+
+/** The most albums, and the most folders, of a server the Collection lists. */
+export const IMMICH_LISTED_MOST = 5000;
+
+/** The albums of an answer of albums, by name; anything not as Immich writes it is left out. */
+export function albumsOf(json: unknown): ImmichAlbum[] {
+  const albums: ImmichAlbum[] = [];
+  const seen = new Set<string>();
+  for (const one of Array.isArray(json) ? json : []) {
+    const x = one as { id?: unknown; albumName?: unknown; assetCount?: unknown; albumThumbnailAssetId?: unknown } | null;
+    if (typeof x?.id !== 'string' || !IMMICH_ID.test(x.id)) continue;
+    const id = x.id.toLowerCase();
+    if (seen.has(id) || albums.length >= IMMICH_LISTED_MOST) continue;
+    seen.add(id);
+    const cover = typeof x.albumThumbnailAssetId === 'string' && IMMICH_ID.test(x.albumThumbnailAssetId) ? x.albumThumbnailAssetId.toLowerCase() : null;
+    const count = typeof x.assetCount === 'number' && Number.isSafeInteger(x.assetCount) && x.assetCount > 0 ? x.assetCount : 0;
+    albums.push({ id, name: typeof x.albumName === 'string' ? clean(x.albumName).trim() : '', count, cover });
+  }
+  return albums.sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
+}
+
+/** The photos and videos of an answer of view/folder, the newest first. */
+export const folderAssetsOf = (json: unknown): ImmichAsset[] => listOf(json).sort((a, b) => b.at - a.at);
+
+// A folder's path as the server writes one, in its parts: null for one that is not a plain path
+// (a part that steps back, or nothing in it).
+function partsOf(path: string): string[] | null {
+  if (path.length > 4096 || /[\u0000-\u001f\u007f]/.test(path)) return null;
+  const parts = path.split('/').filter((part) => part !== '');
+  return parts.length && !parts.some((part) => part === '.' || part === '..') ? parts : null;
+}
+
+/** The folders of an answer of view/folder/unique-paths, as the server writes them; anything that is not a plain path is left out. */
+export function foldersOf(json: unknown): string[] {
+  const paths = new Set<string>();
+  for (const one of Array.isArray(json) ? json : []) {
+    if (typeof one !== 'string' || !partsOf(one) || paths.size >= IMMICH_LISTED_MOST) continue;
+    paths.add(one);
+  }
+  return [...paths];
+}
+
+/**
+ * What is inside the folder `at` (its parts, [] for the top) among the server's folders: the names
+ * of the folders right under it, by name, and the server's own path for `at` when photos and
+ * videos lie right in it (null when it only holds folders).
+ */
+export function insideFolder(paths: string[], at: string[]): { folders: string[]; own: string | null } {
+  const folders = new Set<string>();
+  let own: string | null = null;
+  for (const path of paths) {
+    const parts = partsOf(path);
+    if (!parts || parts.length < at.length || at.some((part, i) => parts[i] !== part)) continue;
+    if (parts.length === at.length) own = path;
+    else folders.add(parts[at.length]);
+  }
+  return { folders: [...folders].sort((a, b) => a.localeCompare(b)), own };
+}
+
+/** Why Immich did not list albums (`what` 'albums') or folders, in words: null when it did. */
+export function immichListTrouble(status: number, what: 'albums' | 'folders'): string | null {
+  if (status !== 403) return immichTrouble(status);
+  return what === 'albums'
+    ? t('The API key may not read albums. In Immich, give it all permissions, or add album.read.')
+    : t('The API key may not read folders. In Immich, give it all permissions, or add folder.read.');
+}
+
+// ---- The photos Immich keeps locked ----
+
+/** Where Immich's sign-in comes back to in Erevos: the app's own package as the scheme, as for Google's (app.config.js). */
+export const immichRedirectOf = (pkg: string): string => `${pkg}:/immich-callback`;
+
+/** An Immich PIN as Immich takes one: six digits. */
+export const IMMICH_PIN = /^[0-9]{6}$/;
+
+/** The session token of an answer of oauth/callback (Immich's login answer), or '' when it is not one. */
+export function sessionTokenOf(json: unknown): string {
+  const token = (json as { accessToken?: unknown } | null)?.accessToken;
+  return typeof token === 'string' && /^[A-Za-z0-9._~+/=-]{16,1024}$/.test(token) ? token : '';
+}
+
+/** The address of the sign-in page oauth/authorize gives, or '' when it is not an https one. */
+export function signInPageOf(json: unknown): string {
+  const url = (json as { url?: unknown } | null)?.url;
+  if (typeof url !== 'string' || url.length > 8192 || !/^https:\/\/[^\s/?#@]+[/?]/i.test(url)) return '';
+  return url;
+}
+
+/** Whether the owner has a PIN on the server, from auth/status: null when the answer is not one. */
+export function hasPinOf(json: unknown): boolean | null {
+  const pin = (json as { pinCode?: unknown } | null)?.pinCode;
+  return typeof pin === 'boolean' ? pin : null;
+}
+
+/** Why signing in to Immich did not work, in words, by the status it answered. */
+export function immichSignInTrouble(status: number): string | null {
+  if (status >= 200 && status < 300) return null;
+  if (status === 400) return t('Immich did not take the sign-in. In Immich, sign-in with OAuth must be on.');
+  if (status === 401 || status === 403) return t('Immich did not take the sign-in. Try again.');
+  return t('Immich answered {status}.', { status });
+}
+
+/** How the server lets its users sign in, from server/features: by email and password, by OAuth; both when it does not say. */
+export function signInWaysOf(json: unknown): { password: boolean; oauth: boolean } {
+  const x = json as { passwordLogin?: unknown; oauth?: unknown } | null;
+  if (typeof x?.passwordLogin !== 'boolean' && typeof x?.oauth !== 'boolean') return { password: true, oauth: true };
+  return { password: x?.passwordLogin !== false, oauth: x?.oauth === true };
+}
+
+/** Why signing in with email and password did not work, in words, by the status Immich answered. */
+export function immichPasswordTrouble(status: number): string | null {
+  if (status >= 200 && status < 300) return null;
+  if (status === 400 || status === 401) return t('Immich did not take this email and password.');
+  if (status === 429) return t('Too many tries. Wait a while, then try again.');
+  return t('Immich answered {status}.', { status });
+}
+
+/** Why the locked photos did not open, in words, by the status unlocking answered. */
+export function immichUnlockTrouble(status: number): string | null {
+  if (status >= 200 && status < 300) return null;
+  if (status === 400 || status === 401) return t('Immich did not take this PIN.');
+  if (status === 429) return t('Too many tries. Wait a while, then try again.');
+  return t('Immich answered {status}.', { status });
 }
 
 // How long a video is: Immich 3 says it in ms, earlier ones as "0:01:02.500000".

@@ -4,6 +4,60 @@
 
 // O português dos backups para um servidor (lib/backup-cloud.ts, app/backup.tsx) (i18n/pt/index.ts).
 export const cloudBackup: Record<string, string> = {
+  "Erevos has not kept this server’s key yet, so nothing was sent to it. Add the server again.":
+    "O Erevos ainda não guardou a chave deste servidor, então nada foi enviado a ele. Adicione o servidor de novo.",
+  "The server does not know this phone yet":
+    "O servidor ainda não conhece este celular",
+  "If you sign in there with a key and not a password, add this phone’s line to the file .ssh/authorized_keys of that user on the server, then try again:":
+    "Se você entra lá com uma chave e não com uma senha, adicione a linha deste celular ao arquivo .ssh/authorized_keys desse usuário no servidor e tente de novo:",
+  "Is this your server?":
+    "Este é o seu servidor?",
+  "Erevos reached {server}. The fingerprint of its key is:\n\n{fingerprint}\n\nIf you can, compare it with the one your server shows. Erevos keeps it, and from now on sends nothing to a server with another key.":
+    "O Erevos chegou a {server}. A impressão digital da chave dele é:\n\n{fingerprint}\n\nSe puder, compare com a que o seu servidor mostra. O Erevos a guarda e, a partir de agora, não envia nada a um servidor com outra chave.",
+  "It is mine":
+    "É o meu",
+  "WebDAV (Nextcloud)":
+    "WebDAV (Nextcloud)",
+  "SSH (SFTP)":
+    "SSH (SFTP)",
+  "The name or IP address you sign in to with SSH, like example.org.":
+    "O nome ou o endereço IP em que você entra com SSH, como example.org.",
+  "Port":
+    "Porta",
+  "Leave it empty for 22, the usual one.":
+    "Deixe vazio para a 22, a de costume.",
+  "Folder":
+    "Pasta",
+  "A folder that is already on the server: backups for one in that user’s home, or a whole path like /srv/backups.":
+    "Uma pasta que já existe no servidor: backups para uma na pasta pessoal desse usuário, ou um caminho inteiro como /srv/backups.",
+  "Leave it empty if the server takes only keys: then give it this phone’s key, below.":
+    "Deixe vazia se o servidor só aceita chaves: dê a ele então a chave deste celular, abaixo.",
+  "This phone’s key: for a server that takes keys, add this line to the file .ssh/authorized_keys of that user on the server. Its private half is kept in this phone’s keystore and, encrypted, in your backups.":
+    "A chave deste celular: para um servidor que aceita chaves, adicione esta linha ao arquivo .ssh/authorized_keys desse usuário no servidor. A metade privada fica no armazenamento de chaves deste celular e, criptografada, nos seus backups.",
+  "Copy the line":
+    "Copiar a linha",
+  "That is not a server address. It is a name like example.org, or an IP address.":
+    "Isso não é um endereço de servidor. É um nome como example.org, ou um endereço IP.",
+  "Put the user name in its own field, not in the address.":
+    "Coloque o nome de usuário no campo dele, não no endereço.",
+  "The port is a number from 1 to 65535. SSH usually has 22.":
+    "A porta é um número de 1 a 65535. O SSH costuma ter a 22.",
+  "That is not a folder. Type its path on the server, like backups or /srv/backups.":
+    "Isso não é uma pasta. Digite o caminho dela no servidor, como backups ou /srv/backups.",
+  "Backups over SSH go from the phone only: this Erevos has none.":
+    "Os backups por SSH saem só do celular: este Erevos não tem isso.",
+  "The server did not take that user name with the password or with Erevos’s key.":
+    "O servidor não aceitou esse nome de usuário nem com a senha nem com a chave do Erevos.",
+  "The server does not let that user read or write in that folder.":
+    "O servidor não deixa esse usuário ler ou gravar nessa pasta.",
+  "The server’s key is not the one Erevos kept for it, so nothing was sent. If the server was set up again, remove it here and add it again; if not, someone may be standing between you and it.":
+    "A chave do servidor não é a que o Erevos guardou para ele, então nada foi enviado. Se o servidor foi configurado de novo, remova-o aqui e adicione de novo; se não, alguém pode estar entre você e ele.",
+  "The server could not do it ({status}). It may have no room left.":
+    "O servidor não conseguiu fazer isso ({status}). Talvez não tenha mais espaço.",
+  "The server did not show its key.":
+    "O servidor não mostrou a chave dele.",
+  "This build of Erevos has no SFTP.":
+    "Esta compilação do Erevos não tem SFTP.",
   'Made a backup in {folder}, but it did not go to the server. {error}': 'Backup feito em {folder}, mas não chegou ao servidor. {error}',
   'Made a backup in {folder} and sent it to {server}.': 'Backup feito em {folder} e enviado para {server}.',
   'Stop sending to the server': 'Parar de enviar ao servidor',
@@ -135,8 +189,34 @@ export const cloudBackup: Record<string, string> = {
     "Restos de escritas que não terminaram",
   "Cache":
     "Cache",
-  "Other: {name}":
-    "Outros: {name}",
+  "What you typed is not read yet. Tap Add first, then Find leftovers.":
+    "O que você digitou ainda não foi lido. Toque primeiro em “Adicionar” e depois em “Procurar restos”.",
+  "Did you type every PIN and password?":
+    "Você digitou cada PIN e senha?",
+  "Read so far: this space only.":
+    "Lido até agora: só este espaço.",
+  "Read so far: this space and one more.":
+    "Lidos até agora: este espaço e mais um.",
+  "Read so far: this space and {n} more.":
+    "Lidos até agora: este espaço e mais {n}.",
+  "Photos and files of hidden chats, or of a space, whose PIN or password you did not type above are counted as leftovers, and deleting them loses them for good. Erevos cannot tell whether you have any: type each one first.":
+    "As fotos e arquivos de conversas ocultas, ou de um espaço, cujo PIN ou senha você não digitou acima contam como restos, e se você os apagar eles se perdem para sempre. O Erevos não pode saber se você tem algum: digite cada um primeiro.",
+  "Type them first":
+    "Digitar primeiro",
+  "Every one is typed":
+    "Já digitei todos",
+  "Photos and videos taken while Erevos was locked":
+    "Fotos e vídeos tirados com o Erevos bloqueado",
+  "Speech model, for In words":
+    "Modelo de voz, para Em palavras",
+  "Translation model":
+    "Modelo de tradução",
+  "Erevos's folder in the phone's storage":
+    "A pasta do Erevos no armazenamento do telefone",
+  "Contacts, chats and settings, encrypted":
+    "Contatos, conversas e configurações, criptografados",
+  "Android's own files for Erevos":
+    "Arquivos do Android para o Erevos",
   "Some of what a place keeps could not be read, so nothing is taken for a leftover. Try again later.":
     "Parte do que um lugar guarda não pôde ser lida, por isso nada é tomado por resto. Tenta mais tarde.",
   "Nothing opens with that. Check it and type it again.":

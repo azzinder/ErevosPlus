@@ -4,6 +4,60 @@
 
 // Das Deutsche für Backups auf einen Server (lib/backup-cloud.ts, app/backup.tsx) (i18n/de/index.ts).
 export const cloudBackup: Record<string, string> = {
+  "Erevos has not kept this server’s key yet, so nothing was sent to it. Add the server again.":
+    "Erevos hat den Schlüssel dieses Servers noch nicht gespeichert, deshalb wurde ihm nichts gesendet. Füge den Server erneut hinzu.",
+  "The server does not know this phone yet":
+    "Der Server kennt dieses Telefon noch nicht",
+  "If you sign in there with a key and not a password, add this phone’s line to the file .ssh/authorized_keys of that user on the server, then try again:":
+    "Wenn du dich dort mit einem Schlüssel und nicht mit einem Passwort anmeldest, füge die Zeile dieses Telefons in die Datei .ssh/authorized_keys dieses Benutzers auf dem Server ein und versuche es dann erneut:",
+  "Is this your server?":
+    "Ist das dein Server?",
+  "Erevos reached {server}. The fingerprint of its key is:\n\n{fingerprint}\n\nIf you can, compare it with the one your server shows. Erevos keeps it, and from now on sends nothing to a server with another key.":
+    "Erevos hat {server} erreicht. Der Fingerabdruck seines Schlüssels ist:\n\n{fingerprint}\n\nWenn du kannst, vergleiche ihn mit dem, den dein Server zeigt. Erevos behält ihn und sendet von nun an nichts an einen Server mit einem anderen Schlüssel.",
+  "It is mine":
+    "Das ist meiner",
+  "WebDAV (Nextcloud)":
+    "WebDAV (Nextcloud)",
+  "SSH (SFTP)":
+    "SSH (SFTP)",
+  "The name or IP address you sign in to with SSH, like example.org.":
+    "Der Name oder die IP-Adresse, bei der du dich mit SSH anmeldest, etwa example.org.",
+  "Port":
+    "Port",
+  "Leave it empty for 22, the usual one.":
+    "Leer lassen für 22, den üblichen.",
+  "Folder":
+    "Ordner",
+  "A folder that is already on the server: backups for one in that user’s home, or a whole path like /srv/backups.":
+    "Ein Ordner, den es auf dem Server schon gibt: backups für einen im Home-Verzeichnis dieses Benutzers oder ein ganzer Pfad wie /srv/backups.",
+  "Leave it empty if the server takes only keys: then give it this phone’s key, below.":
+    "Leer lassen, wenn der Server nur Schlüssel annimmt: Gib ihm dann den Schlüssel dieses Telefons, unten.",
+  "This phone’s key: for a server that takes keys, add this line to the file .ssh/authorized_keys of that user on the server. Its private half is kept in this phone’s keystore and, encrypted, in your backups.":
+    "Der Schlüssel dieses Telefons: Für einen Server, der Schlüssel annimmt, füge diese Zeile in die Datei .ssh/authorized_keys dieses Benutzers auf dem Server ein. Seine private Hälfte liegt im Schlüsselspeicher dieses Telefons und, verschlüsselt, in deinen Backups.",
+  "Copy the line":
+    "Zeile kopieren",
+  "That is not a server address. It is a name like example.org, or an IP address.":
+    "Das ist keine Serveradresse. Sie ist ein Name wie example.org oder eine IP-Adresse.",
+  "Put the user name in its own field, not in the address.":
+    "Schreibe den Benutzernamen in sein eigenes Feld, nicht in die Adresse.",
+  "The port is a number from 1 to 65535. SSH usually has 22.":
+    "Der Port ist eine Zahl von 1 bis 65535. SSH hat meist 22.",
+  "That is not a folder. Type its path on the server, like backups or /srv/backups.":
+    "Das ist kein Ordner. Gib seinen Pfad auf dem Server ein, etwa backups oder /srv/backups.",
+  "Backups over SSH go from the phone only: this Erevos has none.":
+    "Backups über SSH gehen nur vom Telefon aus: Dieses Erevos hat das nicht.",
+  "The server did not take that user name with the password or with Erevos’s key.":
+    "Der Server hat diesen Benutzernamen weder mit dem Passwort noch mit dem Schlüssel von Erevos angenommen.",
+  "The server does not let that user read or write in that folder.":
+    "Der Server lässt diesen Benutzer in diesem Ordner nicht lesen oder schreiben.",
+  "The server’s key is not the one Erevos kept for it, so nothing was sent. If the server was set up again, remove it here and add it again; if not, someone may be standing between you and it.":
+    "Der Schlüssel des Servers ist nicht der, den Erevos für ihn behalten hat, also wurde nichts gesendet. Wenn der Server neu eingerichtet wurde, entferne ihn hier und füge ihn wieder hinzu; wenn nicht, steht vielleicht jemand zwischen dir und ihm.",
+  "The server could not do it ({status}). It may have no room left.":
+    "Der Server konnte es nicht tun ({status}). Vielleicht hat er keinen Platz mehr.",
+  "The server did not show its key.":
+    "Der Server hat seinen Schlüssel nicht gezeigt.",
+  "This build of Erevos has no SFTP.":
+    "Dieser Build von Erevos hat kein SFTP.",
   'Made a backup in {folder}, but it did not go to the server. {error}': 'Backup in {folder} gemacht, aber es ging nicht an den Server. {error}',
   'Made a backup in {folder} and sent it to {server}.': 'Backup in {folder} gemacht und an {server} gesendet.',
   'Stop sending to the server': 'Nicht mehr an den Server senden',
@@ -135,8 +189,34 @@ export const cloudBackup: Record<string, string> = {
     "Reste unvollendeter Schreibvorgänge",
   "Cache":
     "Cache",
-  "Other: {name}":
-    "Sonstiges: {name}",
+  "What you typed is not read yet. Tap Add first, then Find leftovers.":
+    "Was du getippt hast, ist noch nicht gelesen. Tippe zuerst auf „Hinzufügen“, dann auf „Reste suchen“.",
+  "Did you type every PIN and password?":
+    "Hast du jede PIN und jedes Passwort eingegeben?",
+  "Read so far: this space only.":
+    "Bisher gelesen: nur dieser Bereich.",
+  "Read so far: this space and one more.":
+    "Bisher gelesen: dieser Bereich und einer mehr.",
+  "Read so far: this space and {n} more.":
+    "Bisher gelesen: dieser Bereich und {n} weitere.",
+  "Photos and files of hidden chats, or of a space, whose PIN or password you did not type above are counted as leftovers, and deleting them loses them for good. Erevos cannot tell whether you have any: type each one first.":
+    "Fotos und Dateien versteckter Chats oder eines Bereichs, deren PIN oder Passwort du oben nicht eingegeben hast, zählen als Reste, und wenn du sie löschst, sind sie für immer weg. Erevos kann nicht wissen, ob du solche hast: gib zuerst jede ein.",
+  "Type them first":
+    "Erst eingeben",
+  "Every one is typed":
+    "Alle sind eingegeben",
+  "Photos and videos taken while Erevos was locked":
+    "Fotos und Videos, aufgenommen, während Erevos gesperrt war",
+  "Speech model, for In words":
+    "Sprachmodell für In Worten",
+  "Translation model":
+    "Übersetzungsmodell",
+  "Erevos's folder in the phone's storage":
+    "Der Ordner von Erevos im Speicher des Telefons",
+  "Contacts, chats and settings, encrypted":
+    "Kontakte, Chats und Einstellungen, verschlüsselt",
+  "Android's own files for Erevos":
+    "Androids eigene Dateien für Erevos",
   "Some of what a place keeps could not be read, so nothing is taken for a leftover. Try again later.":
     "Einiges, was ein Ort aufbewahrt, ließ sich nicht lesen, daher gilt nichts als Rest. Versuche es später noch einmal.",
   "Nothing opens with that. Check it and type it again.":

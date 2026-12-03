@@ -231,7 +231,8 @@ test("the Collection's screen reads its choices again each time it shows, so one
   // originals after an import, or the radio and TV switches, until now held only once the
   // Collection was opened again.
   const screen = readFileSync(join(import.meta.dirname, '..', 'app/collection.tsx'), 'utf8');
-  assert.ok(screen.includes('  useFocusEffect(\n    useCallback(() => {\n      void reload();\n    }, [reload]),\n  );\n'));
+  assert.ok(screen.includes('  useFocusEffect(\n    useCallback(() => {\n      void reload();\n'));
+  assert.ok(screen.includes('    }, [reload, inHidden]),\n  );\n'));
   assert.ok(!screen.includes('useEffect(() => {\n    void reload();\n  }, [reload]);'));
   assert.ok(screen.includes("router.push(inHidden ? '/collection-settings?hidden=1' : '/collection-settings');"));
   assert.ok(screen.includes('importFromFiles(place!, folder, p, { deleteOriginal: there.deleteOriginals === true, told: setNote, gallery: true })'));
@@ -243,4 +244,14 @@ t('a catalogue naming chunks that are gone says so', async () => {
   for (const name of chunkNames()) blobs.delete(name);
   assert.equal(await itemThere(item), false);
   assert.equal(await openItem(item), null);
+});
+
+test('with the originals to be deleted from the gallery, the Collection says each time what became of them, and Android\'s window is no time away', () => {
+  const lib = readFileSync(new URL('../lib/collection-import.ts', import.meta.url), 'utf8');
+  const body = lib.slice(lib.indexOf('async function deleteOriginals('), lib.indexOf('// A picked file\'s clean name'));
+  assert.ok(body.includes('whilePicking(() => collectionNative?.deleteFromGallery(theirs)'), 'the window is picking');
+  for (const outcome of ["'none'", "'failed'", "'kept'", "'unavailable'"]) assert.ok(body.includes(`outcome === ${outcome}`), outcome);
+  // Deleted, one or many: said, with Google Photos' copy.
+  assert.ok(!body.includes('theirs.length > 1'), 'one deleted is said too');
+  assert.ok(body.includes("t('Google Photos may still show the copy it backed up to your Google account: delete it there too if you want it gone.')"));
 });

@@ -8,6 +8,84 @@ Until then releases were numbered `0.1.<run of the release workflow>`, so some n
 and 0.1.15 never came out.
 4.0.0-rc.6 is the first release with a macOS build. After 4.0.0-rc.10 comes 6.0.0-rc.1, and after 7.0.2 comes 7.2.0-beta.1 (7.1 and 7.3 are Erevos+). After 7.2.0-rc.2 comes 3.0.0-beta.1: since then the second number says the edition (3.0.x Erevos, 3.1.x Erevos+, 3.2.x Erevos Lite), and What's new in the app starts again there. **Not audited.**
 
+## Unreleased
+
+### For you
+
+- **The guide's first section says what Erevos is now**: **What Erevos is** tells, in all eight languages, of
+  the four parts, talk, keep, control and appearance, with the three ways of being seen, the Collection and its
+  Cards, the hidden space and chats, the backup and your own server. Erevos Lite's guide speaks only of talking
+  (`guide/*.ts`).
+- **Who hosts LPHL's server, as it is now**: since 2 December LPHL's server runs on a machine at netcup. The guide's
+  **Transparency** part and `docs/servers.md` said Hetzner; they now name netcup, and Hetzner for LPHL's other
+  machine, where the daily copies are kept, encrypted.
+- **Leftovers ask first whether every PIN and password is typed** (#99): **Find leftovers** counted at once whatever
+  the places read so far did not name, so with only the open space read, the photos and files of its hidden chats
+  showed as gigabytes of leftovers, with **Delete them** beside them. It now asks first, every time, whether you typed
+  the PIN of each of your hidden chats and the password of any other space, says how many were read, and counts
+  nothing until you say so. It asks the same whatever there is, since Erevos cannot tell whether you have any, so the
+  question tells no one that you do. A PIN typed in the field but not added stops it first: **Add** reads it
+  (`components/leftovers.tsx`).
+- **What takes room speaks in words** (#99): rows such as "Other: erevos-contacts" said a file's name. Erevos's own
+  encrypted lists and settings now show as **Contacts, chats and settings, encrypted**, Android's own folders for
+  Erevos as one row, the speech and translation models, the photos taken while Erevos was locked and Erevos's folder
+  in the phone's storage by name, and the rest as **Other** (`lib/app-space.ts`).
+- **Delete messages from the list** (#100): a chat's messages could be deleted only from a contact's **Details**, and a
+  group's only one by one. Now a contact's chat or a group's, held down on the home screen or in hidden chats, has
+  **Delete messages**: its messages go from this phone, and the contact or the group stays. On the home screen the chat
+  is not opened for it, so nothing in it is marked read, and it is asked for only by a tap, never by a link; to delete a
+  contact's on their phone too, the chat's Details ask **This phone** or **Both phones**, as hidden chats do from their
+  list. A group's Details have it too, and a chat locked with a PIN does not show it until it is open
+  (`components/chat-actions.tsx`, `lib/chat-delete.ts`, `lib/groups.ts` `clearHere`).
+- **How visible are you? shows who sees your address** (#101): under each of SPEED, ANONYMOUS and INVISIBLE the marks
+  **server** and **contacts** looked the same in all three, as they differed only by a colour that some looks draw
+  nearly alike and a strike-through the letters did not draw on Android. One who sees the address is now a filled mark
+  with an open eye; one who does not is an empty, faint one with a crossed eye and a line through its name, in Settings
+  and at the first start (`components/sees-mark.tsx`).
+- **Backups to your own server over SSH (SFTP)** (#58): automatic backups, and one made by hand, could go to a server
+  only over WebDAV, which asks for a Nextcloud or the like. On the phone, where a server is added, **SSH (SFTP)** beside
+  **WebDAV (Nextcloud)** now takes any server you sign in to with SSH, with nothing more installed there: its address,
+  port, user name and a folder, then the password, or no password and **the phone's own key**, a line Erevos shows to
+  copy into that user's `.ssh/authorized_keys`. Before the first sign-in Erevos shows the fingerprint of the server's
+  key and asks whether it is your server; it keeps it, and a server that later shows another key is told nothing, no
+  password and no file. What goes is what goes over WebDAV: backups encrypted on the phone before they leave it, under
+  random names, checked there by what the server lists, and brought back from there. It goes through Tor as backups over
+  WebDAV do. A computer's Erevos and the web app have no SSH and say so; the Collection's own server stays WebDAV.
+  Nothing but its key is ever asked of a server whose key is not kept, in the core itself: backup pieces given to
+  friends carry the server's fingerprint, and a server that comes back without one is shown and asked about first. A
+  new phone, whose own key the server does not know yet, is given its line to copy when the sign-in is refused
+  (`crates/erevos-tor/src/sftp.rs`, `lib/backup-sftp.ts`, `lib/backup-cloud.ts`, `lib/backup-pieces.ts`).
+- **Immich's albums and folders in the Collection** (#102): the Collection's **Immich** tab showed the server's photos
+  and videos only as one list, newest first. Above it now **Everything**, **Albums** and **Folders** choose: the albums
+  on the server, those shared with you among them, each with its picture and how many it holds, and an album's own
+  photos and videos; or the folders the server's files lie in, walked a step at a time as in Immich's own **Folders**.
+  **Back**, and the phone's back, step out again. It only reads: nothing on the server changes. The API key needs
+  **album.read** and **folder.read** for it, and says so when it lacks them (`lib/collection-immich.ts`,
+  `lib/immich-api.ts`, `components/collection-immich.tsx`).
+- **Immich's locked photos in the Collection** (#102): Immich shows the photos and videos locked in its Locked folder
+  to no API key, only to a session of the owner's own unlocked with the PIN. The **Immich** tab now has **Locked**, on
+  Android: the owner signs in with the email and password of their Immich account (auth/login), or with **Sign in in
+  the browser**, which asks the server where to sign in and opens that page in the browser, outside Tor, where the
+  owner signs in through Authentik, or however the server signs them in; the browser comes back to
+  `<package>:/immich-callback`, which the sign-in service must allow, and the server alone turns the one-use code into
+  a session, with PKCE. Then the Immich PIN, typed in Erevos, opens them for Immich's 15 minutes. The email, the
+  password and the PIN go only to the server; they and the session are held in memory only, each time: leaving
+  **Locked**, closing the tab or the space locking signs out at the server. Not in a hidden place's Collection. The F-Droid build now has the way back from the browser too
+  (`lib/immich-session.ts`, `app/immich-callback.tsx`, `components/collection-immich.tsx`, `app.config.js`).
+- **The gallery's originals: Erevos says what became of them** (#103): with **Delete the original from the gallery
+  after importing** on, Erevos said nothing when the original stayed because Android's window was not allowed, or on
+  Android before 11, and nothing when one photo was deleted. It now says each time whether the originals were deleted
+  or why they stay, and that Google Photos may still show the copy it backed up to your Google account. Android's
+  window no longer counts as time away from Erevos (`lib/collection-import.ts`).
+
+### Under the hood
+
+- **A release's Android build says why its packaging failed**: the F-Droid build of 3.0.0-rc.7 and the signed APK of
+  3.0.0-rc.8 both stopped at `:app:packageRelease` with no cause in the log, and passed when run again. The release
+  builds, F-Droid's and the one that rebuilds a release now run Gradle with `--stacktrace`, so the next such stop names
+  its cause; the APK they make is the same (`deploy/fdroid/build.sh`, `release.yml`, `release-lite.yml`,
+  `release-android.yml`, `scripts/reproduce-apk.sh`).
+
 ## 3.1.0-rc.8 (2026-12-02)
 
 The eighth release candidate of Erevos+: Erevos 3.0.0-rc.8 with every network.
