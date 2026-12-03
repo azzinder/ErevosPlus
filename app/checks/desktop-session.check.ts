@@ -298,6 +298,11 @@ test('the shell shows Session’s media opened by its key, builds Session where 
   assert.match(ci, /EXPO_PUBLIC_ENGINES: signal,messenger,session/);
   assert.match(ci, /engines=signal\+messenger\+session/);
   assert.match(ci, /messenger\/session-desktop\/build\.sh \$\{\{ matrix\.system \}\} desktop\/engines/);
+  // Every answer of the library is written even with a name that is not UTF-8 (a group's admin sets it), so a group
+  // is never left unread because of its name.
+  const shim = read('messenger/session-desktop/shim.cpp');
+  assert.equal((shim.match(/\.dump\(-1, ' ', false, json::error_handler_t::replace\)/g) ?? []).length, 2);
+  assert.doesNotMatch(shim, /\}\}\.dump\(\)\)/);
   // The library is libsession-util at the commit the phone's pins.
   assert.match(read('messenger/session-desktop/build.sh'), /COMMIT=1d565e3161b6532536f24876b4817d0fc579a279/);
   assert.match(read('app/modules/erevos-messenger/index.web.ts'), /s === 'signal' \|\| s === 'messenger' \|\| s === 'session'/);

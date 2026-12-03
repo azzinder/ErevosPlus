@@ -389,7 +389,8 @@ EREVOS_EXPORT char* erevos_session_call(const char* op, const char* args) {
     try {
         if (sodium_init() < 0) throw std::runtime_error("libsodium does not start");
         auto a = json::parse(args && *args ? args : "{}");
-        return text(json{{"ok", call(op ? op : "", a)}}.dump());
+        // A name from a group's config need not be UTF-8: written with stand-ins, never refused.
+        return text(json{{"ok", call(op ? op : "", a)}}.dump(-1, ' ', false, json::error_handler_t::replace));
     } catch (const std::exception& e) {
         return text(json{{"error", std::string{e.what()}}}.dump(-1, ' ', false, json::error_handler_t::replace));
     } catch (...) {
