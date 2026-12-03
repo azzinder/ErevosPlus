@@ -1023,6 +1023,21 @@ const MSG_FILES = crypto.randomBytes(16).toString('hex');
 // What is written for an engine to send: deleted as it went, or once a day old.
 const MSG_MOST = 200 * 1024 * 1024;
 
+/**
+ * Nothing written for the engines to send, nor fetched for the page to show (Messenger's pictures,
+ * fetched again in each run), stays: as Erevos+ starts, after a run that ended by a crash or a
+ * kill, before the page asks anything, and as it quits.
+ */
+function dropEnginesLeft() {
+  if (!EDITION.PLUS) return;
+  clearEnginesOut(Date.now(), true);
+  try {
+    fs.rmSync(dataPath('engines', 'cache'), { recursive: true, force: true });
+  } catch {
+    // Gone at the next start.
+  }
+}
+
 function clearEnginesOut(now = Date.now(), all = false) {
   const dir = dataPath('engines', 'out');
   let names = [];
@@ -1055,8 +1070,6 @@ async function enginesRequest(request, url) {
     if (op === 'info') return Response.json({ services: en.services(), files: `${ORIGIN}/__msgfile/${MSG_FILES}`, cache: dataPath('engines', 'cache') });
     if (op === 'open' && request.method === 'PUT') {
       clearEnginesOut();
-      // What the engines fetched for the page to show (Messenger's pictures) is fetched again in each run.
-      if (!en.started) fs.rmSync(dataPath('engines', 'cache'), { recursive: true, force: true });
       fs.mkdirSync(dataPath('engines', 'cache'), { recursive: true, mode: 0o700 });
       en.open();
       return new Response(null, { status: 204 });
@@ -1312,19 +1325,13 @@ if (!app.requestSingleInstanceLock()) {
     dropTelegramLeft();
     engines?.quit();
     closeSignIns();
-    // Nothing fetched or written for the engines stays (their own media stay, as on the phone).
-    if (engines) {
-      clearEnginesOut(Date.now(), true);
-      try {
-        fs.rmSync(dataPath('engines', 'cache'), { recursive: true, force: true });
-      } catch {
-        // Gone at the next start.
-      }
-    }
+    dropEnginesLeft();
   });
   app.on('will-quit', dropSaving);
-  // Nothing of Telegram's from a run before lies unencrypted (one that ended by a crash or a kill).
+  // Nothing of Telegram's from a run before lies unencrypted (one that ended by a crash or a kill),
+  // nor what was written for Signal's and Messenger's engines or fetched by them.
   dropTelegramLeft();
+  dropEnginesLeft();
   app.whenReady().then(() => {
     // The microphone, for voice messages, while Voice is held, and the notice that messages came
     // (app/lib/desktop.ts); the camera for Erevos's own video calls (app/lib/webrtc.web.ts) and

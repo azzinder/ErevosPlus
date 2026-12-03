@@ -28,7 +28,8 @@ type EnginesType = {
   holds(file: string): boolean;
 };
 const require = createRequire(import.meta.url);
-const { Engines, numbered, refusedArgs } = require('../../desktop/engines.js') as {
+const { Engines, FILE_ARGS, numbered, refusedArgs } = require('../../desktop/engines.js') as {
+  FILE_ARGS: Set<string>;
   Engines: new (root: string, engines: Record<string, unknown>, keyring: { seal(b: Buffer): Buffer; open(b: Buffer): Buffer }) => EnginesType;
   numbered: (args: string, service?: string, op?: string) => string;
   refusedArgs: (args: string, root: string) => string;
@@ -125,6 +126,11 @@ test('an engine reads or writes no file of the computer but the shell’s own fo
     assert.notEqual(refusedArgs(JSON.stringify({ path }), root), '', path);
   }
   assert.notEqual(refusedArgs(JSON.stringify({ path: 5 }), root), '');
+  // The thumbnail is read from the disk too; at any depth; an empty one names none.
+  assert.notEqual(refusedArgs(JSON.stringify({ path: join(root, 'out', 'a.jpg'), thumb: '/home/someone/.ssh/id_ed25519' }), root), '');
+  assert.notEqual(refusedArgs(JSON.stringify({ media: [{ path: '/etc/shadow' }] }), root), '');
+  assert.notEqual(refusedArgs(JSON.stringify({ a: { b: { thumb: '/etc/shadow' } } }), root), '');
+  assert.equal(refusedArgs(JSON.stringify({ path: join(root, 'out', 'a.jpg'), thumb: '' }), root), '');
   const before = messenger.sent.length;
   assert.match(await en.call('messenger', 'sendMedia', JSON.stringify({ thread: '1', path: '/home/someone/.ssh/id_ed25519', mime: 'image/jpeg' })), /not where/);
   assert.equal(messenger.sent.length, before, 'never reached the engine');
@@ -186,4 +192,33 @@ test('the app shows Signal and Messenger on a computer only where the build has 
   assert.match(main, /if \(url\.pathname === '\/__engines'\) return enginesRequest\(request, url\);/);
   // The engines' files are shown only by their random token's address, and only the engines' media.
   assert.match(main, /if \(!en \|\| url\.pathname !== `\/__msgfile\/\$\{MSG_FILES\}`\) return new Response\('', \{ status: 404 \}\);\s*const wanted = path\.resolve\(url\.searchParams\.get\('p'\) \?\? ''\);\s*if \(!en\.holds\(wanted\)\)/);
+});
+
+test('every file an engine reads or writes for the page is one the shell checks (read from the engines’ own sources)', () => {
+  const read = (file: string) => readFileSync(join(import.meta.dirname, '../../messenger', file), 'utf8');
+  const fields = new Set<string>();
+  // Signal (Rust): tokio::fs::read(&a.thumb), std::fs::write(&a.x, …) …
+  for (const m of read('signal/src/engine.rs').matchAll(/fs::(?:read|read_to_string|write|copy|File::open|File::create)\(&?a\.(\w+)/g)) fields.add(m[1]);
+  // Messenger (Go): os.ReadFile(a.Thumb), os.WriteFile(a.Path, …), e.fetch(a.URL, a.Path) …
+  for (const file of ['core/actions.go', 'core/engine.go']) {
+    const text = read(file);
+    for (const m of text.matchAll(/os\.(?:ReadFile|WriteFile|Open|OpenFile|Create)\(a\.(\w+)/g)) fields.add(m[1].toLowerCase());
+    for (const m of text.matchAll(/e\.fetch\(a\.\w+, a\.(\w+)\)/g)) fields.add(m[1].toLowerCase());
+  }
+  assert.ok(fields.has('path') && fields.has('thumb'), [...fields].join(','));
+  for (const field of fields) assert.ok(FILE_ARGS.has(field), `${field} is read or written by an engine, and not checked by the shell`);
+});
+
+test('what was written for the engines or fetched by them goes at every start and quit; the sign-in window says where it is', () => {
+  const main = readFileSync(join(import.meta.dirname, '../../desktop/main.js'), 'utf8');
+  assert.match(main, /dropTelegramLeft\(\);\s*dropEnginesLeft\(\);\s*app\.whenReady\(\)/);
+  const quit = main.slice(main.indexOf("app.on('before-quit'"), main.indexOf("app.on('will-quit'"));
+  assert.match(quit, /dropEnginesLeft\(\)/);
+  const left = main.slice(main.indexOf('function dropEnginesLeft'), main.indexOf('function clearEnginesOut'));
+  assert.match(left, /clearEnginesOut\(Date\.now\(\), true\)/);
+  assert.match(left, /rmSync\(dataPath\('engines', 'cache'\)/);
+  const page = readFileSync(join(import.meta.dirname, '../../desktop/sign-in.js'), 'utf8');
+  assert.match(page, /win\.setTitle\(new URL\(url\)\.host/);
+  assert.match(page, /page-title-updated', \(event\) => event\.preventDefault\(\)/);
+  assert.match(page, /will-download', \(event\) => event\.preventDefault\(\)/);
 });

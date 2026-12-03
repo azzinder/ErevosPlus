@@ -49,6 +49,8 @@ function webSignIn(electron, kind, { parent, agent = '', icon } = {}) {
   ses.setPermissionRequestHandler((_contents, _permission, callback) => callback(false));
   ses.setPermissionCheckHandler(() => false);
   if (agent) ses.setUserAgent(agent);
+  // Nothing is downloaded from it.
+  ses.on('will-download', (event) => event.preventDefault());
   const win = new BrowserWindow({
     parent: parent ?? undefined,
     width: 520,
@@ -103,8 +105,21 @@ function webSignIn(electron, kind, { parent, agent = '', icon } = {}) {
       if (captcha !== null) answer(captcha);
       return { action: 'deny' };
     });
+    // Its title is the site it shows, never the page's own words: the owner sees where they type.
+    const named = (url) => {
+      try {
+        if (!win.isDestroyed()) win.setTitle(new URL(url).host || url);
+      } catch {
+        // Not an address: the title stays.
+      }
+    };
+    win.on('page-title-updated', (event) => event.preventDefault());
+    named(page);
     win.webContents.on('did-finish-load', () => void look());
-    win.webContents.on('did-navigate', () => void look());
+    win.webContents.on('did-navigate', (_event, url) => {
+      named(url);
+      void look();
+    });
     win.webContents.on('did-navigate-in-page', () => void look());
     if (kind === 'messenger') timer = setInterval(() => void look(), 1000);
     win.on('closed', () => {

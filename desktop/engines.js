@@ -54,13 +54,15 @@ function numbered(args, service = '', op = '') {
   return `{${parts.join(',')}}`;
 }
 
-// Arguments that name a file of the computer: an engine reads (sendMedia) or writes (fetch) it.
-const FILE_ARGS = new Set(['path', 'dir', 'folder', 'file', 'out', 'to_path']);
+// Arguments that name a file of the computer, which an engine reads (sendMedia's path and thumb)
+// or writes (Messenger's fetch): app/checks/desktop-engines.check.ts reads the engines' sources so
+// that none is left out.
+const FILE_ARGS = new Set(['path', 'thumb', 'dir', 'folder', 'file', 'out', 'to_path']);
 
 /**
- * Why the page's request may not go to the engine ('' when it may): a file it names lies only where
- * the shell wrote it to send (<root>/out) or where a fetched one goes (<root>/cache), never anywhere
- * else on the computer.
+ * Why the page's request may not go to the engine ('' when it may): a file it names, at any depth,
+ * lies only where the shell wrote it to send (<root>/out) or where a fetched one goes
+ * (<root>/cache), never anywhere else on the computer. An empty one names none.
  */
 function refusedArgs(args, root) {
   let o;
@@ -70,13 +72,23 @@ function refusedArgs(args, root) {
     return 'Not arguments';
   }
   if (!o || typeof o !== 'object' || Array.isArray(o)) return 'Not arguments';
-  for (const [name, v] of Object.entries(o)) {
-    if (!FILE_ARGS.has(name)) continue;
-    if (typeof v !== 'string') return `${name} is not a path`;
-    const where = path.dirname(path.resolve(v));
-    if (where !== path.resolve(root, 'out') && where !== path.resolve(root, 'cache')) return `${name} is not where the engines may read or write`;
-  }
-  return '';
+  const allowed = [path.resolve(root, 'out'), path.resolve(root, 'cache')];
+  const look = (v, depth) => {
+    if (depth > 32) return 'Too deep';
+    if (!v || typeof v !== 'object') return '';
+    for (const [name, inner] of Object.entries(v)) {
+      if (FILE_ARGS.has(name) && !Array.isArray(v)) {
+        if (inner === '' || inner === null || inner === undefined) continue;
+        if (typeof inner !== 'string') return `${name} is not a path`;
+        if (!allowed.includes(path.dirname(path.resolve(inner)))) return `${name} is not where the engines may read or write`;
+      } else {
+        const why = look(inner, depth + 1);
+        if (why) return why;
+      }
+    }
+    return '';
+  };
+  return look(o, 0);
 }
 
 // The folders of an engine's own whose files the page shows (its media), under <root>; and the shell's.
@@ -256,4 +268,4 @@ function findEngines(resourcesPath) {
   return found;
 }
 
-module.exports = { Engines, findEngines, loadEngine, numbered, refusedArgs };
+module.exports = { Engines, FILE_ARGS, findEngines, loadEngine, numbered, refusedArgs };

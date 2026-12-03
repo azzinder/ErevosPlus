@@ -288,7 +288,7 @@ test('as Erevos+ starts, without TDLib, no space’s downloads stay, and its dat
   // The shell does it at every start, before the window and the page, and at every quit after
   // waiting for TDLib a while; the panic button quits at once (its folder is emptied whole).
   const main = readFileSync(join(import.meta.dirname, '../../desktop/main.js'), 'utf8');
-  const start = main.indexOf('dropTelegramLeft();\n  app.whenReady()');
+  const start = main.search(/dropTelegramLeft\(\);\s*(?:dropEnginesLeft\(\);\s*)?app\.whenReady\(\)/);
   assert.ok(start > 0 && start > main.indexOf('requestSingleInstanceLock'), 'dropped at start, only by the one Erevos+ that runs');
   const left = main.slice(main.indexOf('function dropTelegramLeft'), main.indexOf('function dropTelegramLeft') + 400);
   assert.match(left, /dropDownloads\(dataPath\('telegram'\)\)/);
