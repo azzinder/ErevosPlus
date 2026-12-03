@@ -370,8 +370,81 @@ jobs:
           path: desktop/tdjson/${{ matrix.file }}
           retention-days: 1
 
+  # Signal's and Messenger's engines on a computer (desktop/engines.js): the phone's own, built as
+  # C libraries, Signal's Rust engine (messenger/signal/src/desktop.rs, which needs protoc, and on
+  # Windows NASM for BoringSSL) and Messenger's Go engine (messenger/desktop/main.go, through cgo);
+  # on Ubuntu 22.04, so that they run on older Linux systems too. Kept in the cache by their sources.
+  engines:
+    if: ${{ inputs.desktop && !inputs.bridge }}
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            system: linux
+            signal: liberevos_signal.so
+            messenger: liberevos_messenger.so
+          - os: windows-latest
+            system: windows
+            signal: erevos_signal.dll
+            messenger: erevos_messenger.dll
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        id: cache
+        with:
+          path: desktop/engines
+          key: engines-${{ hashFiles('messenger/signal/Cargo.lock', 'messenger/signal/Cargo.toml', 'messenger/signal/src/**', 'messenger/signal/vendor/**', 'messenger/go.sum', 'messenger/core/**', 'messenger/desktop/**') }}-${{ matrix.system }}-x64-v1
+      - if: steps.cache.outputs.cache-hit != 'true'
+        uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable, 2026-10-21
+        with:
+          toolchain: stable
+      - if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
+        with:
+          go-version-file: messenger/go.mod
+          cache-dependency-path: messenger/go.sum
+      - name: Tools for the engines
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          if [ "${{ matrix.system }}" = linux ]; then
+            sudo apt-get update -q
+            sudo apt-get install -y -q protobuf-compiler cmake clang
+          else
+            choco install -y --no-progress protoc nasm
+            echo "C:/Program Files/NASM" >> "$GITHUB_PATH"
+          fi
+      - name: Build Signal's and Messenger's engines
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          mkdir -p desktop/engines
+          (cd messenger/signal && cargo build --release --lib --locked)
+          cp "messenger/signal/target/release/${{ matrix.signal }}" desktop/engines/
+          (cd messenger && CGO_ENABLED=1 go build -trimpath -buildmode=c-shared -ldflags=-s -o "../desktop/engines/${{ matrix.messenger }}" ./desktop)
+          rm -f desktop/engines/*.h
+      - if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: desktop/engines
+          key: engines-${{ hashFiles('messenger/signal/Cargo.lock', 'messenger/signal/Cargo.toml', 'messenger/signal/src/**', 'messenger/signal/vendor/**', 'messenger/go.sum', 'messenger/core/**', 'messenger/desktop/**') }}-${{ matrix.system }}-x64-v1
+      - run: |
+          test -s "desktop/engines/${{ matrix.signal }}" && test -s "desktop/engines/${{ matrix.messenger }}"
+          sha256sum desktop/engines/*
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: engines-${{ matrix.system }}
+          path: desktop/engines/
+          retention-days: 1
+
   desktop-linux:
-    needs: tdjson
+    needs: [tdjson, engines]
     if: ${{ inputs.desktop && !inputs.bridge }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -400,6 +473,8 @@ jobs:
           EXPO_PUBLIC_SHELL: electron
           # Telegram, through TDLib in the shell (desktop/telegram.js).
           EXPO_PUBLIC_TELEGRAM: "1"
+          # Signal and Messenger, through their engines in the shell (desktop/engines.js).
+          EXPO_PUBLIC_ENGINES: signal,messenger
         run: |
           npm ci
           node scripts/build-web-core.mjs
@@ -418,6 +493,10 @@ jobs:
         with:
           name: tdjson-linux
           path: desktop/tdjson
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: engines-linux
+          path: desktop/engines
       - name: Make it Erevos+, with Telegram
         working-directory: desktop
         env:
@@ -429,13 +508,15 @@ jobs:
           node telegram-keys.mjs
           # TDLib answers through koffi, as the app asks it (telegram.js).
           node -e 'const k = require("koffi"); const td = k.load("tdjson/libtdjson.so"); const run = td.func("const char * td_execute(const char *)"); const a = JSON.parse(run(JSON.stringify({ "@type": "getOption", name: "version" }))); if (a["@type"] !== "optionValueString") { console.error(a); process.exit(1); } console.log("TDLib", a.value)'
-      # From the source folder TDLib is taken from TDJSON; packed, from beside the app.
-      - name: Start it and wait for its first screen, with Telegram
+      # From the source folder TDLib is taken from TDJSON, the engines from SIGNAL_LIB and
+      # MESSENGER_LIB; packed, from beside the app.
+      - name: Start it and wait for its first screen, with Telegram, Signal and Messenger
         working-directory: desktop
         run: |
           set -euo pipefail
-          TDJSON="$PWD/tdjson/libtdjson.so" xvfb-run -a npx electron . --smoke --no-sandbox --plain-secrets | tee smoke.log
-          grep -q "SMOKE OK core=true .* telegram=true" smoke.log
+          TDJSON="$PWD/tdjson/libtdjson.so" SIGNAL_LIB="$PWD/engines/liberevos_signal.so" MESSENGER_LIB="$PWD/engines/liberevos_messenger.so" \
+            xvfb-run -a npx electron . --smoke --no-sandbox --plain-secrets | tee smoke.log
+          grep -q "SMOKE OK core=true .* telegram=true engines=signal+messenger" smoke.log
       # Ubuntu's mirror cannot always be reached from the runner: tried four times.
       - name: Install what the pacman package needs
         run: |
@@ -457,6 +538,10 @@ jobs:
           [ "$name" = erevos-plus ] || { echo "::error::The pacman package is $name, not erevos-plus"; exit 1; }
           # The packed app holds TDLib and the Telegram keys beside it.
           bsdtar -tf up/erevos-plus-linux-x86_64.pacman | grep -q 'resources/tdjson/libtdjson.so$' || { echo "::error::TDLib is not in the package"; exit 1; }
+          # And Signal's and Messenger's engines.
+          for lib in liberevos_signal.so liberevos_messenger.so; do
+            bsdtar -tf up/erevos-plus-linux-x86_64.pacman | grep -q "resources/engines/$lib\$" || { echo "::error::$lib is not in the package"; exit 1; }
+          done
           [ -s desktop/dist/linux-unpacked/resources/app.asar ] && npx --prefix desktop asar list desktop/dist/linux-unpacked/resources/app.asar | grep -q '^/telegram-keys.json$' \
             || { echo "::error::The Telegram keys are not in the package"; exit 1; }
           sha256sum up/*
@@ -467,7 +552,7 @@ jobs:
           retention-days: 3
 
   desktop-windows:
-    needs: [tdjson, desktop-linux]
+    needs: [tdjson, engines, desktop-linux]
     runs-on: windows-latest
     timeout-minutes: 30
     permissions:
@@ -494,6 +579,10 @@ jobs:
         with:
           name: tdjson-windows
           path: desktop/tdjson
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: engines-windows
+          path: desktop/engines
       - name: Make it Erevos+, with Telegram
         working-directory: desktop
         env:
@@ -512,8 +601,8 @@ jobs:
         run: |
           set -euo pipefail
           "desktop/dist/win-unpacked/Erevos+.exe" --smoke | tee smoke.log
-          # The packed app holds TDLib and the Telegram keys.
-          grep -q "SMOKE OK core=true secrets=encrypted telegram=true" smoke.log
+          # The packed app holds TDLib and the Telegram keys, and Signal's and Messenger's engines.
+          grep -q "SMOKE OK core=true secrets=encrypted telegram=true engines=signal+messenger" smoke.log
       - name: Name the files
         run: |
           mkdir up
@@ -533,7 +622,7 @@ jobs:
   # the release computer signed it: deploy/web/publish-android.sh <version> <user@server>. The
   # bridge carries no web app: Erevos+'s own release does.
   publish:
-    needs: [apk, web, tdjson, desktop-linux, desktop-windows]
+    needs: [apk, web, tdjson, engines, desktop-linux, desktop-windows]
     # The computer app's jobs run only with desktop on; without it they are skipped, not missed.
     if: >-
       ${{ !cancelled() && inputs.publish && needs.apk.result == 'success' && needs.web.result == 'success'

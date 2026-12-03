@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
-import { File, Paths } from 'expo-file-system';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Image, Linking, Pressable, View } from 'react-native';
@@ -34,12 +33,13 @@ import { SERVICE_NAMES, type MsgMessage, type MsgService } from '../lib/messenge
 import { msgHistory } from '../lib/chat-history-plus';
 import { exportNetworkChat } from '../lib/network-export';
 import { accountThroughTor } from '../lib/account-tor';
-import { messengerMedia, messengerMediaThroughTor, messengerNow, msgTorNow, msgDelete, msgNotifyOf, msgOpenChat, msgReact, msgReadChat, msgSetNotify, msgSend, msgSendFile, onMessengerChange, msgChatTor, msgSetChatTor, msgTryAgain, signalCallStart } from '../lib/messenger-store';
+import { messengerMediaThroughTor, messengerNow, msgTorNow, msgDelete, msgNotifyOf, msgOpenChat, msgReact, msgReadChat, msgSetNotify, msgSend, msgSendFile, onMessengerChange, msgChatTor, msgSetChatTor, msgTryAgain, signalCallStart } from '../lib/messenger-store';
 import { callPermissions } from '../lib/call-permissions';
 import { SignalVideoView } from '../modules/erevos-messenger';
 import { mimeOfName } from '../lib/matrix-media';
 import { CAN_OPEN_FILE, openFileWith } from '../lib/open-with';
 import { saveBytes } from '../lib/save-file';
+import { MEDIA_ALWAYS_THROUGH_ENGINE, msgFileBytes, msgShown, msgThroughEngine, msgWriteOut } from '../lib/msg-files';
 import { pickFile, TooLargeError } from '../lib/pick-file';
 import type { StickerToSend } from '../lib/sticker-send';
 import { voiceNamed } from '../lib/group-media';
@@ -187,15 +187,13 @@ function MsgChat({ service }: { service: MsgService }) {
     }
   }
 
-  // The engines take a file on the phone: it waits in the cache until it went.
+  // The engines take a file where they run (lib/msg-files.ts): it waits there until it went.
   async function sendBytes(bytes: Uint8Array, name: string, mime: string) {
-    const file = new File(Paths.cache, `out-${Date.now()}-${name.replace(/[^\w.-]/g, '_')}`);
-    file.create();
-    file.writeSync(bytes);
+    const out = await msgWriteOut(bytes, name);
     try {
-      await msgSendFile(service, key, decodeURI(file.uri.replace(/^file:\/\//, '')), mime, name);
+      await msgSendFile(service, key, out.path, mime, name);
     } finally {
-      file.delete();
+      await out.drop().catch(() => undefined);
     }
   }
 
@@ -470,34 +468,25 @@ function MsgChat({ service }: { service: MsgService }) {
   );
 }
 
-// Where a Messenger picture or file fetched through Tor is kept on the phone, by its link.
-function torCacheOf(url: string): File {
-  let h = 0x811c9dc5;
-  for (let i = 0; i < url.length; i++) h = Math.imul(h ^ url.charCodeAt(i), 0x01000193) >>> 0;
-  return new File(Paths.cache, `erevos-msg-tor-${h.toString(16)}-${url.length.toString(16)}`);
-}
-
-async function throughEngine(url: string): Promise<File> {
-  const file = torCacheOf(url);
-  if (!file.exists) await messengerMedia(url, decodeURIComponent(file.uri.replace(/^file:\/\//, '')));
-  return file;
-}
+// A Messenger picture or file goes through its engine while Messenger goes through Tor, and always
+// on a computer (lib/msg-files.web.ts), never fetched by the app straight.
+const mediaViaEngine = (service: MsgService) => service === 'messenger' && (MEDIA_ALWAYS_THROUGH_ENGINE || messengerMediaThroughTor());
 
 /**
  * A picture of a chat: straight from its link, or, while Messenger goes through Tor, fetched by
  * its engine the same way (lib/messenger-store.ts messengerMedia), never by the app straight.
  */
 function MsgImage({ service, url, label, height }: { service: MsgService; url: string; label: string; height: number }) {
-  const viaEngine = service === 'messenger' && messengerMediaThroughTor();
-  const [uri, setUri] = useState<string | null>(viaEngine ? null : url);
+  const viaEngine = mediaViaEngine(service);
+  const [uri, setUri] = useState<string | null>(viaEngine ? null : msgShown(url));
   useEffect(() => {
     if (!viaEngine) {
-      setUri(url);
+      setUri(msgShown(url));
       return;
     }
     let on = true;
     setUri(null);
-    throughEngine(url).then(
+    msgThroughEngine(url).then(
       (file) => on && setUri(file.uri),
       () => undefined,
     );
@@ -527,10 +516,10 @@ async function openAttachment(service: MsgService, a: { url: string; link: strin
     if (a.link || a.url) await Linking.openURL(a.link || a.url);
     return;
   }
-  const viaEngine = service === 'messenger' && messengerMediaThroughTor();
+  const viaEngine = mediaViaEngine(service);
   const bytes = async (): Promise<Uint8Array> => {
-    if (a.url.startsWith('file://')) return new File(a.url).bytes();
-    if (viaEngine) return (await throughEngine(a.url)).bytes();
+    if (a.url.startsWith('file://')) return msgFileBytes(a.url);
+    if (viaEngine) return (await msgThroughEngine(a.url)).bytes();
     const answer = await fetch(a.url);
     if (!answer.ok) throw new Error(t('The file could not be fetched.'));
     return new Uint8Array(await answer.arrayBuffer());

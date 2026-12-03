@@ -414,7 +414,13 @@ export async function messengerSignIn(): Promise<boolean> {
 
 /** How Messenger is used here: 'engine' (Erevos speaks it itself) or 'case' (its own page, closed in). */
 export function msgMessengerWay(): MessengerWay {
-  return messengerWay;
+  // Where there is no case (Erevos+ on a computer, for now), Erevos speaks Messenger itself.
+  return messengerCaseHere() ? messengerWay : 'engine';
+}
+
+/** Whether this build can show Messenger in its case: the phone's; not a computer's, for now. */
+export function messengerCaseHere(): boolean {
+  return !!native?.messengerCase;
 }
 
 /**
@@ -458,7 +464,7 @@ let caseOpen = false;
  * not read, and open in the case, at that chat.
  */
 export function msgCaseOnly(service: MsgService): boolean {
-  return service === 'messenger' && messengerWay === 'case';
+  return service === 'messenger' && msgMessengerWay() === 'case';
 }
 
 async function showCase(thread: string): Promise<void> {

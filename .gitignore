@@ -5,6 +5,8 @@ target/
 /tdlib/
 /third-party/
 
-# TDLib and the Telegram API keys of Erevos+ on a computer (scripts/build-tdlib-desktop.sh, erevosgram.yml)
+# TDLib and the Telegram API keys of Erevos+ on a computer (scripts/build-tdlib-desktop.sh, erevosgram.yml),
+# and its Signal and Messenger engines (desktop/engines.js)
 /desktop/tdjson/
 /desktop/telegram-keys.json
+/desktop/engines/

@@ -113,3 +113,26 @@ export const messengerNative: MessengerNative | null = native && native.availabl
 
 /** Where a Signal video call is drawn: 'remote' the other phone's picture, 'local' this phone's camera. */
 export const SignalVideoView: ComponentType<ViewProps & { side: 'local' | 'remote' }> | null = messengerNative ? requireNativeViewManager('ErevosMessenger') : null;
+
+/** Only on a computer (index.web.ts): the services its engines run there. */
+export const DESKTOP_ENGINES: readonly MessengerService[] = [];
+
+/** Only on a computer (index.web.ts): the phone shows an engine's file:// files as they are. */
+export function msgFileUri(url: string): string {
+  return url;
+}
+
+/** Only on a computer (index.web.ts): the phone writes what it sends itself (components/msg-chat.tsx). */
+export function msgOutFile(_name: string, _bytes: Uint8Array): Promise<string> {
+  return Promise.reject(new Error('Only on a computer'));
+}
+
+/** Only on a computer (index.web.ts). */
+export function msgDropOut(_path: string): Promise<void> {
+  return Promise.resolve();
+}
+
+/** Only on a computer (index.web.ts). */
+export function msgCachePath(_name: string): string {
+  throw new Error('Only on a computer');
+}

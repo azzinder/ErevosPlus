@@ -109,6 +109,8 @@ const { Lan } = require('./lan');
 const { Plays, rangeOf } = require('./play');
 const { AGENT, Streams } = require('./stream');
 const { SLOT, Telegram, dropDownloads, findTelegram, refusedRequest } = require('./telegram');
+const { Engines, findEngines, loadEngine } = require('./engines');
+const { closeSignIns, webSignIn } = require('./sign-in');
 
 const ORIGIN = 'app://erevos';
 const CALL_ORIGIN = 'app://element-call';
@@ -870,6 +872,10 @@ const TG_TYPES = {
   '.webm': 'video/webm',
   '.oga': 'audio/ogg',
   '.m4a': 'audio/mp4',
+  '.aac': 'audio/aac',
+  '.mp3': 'audio/mpeg',
+  '.ogg': 'audio/ogg',
+  '.opus': 'audio/ogg',
   '.tgs': 'application/octet-stream',
   '.pdf': 'application/pdf',
 };
@@ -974,6 +980,142 @@ async function telegramRequest(request, url) {
   return new Response('', { status: 405 });
 }
 
+// Signal and Messenger, in Erevos+ (engines.js): their engines, once the page opens them; null
+// where this build has none.
+let engines;
+function enginesNow() {
+  if (engines !== undefined) return engines;
+  engines = null;
+  const found = EDITION.PLUS ? findEngines(process.resourcesPath) : {};
+  const loaded = {};
+  for (const [service, library] of Object.entries(found)) {
+    try {
+      loaded[service] = loadEngine(library, `erevos_${service}`);
+    } catch (e) {
+      console.warn(`${service}:`, e?.message);
+    }
+  }
+  if (Object.keys(loaded).length > 0) engines = new Engines(dataPath('engines'), loaded, engineKeyring);
+  return engines;
+}
+
+/**
+ * Signal's database key is kept sealed as the app's secrets are (secretStore): by the keyring, or,
+ * started with --plain-secrets, as it is; with neither, Signal does not open.
+ */
+const engineKeyring = {
+  seal(bytes) {
+    const store = secretStore();
+    if (store === 'encrypted') return Buffer.concat([Buffer.from('E1:'), safeStorage.encryptString(bytes.toString('utf8'))]);
+    if (store === 'plain') return Buffer.concat([Buffer.from('P1:'), bytes]);
+    throw new Error('No keyring to seal the secrets with.');
+  },
+  open(sealed) {
+    const tag = sealed.subarray(0, 3).toString('latin1');
+    if (tag === 'E1:') return Buffer.from(safeStorage.decryptString(sealed.subarray(3)), 'utf8');
+    if (tag === 'P1:') return Buffer.from(sealed.subarray(3));
+    throw new Error('not a sealed key');
+  },
+};
+
+// The token of the addresses the engines' files are shown at (/__msgfile/<token>?p=…), new each start.
+const MSG_FILES = crypto.randomBytes(16).toString('hex');
+// What is written for an engine to send: deleted as it went, or once a day old.
+const MSG_MOST = 200 * 1024 * 1024;
+
+function clearEnginesOut(now = Date.now(), all = false) {
+  const dir = dataPath('engines', 'out');
+  let names = [];
+  try {
+    names = fs.readdirSync(dir);
+  } catch {
+    return;
+  }
+  for (const name of names) {
+    try {
+      const file = path.join(dir, name);
+      if (all || now - fs.statSync(file).mtimeMs > TG_OUT_KEEP) fs.rmSync(file, { force: true });
+    } catch {
+      // Tried again with the next one written.
+    }
+  }
+}
+
+/**
+ * The page's Signal and Messenger (app/modules/erevos-messenger/index.web.ts): ?op= info, open,
+ * call (?service=&op_=, the arguments as the body), events (?after=, waiting a while), out writes a
+ * file for an engine to send and drop deletes it, signIn shows a sign-in page or Signal's captcha,
+ * closePages closes them.
+ */
+async function enginesRequest(request, url) {
+  const en = enginesNow();
+  if (!en) return new Response('Signal and Messenger are not in this app.', { status: 404 });
+  const op = url.searchParams.get('op');
+  try {
+    if (op === 'info') return Response.json({ services: en.services(), files: `${ORIGIN}/__msgfile/${MSG_FILES}`, cache: dataPath('engines', 'cache') });
+    if (op === 'open' && request.method === 'PUT') {
+      clearEnginesOut();
+      // What the engines fetched for the page to show (Messenger's pictures) is fetched again in each run.
+      if (!en.started) fs.rmSync(dataPath('engines', 'cache'), { recursive: true, force: true });
+      fs.mkdirSync(dataPath('engines', 'cache'), { recursive: true, mode: 0o700 });
+      en.open();
+      return new Response(null, { status: 204 });
+    }
+    if (op === 'events') return Response.json(await en.eventsAfter(Number(url.searchParams.get('after')) || 0));
+    if (op === 'call' && request.method === 'POST') {
+      const answer = await en.call(url.searchParams.get('service') ?? '', url.searchParams.get('op_') ?? '', await request.text());
+      return new Response(answer, { headers: { 'Content-Type': 'application/json' } });
+    }
+    if (op === 'out' && request.method === 'PUT') {
+      const bytes = Buffer.from(await request.arrayBuffer());
+      if (bytes.length > MSG_MOST) return new Response('', { status: 413 });
+      clearEnginesOut();
+      const file = dataPath('engines', 'out', `${crypto.randomBytes(8).toString('hex')}-${tgOutName(url.searchParams.get('name'))}`);
+      fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
+      fs.writeFileSync(file, bytes, { mode: 0o600 });
+      return Response.json({ path: file });
+    }
+    if (op === 'drop' && request.method === 'DELETE') {
+      const file = path.resolve(url.searchParams.get('p') ?? '');
+      if (path.dirname(file) !== dataPath('engines', 'out')) return new Response('', { status: 403 });
+      fs.rmSync(file, { force: true });
+      return new Response(null, { status: 204 });
+    }
+    if (op === 'signIn') {
+      const kind = url.searchParams.get('kind') ?? '';
+      if (kind !== 'messenger' && kind !== 'signalCaptcha') return new Response('', { status: 400 });
+      // The same browser name as the engine, so Meta sees one device (WebSignInActivity.kt).
+      let agent = '';
+      if (kind === 'messenger' && en.started) {
+        try {
+          agent = JSON.parse(await en.call('messenger', 'userAgent', '{}'))?.ok ?? '';
+        } catch {
+          agent = '';
+        }
+      }
+      const answer = await webSignIn({ BrowserWindow, session }, kind, { parent: window, agent: typeof agent === 'string' ? agent : '', icon: MAC ? undefined : path.join(__dirname, 'icon.png') });
+      return answer === null ? new Response(null, { status: 204 }) : new Response(answer);
+    }
+    if (op === 'closePages' && request.method === 'PUT') {
+      closeSignIns();
+      return new Response(null, { status: 204 });
+    }
+  } catch (e) {
+    return new Response(e?.message || 'The engines failed', { status: 500 });
+  }
+  return new Response('', { status: 405 });
+}
+
+/** A file of an engine's (a picture, a voice message, a file of a chat), by Range, as an <img> or <video> asks. */
+function engineFile(request, url) {
+  if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('', { status: 405 });
+  const en = engines;
+  if (!en || url.pathname !== `/__msgfile/${MSG_FILES}`) return new Response('', { status: 404 });
+  const wanted = path.resolve(url.searchParams.get('p') ?? '');
+  if (!en.holds(wanted)) return new Response('', { status: 404 });
+  return fileByRange(request, wanted);
+}
+
 /** A file of Telegram's (TDLib's downloads, or one written for it), by Range, as an <img> or <video> asks. */
 function telegramFile(request, url) {
   if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('', { status: 405 });
@@ -982,6 +1124,11 @@ function telegramFile(request, url) {
   const wanted = path.resolve(url.searchParams.get('p') ?? '');
   const out = dataPath('telegram-out');
   if (!tg.holds(wanted) && path.dirname(wanted) !== out) return new Response('', { status: 404 });
+  return fileByRange(request, wanted);
+}
+
+/** A file of the computer the page may show, by Range (Telegram's, the engines'). */
+function fileByRange(request, wanted) {
   let size;
   try {
     const stat = fs.statSync(wanted);
@@ -1020,6 +1167,8 @@ function handle(request) {
     if (url.pathname.startsWith('/__stream/')) return streamsNow().serve(request, url.pathname.slice('/__stream/'.length));
     // An <img> or <video> asks with no header either: the random token in the address is Telegram's files' alone.
     if (url.pathname.startsWith('/__tgfile/')) return telegramFile(request, url);
+    // The same for the engines' files (Signal's, Messenger's).
+    if (url.pathname.startsWith('/__msgfile/')) return engineFile(request, url);
     if (request.headers.get('x-erevos-token') !== TOKEN) return new Response('', { status: 403 });
     if (url.pathname === '/__play') return playsNow().request(request, url);
     if (url.pathname === '/__stream') return streamsNow().request(request, url);
@@ -1039,6 +1188,7 @@ function handle(request) {
     if (url.pathname === '/__window') return windowRequest(request, url);
     if (url.pathname === '/__wipe') return wipe(request, url);
     if (url.pathname === '/__telegram') return telegramRequest(request, url);
+    if (url.pathname === '/__engines') return enginesRequest(request, url);
     return new Response('', { status: 404 });
   }
   return serveFile(url.pathname);
@@ -1124,7 +1274,7 @@ function smoke(win) {
     const core = await win.webContents.executeJavaScript('!!globalThis.erevosCore').catch(() => false);
     if (/Erevos/.test(text) && /server|password|setting up erevos|get started/i.test(text)) {
       // Erevos+ also says whether TDLib and the Telegram keys are in the package (telegram.js).
-      const extra = EDITION.PLUS ? ` telegram=${!!telegramNow()}` : '';
+      const extra = EDITION.PLUS ? ` telegram=${!!telegramNow()} engines=${enginesNow()?.services().join('+') || 'none'}` : '';
       smokeDone(`SMOKE OK core=${core} secrets=${secretStore()}${extra}\n${text.slice(0, 400)}`, core ? 0 : 2);
     } else if (Date.now() - started > 60_000) {
       smokeDone(`SMOKE FAILED: no first screen after 60 s\n${text.slice(0, 400)}`, 1);
@@ -1160,6 +1310,17 @@ if (!app.requestSingleInstanceLock()) {
     }
     telegram?.quit();
     dropTelegramLeft();
+    engines?.quit();
+    closeSignIns();
+    // Nothing fetched or written for the engines stays (their own media stay, as on the phone).
+    if (engines) {
+      clearEnginesOut(Date.now(), true);
+      try {
+        fs.rmSync(dataPath('engines', 'cache'), { recursive: true, force: true });
+      } catch {
+        // Gone at the next start.
+      }
+    }
   });
   app.on('will-quit', dropSaving);
   // Nothing of Telegram's from a run before lies unencrypted (one that ended by a crash or a kill).

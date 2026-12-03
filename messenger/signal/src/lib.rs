@@ -24,6 +24,10 @@ pub mod keys;
 #[cfg(target_os = "android")]
 mod android;
 
+// Erevos+ on a computer: the same engine through C (desktop/engines.js).
+#[cfg(not(target_os = "android"))]
+pub mod desktop;
+
 use std::sync::OnceLock;
 
 /// Where events go: the app's listener, or a test's.

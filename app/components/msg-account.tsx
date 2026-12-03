@@ -14,7 +14,7 @@ import { ask } from '../lib/alert';
 import { CAN_COPY, copyText } from '../lib/clipboard';
 import { plural, t } from '../lib/i18n';
 import { SERVICE_NAMES, threadList, type MsgService } from '../lib/messenger';
-import { facebookWay, msgMessengerWay, msgSetMessengerWay, openFacebook, openMessengerCase, sessionSignInWay, messengerHere, messengerNow, messengerSignIn, msgCall, msgSearch, msgSignedIn, msgSignOut, msgStartChat, onMessengerChange, msgChatsThroughTor, msgSetTorChoice, msgTorChoice, signalCaptcha, signalSignInWay, msgTryAgain } from '../lib/messenger-store';
+import { facebookWay, messengerCaseHere, msgMessengerWay, msgSetMessengerWay, openFacebook, openMessengerCase, sessionSignInWay, messengerHere, messengerNow, messengerSignIn, msgCall, msgSearch, msgSignedIn, msgSignOut, msgStartChat, onMessengerChange, msgChatsThroughTor, msgSetTorChoice, msgTorChoice, signalCaptcha, signalSignInWay, msgTryAgain } from '../lib/messenger-store';
 import { AccountTorChoice } from './account-tor';
 import { space } from '../theme/colors';
 import { useColors } from '../theme/context';
@@ -134,6 +134,8 @@ function MessengerWayChoice({ onError }: { onError: (e: unknown) => void }) {
   useMsgState('messenger');
   const way = msgMessengerWay();
   const [busy, setBusy] = useState(false);
+  // No case on a computer, for now: nothing to choose.
+  if (!messengerCaseHere()) return null;
   const choose = (next: 'engine' | 'case') => {
     if (busy || next === way) return;
     setBusy(true);

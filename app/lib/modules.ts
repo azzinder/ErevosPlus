@@ -51,10 +51,13 @@ function telegramBuild(): boolean {
 }
 
 // Messenger, Signal and Session are only in a build with their engines: Erevos+ for Android
-// (modules/erevos-messenger). Asked only when React Native is there, as Telegram is.
-function messengerBuild(): boolean {
+// (modules/erevos-messenger), and in the desktop app the ones its build names (DESKTOP_ENGINES:
+// Signal and Messenger). Asked only when React Native is there, as Telegram is.
+function messengerBuild(service?: Module): boolean {
   try {
-    return (require('../modules/erevos-messenger') as typeof import('../modules/erevos-messenger')).messengerNative !== null;
+    const m = require('../modules/erevos-messenger') as typeof import('../modules/erevos-messenger');
+    if (m.messengerNative === null) return false;
+    return service === undefined || (m.DESKTOP_ENGINES ?? []).includes(service as never);
   } catch {
     return false;
   }
@@ -68,7 +71,8 @@ export function editionModules(edition: Edition = EDITION): Module[] {
 
 /**
  * The modules this device can run, of this build's edition (lib/edition.ts): Telegram only in a
- * build with it (Erevos+ for Android with TDLib, and Erevos+ in the desktop app); the phone and the SMS only on Android; the
+ * build with it (Erevos+ for Android with TDLib, and Erevos+ in the desktop app); Signal and Messenger
+ *  also in the Erevos+ desktop app with their engines, Session only on Android for now; the phone and the SMS only on Android; the
  * Collection on Android and in the web build: in the desktop app and on Sailfish OS (`shell`
  * 'electron' or 'sailfish') its chunks are files in the shell's own folder, in a plain browser they
  * are kept in the browser's storage (lib/web-store.ts), as much as it gives.
@@ -76,7 +80,7 @@ export function editionModules(edition: Edition = EDITION): Module[] {
 export function modulesHere(os: string = platform(), shell: typeof SHELL = SHELL, telegram: boolean = (os === 'android' || shell === 'electron') && telegramBuild(), edition: Edition = EDITION): Module[] {
   return editionModules(edition).filter((m) => {
     if (m === 'telegram') return (os === 'android' || (os === 'web' && shell === 'electron')) && telegram;
-    if (m === 'messenger' || m === 'signal' || m === 'session') return os === 'android' && messengerBuild();
+    if (m === 'messenger' || m === 'signal' || m === 'session') return os === 'android' ? messengerBuild() : os === 'web' && shell === 'electron' && messengerBuild(m);
     if (m === 'phone' || m === 'sms') return os === 'android';
     if (m === 'collection') return os === 'android' || os === 'web';
     return true;
