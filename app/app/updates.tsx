@@ -52,6 +52,14 @@ const CURRENT_BUILD = buildNumber(Constants.expoConfig?.extra?.build, VERSION);
 // A page cannot read GitHub's downloads itself, so on a computer and Sailfish OS the shell asks.
 const isChannelRelease = (release: Release | ChannelRelease): release is ChannelRelease => 'channel' in release;
 const latestFrom = (SHELL ? (_url: unknown, init?: RequestInit) => shellFetch('/__latest', init) : fetch) as typeof fetch;
+// Erevos+ on a computer reads its own channels, never Erevos's latest (Erevos+ releases are never
+// the latest): the regular one, and the betas too when it is a beta itself. Through the shell, which
+// reads only those (desktop/main.js /__latest?channel=).
+const COMPUTER_CHANNEL: Channel | null = SHELL === 'electron' && INSTALLED_EDITION === 'plus' ? channelOf({}, VERSION) : null;
+const channelFrom = ((url: string, init?: RequestInit) => {
+  const wire = /\/download\/channel-([a-z-]+)\/version\.json$/.exec(String(url))?.[1] ?? '';
+  return shellFetch(`/__latest?channel=${encodeURIComponent(wire)}`, init);
+}) as typeof fetch;
 
 export default function UpdatesScreen() {
   const colors = useColors();
@@ -237,8 +245,13 @@ export default function UpdatesScreen() {
     setChecking(true);
     let release: Release | ChannelRelease | null;
     try {
-      // On Android, the channel chosen; on a computer and Sailfish OS, Erevos's own releases.
-      release = channel ? await fetchChannelRelease(channel) : await fetchLatestRelease(latestFrom, EREVOSGRAM ? 'erevosgram' : 'apk');
+      // On Android, the channel chosen; Erevos+ on a computer its own; else, on a computer and
+      // Sailfish OS, Erevos's own releases.
+      release = channel
+        ? await fetchChannelRelease(channel)
+        : COMPUTER_CHANNEL
+          ? await fetchChannelRelease(COMPUTER_CHANNEL, channelFrom)
+          : await fetchLatestRelease(latestFrom, EREVOSGRAM ? 'erevosgram' : 'apk');
     } catch {
       setNote(t('GitHub could not be reached. Check the internet connection and try again.'));
       return;

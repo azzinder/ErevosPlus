@@ -281,7 +281,7 @@ function secret(request, key) {
   if (!key) return new Response('no key', { status: 400 });
   const store = secretStore();
   const headers = { 'X-Erevos-Secret-Store': store };
-  if (store === 'refused') return new Response('The Keychain refused. Open Erevos again and allow it.', { status: 503, headers });
+  if (store === 'refused') return new Response(`The Keychain refused. Open ${EDITION.NAME} again and allow it.`, { status: 503, headers });
   // The app says this in its own words (lib/shell.ts).
   if (store === 'no-keyring') return new Response('No keyring to seal the secrets with.', { status: 503, headers });
   const file = dataPath('secrets.json');
@@ -361,7 +361,7 @@ const chosenFolders = () => {
 
 async function folder() {
   const result = await dialog.showOpenDialog(window, {
-    title: 'Folder for Erevos backups',
+    title: `Folder for ${EDITION.NAME} backups`,
     defaultPath: app.getPath('documents'),
     properties: ['openDirectory', 'createDirectory'],
   });
@@ -574,10 +574,20 @@ async function lanRequest(request, url) {
 const LATEST_URL = 'https://github.com/azzinder/erevos-releases/releases/latest/download/version.json';
 const LATEST_MOST = 64 * 1024;
 
-/** The latest release's version.json, only when the owner taps Check for updates; 502 when GitHub cannot be reached. */
-async function latest() {
+// Erevos+'s own channels (app/lib/update-channel.ts wireOf), which only Erevos+ reads: its releases
+// are never the latest, Erevos's are.
+const CHANNELS = EDITION.PLUS ? new Set(['erevos-plus', 'erevos-plus-beta']) : new Set();
+const CHANNEL_URL = (wire) => `https://github.com/azzinder/erevos-releases/releases/download/channel-${wire}/version.json`;
+
+/**
+ * The latest release's version.json, only when the owner taps Check for updates, or with ?channel=
+ * that channel's, one of this edition's own; 502 when GitHub cannot be reached.
+ */
+async function latest(url) {
+  const channel = url.searchParams.get('channel');
+  if (channel !== null && !CHANNELS.has(channel)) return new Response('', { status: 400 });
   try {
-    const answer = await net.fetch(LATEST_URL, { headers: { 'Cache-Control': 'no-cache' }, cache: 'no-store' });
+    const answer = await net.fetch(channel ? CHANNEL_URL(channel) : LATEST_URL, { headers: { 'Cache-Control': 'no-cache' }, cache: 'no-store' });
     const body = Buffer.from(await answer.arrayBuffer());
     if (body.length > LATEST_MOST) return new Response('', { status: 502 });
     return new Response(body, { status: answer.status, headers: { 'Content-Type': 'application/json' } });
@@ -806,7 +816,7 @@ async function wipe(request, url) {
     app.relaunch();
     app.quit();
   }, 300);
-  return left ? new Response("Some of Erevos's files could not be deleted.", { status: 500 }) : new Response(null, { status: 204 });
+  return left ? new Response(`Some of ${EDITION.NAME}'s files could not be deleted.`, { status: 500 }) : new Response(null, { status: 204 });
 }
 
 // The Collection's files playing (play.js), with their keys: in this process's memory only.
@@ -839,7 +849,7 @@ function handle(request) {
     if (url.pathname === '/__saving') return savingPiece(request, url);
     if (url.pathname === '/__lan') return lanRequest(request, url);
     if (url.pathname === '/__chunks') return chunksRequest(request, url);
-    if (url.pathname === '/__latest') return latest();
+    if (url.pathname === '/__latest') return latest(url);
     if (url.pathname === '/__webdav') return webdav(request, url);
     if (url.pathname === '/__window') return windowRequest(request, url);
     if (url.pathname === '/__wipe') return wipe(request, url);

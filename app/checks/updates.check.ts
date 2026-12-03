@@ -11,7 +11,8 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 
 import { templateFile } from './expo-template';
-import { buildNumber, buildOf, DOWNLOAD_TRIES, isNewer, isReleaseFile, PACKAGE_FILES, packageFile, parseRelease, RELEASES_REPO, stalled } from '../lib/updates';
+import { buildNumber, buildOf, channelUrl, DOWNLOAD_TRIES, isNewer, isReleaseFile, PACKAGE_FILES, packageFile, parseRelease, RELEASES_REPO, stalled } from '../lib/updates';
+import { wireOf } from '../lib/update-channel';
 
 const SHA = 'a'.repeat(64);
 const url = (name: string) => `https://github.com/${RELEASES_REPO}/releases/download/v0.1.7/${name}`;
@@ -216,6 +217,20 @@ test('a computer is told the file of its own package, as the release names it', 
     assert.ok(workflow.includes(file), file);
     assert.ok(shell.includes(`'${system}'`), system);
   }
+});
+
+test('Erevos+ on a computer reads its own channels through the shell, never Erevos’s latest', () => {
+  const shell = readFileSync(join(import.meta.dirname, '../../desktop/main.js'), 'utf8');
+  // The shell reads only Erevos+'s channels, and only in Erevos+, at the address the app names for them.
+  assert.ok(shell.includes(`const CHANNELS = EDITION.PLUS ? new Set(['${wireOf('plus')}', '${wireOf('plus-beta')}']) : new Set();`));
+  const made = /const CHANNEL_URL = \(wire\) => `([^`]*)`/.exec(shell)?.[1];
+  assert.ok(made);
+  for (const name of ['plus', 'plus-beta'] as const) assert.equal(made.replace('${wire}', wireOf(name)), channelUrl(name));
+  assert.ok(shell.includes("if (channel !== null && !CHANNELS.has(channel)) return new Response('', { status: 400 });"));
+  // The screen asks for them in Erevos+'s computer app (app/updates.tsx).
+  const screen = readFileSync(join(import.meta.dirname, '../app/updates.tsx'), 'utf8');
+  assert.ok(screen.includes("const COMPUTER_CHANNEL: Channel | null = SHELL === 'electron' && INSTALLED_EDITION === 'plus' ? channelOf({}, VERSION) : null;"));
+  assert.ok(screen.includes('await fetchChannelRelease(COMPUTER_CHANNEL, channelFrom)'));
 });
 
 test('a download whose connection stalls or breaks is tried again; one that cannot work is not', () => {
