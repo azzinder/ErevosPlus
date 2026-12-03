@@ -27,6 +27,7 @@ mod android;
 // Erevos+ on a computer: the same engine through C (desktop/engines.js).
 #[cfg(not(target_os = "android"))]
 pub mod desktop;
+pub mod sealed;
 
 use std::sync::OnceLock;
 

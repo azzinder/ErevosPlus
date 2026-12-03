@@ -731,13 +731,13 @@ impl Inner {
         let changed = {
             let mut cache = self.identities.borrow_mut();
             let map = cache.get_or_insert_with(|| {
-                std::fs::read(&file).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default()
+                crate::sealed::read_kept(&file).and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default()
             });
             let before = map.insert(who, now.clone());
             let changed = before.as_ref().is_some_and(|b| *b != now);
             if before.as_deref() != Some(now.as_str()) {
                 if let Ok(b) = serde_json::to_vec(&*map) {
-                    let _ = std::fs::write(&file, b);
+                    let _ = crate::sealed::write_kept(&file, &b);
                 }
             }
             changed
@@ -965,7 +965,7 @@ impl Inner {
             match m.get_attachment(&p.pointer).await {
                 Ok(data) => {
                     let path = me.media_path(&p.message_id, p.index, &p.pointer);
-                    if std::fs::create_dir_all(me.media_dir()).is_ok() && std::fs::write(&path, data).is_ok() {
+                    if std::fs::create_dir_all(me.media_dir()).is_ok() && crate::sealed::write_kept(&path, &data).is_ok() {
                         // Shown again, now with the file.
                         let self_uuid = *me.self_uuid.borrow();
                         let reading = {
@@ -1290,7 +1290,7 @@ impl Inner {
         // Keep our own copy, so it shows (and forwards) without downloading it again.
         if let Some(id) = res["id"].as_str() {
             let path = self.media_path(id, 0, &pointer);
-            if std::fs::create_dir_all(self.media_dir()).is_ok() && std::fs::write(&path, &data).is_ok() {
+            if std::fs::create_dir_all(self.media_dir()).is_ok() && crate::sealed::write_kept(&path, &data).is_ok() {
                 if let Ok(thread) = self.thread_of(a.thread) {
                     if let Some((ts, _)) = keys::parse_message_id(id) {
                         if let Ok(Some(c)) = m.store().message(&thread, ts).await {
@@ -1447,7 +1447,7 @@ impl Inner {
     fn with_pni_signed<T>(&self, job: impl FnOnce(&mut HashSet<Uuid>) -> T) -> T {
         let mut kept = self.pni_signed.borrow_mut();
         let set = kept.get_or_insert_with(|| {
-            std::fs::read(self.pni_file()).ok().and_then(|b| serde_json::from_slice::<HashSet<Uuid>>(&b).ok()).unwrap_or_default()
+            crate::sealed::read_kept(&self.pni_file()).and_then(|b| serde_json::from_slice::<HashSet<Uuid>>(&b).ok()).unwrap_or_default()
         });
         job(set)
     }
@@ -1463,7 +1463,7 @@ impl Inner {
         if changed {
             let list = self.with_pni_signed(|set| serde_json::to_vec(&*set).ok());
             if let Some(b) = list {
-                let _ = std::fs::write(self.pni_file(), b);
+                let _ = crate::sealed::write_kept(&self.pni_file(), &b);
             }
         }
     }
@@ -1482,8 +1482,7 @@ impl Inner {
     fn read_receipts_on(&self) -> bool {
         let mut kept = self.read_receipts.borrow_mut();
         let on = kept.get_or_insert_with(|| {
-            std::fs::read(self.settings_file())
-                .ok()
+            crate::sealed::read_kept(&self.settings_file())
                 .and_then(|b| serde_json::from_slice::<Value>(&b).ok())
                 .and_then(|v| v["readReceipts"].as_bool())
         });
@@ -1492,7 +1491,7 @@ impl Inner {
 
     fn set_read_receipts(&self, on: bool) {
         *self.read_receipts.borrow_mut() = Some(Some(on));
-        let _ = std::fs::write(self.settings_file(), json!({ "readReceipts": on }).to_string());
+        let _ = crate::sealed::write_kept(&self.settings_file(), json!({ "readReceipts": on }).to_string().as_bytes());
         self.note(if on { "read receipts on" } else { "read receipts off" });
     }
 

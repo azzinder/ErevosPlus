@@ -13,7 +13,9 @@
  * Signal's database is SQLCipher with a random key made once here and kept sealed with the
  * system's keyring (`seal`, as main.js keeps the app's secrets), as the phone keeps it sealed by
  * the Android Keystore (messenger/android Signal.kt). Never made anew over a kept one: that would
- * lose the whole Signal database.
+ * lose the whole Signal database. Each engine also keeps everything else it writes encrypted with a
+ * key of its own made the same way (storeKey): Messenger's sign-in and key store, and the pictures
+ * and files of chats, which the shell opens to show them (sealed.js), as the owner chose.
  *
  * Each engine's events wait until the page asks for them (`eventsAfter`, waiting a while), named
  * by the engine that sent them.
@@ -102,7 +104,7 @@ function loadEngine(library, prefix) {
   // A text the engine made: read, then given back to it to free.
   const owned = koffi.disposable(`${prefix}_text`, 'str', free);
   return {
-    init: lib.func(`void ${prefix}_init(const char *)`),
+    init: lib.func(`void ${prefix}_init(const char *, const char *)`),
     call: lib.func(`${prefix}_text ${prefix}_call(const char *, const char *)`),
     next: lib.func(`${prefix}_text ${prefix}_next_event(uint32_t)`),
   };
@@ -130,17 +132,63 @@ class Engines {
     return Object.keys(this.engines).filter((name) => this.engines[name]);
   }
 
-  /** Starts each engine once, in its own folder, and listens to it. */
+  /**
+   * Starts each engine once, in its own folder, with the key it keeps its files encrypted with
+   * (storeKey), and listens to it. Throws when a key cannot be had (no keyring): nothing starts.
+   */
   open() {
     if (this.started) return;
     fs.mkdirSync(this.root, { recursive: true, mode: 0o700 });
+    const keys = {};
+    for (const service of this.services()) keys[service] = this.storeKey(service);
+    this.keys = keys;
     for (const service of this.services()) {
       const dir = path.join(this.root, service);
       fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
-      this.engines[service].init(dir);
+      this.engines[service].init(dir, keys[service].toString('hex'));
       this.pump(service);
     }
     this.started = true;
+  }
+
+  /**
+   * The key an engine keeps its files encrypted with (its sign-in, its keys, the pictures and files
+   * of chats; messenger/core/sealed.go, messenger/signal/src/sealed.rs): made once, kept sealed by
+   * the keyring (store.key in its folder), never made anew over a kept one. Throws when it does not open.
+   */
+  storeKey(service) {
+    const file = path.join(this.root, service, 'store.key');
+    if (fs.existsSync(file)) {
+      let key;
+      try {
+        key = Buffer.from(this.keyring.open(fs.readFileSync(file)).toString('utf8'), 'hex');
+      } catch (e) {
+        throw new Error(`The key of ${service}'s files does not open (keyring): ${e?.message ?? e}`);
+      }
+      if (key.length !== 32) throw new Error(`The key of ${service}'s files is not whole`);
+      return key;
+    }
+    const key = crypto.randomBytes(32);
+    fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
+    fs.writeFileSync(`${file}.new`, this.keyring.seal(Buffer.from(key.toString('hex'), 'utf8')), { mode: 0o600 });
+    fs.renameSync(`${file}.new`, file);
+    return key;
+  }
+
+  /**
+   * The key a file the page may show is sealed with (an engine's media, and the cache, which only
+   * Messenger's fetch writes); null for what the shell wrote itself to send (out), as it is.
+   */
+  keyFor(file) {
+    const resolved = path.resolve(file);
+    const inside = (...parts) => {
+      const relative = path.relative(path.join(this.root, ...parts), resolved);
+      return !!relative && !relative.startsWith('..') && !path.isAbsolute(relative);
+    };
+    if (inside('out')) return null;
+    if (inside('cache')) return this.keys?.messenger ?? null;
+    const service = path.relative(this.root, resolved).split(path.sep)[0];
+    return this.keys?.[service] ?? null;
   }
 
   // Each engine's events, one at a time, waited for on one of koffi's own threads, never this one.
@@ -249,9 +297,11 @@ class Engines {
     });
   }
 
-  /** Stops listening, as the app quits. */
+  /** Stops listening, as the app quits; the keys are forgotten. */
   quit() {
     this.started = false;
+    for (const key of Object.values(this.keys ?? {})) key.fill(0);
+    this.keys = {};
   }
 }
 

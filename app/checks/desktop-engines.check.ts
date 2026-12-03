@@ -20,6 +20,7 @@ import { test } from 'node:test';
 type Done = (error: unknown, text: string | null) => void;
 type EnginesType = {
   started: boolean;
+  keyFor(file: string): Buffer | null;
   open(): void;
   quit(): void;
   services(): string[];
@@ -34,6 +35,13 @@ const { Engines, FILE_ARGS, numbered, refusedArgs } = require('../../desktop/eng
   numbered: (args: string, service?: string, op?: string) => string;
   refusedArgs: (args: string, root: string) => string;
 };
+const sealed = require('../../desktop/sealed.js') as {
+  CHUNK: number;
+  seal(key: Buffer, plain: Buffer): Buffer;
+  openWhole(key: Buffer, sealed: Buffer): Buffer | null;
+  plainSize(size: number): number;
+  openSealed(file: string, key: Buffer): { size: number; read(start: number, end: number): AsyncGenerator<Buffer>; close(): void } | null;
+};
 const { cookieJar, captchaOf } = require('../../desktop/sign-in.js') as {
   cookieJar: (cookies: { name: string; value: string }[]) => Record<string, string> | null;
   captchaOf: (url: string) => string | null;
@@ -45,7 +53,7 @@ function fakeEngine(answer: (op: string, args: string) => string = () => '{"ok":
   const said: string[] = [];
   let waiting: Done | null = null;
   const engine = {
-    init: (dir: string) => sent.push({ op: 'init', args: dir }),
+    init: (dir: string, key: string) => sent.push({ op: 'init', args: dir }, { op: 'key', args: key }),
     call: { async: (op: string, args: string, done: Done) => setImmediate(() => (sent.push({ op, args }), done(null, answer(op, args)))) },
     next: {
       async: (_ms: number, done: Done) => {
@@ -221,4 +229,82 @@ test('what was written for the engines or fetched by them goes at every start an
   assert.match(page, /win\.setTitle\(new URL\(url\)\.host/);
   assert.match(page, /page-title-updated', \(event\) => event\.preventDefault\(\)/);
   assert.match(page, /will-download', \(event\) => event\.preventDefault\(\)/);
+});
+
+test('the engines keep their files encrypted with keys of their own, made once and sealed; the shell opens them a piece at a time', async () => {
+  const { root, en, signal, messenger } = setup();
+  en.open();
+  const keyOf = (e: typeof signal) => e.sent.find((s) => s.op === 'key')!.args;
+  assert.match(keyOf(signal), /^[0-9a-f]{64}$/);
+  assert.notEqual(keyOf(signal), keyOf(messenger));
+  for (const service of ['signal', 'messenger']) {
+    const kept = readFileSync(join(root, service, 'store.key'));
+    assert.ok(!kept.toString('latin1').includes(service === 'signal' ? keyOf(signal) : keyOf(messenger)), 'kept sealed');
+  }
+  en.quit();
+  // Started again: the same keys, never new ones.
+  const again = new Engines(root, { signal: fakeEngine().engine, messenger: fakeEngine().engine }, ring);
+  const s2 = fakeEngine();
+  const m2 = fakeEngine();
+  const third = new Engines(root, { signal: s2.engine, messenger: m2.engine }, ring);
+  third.open();
+  assert.equal(keyOf(s2), keyOf(signal));
+  assert.equal(keyOf(m2), keyOf(messenger));
+  // A key the keyring cannot open: nothing starts, and the kept one stays.
+  writeFileSync(join(root, 'messenger', 'store.key'), 'something else');
+  assert.throws(() => again.open(), /does not open/);
+  assert.equal(readFileSync(join(root, 'messenger', 'store.key'), 'utf8'), 'something else');
+  // Which key opens which file: an engine's own; the cache Messenger's (its fetch); none for out.
+  assert.equal(third.keyFor(join(root, 'signal', 'media', 'a.jpg'))?.toString('hex'), keyOf(signal));
+  assert.equal(third.keyFor(join(root, 'cache', 'msg-1'))?.toString('hex'), keyOf(messenger));
+  assert.equal(third.keyFor(join(root, 'out', 'a.jpg')), null);
+  third.quit();
+
+  // The format, as the engines write it (messenger/core/sealed.go, messenger/signal/src/sealed.rs
+  // open this same file in their own tests).
+  const seven = Buffer.alloc(32, 7);
+  assert.equal(sealed.openWhole(seven, Buffer.from('4556463158db8e8175f97c75e3befe63f492c67cb48966da3a7771e43c78c8', 'hex'))?.toString(), 'a\nb');
+  const key = Buffer.alloc(32, 9);
+  for (const size of [0, 1, sealed.CHUNK - 1, sealed.CHUNK, sealed.CHUNK + 1, 3 * sealed.CHUNK + 7]) {
+    const plain = Buffer.alloc(size);
+    for (let i = 0; i < size; i++) plain[i] = (i * 7 + 3) & 255;
+    const box = sealed.seal(key, plain);
+    assert.equal(sealed.plainSize(box.length), size);
+    assert.deepEqual(sealed.openWhole(key, box), plain);
+    assert.equal(sealed.openWhole(key, box.subarray(0, box.length - 1)), null, `${size} cut`);
+    assert.equal(sealed.openWhole(key, Buffer.concat([box, Buffer.alloc(16)])), null, `${size} longer`);
+    assert.equal(sealed.openWhole(Buffer.alloc(32), box), null, `${size} another key`);
+    if (size > 16) assert.ok(!box.includes(plain.subarray(0, 16)), 'not there as it is');
+    // A piece of it, as a <video> asks.
+    const file = join(root, `f-${size}`);
+    writeFileSync(file, box);
+    const open = sealed.openSealed(file, key)!;
+    assert.equal(open.size, size);
+    if (size > 0) {
+      const start = Math.floor(size / 3);
+      const end = Math.min(size - 1, start + sealed.CHUNK + 5);
+      const parts: Buffer[] = [];
+      for await (const piece of open.read(start, end)) parts.push(piece);
+      assert.deepEqual(Buffer.concat(parts), plain.subarray(start, end + 1));
+    } else open.close();
+    // Cut short or made longer, it is not shown at all.
+    writeFileSync(file, box.subarray(0, box.length - 1));
+    assert.ok(((): boolean => {
+      try {
+        return sealed.openSealed(file, key) === null;
+      } catch {
+        return true;
+      }
+    })(), `${size} cut, shown`);
+  }
+  writeFileSync(join(root, 'plain.jpg'), 'not sealed');
+  assert.equal(sealed.openSealed(join(root, 'plain.jpg'), key), null);
+
+  // The shell shows an engine's file only opened by its key, never as it lies.
+  const main = readFileSync(join(import.meta.dirname, '../../desktop/main.js'), 'utf8');
+  const shown = main.slice(main.indexOf('function engineFile'), main.indexOf('/** A file of Telegram'));
+  assert.match(shown, /const key = en\.keyFor\(wanted\);\s*\/\/[^\n]*\n\s*if \(!key\) return fileByRange\(request, wanted\);/);
+  assert.match(shown, /sealed = openSealed\(wanted, key\)/);
+  assert.match(shown, /if \(!sealed\) return new Response\('', \{ status: 404 \}\);/);
+  rmSync(root, { recursive: true, force: true });
 });

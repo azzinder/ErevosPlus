@@ -10,3 +10,10 @@ The Session part uses libsession-util and libsession-util-android
 protocol code of session-android (GPL v3). The word list in
 android/app/src/main/assets/session/english.txt and the seed node certificates
 next to it come from session-android.
+
+On a computer (desktop/), Messenger's key store is kept encrypted with go-sqlite3
+(https://github.com/ncruces/go-sqlite3, with its go-sqlite3-wasm and julianday),
+Copyright (c) Nuno Cruces, under the MIT licence (go-sqlite3-wasm: MIT No
+Attribution), and its Adiantum VFS, which uses adiantum
+(https://lukechampine.com/adiantum), Copyright (c) 2019 Luke Champine, under the
+MIT licence.

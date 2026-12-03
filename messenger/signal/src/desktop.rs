@@ -6,7 +6,7 @@
 //! it through C, as the phone's app does through JNI (android.rs). The same engine, the same ops.
 //!
 //! ```c
-//! void  erevos_signal_init(const char *dir);
+//! void  erevos_signal_init(const char *dir, const char *key);  // key: 64 hex digits
 //! char *erevos_signal_call(const char *op, const char *args);  // blocks until it answers
 //! char *erevos_signal_next_event(uint32_t wait_ms);           // NULL when none came meanwhile
 //! void  erevos_signal_free(char *text);
@@ -60,14 +60,25 @@ fn out(s: String) -> *mut c_char {
     CString::new(s.replace('\0', "")).map(CString::into_raw).unwrap_or(std::ptr::null_mut())
 }
 
-/// Starts the engine once, its database and media in `dir`; later calls keep the first one.
+/// Starts the engine once, its database and media in `dir`; later calls keep the first one. With
+/// `key` (64 hex digits, sealed by the shell with the computer's keyring) the files it keeps
+/// beside its database are encrypted (sealed.rs); without a valid one it does not start.
 #[no_mangle]
-pub extern "C" fn erevos_signal_init(dir: *const c_char) {
+pub extern "C" fn erevos_signal_init(dir: *const c_char, key: *const c_char) {
     if ENGINE.get().is_some() {
+        return;
+    }
+    let Some(key) = store_key(&text(key)) else { return };
+    if !crate::sealed::set_store_key(key) {
         return;
     }
     let queue = EVENTS.get_or_init(|| Arc::new(Queue::default())).clone();
     let _ = ENGINE.set(Engine::new(PathBuf::from(text(dir)), Arc::new(QueueListener(queue))));
+}
+
+fn store_key(hex: &str) -> Option<[u8; 32]> {
+    let bytes = hex::decode(hex.trim()).ok()?;
+    bytes.try_into().ok()
 }
 
 /// One call to the engine: `{"ok": …}` or `{"error": "…"}`. Blocks until it answers, so the shell

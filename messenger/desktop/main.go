@@ -6,7 +6,7 @@
 // desktop shell (desktop/engines.js) loads and calls, as the phone's app calls the same engine
 // through gomobile. The same ops, the same events.
 //
-//	void  erevos_messenger_init(const char *dir);
+//	void  erevos_messenger_init(const char *dir, const char *key);  // key: 64 hex digits
 //	char *erevos_messenger_call(const char *op, const char *args);  // blocks until it answers
 //	char *erevos_messenger_next_event(uint32_t wait_ms);           // NULL when none came meanwhile
 //	void  erevos_messenger_free(char *text);
@@ -21,6 +21,10 @@ package main
 import "C"
 
 import (
+	"encoding/hex"
+	"net/url"
+	"path/filepath"
+	"runtime"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -28,6 +32,9 @@ import (
 	"unsafe"
 
 	"github.com/azzinder/erevos-messenger/core"
+	// The encrypted chats' key store, kept encrypted on the computer (SQLite with the Adiantum VFS).
+	_ "github.com/ncruces/go-sqlite3/driver"
+	_ "github.com/ncruces/go-sqlite3/vfs/adiantum"
 )
 
 // keep is the most events that wait for the shell: one that stopped asking (a reload) does not
@@ -86,10 +93,41 @@ func out(s string) *C.char {
 	return C.CString(strings.ReplaceAll(s, "\x00", ""))
 }
 
+// e2eeAt is the key store at path, encrypted with key (32 bytes): an SQLite address the
+// ncruces driver takes, on Windows too.
+func e2eeAt(path string, key []byte) string {
+	p := filepath.ToSlash(path)
+	if runtime.GOOS == "windows" && !strings.HasPrefix(p, "/") {
+		p = "/" + p
+	}
+	q := url.Values{}
+	q.Set("vfs", "adiantum")
+	q.Set("hexkey", hex.EncodeToString(key))
+	q.Add("_pragma", "foreign_keys(1)")
+	q.Add("_pragma", "busy_timeout(5000)")
+	q.Add("_pragma", "temp_store(memory)")
+	return (&url.URL{Scheme: "file", Path: p, RawQuery: q.Encode()}).String()
+}
+
+// erevos_messenger_init starts the engine once, in dir; with key (64 hex digits, sealed by the
+// shell with the computer's keyring) everything it keeps there is encrypted: its sign-in, its
+// key store, the pictures and files of chats (core/sealed.go). Without a valid key it does not start.
+//
 //export erevos_messenger_init
-func erevos_messenger_init(dir *C.char) {
+func erevos_messenger_init(dir *C.char, key *C.char) {
 	d := C.GoString(dir)
-	once.Do(func() { engine.Store(core.NewEngine(d, events)) })
+	k, err := hex.DecodeString(C.GoString(key))
+	if err != nil || len(k) != 32 {
+		return
+	}
+	once.Do(func() {
+		if core.SetStoreKey(k) != nil {
+			return
+		}
+		sub := core.StoreSubkey("e2ee")
+		core.E2EEStore = func(path string) (string, string) { return "sqlite3", e2eeAt(path, sub) }
+		engine.Store(core.NewEngine(d, events))
+	})
 }
 
 //export erevos_messenger_call

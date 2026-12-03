@@ -362,7 +362,7 @@ const allRead int64 = 0
 func (e *Engine) readMark(key int64) int64 {
 	if e.readMs == nil {
 		e.readMs = map[int64]int64{}
-		if b, err := os.ReadFile(e.path("read.json")); err == nil {
+		if b, err := readKept(e.path("read.json")); err == nil {
 			_ = json.Unmarshal(b, &e.readMs)
 		}
 	}
@@ -390,8 +390,8 @@ func (e *Engine) readHere(ms int64, keys ...int64) {
 	if !changed || os.MkdirAll(e.dataDir, 0o700) != nil {
 		return
 	}
-	if b, err := json.Marshal(e.readMs); err == nil && os.WriteFile(e.path("read.json.new"), b, 0o600) == nil {
-		_ = os.Rename(e.path("read.json.new"), e.path("read.json"))
+	if b, err := json.Marshal(e.readMs); err == nil {
+		_ = writeKept(e.path("read.json"), b)
 	}
 }
 
@@ -467,14 +467,14 @@ func (e *Engine) login(values map[string]string) error {
 	if err := e.saveCookies(c); err != nil {
 		return err
 	}
-	return os.WriteFile(e.path("platform"), []byte("facebook"), 0o600)
+	return writeKept(e.path("platform"), []byte("facebook"))
 }
 
 // platform is where the kept sign-in was made: facebook.com for every new
 // one; an older messenger.com one (no platform file) stays Messenger until
 // it fails, and then the user signs in again at facebook.com.
 func (e *Engine) platform() types.Platform {
-	if b, err := os.ReadFile(e.path("platform")); err == nil && strings.TrimSpace(string(b)) == "facebook" {
+	if b, err := readKept(e.path("platform")); err == nil && strings.TrimSpace(string(b)) == "facebook" {
 		return types.Facebook
 	}
 	return types.Messenger
@@ -496,11 +496,11 @@ func (e *Engine) saveCookies(c *cookies.Cookies) error {
 	if err := os.MkdirAll(e.dataDir, 0o700); err != nil {
 		return err
 	}
-	return os.WriteFile(e.path("cookies.json"), b, 0o600)
+	return writeKept(e.path("cookies.json"), b)
 }
 
 func (e *Engine) loadCookies() (*cookies.Cookies, error) {
-	b, err := os.ReadFile(e.path("cookies.json"))
+	b, err := readKept(e.path("cookies.json"))
 	if err != nil {
 		return nil, errors.New("not signed in")
 	}
@@ -632,7 +632,15 @@ func (e *Engine) fetch(link, path string) error {
 	if err != nil {
 		return err
 	}
-	if _, err := io.Copy(f, io.LimitReader(resp.Body, 4<<30)); err != nil {
+	// Kept encrypted where a store key is set, as the engine's own files (sealed.go).
+	w, closer, err := keptWriter(f)
+	if err == nil {
+		_, err = io.Copy(w, io.LimitReader(resp.Body, 4<<30))
+	}
+	if err == nil {
+		err = closer()
+	}
+	if err != nil {
 		f.Close()
 		os.Remove(tmp)
 		return err
@@ -1430,15 +1438,15 @@ func (e *Engine) connectE2EE() error {
 		return errors.New("not started")
 	}
 	if e.devices == nil {
-		dsn := "file:" + e.path("e2ee.db") + "?_pragma=foreign_keys(1)&_pragma=busy_timeout(5000)"
-		c, err := sqlstore.New(ctx, "sqlite", dsn, waLog.Noop)
+		driver, dsn := E2EEStore(e.path("e2ee.db"))
+		c, err := sqlstore.New(ctx, driver, dsn, waLog.Noop)
 		if err != nil {
 			return fmt.Errorf("open key store: %w", err)
 		}
 		e.devices = c
 	}
 	var acc account
-	if b, err := os.ReadFile(e.path("account.json")); err == nil {
+	if b, err := readKept(e.path("account.json")); err == nil {
 		_ = json.Unmarshal(b, &acc)
 	}
 	var dev *store.Device
@@ -1460,7 +1468,7 @@ func (e *Engine) connectE2EE() error {
 		}
 		acc.DeviceID = dev.ID.Device
 		b, _ := json.Marshal(acc)
-		if err := os.WriteFile(e.path("account.json"), b, 0o600); err != nil {
+		if err := writeKept(e.path("account.json"), b); err != nil {
 			return err
 		}
 	} else {

@@ -35,6 +35,7 @@
       "telegram.js",
       "engines.js",
       "sign-in.js",
+      "sealed.js",
       "!node_modules/koffi{,/**}",
       "play.js",
       "stream.js",

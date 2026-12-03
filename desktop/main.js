@@ -110,6 +110,7 @@ const { Plays, rangeOf } = require('./play');
 const { AGENT, Streams } = require('./stream');
 const { SLOT, Telegram, dropDownloads, findTelegram, refusedRequest } = require('./telegram');
 const { Engines, findEngines, loadEngine } = require('./engines');
+const { openSealed } = require('./sealed');
 const { closeSignIns, webSignIn } = require('./sign-in');
 
 const ORIGIN = 'app://erevos';
@@ -1126,7 +1127,32 @@ function engineFile(request, url) {
   if (!en || url.pathname !== `/__msgfile/${MSG_FILES}`) return new Response('', { status: 404 });
   const wanted = path.resolve(url.searchParams.get('p') ?? '');
   if (!en.holds(wanted)) return new Response('', { status: 404 });
-  return fileByRange(request, wanted);
+  const key = en.keyFor(wanted);
+  // What the shell wrote itself to send is shown as it is; everything an engine keeps is sealed.
+  if (!key) return fileByRange(request, wanted);
+  let sealed;
+  try {
+    sealed = openSealed(wanted, key);
+  } catch {
+    return new Response('', { status: 404 });
+  }
+  if (!sealed) return new Response('', { status: 404 });
+  const size = sealed.size;
+  const headers = { 'Content-Type': TG_TYPES[path.extname(wanted).toLowerCase()] ?? 'application/octet-stream', 'Accept-Ranges': 'bytes', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' };
+  const range = rangeOf(request.headers.get('range'), size);
+  if (range === false) {
+    sealed.close();
+    return new Response('', { status: 416, headers: { ...headers, 'Content-Range': `bytes */${size}` } });
+  }
+  const [start, end] = range ?? [0, size - 1];
+  const length = size === 0 ? 0 : end - start + 1;
+  const status = range !== null ? 206 : 200;
+  const all = { ...headers, 'Content-Length': String(length), ...(range !== null ? { 'Content-Range': `bytes ${start}-${end}/${size}` } : {}) };
+  if (request.method === 'HEAD' || length === 0) {
+    sealed.close();
+    return new Response(null, { status, headers: all });
+  }
+  return new Response(require('node:stream').Readable.toWeb(require('node:stream').Readable.from(sealed.read(start, end))), { status, headers: all });
 }
 
 /** A file of Telegram's (TDLib's downloads, or one written for it), by Range, as an <img> or <video> asks. */
