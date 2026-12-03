@@ -33,6 +33,7 @@ export const NEXT: Changes = {
     mark("**Immich's albums and folders**: the Collection's **Immich** tab now offers **Everything**, **Albums** and **Folders**: your albums on the server, those shared with you among them, or the folders its files lie in, as in Immich itself. The API key needs album.read and folder.read for it. See [Collection](#collection)."),
     mark("**Immich's locked photos**: the Collection's **Immich** tab has **Locked** too, on Android: sign in with your Immich email and password, or in your browser through Authentik or however your server signs you in, then type your Immich PIN, and the photos and videos you locked there show, each time. Leaving them signs Erevos out of Immich. See [Collection](#collection)."),
     mark("**The gallery's originals: what became of them**: with **Delete the original from the gallery after importing** on, the Collection now says each time whether the originals were deleted or why they stay, and that Google Photos may still show its backed-up copy. See [Collection](#collection)."),
+    mark("**Erevos+ on a computer**: Erevos+ now comes as an app of its own for Linux and Windows, beside Erevos, with Matrix, XMPP, Nostr, Telegram, Signal and Messenger as on the phone, but no Telegram or Signal calls. What Signal and Messenger keep there is encrypted, with a key the system's keyring keeps, and Telegram's fetched photos and files are deleted as the space closes. Session comes later. See [On a computer](#desktop)."),
   ],
   underTheHood: [],
 };

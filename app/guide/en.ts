@@ -2635,7 +2635,7 @@ because a Nostr key is the same to everyone you write to, while Erevos's own cha
 
 ## Telegram {#telegram}
 
-Only in Erevos+, on Android, a space can sign in to your Telegram account and chat with people on Telegram, under **Settings** → **Server and networks** → **Telegram**. Erevos is not made by Telegram, and uses the Telegram API. The chats join the home list, marked **Telegram**, with a chip of their own.
+Only in Erevos+, on Android and on a computer, a space can sign in to your Telegram account and chat with people on Telegram, under **Settings** → **Server and networks** → **Telegram**. Erevos is not made by Telegram, and uses the Telegram API. The chats join the home list, marked **Telegram**, with a chip of their own.
 
 - **Signing in:** tap **Sign in to Telegram**, give your phone number with the country code, then the code Telegram sends: to its app on your other devices, by SMS or by a call; **Send the code again** asks for it anew. If your account has a two-step password, Erevos asks for it and shows your hint. If Telegram wants you to confirm on another device, Erevos shows the link to open there. A new Telegram account, or signing in by e-mail, Erevos cannot do yet: do it once in the official Telegram app first. What Telegram keeps on this phone is kept encrypted in this space.
 - **Normal chats:** Telegram can read them. An ordinary Telegram chat is encrypted only between you and Telegram's servers, and groups and channels are never encrypted end to end. A private chat says so at its top: **Telegram can read this chat**.
@@ -2663,10 +2663,11 @@ Only in Erevos+, on Android, a space can sign in to your Telegram account and ch
 - **Leaving:** **Leave Telegram on this phone**, at the bottom of the Telegram screen, asks you to choose: **Log out at Telegram too** takes this phone off your devices at Telegram, and **Only forget it here** leaves it listed there until you remove it in the Telegram app. Either way Erevos deletes what Telegram kept on this phone and the ErevosGram keys, so encrypted chats cannot be read again.
 - **Photos and files:** a photo, a voice message, a video or a file is fetched from Telegram only when you ask, then shown or saved. Voice messages and videos show as files for now.
 - **When it cannot connect:** a card says what happened and that the chats already here stay on this phone, encrypted. **Try again** tries now instead of after the wait; in a chat, **Connection settings** opens the account's screen. When only you can fix it, such as a refused password or a sign-in to do again, the card says so and offers no **Try again**.
+- **On a computer:** Telegram works as on the phone, but without calls, which ring on the phone or in Telegram's own app. What Telegram keeps there is kept encrypted, as on the phone, all but the photos and files it fetches to show them and those you send: these lie unencrypted in Erevos+'s folder while the space is open. Erevos+ deletes them when the space closes or locks, when Erevos+ quits, and at its next start after a crash, so photos and stickers are fetched again each time. See [On a computer](#desktop).
 
 ## Messenger {#messenger}
 
-Only in Erevos+, on Android, Erevos can sign in to your Facebook Messenger account and chat with people on Messenger, under **Settings** → **Server and networks** → **Messenger**, or from its card on the home screen. Erevos speaks with Meta's servers itself, with no bridge in between; it is not made by Meta. The account belongs to the phone, not to a space: its chats join the home list of the first space, marked **Messenger**, with a card of their own. Turn Messenger on or off under **Settings** → **General** → **Modules**.
+Only in Erevos+, on Android and on a computer, Erevos can sign in to your Facebook Messenger account and chat with people on Messenger, under **Settings** → **Server and networks** → **Messenger**, or from its card on the home screen. Erevos speaks with Meta's servers itself, with no bridge in between; it is not made by Meta. The account belongs to the phone, not to a space: its chats join the home list of the first space, marked **Messenger**, with a card of their own. Turn Messenger on or off under **Settings** → **General** → **Modules**.
 
 - **Signing in:** **Sign in to Messenger** opens Facebook's own sign-in page. Sign in there as on facebook.com, with any code or check Facebook asks for, and Erevos keeps the sign-in, encrypted, on this phone. If Messenger ends it later, the Messenger screen says **Messenger asks you to sign in again**.
 - **What Meta can read:** under a chat's name, Erevos says whether it is end-to-end encrypted. Meta cannot read an end-to-end encrypted chat, but knows who talks with whom and when; any other chat, Meta can read.
@@ -2680,10 +2681,11 @@ Only in Erevos+, on Android, Erevos can sign in to your Facebook Messenger accou
 - **Through Tor:** **Tor for this Messenger account**, on the Messenger screen and before signing in too, is **Off** by default, and Meta's servers see your internet address; **As the space** follows **Settings** → **Server and networks** → **Tor**; **Always through Tor** sends the account, its sign-in and its pictures only through Tor. **Through Tor** under a chat sends the whole account through Tor, as Messenger has one connection for all its chats. Meta may ask to confirm, or lock for a while, an account that signs in through Tor. See [Who sees your internet address](#ip).
 - **Signing out:** **Sign out of Messenger on this phone** takes its chats out of Erevos; you can sign in again. Backups keep each chat's notifications, the Tor choice and the sign-in, encrypted: after a restore Messenger is signed in again. Use it on one phone only: on the old phone delete Erevos+, but do not sign out there, or the new phone is signed out too. See [Backups](#backup).
 - **When it cannot connect:** a card says what happened and that the chats already here stay on this phone, encrypted. **Try again** tries now instead of after the wait; in a chat, **Connection settings** opens the account's screen. When only you can fix it, such as a refused password or a sign-in to do again, the card says so and offers no **Try again**.
+- **On a computer:** **Sign in to Messenger** opens Facebook's sign-in page in a window of its own, which keeps nothing once it closes. There is no **In its case** and no **Open Facebook** there. What Messenger keeps, its photos and files too, is kept encrypted, with a key the system's keyring keeps. See [On a computer](#desktop).
 
 ## Signal {#signal}
 
-Only in Erevos+, on Android, Erevos can hold your Signal account and chat with people on Signal, under **Settings** → **Server and networks** → **Signal**, or from its card on the home screen. Erevos speaks Signal's own protocol with Signal's servers, and every chat is end-to-end encrypted; it is not made by Signal. The account belongs to the phone, not to a space: its chats join the home list of the first space, marked **Signal**, with a card of their own. Turn Signal on or off under **Settings** → **General** → **Modules**.
+Only in Erevos+, on Android and on a computer, Erevos can hold your Signal account and chat with people on Signal, under **Settings** → **Server and networks** → **Signal**, or from its card on the home screen. Erevos speaks Signal's own protocol with Signal's servers, and every chat is end-to-end encrypted; it is not made by Signal. The account belongs to the phone, not to a space: its chats join the home list of the first space, marked **Signal**, with a card of their own. Turn Signal on or off under **Settings** → **General** → **Modules**.
 
 - **Two ways in:** **New Signal account with my phone number** makes Erevos the Signal of that number, and the Signal app on another phone with the same number then stops. **Link to Signal on another phone** keeps your Signal where it is and adds Erevos as one of its linked devices.
 - **A new account:** write your number with its country code, as +30 69…, and choose whether the code comes by SMS or, with **The code comes by a call**, by a call. Signal first asks you to solve a captcha on its own page. Then write the code Signal sent, and the name others see on Signal (the last name is optional).
@@ -2696,10 +2698,11 @@ Only in Erevos+, on Android, Erevos can hold your Signal account and chat with p
 - **Through Tor:** **Tor for this Signal account**, before signing in too, works as for Messenger: **Off** by default, so Signal's servers see your internet address. With **Always through Tor**, registering, its captcha and linking go through Tor too. **Through Tor** under a chat sends the whole account through Tor.
 - **Signing out:** **Sign out of Signal on this phone** takes its chats out of Erevos. Backups keep each chat's notifications and the Tor choice, not the account: after a restore, register or link again.
 - **When it cannot connect:** a card says what happened and that the chats already here stay on this phone, encrypted. **Try again** tries now instead of after the wait; in a chat, **Connection settings** opens the account's screen. When only you can fix it, such as a refused password or a sign-in to do again, the card says so and offers no **Try again**.
+- **On a computer:** Signal works as on the phone, but without calls. Its captcha shows in a window of its own, which keeps nothing once it closes. What Signal keeps, its photos and files too, is kept encrypted, with a key the system's keyring keeps. See [On a computer](#desktop).
 
 ## Session {#session}
 
-Only in Erevos+, on Android, Erevos can hold a Session account and chat with people on Session, under **Settings** → **Server and networks** → **Session**, or from its card on the home screen. Session asks for no phone number and no email: the account is 13 recovery words, and its messages go end-to-end encrypted through the onion routing of Session's nodes. Erevos is not made by Session. The account belongs to the phone, not to a space: its chats join the home list of the first space, marked **Session**, with a card of their own. Turn Session on or off under **Settings** → **General** → **Modules**.
+Only in Erevos+, on Android (not yet on a computer), Erevos can hold a Session account and chat with people on Session, under **Settings** → **Server and networks** → **Session**, or from its card on the home screen. Session asks for no phone number and no email: the account is 13 recovery words, and its messages go end-to-end encrypted through the onion routing of Session's nodes. Erevos is not made by Session. The account belongs to the phone, not to a space: its chats join the home list of the first space, marked **Session**, with a card of their own. Turn Session on or off under **Settings** → **General** → **Modules**.
 
 - **A new account:** tap **New Session account**, write your name on Session and tap **Make the account**. Erevos shows **Your 13 recovery words**: write them down, keep them safe, and tap **I wrote them down**. They are the only way to bring the account back, and anyone who has them can read your chats.
 - **An account you already have:** **Bring back an account with its 13 words** takes the words, with spaces between them, and your name; then tap **Bring it back**.
@@ -4128,6 +4131,17 @@ encrypted as on the phone, and keeps its contacts, messages and settings sealed 
   nothing: start the keyring, or give Erevos \`--password-store=gnome-libsecret\`. Started with \`--plain-secrets\`, it
   keeps its keystore there as it is, readable by your user: then set a password lock. The portable Windows app keeps its things in the
   same folder as the installed one, and uninstalling leaves them there.
+
+- [+] **Erevos+ on a computer:** for now on Linux and Windows, not on a Mac, which comes with the stable version. It
+  is an app of its own, beside Erevos: its files are \`erevos-plus-linux-x86_64.pacman\`, its AppImage,
+  \`erevos-plus-windows-x64-setup.exe\` and \`erevos-plus-windows-x64-portable.exe\`, and its folder is
+  \`~/.config/ErevosPlus\` on Linux and \`%APPDATA%\\ErevosPlus\` on Windows. It has Matrix, XMPP, Nostr, Telegram, Signal
+  and Messenger, as on the phone, but no Telegram or Signal calls; Session is not there yet. Each keeps what it writes
+  encrypted, with a key of its own sealed by the system's keyring: without a keyring, Signal and Messenger do not
+  open, and started with \`--plain-secrets\` their keys lie there as they are, readable by your user, as the keystore
+  does. Telegram's fetched photos and files are the exception, deleted when the space closes, see
+  [Telegram](#telegram). Messenger's sign-in and Signal's captcha show in a window of their own, which keeps nothing
+  once it closes.
 
 **Why:** without a keyring, the keystore would lie on the disk as it is, readable by your user, so Erevos keeps nothing
 there unless you choose it with \`--plain-secrets\`: no password slot lies there unsealed by surprise.

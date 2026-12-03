@@ -78,6 +78,14 @@ and 0.1.15 never came out.
   or why they stay, and that Google Photos may still show the copy it backed up to your Google account. Android's
   window no longer counts as time away from Erevos (`lib/collection-import.ts`).
 
+- **Erevos+ on a computer**: in Erevos+, an app of its own for Linux and Windows, beside Erevos, with Matrix, XMPP,
+  Nostr, Telegram, Signal and Messenger as on the phone, but no Telegram or Signal calls, no Messenger case and no
+  Facebook; Session comes later, and the Mac with the stable version. Messenger's sign-in and Signal's captcha show in
+  a window of their own, which keeps nothing once it closes. What Signal and Messenger keep is encrypted with a key of
+  their own sealed by the system's keyring; Telegram's fetched photos and files are deleted as the space closes, as
+  Erevos+ quits, and at the next start after a crash. The guide's **On a computer**, **Telegram**, **Messenger** and
+  **Signal** say so in all eight languages (`desktop/`, `guide/*.ts`).
+
 ### Under the hood
 
 - **A release's Android build says why its packaging failed**: the F-Droid build of 3.0.0-rc.7 and the signed APK of
@@ -85,6 +93,12 @@ and 0.1.15 never came out.
   builds, F-Droid's and the one that rebuilds a release now run Gradle with `--stacktrace`, so the next such stop names
   its cause; the APK they make is the same (`deploy/fdroid/build.sh`, `release.yml`, `release-lite.yml`,
   `release-android.yml`, `scripts/reproduce-apk.sh`).
+- **Erevos+'s engines in the desktop shell**: TDLib, Signal's Rust engine and Messenger's Go engine load as C
+  libraries through koffi, and the page reaches them only through the shell, which refuses any file outside their own
+  folders and TDLib's log, parameter and test requests. Signal's and Messenger's files on a computer use the phone's
+  sealed format (EVF1: 64 KiB chunks, each ChaCha20-Poly1305), the same in Go, Rust and JavaScript, and Messenger's
+  e2ee.db is kept with go-sqlite3's Adiantum VFS (`desktop/engines.js`, `desktop/sealed.js`, `desktop/telegram.js`,
+  `messenger/core/sealed.go`, `messenger/signal/src/sealed.rs`, `messenger/desktop/main.go`).
 
 ## 3.1.0-rc.8 (2026-12-02)
 
