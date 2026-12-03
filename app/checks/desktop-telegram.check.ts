@@ -30,7 +30,8 @@ type TelegramType = {
   dirOf(slot: string): string;
 };
 const require = createRequire(import.meta.url);
-const { Telegram, findTelegram } = require('../../desktop/telegram.js') as {
+const { Telegram, findTelegram, refusedRequest } = require('../../desktop/telegram.js') as {
+  refusedRequest: (text: string, where: { slotDir: string; out: string; picked: Set<string> }) => string;
   Telegram: new (root: string, library: string, keys: { apiId: number; apiHash: string }, version: string, td: unknown) => TelegramType;
   findTelegram: (appPath: string, resourcesPath: string) => unknown;
 };
@@ -198,4 +199,40 @@ test('without TDLib or the keys there is no Telegram, and the keys are never in 
   const ignored = readFileSync(join(import.meta.dirname, '../../.gitignore'), 'utf8');
   assert.ok(ignored.includes('/desktop/telegram-keys.json'));
   assert.ok(ignored.includes('/desktop/tdjson/'));
+});
+
+test('the page cannot have TDLib read or write a file of the computer it should not', () => {
+  const where = { slotDir: '/data/telegram/a1b2c3d4e5f60718', out: '/data/telegram-out', picked: new Set(['/home/me/holiday.mp4']) };
+  const send = (file: string) => JSON.stringify({ '@type': 'sendMessage', chat_id: 1, input_message_content: { '@type': 'inputMessageDocument', document: { '@type': 'inputFileLocal', path: file } } });
+  assert.equal(refusedRequest(send('/data/telegram-out/any-0102-photo.jpg'), where), '');
+  assert.equal(refusedRequest(send('/home/me/holiday.mp4'), where), '');
+  assert.equal(refusedRequest(send('/data/telegram/a1b2c3d4e5f60718/files/photos/1.jpg'), where), '');
+  assert.ok(refusedRequest(send('/home/me/.ssh/id_ed25519'), where));
+  assert.ok(refusedRequest(send('/data/telegram-out/../secrets.json'), where));
+  assert.ok(refusedRequest(send('/data/telegram/b1b2c3d4e5f60718/db/td.binlog'), where));
+  assert.ok(refusedRequest(JSON.stringify({ '@type': 'setLogStream', log_stream: { '@type': 'logStreamFile', path: '/home/me/x' } }), where));
+  assert.ok(refusedRequest(JSON.stringify({ '@type': 'setTdlibParameters' }), where));
+  assert.ok(refusedRequest(JSON.stringify({ '@type': 'testNetwork' }), where));
+  assert.ok(refusedRequest(JSON.stringify({ '@type': 'sendMessage', x: [{ '@type': 'inputFileGenerated', original_path: '/etc/passwd' }] }), where));
+  assert.ok(refusedRequest('not json', where));
+  assert.equal(refusedRequest(JSON.stringify({ '@type': 'getChats', limit: 50 }), where), '');
+});
+
+test('a proxy that cannot be read is refused; what TDLib downloaded goes as its client closes; waiting requests are answered', async () => {
+  const { root, tg, sent, say } = setup();
+  assert.throws(() => tg.open(SLOT, Buffer.alloc(32, 1), 'en', '{not json'));
+  assert.throws(() => tg.open(SLOT, Buffer.alloc(32, 1), 'en', JSON.stringify({ '@type': 'getMe' })));
+  mkdirSync(join(root, SLOT, 'files', 'photos'), { recursive: true });
+  writeFileSync(join(root, SLOT, 'files', 'photos', 'old.jpg'), 'x');
+  tg.open(SLOT, Buffer.alloc(32, 1), 'en', '');
+  // Nothing from before stays.
+  assert.ok(!existsSync(join(root, SLOT, 'files')));
+  mkdirSync(join(root, SLOT, 'files', 'photos'), { recursive: true });
+  writeFileSync(join(root, SLOT, 'files', 'photos', 'new.jpg'), 'x');
+  const waiting = tg.send(SLOT, '{"@type":"getMe"}');
+  tg.close(SLOT);
+  say({ '@type': 'updateAuthorizationState', authorization_state: { '@type': 'authorizationStateClosed' }, '@client_id': sent[0].id });
+  assert.equal(JSON.parse(await waiting).message, 'Telegram is not open');
+  assert.ok(!existsSync(join(root, SLOT, 'files')));
+  rmSync(root, { recursive: true, force: true });
 });

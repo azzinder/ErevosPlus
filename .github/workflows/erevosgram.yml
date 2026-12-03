@@ -429,9 +429,13 @@ jobs:
           node telegram-keys.mjs
           # TDLib answers through koffi, as the app asks it (telegram.js).
           node -e 'const k = require("koffi"); const td = k.load("tdjson/libtdjson.so"); const run = td.func("const char * td_execute(const char *)"); const a = JSON.parse(run(JSON.stringify({ "@type": "getOption", name: "version" }))); if (a["@type"] !== "optionValueString") { console.error(a); process.exit(1); } console.log("TDLib", a.value)'
-      - name: Start it and wait for its first screen
+      # From the source folder TDLib is taken from TDJSON; packed, from beside the app.
+      - name: Start it and wait for its first screen, with Telegram
         working-directory: desktop
-        run: xvfb-run -a npx electron . --smoke --no-sandbox --plain-secrets
+        run: |
+          set -euo pipefail
+          TDJSON="$PWD/tdjson/libtdjson.so" xvfb-run -a npx electron . --smoke --no-sandbox --plain-secrets | tee smoke.log
+          grep -q "SMOKE OK core=true .* telegram=true" smoke.log
       # Ubuntu's mirror cannot always be reached from the runner: tried four times.
       - name: Install what the pacman package needs
         run: |
@@ -451,6 +455,10 @@ jobs:
           cp desktop/dist/erevos-plus-*.AppImage up/erevos-plus-linux-x86_64.AppImage
           name=$(bsdtar -xOf up/erevos-plus-linux-x86_64.pacman .PKGINFO | sed -n 's/^pkgname = //p')
           [ "$name" = erevos-plus ] || { echo "::error::The pacman package is $name, not erevos-plus"; exit 1; }
+          # The packed app holds TDLib and the Telegram keys beside it.
+          bsdtar -tf up/erevos-plus-linux-x86_64.pacman | grep -q 'resources/tdjson/libtdjson.so$' || { echo "::error::TDLib is not in the package"; exit 1; }
+          [ -s desktop/dist/linux-unpacked/resources/app.asar ] && npx --prefix desktop asar list desktop/dist/linux-unpacked/resources/app.asar | grep -q '^/telegram-keys.json$' \
+            || { echo "::error::The Telegram keys are not in the package"; exit 1; }
           sha256sum up/*
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
@@ -504,7 +512,8 @@ jobs:
         run: |
           set -euo pipefail
           "desktop/dist/win-unpacked/Erevos+.exe" --smoke | tee smoke.log
-          grep -q "SMOKE OK core=true secrets=encrypted" smoke.log
+          # The packed app holds TDLib and the Telegram keys.
+          grep -q "SMOKE OK core=true secrets=encrypted telegram=true" smoke.log
       - name: Name the files
         run: |
           mkdir up

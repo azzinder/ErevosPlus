@@ -108,7 +108,7 @@ const EDITION = require('./edition');
 const { Lan } = require('./lan');
 const { Plays, rangeOf } = require('./play');
 const { AGENT, Streams } = require('./stream');
-const { SLOT, Telegram, findTelegram } = require('./telegram');
+const { SLOT, Telegram, findTelegram, refusedRequest } = require('./telegram');
 
 const ORIGIN = 'app://erevos';
 const CALL_ORIGIN = 'app://element-call';
@@ -830,6 +830,8 @@ function telegramNow() {
   if (found) {
     try {
       telegram = new Telegram(dataPath('telegram'), found.library, found.keys, app.getVersion());
+      // Nothing of a run before, written for TDLib to send, stays (one that ended without quitting).
+      clearTelegramOut(Date.now(), '', true);
     } catch (e) {
       console.warn('telegram:', e?.message);
     }
@@ -860,7 +862,12 @@ const TG_TYPES = {
 /** A name for a file written for TDLib: only its own letters, as Telegram shows it. */
 const tgOutName = (name) => (typeof name === 'string' ? name.replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').slice(-120) : '') || 'file';
 
-function clearTelegramOut(now = Date.now()) {
+/**
+ * Deletes what was written for TDLib to send that is a day old; with `slot`, all of that slot's; with
+ * `all`, everything (as Erevos+ starts and quits). TDLib reads a file while it uploads, which goes on
+ * after the message is sent, so a file written now is not deleted at once.
+ */
+function clearTelegramOut(now = Date.now(), slot = '', all = false) {
   const dir = dataPath('telegram-out');
   let names = [];
   try {
@@ -871,12 +878,15 @@ function clearTelegramOut(now = Date.now()) {
   for (const name of names) {
     try {
       const file = path.join(dir, name);
-      if (now - fs.statSync(file).mtimeMs > TG_OUT_KEEP) fs.rmSync(file, { force: true });
+      if (all || (slot && name.startsWith(`${slot}-`)) || now - fs.statSync(file).mtimeMs > TG_OUT_KEEP) fs.rmSync(file, { force: true });
     } catch {
       // Tried again with the next one written.
     }
   }
 }
+
+// The files the owner picked to send (op=pick), which TDLib may read where they lie, until Erevos+ quits.
+const tgPicked = new Set();
 
 /**
  * The page's Telegram (app/modules/erevos-telegram/index.web.ts): ?op= info, updates (?after=,
@@ -891,10 +901,11 @@ async function telegramRequest(request, url) {
   if (op === 'info') return Response.json({ slots: tg.slots(), files: `${ORIGIN}/__tgfile/${TG_FILES}` });
   if (op === 'updates') return Response.json(await tg.updatesAfter(Number(url.searchParams.get('after')) || 0));
   if (op === 'out' && request.method === 'PUT') {
+    if (slot && !SLOT.test(slot)) return new Response('bad slot', { status: 400 });
     const bytes = Buffer.from(await request.arrayBuffer());
     if (bytes.length > TG_MOST) return new Response('', { status: 413 });
     clearTelegramOut();
-    const file = dataPath('telegram-out', `${crypto.randomBytes(8).toString('hex')}-${tgOutName(url.searchParams.get('name'))}`);
+    const file = dataPath('telegram-out', `${slot || 'any'}-${crypto.randomBytes(8).toString('hex')}-${tgOutName(url.searchParams.get('name'))}`);
     fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
     fs.writeFileSync(file, bytes, { mode: 0o600 });
     return Response.json({ path: file });
@@ -905,6 +916,8 @@ async function telegramRequest(request, url) {
     const chosen = result.canceled ? undefined : result.filePaths[0];
     if (!chosen) return new Response('', { status: 404 });
     if (fs.statSync(chosen).size > most) return new Response('', { status: 413 });
+    // TDLib may read this one file where it lies (telegram.js refusedRequest), as the owner chose it.
+    tgPicked.add(path.resolve(chosen));
     return Response.json({ path: chosen, name: path.basename(chosen), video: TG_VIDEO.test(chosen) });
   }
   if (!SLOT.test(slot)) return new Response('bad slot', { status: 400 });
@@ -919,9 +932,16 @@ async function telegramRequest(request, url) {
       }
       return new Response(null, { status: 204 });
     }
-    if (op === 'send' && request.method === 'POST') return new Response(await tg.send(slot, await request.text()), { headers: { 'Content-Type': 'application/json' } });
+    if (op === 'send' && request.method === 'POST') {
+      const asked = await request.text();
+      const refused = refusedRequest(asked, { slotDir: tg.dirOf(slot), out: dataPath('telegram-out'), picked: tgPicked });
+      if (refused) return Response.json({ '@type': 'error', code: 403, message: refused });
+      return new Response(await tg.send(slot, asked), { headers: { 'Content-Type': 'application/json' } });
+    }
     if (op === 'close' && request.method === 'PUT') {
       tg.close(slot);
+      // What was written for it to send goes as its space closes; everything, once none is open.
+      clearTelegramOut(Date.now(), slot, tg.openSlots() === 0);
       return new Response(null, { status: 204 });
     }
     if (op === 'wipe' && request.method === 'PUT') {
@@ -1088,7 +1108,9 @@ function smoke(win) {
     const text = await win.webContents.executeJavaScript('document.body ? document.body.innerText : ""').catch(() => '');
     const core = await win.webContents.executeJavaScript('!!globalThis.erevosCore').catch(() => false);
     if (/Erevos/.test(text) && /server|password|setting up erevos|get started/i.test(text)) {
-      smokeDone(`SMOKE OK core=${core} secrets=${secretStore()}\n${text.slice(0, 400)}`, core ? 0 : 2);
+      // Erevos+ also says whether TDLib and the Telegram keys are in the package (telegram.js).
+      const extra = EDITION.PLUS ? ` telegram=${!!telegramNow()}` : '';
+      smokeDone(`SMOKE OK core=${core} secrets=${secretStore()}${extra}\n${text.slice(0, 400)}`, core ? 0 : 2);
     } else if (Date.now() - started > 60_000) {
       smokeDone(`SMOKE FAILED: no first screen after 60 s\n${text.slice(0, 400)}`, 1);
     } else {
@@ -1108,8 +1130,10 @@ if (!app.requestSingleInstanceLock()) {
   app.on('activate', showWindow);
   app.on('before-quit', () => {
     quitting = true;
-    // TDLib's databases are closed as it quits (each keeps what it wrote even when it cannot).
+    // TDLib's databases are closed as it quits (each keeps what it wrote even when it cannot), and
+    // nothing written for it to send stays.
     telegram?.quit();
+    if (telegram) clearTelegramOut(Date.now(), '', true);
   });
   app.on('will-quit', dropSaving);
   app.whenReady().then(() => {

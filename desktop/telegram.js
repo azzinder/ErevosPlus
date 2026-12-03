@@ -16,7 +16,8 @@
  * the space's key, so nothing on the computer says which space, hidden or not, a folder belongs to.
  * Each keeps its database and files under <userData>/telegram/<slot>, the database encrypted by
  * TDLib with the 32-byte key the page gives when it opens the space (from the space's own key,
- * never kept here). TDLib's answers go back to the request that asked (by "@extra"); its updates
+ * never kept here). What it downloads (photos, videos) is not encrypted, so it is deleted as the
+ * client closes (the space locks or closes) and before it opens: TDLib downloads it again. TDLib's answers go back to the request that asked (by "@extra"); its updates
  * wait, without those the app has no use for and a file's progress at most twice a second, until
  * the page asks for them (`updates`, waiting a while for some).
  */
@@ -131,6 +132,16 @@ class Telegram {
    */
   open(slot, key, lang, proxy) {
     if (!(key instanceof Buffer) || key.length !== 32) throw new Error('the key is 32 bytes');
+    // A proxy that cannot be read is refused, never let go straight.
+    if (proxy) {
+      let p = null;
+      try {
+        p = JSON.parse(proxy);
+      } catch {
+        // Refused below.
+      }
+      if (!p || typeof p !== 'object' || p['@type'] !== 'addProxy') throw new Error('not a proxy');
+    }
     const old = this.bySlot.get(slot);
     if (old) {
       // Still closing: its database is TDLib's until it has closed, so the new client starts then.
@@ -144,12 +155,26 @@ class Telegram {
   }
 
   create(slot, key, lang, proxy) {
+    // What TDLib downloaded lies unencrypted: none stays from before (one closed without quitting).
+    this.dropFiles(slot);
     const client = { slot, id: this.td.create(), dir: this.dirOf(slot), key: Buffer.from(key), lang: lang || 'en', proxy: proxy || '', leaving: false, closing: false, again: null };
     this.bySlot.set(slot, client);
     this.byId.set(client.id, client);
     // A client says nothing until it is asked something.
     this.td.send(client.id, JSON.stringify({ '@type': 'getOption', name: 'version' }));
     this.listen();
+  }
+
+  /**
+   * Deletes what TDLib downloaded for the slot (its files folder: photos, videos, voice messages),
+   * which lies unencrypted, unlike its database. Only while its client is closed.
+   */
+  dropFiles(slot) {
+    try {
+      fs.rmSync(path.join(this.dirOf(slot), 'files'), { recursive: true, force: true });
+    } catch (e) {
+      console.warn('telegram: files:', e?.message);
+    }
   }
 
   /** A request of the slot's client: TDLib's answer, an error object too. */
@@ -165,9 +190,14 @@ class Telegram {
     const tag = `e${this.extra++}`;
     o['@extra'] = tag;
     return new Promise((resolve) => {
-      this.waiting.set(tag, resolve);
+      this.waiting.set(tag, { client: client.id, resolve });
       this.td.send(client.id, JSON.stringify(o));
     });
+  }
+
+  /** How many clients are open and not closing. */
+  openSlots() {
+    return [...this.bySlot.values()].filter((c) => !c.closing).length;
   }
 
   /** Closes the slot's client: TDLib then says it is closed, and it is let go of. */
@@ -242,9 +272,9 @@ class Telegram {
     if (tag) {
       delete o['@extra'];
       delete o['@client_id'];
-      const answer = this.waiting.get(tag);
+      const waiting = this.waiting.get(tag);
       this.waiting.delete(tag);
-      answer?.(JSON.stringify(o));
+      waiting?.resolve(JSON.stringify(o));
       return;
     }
     const type = o['@type'];
@@ -287,8 +317,15 @@ class Telegram {
     if (this.bySlot.get(client.slot) === client) this.bySlot.delete(client.slot);
     this.byId.delete(client.id);
     client.key.fill(0);
-    // Requests still waiting on it get no answer from TDLib now.
+    // Requests still waiting on it get no answer from TDLib now: they are told it is not open.
+    for (const [tag, waiting] of this.waiting) {
+      if (waiting.client !== client.id) continue;
+      this.waiting.delete(tag);
+      waiting.resolve(NOT_OPEN);
+    }
     if (this.wiping.delete(client.slot)) fs.rmSync(client.dir, { recursive: true, force: true });
+    // Its downloads go with it: they lie unencrypted, and TDLib downloads them again when asked.
+    else this.dropFiles(client.slot);
     const again = client.again;
     if (!again) return;
     client.again = null;
@@ -361,6 +398,51 @@ class Telegram {
   }
 }
 
+// Requests the page never makes, which would let TDLib write or read where it should not: its log
+// (to any file), its parameters and key (the shell's own), its tests.
+const REFUSED = /^(setLogStream|setLogVerbosityLevel|setLogTagVerbosityLevel|addLogMessage|getLogStream|setTdlibParameters|setDatabaseEncryptionKey|test[A-Z]\w*)$/;
+
+/**
+ * Why the page's request (JSON text) is refused, or '' when TDLib may have it: a refused type
+ * anywhere in it, a file the app would make (inputFileGenerated), or a local file outside what
+ * TDLib may read: its slot's folder (`slotDir`), what was written for it to send (`out`), a file
+ * the owner picked (`picked`, resolved paths).
+ */
+function refusedRequest(text, { slotDir, out, picked }) {
+  let request;
+  try {
+    request = JSON.parse(text);
+  } catch {
+    return 'Not a request';
+  }
+  if (!request || typeof request !== 'object' || Array.isArray(request)) return 'Not a request';
+  const within = (dir, file) => {
+    const relative = path.relative(dir, file);
+    return !!relative && !relative.startsWith('..') && !path.isAbsolute(relative);
+  };
+  const readable = (file) => {
+    if (typeof file !== 'string' || !file) return false;
+    const resolved = path.resolve(file);
+    return picked.has(resolved) || path.dirname(resolved) === path.resolve(out) || within(path.resolve(slotDir), resolved);
+  };
+  const look = (o, depth) => {
+    if (depth > 64) return 'Too deep';
+    if (!o || typeof o !== 'object') return '';
+    const type = Array.isArray(o) ? undefined : o['@type'];
+    if (typeof type === 'string') {
+      if (REFUSED.test(type)) return `Not allowed here: ${type}`;
+      if (type === 'inputFileGenerated') return 'Not allowed here: inputFileGenerated';
+      if (type === 'inputFileLocal' && !readable(o.path)) return 'Not a file Erevos+ may send';
+    }
+    for (const v of Object.values(o)) {
+      const why = look(v, depth + 1);
+      if (why) return why;
+    }
+    return '';
+  };
+  return look(request, 0);
+}
+
 /**
  * TDLib and the keys where this build has them: resources/tdjson beside the app (or TDJSON, to try
  * it from the source folder), and telegram-keys.json; else null, and there is no Telegram here.
@@ -378,4 +460,4 @@ function findTelegram(appPath, resourcesPath) {
   return library && keys ? { library, keys } : null;
 }
 
-module.exports = { Telegram, findTelegram, SLOT };
+module.exports = { Telegram, findTelegram, refusedRequest, SLOT };
