@@ -11,7 +11,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 
 import { templateFile } from './expo-template';
-import { buildNumber, buildOf, channelUrl, DOWNLOAD_TRIES, isNewer, isReleaseFile, PACKAGE_FILES, packageFile, parseRelease, RELEASES_REPO, stalled } from '../lib/updates';
+import { buildNumber, buildOf, channelUrl, DOWNLOAD_TRIES, versionPage, isNewer, isReleaseFile, PACKAGE_FILES, packageFile, parseRelease, RELEASES_REPO, stalled } from '../lib/updates';
 import { wireOf } from '../lib/update-channel';
 
 const SHA = 'a'.repeat(64);
@@ -231,6 +231,14 @@ test('Erevos+ on a computer reads its own channels through the shell, never Erev
   const screen = readFileSync(join(import.meta.dirname, '../app/updates.tsx'), 'utf8');
   assert.ok(screen.includes("const COMPUTER_CHANNEL: Channel | null = SHELL === 'electron' && INSTALLED_EDITION === 'plus' ? channelOf({}, VERSION) : null;"));
   assert.ok(screen.includes('await fetchChannelRelease(COMPUTER_CHANNEL, channelFrom)'));
+  // Its download page is the version's own release, where the workflow puts its package, not the
+  // channel's, which holds only version.json.
+  assert.ok(screen.includes('(COMPUTER_CHANNEL ? versionPage(found) : channelPage(found.channel))'));
+  assert.equal(versionPage({ version: '3.1.0-rc.9', build: 120, date: '', apk: null, channel: 'plus' }), `https://github.com/${RELEASES_REPO}/releases/tag/v3.1.0-rc.9`);
+  const workflow = readFileSync(join(import.meta.dirname, '../../.github/workflows/erevosgram.yml'), 'utf8');
+  assert.ok(workflow.includes('RELEASES_REPO: azzinder/erevos-releases'));
+  assert.ok(workflow.includes('gh release create "v$EREVOS_VERSION" files/* --repo "$RELEASES_REPO"'));
+  assert.ok(workflow.includes('if [ -d desktop-files ]; then mv desktop-files/* files/; DESKTOP=1; fi'));
 });
 
 test('a download whose connection stalls or breaks is tried again; one that cannot work is not', () => {

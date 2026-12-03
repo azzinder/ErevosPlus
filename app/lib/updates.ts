@@ -42,6 +42,14 @@ export function channelPage(name: ChannelName): string {
   return `https://github.com/${channelRepo(name)}/releases/tag/${channelTag(name)}`;
 }
 
+/**
+ * A version's own release page in a channel's repository, which holds its files: where a computer
+ * takes its package. A channel's page holds only its version.json (erevosgram.yml).
+ */
+export function versionPage(release: ChannelRelease): string {
+  return `https://github.com/${channelRepo(release.channel)}/releases/tag/v${encodeURIComponent(release.version)}`;
+}
+
 // The tag of a channel's release that stays: channel-beta in Erevos Lite's repository, which has no other.
 const channelTag = (name: ChannelName): string => (name === 'lite-beta' ? 'channel-beta' : `channel-${wireOf(name)}`);
 

@@ -24,7 +24,7 @@ import { latestToldIn, loadNotice, noticeAnew, noticeSeen, onNotice, setNoticeOn
 import { announceMovedOut, CAN_MOVE, clearStaleMove, editionInstalled, ownPackage, prepareMove } from '../lib/edition-move';
 import { channelOf, INSTALLED_EDITION, loadChannel, onChannel, PACKAGES, packageOf, setChannel, updateEditionName, type Channel, type UpdateEdition } from '../lib/update-channel';
 import { fetchStatement, releaseSigning, signingOf } from '../lib/update-signature';
-import { buildNumber, channelPage, fetchChannelRelease, fetchLatestRelease, formatSize, isNewer, packageFile, RELEASES_PAGE, type ChannelRelease, type Release } from '../lib/updates';
+import { buildNumber, channelPage, fetchChannelRelease, fetchLatestRelease, formatSize, isNewer, packageFile, RELEASES_PAGE, versionPage, type ChannelRelease, type Release } from '../lib/updates';
 import { loadCurrentSpaceData } from '../lock/space-data';
 import { space } from '../theme/colors';
 import { useColors } from '../theme/context';
@@ -359,7 +359,8 @@ export default function UpdatesScreen() {
           onPress: () => {
             if (installable) void install(found);
             else {
-              const page = isChannelRelease(found) ? channelPage(found.channel) : RELEASES_PAGE;
+              // Erevos+ on a computer: the version's own release, which holds its package.
+              const page = isChannelRelease(found) ? (COMPUTER_CHANNEL ? versionPage(found) : channelPage(found.channel)) : RELEASES_PAGE;
               void Linking.openURL(page).catch(() => setNote(t('Open {url} in a browser.', { url: page })));
             }
           },
