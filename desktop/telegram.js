@@ -396,6 +396,44 @@ class Telegram {
   quit() {
     for (const slot of [...this.bySlot.keys()]) this.close(slot);
   }
+
+  /** How many clients there are, closing ones too. */
+  clients() {
+    return this.bySlot.size;
+  }
+
+  /** Waits until every client has closed (each dropping its downloads), or `ms` have passed. */
+  whenClosed(ms) {
+    return new Promise((resolve) => {
+      const started = Date.now();
+      const look = () => {
+        if (this.bySlot.size === 0 || Date.now() - started >= ms) resolve(this.bySlot.size === 0);
+        else setTimeout(look, 25);
+      };
+      look();
+    });
+  }
+}
+
+/**
+ * Deletes what TDLib downloaded in every slot's folder under `root` (each one's files folder), with
+ * no TDLib loaded: as Erevos+ starts, after a run that ended by a crash or a kill, and as it quits.
+ * What TDLib still holds on Windows goes at the next start.
+ */
+function dropDownloads(root) {
+  let names = [];
+  try {
+    names = fs.readdirSync(root, { withFileTypes: true }).filter((d) => d.isDirectory() && SLOT.test(d.name)).map((d) => d.name);
+  } catch {
+    return;
+  }
+  for (const name of names) {
+    try {
+      fs.rmSync(path.join(root, name, 'files'), { recursive: true, force: true });
+    } catch (e) {
+      console.warn('telegram: files:', e?.message);
+    }
+  }
 }
 
 // Requests the page never makes, which would let TDLib write or read where it should not: its log
@@ -460,4 +498,4 @@ function findTelegram(appPath, resourcesPath) {
   return library && keys ? { library, keys } : null;
 }
 
-module.exports = { Telegram, findTelegram, refusedRequest, SLOT };
+module.exports = { Telegram, dropDownloads, findTelegram, refusedRequest, SLOT };

@@ -108,7 +108,7 @@ const EDITION = require('./edition');
 const { Lan } = require('./lan');
 const { Plays, rangeOf } = require('./play');
 const { AGENT, Streams } = require('./stream');
-const { SLOT, Telegram, findTelegram, refusedRequest } = require('./telegram');
+const { SLOT, Telegram, dropDownloads, findTelegram, refusedRequest } = require('./telegram');
 
 const ORIGIN = 'app://erevos';
 const CALL_ORIGIN = 'app://element-call';
@@ -814,6 +814,7 @@ async function wipe(request, url) {
   // Started again, and, before that, the folder emptied once more as Erevos quits.
   setTimeout(() => {
     quitting = true;
+    wipedAll = true;
     app.once('will-quit', everything);
     app.relaunch();
     app.quit();
@@ -823,6 +824,22 @@ async function wipe(request, url) {
 
 // Telegram, in Erevos+ (telegram.js): TDLib, once a space asks for it; null where this build has none.
 let telegram;
+// The panic button emptied Erevos's whole folder: it quits at once, with nothing to wait for.
+let wipedAll = false;
+// How long Erevos+ waits, as it quits, for TDLib to close its spaces (their databases kept whole).
+const TG_QUIT_WAIT = 3000;
+let telegramLeft = false;
+
+/**
+ * What lies unencrypted of Telegram on the computer (what TDLib downloaded, in every space, and what
+ * was written for it to send) is deleted: as Erevos+ starts, before the page asks anything and
+ * without TDLib, and as it quits. A space's database stays, encrypted with its key.
+ */
+function dropTelegramLeft() {
+  if (!EDITION.PLUS) return;
+  dropDownloads(dataPath('telegram'));
+  clearTelegramOut(Date.now(), '', true);
+}
 function telegramNow() {
   if (telegram !== undefined) return telegram;
   telegram = null;
@@ -830,8 +847,6 @@ function telegramNow() {
   if (found) {
     try {
       telegram = new Telegram(dataPath('telegram'), found.library, found.keys, app.getVersion());
-      // Nothing of a run before, written for TDLib to send, stays (one that ended without quitting).
-      clearTelegramOut(Date.now(), '', true);
     } catch (e) {
       console.warn('telegram:', e?.message);
     }
@@ -1128,14 +1143,27 @@ if (!app.requestSingleInstanceLock()) {
   app.on('second-instance', showWindow);
   // A Mac's Dock icon brings the window back.
   app.on('activate', showWindow);
-  app.on('before-quit', () => {
+  app.on('before-quit', (event) => {
     quitting = true;
-    // TDLib's databases are closed as it quits (each keeps what it wrote even when it cannot), and
-    // nothing written for it to send stays.
+    // TDLib's databases are closed as it quits (each keeps what it wrote even when it cannot); it is
+    // waited for a while, so that each space's downloads go as it closes, and then, closed or not,
+    // nothing of Telegram's stays unencrypted (dropTelegramLeft).
+    if (telegram && !telegramLeft && !wipedAll && telegram.clients() > 0) {
+      event.preventDefault();
+      telegramLeft = true;
+      telegram.quit();
+      telegram.whenClosed(TG_QUIT_WAIT).then(() => {
+        dropTelegramLeft();
+        app.quit();
+      });
+      return;
+    }
     telegram?.quit();
-    if (telegram) clearTelegramOut(Date.now(), '', true);
+    dropTelegramLeft();
   });
   app.on('will-quit', dropSaving);
+  // Nothing of Telegram's from a run before lies unencrypted (one that ended by a crash or a kill).
+  dropTelegramLeft();
   app.whenReady().then(() => {
     // The microphone, for voice messages, while Voice is held, and the notice that messages came
     // (app/lib/desktop.ts); the camera for Erevos's own video calls (app/lib/webrtc.web.ts) and

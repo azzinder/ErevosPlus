@@ -494,6 +494,12 @@ function acting(where: NetworkWhere = actingWhere()): Live | null {
   return where === 'place' ? places.shown() : live;
 }
 
+/** The slot of the Telegram acting now (the space's, or the open hidden place's): '' where none runs. */
+export function telegramSlotNow(): string {
+  const it = acting();
+  return it && !it.stopped ? it.slot : '';
+}
+
 function need(): Live {
   const it = acting();
   if (!it || it.stopped || !it.data) throw new Error(t('Telegram is not running in this space.'));

@@ -28,9 +28,13 @@ type TelegramType = {
   updatesAfter(after: number): Promise<{ after: number; batches: Update[] }>;
   holds(file: string): boolean;
   dirOf(slot: string): string;
+  quit(): void;
+  clients(): number;
+  whenClosed(ms: number): Promise<boolean>;
 };
 const require = createRequire(import.meta.url);
-const { Telegram, findTelegram, refusedRequest } = require('../../desktop/telegram.js') as {
+const { Telegram, dropDownloads, findTelegram, refusedRequest } = require('../../desktop/telegram.js') as {
+  dropDownloads: (root: string) => void;
   refusedRequest: (text: string, where: { slotDir: string; out: string; picked: Set<string> }) => string;
   Telegram: new (root: string, library: string, keys: { apiId: number; apiHash: string }, version: string, td: unknown) => TelegramType;
   findTelegram: (appPath: string, resourcesPath: string) => unknown;
@@ -235,4 +239,72 @@ test('a proxy that cannot be read is refused; what TDLib downloaded goes as its 
   assert.equal(JSON.parse(await waiting).message, 'Telegram is not open');
   assert.ok(!existsSync(join(root, SLOT, 'files')));
   rmSync(root, { recursive: true, force: true });
+});
+
+test('as Erevos+ quits it waits for TDLib to close, and each space’s downloads go; closed or not, none stay', async () => {
+  const { root, tg, sent, say } = setup();
+  const other = 'f0e1d2c3b4a59687';
+  tg.open(SLOT, Buffer.alloc(32, 1), 'en', '');
+  tg.open(other, Buffer.alloc(32, 2), 'en', '');
+  for (const slot of [SLOT, other]) {
+    mkdirSync(join(root, slot, 'files', 'photos'), { recursive: true });
+    writeFileSync(join(root, slot, 'files', 'photos', 'a.jpg'), 'x');
+  }
+  assert.equal(tg.clients(), 2);
+  tg.quit();
+  const done = tg.whenClosed(1000);
+  say({ '@type': 'updateAuthorizationState', authorization_state: { '@type': 'authorizationStateClosed' }, '@client_id': sent[0].id });
+  // One closes, the other never says so: it is not waited for longer than asked.
+  assert.equal(await tg.whenClosed(50), false);
+  assert.ok(!existsSync(join(root, SLOT, 'files')));
+  assert.ok(existsSync(join(root, other, 'files')));
+  dropDownloads(root);
+  assert.ok(!existsSync(join(root, other, 'files')));
+  say({ '@type': 'updateAuthorizationState', authorization_state: { '@type': 'authorizationStateClosed' }, '@client_id': sent.find((s) => s.id !== sent[0].id)!.id });
+  assert.equal(await done, true);
+  assert.equal(tg.clients(), 0);
+  rmSync(root, { recursive: true, force: true });
+});
+
+test('as Erevos+ starts, without TDLib, no space’s downloads stay, and its databases and other folders do', () => {
+  const root = mkdtempSync(join(tmpdir(), 'erevos-tg-'));
+  for (const slot of [SLOT, 'f0e1d2c3b4a59687']) {
+    mkdirSync(join(root, slot, 'files', 'videos'), { recursive: true });
+    writeFileSync(join(root, slot, 'files', 'videos', 'v.mp4'), 'x');
+    mkdirSync(join(root, slot, 'db'), { recursive: true });
+    writeFileSync(join(root, slot, 'db', 'td.binlog'), 'x');
+  }
+  mkdirSync(join(root, 'not-a-slot', 'files'), { recursive: true });
+  dropDownloads(root);
+  for (const slot of [SLOT, 'f0e1d2c3b4a59687']) {
+    assert.ok(!existsSync(join(root, slot, 'files')));
+    assert.ok(existsSync(join(root, slot, 'db', 'td.binlog')));
+  }
+  assert.ok(existsSync(join(root, 'not-a-slot', 'files')));
+  // No folder at all: nothing to do, and no error.
+  dropDownloads(join(root, 'none'));
+  rmSync(root, { recursive: true, force: true });
+
+  // The shell does it at every start, before the window and the page, and at every quit after
+  // waiting for TDLib a while; the panic button quits at once (its folder is emptied whole).
+  const main = readFileSync(join(import.meta.dirname, '../../desktop/main.js'), 'utf8');
+  const start = main.indexOf('dropTelegramLeft();\n  app.whenReady()');
+  assert.ok(start > 0 && start > main.indexOf('requestSingleInstanceLock'), 'dropped at start, only by the one Erevos+ that runs');
+  const left = main.slice(main.indexOf('function dropTelegramLeft'), main.indexOf('function dropTelegramLeft') + 400);
+  assert.match(left, /dropDownloads\(dataPath\('telegram'\)\)/);
+  assert.match(left, /clearTelegramOut\(Date\.now\(\), '', true\)/);
+  const quit = main.slice(main.indexOf("app.on('before-quit'"), main.indexOf("app.on('will-quit'"));
+  assert.match(quit, /event\.preventDefault\(\)/);
+  assert.match(quit, /whenClosed\(TG_QUIT_WAIT\)\.then\(\(\) => \{\s*dropTelegramLeft\(\);\s*app\.quit\(\);/);
+  assert.match(quit, /!wipedAll/);
+  assert.ok((quit.match(/dropTelegramLeft\(\)/g) ?? []).length >= 2);
+});
+
+test('what the page writes to send is named by the slot of its space, so it goes as that space closes', () => {
+  const web = readFileSync(join(import.meta.dirname, '../modules/erevos-telegram/index.web.ts'), 'utf8');
+  assert.match(web, /ask\('out', \{ name, slot \}/);
+  assert.match(web, /slot = outSlot\(\)/);
+  const out = readFileSync(join(import.meta.dirname, '../lib/telegram-out.web.ts'), 'utf8');
+  assert.match(out, /setTelegramOutSlot\(telegramSlotNow\)/);
+  assert.equal((out.match(/telegramOutFile\(name, [a-z.]+, telegramSlotNow\(\)\)/g) ?? []).length, 2);
 });

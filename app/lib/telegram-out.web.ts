@@ -8,8 +8,8 @@ import { TooLargeError } from './pick-file';
 import { SHELL, shellFetch } from './shell';
 import { stickerImage } from './sticker-image';
 import { stickerOf } from './stickers';
-import { telegramNative, telegramOutFile } from '../modules/erevos-telegram';
-import type { TgSendKind, TgVoiceOut } from './telegram-store';
+import { setTelegramOutSlot, telegramNative, telegramOutFile } from '../modules/erevos-telegram';
+import { telegramSlotNow, type TgSendKind, type TgVoiceOut } from './telegram-store';
 
 // As lib/telegram-out.ts, in Erevos+ on a computer (modules/erevos-telegram/index.web.ts), where
 // TDLib runs in the desktop shell: a photo or file to send is written by the shell where TDLib
@@ -19,6 +19,10 @@ import type { TgSendKind, TgVoiceOut } from './telegram-store';
 
 export { TELEGRAM_MOST } from './telegram';
 import { TELEGRAM_MOST } from './telegram';
+
+// Everything written to send (a photo, a file, a voice message, a sticker) is named by the slot of
+// the space it is sent from, so the shell deletes it as that space closes.
+setTelegramOutSlot(telegramSlotNow);
 
 /** The shell clears what it wrote for TDLib by itself. */
 export function clearOld(_now = Date.now()): void {}
@@ -32,7 +36,7 @@ export async function telegramPickPhoto(from: 'photos' | 'camera', quality: Phot
   const photo = await pickPhoto(from, quality);
   if (!photo) return null;
   const name = safeName(photo.name);
-  return { path: await telegramOutFile(name, photo.bytes), name, kind: 'photo' };
+  return { path: await telegramOutFile(name, photo.bytes, telegramSlotNow()), name, kind: 'photo' };
 }
 
 /** A photo or file Send to handed a Telegram chat, written whole where TDLib reads it. */
@@ -40,7 +44,7 @@ export async function telegramFileOf(file: { name: string; mime: string; bytes: 
   if (file.bytes.length > TELEGRAM_MOST) throw new TooLargeError();
   const name = safeName(file.name);
   const kind = file.mime.startsWith('image/') && file.mime !== 'image/gif' ? 'photo' : file.mime.startsWith('video/') ? 'video' : 'document';
-  return { path: await telegramOutFile(name, file.bytes), name, kind };
+  return { path: await telegramOutFile(name, file.bytes, telegramSlotNow()), name, kind };
 }
 
 /** Any file, sent as it is (a video as a video), picked in the shell's own window; null if the owner went back. */

@@ -93,6 +93,9 @@ export function telegramFileUri(path: string): string {
 }
 
 /** Only on a computer (index.web.ts): the phone writes what it sends itself (lib/telegram-out.ts). */
-export function telegramOutFile(_name: string, _bytes: Uint8Array | Blob): Promise<string> {
+export function telegramOutFile(_name: string, _bytes: Uint8Array | Blob, _slot?: string): Promise<string> {
   return Promise.reject(new Error('Only on a computer'));
 }
+
+/** Only on a computer (index.web.ts): where the slot acting now is asked, for what is written to send. */
+export function setTelegramOutSlot(_slotNow: () => string): void {}

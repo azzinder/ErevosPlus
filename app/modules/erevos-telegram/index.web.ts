@@ -90,9 +90,18 @@ export function telegramWaveform(levels: readonly number[]): Uint8Array {
   return out;
 }
 
-/** A file for TDLib to send, written by the shell where TDLib reads it: its path. */
-export async function telegramOutFile(name: string, bytes: Uint8Array | Blob): Promise<string> {
-  const answer = (await (await ask('out', { name }, { method: 'PUT', body: bytes as BodyInit })).json()) as { path: string };
+// The slot acting now (lib/telegram-store.ts telegramSlotNow, given by lib/telegram-out.web.ts):
+// what is written to send is named by it, so the shell deletes it as that space closes.
+let outSlot: () => string = () => '';
+
+/** Where the slot acting now is asked, for what is written to send. */
+export function setTelegramOutSlot(slotNow: () => string): void {
+  outSlot = slotNow;
+}
+
+/** A file for TDLib to send, written by the shell where TDLib reads it, named by its slot: its path. */
+export async function telegramOutFile(name: string, bytes: Uint8Array | Blob, slot = outSlot()): Promise<string> {
+  const answer = (await (await ask('out', { name, slot }, { method: 'PUT', body: bytes as BodyInit })).json()) as { path: string };
   return answer.path;
 }
 
