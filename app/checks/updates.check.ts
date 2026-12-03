@@ -190,14 +190,25 @@ test('only a newer build of a release is offered, never to a build from a comput
 });
 
 test('a computer is told the file of its own package, as the release names it', () => {
-  assert.equal(packageFile('electron', 'windows'), 'erevos-windows-x64-setup.exe');
-  assert.equal(packageFile('electron', 'windows-portable'), 'erevos-windows-x64-portable.exe');
-  assert.equal(packageFile('electron', 'linux-appimage'), 'erevos-linux-x86_64.AppImage');
-  assert.equal(packageFile('sailfish', ''), 'erevos-sailfish-aarch64.rpm');
+  assert.equal(packageFile('electron', 'windows', 'erevos'), 'erevos-windows-x64-setup.exe');
+  assert.equal(packageFile('electron', 'windows-portable', 'erevos'), 'erevos-windows-x64-portable.exe');
+  assert.equal(packageFile('electron', 'linux-appimage', 'erevos'), 'erevos-linux-x86_64.AppImage');
+  assert.equal(packageFile('sailfish', '', 'erevos'), 'erevos-sailfish-aarch64.rpm');
   // A shell that does not say, or says something else, gets the general note.
-  assert.equal(packageFile('electron', ''), null);
-  assert.equal(packageFile('electron', 'constructor'), null);
-  assert.equal(packageFile(null, 'windows'), null);
+  assert.equal(packageFile('electron', '', 'erevos'), null);
+  assert.equal(packageFile('electron', 'constructor', 'erevos'), null);
+  assert.equal(packageFile(null, 'windows', 'erevos'), null);
+  // Erevos+'s own files (erevosgram.yml), never Erevos's; none for Sailfish OS, nor for Erevos Lite.
+  assert.equal(packageFile('electron', 'windows', 'plus'), 'erevos-plus-windows-x64-setup.exe');
+  assert.equal(packageFile('electron', 'linux', 'plus'), 'erevos-plus-linux-x86_64.pacman');
+  assert.equal(packageFile('electron', 'linux-appimage', 'plus'), 'erevos-plus-linux-x86_64.AppImage');
+  assert.equal(packageFile('sailfish', '', 'plus'), null);
+  assert.equal(packageFile('electron', 'windows', 'lite'), null);
+  const plusWorkflow = readFileSync(join(import.meta.dirname, '../../.github/workflows/erevosgram.yml'), 'utf8');
+  for (const system of ['windows', 'windows-portable', 'linux', 'linux-appimage']) {
+    const file = packageFile('electron', system, 'plus')!;
+    assert.ok(plusWorkflow.includes(file), file);
+  }
   // Each is a file the release workflow publishes, and desktop/main.js says each name.
   const workflow = readFileSync(join(import.meta.dirname, '../../.github/workflows/release.yml'), 'utf8');
   const shell = readFileSync(join(import.meta.dirname, '../../desktop/main.js'), 'utf8');

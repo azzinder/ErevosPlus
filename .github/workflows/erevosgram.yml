@@ -39,6 +39,10 @@ on:
         description: The bridge (app.erevos, under plus), which moves the Erevos+ 7.x apps to app.erevos.plus. Off, it is Erevos+ itself (app.erevos.plus).
         type: boolean
         default: false
+      desktop:
+        description: Also the computer app for Linux and Windows (desktop/, as Erevos+, beside Erevos). Never with the bridge.
+        type: boolean
+        default: false
 
 permissions: {}
 
@@ -308,6 +312,135 @@ jobs:
           path: erevos-web.tar.gz
           retention-days: 3
 
+  # Erevos+ on a computer (desktop on, never with the bridge): the same Electron app as Erevos's
+  # (desktop/, release.yml), made Erevos+ by desktop/set-edition.mjs: its own name, appId
+  # (app.erevos.plus), data folder and files (erevos-plus-…), installed beside Erevos. The web build
+  # with its core, Erevos+'s (EREVOS_EDITION plus), with Element Call for Matrix calls, is handed to
+  # the Windows job. No Mac until the stable release.
+  desktop-linux:
+    if: ${{ inputs.desktop && !inputs.bridge }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    env:
+      EREVOS_VERSION: ${{ inputs.version }}
+      EREVOS_EDITION: plus
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            app/package-lock.json
+            desktop/package-lock.json
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable, 2026-10-21
+        with:
+          toolchain: stable
+          targets: wasm32-unknown-unknown
+      - run: cargo install wasm-bindgen-cli --version 0.2.129 --locked
+      - name: Build the web app with its core
+        working-directory: app
+        env:
+          EXPO_PUBLIC_SHELL: electron
+        run: |
+          npm ci
+          node scripts/build-web-core.mjs
+          npx expo export --clear --platform web --output-dir ../desktop/web
+          test -f ../desktop/web/core/erevos_ffi_bg.wasm
+          # Element Call, for Matrix calls, served apart at app://element-call (desktop/main.js).
+          node ../pwa/element-call.mjs node_modules/@element-hq/element-call-embedded/dist ../desktop/web/element-call
+      # As a tar, which keeps every file as it is (an artifact leaves out hidden ones).
+      - run: tar -czf desktop-web.tar.gz -C desktop web
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: erevosplus-desktop-web
+          path: desktop-web.tar.gz
+          retention-days: 1
+      - name: Make it Erevos+
+        working-directory: desktop
+        run: |
+          npm ci
+          node set-edition.mjs plus
+      - name: Start it and wait for its first screen
+        working-directory: desktop
+        run: xvfb-run -a npx electron . --smoke --no-sandbox --plain-secrets
+      # Ubuntu's mirror cannot always be reached from the runner: tried four times.
+      - name: Install what the pacman package needs
+        run: |
+          for wait in 15 30 60 0; do
+            sudo apt-get update -q && sudo apt-get install -y -q libarchive-tools && exit 0
+            [ "$wait" = 0 ] && break; echo "::warning::apt-get failed; again in $wait s"; sleep "$wait"
+          done
+          exit 1
+      # A package of its own, erevos-plus, which never had a 7.x: no epoch, unlike Erevos's.
+      - name: Build the Arch Linux package and AppImage
+        working-directory: desktop
+        run: npx electron-builder --linux pacman AppImage --x64 --publish never -c.extraMetadata.version=$EREVOS_VERSION
+      - name: Check and name the packages
+        run: |
+          mkdir up
+          cp desktop/dist/erevos-plus-*.pacman up/erevos-plus-linux-x86_64.pacman
+          cp desktop/dist/erevos-plus-*.AppImage up/erevos-plus-linux-x86_64.AppImage
+          name=$(bsdtar -xOf up/erevos-plus-linux-x86_64.pacman .PKGINFO | sed -n 's/^pkgname = //p')
+          [ "$name" = erevos-plus ] || { echo "::error::The pacman package is $name, not erevos-plus"; exit 1; }
+          sha256sum up/*
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: erevosplus-linux
+          path: up/
+          retention-days: 3
+
+  desktop-windows:
+    needs: desktop-linux
+    runs-on: windows-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      EREVOS_VERSION: ${{ inputs.version }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: erevosplus-desktop-web
+      - run: |
+          tar -xzf desktop-web.tar.gz -C desktop
+          test -f desktop/web/core/erevos_ffi_bg.wasm
+      - name: Make it Erevos+
+        working-directory: desktop
+        run: |
+          npm ci
+          node set-edition.mjs plus
+      - name: Build the installer and the portable app
+        working-directory: desktop
+        run: npx electron-builder --win nsis portable --x64 --publish never -c.extraMetadata.version=$EREVOS_VERSION
+      # The app both of them hold, as it is before it is packed.
+      - name: Start the app and wait for its first screen
+        run: |
+          set -euo pipefail
+          "desktop/dist/win-unpacked/Erevos+.exe" --smoke | tee smoke.log
+          grep -q "SMOKE OK core=true secrets=encrypted" smoke.log
+      - name: Name the files
+        run: |
+          mkdir up
+          cp desktop/dist/erevos-plus-windows-x64-setup.exe desktop/dist/erevos-plus-windows-x64-portable.exe up/
+          sha256sum up/*
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: erevosplus-windows
+          path: up/
+          retention-days: 3
+
   # An Erevos+ release (publish on): the APK as a GitHub release, v<version>, here and in the public
   # download repository, titled "Erevos+ …" and never the latest, so that Erevos's own releases
   # (release.yml) stay what an Erevos that did not choose Erevos+ takes. Its channel's release there
@@ -316,8 +449,11 @@ jobs:
   # the release computer signed it: deploy/web/publish-android.sh <version> <user@server>. The
   # bridge carries no web app: Erevos+'s own release does.
   publish:
-    needs: [apk, web]
-    if: ${{ inputs.publish }}
+    needs: [apk, web, desktop-linux, desktop-windows]
+    # The computer app's jobs run only with desktop on; without it they are skipped, not missed.
+    if: >-
+      ${{ !cancelled() && inputs.publish && needs.apk.result == 'success' && needs.web.result == 'success'
+      && (!inputs.desktop || inputs.bridge || (needs.desktop-linux.result == 'success' && needs.desktop-windows.result == 'success')) }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -333,6 +469,16 @@ jobs:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: erevosplus-web
+      - if: ${{ inputs.desktop && !inputs.bridge }}
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: erevosplus-linux
+          path: desktop-files
+      - if: ${{ inputs.desktop && !inputs.bridge }}
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: erevosplus-windows
+          path: desktop-files
       - name: Make the release's files
         run: |
           mkdir files
@@ -343,7 +489,10 @@ jobs:
             (cd files && sha256sum erevos-plus-android.apk > SHA256SUMS && cat SHA256SUMS)
           else
             mv erevos-web.tar.gz files/erevos-web.tar.gz
-            (cd files && sha256sum erevos-plus-android.apk erevos-web.tar.gz > SHA256SUMS && cat SHA256SUMS)
+            # The computer app's files, with desktop on (desktop-linux, desktop-windows).
+            DESKTOP=
+            if [ -d desktop-files ]; then mv desktop-files/* files/; DESKTOP=1; fi
+            (cd files && sha256sum * > SHA256SUMS && cat SHA256SUMS)
             if [[ "$EREVOS_VERSION" =~ -(alpha|beta)\. ]]; then CHANNEL=erevos-plus-beta; PRE=--prerelease; else CHANNEL=erevos-plus; PRE=; fi
             PACKAGE=app.erevos.plus
           fi
@@ -364,12 +513,21 @@ jobs:
           SHA256SUMS lists the file's SHA-256: \`sha256sum -c SHA256SUMS\`.
           NOTES
           else
+          LINUX_NOTE= WINDOWS_NOTE=
+          if [ -n "$DESKTOP" ]; then
+            LINUX_NOTE='- **Linux** (x86_64): on Arch Linux or CachyOS `sudo pacman -U erevos-plus-linux-x86_64.pacman`; on any other, erevos-plus-linux-x86_64.AppImage (`chmod +x` it, then open it). An app of its own, beside Erevos.'
+            WINDOWS_NOTE='- **Windows** 10 or 11 (64-bit): erevos-plus-windows-x64-setup.exe installs it; erevos-plus-windows-x64-portable.exe runs with no install. Windows may say it does not know the app: More info, then Run anyway.'
+          fi
           cat > notes.md <<NOTES
           **Erevos+ $EREVOS_VERSION**, $(TZ=Europe/Athens date +%-d/%-m/%Y), from commit ${GITHUB_SHA::7}$( [ -n "$PRE" ] && echo ", a beta: for trying, it may have problems").
 
           - **Android** 8.0 or newer (64-bit): an app of its own (app.erevos.plus), beside Erevos. In Erevos, Updates → Erevos+ moves everything into it. Or open this page on the phone and tap erevos-plus-android.apk.
 
           - **Web app** (any browser, iPhone too): https://erevosplus-web.lphl.nekten.eu, once signed on the release computer. erevos-web.tar.gz is that web app, not signed yet.
+
+          $LINUX_NOTE
+
+          $WINDOWS_NOTE
 
           Erevos+ is Erevos with Telegram, Messenger, Signal, Session, Matrix, XMPP and Nostr. SHA256SUMS lists the file's SHA-256: \`sha256sum -c SHA256SUMS\`.
           NOTES

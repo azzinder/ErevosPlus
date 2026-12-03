@@ -104,6 +104,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { backupRequest, isBackupFile } = require('./backups');
 const { ChunkServer, ChunkTaker, addresses: chunkAddresses } = require('./chunks');
+const EDITION = require('./edition');
 const { Lan } = require('./lan');
 const { Plays } = require('./play');
 const { AGENT, Streams } = require('./stream');
@@ -119,13 +120,13 @@ const SMOKE = process.argv.includes('--smoke');
 // with this: see secretStore.
 const PLAIN_SECRETS = process.argv.includes('--plain-secrets');
 
-// Its data folder, its Keychain item ("Erevos Safe Storage") and its menu are named after it; the
-// name may never change, or it would start from an empty folder.
-app.setName('Erevos');
-app.setPath('userData', path.join(app.getPath('appData'), 'Erevos'));
+// Its data folder, its Keychain item ("Erevos Safe Storage", "Erevos+ Safe Storage") and its menu
+// are named after it (edition.js); the name may never change, or it would start from an empty folder.
+app.setName(EDITION.NAME);
+app.setPath('userData', path.join(app.getPath('appData'), EDITION.FOLDER));
 // On Windows the task bar keeps the window with the installer's shortcut by this id, the build's
 // appId (package.json); without it a pinned Erevos and the running one show as two.
-if (WINDOWS) app.setAppUserModelId('app.erevos');
+if (WINDOWS) app.setAppUserModelId(EDITION.ID);
 // A call rings with no click in the page first (app/modules/erevos-call/page-ring.web.ts), also
 // with the window closed into the tray.
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
@@ -662,9 +663,11 @@ function saveWindowChoice(change) {
 
 // The tray's words, and the notice's, in the app's language once the page gives them.
 const words = {
-  open: 'Open Erevos',
-  quit: 'Quit Erevos',
-  kept: MAC ? 'Erevos keeps running with its window closed: messages come and calls ring. Quit it from its menu.' : 'Erevos keeps running with its window closed: messages come and calls ring. Quit it from its icon in the system tray.',
+  open: `Open ${EDITION.NAME}`,
+  quit: `Quit ${EDITION.NAME}`,
+  kept: MAC
+    ? `${EDITION.NAME} keeps running with its window closed: messages come and calls ring. Quit it from its menu.`
+    : `${EDITION.NAME} keeps running with its window closed: messages come and calls ring. Quit it from its icon in the system tray.`,
 };
 let tray = null;
 
@@ -687,7 +690,7 @@ function followTray() {
   }
   if (!tray) {
     tray = new Tray(nativeImage.createFromPath(path.join(__dirname, 'icon.png')).resize({ width: 24, height: 24 }));
-    tray.setToolTip('Erevos');
+    tray.setToolTip(EDITION.NAME);
     tray.on('click', showWindow);
   }
   tray.setContextMenu(
@@ -703,7 +706,7 @@ function followTray() {
 function kept() {
   if (windowChoice().told) return;
   void saveWindowChoice({ told: true });
-  if (Notification.isSupported()) new Notification({ title: 'Erevos', body: words.kept, silent: true }).show();
+  if (Notification.isSupported()) new Notification({ title: EDITION.NAME, body: words.kept, silent: true }).show();
 }
 
 const WORD_MOST = 300;
@@ -861,7 +864,7 @@ function createWindow() {
     height: 760,
     minWidth: 360,
     minHeight: 560,
-    title: 'Erevos',
+    title: EDITION.NAME,
     autoHideMenuBar: true,
     backgroundColor: '#0D0B09',
     // On Linux and Windows the window shows this in the task bar; a Mac takes the app's own icon.

@@ -31,6 +31,7 @@
       "lan.js",
       "backups.js",
       "chunks.js",
+      "edition.js",
       "play.js",
       "stream.js",
       "icon.png",

@@ -3,7 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { t } from './i18n';
-import { channelsOf, wireOf, type Channel, type ChannelName } from './update-channel';
+import { channelsOf, INSTALLED_EDITION, wireOf, type Channel, type ChannelName, type UpdateEdition } from './update-channel';
 import { VERSION_NAME } from './version-name';
 // New versions, as in LPHL FASOULI. Every release (.github/workflows/release.yml) also goes to the
 // public repository RELEASES_REPO, one release per version (tag v2.0.0 and up; v0.1.<build> until
@@ -170,7 +170,8 @@ export async function fetchLatestRelease(fetchImpl: typeof fetch = fetch, apkOf:
 }
 
 // The release's file for each package of the computer's shell (desktop/main.js system()), as the
-// release workflow names them.
+// release workflow names them: Erevos's (release.yml); Erevos+'s are the same with erevos-plus-
+// (erevosgram.yml, desktop/set-edition.mjs).
 export const PACKAGE_FILES = new Map([
   ['windows', 'erevos-windows-x64-setup.exe'],
   ['windows-portable', 'erevos-windows-x64-portable.exe'],
@@ -181,12 +182,16 @@ export const PACKAGE_FILES = new Map([
 
 /**
  * The file of a release that updates this app where it installs from the download page: on Sailfish
- * OS its RPM, on a computer the file of the package the shell says it is, else null.
+ * OS its RPM, on a computer the file of the package the shell says it is, of its own edition (Erevos
+ * Lite has none on a computer), else null.
  */
-export function packageFile(shell: 'electron' | 'sailfish' | null, system: string): string | null {
-  if (shell === 'sailfish') return 'erevos-sailfish-aarch64.rpm';
-  if (shell === 'electron') return PACKAGE_FILES.get(system) ?? null;
-  return null;
+export function packageFile(shell: 'electron' | 'sailfish' | null, system: string, edition: UpdateEdition = INSTALLED_EDITION): string | null {
+  if (edition === 'lite') return null;
+  if (shell === 'sailfish') return edition === 'erevos' ? 'erevos-sailfish-aarch64.rpm' : null;
+  if (shell !== 'electron') return null;
+  const file = PACKAGE_FILES.get(system);
+  if (!file) return null;
+  return edition === 'plus' ? file.replace(/^erevos-/, 'erevos-plus-') : file;
 }
 
 /** "111 MB" */
