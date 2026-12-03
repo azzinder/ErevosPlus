@@ -19,6 +19,7 @@ import javax.crypto.Cipher
 import javax.crypto.Mac
 import javax.crypto.spec.IvParameterSpec
 import javax.crypto.spec.SecretKeySpec
+import network.loki.messenger.libsession_util.Curve25519
 import network.loki.messenger.libsession_util.ED25519
 import network.loki.messenger.libsession_util.GroupInfoConfig
 import network.loki.messenger.libsession_util.GroupKeysConfig
@@ -912,7 +913,11 @@ object Session {
         val mine = SessionNet.hex(acc.id.drop(2))
         for (m in runCatching { groupRetrieve(g, Namespace.REVOKED_GROUP_MESSAGES()) }.getOrDefault(emptyList())) {
             val d = runCatching {
-                MultiEncrypt.decryptForMultipleSimple(encoded = data(m), ed25519SecretKey = acc.edSecret, senderPubKey = g.pub32, domain = MultiEncrypt.KICKED_DOMAIN)
+                // The admin wrote it with the group's key: its X25519 side, as Session's apps read it.
+                MultiEncrypt.decryptForMultipleSimple(
+                    encoded = data(m), ed25519SecretKey = acc.edSecret,
+                    senderPubKey = Curve25519.pubKeyFromED25519(g.pub32), domain = MultiEncrypt.KICKED_DOMAIN,
+                )
             }.getOrNull() ?: continue
             if (d.size < 33 || !d.copyOfRange(0, 32).contentEquals(mine)) continue
             val gen = String(d.copyOfRange(32, d.size)).toIntOrNull() ?: continue

@@ -70,9 +70,10 @@ precedence = "override"
 SPDX-FileCopyrightText = "The SQLite authors"
 SPDX-License-Identifier = "blessing"
 
-# Session's word list and its seed nodes' certificates, from session-android (messenger/NOTICE).
+# Session's word list and its seed nodes' certificates, from session-android (messenger/NOTICE),
+# and the same files for Erevos+ on a computer.
 [[annotations]]
-path = "messenger/android/app/src/main/assets/session/*"
+path = ["messenger/android/app/src/main/assets/session/*", "desktop/session/english.txt", "desktop/session/seed*.pem"]
 precedence = "override"
 SPDX-FileCopyrightText = "The Session Foundation and session-android contributors"
 SPDX-License-Identifier = "GPL-3.0-only"

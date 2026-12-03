@@ -3049,7 +3049,7 @@ Uniquement dans Erevos+, sur Android et sur un ordinateur, Erevos peut tenir ton
 
 ## Session {#session}
 
-Uniquement dans Erevos+, sur Android (pas encore sur un ordinateur), Erevos peut tenir un compte Session et discuter avec des personnes sur Session, dans **Réglages** → **Serveur et réseaux** → **Session**, ou depuis sa carte sur l’écran d’accueil. Session ne demande ni numéro de téléphone ni e-mail : le compte, ce sont 13 mots de récupération, et ses messages passent chiffrés de bout en bout par le routage en oignon des nœuds de Session. Erevos n’est pas fait par Session. Le compte appartient au téléphone, pas à un espace : ses discussions rejoignent la liste d’accueil du premier espace, marquées **Session**, avec une carte à part. Active ou désactive Session dans **Réglages** → **Général** → **Modules**.
+Uniquement dans Erevos+, sur Android et sur un ordinateur, Erevos peut tenir un compte Session et discuter avec des personnes sur Session, dans **Réglages** → **Serveur et réseaux** → **Session**, ou depuis sa carte sur l’écran d’accueil. Session ne demande ni numéro de téléphone ni e-mail : le compte, ce sont 13 mots de récupération, et ses messages passent chiffrés de bout en bout par le routage en oignon des nœuds de Session. Erevos n’est pas fait par Session. Le compte appartient au téléphone, pas à un espace : ses discussions rejoignent la liste d’accueil du premier espace, marquées **Session**, avec une carte à part. Active ou désactive Session dans **Réglages** → **Général** → **Modules**.
 
 - **Un nouveau compte :** touche **Nouveau compte Session**, écris ton nom sur Session et touche **Créer le compte**. Erevos affiche **Tes 13 mots de récupération** : note-les, garde-les en lieu sûr et touche **Je les ai notés**. Ce sont le seul moyen de récupérer le compte, et quiconque les a peut lire tes discussions.
 - **Un compte que tu as déjà :** **Récupérer un compte avec ses 13 mots** prend les mots, séparés par des espaces, et ton nom ; touche ensuite **Le récupérer**.
@@ -3063,6 +3063,7 @@ Uniquement dans Erevos+, sur Android (pas encore sur un ordinateur), Erevos peut
 - **Par Tor :** **Tor pour ce compte Session** fonctionne comme pour Messenger et Signal, **Désactivé** par défaut. Le routage en oignon de Session cache déjà ton adresse internet aux personnes à qui tu écris ; le premier nœud Session la voit, sauf si le compte passe par Tor.
 - **Déconnexion :** **Se déconnecter de Session sur ce téléphone** demande d’abord, car sans tes 13 mots de récupération le compte ne peut pas revenir. Les sauvegardes d’Erevos+ gardent le compte et ses conversations, chiffrés avec le mot de passe de la sauvegarde, et une restauration les ramène ; sans sauvegarde, ses mots récupèrent le compte.
 - **Quand il ne peut pas se connecter :** une carte dit ce qui s’est passé et que les discussions déjà ici restent sur ce téléphone, chiffrées. **Réessayer** essaie tout de suite au lieu d’attendre ; dans une discussion, **Réglages de connexion** ouvre l’écran du compte. Quand vous seul pouvez y remédier, comme un mot de passe refusé ou une connexion à refaire, la carte le dit et ne propose pas **Réessayer**.
+- **Sur un ordinateur :** Session fonctionne comme sur le téléphone, mais sans appels et pas par Tor, qu’un ordinateur n’a pas encore pour lui : avec **Tor pour ce compte Session** activé, il n’envoie rien de là. Ce que Session garde, ses photos et fichiers aussi, reste chiffré, avec une clé que garde le trousseau du système. Voir [Sur un ordinateur](#desktop).
 
 ## SMS {#sms}
 
@@ -4708,9 +4709,9 @@ de la même façon.
 - [+] **Erevos+ sur un ordinateur :** pour l’instant sous Linux et Windows, pas sur un Mac, qui vient avec la version
   stable. C’est une appli à part entière, à côté d’Erevos : ses fichiers sont \`erevos-plus-linux-x86_64.pacman\`, son
   AppImage, \`erevos-plus-windows-x64-setup.exe\` et \`erevos-plus-windows-x64-portable.exe\`, et son dossier est
-  \`~/.config/ErevosPlus\` sous Linux et \`%APPDATA%\\ErevosPlus\` sous Windows. Il a Matrix, XMPP, Nostr, Telegram, Signal
-  et Messenger, comme sur le téléphone, mais pas d’appels Telegram ni Signal ; Session n’y est pas encore. Chacun garde
-  ce qu’il écrit chiffré, avec une clé à lui scellée par le trousseau du système : sans trousseau, Signal et Messenger ne
+  \`~/.config/ErevosPlus\` sous Linux et \`%APPDATA%\\ErevosPlus\` sous Windows. Il a Matrix, XMPP, Nostr, Telegram, Signal,
+  Messenger et Session, comme sur le téléphone, mais pas d’appels Telegram, Signal ni Session. Chacun garde
+  ce qu’il écrit chiffré, avec une clé à lui scellée par le trousseau du système : sans trousseau, Signal, Messenger et Session ne
   s’ouvrent pas, et lancé avec \`--plain-secrets\` leurs clés restent là telles quelles, lisibles par ton utilisateur,
   comme le magasin de clés. L’exception, ce sont les photos et fichiers que Telegram récupère, supprimés quand l’espace se
   ferme, voir [Telegram](#telegram). La connexion à Messenger et le captcha de Signal s’affichent dans une fenêtre à

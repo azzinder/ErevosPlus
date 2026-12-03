@@ -117,6 +117,9 @@ export const SignalVideoView: ComponentType<ViewProps & { side: 'local' | 'remot
 /** Only on a computer (index.web.ts): the services its engines run there. */
 export const DESKTOP_ENGINES: readonly MessengerService[] = [];
 
+/** Session calls, on the phone (messenger/.../calls); none on a computer (index.web.ts). */
+export const SESSION_CALLS = true;
+
 /** Only on a computer (index.web.ts): the phone shows an engine's file:// files as they are. */
 export function msgFileUri(url: string): string {
   return url;

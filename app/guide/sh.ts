@@ -2770,7 +2770,7 @@ Samo u Erevos+, na Androidu i na računaru, Erevos može držati tvoj Signal ra�
 
 ## Session {#session}
 
-Samo u Erevos+, na Androidu (još ne na računaru), Erevos može držati Session račun i razgovarati s ljudima na Sessionu, u **Postavke** → **Server i mreže** → **Session**, ili s njegove kartice na početnom ekranu. Session ne traži ni broj telefona ni e-mail: račun je 13 riječi za oporavak, a njegove poruke idu šifrirane od kraja do kraja kroz onion rutiranje Sessionovih čvorova. Erevos nije napravio Session. Račun pripada telefonu, a ne prostoru: njegovi razgovori se pridružuju listi na početnom ekranu prvog prostora, označeni kao **Session**, s vlastitom karticom. Session uključi ili isključi u **Postavke** → **Općenito** → **Moduli**.
+Samo u Erevos+, na Androidu i na računaru, Erevos može držati Session račun i razgovarati s ljudima na Sessionu, u **Postavke** → **Server i mreže** → **Session**, ili s njegove kartice na početnom ekranu. Session ne traži ni broj telefona ni e-mail: račun je 13 riječi za oporavak, a njegove poruke idu šifrirane od kraja do kraja kroz onion rutiranje Sessionovih čvorova. Erevos nije napravio Session. Račun pripada telefonu, a ne prostoru: njegovi razgovori se pridružuju listi na početnom ekranu prvog prostora, označeni kao **Session**, s vlastitom karticom. Session uključi ili isključi u **Postavke** → **Općenito** → **Moduli**.
 
 - **Novi račun:** dodirni **Novi Session nalog**, upiši svoje ime na Sessionu i dodirni **Napravi račun**. Erevos pokazuje **Tvojih 13 reči za oporavak**: zapiši ih, čuvaj ih i dodirni **Zapisao sam ih**. One su jedini način da vratiš račun, a ko ih ima može čitati tvoje razgovore.
 - **Račun koji već imaš:** **Vrati nalog s njegovih 13 reči** uzima riječi, s razmacima između njih, i tvoje ime; zatim dodirni **Vrati ga**.
@@ -2784,6 +2784,7 @@ Samo u Erevos+, na Androidu (još ne na računaru), Erevos može držati Session
 - **Preko Tora:** **Tor za ovaj Session račun** radi kao za Messenger i Signal, po zadanom **Isključeno**. Sessionovo onion rutiranje već krije tvoju internet adresu od ljudi kojima pišeš; prvi Session čvor je vidi, osim ako račun ide preko Tora.
 - **Odjava:** **Odjavi se sa Session na ovom telefonu** prvo pita, jer bez tvojih 13 reči za oporavak račun ne može da se vrati. Sigurnosne kopije Erevos+ čuvaju račun i njegove razgovore, šifrovane lozinkom kopije, a vraćanje ih donosi nazad; bez kopije, njegove riječi vraćaju račun.
 - **Kad ne može da se poveže:** kartica kaže šta se desilo i da razgovori koji su već ovdje ostaju na ovom telefonu, šifrovani. **Pokušajte ponovo** pokušava odmah umjesto poslije čekanja; u razgovoru, **Podešavanja veze** otvaraju ekran naloga. Kad samo ti to možeš popraviti, kao odbijena lozinka ili prijava koju treba ponoviti, kartica to kaže i ne nudi **Pokušajte ponovo**.
+- **Na računaru:** Session radi kao na telefonu, ali bez poziva i ne preko Tora, koji računar za njega još nema: sa uključenim **Tor za ovaj Session račun** odande ne šalje ništa. Ono što Session čuva, i njegove fotografije i datoteke, ostaje šifrovano, ključem koji čuva privjesak za ključeve sistema. Vidi [Na računaru](#desktop).
 
 ## SMS {#sms}
 
@@ -4274,9 +4275,9 @@ Erevos radi i na računaru, s Linuxom, macOS-om ili Windowsom, kao zasebna aplik
 - [+] **Erevos+ na računaru:** zasad na Linuxu i Windowsu, ne na Macu, koji dolazi sa stabilnom verzijom. To je
   zasebna aplikacija, pored Erevosa: njene datoteke su \`erevos-plus-linux-x86_64.pacman\`, njen AppImage,
   \`erevos-plus-windows-x64-setup.exe\` i \`erevos-plus-windows-x64-portable.exe\`, a njen folder je
-  \`~/.config/ErevosPlus\` na Linuxu i \`%APPDATA%\\ErevosPlus\` na Windowsu. Ima Matrix, XMPP, Nostr, Telegram, Signal i
-  Messenger, kao na telefonu, ali bez Telegram i Signal poziva; Sessiona tamo još nema. Svaki čuva ono što piše
-  šifrovano, vlastitim ključem zapečaćenim privjeskom za ključeve sistema: bez privjeska za ključeve Signal i Messenger
+  \`~/.config/ErevosPlus\` na Linuxu i \`%APPDATA%\\ErevosPlus\` na Windowsu. Ima Matrix, XMPP, Nostr, Telegram, Signal,
+  Messenger i Session, kao na telefonu, ali bez Telegram, Signal i Session poziva. Svaki čuva ono što piše
+  šifrovano, vlastitim ključem zapečaćenim privjeskom za ključeve sistema: bez privjeska za ključeve Signal, Messenger i Session
   se ne otvaraju, a pokrenut sa \`--plain-secrets\` njihovi ključevi leže tamo onakvi kakvi jesu, čitljivi vašem
   korisniku, kao i spremište ključeva. Izuzetak su fotografije i datoteke koje Telegram dohvati, koje se brišu kad se
   prostor zatvori, vidi [Telegram](#telegram). Prijava na Messenger i Signalov captcha prikazuju se u zasebnom prozoru,

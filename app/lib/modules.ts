@@ -52,7 +52,7 @@ function telegramBuild(): boolean {
 
 // Messenger, Signal and Session are only in a build with their engines: Erevos+ for Android
 // (modules/erevos-messenger), and in the desktop app the ones its build names (DESKTOP_ENGINES:
-// Signal and Messenger). Asked only when React Native is there, as Telegram is.
+// Signal, Messenger and Session). Asked only when React Native is there, as Telegram is.
 function messengerBuild(service?: Module): boolean {
   try {
     const m = require('../modules/erevos-messenger') as typeof import('../modules/erevos-messenger');
@@ -71,8 +71,8 @@ export function editionModules(edition: Edition = EDITION): Module[] {
 
 /**
  * The modules this device can run, of this build's edition (lib/edition.ts): Telegram only in a
- * build with it (Erevos+ for Android with TDLib, and Erevos+ in the desktop app); Signal and Messenger
- *  also in the Erevos+ desktop app with their engines, Session only on Android for now; the phone and the SMS only on Android; the
+ * build with it (Erevos+ for Android with TDLib, and Erevos+ in the desktop app); Signal, Messenger
+ * and Session also in the Erevos+ desktop app with their engines; the phone and the SMS only on Android; the
  * Collection on Android and in the web build: in the desktop app and on Sailfish OS (`shell`
  * 'electron' or 'sailfish') its chunks are files in the shell's own folder, in a plain browser they
  * are kept in the browser's storage (lib/web-store.ts), as much as it gives.

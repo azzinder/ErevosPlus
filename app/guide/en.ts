@@ -2702,7 +2702,7 @@ Only in Erevos+, on Android and on a computer, Erevos can hold your Signal accou
 
 ## Session {#session}
 
-Only in Erevos+, on Android (not yet on a computer), Erevos can hold a Session account and chat with people on Session, under **Settings** → **Server and networks** → **Session**, or from its card on the home screen. Session asks for no phone number and no email: the account is 13 recovery words, and its messages go end-to-end encrypted through the onion routing of Session's nodes. Erevos is not made by Session. The account belongs to the phone, not to a space: its chats join the home list of the first space, marked **Session**, with a card of their own. Turn Session on or off under **Settings** → **General** → **Modules**.
+Only in Erevos+, on Android and on a computer, Erevos can hold a Session account and chat with people on Session, under **Settings** → **Server and networks** → **Session**, or from its card on the home screen. Session asks for no phone number and no email: the account is 13 recovery words, and its messages go end-to-end encrypted through the onion routing of Session's nodes. Erevos is not made by Session. The account belongs to the phone, not to a space: its chats join the home list of the first space, marked **Session**, with a card of their own. Turn Session on or off under **Settings** → **General** → **Modules**.
 
 - **A new account:** tap **New Session account**, write your name on Session and tap **Make the account**. Erevos shows **Your 13 recovery words**: write them down, keep them safe, and tap **I wrote them down**. They are the only way to bring the account back, and anyone who has them can read your chats.
 - **An account you already have:** **Bring back an account with its 13 words** takes the words, with spaces between them, and your name; then tap **Bring it back**.
@@ -2716,6 +2716,7 @@ Only in Erevos+, on Android (not yet on a computer), Erevos can hold a Session a
 - **Through Tor:** **Tor for this Session account** works as for Messenger and Signal, **Off** by default. Session's onion routing already keeps your internet address from the people you write to; the first Session node sees it unless the account goes through Tor.
 - **Signing out:** **Sign out of Session on this phone** asks first, because without your 13 recovery words the account cannot come back. Erevos+'s backups keep the account and its chats, sealed with the backup's password, and a restore brings them back; without a backup, its words bring the account back.
 - **When it cannot connect:** a card says what happened and that the chats already here stay on this phone, encrypted. **Try again** tries now instead of after the wait; in a chat, **Connection settings** opens the account's screen. When only you can fix it, such as a refused password or a sign-in to do again, the card says so and offers no **Try again**.
+- **On a computer:** Session works as on the phone, but without calls, and not through Tor, which a computer does not have for it yet: with **Tor for this Session account** on, it sends nothing there. What Session keeps, its photos and files too, is kept encrypted, with a key the system's keyring keeps. See [On a computer](#desktop).
 
 ## SMS {#sms}
 
@@ -4135,10 +4136,10 @@ encrypted as on the phone, and keeps its contacts, messages and settings sealed 
 - [+] **Erevos+ on a computer:** for now on Linux and Windows, not on a Mac, which comes with the stable version. It
   is an app of its own, beside Erevos: its files are \`erevos-plus-linux-x86_64.pacman\`, its AppImage,
   \`erevos-plus-windows-x64-setup.exe\` and \`erevos-plus-windows-x64-portable.exe\`, and its folder is
-  \`~/.config/ErevosPlus\` on Linux and \`%APPDATA%\\ErevosPlus\` on Windows. It has Matrix, XMPP, Nostr, Telegram, Signal
-  and Messenger, as on the phone, but no Telegram or Signal calls; Session is not there yet. Each keeps what it writes
-  encrypted, with a key of its own sealed by the system's keyring: without a keyring, Signal and Messenger do not
-  open, and started with \`--plain-secrets\` their keys lie there as they are, readable by your user, as the keystore
+  \`~/.config/ErevosPlus\` on Linux and \`%APPDATA%\\ErevosPlus\` on Windows. It has Matrix, XMPP, Nostr, Telegram, Signal,
+  Messenger and Session, as on the phone, but no Telegram, Signal or Session calls. Each keeps what it writes
+  encrypted, with a key of its own sealed by the system's keyring: without a keyring, Signal, Messenger and Session do
+  not open, and started with \`--plain-secrets\` their keys lie there as they are, readable by your user, as the keystore
   does. Telegram's fetched photos and files are the exception, deleted when the space closes, see
   [Telegram](#telegram). Messenger's sign-in and Signal's captcha show in a window of their own, which keeps nothing
   once it closes.

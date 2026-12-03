@@ -9,7 +9,7 @@ The Session part uses libsession-util and libsession-util-android
 (https://github.com/session-foundation), under the GNU GPL v3, and follows the
 protocol code of session-android (GPL v3). The word list in
 android/app/src/main/assets/session/english.txt and the seed node certificates
-next to it come from session-android.
+next to it (and their copies in desktop/session/) come from session-android.
 
 On a computer (desktop/), Messenger's key store is kept encrypted with go-sqlite3
 (https://github.com/ncruces/go-sqlite3, with its go-sqlite3-wasm and julianday),

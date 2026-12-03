@@ -56,8 +56,10 @@ build.files.push(
     .map((name) => `!node_modules/koffi/build/koffi/${name}{,/**}`),
 );
 build.extraResources = [...(build.extraResources ?? []), { from: 'tdjson', to: 'tdjson', filter: ['**/*'] }];
-// Signal and Messenger (engines.js): their engines, built by the workflow into engines/, beside the app.
+// Signal, Messenger and Session (engines.js): their engines, built by the workflow into engines/,
+// beside the app (Session's library); Session's own engine (session/) with the app.
 build.extraResources.push({ from: 'engines', to: 'engines', filter: ['**/*'] });
+build.files.push('session/*.js', 'session/english.txt', 'session/seed*.pem');
 
 writeFileSync(file, `${JSON.stringify(pkg, null, 2)}\n`);
 console.log(`package.json now builds ${NAME} (${build.appId}).`);

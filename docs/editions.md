@@ -14,7 +14,7 @@ a version says the edition: 3.0.x Erevos, 3.1.x Erevos+, 3.2.x Erevos Lite.
 
 | Edition | `EREVOS_EDITION` | Modules | Where |
 |---|---|---|---|
-| **Erevos+** | `plus` (default) | Erevos, Phone, SMS, Collection, Nostr, Matrix, XMPP, Telegram (with TDLib: `EREVOS_TELEGRAM=1`, docs/erevosgram.md), Messenger, Signal, Session | Android, web; Linux and Windows (`desktop/set-edition.mjs plus`: Matrix, XMPP, Nostr, Telegram, Signal and Messenger, no Session yet) |
+| **Erevos+** | `plus` (default) | Erevos, Phone, SMS, Collection, Nostr, Matrix, XMPP, Telegram (with TDLib: `EREVOS_TELEGRAM=1`, docs/erevosgram.md), Messenger, Signal, Session | Android, web; Linux and Windows (`desktop/set-edition.mjs plus`: Matrix, XMPP, Nostr, Telegram, Signal, Messenger and Session, no calls of Telegram, Signal or Session) |
 | **Erevos** | `erevos` | Erevos, Phone, SMS, Collection | Android, Linux, Windows, macOS, Sailfish OS, web |
 | **Erevos Lite** | `lite` | Erevos | Android |
 

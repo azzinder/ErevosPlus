@@ -12,6 +12,7 @@ import { t } from '../lib/i18n';
 import { callsOff, callsOffNote } from '../lib/modes';
 import { threadList } from '../lib/messenger';
 import { messengerNow, sessionCall, sessionGroupChange, sessionMembers, sessionNewGroup, type SessionMember } from '../lib/messenger-store';
+import { SESSION_CALLS } from '../modules/erevos-messenger';
 import { space } from '../theme/colors';
 import { useColors } from '../theme/context';
 
@@ -22,8 +23,9 @@ import { useColors } from '../theme/context';
 
 const errorText = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
-/** 📞 and 🎥 of a one-to-one Session chat. */
+/** 📞 and 🎥 of a one-to-one Session chat; none on a computer, which has no Session calls. */
 export function SessionCallButtons({ chatKey, name, onError }: { chatKey: string; name: string; onError: (e: unknown) => void }) {
+  if (!SESSION_CALLS) return null;
   async function call(video: boolean) {
     try {
       // INVISIBLE (lib/modes.ts): no calls, and it is said before anything is asked.

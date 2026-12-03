@@ -79,12 +79,13 @@ and 0.1.15 never came out.
   window no longer counts as time away from Erevos (`lib/collection-import.ts`).
 
 - **Erevos+ on a computer**: in Erevos+, an app of its own for Linux and Windows, beside Erevos, with Matrix, XMPP,
-  Nostr, Telegram, Signal and Messenger as on the phone, but no Telegram or Signal calls, no Messenger case and no
-  Facebook; Session comes later, and the Mac with the stable version. Messenger's sign-in and Signal's captcha show in
-  a window of their own, which keeps nothing once it closes. What Signal and Messenger keep is encrypted with a key of
-  their own sealed by the system's keyring; Telegram's fetched photos and files are deleted as the space closes, as
-  Erevos+ quits, and at the next start after a crash. The guide's **On a computer**, **Telegram**, **Messenger** and
-  **Signal** say so in all eight languages (`desktop/`, `guide/*.ts`).
+  Nostr, Telegram, Signal, Messenger and Session as on the phone, but no Telegram, Signal or Session calls, no
+  Messenger case and no Facebook; the Mac comes with the stable version. Messenger's sign-in and Signal's captcha show in
+  a window of their own, which keeps nothing once it closes. What Signal, Messenger and Session keep is encrypted with a
+  key of their own sealed by the system's keyring; Session goes through no Tor there yet, so with Tor on for it, it
+  sends nothing; Telegram's fetched photos and files are deleted as the space closes, as
+  Erevos+ quits, and at the next start after a crash. The guide's **On a computer**, **Telegram**, **Messenger**,
+  **Signal** and **Session** say so in all eight languages (`desktop/`, `guide/*.ts`).
 
 ### Under the hood
 
@@ -99,6 +100,14 @@ and 0.1.15 never came out.
   sealed format (EVF1: 64 KiB chunks, each ChaCha20-Poly1305), the same in Go, Rust and JavaScript, and Messenger's
   e2ee.db is kept with go-sqlite3's Adiantum VFS (`desktop/engines.js`, `desktop/sealed.js`, `desktop/telegram.js`,
   `messenger/core/sealed.go`, `messenger/signal/src/sealed.rs`, `messenger/desktop/main.go`).
+- **Session's engine on a computer**: the phone's `Session.kt` and `SessionNet.kt` in JavaScript in the shell
+  (`desktop/session/`), the same ops and events, over Session's own library: libsession-util at the commit the phone's
+  library pins, behind one JSON call (`messenger/session-desktop/shim.cpp`), built for Linux and, with mingw-w64, for
+  Windows (`build.sh`, the workflow's `session-engine` job). Its messages are read and written field by field
+  (`protos.js`), its state is AES-GCM with the key the keyring keeps, and its photos and files use the sealed format
+  above. A group's "removed" word is now read with the group key's X25519 side, as Session's apps write it, on the
+  phone too (`Session.kt` `kicked`); before, only the members list told a removed member. Checks in
+  `checks/desktop-session.check.ts`.
 
 ## 3.1.0-rc.8 (2026-12-02)
 

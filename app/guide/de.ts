@@ -3082,7 +3082,7 @@ Nur in Erevos+, auf Android und auf einem Computer, kann Erevos dein Signal-Kont
 
 ## Session {#session}
 
-Nur in Erevos+, auf Android (noch nicht auf einem Computer), kann Erevos ein Session-Konto halten und mit Menschen auf Session chatten, unter **Einstellungen** → **Server und Netze** → **Session**, oder über seine Karte auf dem Startbildschirm. Session verlangt weder Telefonnummer noch E-Mail: das Konto sind 13 Wiederherstellungswörter, und seine Nachrichten gehen Ende-zu-Ende-verschlüsselt über das Onion-Routing der Session-Knoten. Erevos stammt nicht von Session. Das Konto gehört zum Telefon, nicht zu einem Bereich: seine Chats kommen in die Liste auf dem Startbildschirm des ersten Bereichs, mit der Markierung **Session** und einer eigenen Karte. Schalte Session unter **Einstellungen** → **Allgemein** → **Module** ein oder aus.
+Nur in Erevos+, auf Android und auf einem Computer, kann Erevos ein Session-Konto halten und mit Menschen auf Session chatten, unter **Einstellungen** → **Server und Netze** → **Session**, oder über seine Karte auf dem Startbildschirm. Session verlangt weder Telefonnummer noch E-Mail: das Konto sind 13 Wiederherstellungswörter, und seine Nachrichten gehen Ende-zu-Ende-verschlüsselt über das Onion-Routing der Session-Knoten. Erevos stammt nicht von Session. Das Konto gehört zum Telefon, nicht zu einem Bereich: seine Chats kommen in die Liste auf dem Startbildschirm des ersten Bereichs, mit der Markierung **Session** und einer eigenen Karte. Schalte Session unter **Einstellungen** → **Allgemein** → **Module** ein oder aus.
 
 - **Ein neues Konto:** tippe auf **Neues Session-Konto**, schreibe deinen Namen auf Session und tippe auf **Konto erstellen**. Erevos zeigt **Deine 13 Wiederherstellungswörter**: schreib sie auf, bewahre sie sicher auf und tippe auf **Ich habe sie aufgeschrieben**. Sie sind der einzige Weg, das Konto zurückzuholen, und wer sie hat, kann deine Chats lesen.
 - **Ein Konto, das du schon hast:** **Ein Konto mit seinen 13 Wörtern zurückholen** nimmt die Wörter, mit Leerzeichen dazwischen, und deinen Namen; tippe dann auf **Zurückholen**.
@@ -3096,6 +3096,7 @@ Nur in Erevos+, auf Android (noch nicht auf einem Computer), kann Erevos ein Ses
 - **Über Tor:** **Tor für dieses Session-Konto** funktioniert wie bei Messenger und Signal, standardmäßig **Aus**. Das Onion-Routing von Session hält deine Internetadresse schon vor den Menschen fern, denen du schreibst; der erste Session-Knoten sieht sie, außer das Konto geht über Tor.
 - **Abmelden:** **Auf diesem Telefon von Session abmelden** fragt zuerst, denn ohne deine 13 Wiederherstellungswörter kann das Konto nicht zurückkommen. Die Sicherungen von Erevos+ behalten das Konto und seine Chats, verschlüsselt mit dem Passwort der Sicherung, und eine Wiederherstellung bringt sie zurück; ohne Sicherung holen seine Wörter das Konto zurück.
 - **Wenn es keine Verbindung bekommt:** Eine Karte sagt, was passiert ist und dass die Chats, die schon hier sind, verschlüsselt auf diesem Telefon bleiben. **Erneut versuchen** versucht es sofort statt nach der Wartezeit; in einem Chat öffnen die **Verbindungseinstellungen** den Bildschirm des Kontos. Kannst nur du es beheben, etwa bei einem abgelehnten Passwort oder einer neuen Anmeldung, sagt die Karte das und bietet kein **Erneut versuchen**.
+- **Auf einem Computer:** Session funktioniert wie auf dem Telefon, aber ohne Anrufe und nicht über Tor, das ein Computer dafür noch nicht hat: Mit **Tor für dieses Session-Konto** an sendet es dort nichts. Was Session aufbewahrt, auch seine Fotos und Dateien, bleibt verschlüsselt, mit einem Schlüssel, den der Schlüsselbund des Systems verwahrt. Siehe [Auf einem Computer](#desktop).
 
 ## SMS {#sms}
 
@@ -4728,9 +4729,9 @@ Weise versiegelt auf.
   kommt. Es ist eine eigene App, neben Erevos: Seine Dateien sind \`erevos-plus-linux-x86_64.pacman\`, sein AppImage,
   \`erevos-plus-windows-x64-setup.exe\` und \`erevos-plus-windows-x64-portable.exe\`, und sein Ordner ist
   \`~/.config/ErevosPlus\` unter Linux und \`%APPDATA%\\ErevosPlus\` unter Windows. Es hat Matrix, XMPP, Nostr, Telegram,
-  Signal und Messenger wie auf dem Telefon, aber keine Anrufe über Telegram oder Signal; Session gibt es dort noch nicht.
+  Signal, Messenger und Session wie auf dem Telefon, aber keine Anrufe über Telegram, Signal oder Session.
   Jedes bewahrt, was es schreibt, verschlüsselt auf, mit einem eigenen Schlüssel, den der Schlüsselbund des Systems
-  versiegelt: Ohne Schlüsselbund öffnen sich Signal und Messenger nicht, und mit \`--plain-secrets\` gestartet liegen
+  versiegelt: Ohne Schlüsselbund öffnen sich Signal, Messenger und Session nicht, und mit \`--plain-secrets\` gestartet liegen
   ihre Schlüssel dort, wie sie sind, lesbar für deinen Benutzer, wie der Schlüsselspeicher. Die Ausnahme sind die Fotos
   und Dateien, die Telegram holt: Sie werden gelöscht, wenn sich der Bereich schließt, siehe [Telegram](#telegram). Die
   Anmeldung bei Messenger und das Captcha von Signal erscheinen in einem eigenen Fenster, das nichts behält, sobald es

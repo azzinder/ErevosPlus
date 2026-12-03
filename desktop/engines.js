@@ -3,10 +3,12 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 /**
- * Signal and Messenger in Erevos+ on a computer: the phone's own engines (messenger/ at the top of
- * the repository), built for the computer as C libraries (Signal's Rust engine,
+ * Signal, Messenger and Session in Erevos+ on a computer: the phone's own engines (messenger/ at the
+ * top of the repository), built for the computer as C libraries (Signal's Rust engine,
  * messenger/signal/src/desktop.rs; Messenger's Go engine, messenger/desktop/main.go) and loaded
- * with koffi, for the page (app/modules/erevos-messenger/index.web.ts) through main.js's /__engines.
+ * with koffi, and Session's, the phone's Session.kt in JavaScript over Session's own library
+ * (session/, messenger/session-desktop), for the page (app/modules/erevos-messenger/index.web.ts)
+ * through main.js's /__engines.
  * The same ops and events as on the phone (messenger/docs/api.md), each engine in a folder of its
  * own under <userData>/engines.
  *
@@ -94,10 +96,14 @@ function refusedArgs(args, root) {
 }
 
 // The folders of an engine's own whose files the page shows (its media), under <root>; and the shell's.
-const SHOWN = [['signal', 'media'], ['signal', 'kept', 'media'], ['messenger', 'media'], ['out'], ['cache']];
+const SHOWN = [['signal', 'media'], ['signal', 'kept', 'media'], ['messenger', 'media'], ['session', 'media'], ['out'], ['cache']];
 
-/** An engine's C library, with its four functions, through koffi. */
+/** An engine's C library, with its four functions, through koffi; Session's engine, over its library. */
 function loadEngine(library, prefix) {
+  if (prefix === 'erevos_session') {
+    const { SessionEngine } = require('./session/engine');
+    return new SessionEngine(library);
+  }
   const koffi = require('koffi');
   const lib = koffi.load(library);
   const free = lib.func(`void ${prefix}_free(void *)`);
@@ -305,7 +311,11 @@ class Engines {
   }
 }
 
-/** The engines this build has beside it: resources/engines/<library> (or SIGNAL_LIB / MESSENGER_LIB, from the source folder). */
+/**
+ * The engines this build has beside it: resources/engines/<library> (or SIGNAL_LIB / MESSENGER_LIB /
+ * SESSION_LIB, from the source folder). Session's is its library (session/lib.js), its engine the
+ * shell's own (session/engine.js).
+ */
 function findEngines(resourcesPath) {
   const ext = process.platform === 'win32' ? 'dll' : process.platform === 'darwin' ? 'dylib' : 'so';
   const prefix = process.platform === 'win32' ? '' : 'lib';
@@ -313,8 +323,10 @@ function findEngines(resourcesPath) {
   const found = {};
   const signal = where(process.env.SIGNAL_LIB, 'erevos_signal');
   const messenger = where(process.env.MESSENGER_LIB, 'erevos_messenger');
+  const session = where(process.env.SESSION_LIB, 'erevos_session');
   if (signal) found.signal = signal;
   if (messenger) found.messenger = messenger;
+  if (session) found.session = session;
   return found;
 }
 

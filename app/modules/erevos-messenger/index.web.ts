@@ -10,24 +10,28 @@ import type { MessengerNative, MessengerService } from './index';
 
 export type { MessengerNative, MessengerService } from './index';
 
-// Signal and Messenger in Erevos+ on a computer: their engines (messenger/ at the top of the
-// repository, built as C libraries) run in the desktop shell (desktop/engines.js), and this is the
+// Signal, Messenger and Session in Erevos+ on a computer: their engines (messenger/ at the top of
+// the repository, built as C libraries; Session's, the phone's in JavaScript over Session's own
+// library) run in the desktop shell (desktop/engines.js), and this is the
 // phone's native module (index.ts) over the shell's /__engines. Only in the Erevos+ build for
 // computers (EXPO_PUBLIC_ENGINES, .github/workflows/erevosgram.yml), and only the services it
 // names; in a browser, in the plain Erevos and on Sailfish OS `messengerNative` is null and nothing
 // of them shows (lib/modules.ts). Their calls, Messenger's case and Facebook stay on the phone for
-// now; a sign-in page or Signal's captcha shows in a window of the shell's own (desktop/sign-in.js).
+// now (SESSION_CALLS); a sign-in page or Signal's captcha shows in a window of the shell's own (desktop/sign-in.js).
 
-/** The services this build has on a computer: 'signal', 'messenger' (Session to come). */
+/** The services this build has on a computer: 'signal', 'messenger', 'session'. */
 export const DESKTOP_ENGINES: readonly MessengerService[] =
   SHELL === 'electron'
     ? String(process.env.EXPO_PUBLIC_ENGINES ?? '')
         .split(',')
         .map((s: string) => s.trim())
-        .filter((s: string): s is MessengerService => s === 'signal' || s === 'messenger')
+        .filter((s: string): s is MessengerService => s === 'signal' || s === 'messenger' || s === 'session')
     : [];
 
 const HERE = DESKTOP_ENGINES.length > 0;
+
+/** No Session calls on a computer: no call buttons (components/session-more.tsx). */
+export const SESSION_CALLS = false;
 
 async function ask(op: string, params: Record<string, string> = {}, init: RequestInit = {}): Promise<Response> {
   const query = new URLSearchParams({ op, ...params });
@@ -129,8 +133,10 @@ const web: MessengerNative = {
   signalCamera: notHere,
   signalFlip: notHere,
   async close() {
-    // As the phone's: Messenger's engine stops (the app is locked, or the module turned off).
+    // As the phone's: Messenger's engine stops (the app is locked, or the module turned off), and
+    // Session reads nothing until it starts again.
     if (DESKTOP_ENGINES.includes('messenger')) await this.call('messenger', 'stop', '{}').catch(() => undefined);
+    if (DESKTOP_ENGINES.includes('session')) await this.call('session', 'stop', '{}').catch(() => undefined);
   },
   addListener(_event, listener): EventSubscription {
     listeners.add(listener);

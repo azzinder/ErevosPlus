@@ -443,8 +443,65 @@ jobs:
           path: desktop/engines/
           retention-days: 1
 
+  # Session's library on a computer (desktop/session/, messenger/session-desktop): libsession-util
+  # at the commit the phone's library pins, with a small C++ door to it (shim.cpp), built on Linux
+  # for both systems: on Ubuntu 22.04 for Linux, so that it runs on older systems too, and with
+  # mingw-w64 for Windows, as libsession-util is made to be. Kept in the cache by its sources.
+  session-engine:
+    if: ${{ inputs.desktop && !inputs.bridge }}
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            system: linux
+            file: liberevos_session.so
+          - os: ubuntu-24.04
+            system: windows
+            file: erevos_session.dll
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        id: cache
+        with:
+          path: desktop/engines
+          key: session-${{ hashFiles('messenger/session-desktop/**') }}-${{ matrix.system }}-x64-v1
+      - name: Tools for Session's library
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          for wait in 15 30 60 0; do
+            sudo apt-get update -q && sudo apt-get install -y -q cmake ${{ matrix.system == 'windows' && 'g++-mingw-w64-x86-64-posix' || 'g++-12' }} && exit 0
+            [ "$wait" = 0 ] && break; echo "::warning::apt-get failed; again in $wait s"; sleep "$wait"
+          done
+          exit 1
+      - name: Build Session's library
+        if: steps.cache.outputs.cache-hit != 'true'
+        env:
+          CC: ${{ matrix.system == 'linux' && 'gcc-12' || '' }}
+          CXX: ${{ matrix.system == 'linux' && 'g++-12' || '' }}
+        run: |
+          set -euo pipefail
+          [ -n "$CC" ] || unset CC CXX
+          WORK="$RUNNER_TEMP/session" messenger/session-desktop/build.sh ${{ matrix.system }} desktop/engines
+      - if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: desktop/engines
+          key: session-${{ hashFiles('messenger/session-desktop/**') }}-${{ matrix.system }}-x64-v1
+      - run: |
+          test -s "desktop/engines/${{ matrix.file }}"
+          sha256sum desktop/engines/*
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: session-engine-${{ matrix.system }}
+          path: desktop/engines/
+          retention-days: 1
+
   desktop-linux:
-    needs: [tdjson, engines]
+    needs: [tdjson, engines, session-engine]
     if: ${{ inputs.desktop && !inputs.bridge }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -473,8 +530,8 @@ jobs:
           EXPO_PUBLIC_SHELL: electron
           # Telegram, through TDLib in the shell (desktop/telegram.js).
           EXPO_PUBLIC_TELEGRAM: "1"
-          # Signal and Messenger, through their engines in the shell (desktop/engines.js).
-          EXPO_PUBLIC_ENGINES: signal,messenger
+          # Signal, Messenger and Session, through their engines in the shell (desktop/engines.js).
+          EXPO_PUBLIC_ENGINES: signal,messenger,session
         run: |
           npm ci
           node scripts/build-web-core.mjs
@@ -497,6 +554,10 @@ jobs:
         with:
           name: engines-linux
           path: desktop/engines
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: session-engine-linux
+          path: desktop/engines
       - name: Make it Erevos+, with Telegram
         working-directory: desktop
         env:
@@ -507,16 +568,18 @@ jobs:
           node set-edition.mjs plus
           node telegram-keys.mjs
           # TDLib answers through koffi, as the app asks it (telegram.js).
+          # Session's library answers through koffi, as its engine asks it (session/lib.js).
+          node -e 'const l = require("./session/lib").loadSessionLibrary(require("path").resolve("engines/liberevos_session.so")); if (typeof l.call("hash32", { data: "" }) !== "string") process.exit(1); console.log("Session OK")'
           node -e 'const k = require("koffi"); const td = k.load("tdjson/libtdjson.so"); const run = td.func("const char * td_execute(const char *)"); const a = JSON.parse(run(JSON.stringify({ "@type": "getOption", name: "version" }))); if (a["@type"] !== "optionValueString") { console.error(a); process.exit(1); } console.log("TDLib", a.value)'
-      # From the source folder TDLib is taken from TDJSON, the engines from SIGNAL_LIB and
-      # MESSENGER_LIB; packed, from beside the app.
-      - name: Start it and wait for its first screen, with Telegram, Signal and Messenger
+      # From the source folder TDLib is taken from TDJSON, the engines from SIGNAL_LIB,
+      # MESSENGER_LIB and SESSION_LIB; packed, from beside the app.
+      - name: Start it and wait for its first screen, with Telegram, Signal, Messenger and Session
         working-directory: desktop
         run: |
           set -euo pipefail
-          TDJSON="$PWD/tdjson/libtdjson.so" SIGNAL_LIB="$PWD/engines/liberevos_signal.so" MESSENGER_LIB="$PWD/engines/liberevos_messenger.so" \
+          TDJSON="$PWD/tdjson/libtdjson.so" SIGNAL_LIB="$PWD/engines/liberevos_signal.so" MESSENGER_LIB="$PWD/engines/liberevos_messenger.so" SESSION_LIB="$PWD/engines/liberevos_session.so" \
             xvfb-run -a npx electron . --smoke --no-sandbox --plain-secrets | tee smoke.log
-          grep -q "SMOKE OK core=true .* telegram=true engines=signal+messenger" smoke.log
+          grep -q "SMOKE OK core=true .* telegram=true engines=signal+messenger+session" smoke.log
       # Ubuntu's mirror cannot always be reached from the runner: tried four times.
       - name: Install what the pacman package needs
         run: |
@@ -538,12 +601,14 @@ jobs:
           [ "$name" = erevos-plus ] || { echo "::error::The pacman package is $name, not erevos-plus"; exit 1; }
           # The packed app holds TDLib and the Telegram keys beside it.
           bsdtar -tf up/erevos-plus-linux-x86_64.pacman | grep -q 'resources/tdjson/libtdjson.so$' || { echo "::error::TDLib is not in the package"; exit 1; }
-          # And Signal's and Messenger's engines.
-          for lib in liberevos_signal.so liberevos_messenger.so; do
+          # And Signal's, Messenger's and Session's engines, with Session's own (session/).
+          for lib in liberevos_signal.so liberevos_messenger.so liberevos_session.so; do
             bsdtar -tf up/erevos-plus-linux-x86_64.pacman | grep -q "resources/engines/$lib\$" || { echo "::error::$lib is not in the package"; exit 1; }
           done
           [ -s desktop/dist/linux-unpacked/resources/app.asar ] && npx --prefix desktop asar list desktop/dist/linux-unpacked/resources/app.asar | grep -q '^/telegram-keys.json$' \
             || { echo "::error::The Telegram keys are not in the package"; exit 1; }
+          npx --prefix desktop asar list desktop/dist/linux-unpacked/resources/app.asar | grep -q '^/session/english.txt$' \
+            || { echo "::error::Session's engine is not in the package"; exit 1; }
           sha256sum up/*
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
@@ -552,7 +617,7 @@ jobs:
           retention-days: 3
 
   desktop-windows:
-    needs: [tdjson, engines, desktop-linux]
+    needs: [tdjson, engines, session-engine, desktop-linux]
     runs-on: windows-latest
     timeout-minutes: 30
     permissions:
@@ -583,6 +648,10 @@ jobs:
         with:
           name: engines-windows
           path: desktop/engines
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: session-engine-windows
+          path: desktop/engines
       - name: Make it Erevos+, with Telegram
         working-directory: desktop
         env:
@@ -592,6 +661,7 @@ jobs:
           npm ci
           node set-edition.mjs plus
           node telegram-keys.mjs
+          node -e 'const l = require("./session/lib").loadSessionLibrary(require("path").resolve("engines/erevos_session.dll")); if (typeof l.call("hash32", { data: "" }) !== "string") process.exit(1); console.log("Session OK")'
           node -e 'const k = require("koffi"); const td = k.load(require("path").resolve("tdjson/tdjson.dll")); const run = td.func("const char * td_execute(const char *)"); const a = JSON.parse(run(JSON.stringify({ "@type": "getOption", name: "version" }))); if (a["@type"] !== "optionValueString") { console.error(a); process.exit(1); } console.log("TDLib", a.value)'
       - name: Build the installer and the portable app
         working-directory: desktop
@@ -601,8 +671,8 @@ jobs:
         run: |
           set -euo pipefail
           "desktop/dist/win-unpacked/Erevos+.exe" --smoke | tee smoke.log
-          # The packed app holds TDLib and the Telegram keys, and Signal's and Messenger's engines.
-          grep -q "SMOKE OK core=true secrets=encrypted telegram=true engines=signal+messenger" smoke.log
+          # The packed app holds TDLib and the Telegram keys, and Signal's, Messenger's and Session's engines.
+          grep -q "SMOKE OK core=true secrets=encrypted telegram=true engines=signal+messenger+session" smoke.log
       - name: Name the files
         run: |
           mkdir up
@@ -622,7 +692,7 @@ jobs:
   # the release computer signed it: deploy/web/publish-android.sh <version> <user@server>. The
   # bridge carries no web app: Erevos+'s own release does.
   publish:
-    needs: [apk, web, tdjson, engines, desktop-linux, desktop-windows]
+    needs: [apk, web, tdjson, engines, session-engine, desktop-linux, desktop-windows]
     # The computer app's jobs run only with desktop on; without it they are skipped, not missed.
     if: >-
       ${{ !cancelled() && inputs.publish && needs.apk.result == 'success' && needs.web.result == 'success'
