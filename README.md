@@ -86,10 +86,11 @@ less, on more platforms, and Erevos Lite is only its messages and calls.
 | Where | How |
 |---|---|
 | **Android 8 or later, 64-bit** | `erevos-plus-android.apk` from the [Erevos+ releases](https://github.com/azzinder/erevos-releases/releases?q=Erevos%2B&expanded=true). |
+| **Linux and Windows, 64-bit** | `erevos-plus-linux-x86_64.AppImage`, `erevos-plus-windows-x64-setup.exe` or `erevos-plus-windows-x64-portable.exe` from the same [releases](https://github.com/azzinder/erevos-releases/releases?q=Erevos%2B&expanded=true): Erevos, the Collection, Matrix, XMPP, Nostr, Telegram, Signal, Messenger and Session, as on the phone. Telegram, Signal and Session calls, Facebook, the phone and SMS need Android. |
 | **From Erevos** | In the app: **Settings → General → Updates → Next update: Erevos+ → Check for updates**. Erevos+ installs beside Erevos and, once opened, brings your chats along. Going back works the same way, with **Next update: Erevos**. |
-| **Any browser** | The [Erevos+ web app](https://erevosplus-web.lphl.nekten.eu): Erevos, Matrix with calls, XMPP, Nostr and the Collection. Telegram, Messenger, Signal, Session, the phone and SMS need Android. |
+| **Any browser** | The [Erevos+ web app](https://erevosplus-web.lphl.nekten.eu): Erevos, Matrix with calls, XMPP, Nostr and the Collection. Telegram, Messenger, Signal and Session need Android or the app for Linux and Windows; the phone and SMS need Android. |
 
-Erevos+ is for Android only. For iPhone, Linux, Windows, macOS and Sailfish OS there is the plain Erevos.
+Erevos+ for macOS comes with its first stable release. For iPhone and Sailfish OS there is the plain Erevos.
 
 > [!NOTE]
 > Erevos+ releases are titled **Erevos+ x.y.z** and are never marked *Latest* on GitHub, so a `releases/latest` link
