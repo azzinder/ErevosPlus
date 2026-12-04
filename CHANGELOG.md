@@ -8,7 +8,64 @@ Until then releases were numbered `0.1.<run of the release workflow>`, so some n
 and 0.1.15 never came out.
 4.0.0-rc.6 is the first release with a macOS build. After 4.0.0-rc.10 comes 6.0.0-rc.1, and after 7.0.2 comes 7.2.0-beta.1 (7.1 and 7.3 are Erevos+). After 7.2.0-rc.2 comes 3.0.0-beta.1: since then the second number says the edition (3.0.x Erevos, 3.1.x Erevos+, 3.2.x Erevos Lite), and What's new in the app starts again there. **Not audited.**
 
-## Unreleased
+## 3.1.0-rc.9 (2026-12-04)
+
+The ninth release candidate of Erevos+: Erevos 3.0.0-rc.9 with every network.
+
+### For you
+
+- Everything Erevos 3.0.0-rc.9 brought (below), in Erevos+: the notice that Android closed it says why (#108), your
+  number for your Erevos contacts (#106), speed dial with Erevos locked after a restore (#105), Find leftovers, Delete
+  messages from the list, How visible are you?, backups over SSH (SFTP), Immich's albums, folders and locked photos,
+  and LoRa radios on a USB-C cable with their settings in Erevos.
+- **Erevos+ on a computer**: in Erevos+, an app of its own for Linux and Windows, beside Erevos, with Matrix, XMPP,
+  Nostr, Telegram, Signal, Messenger and Session as on the phone, but no Telegram, Signal or Session calls, no
+  Messenger case and no Facebook; the Mac comes with the stable version. Messenger's sign-in and Signal's captcha show in
+  a window of their own, which keeps nothing once it closes. What Signal, Messenger and Session keep is encrypted with a
+  key of their own sealed by the system's keyring; Session goes through no Tor there yet, so with Tor on for it, it
+  sends nothing; Telegram's fetched photos and files are deleted as the space closes, as
+  Erevos+ quits, and at the next start after a crash. The guide's **On a computer**, **Telegram**, **Messenger**,
+  **Signal** and **Session** say so in all eight languages (`desktop/`, `guide/*.ts`).
+- **Show the photo and Show the preview do something again** (#107): in the Public feed, a photo that had not come
+  was not fetched again for ten minutes, so tapping **Show the photo** did nothing; tapping **Show the preview** asked
+  again but showed nothing while it did. Now a tap fetches the photo again at once, the preview shows **Looking…**
+  while it is fetched, and if either still does not come it says why under it: Tor not ready, or that the site did not
+  send it; a page that gives no preview says so (`components/public-feed.tsx`, `lib/public-fetch.ts`,
+  `lib/file-cache.ts`).
+
+### Under the hood
+
+- Erevos+ 3.1.0-rc.9 merges Erevos main at 3.0.0-rc.9 and Erevos Lite 3.2.0-rc.9 (`b5159df2`). The README and
+  `docs/editions.md` keep Erevos+'s own, with Linux and Windows.
+- **Erevos+'s engines in the desktop shell**: TDLib, Signal's Rust engine and Messenger's Go engine load as C
+  libraries through koffi, and the page reaches them only through the shell, which refuses any file outside their own
+  folders and TDLib's log, parameter and test requests. Signal's and Messenger's files on a computer use the phone's
+  sealed format (EVF1: 64 KiB chunks, each ChaCha20-Poly1305), the same in Go, Rust and JavaScript, and Messenger's
+  e2ee.db is kept with go-sqlite3's Adiantum VFS (`desktop/engines.js`, `desktop/sealed.js`, `desktop/telegram.js`,
+  `messenger/core/sealed.go`, `messenger/signal/src/sealed.rs`, `messenger/desktop/main.go`).
+- **Session's engine on a computer**: the phone's `Session.kt` and `SessionNet.kt` in JavaScript in the shell
+  (`desktop/session/`), the same ops and events, over Session's own library: libsession-util at the commit the phone's
+  library pins, behind one JSON call (`messenger/session-desktop/shim.cpp`), built for Linux and, with mingw-w64, for
+  Windows (`build.sh`, the workflow's `session-engine` job). Its messages are read and written field by field
+  (`protos.js`), its state is AES-GCM with the key the keyring keeps, and its photos and files use the sealed format
+  above. A group's "removed" word is now read with the group key's X25519 side, as Session's apps write it, on the
+  phone too (`Session.kt` `kicked`); before, only the members list told a removed member. Checks in
+  `checks/desktop-session.check.ts`.
+
+## 3.2.0-rc.9 (2026-12-04)
+
+The ninth release candidate of Erevos Lite: Erevos 3.0.0-rc.9 for Erevos's own chats and calls, with what is below.
+
+### For you
+
+- What Erevos 3.0.0-rc.9 brought: **why Android closed Erevos**: the notice that says Android closed it in the
+  background gives the reason in short, and the background settings say when it last happened and why.
+- **Find leftovers asks first** whether every PIN and password is typed, and **what takes room** speaks in words.
+- **Delete a chat's messages from the list**, and **How visible are you?** shows who sees your address.
+- **Backups to your own server over SSH (SFTP)**, beside WebDAV (Nextcloud).
+- **LoRa radios on a USB-C cable**, and a new radio's region and settings set in Erevos.
+
+## 3.0.0-rc.9 (2026-12-04)
 
 ### For you
 
@@ -103,21 +160,6 @@ and 0.1.15 never came out.
   or why they stay, and that Google Photos may still show the copy it backed up to your Google account. Android's
   window no longer counts as time away from Erevos (`lib/collection-import.ts`).
 
-- **Erevos+ on a computer**: in Erevos+, an app of its own for Linux and Windows, beside Erevos, with Matrix, XMPP,
-  Nostr, Telegram, Signal, Messenger and Session as on the phone, but no Telegram, Signal or Session calls, no
-  Messenger case and no Facebook; the Mac comes with the stable version. Messenger's sign-in and Signal's captcha show in
-  a window of their own, which keeps nothing once it closes. What Signal, Messenger and Session keep is encrypted with a
-  key of their own sealed by the system's keyring; Session goes through no Tor there yet, so with Tor on for it, it
-  sends nothing; Telegram's fetched photos and files are deleted as the space closes, as
-  Erevos+ quits, and at the next start after a crash. The guide's **On a computer**, **Telegram**, **Messenger**,
-  **Signal** and **Session** say so in all eight languages (`desktop/`, `guide/*.ts`).
-- **Show the photo and Show the preview do something again** (#107): in the Public feed, a photo that had not come
-  was not fetched again for ten minutes, so tapping **Show the photo** did nothing; tapping **Show the preview** asked
-  again but showed nothing while it did. Now a tap fetches the photo again at once, the preview shows **Looking…**
-  while it is fetched, and if either still does not come it says why under it: Tor not ready, or that the site did not
-  send it; a page that gives no preview says so (`components/public-feed.tsx`, `lib/public-fetch.ts`,
-  `lib/file-cache.ts`).
-
 ### Under the hood
 
 - **A release's Android build says why its packaging failed**: the F-Droid build of 3.0.0-rc.7 and the signed APK of
@@ -125,21 +167,6 @@ and 0.1.15 never came out.
   builds, F-Droid's and the one that rebuilds a release now run Gradle with `--stacktrace`, so the next such stop names
   its cause; the APK they make is the same (`deploy/fdroid/build.sh`, `release.yml`, `release-lite.yml`,
   `release-android.yml`, `scripts/reproduce-apk.sh`).
-- **Erevos+'s engines in the desktop shell**: TDLib, Signal's Rust engine and Messenger's Go engine load as C
-  libraries through koffi, and the page reaches them only through the shell, which refuses any file outside their own
-  folders and TDLib's log, parameter and test requests. Signal's and Messenger's files on a computer use the phone's
-  sealed format (EVF1: 64 KiB chunks, each ChaCha20-Poly1305), the same in Go, Rust and JavaScript, and Messenger's
-  e2ee.db is kept with go-sqlite3's Adiantum VFS (`desktop/engines.js`, `desktop/sealed.js`, `desktop/telegram.js`,
-  `messenger/core/sealed.go`, `messenger/signal/src/sealed.rs`, `messenger/desktop/main.go`).
-- **Session's engine on a computer**: the phone's `Session.kt` and `SessionNet.kt` in JavaScript in the shell
-  (`desktop/session/`), the same ops and events, over Session's own library: libsession-util at the commit the phone's
-  library pins, behind one JSON call (`messenger/session-desktop/shim.cpp`), built for Linux and, with mingw-w64, for
-  Windows (`build.sh`, the workflow's `session-engine` job). Its messages are read and written field by field
-  (`protos.js`), its state is AES-GCM with the key the keyring keeps, and its photos and files use the sealed format
-  above. A group's "removed" word is now read with the group key's X25519 side, as Session's apps write it, on the
-  phone too (`Session.kt` `kicked`); before, only the members list told a removed member. Checks in
-  `checks/desktop-session.check.ts`.
-
 - **Each server gives its numbers to the LPHL Panel**: the server now writes, once a minute, how many phones are
   connected, messages, notifications and call traffic, and keeps one line a day for 90 days, only numbers, never who
   (`crates/erevos-relay/src/status.rs`). `deploy/relay/erevos-status` adds the machine, the backup and the certificates.
