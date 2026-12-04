@@ -508,17 +508,22 @@ i prije.
 
 ## Preko LoRa radija {#lora}
 
-S Meshtastic LoRa radiom povezanim s telefonom preko Bluetootha, Erevos dopire do Erevosa s radiom na istoj mesh
+S Meshtastic LoRa radiom povezanim s telefonom preko Bluetootha ili USB-C kabla, Erevos dopire do Erevosa s radiom na istoj mesh
 mreži, kilometrima daleko, bez interneta: direktno ili preko Meshtastic radija između njih. Isključeno je dok ne
 postavite radio, i samo na Androidu.
 
-1. Prvo podesite radio u aplikaciji Meshtastic, prije svega njegovu **regiju**: bez nje ništa ne šalje. Zatim
-   zatvorite aplikaciju Meshtastic ili u njoj prekinite vezu: radio se povezuje s jednom po jednom aplikacijom.
+1. Uključite radio blizu telefona, ili ga spojite s telefonom USB-C kablom, koji ga i napaja. Kablom se ništa ne
+   uparuje: Android pita smije li Erevos koristiti radio; označite **Uvijek**, inače pita ponovo svaki put kad se radio
+   ponovo pokrene. Ako je aplikacija Meshtastic povezana s radiom, prvo je tamo odspojite: radio se povezuje samo s
+   jednom aplikacijom odjednom.
 2. Otvorite **Postavke** → **Server i mreže** → **LoRa radio**, dodirnite **Pronađi moj radio**, pročitajte šta piše i
    dodirnite svoj radio kad se pojavi. Radio koji još nije uparen traži svoj PIN: prikazuje se na ekranu radija, ili
    je 123456.
-3. Vaš kontakt radi isto sa svojim, na istoj mesh mreži: ista regija i isti prvi kanal.
-4. Pišite kao i uvijek. Kad server nije dostupan i nijedan telefon nije u blizini, tekst ide preko LoRa veze, a linija
+3. Novi radio nema **regiju**, i bez nje ništa ne šalje: izaberite je u **Postavkama radija**, na istom ekranu. Erevos
+   prvo nudi onu na koju upućuju postavke jezika telefona: provjerite da li je to zemlja u kojoj ste (EU_868 u
+   cijeloj Evropi).
+4. Vaš kontakt radi isto sa svojim, na istoj mesh mreži: ista regija i isti prvi kanal.
+5. Pišite kao i uvijek. Kad server nije dostupan i nijedan telefon nije u blizini, tekst ide preko LoRa veze, a linija
    ispod razgovora to i kaže.
 
 - **Samo tekst, i to sporo:** poruka ide u dijelovima od oko 220 bajtova, svaki po sekundu-dvije u eteru, a zakon
@@ -543,6 +548,16 @@ postavite radio, i samo na Androidu.
 - **Ostaje povezan** dok Erevos radi, i sam se ponovo povezuje kad se radio vrati u domet. **Isključi LoRa** vraća
   radiju ulogu i GPS, ako je povezan, a zatim prekida vezu s njim i zaboravlja ga. Skriveni razgovori nikad ne idu
   preko LoRa veze.
+- **Postavke radija:** osim regije, **Skokovi** (koliko puta radiji smiju prenijeti poruku dalje, obično 3),
+  **Snaga** (**Najviše dozvoljena**, ili **Niža**, koja štedi bateriju radija i čuje se manje daleko) i **Emitovanje**
+  (isključeno, radio samo sluša). Svaka je objašnjena jednostavnim riječima na ekranu. Radio se ponovo pokreće sa
+  svakom promjenom i sam se ponovo povezuje. Njegovi kanali ostaju u aplikaciji Meshtastic.
+- **Kablom:** ovako se povezuju radiji čiji je USB njihov vlastiti serijski port, kao Heltec T114, RAK4631 i ESP32-S3
+  ploče; ostali se povezuju preko Bluetootha. Kablom ništa o vezi ne ide kroz zrak. Kad
+  priključite radio, Android nudi da otvori Erevos, na njegovom LoRa ekranu; može to ponuditi i za druge ploče istih
+  proizvođača, gdje je dovoljno **Otkaži**.
+- **Firmver radija** se ne ažurira u Erevosu: koristite aplikaciju Mesh+ (na F-Droidu) ili aplikaciju Meshtastic, pa
+  ponovo povežite radio s Erevosom.
 
 **Zašto:** ono što Meshtastic radio kaže o sebi ide nešifrirano, svakome ko sluša kilometrima daleko: njegovo ime i
 lokacija mogli bi otkriti gdje ste i povezati radio s vama, pa ga Erevos drži skrivenim osim ako ne izaberete drukčije.
@@ -1488,6 +1503,12 @@ Skriveni razgovori i računari to nemaju.
   je Erevos u pozadini, treći dopušta i telefonu da spava, pa Erevos gleda server otprilike jednom u minuti, a poruka ili
   poziv mogu kasniti minutu-dvije.
 - **I lagani san:** četvrti izbor ondje, između **I telefoni u blizini** i **I san**. Telefon smije spavati, ali Erevos ostavlja otvorenim svoje čekanje na serveru, pa ono što stigne budi telefon i poruka ili poziv i dalje stižu odmah gdje to mreža i Android dopuštaju; Erevos uz to i sam pogleda svakih nekoliko minuta. Nov je i još nije isproban na mnogo telefona: ako s njim poruke kasne, odaberi drugi.
+- **Kad ga Android zatvori:** Android i dalje može zatvoriti Erevos u pozadini, recimo kad telefonu nedostaje memorije.
+  Erevos čuva svoje ključeve samo dok je neki prostor otvoren, pa se tada ne može sam ponovo pokrenuti: tiho
+  obavještenje kaže «Android ga je zatvorio», s kratkim razlogom koji je Android dao, i ništa ne stiže dok ga ne
+  otvorite. Na Androidu 11 i novijem isto mjesto pod **Postavke** → **Obavijesti** → **U pozadini** kaže i kad se to
+  posljednji put desilo i zašto, kako je Android to sačuvao, mjesec dana. Ništa od toga ne napušta telefon. Ako je
+  telefonu nedostajalo memorije, pomaže da zatvorite druge aplikacije; ako se Erevos srušio, javite nam kad.
 - **Broj na ikoni:** uz uključeno **Javi da je stigla poruka**, kad napustite Erevos s nepročitanim porukama u
   razgovorima i grupama otvorenog prostora, obavijest ostaje, bez zvuka, i kaže koliko ih je, s onima koje javi
   poslije; nestaje dok je Erevos na ekranu, i vraća se kad ga napustite, dok ih ne pročitate. Ne broji poruke utišanog
@@ -2937,6 +2958,14 @@ jedan u **Detaljima** njegovog razgovora → **SMS kad ništa drugo ne radi**.
   porukama telefona.
 - **Kojim je putem išla:** držite poruku: njen meni kaže **Poslano SMS-om** ili **Stiglo SMS-om**. **✓✓** stiže čim
   server ili Nostr ponovo budu dostupni: nijedan SMS se ne vraća sam od sebe.
+- **Vaš broj za vaše Erevos kontakte:** pod **Postavke** → **Telefon i SMS** → **SMS** → **SMS kad ništa drugo ne radi**
+  upišite svoj broj s pozivnim brojem zemlje (npr. +387 61 234 567) i dodirnite **Daj moj broj mojim Erevos
+  kontaktima**. Samo uz to vaše da, Erevos daje vaš broj, šifrovan, svakom vašem Erevos kontaktu, i onima koje kasnije
+  dodate ili prihvatite, i kaže da li je Erevos vaša SMS aplikacija. Nikad zahtjevu za poruke, ni iz skrivenih
+  razgovora. Svako ga vidi u vašem razgovoru, u redu s **Poveži** i **Ne**: povezuje ga samo njegov dodir, jer
+  povezan broj donosi svoje SMS u taj razgovor i tamo ide SMS kad ništa drugo ne radi, po cijeni njegove tarife.
+  **Prestani davati moj broj** čini da ga njihovi telefoni odvežu, ali ko ga je vidio možda ga je zadržao. Svako od njih
+  daje svoj samo uz svoje vlastito da.
 
 **Zašto:** SMS stiže do telefona bez ikakvog interneta, gdje god postoji mobilna mreža. Ali košta i govori mobilnom
 operateru ko s kim razgovara, što Erevos inače skriva; zato je SMS posljednji put, i samo kad ga vi izaberete.
@@ -3097,8 +3126,10 @@ upišete, osim ako se Telefon otvara bez nje (pogledajte Lozinka Erevosa, ispod)
   Erevos zaključan** (isprva isključeno) omogućava da radi i tamo: kopija brojeva, bez imena, tada stoji na telefonu
   izvan prostora, pa ih može pozvati svako ko drži otključan telefon. Jedan prostor u isto vrijeme. Može pokazati da
   prostor postoji: ko vidi neki drugi vaš prostor nalazi da tipke pozivaju brojeve koji nisu iz tog prostora. Kopija
-  se briše kad se Telefon vrati iza lozinke, kad se vrati rezervna kopija, kad se isključi zaključavanje i kad se
-  druga lozinka ukloni ili ponovo postavi dok je otvoren drugi prostor; tada ga ponovo uključite.
+  se briše kad se Telefon vrati iza lozinke, kad se isključi zaključavanje i kad se druga lozinka ukloni ili ponovo
+  postavi dok je otvoren drugi prostor; tada ga ponovo uključite. Rezervna kopija čuva samo za koji je prostor, nikad
+  brojeve: nakon vraćanja, taj prostor ponovo zapisuje kopiju čim se otvori. Držanje tipke bez broja pokazuje gdje se
+  uključuje.
 - **Postavke poziva:** pod **Telefon** → **Postavke**, **Postavke poziva** otvaraju Androidove vlastite ekrane za
   ono što operater čuva o pozivima svake SIM kartice: **Preusmjeravanje, čekanje i vaš broj** i **Broj govorne
   pošte**; s dvije SIM kartice prvo dodirnite SIM. Pod **Pitaj operatera** svako dugme bira kod mreže (**Provjeri**

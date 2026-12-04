@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
-import { againAfter, INTRO_LASTS, MAX_INTROS, type IntroKept, MAX_PIECES, type PiecesKept, checkedAvatar, checkedNostrTo, checkedSpare, cleanName, EARLY_LASTS, isRelay, isRelayKey, isTimer, loadE2EData, MAX_BLOCKED, MAX_CHAINS, MAX_GONE, MAX_HELD, MAX_OLD_FILLERS, MAX_PREKEYS, MAX_INVITED, MAX_LINES, MAX_NOSTR_BACKUP, MAX_READY, MAX_SEEN_EACH, MAX_TOOK, MAX_UNDROPPED, NOSTR_BACKUP_LASTS, saveE2EData, TOOK_DAY, TOOK_LASTS, tookDay, UNVERIFIED_LASTS, type Avatar, type Blocked, type Contact, type E2EData, type Endpoint, type Holder, type Invited, type InviteLine, type Mine, type NostrKey, type NostrTo, type OldFiller, type OldMine, type Own, type OwnList, type Ready, type Relinks, type Route, type Spare, type Took, type Undropped, type HeldCopy, type Way } from '../lock/e2e-data';
+import { againAfter, INTRO_LASTS, MAX_INTROS, type IntroKept, MAX_PIECES, type PiecesKept, checkedAvatar, checkedNostrTo, checkedPhoneSaid, checkedSpare, isPhoneNumber, sameNumber, cleanName, EARLY_LASTS, isRelay, isRelayKey, isTimer, loadE2EData, MAX_BLOCKED, MAX_CHAINS, MAX_GONE, MAX_HELD, MAX_OLD_FILLERS, MAX_PREKEYS, MAX_INVITED, MAX_LINES, MAX_NOSTR_BACKUP, MAX_READY, MAX_SEEN_EACH, MAX_TOOK, MAX_UNDROPPED, NOSTR_BACKUP_LASTS, saveE2EData, TOOK_DAY, TOOK_LASTS, tookDay, UNVERIFIED_LASTS, type Avatar, type Blocked, type Contact, type E2EData, type Endpoint, type Holder, type Invited, type InviteLine, type Mine, type NostrKey, type NostrTo, type OldFiller, type OldMine, type Own, type OwnList, type PhoneSaid, type Ready, type Relinks, type Route, type Spare, type Took, type Undropped, type HeldCopy, type Way } from '../lock/e2e-data';
 import { checkedChatNotify, type ChatNotify } from '../lock/chat-notify';
 import type { ChatPin } from '../lock/chat-pin';
 import { COPIES_LAST, EMPTY_FANOUT, keepFanoutFile, loadFanoutData, MAX_COPIES, MAX_COPIES_EACH, saveFanoutData, type Copy, type FanoutData } from '../lock/fanout-data';
@@ -304,6 +304,12 @@ type Message = {
   /** The name the sender goes by (E2EData.myName), or '' to say it has none any more. Absent says
    *  nothing of it: an Erevos before, which ignores it, or one that told it already. */
   nm?: string;
+  /** The sender's phone number and whether Erevos is its SMS app (E2EData.myPhone), or a number ''
+   *  to say it gives none any more. Absent says nothing of it: an Erevos before, which ignores it,
+   *  one that told it already, or one whose owner gives none. */
+  pn?: PhoneSaid;
+  /** Says the sender's Erevos reads `pn`: a number is given to it only then. Absent: an Erevos before. */
+  pw?: boolean;
   /** Says the sender's Erevos reads messages sealed with the post-quantum ratchet as well (lib/core.ts
    *  canPq, docs/spqr.md): the conversation it came in turns it on. Absent: an Erevos before it. */
   pq?: boolean;
@@ -406,7 +412,7 @@ function encodeMessage(message: Message, packs = false): Uint8Array {
   return (packs && packed(plain)) || plain;
 }
 
-function plainMessage({ from, relay, relayKey, spare, text, tag, erase, timer, timerAt, lasts, got, read, voice, file, on, onAt, ask, call, group, quiet, due, re, react, more, pk, ak, rf, dv, cl, dl, acct, to, ab, ap, qa, hi, ns, ls, fa, ag, st, sh, nm }: Message): Uint8Array {
+function plainMessage({ from, relay, relayKey, spare, text, tag, erase, timer, timerAt, lasts, got, read, voice, file, on, onAt, ask, call, group, quiet, due, re, react, more, pk, ak, rf, dv, cl, dl, acct, to, ab, ap, qa, hi, ns, ls, fa, ag, st, sh, nm, pn }: Message): Uint8Array {
   // Every message says this Erevos reads post-quantum ones, and packed ones, whatever it carries: one is enough.
   return utf8Encode(
     JSON.stringify({
@@ -450,8 +456,10 @@ function plainMessage({ from, relay, relayKey, spare, text, tag, erase, timer, t
       ...(tag && st ? { st } : {}),
       ...(sh ? { sh } : {}),
       ...(nm !== undefined ? { nm } : {}),
+      ...(pn !== undefined ? { pn: { n: pn.n, s: pn.s ? 1 : 0 } } : {}),
       ...(core.canPq() ? { pq: 1 } : {}),
       zp: 1,
+      pw: 1,
       ...more,
     }),
   );
@@ -629,8 +637,11 @@ function decodeMessage(bytes: Uint8Array): Message {
       ...(checkedShots(value.sh) ? { sh: checkedShots(value.sh)! } : {}),
       // Said: a name, cleaned as names are kept, or '' for none; anything else says none.
       ...('nm' in value ? { nm: typeof value.nm === 'string' ? cleanName(value.nm) : '' } : {}),
+      // Said: a number with whether Erevos is the SMS app there; anything else says none.
+      ...('pn' in value ? { pn: checkedPhoneSaid(value.pn) ?? { n: '', s: false } } : {}),
       ...(value.pq === 1 ? { pq: true } : {}),
       ...(value.zp === 1 ? { zp: true } : {}),
+      ...(value.pw === 1 ? { pw: true } : {}),
       ...(value.ns === '' ? { ns: '' as const } : checkedNostrTo(value.ns) ? { ns: checkedNostrTo(value.ns)! } : {}),
     };
   } catch {
@@ -681,6 +692,12 @@ export type ContactInfo = {
   ownName: string;
   /** The name they go by, as they told this chat (Contact.said), '' for none. */
   said: string;
+  /** Whether Erevos is the SMS app on their phone, as they told this chat with their number
+   *  (Contact.phoneHeard); missing while they told nothing. */
+  smsApp?: boolean;
+  /** A number they gave this chat that is not the one linked to them, for the owner to link with
+   *  one tap (E2E.answerPhone); missing for none. */
+  phoneOffer?: string;
   timer: number;
   /** Screenshots of this chat are kept out on both phones (Contact.shots). */
   shots: boolean;
@@ -1001,6 +1018,19 @@ export function randomLineName(): string {
   return out;
 }
 
+// A contact with no number linked, and so none linked as the one they gave.
+function withoutLink(contact: Contact): Contact {
+  const { phoneLinked: _linked, ...rest } = contact;
+  return { ...rest, phone: '' };
+}
+
+// Whether the number a contact gave is to be offered to the owner to link: not a request's, not the
+// one linked already, nor one the owner chose not to link.
+function phoneOffered({ phone, phoneHeard, phoneNo, request }: Pick<Contact, 'phone' | 'phoneHeard' | 'phoneNo' | 'request'>): boolean {
+  const given = phoneHeard?.n;
+  return !!given && !request && !(phone && sameNumber(phone, given)) && !(phoneNo && sameNumber(phoneNo, given));
+}
+
 export class E2E {
   /** This account's identity key. */
   readonly identity: Uint8Array;
@@ -1060,6 +1090,8 @@ export class E2E {
   private readonly nostrSealed = new Map<string, string>();
   // The name `seal` sealed with `keys` said (nameDue), by contact, until `keysGiven`.
   private readonly nameSealed = new Map<string, string>();
+  // The number `seal` sealed with `keys` said (phoneDue), as phoneKey, by contact, until `keysGiven`.
+  private readonly phoneSealed = new Map<string, string>();
   // When the prekeys `seal` gave with `keys` were made (prekeysFor), by contact, until `keysGiven`:
   // what it gave, not what is newest when they went, as the space's, for a chat moved here from it,
   // may have opened meanwhile.
@@ -2070,13 +2102,15 @@ export class E2E {
   }
 
   contacts(): ContactInfo[] {
-    return this.data.contacts.map(({ identity, sender, name, said, timer, shots, request, look, avatar, hide, tor, pin, notify, voice }) => ({
+    return this.data.contacts.map(({ identity, sender, name, said, phone, phoneHeard, phoneNo, timer, shots, request, look, avatar, hide, tor, pin, notify, voice }) => ({
       identity,
       sender,
       // The name this chat gives them, or else the one they go by.
       name: name || said || '',
       ownName: name,
       said: said ?? '',
+      ...(phoneHeard ? { smsApp: phoneHeard.s } : {}),
+      ...(phoneOffered({ phone, phoneHeard, phoneNo, request }) ? { phoneOffer: phoneHeard!.n } : {}),
       timer,
       shots: shots === true,
       request,
@@ -2293,8 +2327,43 @@ export class E2E {
     return this.run(async () => {
       if (phone && !/^\+?\d{3,20}$/.test(phone)) throw new Error(t('That is not a phone number.'));
       if (!this.find(identity)) return;
+      // Linked by hand: it stays whatever they say of their own (`phoneLinked`).
       const contacts = this.data.contacts.map((c) =>
-        c.identity === identity ? { ...c, phone } : phone && c.phone === phone ? { ...c, phone: '' } : c,
+        c.identity === identity ? { ...withoutLink(c), phone } : phone && c.phone && sameNumber(c.phone, phone) ? withoutLink(c) : c,
+      );
+      await this.save({ ...this.data, contacts });
+    });
+  }
+
+  // A contact once their message came, as it says the number they give (`pn`): kept as they said
+  // it, and offered to the owner to link (phoneOffer), never linked by itself, as a linked number
+  // takes its SMS into their chat and is where SMS when nothing else works goes, at the owner's
+  // cost. A number linked as the one they gave (`phoneLinked`) goes when they take it back; one
+  // linked by hand stays whatever they say.
+  private phonedIn(contact: Contact, message: Message): Contact {
+    const said = message.pn;
+    if (said === undefined) return contact;
+    const { phoneHeard: _heard, ...rest } = contact;
+    const heard = said.n ? { ...rest, phoneHeard: { n: said.n, s: said.s } } : rest;
+    if (said.n || !contact.phoneLinked) return heard;
+    const { phoneLinked: _linked, ...unlinked } = heard;
+    return { ...unlinked, phone: '' };
+  }
+
+  /** Links the number a contact gave (ContactInfo.phoneOffer), or with false does not and leaves it
+   *  unoffered. A number linked to another contact moves to them, as when linked by hand. */
+  answerPhone(identity: string, link: boolean): Promise<void> {
+    return this.run(async () => {
+      const contact = this.find(identity);
+      const given = contact?.phoneHeard?.n;
+      if (!contact || !given) return;
+      if (!link) {
+        await this.save(this.withContact({ ...contact, phoneNo: given }));
+        return;
+      }
+      const { phoneNo: _no, ...rest } = contact;
+      const contacts = this.data.contacts.map((c) =>
+        c.identity === identity ? { ...rest, phone: given, phoneLinked: true as const } : c.phone && sameNumber(c.phone, given) ? withoutLink(c) : c,
       );
       await this.save({ ...this.data, contacts });
     });
@@ -2961,7 +3030,7 @@ export class E2E {
       const { timer, timerAt } = contact;
       const once = text ? lasts : 0;
       const signal = text ? null : call;
-      const { ns: tellsNostr = false, nm: tellsName = false, made, ...keyed } = (!text && keys ? this.keysFor(contact) : null) ?? {};
+      const { ns: tellsNostr = false, nm: tellsName = false, pn: tellsPhone = false, made, ...keyed } = (!text && keys ? this.keysFor(contact) : null) ?? {};
       // The key this chat reads their texts on Nostr with, made the first time it is told them.
       if (tellsNostr && nostrRelays() && !contact.nostr) {
         contact = { ...contact, nostr: await newNostrKey() };
@@ -2997,6 +3066,7 @@ export class E2E {
         ...(ns !== undefined ? { ns } : {}),
         ...shotsSaid(contact),
         ...(tellsName ? { nm: this.myName() } : {}),
+        ...(tellsPhone ? { pn: this.myPhone() ?? { n: '', s: false } } : {}),
         rf,
       };
       // Writing, reacting, pinning or calling accepts a request; telling them only what came or was read never does.
@@ -3005,6 +3075,7 @@ export class E2E {
       if (made !== undefined) this.prekeysSealed.set(identity, made);
       if (tellsNostr) this.nostrSealed.set(identity, this.nostrSaid(contact));
       if (tellsName) this.nameSealed.set(identity, this.myName());
+      if (tellsPhone) this.phoneSealed.set(identity, this.phoneKey());
       const { packets: [packet], sender, relay, relayKey, spare, first, copies, through, torChat } = sealed;
       // Words go through Nostr when they said they read there, and this chat does too (lib/nostr.ts),
       // after a first packet the relay has still to take, in the same wrap: not what is sent for
@@ -3622,13 +3693,50 @@ export class E2E {
   // What of this account a contact is still to be given, in a message of its own: its newest
   // prekeys, and its device list with its bundle, whose key signed it (`ak`, `dl`); and where this
   // chat reads on Nostr, should that have changed since it last told them (`ns`, made in `seal`).
-  // And the name this chat goes by, should it have changed since it last told them (`nm`).
+  // And the name this chat goes by, should it have changed since it last told them (`nm`), and so
+  // its phone number (`pn`).
   // `made`: when the prekeys in `ak` were made, for keysGiven, not said to them.
-  private keysFor(contact: Contact): { ak?: string; made?: number; dl?: DeviceList; ns?: true; nm?: true } | null {
+  private keysFor(contact: Contact): { ak?: string; made?: number; dl?: DeviceList; ns?: true; nm?: true; pn?: true } | null {
     const keys = this.prekeysFor(contact);
     const ns = this.nostrDue(contact);
     const nm = this.nameDue(contact);
-    return keys || ns || nm ? { ...keys, ...(ns ? { ns: true as const } : {}), ...(nm ? { nm: true as const } : {}) } : null;
+    const pn = this.phoneDue(contact);
+    return keys || ns || nm || pn ? { ...keys, ...(ns ? { ns: true as const } : {}), ...(nm ? { nm: true as const } : {}), ...(pn ? { pn: true as const } : {}) } : null;
+  }
+
+  // Whether a contact is to be told the phone number this chat gives, or that it gives none any
+  // more: as the name (nameDue), once it changed since it last told them.
+  private phoneDue(contact: Contact): boolean {
+    // Not to an Erevos that ignores it (`pw`): it is told once theirs reads it.
+    if (this.data.own || this.link?.through || contact.request || !contact.phones || !contact.conversations[0]) return false;
+    return (contact.phoneSaid ?? '') !== this.phoneKey();
+  }
+
+  // The number this chat gives and its SMS app as one word, to see whether it changed; '' for none.
+  private phoneKey(): string {
+    const mine = this.myPhone();
+    return mine ? `${mine.n}${mine.s ? ' sms' : ''}` : '';
+  }
+
+  /** The phone number this chat lets its contacts have, with whether Erevos is the SMS app here; null for none. */
+  myPhone(): PhoneSaid | null {
+    return this.data.myPhone ?? null;
+  }
+
+  /** Lets this chat's contacts have a phone number, null for none: each contact it accepted is told
+   *  with the next look (keysDue). Only a space's own chats are given one (app/sms-settings.tsx). */
+  setMyPhone(phone: PhoneSaid | null): Promise<void> {
+    return this.run(async () => {
+      if (phone?.n && !isPhoneNumber(phone.n)) throw new Error(t('Write the number with its country code, like +30 691 234 5678.'));
+      const { myPhone: _phone, ...rest } = this.data;
+      await this.save({ ...rest, ...(phone?.n ? { myPhone: { n: phone.n, s: phone.s } } : {}) });
+    });
+  }
+
+  /** Says whether Erevos is the SMS app here now, should it have changed, with the number it gives. */
+  async smsAppIs(app: boolean): Promise<void> {
+    const mine = this.myPhone();
+    if (mine && mine.s !== app) await this.setMyPhone({ ...mine, s: app });
   }
 
   // Whether a contact is to be told the name this chat goes by, or that it has none any more: once
@@ -3737,8 +3845,11 @@ export class E2E {
       const named = this.nameSealed.get(identity);
       this.nameSealed.delete(identity);
       const name = named !== undefined ? { nameSaid: named } : {};
+      const phoned = this.phoneSealed.get(identity);
+      this.phoneSealed.delete(identity);
+      const phone = phoned !== undefined ? { phoneSaid: phoned } : {};
       const given = made !== undefined ? { bundleSent: Math.max(contact?.bundleSent ?? 0, made) } : {};
-      if (contact && (made !== undefined || sealed || said !== undefined || named !== undefined)) await this.save(this.withContact({ ...contact, ...given, ...list, ...nostr, ...name }));
+      if (contact && (made !== undefined || sealed || said !== undefined || named !== undefined || phoned !== undefined)) await this.save(this.withContact({ ...contact, ...given, ...list, ...nostr, ...name, ...phone }));
     });
   }
 
@@ -4110,6 +4221,8 @@ export class E2E {
       ...(qa ? { qa } : {}),
       // Whether their Erevos reads packed messages, as their latest message says.
       ...((takes ? message.zp : known?.packs) ? { packs: true as const } : {}),
+      // Whether their Erevos reads the number this chat gives, as their latest message says.
+      ...((takes ? message.pw : known?.phones) ? { phones: true as const } : {}),
       ...(known?.told ? { told: known.told } : {}),
       ...(heard && this.ownAge ? { onNew: this.ownAge } : known?.onNew ? { onNew: known.onNew } : {}),
       // What is known of their devices stays with them. Added again on their side, saying where
@@ -4156,9 +4269,14 @@ export class E2E {
       // may come from a phone that lost the one this chat goes by: it is told again.
       ...(known?.said ? { said: known.said } : {}),
       ...(known?.nameSaid !== undefined && stale ? { nameSaid: known.nameSaid } : {}),
+      // So the number they gave, and the one this chat gave them, as the name.
+      ...(known?.phoneHeard ? { phoneHeard: known.phoneHeard } : {}),
+      ...(known?.phoneLinked ? { phoneLinked: true as const } : {}),
+      ...(known?.phoneNo ? { phoneNo: known.phoneNo } : {}),
+      ...(known?.phoneSaid !== undefined && stale ? { phoneSaid: known.phoneSaid } : {}),
     };
     const learned = this.partOf(contact) ? await this.heardOf(contact, message) : {};
-    const { contact: next, twice } = tookIn(this.seenIn(namedIn({ ...contact, ...learned }, message), message), message, this.link?.through === true);
+    const { contact: next, twice } = tookIn(this.seenIn(this.phonedIn(namedIn({ ...contact, ...learned }, message), message), message), message, this.link?.through === true);
     const kept = { ...this.withContact(next), seen: [...this.data.seen, id].slice(-MAX_SEEN) };
     if (welcomed) {
       const invited = (kept.invited ?? []).filter((i) => i.hi !== welcomed.hi);
@@ -4534,6 +4652,8 @@ export class E2E {
         nostrTo: message.ns === undefined || !takes ? contact.nostrTo : message.ns || undefined,
         // Whether their Erevos reads packed messages, as their latest message says.
         packs: takes ? message.zp === true || undefined : contact.packs,
+        // Whether their Erevos reads the number this chat gives, as their latest message says.
+        phones: takes ? message.pw === true || undefined : contact.phones,
       };
     }
     const chains = packet ? withChain(contact.chains, packet) : undefined;
@@ -4541,7 +4661,7 @@ export class E2E {
     const account = !given && (!way || direct);
     const renewed = account && !way ? await this.startedAgain(updated, message) : null;
     const learned = account && this.partOf(updated) ? await this.heardOf(updated, message) : null;
-    const { contact: took, twice } = tookIn(this.seenIn(namedIn({ ...updated, ...renewed, ...learned }, message), message), message, this.link?.through === true);
+    const { contact: took, twice } = tookIn(this.seenIn(this.phonedIn(namedIn({ ...updated, ...renewed, ...learned }, message), message), message), message, this.link?.through === true);
     const next = withShots(cameThrough(took, message), timing.shots);
     await this.save(this.withContact(next));
     if (next.list && next.list.n !== contact.list?.n) await this.retryUnverified(contact.identity);

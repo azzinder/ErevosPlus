@@ -149,7 +149,7 @@ import { loadWatched, rewatchLost, unwatchPocket, wasWatchedQueue, watchPocket }
 import { keepPlace, keepsPlace } from '../lock/hidden-keep';
 import { isRingedQueue, loadRinged, moveRingPocket, ringPocket, unringPocket } from '../lock/hidden-ring';
 import { CAN_COLLECT, importFromChat } from '../lib/collection-import';
-import { useModules } from '../lib/modules';
+import { moduleOn, useModules } from '../lib/modules';
 import { hiddenPlaceOpen } from '../lock/collection-data';
 import { hiddenHolder, POCKETS } from '../lock/sealed-file';
 import { openOwnSticker, type OwnSticker, type StickerPlace } from '../lock/sticker-data';
@@ -4234,6 +4234,17 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     const identity = peer.slice(CONTACT_PREFIX.length);
     setNameDraft(contacts.find((c) => c.identity === identity)?.ownName ?? '');
     setRenaming(peer);
+  }
+
+  // The number a contact gave, linked to them with one tap, or not offered again (lib/e2e.ts answerPhone).
+  async function answerPhone(identity: string, link: boolean) {
+    if (!e2e) return;
+    try {
+      await e2e.answerPhone(identity, link);
+      setContacts(e2e.contacts());
+    } catch (error) {
+      setNote(errorText(error));
+    }
   }
 
   async function acceptRequest(peer: string) {
@@ -8353,6 +8364,23 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                 </Row>
               </View>
             ))
+          : null}
+        {/* Only where a linked number does something: on a phone with SMS, never in hidden chats. */}
+        {selectedContact && e2e && !hiddenKey && !e2e.onLinkedDevice() && smsPacketsReady() && moduleOn('sms')
+          ? contacts
+              .filter((c) => c.phoneOffer && `${CONTACT_PREFIX}${c.identity}` === selectedContact)
+              .map((c) => (
+                <View key={`phone-${c.identity}`} style={styles.panel}>
+                  <Text>{t('{name} gave you their phone number: {number}', { name: label(selectedContact, contacts), number: c.phoneOffer! })}</Text>
+                  <Text variant="caption" tone="muted">
+                    {t('Linked, their SMS show in this chat, and SMS when nothing else works reaches them, at what your plan charges for SMS. Link it only if you know it is theirs.')}
+                  </Text>
+                  <Row wrap>
+                    <TextButton title={t('Link')} onPress={() => void answerPhone(c.identity, true)} />
+                    <TextButton title={t('No')} onPress={() => void answerPhone(c.identity, false)} />
+                  </Row>
+                </View>
+              ))
           : null}
         {searching !== null ? (
           <Row style={styles.searchBar}>

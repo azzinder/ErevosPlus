@@ -553,17 +553,22 @@ Telefone mit einem älteren {=Erevos} finden deins, und deins sie, wie bisher.
 
 ## Über LoRa-Funk {#lora}
 
-Mit einem Meshtastic-LoRa-Funkgerät, das per Bluetooth mit dem Telefon verbunden ist, erreicht Erevos ein Erevos mit
+Mit einem Meshtastic-LoRa-Funkgerät, das per Bluetooth oder USB-C-Kabel mit dem Telefon verbunden ist, erreicht Erevos ein Erevos mit
 einem Funkgerät im selben Mesh, kilometerweit entfernt, ohne Internet: direkt oder über die Meshtastic-Funkgeräte
 dazwischen. Es ist aus, solange du kein Funkgerät einstellst, und nur auf Android.
 
-1. Richte das Funkgerät zuerst in der Meshtastic-App ein, vor allem seine **Region**: Ohne sie sendet es nichts.
-   Schließe dann die Meshtastic-App oder trenne sie dort: Ein Funkgerät verbindet sich immer nur mit einer App.
+1. Schalte das Funkgerät in der Nähe des Telefons ein, oder schließe es mit einem USB-C-Kabel an das Telefon an, das
+   es auch mit Strom versorgt. Am Kabel wird nichts gekoppelt: Android fragt, ob Erevos das Funkgerät benutzen darf;
+   hake **Immer** an, sonst fragt es jedes Mal neu, wenn das Funkgerät neu startet. Ist die Meshtastic-App mit dem
+   Funkgerät verbunden, trenne sie dort zuerst: Ein Funkgerät verbindet sich immer nur mit einer App.
 2. Öffne **Einstellungen** → **Server und Netze** → **LoRa-Funk**, tippe auf **Mein Funkgerät finden**, lies, was dort
    steht, und tippe auf dein Funkgerät, wenn es erscheint. Ein noch nicht gekoppeltes Funkgerät fragt nach seiner PIN:
    Sie steht auf dem Bildschirm des Funkgeräts, oder sie ist 123456.
-3. Dein Kontakt macht dasselbe mit seinem, im selben Mesh: dieselbe Region und derselbe erste Kanal.
-4. Schreib wie immer. Wenn der Server nicht erreichbar und kein Telefon in der Nähe ist, geht ein Text über LoRa, und
+3. Ein neues Funkgerät hat keine **Region** und sendet ohne sie nichts: Wähle sie unter **Einstellungen des
+   Funkgeräts**, auf demselben Bildschirm. Erevos bietet zuerst die an, auf die die Spracheinstellungen des Telefons deuten: Prüfe, ob es das Land
+   ist, in dem du bist (EU_868 in ganz Europa).
+4. Dein Kontakt macht dasselbe mit seinem, im selben Mesh: dieselbe Region und derselbe erste Kanal.
+5. Schreib wie immer. Wenn der Server nicht erreichbar und kein Telefon in der Nähe ist, geht ein Text über LoRa, und
    die Zeile unter dem Chat sagt es.
 
 - **Nur Text, und langsam:** Eine Nachricht geht in Stücken von etwa 220 Bytes, jedes eine oder zwei Sekunden in der
@@ -591,6 +596,17 @@ dazwischen. Es ist aus, solange du kein Funkgerät einstellst, und nur auf Andro
 - **Es bleibt verbunden**, solange Erevos läuft, und verbindet sich von selbst wieder, wenn das Funkgerät wieder in
   Reichweite kommt. **LoRa ausschalten** gibt dem Funkgerät seine Rolle und sein GPS zurück, wenn es verbunden ist,
   trennt es dann und vergisst es. Versteckte Chats gehen nie über LoRa.
+- **Einstellungen des Funkgeräts:** neben der Region **Weiterleitungen** (wie oft eine Nachricht von den Funkgeräten
+  weitergegeben werden darf, üblich 3), **Leistung** (**Höchste erlaubte**, oder **Geringer**, was den Akku des
+  Funkgeräts schont und weniger weit zu hören ist) und **Senden** (aus hört das Funkgerät nur zu). Jede wird auf dem
+  Bildschirm in einfachen Worten erklärt. Das Funkgerät startet mit jeder Änderung neu und verbindet sich von selbst
+  wieder. Seine Kanäle bleiben in der Meshtastic-App.
+- **Per Kabel:** So verbinden sich Funkgeräte, deren USB ihr eigener serieller Anschluss ist, etwa das Heltec T114, das
+  RAK4631 und ESP32-S3-Boards; andere verbinden sich per Bluetooth. Am Kabel geht nichts über die Verbindung über die
+  Luft. Wird ein Funkgerät angeschlossen, bietet Android an, Erevos auf seinem LoRa-Bildschirm zu öffnen; es kann das
+  auch bei anderen Boards derselben Hersteller anbieten, dort genügt **Abbrechen**.
+- **Die Firmware des Funkgeräts** wird nicht in Erevos aktualisiert: Nimm die App Mesh+ (auf F-Droid) oder die
+  Meshtastic-App, und verbinde das Funkgerät danach wieder mit Erevos.
 
 **Warum:** Was ein Meshtastic-Funkgerät über sich selbst sagt, geht im Klartext an jeden, der kilometerweit entfernt
 zuhört: Sein Name und wo es ist könnten zeigen, wo du bist, und das Funkgerät mit dir in Verbindung bringen, also hält
@@ -1655,6 +1671,13 @@ Versteckte Chats und Computer haben das nicht.
   der Nähe aus, solange Erevos im Hintergrund ist, die dritte lässt auch das Telefon schlafen, sodass Erevos etwa einmal
   pro Minute am Server nachschaut und eine Nachricht oder ein Anruf ein bis zwei Minuten zu spät kommen kann.
 - **Und leichter Schlaf:** eine vierte Stufe dort, zwischen **Und Telefone in der Nähe** und **Und Schlaf**. Das Telefon darf schlafen, aber Erevos lässt sein Warten am Server offen, sodass das, was ankommt, das Telefon weckt und eine Nachricht oder ein Anruf weiterhin sofort kommt, wo Netz und Android es zulassen; Erevos schaut außerdem alle paar Minuten von selbst nach. Sie ist neu und noch nicht auf vielen Telefonen erprobt: Kommen Nachrichten damit verspätet, wähle eine andere.
+- **Wenn Android es beendet:** Android kann Erevos im Hintergrund trotzdem beenden, etwa wenn das Handy zu wenig
+  Speicher hat. Erevos hält seine Schlüssel nur, solange ein Bereich offen ist, und kann dann nicht von selbst wieder
+  starten: Eine leise Mitteilung sagt „Von Android beendet“, mit dem Grund, den Android nannte, in Kürze, und nichts
+  kommt, bis du es öffnest. Ab Android 11 sagt dieselbe Stelle unter **Einstellungen** → **Benachrichtigungen** → **Im
+  Hintergrund** auch, wann es zuletzt geschah und warum, wie Android es festhielt, einen Monat lang. Nichts davon
+  verlässt das Handy. Hatte das Handy zu wenig Speicher, hilft es, andere Apps zu schließen; ist Erevos abgestürzt, sag
+  uns, wann.
 - **Die Zahl auf dem Symbol:** Mit **Neue Nachrichten melden** bleibt die Meldung, wenn du Erevos mit ungelesenen
   Nachrichten in den Chats und Gruppen des offenen Bereichs verlässt, ohne Ton stehen und sagt, wie viele es sind, mit
   denen, die sie danach meldet; sie geht, solange Erevos sichtbar ist, und kommt wieder, wenn du es verlässt, bis du
@@ -3258,6 +3281,15 @@ nichts geht**.
   versteckte Daten-SMS für Erevos, die keine SMS-App zeigt, und nichts davon bleibt in den SMS des Telefons.
 - **Welchen Weg sie nahm:** Halte die Nachricht gedrückt: Ihr Menü sagt **Per SMS gesendet** oder **Per SMS gekommen**.
   **✓✓** kommt, sobald der Server oder Nostr wieder erreichbar ist: Keine SMS geht von selbst zurück.
+- **Deine Nummer für deine Erevos-Kontakte:** Unter **Einstellungen** → **Telefon und SMS** → **SMS** → **SMS, wenn
+  sonst nichts geht** gib deine Nummer mit Ländervorwahl ein (etwa +49 151 2345 6789) und tippe auf **Meine Nummer
+  meinen Erevos-Kontakten geben**. Nur mit diesem Ja von dir gibt Erevos deine Nummer verschlüsselt an jeden deiner
+  Erevos-Kontakte, auch an die, die du später hinzufügst oder annimmst, und sagt, ob Erevos deine SMS-App ist. Nie an
+  eine Nachrichtenanfrage, nie aus versteckten Chats. Jeder sieht sie in eurem Chat, als Zeile mit **Verknüpfen** und
+  **Nein**: Verknüpft wird sie nur mit seinem Tippen, denn eine verknüpfte Nummer holt ihre SMS in diesen Chat,
+  und dorthin geht SMS, wenn sonst nichts geht, zu dem, was sein Tarif berechnet. **Meine Nummer nicht mehr geben**
+  lässt ihre Handys die Verknüpfung aufheben, doch wer sie gesehen hat, kann sie behalten haben. Jeder von ihnen gibt
+  seine nur mit seinem eigenen Ja.
 
 **Warum:** SMS erreichen ein Telefon ganz ohne Internet, wo immer es ein Mobilfunknetz gibt. Aber sie kosten Geld und
 verraten dem Mobilfunkanbieter, wer mit wem spricht, was Erevos sonst verbirgt; darum ist SMS der letzte Weg, und nur,
@@ -3436,9 +3468,11 @@ auf einem kleinen Telefon zeigt sie nur diesen Titel, und ein Tippen darauf öff
   aus) sie auch dort funktionieren: Eine Kopie der Nummern, ohne Namen, liegt dann auf dem Handy außerhalb des
   Bereichs, und wer das entsperrte Handy hält, kann sie anrufen. Immer nur ein Bereich. Sie kann zeigen, dass es den
   Bereich gibt: Wer einen anderen Bereich von dir sieht, findet, dass die Tasten Nummern anrufen, die nicht zu jenem
-  Bereich gehören. Die Kopie wird gelöscht, wenn das Telefon wieder hinter das Passwort kommt, wenn ein Backup
-  wiederhergestellt wird, wenn die Sperre ausgeschaltet wird und wenn ein zweites Passwort entfernt oder neu
-  festgelegt wird, während ein anderer Bereich offen ist; schalte sie dann wieder ein.
+  Bereich gehören. Die Kopie wird gelöscht, wenn das Telefon wieder hinter das Passwort kommt, wenn die Sperre
+  ausgeschaltet wird und wenn ein zweites Passwort entfernt oder neu festgelegt wird, während ein anderer Bereich offen
+  ist; schalte sie dann wieder ein. Ein Backup hält nur fest, für welchen Bereich sie ist, nie die Nummern: Nach einer
+  Wiederherstellung schreibt dieser Bereich die Kopie neu, sobald er sich öffnet. Eine Taste ohne Nummer zeigt beim
+  Halten, wo man sie einschaltet.
 - **Anrufeinstellungen:** Unter **Telefon** → **Einstellungen** öffnen die **Anrufeinstellungen** die eigenen
   Bildschirme von Android für das, was dein Anbieter von den Anrufen jeder SIM verwaltet: **Umleitung, Anklopfen und
   deine Nummer** und **Mailbox-Nummer**; bei zwei SIMs tippe zuerst die SIM an. Unter **Deinen Anbieter fragen**

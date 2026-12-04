@@ -550,17 +550,22 @@ avec un {=Erevos} plus ancien trouvent le vôtre, et le vôtre les trouve, comme
 
 ## Par une radio LoRa {#lora}
 
-Avec une radio LoRa Meshtastic connectée au téléphone par Bluetooth, Erevos joint un autre Erevos qui a une radio sur le
+Avec une radio LoRa Meshtastic connectée au téléphone en Bluetooth ou par un câble USB-C, Erevos joint un autre Erevos qui a une radio sur le
 même mesh, à des kilomètres, sans internet : directement, ou par les radios Meshtastic entre les deux. C’est désactivé
 tant que tu ne configures pas de radio, et sur Android seulement.
 
-1. Configure d’abord la radio dans l’app Meshtastic, sa **région** avant tout : sans région, elle n’émet rien. Puis
-   ferme l’app Meshtastic, ou déconnecte-la là-bas : une radio ne se connecte qu’à une app à la fois.
+1. Allume la radio près du téléphone, ou branche-la au téléphone avec un câble USB-C, qui l’alimente aussi. Par câble,
+   rien n’est appairé : Android demande si Erevos peut utiliser la radio ; coche **Toujours**, sinon il redemande à
+   chaque redémarrage de la radio. Si l’app Meshtastic est reliée à la radio, déconnecte-la d’abord : une radio se
+   relie à une seule app à la fois.
 2. Ouvre **Réglages** → **Serveur et réseaux** → **Radio LoRa**, appuie sur **Trouver ma radio**, lis ce qui est dit, et
    appuie sur ta radio quand elle apparaît. Une radio pas encore appairée demande son code PIN : il s’affiche sur
    l’écran de la radio, ou c’est 123456.
-3. Ton contact fait de même avec la sienne, sur le même mesh : la même région et le même premier canal.
-4. Écris comme d’habitude. Quand le serveur est injoignable et qu’aucun téléphone n’est proche, un texte part par LoRa,
+3. Une radio neuve n’a pas de **région**, et sans elle n’émet rien : choisis-la dans **Réglages de la radio**, sur le
+   même écran. Erevos propose d’abord celle qu’indiquent les réglages de langue du téléphone : vérifie que c’est le pays
+   où tu es (EU_868 dans toute l’Europe).
+4. Ton contact fait de même avec la sienne, sur le même mesh : la même région et le même premier canal.
+5. Écris comme d’habitude. Quand le serveur est injoignable et qu’aucun téléphone n’est proche, un texte part par LoRa,
    et la ligne sous la discussion le dit.
 
 - **Du texte seulement, et lentement :** un message part en morceaux d’environ 220 octets, chacun une seconde ou deux
@@ -587,6 +592,17 @@ tant que tu ne configures pas de radio, et sur Android seulement.
 - **Elle reste connectée** tant qu’Erevos tourne, et se reconnecte toute seule quand la radio revient à portée.
   **Désactiver LoRa** rend à la radio son rôle et son GPS, si elle est connectée, puis la déconnecte et l’oublie. Les
   discussions masquées ne passent jamais par LoRa.
+- **Réglages de la radio :** en plus de la région, **Relais** (combien de fois un message peut être retransmis par les
+  radios, 3 en général), **Puissance** (**Maximale autorisée**, ou **Plus faible**, qui économise la batterie de la
+  radio et s’entend moins loin) et **Émission** (désactivée, la radio écoute seulement). Chacun est expliqué en mots
+  simples à l’écran. La radio redémarre à chaque changement et se relie toute seule. Ses canaux restent dans l’app
+  Meshtastic.
+- **Par câble :** se relient ainsi les radios dont l’USB est leur propre port série, comme la Heltec T114, la RAK4631
+  et les cartes ESP32-S3 ; les autres se relient en Bluetooth. Par câble, rien de la liaison ne passe par les ondes.
+  Quand une radio est branchée, Android propose d’ouvrir Erevos, sur son écran LoRa ; il peut le proposer aussi pour
+  d’autres cartes des mêmes fabricants, où **Annuler** suffit.
+- **Le firmware de la radio** ne se met pas à jour dans Erevos : utilise l’app Mesh+ (sur F-Droid) ou l’app
+  Meshtastic, puis relie de nouveau la radio à Erevos.
 
 **Pourquoi :** ce qu’une radio Meshtastic dit d’elle-même part en clair, vers quiconque écoute à des kilomètres : son
 nom et sa position pourraient montrer où tu es et relier la radio à toi, donc Erevos la fait taire sauf si tu choisis
@@ -1634,6 +1650,13 @@ chiffré{~, pas plus qu’un SMS ordinaire}. Les discussions masquées et les or
   qu’Erevos regarde le serveur environ une fois par minute et qu’un message ou un appel peut avoir une ou deux minutes de
   retard.
 - **Et le sommeil léger :** un quatrième choix à cet endroit, entre **Et les téléphones proches** et **Et le sommeil**. Le téléphone peut dormir, mais Erevos laisse ouverte son attente au serveur, si bien que ce qui arrive réveille le téléphone et qu’un message ou un appel arrive toujours aussitôt là où le réseau et Android le permettent ; Erevos regarde aussi de lui-même toutes les quelques minutes. Il est nouveau et pas encore essayé sur beaucoup de téléphones : si les messages arrivent en retard avec lui, choisis-en un autre.
+- **Quand Android le ferme :** Android peut encore fermer Erevos en arrière-plan, par exemple quand le téléphone manque
+  de mémoire. Erevos ne garde ses clés que tant qu’un espace est ouvert, il ne peut donc pas redémarrer seul : une
+  notification discrète dit « Fermé par Android », avec en bref la raison donnée par Android, et rien n’arrive tant que
+  tu ne l’ouvres pas. Sous Android 11 et ultérieur, le même endroit, **Réglages** → **Notifications** → **En
+  arrière-plan**, dit aussi quand c’est arrivé la dernière fois et pourquoi, tel qu’Android l’a gardé, pendant un mois.
+  Rien de cela ne quitte le téléphone. Si le téléphone manquait de mémoire, fermer d’autres applis aide ; si Erevos a
+  planté, dis-nous quand.
 - **Le nombre sur l’icône :** avec **Signaler les nouveaux messages** activé, quand tu quittes Erevos avec des messages
   non lus dans les discussions et groupes de l’espace ouvert, la notification reste, sans son, et dit combien, avec ceux
   qu’elle signale ensuite ; elle part tant qu’Erevos est affiché, et revient quand tu le quittes, jusqu’à ce que tu les
@@ -3227,6 +3250,13 @@ ne marche**.
   des SMS de données cachés pour Erevos, qu’aucune app SMS n’affiche, et rien n’en reste dans les SMS du téléphone.
 - **Par où il est passé :** reste appuyé sur le message : son menu dit **Envoyé par SMS** ou **Arrivé par SMS**.
   **✓✓** arrive dès que le serveur ou Nostr sont de nouveau joignables : aucun SMS ne repart tout seul.
+- **Ton numéro pour tes contacts Erevos :** dans **Réglages** → **Téléphone et SMS** → **SMS** → **SMS quand rien
+  d’autre ne marche**, tape ton numéro avec son indicatif pays (comme +33 6 12 34 56 78) et touche **Donner mon numéro à
+  mes contacts Erevos**. Avec ce seul oui de ta part, Erevos donne ton numéro, chiffré, à chacun de tes contacts Erevos,
+  et à ceux que tu ajoutes ou acceptes plus tard, et dit si Erevos est ton app SMS. Jamais à une demande de message, ni
+  depuis les discussions cachées. Chacun le voit dans votre discussion, sur une ligne avec **Associer** et **Non** : seul son toucher l’associe, car un numéro associé amène ses SMS dans cette discussion et c’est là que
+  va le SMS quand rien d’autre ne marche, au prix de son forfait. **Ne plus donner mon numéro** fait que leurs
+  téléphones le dissocient, mais qui l’a vu peut l’avoir gardé. Chacun d’eux ne donne le sien qu’avec son propre oui.
 
 **Pourquoi :** les SMS atteignent un téléphone sans aucun internet, partout où il y a un réseau mobile. Mais ils
 coûtent de l’argent et disent à l’opérateur qui parle à qui, ce qu’Erevos cache sinon ; c’est pourquoi le SMS est le
@@ -3404,9 +3434,10 @@ montre que ce titre, et appuyer dessus ouvre les **Réglages** du Téléphone.
   fait marcher là aussi : une copie des numéros, sans leurs noms, est alors gardée sur le téléphone hors de l’espace,
   et qui tient le téléphone déverrouillé peut les appeler. Un espace à la fois. Elle peut montrer que l’espace
   existe : qui voit un autre de tes espaces trouve que les touches appellent des numéros qui ne sont pas de cet
-  espace-là. La copie est supprimée quand le Téléphone repasse derrière le mot de passe, quand une sauvegarde est
-  restaurée, quand le verrou est désactivé, et quand un second mot de passe est supprimé ou défini de nouveau alors
-  qu’un autre espace est ouvert ; rallume-la alors.
+  espace-là. La copie est supprimée quand le Téléphone repasse derrière le mot de passe, quand le verrou est désactivé,
+  et quand un second mot de passe est supprimé ou défini de nouveau alors qu’un autre espace est ouvert ; rallume-la
+  alors. Une sauvegarde ne garde que l’espace concerné, jamais les numéros : après une restauration, cet espace
+  réécrit la copie dès qu’il s’ouvre. Maintenir une touche sans numéro montre où l’activer.
 - **Réglages d’appel :** sous **Téléphone** → **Réglages**, **Réglages d’appel** ouvre les écrans d’Android lui-même
   pour ce que ton opérateur garde des appels de chaque SIM : **Renvoi, double appel et ton numéro** et **Numéro de
   messagerie vocale** ; avec deux SIM, appuie d’abord sur la SIM. Sous **Demander à ton opérateur**, chaque bouton

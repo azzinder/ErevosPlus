@@ -2755,6 +2755,90 @@ t('the name a chat goes by reaches its accepted contacts once, encrypted, and sh
   assert.equal(reopened.myName(), 'Bob');
 });
 
+t('the number a chat gives reaches its accepted contacts only with its yes, and is linked there only with their tap (#106)', async () => {
+  const alice = await chat('space', 0);
+  const bob = await chat('space', 1);
+  const { identity: bobId } = await alice.e2e.addContact(bob.code, alice.from);
+  const hello = message(await bob.e2e.receive(alice.e2e.pending()[0].first));
+  await alice.e2e.firstSent(bobId);
+  const aliceId = hello.identity;
+  const kept = () => alice.e2e.contacts().find((c) => c.identity === bobId)!;
+  const linked = () => alice.e2e.phones().find((p) => p.identity === bobId)?.phone ?? '';
+  const tell = async () => {
+    const told = await bob.e2e.seal(aliceId, '', bob.from, { keys: true });
+    await bob.e2e.keysGiven(aliceId);
+    await alice.e2e.receive(told.packet);
+  };
+  // Nothing is given without his yes; only a number with its country code.
+  assert.equal(bob.e2e.myPhone(), null);
+  await assert.rejects(bob.e2e.setMyPhone({ n: '69 not', s: true }));
+  await assert.rejects(bob.e2e.setMyPhone({ n: '6911111111', s: true }));
+  await assert.rejects(bob.e2e.setMyPhone({ n: '+112', s: true }));
+  await bob.e2e.setMyPhone({ n: '+306911111111', s: false });
+  assert.equal(bob.e2e.keysDue().includes(aliceId), false);
+  message(await alice.e2e.receive((await bob.e2e.seal(aliceId, 'hi', bob.from)).packet));
+  assert.equal(bob.e2e.keysDue().includes(aliceId), true);
+  await tell();
+  assert.equal(bob.e2e.keysDue().includes(aliceId), false);
+  // Offered to her, never linked by itself.
+  assert.equal(linked(), '');
+  assert.equal(kept().phoneOffer, '+306911111111');
+  assert.equal(kept().smsApp, false);
+  // She says no: not offered again, until he gives another.
+  await alice.e2e.answerPhone(bobId, false);
+  assert.equal(kept().phoneOffer, undefined);
+  assert.equal(linked(), '');
+  // Erevos made the SMS app there: said once more.
+  await bob.e2e.smsAppIs(true);
+  assert.equal(bob.e2e.keysDue().includes(aliceId), true);
+  await tell();
+  assert.equal(kept().smsApp, true);
+  assert.equal(kept().phoneOffer, undefined);
+  // A new number is offered; she links it with one tap.
+  await bob.e2e.setMyPhone({ n: '+306922222222', s: true });
+  await tell();
+  assert.equal(linked(), '');
+  assert.equal(kept().phoneOffer, '+306922222222');
+  await alice.e2e.answerPhone(bobId, true);
+  assert.equal(linked(), '+306922222222');
+  assert.equal(kept().phoneOffer, undefined);
+  // Another one later changes nothing until she taps again.
+  await bob.e2e.setMyPhone({ n: '+306933333333', s: true });
+  await tell();
+  assert.equal(linked(), '+306922222222');
+  assert.equal(kept().phoneOffer, '+306933333333');
+  await alice.e2e.answerPhone(bobId, true);
+  // Taken back: the one linked as his goes.
+  await bob.e2e.setMyPhone(null);
+  await tell();
+  assert.equal(linked(), '');
+  assert.equal(kept().smsApp, undefined);
+  assert.equal(kept().phoneOffer, undefined);
+  // One she linked by hand stays, even when he gives the same and takes it back (ν3).
+  await alice.e2e.linkPhone(bobId, '+30 694 444 4444'.replace(/ /g, ''));
+  await bob.e2e.setMyPhone({ n: '+306944444444', s: true });
+  await tell();
+  assert.equal(kept().phoneOffer, undefined);
+  await bob.e2e.setMyPhone(null);
+  await tell();
+  assert.equal(linked(), '+306944444444');
+  // Linked by tap, a number another contact had moves, in whichever form it was written.
+  const carol = await chat('space', 2);
+  const { identity: carolId } = await alice.e2e.addContact(carol.code, alice.from);
+  await alice.e2e.linkPhone(carolId, '6966666666');
+  await alice.e2e.linkPhone(bobId, '');
+  await bob.e2e.setMyPhone({ n: '+306966666666', s: true });
+  await tell();
+  assert.equal(alice.e2e.phones().find((p) => p.identity === carolId)?.phone, '6966666666');
+  assert.equal(kept().phoneOffer, '+306966666666');
+  await alice.e2e.answerPhone(bobId, true);
+  assert.equal(alice.e2e.phones().find((p) => p.identity === carolId), undefined);
+  assert.equal(linked(), '+306966666666');
+  // It is kept as the chat is.
+  const reopened = await E2E.open('space', 1, bob.key);
+  assert.deepEqual(reopened.myPhone(), { n: '+306966666666', s: true });
+});
+
 test("a chat's Details say where its new conversation stands: what is still to happen, or when this phone last started one or gave its keys", () => {
   const now = new Date(2026, 11, 2, 12, 0).getTime();
   const at = (h: number, m: number) => new Date(2026, 11, 2, h, m).getTime();

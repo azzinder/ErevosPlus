@@ -523,17 +523,22 @@ e il tuo loro, come prima.
 
 ## Con una radio LoRa {#lora}
 
-Con una radio LoRa Meshtastic collegata al telefono via Bluetooth, Erevos raggiunge un altro Erevos con una radio sulla
+Con una radio LoRa Meshtastic collegata al telefono via Bluetooth o con un cavo USB-C, Erevos raggiunge un altro Erevos con una radio sulla
 stessa mesh, a chilometri di distanza, senza internet: direttamente, o attraverso le radio Meshtastic che stanno in
 mezzo. È disattivato finché non imposti una radio, e solo su Android.
 
-1. Prima configura la radio nell’app Meshtastic, soprattutto la sua **regione**: senza, non trasmette nulla. Poi
-   chiudi l’app Meshtastic, o scollegala da lì: una radio si collega a un’app alla volta.
+1. Accendi la radio vicino al telefono, oppure collegala al telefono con un cavo USB-C, che la alimenta anche. Via cavo
+   non si abbina nulla: Android chiede se Erevos può usare la radio; spunta **Sempre**, altrimenti lo chiede di nuovo
+   ogni volta che la radio si riavvia. Se l’app Meshtastic è collegata alla radio, scollegala prima da lì: una radio si
+   collega a una sola app per volta.
 2. Apri **Impostazioni** → **Server e reti** → **Radio LoRa**, tocca **Trova la mia radio**, leggi quello che dice, e
    tocca la tua radio quando appare. Una radio non ancora associata chiede il suo PIN: appare sullo schermo della radio,
    oppure è 123456.
-3. Il tuo contatto fa lo stesso con la sua, sulla stessa mesh: la stessa regione e lo stesso primo canale.
-4. Scrivi come sempre. Quando il server non è raggiungibile e nessun telefono è vicino, un testo va via LoRa,
+3. Una radio nuova non ha una **regione**, e senza non trasmette nulla: sceglila in **Impostazioni della radio**, nella
+   stessa schermata. Erevos propone prima quella indicata dalle impostazioni della lingua del telefono: controlla che sia il
+   paese in cui ti trovi (EU_868 in tutta Europa).
+4. Il tuo contatto fa lo stesso con la sua, sulla stessa mesh: la stessa regione e lo stesso primo canale.
+5. Scrivi come sempre. Quando il server non è raggiungibile e nessun telefono è vicino, un testo va via LoRa,
    e la riga sotto la chat lo dice.
 
 - **Solo testo, e lentamente:** un messaggio va in pezzi di circa 220 byte, ognuno un secondo o due in onda, e la legge
@@ -558,6 +563,16 @@ mezzo. È disattivato finché non imposti una radio, e solo su Android.
 - **Resta collegata** mentre Erevos è in funzione, e si ricollega da sola quando la radio torna a portata. **Disattiva
   LoRa** restituisce alla radio il suo ruolo e il GPS, se è collegata, poi la scollega e la dimentica. Le chat nascoste
   non passano mai via LoRa.
+- **Impostazioni della radio:** oltre alla regione, **Salti** (quante volte le radio possono passarsi un messaggio, di
+  solito 3), **Potenza** (**Massima consentita**, o **Più bassa**, che risparmia la batteria della radio e si sente
+  meno lontano) e **Trasmissione** (spenta, la radio ascolta soltanto). Ognuna è spiegata con parole semplici sullo
+  schermo. La radio si riavvia a ogni modifica e si ricollega da sola. I suoi canali restano nell’app Meshtastic.
+- **Via cavo:** si collegano così le radio il cui USB è la loro porta seriale, come la Heltec T114, la RAK4631 e le
+  schede ESP32-S3; le altre si collegano via Bluetooth. Via cavo, niente del collegamento passa via etere.
+  Quando colleghi una radio, Android propone di aprire Erevos, sulla sua schermata LoRa; può proporlo anche per altre
+  schede degli stessi produttori, dove basta **Annulla**.
+- **Il firmware della radio** non si aggiorna in Erevos: usa l’app Mesh+ (su F-Droid) o l’app Meshtastic, poi
+  ricollega la radio a Erevos.
 
 **Perché:** quello che una radio Meshtastic dice di sé va in chiaro, a chiunque ascolti a chilometri di distanza: il
 suo nome e dove si trova potrebbero mostrare dove sei e collegare la radio a te, quindi Erevos la tiene in silenzio a
@@ -1553,6 +1568,12 @@ computer non ce l’hanno.
   se Android li chiede, **Continua anche col risparmio batteria** e **Mostra le chiamate sulla schermata di
   blocco**. Sotto, **Solo lo spreco** (predefinito), **E i telefoni vicini** e **E il sonno** stabiliscono quanta batteria risparmia in secondo piano: la seconda spegne anche le radio per i telefoni vicini finché Erevos è in secondo piano, la terza lascia dormire anche il telefono, così Erevos guarda il server circa una volta al minuto e un messaggio o una chiamata può arrivare con uno o due minuti di ritardo.
 - **E il sonno leggero:** una quarta scelta lì, tra **E i telefoni vicini** ed **E il sonno**. Il telefono può dormire, ma Erevos lascia aperta la sua attesa al server, così ciò che arriva sveglia il telefono e un messaggio o una chiamata arriva ancora subito dove la rete e Android lo consentono; Erevos guarda anche da solo ogni pochi minuti. È nuova e non ancora provata su molti telefoni: se con essa i messaggi arrivano in ritardo, scegline un’altra.
+- **Quando Android lo chiude:** Android può comunque chiudere Erevos in background, per esempio quando il telefono ha
+  poca memoria. Erevos tiene le sue chiavi solo finché uno spazio è aperto, quindi allora non può ripartire da solo: una
+  notifica discreta dice «Chiuso da Android», con in breve il motivo dato da Android, e non arriva nulla finché non lo
+  apri. Da Android 11 in poi, lo stesso punto in **Impostazioni** → **Notifiche** → **In background** dice anche quando
+  è successo l’ultima volta e perché, come Android l’ha conservato, per un mese. Nulla di ciò lascia il telefono. Se il
+  telefono aveva poca memoria, chiudere altre app aiuta; se Erevos si è bloccato, dicci quando.
 - **Il numero sull’icona:** con **Avvisa dei nuovi messaggi** attivo, quando esci da Erevos con messaggi non letti
   nelle chat e nei gruppi dello spazio aperto, la notifica resta, senza suono, e dice quanti sono, con quelli che
   segnala dopo; se ne va mentre Erevos è visibile, e torna quando lo lasci, finché non li hai letti. Non conta i
@@ -3085,6 +3106,14 @@ tutti i contatti**), o per uno solo nei **Dettagli** della sua chat → **SMS qu
   del telefono.
 - **Da dove è passato:** tieni premuto il messaggio: il suo menu dice **Inviato via SMS** o **Arrivato via SMS**. **✓✓**
   arriva appena server o Nostr sono di nuovo raggiungibili: nessun SMS torna indietro da solo.
+- **Il tuo numero per i tuoi contatti Erevos:** in **Impostazioni** → **Telefono e SMS** → **SMS** → **SMS quando
+  nient’altro funziona**, scrivi il tuo numero con il prefisso del paese (come +39 312 345 6789) e tocca **Dai il mio
+  numero ai miei contatti Erevos**. Solo con quel tuo sì, Erevos dà il tuo numero, cifrato, a ognuno dei tuoi contatti
+  Erevos, e a quelli che aggiungi o accetti più avanti, e dice se Erevos è la tua app SMS. Mai a una richiesta di
+  messaggi, né dalle chat nascoste. Ognuno lo vede nella vostra chat, in una riga con **Collega** e **No**: solo il
+  suo tocco lo collega, perché un numero collegato porta i suoi SMS in quella chat ed è lì che va l’SMS quando
+  nient’altro funziona, al costo del suo piano. **Smetti di dare il mio numero** fa sì che i loro telefoni lo
+  scolleghino, ma chi l’ha visto può averlo tenuto. Ognuno di loro dà il suo solo con il proprio sì.
 
 **Perché:** gli SMS raggiungono un telefono senza alcun internet, ovunque ci sia una rete mobile. Ma costano e dicono
 all’operatore chi parla con chi, cosa che altrimenti Erevos nasconde; per questo l’SMS è l’ultima strada, e solo quando
@@ -3256,8 +3285,9 @@ telefono piccolo mostra solo quel titolo, e toccarlo apre le **Impostazioni** de
   copia dei numeri, senza i nomi, resta allora sul telefono fuori dallo spazio, e chi tiene il telefono sbloccato può
   chiamarli. Uno spazio alla volta. Può mostrare che lo spazio esiste: chi vede un altro tuo spazio trova che i tasti
   chiamano numeri che non sono di quello spazio. La copia viene cancellata quando il Telefono torna dietro la
-  password, quando si ripristina un backup, quando si disattiva il blocco e quando una seconda password viene rimossa
-  o impostata di nuovo con un altro spazio aperto; riattivala allora.
+  password, quando si disattiva il blocco e quando una seconda password viene rimossa o impostata di nuovo con un altro
+  spazio aperto; riattivala allora. Un backup tiene solo di quale spazio è, mai i numeri: dopo un ripristino, quello
+  spazio riscrive la copia appena si apre. Tenere premuto un tasto senza numero mostra dove attivarla.
 - **Impostazioni chiamate:** in **Telefono** → **Impostazioni**, **Impostazioni chiamate** apre le schermate di
   Android stesso per ciò che il tuo operatore tiene delle chiamate di ogni SIM: **Inoltro, avviso e il tuo numero**
   e **Numero di segreteria**; con due SIM, tocca prima la SIM. In **Chiedi al tuo operatore**, ogni pulsante compone

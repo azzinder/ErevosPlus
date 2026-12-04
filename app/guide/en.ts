@@ -490,16 +490,21 @@ and yours them, as before.
 
 ## Over a LoRa radio {#lora}
 
-With a Meshtastic LoRa radio linked to the phone by Bluetooth, Erevos reaches Erevos with a radio on the same mesh,
+With a Meshtastic LoRa radio linked to the phone by Bluetooth or a USB-C cable, Erevos reaches Erevos with a radio on the same mesh,
 kilometres away, with no internet: straight, or through the Meshtastic radios between. It is off unless you set a
 radio, and on Android only.
 
-1. Set up the radio in the Meshtastic app first, its **region** above all: without one it sends nothing. Then close
-   the Meshtastic app, or disconnect it there: a radio links to one app at a time.
+1. Turn the radio on near the phone, or plug it into the phone with a USB-C cable, which also powers it. On a cable
+   nothing is paired: Android asks whether Erevos may use the radio; tick **Always**, or it asks again each time the
+   radio restarts. If the Meshtastic app is linked to the radio, disconnect it there first: a radio links to one app at
+   a time.
 2. Open **Settings** → **Server and networks** → **LoRa radio**, tap **Find my radio**, read what it says, and tap
    your radio when it shows. A radio not paired yet asks for its PIN: it shows on the radio's screen, or is 123456.
-3. Your contact does the same with theirs, on the same mesh: the same region and the same first channel.
-4. Write as always. When the server cannot be reached and no phone is near, a text goes over LoRa,
+3. A new radio has no **region**, and sends nothing without one: choose it under **The radio's settings**, on the same
+   screen. Erevos offers first the one the phone's language settings point to: check that it is the country you are in
+   (EU_868 all over Europe).
+4. Your contact does the same with theirs, on the same mesh: the same region and the same first channel.
+5. Write as always. When the server cannot be reached and no phone is near, a text goes over LoRa,
    and the line under the chat says so.
 
 - **Only text, and slowly:** a message goes in pieces of about 220 bytes, each a second or two on the air, and the law
@@ -523,6 +528,16 @@ radio, and on Android only.
 - **It stays linked** while Erevos runs, and links again by itself when the radio comes back in reach. **Turn LoRa
   off** gives the radio back its role and GPS, if it is linked, then unlinks it and forgets it. Hidden chats never go
   over LoRa.
+- **The radio's settings:** besides the region, **Hops** (how many times a message may be passed on by the radios, 3
+  as usual), **Power** (**Most allowed**, or **Lower**, which saves the radio's battery and is heard less far) and
+  **Transmitting** (off, the radio only listens). Each is said in plain words on the screen. The radio restarts with
+  each change, and links again by itself. Its channels stay in the Meshtastic app.
+- **By cable:** radios whose USB is their own serial port link this way, such as the Heltec T114, the RAK4631 and
+  ESP32-S3 boards; others link by Bluetooth. Over a cable, nothing about the link goes over the air. When a radio is
+  plugged in, Android offers to open Erevos, on its LoRa screen; it may offer it for other boards of the same makers
+  too, where **Cancel** is enough.
+- **The radio's firmware** is not updated in Erevos: use the Mesh+ app (on F-Droid) or the Meshtastic app, then link
+  the radio to Erevos again.
 
 **Why:** what a Meshtastic radio says of itself goes in the clear, to anyone listening kilometres away: its name and
 where it is could show where you are and tie the radio to you, so Erevos keeps it quiet unless you choose otherwise.
@@ -1429,6 +1444,12 @@ call goes over the phone company's network and is not encrypted{~, as a plain SM
   notice**, which goes for while Erevos shows too. There too, if Android asks for them, **Keep running on battery** and **Show calls over the lock
   screen**. Below them, **Only the waste** (the default), **And nearby phones** and **And sleep** choose how much battery it spares in the background: the second also turns off the radios for phones nearby while Erevos is in the background, the third also lets the phone sleep, so Erevos looks at the server about once a minute, and a message or a call can be a minute or two late.
 - **And light sleep:** a fourth choice there, between **And nearby phones** and **And sleep**. The phone may sleep, but Erevos leaves its wait at the server open, so what comes wakes the phone and a message or a call still comes at once where the network and Android allow it; Erevos also looks by itself every few minutes. It is new and not tried on many phones yet: if messages come late with it, choose another.
+- **When Android closes it:** Android may still close Erevos in the background, when the phone is short of memory, say.
+  Erevos keeps its keys only while a space is open, so it cannot start again by itself then: a quiet notice says "Closed
+  by Android", with the reason Android gave in short, and nothing comes until you open it. On Android 11 and later the
+  same place in **Settings** → **Notifications** → **In the background** also says when it last happened and why, as
+  Android kept it, for a month. Nothing of it leaves the phone. If it says the phone was short of memory, closing other
+  apps helps; if Erevos crashed, tell us when.
 - **The number on the icon:** with **Say a message came** on, when you leave Erevos with messages not read in the open
   space's chats and groups, the notice stays, without sound, and says how many, with those it tells of after; it goes
   while Erevos shows, and comes back as you leave it, until you have read them. Messages in a muted chat are not
@@ -2861,6 +2882,14 @@ for one in their chat's **Details** → **SMS when nothing else works**.
   SMS for Erevos, which no SMS app shows, and nothing of them is kept in the phone's SMS.
 - **Which way it went:** hold the message: its menu says **Went by SMS** or **Came by SMS**. **✓✓** comes once the
   server or Nostr can be reached again: no SMS goes back by itself.
+- **Your number for your Erevos contacts:** under **Settings** → **Phone and SMS** → **SMS** → **SMS when nothing else
+  works**, type your number with its country code (like +30 691 234 5678) and tap **Give my number to my Erevos
+  contacts**. With that yes of yours only, Erevos gives your number, encrypted, to each of your Erevos contacts, and to
+  those you add or accept later, and says whether Erevos is your SMS app. Never to a message request, nor from hidden
+  chats. Each of them sees it in your chat, as a line with **Link** and **No**: only their tap links it, as a
+  linked number takes its SMS into that chat and is where SMS when nothing else works goes, at what their plan charges.
+  **Stop giving my number** has their phones unlink it, though whoever saw it may have kept it. Each of them gives
+  theirs only with their own yes.
 
 **Why:** SMS reach a phone with no internet at all, wherever there is a mobile network. But they cost money and tell
 the phone company who talks to whom, which Erevos otherwise hides, so SMS is the last way, and only when you choose it.
@@ -3019,9 +3048,10 @@ that title, and tapping it opens the Phone's **Settings**.
   dial work with Erevos locked** (off at first) lets it work there too: a copy of the numbers, without their names, is
   then kept on the phone outside the space, so anyone holding the unlocked phone can call them. One space at a time.
   It can show that the space exists: someone shown another space of yours finds the keys calling numbers that are not
-  that space's. The copy is deleted when the Phone goes back behind the password, when a backup is restored, when the
-  lock is turned off, and when a second password is removed or set again while another space is open; turn it on again
-  then.
+  that space's. The copy is deleted when the Phone goes back behind the password, when the lock is turned off, and when
+  a second password is removed or set again while another space is open; turn it on again then. A backup keeps only
+  which space it is for, never the numbers: after a restore, that space writes the copy again when it opens. Holding a
+  key with no number shows where to turn it on.
 - **Call settings:** under **Phone** → **Settings**, **Call settings** opens Android's own screens for what your
   phone company keeps of each SIM's calls: **Forwarding, waiting and your number**, and **Voicemail number**; with
   two SIMs, tap the SIM first. Under **Ask your phone company**, each button dials the network's code (**Check**

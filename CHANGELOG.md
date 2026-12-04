@@ -12,6 +12,31 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Why Android closed Erevos**: the notice that says Android closed it in the background gives the reason Android
+  kept, in short, and the background settings say when it last happened and why, for a month, from Android 11's
+  ApplicationExitInfo; nothing leaves the phone (`ExitReasons.kt`, `Notices.kt`, `app/lib/exit-reason.ts`,
+  `app/app/security.tsx`).
+- **Your number for your Erevos contacts**: with the owner's yes, under SMS when nothing else works, a space gives its
+  number (with its country code) to its accepted Erevos contacts whose Erevos reads it (`pw`), encrypted, with whether
+  Erevos is its SMS app (`pn`); each links it only with a tap in the chat (`phoneOffer`, `answerPhone`), and the SMS
+  card of Ways says whose phone lacks Erevos as its SMS app (`app/lib/e2e.ts`,
+  `app/lock/e2e-data.ts`, `app/app/sms-settings.tsx`, `app/app/chat.tsx`, `app/lib/ways.ts`).
+- **Speed dial with Erevos locked comes back after a restore**: a backup now keeps which space the locked copy of the
+  numbers is for, never the numbers, and that space writes the copy again when it opens behind the password; a key
+  with no number says where to turn it on; a copy kept by 3.0.0-rc.8 gets its feed too (`app/lib/phone-open.ts`,
+  `app/lib/phone-sims.ts`, `app/lock/backup.ts`).
+- **LoRa radios on a USB-C cable**: a Meshtastic radio now also links to the phone with a USB-C cable, as the
+  Heltec T114 and RAK4631 do: nothing is paired, nothing about the link goes over the air, and the phone powers the
+  radio. **Find my radio** shows radios on the cable beside those found by Bluetooth. Android asks whether Erevos may
+  use the radio; with **Always** ticked it does not ask again after the radio restarts, and plugging the radio in
+  opens Erevos on its LoRa screen. Radios with a separate USB
+  chip (CP210x, CH340) still link by Bluetooth (`modules/erevos-radio/.../UsbMeshLink.kt`).
+- **The LoRa radio's settings in Erevos**: the LoRa screen sets a new radio's region itself, the one the phone's
+  language settings point to offered first, with a word to check that it is the country you are in (never read
+  from the network), so the Meshtastic app is no longer needed for it. A new region also sets the power to the most it
+  allows and turns transmitting on, as Meshtastic's own app does. **Hops**, **Power** (**Most allowed** or
+  **Lower**) and **Transmitting** are set there too, each said in plain words. The guide says to update a radio's
+  firmware with Mesh+ or the Meshtastic app (`app/lora.tsx`, `lib/lora-region.ts`, `lib/meshtastic.ts`).
 - **The guide's first section says what Erevos is now**: **What Erevos is** tells, in all eight languages, of
   the four parts, talk, keep, control and appearance, with the three ways of being seen, the Collection and its
   Cards, the hidden space and chats, the backup and your own server. Erevos Lite's guide speaks only of talking
@@ -114,6 +139,19 @@ and 0.1.15 never came out.
   above. A group's "removed" word is now read with the group key's X25519 side, as Session's apps write it, on the
   phone too (`Session.kt` `kicked`); before, only the members list told a removed member. Checks in
   `checks/desktop-session.check.ts`.
+
+- **Each server gives its numbers to the LPHL Panel**: the server now writes, once a minute, how many phones are
+  connected, messages, notifications and call traffic, and keeps one line a day for 90 days, only numbers, never who
+  (`crates/erevos-relay/src/status.rs`). `deploy/relay/erevos-status` adds the machine, the backup and the certificates.
+- **Open places change without a restart**: the six open-place settings are read again while the server runs, and
+  `erevos-relay open-settings` sets or resets them (`crates/erevos-relay/src/open.rs`).
+- **All three servers from one page of the Panel**: `deploy/relay/erevos-panel` runs, for one SSH key that can run only
+  it, the server's tasks: restart, settings (never the secrets) that go back by themselves if the server does not
+  start, phones and invites, coupons, certificates, backup and restore, and the switch to the next version and back
+  (`deploy/relay/README.md`, **A panel on another machine**).
+- **The Panel sees each whole server**: `erevos-panel status` also gives the machine as the Panel shows it, the same
+  for every server: the call traffic live and over 24 hours and 7 days, the firewall, the keys against the newest
+  backup, the backups, the errors and the phones' lines without their hashes (`deploy/relay/erevos-status`).
 
 ## 3.1.0-rc.8 (2026-12-02)
 
