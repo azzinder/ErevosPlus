@@ -60,7 +60,7 @@ the move, the other brings it in at its first start ([Moving between them](docs/
 
 | | |
 |---|---|
-| **Erevos, all of it** | Chats and calls with no phone number, email or account, nearby with no internet, hidden spaces, a panic button, your own server, the encrypted Collection, and the phone, SMS and contacts apps. |
+| **Erevos, all of it** | A private digital safe and a private way to talk: chats and calls with no phone number, email or account, SPEED, ANONYMOUS or INVISIBLE, nearby with no internet, hidden spaces, a panic button, your own server, the encrypted Collection with its camera and Cards, your own Immich, and the phone, SMS and contacts apps. |
 | **Telegram** | Your own account, through TDLib, Telegram's own library. |
 | **Messenger** | Your Facebook Messenger chats. |
 | **Signal** | Your Signal account, linked to your phone's Signal or registered in Erevos+, with calls. |
@@ -79,7 +79,7 @@ networks their friends use. Your Erevos contacts get Erevos's own protection; yo
 network gives them.
 
 If you want only Erevos's own chats, the plain [Erevos](https://github.com/azzinder/Erevos) is smaller and does
-less, on more platforms.
+less, on more platforms, and Erevos Lite is only its messages and calls.
 
 ## Get it
 
