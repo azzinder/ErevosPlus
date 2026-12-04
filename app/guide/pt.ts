@@ -2744,7 +2744,8 @@ privadas como o NIP-17 pede. Não é o [Pelo Nostr](#nostr), que leva as convers
   **Só por Tor** as mostra só quando o Tor está ligado, e senão com um toque; **Com um toque** não busca nenhuma antes
   de você tocá-la. **Prévias de links** liga ou desliga os cartões. Nada é buscado enquanto o feed não aparece, uma foto
   é mantida só enquanto a sua publicação aparece, e nenhuma é guardada; a que não vem mostra **Mostrar a foto** para
-  tentar de novo. Só endereços na internet são buscados, nunca um deste telefone ou da sua rede doméstica.
+  tentar de novo: um toque busca-a de novo na hora e, se ainda não vier, diz porquê, como **Mostrar a
+  pré-visualização** no cartão de um link. Só endereços na internet são buscados, nunca um deste telefone ou da sua rede doméstica.
   Sob uma publicação Nostr: **Responder** escreve uma resposta, **Compartilhar de novo** a mostra aos seus seguidores
   (pergunta antes), o coração a curte, e a seta compartilha um link para ela. Seus três pontos: **Copiar texto**, as
   **Publicações públicas** de quem a escreveu, **Enviar mensagem**, e **Revogar** para uma publicação sua. Toque numa

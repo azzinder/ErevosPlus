@@ -2639,7 +2639,8 @@ privatne poruke kako traži NIP-17. To nije [Preko Nostra](#nostr), koji prenosi
   preko Tora** ih prikazuje samo kad je Tor uključen, a inače na dodir; **Na dodir** ne donosi nijednu prije nego je
   dodirnete. **Pregledi linkova** uključuju ili isključuju kartice. Ništa se ne donosi dok se feed ne vidi, fotografija
   se drži samo dok se vidi njena objava, i nijedna se ne čuva; ona koja ne stigne prikazuje **Prikaži fotografiju** za
-  novi pokušaj. Donose se samo adrese na internetu, nikad adresa ovog telefona ili vaše kućne mreže.
+  novi pokušaj: dodir je odmah ponovo donosi i, ako opet ne stigne, kaže zašto, kao **Prikaži pregled** za karticu
+  linka. Donose se samo adrese na internetu, nikad adresa ovog telefona ili vaše kućne mreže.
   Ispod Nostr objave: **Odgovori** piše odgovor, **Podijeli ponovo** je pokazuje vašim pratiocima (prvo pita), srce je
   označava da vam se sviđa, a strelica dijeli vezu na nju. Njene tri tačke: **Kopiraj tekst**, **Javne objave** onoga ko
   ju je pisao, **Pošaljite poruku**, i **Povuci** za vlastitu objavu. Dodirnite objavu da se otvori s brojem onih kojima

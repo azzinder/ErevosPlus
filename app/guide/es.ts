@@ -2763,7 +2763,8 @@ privados como pide NIP-17. No es [A través de Nostr](#nostr), que lleva los cha
   este espacio; **Solo por Tor** las muestra solo cuando Tor está activado, y si no, al tocar; **Al tocar** no trae
   ninguna antes de que la toques. **Vistas previas de enlaces** activa o desactiva las tarjetas. No se trae nada
   mientras el feed no se ve, una foto se guarda solo mientras se ve su publicación, y ninguna se almacena; la que no
-  llega muestra **Mostrar la foto** para intentarlo de nuevo. Solo se traen direcciones de internet, nunca una de este
+  llega muestra **Mostrar la foto** para intentarlo de nuevo: un toque la trae otra vez al momento y, si sigue sin
+  llegar, dice por qué, como **Mostrar la vista previa** con la tarjeta de un enlace. Solo se traen direcciones de internet, nunca una de este
   teléfono ni de tu red doméstica.
   Bajo una publicación de Nostr: **Responder** escribe una respuesta, **Compartir de nuevo** la muestra a tus seguidores
   (antes pregunta), el corazón le da Me gusta, y la flecha comparte un enlace a ella. Sus tres puntos: **Copiar texto**,

@@ -2907,7 +2907,8 @@ discussions propres à Erevos.
   est activé dans cet espace ; **Seulement par Tor** les affiche seulement quand Tor est activé, et sinon sur appui ;
   **Sur appui** n’en récupère aucune avant que tu l’appuies. **Aperçus des liens** active ou coupe les cartes. Rien n’est
   récupéré tant que le fil ne s’affiche pas, une photo n’est gardée que tant que sa publication s’affiche, et aucune
-  n’est enregistrée ; celle qui ne vient pas montre **Afficher la photo** pour réessayer. Seules sont récupérées des
+  n’est enregistrée ; celle qui ne vient pas montre **Afficher la photo** pour réessayer : un toucher la récupère aussitôt et, si elle ne vient toujours pas, dit
+  pourquoi, comme **Afficher l’aperçu** pour la carte d’un lien. Seules sont récupérées des
   adresses sur internet, jamais une de ce téléphone ni de ton réseau domestique.
   Sous une publication Nostr : **Répondre** écrit une réponse, **Partager à nouveau** la montre à tes abonnés (il demande
   d’abord), le cœur l’aime, et la flèche partage un lien vers elle. Ses trois points : **Copier le texte**, les

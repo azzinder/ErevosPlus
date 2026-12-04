@@ -2568,7 +2568,8 @@ NIP-17 asks. It is not [Through Nostr](#nostr), which carries Erevos's own chats
   that someone opened it. **Always** shows them at once, through Tor when Tor is on in this space; **Only through
   Tor** shows them only when Tor is on, and otherwise on a tap; **On a tap** fetches none before you tap it. **Link
   previews** switches the cards. Nothing is fetched while the feed is not shown, a photo is held only while its post
-  shows, and none is kept; one that does not come shows **Show the photo** to try again. Only addresses out on the
+  shows, and none is kept; one that does not come shows **Show the photo** to try again: a tap fetches it again at once and, should it still not come, says why, as
+  **Show the preview** does for a link's card. Only addresses out on the
   internet are fetched, never one of this phone or your home network.
   Under a Nostr post: **Answer** writes an answer, **Share again** shows the post to your followers (it asks first),
   the heart likes it, and the arrow shares a link to it. Its three dots: **Copy text**, the writer's **Public posts**,

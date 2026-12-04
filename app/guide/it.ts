@@ -2779,7 +2779,8 @@ privati come chiede NIP-17. Non è [Tramite Nostr](#nostr), che porta le chat pr
   tramite Tor** le mostra solo quando Tor è attivo, altrimenti con un tocco; **Con un tocco** non ne prende nessuna prima
   che la tocchi. **Anteprime dei link** attiva o disattiva le schede. Non si prende nulla finché il feed non si vede, una
   foto è tenuta solo finché si vede il suo post, e nessuna è salvata; quella che non arriva mostra **Mostra la foto** per
-  riprovare. Si prendono solo indirizzi su internet, mai uno di questo telefono o della tua rete di casa.
+  riprovare: un tocco la riprende subito e, se ancora non arriva, dice perché, come **Mostra l’anteprima** per la
+  scheda di un link. Si prendono solo indirizzi su internet, mai uno di questo telefono o della tua rete di casa.
   Sotto un post Nostr: **Rispondi** scrive una risposta, **Condividi di nuovo** lo mostra ai tuoi follower (chiede
   prima), il cuore gli mette Mi piace, e la freccia condivide un link ad esso. I suoi tre puntini: **Copia il testo**, i
   **Post pubblici** di chi l’ha scritto, **Invia un messaggio**, e **Ritira** per un tuo post. Tocca un post per aprirlo

@@ -46,7 +46,7 @@ import { morePosts, withoutMine, withReaction, type FeedPost, type PostReaction 
 import { POLL_LASTS, pollOpen, withMyVote, type PollCount } from '../lib/nostr-polls';
 import { CAN_TAKE_PHOTOS, pickPhoto } from '../lib/pick-photo';
 import { photoUri, releaseUri } from '../lib/photo-uri';
-import { publicCard, publicPhoto, fetchesByItself, setPublicIpAsk, type FetchWhy, type LinkCard } from '../lib/public-fetch';
+import { publicCard, publicPhoto, fetchesByItself, setPublicIpAsk, whyNotShown, type FetchWhy, type LinkCard } from '../lib/public-fetch';
 import { ipGate } from './ip-warning';
 import { matrixFeed, mergeFeed, type PublicItem, type PublicShow } from '../lib/public-feed';
 import { mediaIn, siteOf, type PublicImage, type PublicImages } from '../lib/public-media';
@@ -888,7 +888,7 @@ function Header({ name, sub, time, onName, onMore }: { name: string; sub?: strin
  * (`tappable`) when the feed does not by itself.
  */
 function Emoji({ code, url, mode, size = 20, tappable = true }: { code: string; url: string; mode: PublicImages | null; size?: number; tappable?: boolean }) {
-  const { held, state, tap } = useHeld((why) => publicPhoto(url, mode ?? 'tap', why), mode !== null && fetchesByItself(mode), url);
+  const { held, state, tap } = useHeld((why) => publicPhoto(url, mode ?? 'tap', why), mode !== null && fetchesByItself(mode), url, '');
   if (held) return <Image source={{ uri: held.uri }} style={{ width: size, height: size }} resizeMode="contain" accessibilityLabel={`:${code}:`} />;
   return (
     <Text onPress={tappable && mode !== null && state !== 'loading' ? tap : undefined} variant={size < 20 ? 'caption' : undefined}>
@@ -1213,11 +1213,13 @@ type Loader = (why: FetchWhy) => Promise<{ bytes: Uint8Array; mime: string }>;
 
 /**
  * A photo held while its row shows: `load` is asked as the row shows when `auto`, else only on a
- * tap. Its data: address is held here and let go when the row goes.
+ * tap. Its data: address is held here and let go when the row goes. One that did not come after a
+ * tap says why (`reason`), so a tap that fails again is not a tap that did nothing.
  */
-function useHeld(load: Loader, auto: boolean, id: string) {
+function useHeld(load: Loader, auto: boolean, id: string, site: string) {
   const [held, setHeld] = useState<{ uri: string; bytes: Uint8Array; mime: string } | null>(null);
   const [state, setState] = useState<'idle' | 'loading' | 'failed'>(auto ? 'loading' : 'idle');
+  const [reason, setReason] = useState<string | null>(null);
   const live = useRef(true);
   const uri = useRef<string | null>(null);
   const loader = useRef(load);
@@ -1225,6 +1227,7 @@ function useHeld(load: Loader, auto: boolean, id: string) {
 
   async function go(why: FetchWhy) {
     setState('loading');
+    setReason(null);
     try {
       const got = await loader.current(why);
       if (!live.current) return;
@@ -1232,8 +1235,10 @@ function useHeld(load: Loader, auto: boolean, id: string) {
       uri.current = photoUri(got.bytes, got.mime);
       setHeld({ uri: uri.current, bytes: got.bytes, mime: got.mime });
       setState('idle');
-    } catch {
-      if (live.current) setState('failed');
+    } catch (error) {
+      if (!live.current) return;
+      setState('failed');
+      if (why === 'tap') setReason(whyNotShown(error, site));
     }
   }
 
@@ -1246,12 +1251,12 @@ function useHeld(load: Loader, auto: boolean, id: string) {
       uri.current = null;
     };
   }, [auto, id]);
-  return { held, state, tap: () => void go('tap') };
+  return { held, state, reason, tap: () => void go('tap') };
 }
 
 function Photo({ id, load, auto, site, name, width, height }: { id: string; load: Loader; auto: boolean; site: string; name: string; width: number; height: number }) {
   const colors = useColors();
-  const { held, state, tap } = useHeld(load, auto, id);
+  const { held, state, reason, tap } = useHeld(load, auto, id, site);
   const [viewing, setViewing] = useState(false);
   const box = { width, height, borderRadius: radius.md };
   if (held) {
@@ -1286,9 +1291,16 @@ function Photo({ id, load, auto, site, name, width, height }: { id: string; load
           {t('Looking…')}
         </Text>
       ) : state === 'failed' ? (
-        <Text variant="label" tone="muted">
-          {t('Show the photo')}
-        </Text>
+        <>
+          <Text variant="label" tone="muted">
+            {t('Show the photo')}
+          </Text>
+          {reason ? (
+            <Text variant="caption" tone="muted" style={{ textAlign: 'center', paddingHorizontal: space.md }}>
+              {reason}
+            </Text>
+          ) : null}
+        </>
       ) : (
         <>
           <Text variant="bodyStrong" style={{ textAlign: 'center' }}>
@@ -1347,20 +1359,44 @@ function Card({ url, mode, width }: { url: string; mode: PublicImages; width: nu
   const [asked, setAsked] = useState(auto);
   const [failed, setFailed] = useState(false);
   const [round, setRound] = useState(0);
+  // A tapped one: "Looking…" while it is fetched, and why, should it not come.
+  const [busy, setBusy] = useState(false);
+  const [reason, setReason] = useState<string | null>(null);
   const why = useRef<FetchWhy>('show');
 
   useEffect(() => {
     if (!asked) return;
     let alive = true;
+    const tapped = why.current === 'tap';
     setFailed(false);
+    setReason(null);
+    setBusy(tapped);
     publicCard(url, mode, why.current)
-      .then((got) => alive && setCard(got))
-      .catch(() => alive && setFailed(true));
+      .then((got) => {
+        if (!alive) return;
+        setCard(got);
+        setBusy(false);
+      })
+      .catch((error: unknown) => {
+        if (!alive) return;
+        setFailed(true);
+        setBusy(false);
+        if (tapped) setReason(whyNotShown(error, siteOf(url)));
+      });
     return () => {
       alive = false;
     };
   }, [url, mode, asked, round]);
 
+  if (busy) {
+    return (
+      <View style={[styles.holder, { borderColor: colors.border, backgroundColor: colors.surfaceAlt, paddingVertical: space.md }]}>
+        <Text variant="caption" tone="muted">
+          {t('Looking…')}
+        </Text>
+      </View>
+    );
+  }
   if (!asked || failed) {
     return (
       <Pressable
@@ -1375,6 +1411,11 @@ function Card({ url, mode, width }: { url: string; mode: PublicImages; width: nu
         <Text variant="label" tone="muted">
           {failed ? t('Show the preview') : t('Tap to show a preview of {site}', { site: siteOf(url) })}
         </Text>
+        {failed && reason ? (
+          <Text variant="caption" tone="muted" style={{ textAlign: 'center', paddingHorizontal: space.md }}>
+            {reason}
+          </Text>
+        ) : null}
       </Pressable>
     );
   }

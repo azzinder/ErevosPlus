@@ -8,8 +8,8 @@
 // the space closes.
 
 export type FileCache = {
-  /** The file at `key`, fetched with `fetch` unless kept from before. */
-  get(key: string, fetch: () => Promise<Uint8Array>): Promise<Uint8Array>;
+  /** The file at `key`, fetched with `fetch` unless kept from before; `again`: asked for by its owner (a tap), so one that failed lately is fetched again. */
+  get(key: string, fetch: () => Promise<Uint8Array>, again?: boolean): Promise<Uint8Array>;
   clear(): void;
 };
 
@@ -46,9 +46,9 @@ export function pictureCache(most: number): FileCache {
   const going = new Map<string, Promise<Uint8Array>>();
   const failed = new Map<string, number>();
   return {
-    get(key, fetch) {
+    get(key, fetch, again = false) {
       const until = failed.get(key);
-      if (until !== undefined && until > Date.now()) return Promise.reject(new Error('Not fetched'));
+      if (!again && until !== undefined && until > Date.now()) return Promise.reject(new Error('Not fetched'));
       const already = going.get(key);
       if (already) return already;
       const now = files.get(key, fetch).then(

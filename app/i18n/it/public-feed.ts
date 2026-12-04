@@ -93,4 +93,8 @@ export const publicFeed: Record<string, string> = {
     "Tocca per l’anteprima di {site}",
   "No Nostr server took it. Try again in a while.":
     "Nessun server Nostr l’ha preso. Riprova tra un po’.",
+  "It did not come from {site}. Try again later.":
+    "Non è arrivato da {site}. Riprova più tardi.",
+  "It did not come. Try again later.":
+    "Non è arrivato. Riprova più tardi.",
 };

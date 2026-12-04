@@ -86,6 +86,11 @@ and 0.1.15 never came out.
   sends nothing; Telegram's fetched photos and files are deleted as the space closes, as
   Erevos+ quits, and at the next start after a crash. The guide's **On a computer**, **Telegram**, **Messenger**,
   **Signal** and **Session** say so in all eight languages (`desktop/`, `guide/*.ts`).
+- **Show the photo and Show the preview do something again** (#107): in the Public feed, a photo that had not come
+  was not fetched again for ten minutes, so tapping **Show the photo** did nothing; tapping **Show the preview** asked
+  again but showed nothing while it did. Now a tap fetches the photo again at once, the preview shows **Looking…**
+  while it is fetched, and if either still does not come it says why under it: Tor not ready, or that the site did not
+  send it (`components/public-feed.tsx`, `lib/public-fetch.ts`, `lib/file-cache.ts`).
 
 ### Under the hood
 

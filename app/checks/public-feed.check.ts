@@ -18,7 +18,7 @@ import type { NostrEvent } from '../lib/nostr-dm-net';
 import type { FeedPost } from '../lib/nostr-feed';
 import type { MatrixRoom, MatrixState } from '../lib/matrix';
 import type { HttpAnswer, HttpMethod } from '../lib/net-http';
-import { fetchesByItself, publicCard, publicPhoto, setPublicHttp, setPublicIpAsk } from '../lib/public-fetch';
+import { fetchesByItself, publicCard, publicPhoto, setPublicHttp, setPublicIpAsk, whyNotShown } from '../lib/public-fetch';
 import { isPublicRoom, matrixFeed, mergeFeed, roomServer } from '../lib/public-feed';
 import { fetchable, imageType, mediaIn, siteOf } from '../lib/public-media';
 
@@ -201,6 +201,34 @@ test('a photo or card fetched without Tor waits for the warning about the addres
     assert.equal(asks, 2);
   } finally {
     setPublicIpAsk(null);
+    setPublicHttp(null);
+  }
+});
+
+test('a photo that did not come is fetched again when tapped, and says why when it fails again (#107)', async () => {
+  let fails = true;
+  let calls = 0;
+  const way = async (): Promise<HttpAnswer> => {
+    calls += 1;
+    if (fails) throw new Error('Connection reset');
+    return { status: 200, bytes: JPEG };
+  };
+  setPublicHttp({ http: way, tor: way, through: () => true });
+  try {
+    await assert.rejects(publicPhoto('https://p.example/again.jpg', 'always', 'show'));
+    // By itself, one that failed is not asked again for a while.
+    await assert.rejects(publicPhoto('https://p.example/again.jpg', 'always', 'show'));
+    assert.equal(calls, 1);
+    // A tap asks again at once.
+    const error = await publicPhoto('https://p.example/again.jpg', 'always', 'tap').catch((e: unknown) => e);
+    assert.equal(calls, 2);
+    assert.equal(whyNotShown(error, 'p.example'), 'It did not come from p.example. Try again later.');
+    assert.equal(whyNotShown(new Error('Not fetched'), 'p.example'), null);
+    fails = false;
+    const got = await publicPhoto('https://p.example/again.jpg', 'always', 'tap');
+    assert.equal(got.mime, 'image/jpeg');
+    assert.equal(calls, 3);
+  } finally {
     setPublicHttp(null);
   }
 });

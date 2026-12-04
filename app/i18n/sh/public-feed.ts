@@ -93,4 +93,8 @@ export const publicFeed: Record<string, string> = {
     "Dodirni za pregled {site}",
   "No Nostr server took it. Try again in a while.":
     "Nijedan Nostr server je nije primio. Pokušaj ponovo za malo.",
+  "It did not come from {site}. Try again later.":
+    "Nije stiglo sa {site}. Pokušaj ponovo kasnije.",
+  "It did not come. Try again later.":
+    "Nije stiglo. Pokušaj ponovo kasnije.",
 };

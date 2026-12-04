@@ -93,4 +93,8 @@ export const publicFeed: Record<string, string> = {
     "Πάτα για προεπισκόπηση του {site}",
   "No Nostr server took it. Try again in a while.":
     "Κανένας server Nostr δεν την πήρε. Δοκίμασε ξανά σε λίγο.",
+  "It did not come from {site}. Try again later.":
+    "Δεν ήρθε από το {site}. Δοκίμασε ξανά αργότερα.",
+  "It did not come. Try again later.":
+    "Δεν ήρθε. Δοκίμασε ξανά αργότερα.",
 };

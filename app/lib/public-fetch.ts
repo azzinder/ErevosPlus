@@ -3,6 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { utf8Decode } from './crypto';
+import { t } from './i18n';
 import { pictureCache } from './file-cache';
 import { MAX_PAGE, pageInfo } from './link-preview';
 import { netHttp, netThroughTor, torOnlyHttp, type Http } from './net-http';
@@ -89,8 +90,20 @@ export async function publicPhoto(url: string, mode: PublicImages, why: FetchWhy
     if (answer.status < 200 || answer.status >= 300) throw new Error(`HTTP ${answer.status}`);
     if (!imageType(answer.bytes)) throw new Error('Not a photo');
     return answer.bytes;
-  });
+  }, why === 'tap');
   return { bytes, mime: imageType(bytes) ?? 'image/jpeg' };
+}
+
+/**
+ * What to say under a photo or card that did not come after a tap: Tor not ready as it is, else
+ * that the site did not send it; null when it was not asked for (turned down before the address
+ * could be seen), which needs no word.
+ */
+export function whyNotShown(error: unknown, site: string): string | null {
+  const message = error instanceof Error ? error.message : '';
+  if (message === 'Not fetched') return null;
+  if (message === t('Tor is not ready.')) return message;
+  return site ? t('It did not come from {site}. Try again later.', { site }) : t('It did not come. Try again later.');
 }
 
 /** A link's card: the page's site, title, a line about it and where its picture is. */

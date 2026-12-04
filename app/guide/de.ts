@@ -2935,7 +2935,8 @@ die private Nachrichten nach NIP-17 sendet. Das ist nicht [Über Nostr](#nostr),
   Tor in diesem Bereich an ist; **Nur über Tor** zeigt sie nur, wenn Tor an ist, sonst beim Antippen; **Beim Antippen**
   holt keines, bevor du es antippst. **Linkvorschau** schaltet die Karten. Solange der Feed nicht zu sehen ist, wird
   nichts geholt, ein Foto wird nur gehalten, solange sein Beitrag zu sehen ist, und keines wird gespeichert; ein Foto,
-  das nicht kommt, zeigt **Das Foto zeigen** zum erneuten Versuch. Geholt werden nur Adressen im Internet, nie eine
+  das nicht kommt, zeigt **Das Foto zeigen** zum erneuten Versuch: ein Tippen holt es sofort neu und sagt, warum, falls es wieder
+  nicht kommt, wie **Die Vorschau zeigen** bei der Karte eines Links. Geholt werden nur Adressen im Internet, nie eine
   dieses Telefons oder deines Heimnetzes.
   Unter einem Nostr-Beitrag: **Antworten** schreibt eine Antwort, **Erneut teilen** zeigt den Beitrag deinen Followern
   (es fragt vorher), das Herz liket ihn, und der Pfeil teilt einen Link dazu. Seine drei Punkte: **Text kopieren**, die
