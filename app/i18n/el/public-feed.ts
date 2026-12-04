@@ -97,4 +97,6 @@ export const publicFeed: Record<string, string> = {
     "Δεν ήρθε από το {site}. Δοκίμασε ξανά αργότερα.",
   "It did not come. Try again later.":
     "Δεν ήρθε. Δοκίμασε ξανά αργότερα.",
+  "{site} gives no preview.":
+    "Το {site} δεν δίνει προεπισκόπηση.",
 };

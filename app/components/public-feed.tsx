@@ -1419,7 +1419,17 @@ function Card({ url, mode, width }: { url: string; mode: PublicImages; width: nu
       </Pressable>
     );
   }
-  if (!card) return null;
+  if (!card) {
+    // Tapped, a page that gives no card says so, so the tap is not one that did nothing; by itself it shows nothing.
+    if (why.current !== 'tap') return null;
+    return (
+      <View style={[styles.holder, { borderColor: colors.border, backgroundColor: colors.surfaceAlt, paddingVertical: space.md }]}>
+        <Text variant="caption" tone="muted" style={{ textAlign: 'center', paddingHorizontal: space.md }}>
+          {t('{site} gives no preview.', { site: siteOf(url) })}
+        </Text>
+      </View>
+    );
+  }
   const picture = card.picture;
   const tapped = why.current === 'tap';
   return (

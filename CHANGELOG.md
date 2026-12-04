@@ -90,7 +90,8 @@ and 0.1.15 never came out.
   was not fetched again for ten minutes, so tapping **Show the photo** did nothing; tapping **Show the preview** asked
   again but showed nothing while it did. Now a tap fetches the photo again at once, the preview shows **Looking…**
   while it is fetched, and if either still does not come it says why under it: Tor not ready, or that the site did not
-  send it (`components/public-feed.tsx`, `lib/public-fetch.ts`, `lib/file-cache.ts`).
+  send it; a page that gives no preview says so (`components/public-feed.tsx`, `lib/public-fetch.ts`,
+  `lib/file-cache.ts`).
 
 ### Under the hood
 

@@ -97,4 +97,6 @@ export const publicFeed: Record<string, string> = {
     "No llegó de {site}. Prueba de nuevo más tarde.",
   "It did not come. Try again later.":
     "No llegó. Prueba de nuevo más tarde.",
+  "{site} gives no preview.":
+    "{site} no da vista previa.",
 };
