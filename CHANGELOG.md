@@ -14,14 +14,16 @@ and 0.1.15 never came out.
 
 - Ticks and days in Signal, Messenger and Session (#110): next to the time of each message of yours, ✓ sent, ✓✓
   reached the other side, ✓✓✓ read (Session: ✓ and ✓✓✓ only, as it has no delivery receipts); in a group, once
-  anyone there got or read it. Signal, Messenger, Session and Telegram chats show the day over the first message of
-  each day.
+  anyone there got or read it. Signal, Messenger, Session, Telegram, Matrix, XMPP and Nostr chats show the day
+  over the first message of each day (Today, Yesterday, the weekday, or the date).
 
 ### Under the hood
 
 - The Signal engine takes the others' delivery and read receipts (kept encrypted, the newest 5000), the Messenger
   engine Meta's delivery and read watermarks and the receipts of its encrypted chats, and the Session engine its read
-  receipts; until now all three were dropped.
+  receipts; until now all three were dropped. A receipt counts only for messages of ours its sender was sent, and
+  the marks stay after a restart (Signal marks.json, Messenger seen.json, Session in its state). Session on a computer
+  takes read receipts too.
 
 ## 3.1.0-rc.9 (2026-12-04)
 

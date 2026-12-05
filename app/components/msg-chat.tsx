@@ -10,7 +10,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ChatTorSwitch } from './account-tor';
 import { ipGate } from './ip-warning';
 import { ChatScreen } from './chat-look';
-import { DayMark, dayOf } from './chat-thread-lines';
+import { DayMark } from './chat-thread-lines';
+import { newDayAt } from '../lib/day-mark';
 import { KeyboardAwareScrollView } from './keyboard';
 import { LinkedText } from './linked-text';
 import { NetworkChatNotify, useNetworkChatShown } from './network-chat-notify';
@@ -352,7 +353,7 @@ function MsgChat({ service }: { service: MsgService }) {
           {messages.map((m, i) => (
             <Fragment key={m.id}>
               {/* The day over the first message of each day, as in Erevos's own chats (#110). */}
-              {i === 0 || dayOf(m.ms) !== dayOf(messages[i - 1].ms) ? <DayMark at={m.ms} /> : null}
+              {newDayAt(messages[i - 1]?.ms, m.ms) ? <DayMark at={m.ms} /> : null}
               <Bubble service={service} message={m} group={!!chat?.group} mark={markOf(m, chat)} quoted={m.replyTo ? (messages.find((x) => x.id === m.replyTo!.id) ?? null) : null} onMenu={() => setMenuFor(m.id)} onSign={(sign) => void msgReact(service, m.id, sign).catch(fail)} />
             </Fragment>
           ))}

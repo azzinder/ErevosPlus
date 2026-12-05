@@ -8,7 +8,8 @@ import { AppState, Linking, Pressable, ScrollView, View, type NativeScrollEvent,
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ChatScreen } from '../components/chat-look';
-import { DayMark, dayOf } from '../components/chat-thread-lines';
+import { DayMark } from '../components/chat-thread-lines';
+import { newDayAt } from '../lib/day-mark';
 import { CardSheet } from '../components/card-share';
 import { ChatPinGate } from '../components/chat-pin-gate';
 import { openTelegramLink } from '../components/telegram-link-open';
@@ -1057,7 +1058,7 @@ function TelegramChat() {
           {messages.map((m, i) => (
             <Fragment key={m.id}>
               {/* The day over the first message of each day, as in Erevos's own chats (#110). */}
-              {i === 0 || dayOf(m.date * 1000) !== dayOf(messages[i - 1].date * 1000) ? <DayMark at={m.date * 1000} /> : null}
+              {newDayAt(i > 0 ? messages[i - 1].date * 1000 : undefined, m.date * 1000) ? <DayMark at={m.date * 1000} /> : null}
               <Bubble
               message={m}
               starred={stars.has(m.id)}

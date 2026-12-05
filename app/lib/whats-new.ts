@@ -25,7 +25,7 @@ export type WhatsNew = Changes & { version: string };
 
 export const NEXT: Changes = {
   forYou: [
-    mark("**Ticks and days in Signal, Messenger and Session**: next to the time of each message of yours, ✓ means it was sent, ✓✓ that it reached the other side and ✓✓✓ that it was read (Session has ✓ and ✓✓✓ only), and Signal, Messenger, Session and Telegram chats now show the day over the first message of each day. See [Signal](#signal)."),
+    mark("**Ticks and days in Signal, Messenger and Session**: next to the time of each message of yours, ✓ means it was sent, ✓✓ that it reached the other side and ✓✓✓ that it was read (Session has ✓ and ✓✓✓ only), and Signal, Messenger, Session, Telegram, Matrix, XMPP and Nostr chats now show the day over the first message of each day. See [Signal](#signal)."),
   ],
   underTheHood: [],
 };
