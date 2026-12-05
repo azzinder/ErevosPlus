@@ -117,7 +117,9 @@ write(
     .replace(entries[0][0], `<script src="/boot.js" data-entry="${entries[0][1]}"></script>`),
 );
 
-write('boot.js', fs.readFileSync(path.join(here, 'boot.js')));
+// The first screens name the edition: Erevos+'s web app says Erevos+ (its words in boot.js say Erevos).
+const bootJs = fs.readFileSync(path.join(here, 'boot.js'), 'utf8');
+write('boot.js', plus ? bootJs.replace(/\bErevos\b(?!\+)/g, 'Erevos+') : bootJs);
 write('boot.css', fs.readFileSync(path.join(here, 'boot.css')));
 // The pages of their own, under the same policy: the one an invite sent by text message opens, /i/
 // (i/invite.js), and the one a contact link for a website opens, /c/ (c/contact.js, with the
