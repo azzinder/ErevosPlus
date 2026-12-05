@@ -159,6 +159,8 @@ struct Inner {
     log: RefCell<Vec<String>>,
     /// Each contact's identity key as last seen, both hashed: a change means a new safety number.
     identities: RefCell<Option<HashMap<String, String>>>,
+    /// Our sent messages' marks from the others' receipts, by the message's time: 1 got it, 2 read it.
+    marks: RefCell<Option<HashMap<u64, u8>>>,
     /// Whether the account sends read receipts, as its primary phone last said (Signal's setting);
     /// None until it says, kept in settings.json.
     read_receipts: RefCell<Option<Option<bool>>>,
@@ -241,6 +243,7 @@ impl Inner {
             receiver: RefCell::new(None),
             log: RefCell::new(Vec::new()),
             identities: RefCell::new(None),
+            marks: RefCell::new(None),
             read_receipts: RefCell::new(None),
             pni_signed: RefCell::new(None),
             kept: RefCell::new(None),
@@ -248,8 +251,78 @@ impl Inner {
         }
     }
 
-    fn emit(&self, v: Value) {
+    fn emit(&self, mut v: Value) {
+        // Our own messages carry their mark (✓✓ got it, ✓✓✓ read it), also when history is shown again.
+        if v["type"] == "message" && v["message"]["mine"] == true {
+            let me = *self.self_uuid.borrow();
+            let ts = v["message"]["id"].as_str().and_then(keys::parse_message_id).filter(|(_, a)| *a == me).map(|(ts, _)| ts);
+            if let Some(mark) = ts.and_then(|ts| self.mark_of(ts)) {
+                v["message"]["mark"] = json!(mark_word(mark));
+            }
+        }
         self.listener.on_event(v.to_string());
+    }
+
+    fn marks_file(&self) -> PathBuf {
+        self.dir.join("marks.json")
+    }
+
+    fn mark_of(&self, ts: u64) -> Option<u8> {
+        let mut cache = self.marks.borrow_mut();
+        let map = cache.get_or_insert_with(|| {
+            crate::sealed::read_kept(&self.marks_file()).and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default()
+        });
+        map.get(&ts).copied()
+    }
+
+    /// A delivery or read receipt from someone else for messages we sent: keeps the marks and tells
+    /// the app. In a group a message counts as got or read once anyone there got or read it.
+    fn take_receipt(&self, r: &ReceiptMessage) {
+        let mark = match r.r#type.and_then(|t| receipt_message::Type::try_from(t).ok()) {
+            Some(receipt_message::Type::Delivery) => 1u8,
+            Some(receipt_message::Type::Read) | Some(receipt_message::Type::Viewed) => 2u8,
+            _ => return,
+        };
+        let me = *self.self_uuid.borrow();
+        if me.is_nil() || r.timestamp.is_empty() {
+            return;
+        }
+        let _ = self.mark_of(0); // loads the kept marks
+        let changed: Vec<u64> = {
+            let mut cache = self.marks.borrow_mut();
+            let Some(map) = cache.as_mut() else { return };
+            let changed: Vec<u64> = r
+                .timestamp
+                .iter()
+                .copied()
+                .filter(|ts| {
+                    let before = map.get(ts).copied().unwrap_or(0);
+                    if mark > before {
+                        map.insert(*ts, mark);
+                        true
+                    } else {
+                        false
+                    }
+                })
+                .collect();
+            if changed.is_empty() {
+                return;
+            }
+            // Kept small: the newest marks only.
+            if map.len() > MOST_MARKS {
+                let mut times: Vec<u64> = map.keys().copied().collect();
+                times.sort_unstable();
+                for ts in &times[..map.len() - MOST_MARKS] {
+                    map.remove(ts);
+                }
+            }
+            if let Ok(b) = serde_json::to_vec(&*map) {
+                let _ = crate::sealed::write_kept(&self.marks_file(), &b);
+            }
+            changed
+        };
+        let ids: Vec<String> = changed.iter().map(|ts| keys::message_id(*ts, &me)).collect();
+        self.emit(json!({"type": "receipt", "ids": ids, "mark": mark_word(mark)}));
     }
 
     fn note(&self, line: impl Into<String>) {
@@ -754,6 +827,13 @@ impl Inner {
     }
 
     async fn take(self: &Rc<Self>, m: &Ready, content: &Content, live: bool) {
+        // The others' delivery and read receipts for what we sent: the marks next to our messages.
+        if let ContentBody::ReceiptMessage(r) = &content.body {
+            if content.metadata.sender.raw_uuid() != *self.self_uuid.borrow() {
+                self.take_receipt(r);
+            }
+            return;
+        }
         // Read on another device of the account (the phone this one is linked to, or a linked one):
         // read here too, so it neither counts nor notifies.
         if let ContentBody::SynchronizeMessage(sync) = &content.body {
@@ -765,12 +845,7 @@ impl Inner {
             }
         }
         let me_now = *self.self_uuid.borrow();
-        let Some(thread) = thread_of_content(content, &me_now) else {
-            if let ContentBody::ReceiptMessage(_) = &content.body {
-                // Delivery and read receipts: not shown yet.
-            }
-            return;
-        };
+        let Some(thread) = thread_of_content(content, &me_now) else { return };
         let key = self.touch_chat(m, thread.clone()).await;
         let me = *self.self_uuid.borrow();
         let sender = content.metadata.sender.raw_uuid();
@@ -1784,6 +1859,13 @@ fn snippet_of(c: &Content) -> String {
 /// The chat a message belongs to. As presage, except for our own messages sent from here, which it
 /// keeps as a DataMessage from us to them: theirs is the chat, not one with ourselves (which made a
 /// second, nameless chat of the same person when the chat was shown again).
+/// Most marks kept (our newest sent messages).
+const MOST_MARKS: usize = 5000;
+
+fn mark_word(mark: u8) -> &'static str {
+    if mark >= 2 { "read" } else { "got" }
+}
+
 fn thread_of_content(content: &Content, me: &Uuid) -> Option<Thread> {
     let dm = match &content.body {
         ContentBody::DataMessage(dm) => Some(dm),

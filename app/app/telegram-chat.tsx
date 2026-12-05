@@ -3,11 +3,12 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { AppState, Linking, Pressable, ScrollView, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ChatScreen } from '../components/chat-look';
+import { DayMark, dayOf } from '../components/chat-thread-lines';
 import { CardSheet } from '../components/card-share';
 import { ChatPinGate } from '../components/chat-pin-gate';
 import { openTelegramLink } from '../components/telegram-link-open';
@@ -1053,9 +1054,11 @@ function TelegramChat() {
         {messages.length > 0 && !older.current.done ? <TextButton title={t('Older messages')} onPress={() => void loadOlder()} /> : null}
 
         <View style={{ gap: space.md }} {...threadProps}>
-          {messages.map((m) => (
-            <Bubble
-              key={m.id}
+          {messages.map((m, i) => (
+            <Fragment key={m.id}>
+              {/* The day over the first message of each day, as in Erevos's own chats (#110). */}
+              {i === 0 || dayOf(m.date * 1000) !== dayOf(messages[i - 1].date * 1000) ? <DayMark at={m.date * 1000} /> : null}
+              <Bubble
               message={m}
               starred={stars.has(m.id)}
               shown={shownOf(m)}
@@ -1077,6 +1080,7 @@ function TelegramChat() {
               onLink={(url) => void openTelegramLink(url, { router, where, here: chatId, goTo: (id) => void goFound({ id } as TgMessage), say: setNote })}
               onLayout={place(String(m.id))}
             />
+            </Fragment>
           ))}
         </View>
         {typing.length ? (

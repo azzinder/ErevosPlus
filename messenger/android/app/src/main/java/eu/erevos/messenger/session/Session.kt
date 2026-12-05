@@ -143,6 +143,8 @@ object Session {
         /** Seconds until it disappears (0 = never), counted from sending or from reading. */
         var expires = 0L
         var expireFromRead = false
+        /** Ours: 1 they got it, 2 they read it (Session sends read receipts only, when the reader has them on). */
+        var mark = 0
     }
 
     fun init(app: Application, onEvent: (JSONObject) -> Unit) {
@@ -275,6 +277,7 @@ object Session {
                     m.optJSONObject("reactions")?.let { r -> r.keys().forEach { msg.reactions[it] = r.getString(it) } }
                     msg.expires = m.optLong("expires")
                     msg.expireFromRead = m.optBoolean("fromRead")
+                    msg.mark = m.optInt("mark")
                     chat.messages.add(msg)
                 }
                 chats[chat.id] = chat
@@ -466,7 +469,7 @@ object Session {
                     ms.put(
                         JSONObject().put("id", m.id).put("sender", m.sender).put("text", m.text).put("ms", m.ms)
                             .put("mine", m.mine).put("atts", m.atts).put("replyTo", m.replyTo ?: JSONObject.NULL)
-                            .put("reactions", JSONObject(m.reactions as Map<*, *>)).put("expires", m.expires).put("fromRead", m.expireFromRead),
+                            .put("reactions", JSONObject(m.reactions as Map<*, *>)).put("expires", m.expires).put("fromRead", m.expireFromRead).put("mark", m.mark),
                     )
                 }
                 cs.put(
@@ -642,11 +645,32 @@ object Session {
             }
         }
         if (group == null && c.hasCallMessage() && !fromMe) takeCall(c.callMessage, sender, ts)
+        if (group == null && c.hasReceiptMessage() && !fromMe) takeReceipt(c.receiptMessage, sender)
         if (group == null && c.hasMessageRequestResponse()) {
             val r = c.messageRequestResponse
             if (r.hasProfile() && r.profile.displayName.isNotBlank()) setName(sender, r.profile.displayName)
             synchronized(lock) { chats[sender]?.answered = true }
         }
+    }
+
+    /** Their receipt for messages of ours in the chat with them: the marks next to ours. */
+    private fun takeReceipt(r: SessionProtos.ReceiptMessage, sender: String) {
+        val mark = if (r.type == SessionProtos.ReceiptMessage.Type.READ) 2 else 1
+        val mine = me().id
+        val ids = JSONArray()
+        synchronized(lock) {
+            val c = chats[sender] ?: return
+            for (ts in r.timestampList) {
+                val m = c.messages.firstOrNull { it.mine && it.id == "ss:$ts:$mine" } ?: continue
+                if (mark > m.mark) {
+                    m.mark = mark
+                    ids.put(m.id)
+                }
+            }
+        }
+        if (ids.length() == 0) return
+        emit(JSONObject().put("type", "receipt").put("ids", ids).put("mark", if (mark == 2) "read" else "got"))
+        save()
     }
 
     // ---- groups: receiving ----
@@ -1354,6 +1378,7 @@ object Session {
         if (m.atts.length() > 0) o.put("attachments", m.atts)
         m.replyTo?.let { o.put("replyTo", it) }
         if (m.expires > 0) o.put("expiresIn", m.expires).put("expireFrom", if (m.expireFromRead) "read" else "send")
+        if (m.mine && m.mark > 0) o.put("mark", if (m.mark == 2) "read" else "got")
         emit(JSONObject().put("type", "message").put("message", o))
         if (poll != null) emitVotes(m)
     }

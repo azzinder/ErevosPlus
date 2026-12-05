@@ -3,13 +3,14 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { Image, Linking, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ChatTorSwitch } from './account-tor';
 import { ipGate } from './ip-warning';
 import { ChatScreen } from './chat-look';
+import { DayMark, dayOf } from './chat-thread-lines';
 import { KeyboardAwareScrollView } from './keyboard';
 import { LinkedText } from './linked-text';
 import { NetworkChatNotify, useNetworkChatShown } from './network-chat-notify';
@@ -29,7 +30,7 @@ import { ask, confirm } from '../lib/alert';
 import { CAN_COPY, copyText } from '../lib/clipboard';
 import { t } from '../lib/i18n';
 import { callsOff, callsOffNote } from '../lib/modes';
-import { SERVICE_NAMES, type MsgMessage, type MsgService } from '../lib/messenger';
+import { SERVICE_NAMES, markOf, marksText, type MsgMessage, type MsgService } from '../lib/messenger';
 import { msgHistory } from '../lib/chat-history-plus';
 import { exportNetworkChat } from '../lib/network-export';
 import { accountThroughTor } from '../lib/account-tor';
@@ -348,8 +349,12 @@ function MsgChat({ service }: { service: MsgService }) {
           </Text>
         ) : null}
         <View style={{ gap: space.md }}>
-          {messages.map((m) => (
-            <Bubble key={m.id} service={service} message={m} group={!!chat?.group} quoted={m.replyTo ? (messages.find((x) => x.id === m.replyTo!.id) ?? null) : null} onMenu={() => setMenuFor(m.id)} onSign={(sign) => void msgReact(service, m.id, sign).catch(fail)} />
+          {messages.map((m, i) => (
+            <Fragment key={m.id}>
+              {/* The day over the first message of each day, as in Erevos's own chats (#110). */}
+              {i === 0 || dayOf(m.ms) !== dayOf(messages[i - 1].ms) ? <DayMark at={m.ms} /> : null}
+              <Bubble service={service} message={m} group={!!chat?.group} mark={markOf(m, chat)} quoted={m.replyTo ? (messages.find((x) => x.id === m.replyTo!.id) ?? null) : null} onMenu={() => setMenuFor(m.id)} onSign={(sign) => void msgReact(service, m.id, sign).catch(fail)} />
+            </Fragment>
           ))}
         </View>
         {/* A short chat keeps the field at the bottom of the screen, not under its last message (#61). */}
@@ -535,7 +540,7 @@ async function openAttachment(service: MsgService, a: { url: string; link: strin
   await Linking.openURL(a.url);
 }
 
-function Bubble({ service, message, group, quoted, onMenu, onSign }: { service: MsgService; message: MsgMessage; group: boolean; quoted: MsgMessage | null; onMenu: () => void; onSign: (sign: string) => void }) {
+function Bubble({ service, message, group, mark, quoted, onMenu, onSign }: { service: MsgService; message: MsgMessage; group: boolean; mark: ReturnType<typeof markOf>; quoted: MsgMessage | null; onMenu: () => void; onSign: (sign: string) => void }) {
   const { colors, look } = useTheme();
   const mine = message.mine;
   const signs = Object.values(message.reactions);
@@ -576,6 +581,7 @@ function Bubble({ service, message, group, quoted, onMenu, onSign }: { service: 
         <Text variant="caption" tone="faint">
           {new Date(message.ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
           {message.edited ? ` · ${t('edited')}` : ''}
+          {mark ? ` ${marksText(mark)}` : ''}
         </Text>
       </View>
       {signs.length ? <Reactions signs={signs} mineSide={mine} onSign={onSign} /> : null}

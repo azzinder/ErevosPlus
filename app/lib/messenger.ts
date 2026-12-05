@@ -30,6 +30,9 @@ export type MsgThread = {
   pinned: string;
   /** Signal: a chat a backup brought back that Signal no longer has (#68), to read only. */
   readOnly?: boolean;
+  /** Messenger: how far the others got and read our messages (Meta's watermarks, ms; #110). */
+  othersGot?: number;
+  othersRead?: number;
 };
 
 export type MsgAttachment = {
@@ -65,7 +68,42 @@ export type MsgMessage = {
   reactions: Record<string, string>;
   /** Signal, Session: it disappears, this many seconds after it was sent or read. Left out of Export chat. */
   expiresIn?: number;
+  /** Ours, from the others' receipts: they got it (✓✓) or read it (✓✓✓) (#110). */
+  mark?: MsgMark;
 };
+
+export type MsgMark = 'got' | 'read';
+
+const MARK_RANK: Record<MsgMark, number> = { got: 1, read: 2 };
+
+/** The further of two marks. */
+export function furtherMark(a: MsgMark | undefined, b: MsgMark | undefined): MsgMark | undefined {
+  if (!a) return b;
+  if (!b) return a;
+  return MARK_RANK[b] > MARK_RANK[a] ? b : a;
+}
+
+function markOfRaw(v: unknown): MsgMark | undefined {
+  return v === 'got' || v === 'read' ? v : undefined;
+}
+
+/**
+ * How far one of our messages went (#110): 'sent' (✓), 'got' (✓✓), 'read' (✓✓✓); its own receipts
+ * (Signal, Session, Messenger's encrypted chats) or the chat's watermarks (Messenger). Null for
+ * theirs. In a group it counts once anyone there got or read it.
+ */
+export function markOf(m: MsgMessage, chat?: MsgThread | null): 'sent' | MsgMark | null {
+  if (!m.mine) return null;
+  let mark = m.mark;
+  if (chat?.othersRead && m.ms <= chat.othersRead) mark = furtherMark(mark, 'read');
+  else if (chat?.othersGot && m.ms <= chat.othersGot) mark = furtherMark(mark, 'got');
+  return mark ?? 'sent';
+}
+
+/** The ticks of a mark: ✓ sent, ✓✓ got, ✓✓✓ read. */
+export function marksText(mark: 'sent' | MsgMark | null): string {
+  return mark === 'read' ? '✓✓✓' : mark === 'got' ? '✓✓' : mark === 'sent' ? '✓' : '';
+}
 
 export type MsgState = {
   /** The engine is signed in. */
@@ -84,6 +122,8 @@ export type MsgState = {
   messages: Record<string, MsgMessage[]>;
   /** Signal: the chats a backup brought back are of another account than the one here (#68). */
   keptOther?: boolean;
+  /** Messenger: watermarks that came before their chat did, taken when it comes (#110). */
+  seenEarly?: Record<string, { got: number; read: number }>;
 };
 
 export const emptyMsgState = (): MsgState => ({ signedIn: false, connected: false, status: '', signInAgain: false, linkUrl: '', linkError: '', threads: {}, messages: {} });
@@ -176,6 +216,8 @@ function thread(raw: Record<string, unknown>, before?: MsgThread): MsgThread {
     unread: bool(raw.unread),
     pinned: raw.pinned === undefined ? (before?.pinned ?? '') : str(raw.pinned),
     ...(bool(raw.readOnly) ? { readOnly: true } : {}),
+    ...(before?.othersGot ? { othersGot: before.othersGot } : {}),
+    ...(before?.othersRead ? { othersRead: before.othersRead } : {}),
   };
 }
 
@@ -204,6 +246,7 @@ function message(raw: Record<string, unknown>, before?: MsgMessage): MsgMessage 
     replyTo: reply ? { id: str(reply.id), text: str(reply.text), sender: str(reply.sender), name: str(reply.name) } : null,
     reactions: before?.reactions ?? {},
     ...(num(raw.expiresIn) > 0 ? { expiresIn: num(raw.expiresIn) } : {}),
+    ...(bool(raw.mine) && furtherMark(before?.mark, markOfRaw(raw.mark)) ? { mark: furtherMark(before?.mark, markOfRaw(raw.mark)) } : {}),
   };
 }
 
@@ -251,6 +294,14 @@ export function applyEvent(state: MsgState, event: unknown, fresh: (key: string,
       const raw = obj(e.thread);
       const key = str(raw.key);
       if (!key) return state;
+      const early = state.seenEarly?.[key];
+      if (early) {
+        const seenEarly = { ...state.seenEarly };
+        delete seenEarly[key];
+        const t = thread(raw, state.threads[key]);
+        const withSeen = { ...t, othersGot: Math.max(t.othersGot ?? 0, early.got), othersRead: Math.max(t.othersRead ?? 0, early.read) };
+        return { ...state, signedIn: true, seenEarly, threads: { ...state.threads, [key]: withSeen } };
+      }
       return { ...state, signedIn: true, threads: { ...state.threads, [key]: thread(raw, state.threads[key]) } };
     }
     case 'threadGone': {
@@ -299,6 +350,27 @@ export function applyEvent(state: MsgState, event: unknown, fresh: (key: string,
       return editMessage(state, str(e.id), () => null);
     case 'edited':
       return editMessage(state, str(e.id), (m) => ({ ...m, text: str(e.text), edited: true }));
+    case 'receipt': {
+      // The others got or read messages of ours (#110).
+      const mark = markOfRaw(e.mark);
+      const ids = Array.isArray(e.ids) ? e.ids.map(str).filter(Boolean) : [];
+      if (!mark) return state;
+      return ids.reduce((s, id) => editMessage(s, id, (m) => (m.mine ? { ...m, mark: furtherMark(m.mark, mark) } : m)), state);
+    }
+    case 'seen': {
+      // Messenger: how far someone else in the chat got and read ours; the furthest counts.
+      const key = str(e.thread);
+      const t = state.threads[key];
+      if (!key) return state;
+      if (!t) {
+        const was = state.seenEarly?.[key] ?? { got: 0, read: 0 };
+        return { ...state, seenEarly: { ...state.seenEarly, [key]: { got: Math.max(was.got, num(e.got), num(e.read)), read: Math.max(was.read, num(e.read)) } } };
+      }
+      const othersGot = Math.max(t.othersGot ?? 0, num(e.got), num(e.read));
+      const othersRead = Math.max(t.othersRead ?? 0, num(e.read));
+      if (othersGot === (t.othersGot ?? 0) && othersRead === (t.othersRead ?? 0)) return state;
+      return { ...state, threads: { ...state.threads, [key]: { ...t, othersGot, othersRead } } };
+    }
     case 'pinned': {
       const key = str(e.thread);
       const t = state.threads[key];

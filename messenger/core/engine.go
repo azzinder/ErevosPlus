@@ -821,6 +821,7 @@ func (e *Engine) takeTable(t *table.LSTable) {
 			e.admins[p.ThreadKey] = map[int64]bool{}
 		}
 		e.admins[p.ThreadKey][p.ContactId] = p.IsAdmin || p.IsSuperAdmin
+		e.othersSeen(p.ThreadKey, p.ContactId, p.DeliveredWatermarkTimestampMs, p.ReadWatermarkTimestampMs)
 		if p.Nickname != "" && e.contacts[p.ContactId] == "" {
 			e.contacts[p.ContactId] = p.Nickname
 		}
@@ -1516,10 +1517,34 @@ func (e *Engine) onE2EEEvent(raw any) {
 	}
 }
 
+// othersSeen tells the screens how far someone else in a chat got or read our
+// messages (Meta's watermarks): the ✓✓ and ✓✓✓ next to ours. In a group it is
+// whoever got furthest. Caller holds mu.
+func (e *Engine) othersSeen(thread, contact, got, read int64) {
+	if contact == 0 || contact == e.selfID || (got <= 0 && read <= 0) {
+		return
+	}
+	e.emit(map[string]any{"type": "seen", "thread": e.shownKey(thread), "got": got, "read": read})
+}
+
 // onReceipt takes our own reads from another device (Messenger's app, the
-// web): the encrypted messages read there are read here too.
+// web): the encrypted messages read there are read here too. The others'
+// receipts for what we sent become the marks next to our messages.
 func (e *Engine) onReceipt(evt *events.Receipt) {
-	if !evt.IsFromMe || (evt.Type != waTypes.ReceiptTypeRead && evt.Type != waTypes.ReceiptTypeReadSelf) {
+	if !evt.IsFromMe {
+		mark := ""
+		switch evt.Type {
+		case waTypes.ReceiptTypeDelivered:
+			mark = "got"
+		case waTypes.ReceiptTypeRead, waTypes.ReceiptTypePlayed:
+			mark = "read"
+		}
+		if mark != "" && len(evt.MessageIDs) > 0 {
+			e.emit(map[string]any{"type": "receipt", "ids": evt.MessageIDs, "mark": mark})
+		}
+		return
+	}
+	if evt.Type != waTypes.ReceiptTypeRead && evt.Type != waTypes.ReceiptTypeReadSelf {
 		return
 	}
 	e.mu.Lock()

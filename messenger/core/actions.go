@@ -184,6 +184,12 @@ func (e *Engine) takeChanges(t *table.LSTable) {
 	for _, p := range t.LSClearPinnedMessages {
 		e.setPinned(e.shownKey(p.ThreadKey), "")
 	}
+	for _, r := range t.LSUpdateReadReceipt {
+		e.othersSeen(r.ThreadKey, r.ContactId, 0, r.ReadWatermarkTimestampMs)
+	}
+	for _, r := range t.LSUpdateDeliveryReceipt {
+		e.othersSeen(r.ThreadKey, r.ContactId, r.DeliveredWatermarkTimestampMs, 0)
+	}
 	for _, r := range t.LSMarkThreadRead {
 		e.readUpTo(e.shownKey(r.ThreadKey), r.LastReadWatermarkTimestampMs)
 	}
