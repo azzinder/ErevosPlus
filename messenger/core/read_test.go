@@ -5,6 +5,7 @@
 package core
 
 import (
+	"strings"
 	"testing"
 	"time"
 
@@ -159,5 +160,46 @@ func TestReadElsewhereTold(t *testing.T) {
 	e.onReceipt(&events.Receipt{MessageSource: waTypes.MessageSource{Chat: chat, IsFromMe: true}, MessageIDs: []string{"b"}, Type: waTypes.ReceiptTypeRead, Timestamp: time.UnixMilli(960)})
 	if n := len(q.events); q.events[n-1] != `{"thread":8,"type":"read","upTo":960}` {
 		t.Fatalf("all read: up to the receipt: %v", q.events[n-1])
+	}
+}
+
+type events110 struct{ got []string }
+
+func (l *events110) OnEvent(s string) { l.got = append(l.got, s) }
+
+// The others' receipts and watermarks (#110): only messages of ours count, a
+// mark only rises, and both stay after a restart.
+func TestSeenKept(t *testing.T) {
+	dir := t.TempDir()
+	l := &events110{}
+	e := NewEngine(dir, l)
+	e.mu.Lock()
+	e.sent["mine"] = &Message{ID: "mine", Mine: true}
+	e.sent["theirs"] = &Message{ID: "theirs"}
+	e.othersSeen(7, 42, 300, 200)
+	e.othersSeen(7, 42, 100, 0) // older: nothing moves
+	e.mu.Unlock()
+	chat := waTypes.NewJID("1", waTypes.MessengerServer)
+	e.onReceipt(&events.Receipt{MessageSource: waTypes.MessageSource{Chat: chat}, MessageIDs: []string{"mine", "theirs", "unknown"}, Type: waTypes.ReceiptTypeRead})
+	e.onReceipt(&events.Receipt{MessageSource: waTypes.MessageSource{Chat: chat}, MessageIDs: []string{"mine"}, Type: waTypes.ReceiptTypeDelivered})
+	if e.markOf("mine") != "read" || e.markOf("theirs") != "" || e.markOf("unknown") != "" {
+		t.Fatalf("marks: %v", e.seen.M)
+	}
+	if len(l.got) != 2 {
+		t.Fatalf("one seen and one receipt event, got %v", l.got)
+	}
+
+	again := NewEngine(dir, l)
+	if again.markOf("mine") != "read" {
+		t.Fatal("mark lost after a restart")
+	}
+	if w, ok := again.watermarks(7); !ok || w != [2]int64{300, 200} {
+		t.Fatalf("watermarks after a restart: %v", w)
+	}
+	l.got = nil
+	again.emit(map[string]any{"type": "thread", "thread": &Thread{Key: 7}})
+	again.emit(map[string]any{"type": "message", "message": &Message{ID: "mine", Mine: true}})
+	if len(l.got) != 3 || !strings.Contains(l.got[1], `"type":"seen"`) || !strings.Contains(l.got[2], `"mark":"read"`) {
+		t.Fatalf("kept marks shown again: %v", l.got)
 	}
 }

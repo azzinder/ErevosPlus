@@ -275,24 +275,66 @@ impl Inner {
         map.get(&ts).copied()
     }
 
+    /// Whether `ts` is the time of a message of ours that `sender` was sent: in the chat with them,
+    /// or in a group they are a member of. A receipt counts for nothing else.
+    async fn ours_to(&self, m: &Ready, me: &Uuid, sender: Uuid, ts: u64, groups: &[[u8; 32]]) -> bool {
+        let ours = |c: Option<Content>| c.is_some_and(|c| c.metadata.sender.raw_uuid() == *me);
+        let with_them = Thread::Contact(ServiceId::Aci(sender.into()));
+        if ours(m.store().message(&with_them, ts).await.ok().flatten()) {
+            return true;
+        }
+        for mk in groups {
+            let member = m.store().group(*mk).await.ok().flatten().is_some_and(|g: Group| g.is_member(&sender.into()));
+            if member && ours(m.store().message(&Thread::Group(*mk), ts).await.ok().flatten()) {
+                return true;
+            }
+        }
+        false
+    }
+
     /// A delivery or read receipt from someone else for messages we sent: keeps the marks and tells
-    /// the app. In a group a message counts as got or read once anyone there got or read it.
-    fn take_receipt(&self, r: &ReceiptMessage) {
+    /// the app. Only times of our own messages that the sender was sent count (anything else in a
+    /// receipt is ignored, and nothing is written for it). In a group a message counts as got or
+    /// read once anyone there got or read it.
+    async fn take_receipt(&self, m: &Ready, sender: Uuid, r: &ReceiptMessage) {
         let mark = match r.r#type.and_then(|t| receipt_message::Type::try_from(t).ok()) {
             Some(receipt_message::Type::Delivery) => 1u8,
             Some(receipt_message::Type::Read) | Some(receipt_message::Type::Viewed) => 2u8,
             _ => return,
         };
         let me = *self.self_uuid.borrow();
-        if me.is_nil() || r.timestamp.is_empty() {
+        if me.is_nil() || sender.is_nil() || sender == me || r.timestamp.is_empty() {
             return;
         }
         let _ = self.mark_of(0); // loads the kept marks
+        // Only what would raise a mark is looked up, at most MOST_PER_RECEIPT times.
+        let asked: Vec<u64> = {
+            let cache = self.marks.borrow();
+            let Some(map) = cache.as_ref() else { return };
+            receipt_to_ask(map, &r.timestamp, mark)
+        };
+        if asked.is_empty() {
+            return;
+        }
+        let groups: Vec<[u8; 32]> = self
+            .chats
+            .borrow()
+            .values()
+            .filter_map(|c| if let Thread::Group(mk) = &c.thread { Some(*mk) } else { None })
+            .collect();
+        let mut ours = Vec::new();
+        for ts in asked {
+            if self.ours_to(m, &me, sender, ts, &groups).await {
+                ours.push(ts);
+            }
+        }
+        if ours.is_empty() {
+            return;
+        }
         let changed: Vec<u64> = {
             let mut cache = self.marks.borrow_mut();
             let Some(map) = cache.as_mut() else { return };
-            let changed: Vec<u64> = r
-                .timestamp
+            let changed: Vec<u64> = ours
                 .iter()
                 .copied()
                 .filter(|ts| {
@@ -829,9 +871,7 @@ impl Inner {
     async fn take(self: &Rc<Self>, m: &Ready, content: &Content, live: bool) {
         // The others' delivery and read receipts for what we sent: the marks next to our messages.
         if let ContentBody::ReceiptMessage(r) = &content.body {
-            if content.metadata.sender.raw_uuid() != *self.self_uuid.borrow() {
-                self.take_receipt(r);
-            }
+            self.take_receipt(m, content.metadata.sender.raw_uuid(), r).await;
             return;
         }
         // Read on another device of the account (the phone this one is linked to, or a linked one):
@@ -1856,16 +1896,26 @@ fn snippet_of(c: &Content) -> String {
     }
 }
 
-/// The chat a message belongs to. As presage, except for our own messages sent from here, which it
-/// keeps as a DataMessage from us to them: theirs is the chat, not one with ourselves (which made a
-/// second, nameless chat of the same person when the chat was shown again).
 /// Most marks kept (our newest sent messages).
 const MOST_MARKS: usize = 5000;
+
+/// Most message times one receipt is looked up for; Signal's own receipts carry few.
+const MOST_PER_RECEIPT: usize = 100;
+
+/// The times of a receipt worth looking up: each once, only those whose mark it would raise, at
+/// most [MOST_PER_RECEIPT].
+fn receipt_to_ask(marks: &HashMap<u64, u8>, times: &[u64], mark: u8) -> Vec<u64> {
+    let mut seen = HashSet::new();
+    times.iter().copied().filter(|ts| seen.insert(*ts) && marks.get(ts).copied().unwrap_or(0) < mark).take(MOST_PER_RECEIPT).collect()
+}
 
 fn mark_word(mark: u8) -> &'static str {
     if mark >= 2 { "read" } else { "got" }
 }
 
+/// The chat a message belongs to. As presage, except for our own messages sent from here, which it
+/// keeps as a DataMessage from us to them: theirs is the chat, not one with ourselves (which made a
+/// second, nameless chat of the same person when the chat was shown again).
 fn thread_of_content(content: &Content, me: &Uuid) -> Option<Thread> {
     let dm = match &content.body {
         ContentBody::DataMessage(dm) => Some(dm),
@@ -2064,5 +2114,24 @@ mod read_tests {
         assert_eq!(read_of(&bin), Some((a, 5)));
         assert_eq!(read_of(&text), Some((a, 6)));
         assert_eq!(read_of(&none), None);
+    }
+}
+
+#[cfg(test)]
+mod receipt_tests {
+    use super::*;
+
+    #[test]
+    fn a_receipt_asks_each_time_once_only_to_raise_a_mark_and_never_more_than_the_most() {
+        let mut marks = HashMap::new();
+        marks.insert(10u64, 2u8);
+        marks.insert(20u64, 1u8);
+        // Read already: nothing to ask; got: asked again for read, not for got.
+        assert_eq!(receipt_to_ask(&marks, &[10, 20, 20, 30], 2), vec![20, 30]);
+        assert_eq!(receipt_to_ask(&marks, &[10, 20, 30], 1), vec![30]);
+        // A receipt full of made-up times is cut, so it can neither take long nor push out real marks
+        // (those times are then looked up as ours, and the made-up ones are not).
+        let flood: Vec<u64> = (1_000..100_000).collect();
+        assert_eq!(receipt_to_ask(&marks, &flood, 2).len(), MOST_PER_RECEIPT);
     }
 }

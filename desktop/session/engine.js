@@ -438,6 +438,7 @@ class SessionEngine {
         for (const [who, e] of Object.entries(m.reactions ?? {})) msg.reactions.set(who, str(e));
         msg.expires = int(m.expires);
         msg.expireFromRead = m.fromRead === true;
+        msg.mark = Math.min(2, Math.max(0, int(m.mark)));
         chat.messages.push(msg);
       }
       this.chats.set(chat.id, chat);
@@ -480,7 +481,8 @@ class SessionEngine {
   }
 
   newMsg(id, sender, text, ms, mine, atts, replyTo) {
-    return { id, sender, text, ms, mine, atts, replyTo, reactions: new Map(), expires: 0, expireFromRead: false };
+    // mark: ours, 1 they got it, 2 they read it (Session sends read receipts only, when the reader has them on; #110).
+    return { id, sender, text, ms, mine, atts, replyTo, reactions: new Map(), expires: 0, expireFromRead: false, mark: 0 };
   }
 
   /**
@@ -670,6 +672,7 @@ class SessionEngine {
         reactions: Object.fromEntries(m.reactions),
         expires: m.expires,
         fromRead: m.expireFromRead,
+        mark: m.mark,
       })),
     }));
     const groups = [...this.groups.values()].map((g) => ({
@@ -883,6 +886,7 @@ class SessionEngine {
     }
     // A computer has no Session calls: their messages are not taken (the phone rings).
     if (group === null && c.callMessage && !fromMe) this.note('a call: not on a computer');
+    if (group === null && c.receiptMessage && !fromMe) this.takeReceipt(c.receiptMessage, sender);
     if (group === null && c.messageRequestResponse) {
       const r = c.messageRequestResponse;
       if (r.profile && str(r.profile.displayName).trim()) this.setName(sender, r.profile.displayName);
@@ -1612,6 +1616,25 @@ class SessionEngine {
     });
   }
 
+  /** Their receipt for messages of ours in the chat with them: the marks next to ours (#110). */
+  takeReceipt(r, sender) {
+    const mark = r.type === 1 ? 2 : 1; // READ = 1, DELIVERY = 0
+    const chat = this.chats.get(sender);
+    if (!chat) return;
+    const mine = this.me().id;
+    const ids = [];
+    for (const ts of (Array.isArray(r.timestamp) ? r.timestamp : []).slice(0, 100)) {
+      const m = chat.messages.find((x) => x.mine && x.id === `ss:${ts}:${mine}`);
+      if (m && mark > m.mark) {
+        m.mark = mark;
+        ids.push(m.id);
+      }
+    }
+    if (ids.length === 0) return;
+    this.emit({ type: 'receipt', ids, mark: mark === 2 ? 'read' : 'got' });
+    this.save();
+  }
+
   emitMessage(chatId, m) {
     const poll = this.pollIn(m.text);
     if (poll) {
@@ -1633,6 +1656,7 @@ class SessionEngine {
       o.expiresIn = m.expires;
       o.expireFrom = m.expireFromRead ? 'read' : 'send';
     }
+    if (m.mine && m.mark > 0) o.mark = m.mark === 2 ? 'read' : 'got';
     this.emit({ type: 'message', message: o });
     if (poll) this.emitVotes(m);
   }

@@ -62,10 +62,12 @@ M.DataMessage = {
 };
 M.CallMessage = { type: [1, 'enum'], sdps: [2, 'string', true], sdpMLineIndexes: [3, 'uint32', true], sdpMids: [4, 'string', true], uuid: [5, 'string'] };
 M.UnsendRequest = { timestamp: [1, 'uint64'], author: [2, 'string'] };
+M.ReceiptMessage = { type: [1, 'enum'], timestamp: [2, 'uint64', true] };
 M.MessageRequestResponse = { isApproved: [1, 'bool'], profileKey: [2, 'bytes'], profile: [3, 'message', false, 'LokiProfile'] };
 M.Content = {
   dataMessage: [1, 'message', false, 'DataMessage'],
   callMessage: [3, 'message', false, 'CallMessage'],
+  receiptMessage: [5, 'message', false, 'ReceiptMessage'],
   unsendRequest: [9, 'message', false, 'UnsendRequest'],
   messageRequestResponse: [10, 'message', false, 'MessageRequestResponse'],
   expirationType: [12, 'enum'],

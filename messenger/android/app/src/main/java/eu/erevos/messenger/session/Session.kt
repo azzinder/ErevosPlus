@@ -660,7 +660,7 @@ object Session {
         val ids = JSONArray()
         synchronized(lock) {
             val c = chats[sender] ?: return
-            for (ts in r.timestampList) {
+            for (ts in r.timestampList.take(100)) {
                 val m = c.messages.firstOrNull { it.mine && it.id == "ss:$ts:$mine" } ?: continue
                 if (mark > m.mark) {
                     m.mark = mark

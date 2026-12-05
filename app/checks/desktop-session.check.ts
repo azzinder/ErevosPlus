@@ -230,7 +230,7 @@ test('the state is kept encrypted with the shell’s key, opened again whole, an
   rmSync(again.dir, { recursive: true, force: true });
 });
 
-test('messages are taken as the phone takes them: text, replies, reactions and votes, unsends, timers', async () => {
+test('messages are taken as the phone takes them: text, replies, reactions and votes, unsends, timers, read receipts', async () => {
   const { dir, e, events, call } = fakeSession();
   await call('create', { name: 'Me' });
   const me = ((await call('sessionId')) as { ok: string }).ok;
@@ -266,6 +266,15 @@ test('messages are taken as the phone takes them: text, replies, reactions and v
   // Our own message from another device goes to its chat (syncTarget), without one nowhere.
   handle({ dataMessage: { body: 'από αλλού', syncTarget: them } }, me, 4000, null, 'h8');
   assert.equal((events.filter((x) => x.type === 'message').pop() as typeof msg).message.mine, true);
+  // Their read receipt (#110): ours in the chat with them becomes read; a time not ours, or from
+  // someone else, does nothing. The receipt's bytes read as Session's apps write them.
+  const receipt = protos.decode('Content', protos.encode('Content', { receiptMessage: { type: 1, timestamp: [4000, 1000, 999] } }));
+  handle(receipt, them, 4100, null, 'h9');
+  const marked = events.filter((x) => x.type === 'receipt');
+  assert.deepEqual(marked, [{ type: 'receipt', ids: [`ss:4000:${me}`], mark: 'read' }]);
+  handle(receipt, `05${'cd'.repeat(32)}`, 4200, null, 'h10');
+  handle(receipt, them, 4300, null, 'h11');
+  assert.equal(events.filter((x) => x.type === 'receipt').length, 1);
   rmSync(dir, { recursive: true, force: true });
 });
 

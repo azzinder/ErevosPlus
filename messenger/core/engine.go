@@ -110,9 +110,28 @@ type Engine struct {
 	// connected.
 	pendingRead map[int64]bool
 
+	// seen: how far the others got and read our messages (#110), kept on
+	// disk (seen.json) so the ticks stay after a restart. Under seenMu, not mu:
+	// emit reads it. Nil until first used.
+	seenMu sync.Mutex
+	seen   *seenKept
+
 	logMu sync.Mutex
 	logs  []string
 }
+
+// seenKept is seen.json: per chat Meta's watermarks [got, read] (ms), and per
+// encrypted message of ours its receipt's mark (1 got, 2 read), the newest
+// mostMarks of them.
+type seenKept struct {
+	W map[int64][2]int64 `json:"w"`
+	M map[string]int     `json:"m"`
+	// order of M's ids, oldest first, to keep it small.
+	Order []string `json:"o"`
+}
+
+// mostMarks is how many encrypted messages' marks seen.json keeps.
+const mostMarks = 5000
 
 // Thread is one chat as the screens see it.
 type Thread struct {
@@ -153,6 +172,8 @@ type Message struct {
 	Text      string `json:"text"`
 	Ms        int64  `json:"ms"`
 	Mine      bool   `json:"mine"`
+	// Mark: ours, "got" or "read" from the others' receipts (#110).
+	Mark string `json:"mark,omitempty"`
 	Encrypted bool   `json:"encrypted"`
 	Forwarded bool   `json:"forwarded,omitempty"`
 	Edited    bool   `json:"edited,omitempty"`
@@ -343,7 +364,11 @@ func (e *Engine) call(op string, args []byte) (any, error) {
 		e.mu.Lock()
 		e.readMs = map[int64]int64{}
 		e.mu.Unlock()
+		e.seenMu.Lock()
+		e.seen = nil
+		e.seenMu.Unlock()
 		_ = os.Remove(e.path("read.json"))
+		_ = os.Remove(e.path("seen.json"))
 		_ = os.Remove(e.path("cookies.json"))
 		_ = os.Remove(e.path("e2ee.db"))
 		_ = os.Remove(e.path("account.json"))
@@ -443,10 +468,127 @@ func (e *Engine) emit(v any) {
 	if e.listener == nil {
 		return
 	}
+	var after map[string]any
+	if ev, ok := v.(map[string]any); ok {
+		switch ev["type"] {
+		case "message":
+			// Ours carries its mark, also when shown again after a restart.
+			if msg, ok := ev["message"].(*Message); ok && msg != nil && msg.Mine {
+				if mark := e.markOf(msg.ID); mark != "" && mark != msg.Mark {
+					cp := *msg
+					cp.Mark = mark
+					v = map[string]any{"type": "message", "message": &cp}
+				}
+			}
+		case "thread":
+			// The kept watermarks follow their chat.
+			if th, ok := ev["thread"].(*Thread); ok && th != nil {
+				if w, ok := e.watermarks(th.Key); ok {
+					after = map[string]any{"type": "seen", "thread": th.Key, "got": w[0], "read": w[1]}
+				}
+			}
+		}
+	}
 	b, err := json.Marshal(v)
 	if err == nil {
 		e.listener.OnEvent(string(b))
 	}
+	if after != nil {
+		if b, err := json.Marshal(after); err == nil {
+			e.listener.OnEvent(string(b))
+		}
+	}
+}
+
+// seenState is the kept seen.json, read at first use. Caller holds seenMu.
+func (e *Engine) seenState() *seenKept {
+	if e.seen == nil {
+		k := &seenKept{}
+		if b, err := readKept(e.path("seen.json")); err == nil {
+			_ = json.Unmarshal(b, k)
+		}
+		if k.W == nil {
+			k.W = map[int64][2]int64{}
+		}
+		if k.M == nil {
+			k.M = map[string]int{}
+		}
+		e.seen = k
+	}
+	return e.seen
+}
+
+// keepSeen writes seen.json. Caller holds seenMu.
+func (e *Engine) keepSeen() {
+	if e.seen == nil || os.MkdirAll(e.dataDir, 0o700) != nil {
+		return
+	}
+	if b, err := json.Marshal(e.seen); err == nil {
+		_ = writeKept(e.path("seen.json"), b)
+	}
+}
+
+func (e *Engine) markOf(id string) string {
+	e.seenMu.Lock()
+	defer e.seenMu.Unlock()
+	switch e.seenState().M[id] {
+	case 1:
+		return "got"
+	case 2:
+		return "read"
+	}
+	return ""
+}
+
+func (e *Engine) watermarks(key int64) ([2]int64, bool) {
+	e.seenMu.Lock()
+	defer e.seenMu.Unlock()
+	w, ok := e.seenState().W[key]
+	return w, ok
+}
+
+// raiseWatermarks keeps a chat's watermarks raised to got and read; whether
+// they moved.
+func (e *Engine) raiseWatermarks(key, got, read int64) bool {
+	e.seenMu.Lock()
+	defer e.seenMu.Unlock()
+	k := e.seenState()
+	w := k.W[key]
+	got = max(got, read)
+	if got <= w[0] && read <= w[1] {
+		return false
+	}
+	k.W[key] = [2]int64{max(w[0], got), max(w[1], read)}
+	e.keepSeen()
+	return true
+}
+
+// raiseMarks keeps the receipt's mark (1 got, 2 read) of our messages ids; the
+// ids whose mark it raised.
+func (e *Engine) raiseMarks(ids []string, mark int) []string {
+	e.seenMu.Lock()
+	defer e.seenMu.Unlock()
+	k := e.seenState()
+	var raised []string
+	for _, id := range ids {
+		before, had := k.M[id]
+		if id == "" || before >= mark {
+			continue
+		}
+		if !had {
+			k.Order = append(k.Order, id)
+		}
+		k.M[id] = mark
+		raised = append(raised, id)
+	}
+	for len(k.Order) > mostMarks {
+		delete(k.M, k.Order[0])
+		k.Order = k.Order[1:]
+	}
+	if len(raised) > 0 {
+		e.keepSeen()
+	}
+	return raised
 }
 
 // login keeps the cookies of a facebook.com sign-in done by the user in the
@@ -1524,7 +1666,10 @@ func (e *Engine) othersSeen(thread, contact, got, read int64) {
 	if contact == 0 || contact == e.selfID || (got <= 0 && read <= 0) {
 		return
 	}
-	e.emit(map[string]any{"type": "seen", "thread": e.shownKey(thread), "got": got, "read": read})
+	key := e.shownKey(thread)
+	if e.raiseWatermarks(key, got, read) {
+		e.emit(map[string]any{"type": "seen", "thread": key, "got": got, "read": read})
+	}
 }
 
 // onReceipt takes our own reads from another device (Messenger's app, the
@@ -1532,15 +1677,27 @@ func (e *Engine) othersSeen(thread, contact, got, read int64) {
 // receipts for what we sent become the marks next to our messages.
 func (e *Engine) onReceipt(evt *events.Receipt) {
 	if !evt.IsFromMe {
-		mark := ""
+		mark := 0
 		switch evt.Type {
 		case waTypes.ReceiptTypeDelivered:
-			mark = "got"
+			mark = 1
 		case waTypes.ReceiptTypeRead, waTypes.ReceiptTypePlayed:
-			mark = "read"
+			mark = 2
 		}
-		if mark != "" && len(evt.MessageIDs) > 0 {
-			e.emit(map[string]any{"type": "receipt", "ids": evt.MessageIDs, "mark": mark})
+		if mark == 0 || len(evt.MessageIDs) == 0 {
+			return
+		}
+		// Only messages of ours that we know of count.
+		e.mu.Lock()
+		var ours []string
+		for _, id := range evt.MessageIDs {
+			if m := e.sent[id]; m != nil && m.Mine {
+				ours = append(ours, id)
+			}
+		}
+		e.mu.Unlock()
+		if raised := e.raiseMarks(ours, mark); len(raised) > 0 {
+			e.emit(map[string]any{"type": "receipt", "ids": raised, "mark": map[int]string{1: "got", 2: "read"}[mark]})
 		}
 		return
 	}
