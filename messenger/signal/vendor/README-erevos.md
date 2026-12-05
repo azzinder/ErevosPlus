@@ -49,4 +49,8 @@ the fork's v4.10.0 (SQLite 3.50.4, RUSTSEC-2026-0459), made with `upgrade_sqlcip
 `ctx_free.patch` is gone because 4.20.0 has that fix, and `sqlcipher.h` has its `sqliteInt.h` include
 commented out. The plain `sqlite3/` copy is used only by sqlx's macros on the build machine.
 
+Erevos: `libsqlite3-sys/build.rs` does not ask for OpenSSL on Windows when SQLCipher takes its crypto
+from `sqlcipher-crypto-provider` (`bundled-sqlcipher-custom-crypto`), which needs none, so the computer
+app's Signal engine builds there too.
+
 When presage moves to a newer revision, check whether the fork has the fix and drop these copies if so.
