@@ -13,7 +13,6 @@ export const telegramText: Record<string, string> = {
   "Telegram can read your normal chats. Only a chat where you both use ErevosGram encryption is encrypted end to end.": "Το Telegram μπορεί να διαβάσει τις κανονικές σου συνομιλίες. Μόνο μια συνομιλία όπου και οι δύο χρησιμοποιείτε την κρυπτογράφηση ErevosGram είναι κρυπτογραφημένη από άκρη σε άκρη.",
   "Erevos is not made by Telegram. It uses the Telegram API.": "Το Erevos δεν φτιάχτηκε από το Telegram. Χρησιμοποιεί το Telegram API.",
   "Sign in to Telegram": "Σύνδεση στο Telegram",
-  "Starting…": "Εκκίνηση…",
   "Starting Telegram…": "Εκκίνηση του Telegram…",
   "Erevos signs in as a new device of your Telegram account, and keeps it encrypted in this space only.": "Το Erevos συνδέεται ως νέα συσκευή του λογαριασμού σου στο Telegram και τον κρατά κρυπτογραφημένο μόνο σε αυτόν τον χώρο.",
   "Erevos signs in as a new device of your Telegram account, and keeps it encrypted in these hidden chats only.": "Το Erevos συνδέεται ως νέα συσκευή του λογαριασμού σου στο Telegram και τον κρατά κρυπτογραφημένο μόνο σε αυτές τις κρυφές συνομιλίες.",

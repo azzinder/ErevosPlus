@@ -19,6 +19,7 @@ import { type Healing } from './chat-heal';
 import { entryKey, isSealedPacket, keysPacket, openPacket, ownPacketKey, packetKeys, readKeysPacket, SEALED_OVERHEAD, sealedWith, sealPacket, type PacketKeys } from './sealed-packet';
 import { bodyOf, checkedList, checkedPass, PASS_MARGIN, readPass, verifyList, verifyPass, type DeviceList, type Pass } from './device-list';
 import { blankWay, copiedAs, waysFor, withEarlyFirst, withRoutes, withUnverified } from './endpoints';
+import { keyName, newSmallKey, randomNumber, sealSmall, type Small } from './small-packet';
 import { fromBase64, fromBase64Url, fromHex, randomBytes, sha256Bytes, toBase64, toBase64Url, toHex, utf8Decode, utf8Encode } from './crypto';
 import { packed, unpacked } from './packing';
 import { circuitOf, tellTorChats } from './tor-chats';
@@ -315,7 +316,39 @@ type Message = {
   pq?: boolean;
   /** Says the sender's Erevos reads packed messages (lib/packing.ts): a long one to them may go packed. Absent: an Erevos before it. */
   zp?: boolean;
+  /** The key of the small packets between the two (Contact.sk), said until they say they have it. */
+  sk?: string;
+  /** The short name of the key of small packets the sender has (lib/small-packet.ts keyName); '' when it has none. */
+  skh?: string;
 };
+
+/** What a message says of the key of small packets (Contact.sk): its name always, the key itself until they said they have it. */
+export function smallSaid(contact: Contact): Pick<Message, 'sk' | 'skh'> {
+  // None: said so (an empty name), so they give theirs again; a message that says nothing of it (a
+  // voice message, a file) changes nothing.
+  if (!contact.sk) return { skh: '' };
+  return { skh: keyName(fromBase64Url(contact.sk)), ...(contact.skHas ? {} : { sk: contact.sk }) };
+}
+
+/**
+ * The key of small packets as a message from them leaves it: theirs taken when this chat has none,
+ * or when both hold one and theirs is first in order, so both end with the same; and that they have
+ * it, when they say its name or give it. When they say they hold another, or none any more (lost,
+ * as after a restore), they are taken not to have this one, so it is given again with the next
+ * message: the first in order always wins, on both phones, whichever lost what.
+ */
+export function smallIn(contact: Contact, message: Pick<Message, 'sk' | 'skh'>): Contact {
+  let next = contact;
+  if (message.sk && message.sk !== next.sk && (!next.sk || message.sk < next.sk)) {
+    const { skHas: _had, ...rest } = next;
+    next = { ...rest, sk: message.sk, skMe: randomNumber(), skCount: 0 };
+  } else if (next.sk && next.skHas && message.skh !== undefined && message.sk !== next.sk && message.skh !== keyName(fromBase64Url(next.sk))) {
+    const { skHas: _had, ...rest } = next;
+    next = rest;
+  }
+  if (next.sk && !next.skHas && (message.sk === next.sk || message.skh === keyName(fromBase64Url(next.sk)))) next = { ...next, skHas: true };
+  return next;
+}
 
 /** A chat's screenshot setting as a message says it (Message.sh). */
 type Shots = { on: boolean; at: number };
@@ -412,7 +445,7 @@ function encodeMessage(message: Message, packs = false): Uint8Array {
   return (packs && packed(plain)) || plain;
 }
 
-function plainMessage({ from, relay, relayKey, spare, text, tag, erase, timer, timerAt, lasts, got, read, voice, file, on, onAt, ask, call, group, quiet, due, re, react, more, pk, ak, rf, dv, cl, dl, acct, to, ab, ap, qa, hi, ns, ls, fa, ag, st, sh, nm, pn }: Message): Uint8Array {
+function plainMessage({ from, relay, relayKey, spare, text, tag, erase, timer, timerAt, lasts, got, read, voice, file, on, onAt, ask, call, group, quiet, due, re, react, more, pk, ak, rf, dv, cl, dl, acct, to, ab, ap, qa, hi, ns, ls, fa, ag, st, sh, nm, pn, sk, skh }: Message): Uint8Array {
   // Every message says this Erevos reads post-quantum ones, and packed ones, whatever it carries: one is enough.
   return utf8Encode(
     JSON.stringify({
@@ -458,6 +491,8 @@ function plainMessage({ from, relay, relayKey, spare, text, tag, erase, timer, t
       ...(nm !== undefined ? { nm } : {}),
       ...(pn !== undefined ? { pn: { n: pn.n, s: pn.s ? 1 : 0 } } : {}),
       ...(core.canPq() ? { pq: 1 } : {}),
+      ...(sk ? { sk } : {}),
+      ...(skh !== undefined ? { skh } : {}),
       zp: 1,
       pw: 1,
       ...more,
@@ -641,6 +676,8 @@ function decodeMessage(bytes: Uint8Array): Message {
       ...('pn' in value ? { pn: checkedPhoneSaid(value.pn) ?? { n: '', s: false } } : {}),
       ...(value.pq === 1 ? { pq: true } : {}),
       ...(value.zp === 1 ? { zp: true } : {}),
+      ...(isRelayKey(value.sk) ? { sk: value.sk } : {}),
+      ...(typeof value.skh === 'string' && /^([0-9a-f]{16})?$/.test(value.skh) ? { skh: value.skh } : {}),
       ...(value.pw === 1 ? { pw: true } : {}),
       ...(value.ns === '' ? { ns: '' as const } : checkedNostrTo(value.ns) ? { ns: checkedNostrTo(value.ns)! } : {}),
     };
@@ -709,6 +746,8 @@ export type ContactInfo = {
   tor?: boolean;
   /** Its voice messages go with the voice changed so (Contact.voice). */
   voice?: VoiceKind;
+  /** What goes to them goes over LoRa too (Contact.lora). */
+  lora?: boolean;
   /** Locked with a PIN of its own (lock/chat-pin.ts). */
   locked: boolean;
   /** Its own notifications (lock/chat-notify.ts); missing while it has none. */
@@ -847,14 +886,53 @@ async function newNostrKey(): Promise<NostrKey> {
 // moved on since the backup no longer opens here, nor what this one sends in it there: so a new one
 // is started with them (E2E.startAnew), and with each endpoint of their account with the next copy
 // for it (`again`, from `now`), as when their side may have lost what it spoke in them.
-async function restoredContact(contact: Contact, now: number): Promise<Contact> {
+export async function restoredContact(contact: Contact, now: number): Promise<Contact> {
   const restored = (list: string[]) => Promise.all(list.map(async (c) => toBase64(await core.restored(fromBase64(c)))));
   const conversations = await restored(contact.conversations);
   const endpoints = contact.endpoints && (await Promise.all(contact.endpoints.map(async (w) => ({ ...w, conversations: await restored(w.conversations), ...(w.conversations.length > 0 && !w.first ? { again: now } : {}) }))));
   const direct = contact.direct && { ...contact.direct, conversations: await restored(contact.direct.conversations) };
   // Texts kept to go through the relay as well were sealed in conversations moved past now.
   const { nostrBackup: _backup, ...rest } = contact;
-  return { ...rest, conversations, ...(endpoints ? { endpoints } : {}), ...(direct ? { direct } : {}) };
+  // The key of small packets stays, but this phone seals under a new number of its own from 0: the
+  // count kept may be behind what was sealed since the backup, and a nonce must never come twice.
+  const small = contact.sk ? { skMe: randomNumber(), skCount: 0 } : {};
+  return { ...rest, ...small, conversations, ...(endpoints ? { endpoints } : {}), ...(direct ? { direct } : {}) };
+}
+
+// A contact a backup put back, with a new conversation started with them (E2E.startAnew): the ones
+// put back seal nothing more in the chains they had (core.hold), however many keys they were moved
+// past, as more than RESTORE_SKIP may have been sealed with since the backup; the new one seals
+// meanwhile (sealFirst), and each put back seals again, in a new chain, once their side's next
+// ratchet key comes in it. A build without holding keeps them as moved past.
+async function heldRestored(contact: Contact, restored: string[]): Promise<Contact> {
+  if (!core.canHold()) return contact;
+  const put = new Set(restored);
+  const conversations = await Promise.all(contact.conversations.map(async (c) => (put.has(c) ? toBase64(await core.hold(fromBase64(c))) : c)));
+  return { ...contact, conversations };
+}
+
+/**
+ * Seals each of `plaintexts` in the first of `conversations` that is not held (core.hold), in order:
+ * the conversations as they are after, with the one sealed in first, and the packets.
+ */
+export async function sealFirst(conversations: string[], plaintexts: Uint8Array[]): Promise<{ conversations: string[]; packets: Uint8Array[] }> {
+  const list = [...conversations];
+  const packets: Uint8Array[] = [];
+  for (const plaintext of plaintexts) {
+    let sealed: core.Sealed | null = null;
+    for (let i = 0; i < list.length && !sealed; i++) {
+      try {
+        sealed = await core.seal(fromBase64(list[i]), plaintext);
+      } catch (error) {
+        if (!core.isHeld(error) || i === list.length - 1) throw error;
+        continue;
+      }
+      list.splice(i, 1);
+      list.unshift(toBase64(sealed.conversation));
+    }
+    packets.push(sealed!.packet);
+  }
+  return { conversations: list, packets };
 }
 
 // A contact's ways to the endpoints of their account (lib/endpoints.ts) as none of them was spoken
@@ -1224,7 +1302,8 @@ export class E2E {
       this.data.contacts.map(async (contact) => {
         const restored = await restoredContact(contact, now);
         const started = await this.startAnew(restored, now);
-        return started === restored && this.waitsForSpace(restored) ? { ...restored, anewDue: now } : started;
+        if (started === restored) return this.waitsForSpace(restored) ? { ...restored, anewDue: now } : started;
+        return heldRestored(started, restored.conversations);
       }),
     );
     await this.save({ ...this.data, contacts, restore, anewFor: restore, ...(made ? {} : { putBack: now }), ready: undefined, gone: withGone(this.data.gone, ready) });
@@ -2102,7 +2181,7 @@ export class E2E {
   }
 
   contacts(): ContactInfo[] {
-    return this.data.contacts.map(({ identity, sender, name, said, phone, phoneHeard, phoneNo, timer, shots, request, look, avatar, hide, tor, pin, notify, voice }) => ({
+    return this.data.contacts.map(({ identity, sender, name, said, phone, phoneHeard, phoneNo, timer, shots, request, look, avatar, hide, tor, pin, notify, voice, lora }) => ({
       identity,
       sender,
       // The name this chat gives them, or else the one they go by.
@@ -2119,6 +2198,7 @@ export class E2E {
       hide,
       ...(tor === true ? { tor: true } : {}),
       ...(voice ? { voice } : {}),
+      ...(lora === true ? { lora: true } : {}),
       locked: !!pin,
       ...(notify ? { notify } : {}),
     }));
@@ -2253,6 +2333,56 @@ export class E2E {
       const { voice: _was, ...rest } = contact;
       await this.save(this.withContact(voice ? { ...rest, voice } : rest));
     });
+  }
+
+  /** Whether what goes to a contact goes over LoRa too, with the server's copy (Contact.lora). */
+  setLora(identity: string, on: boolean): Promise<void> {
+    return this.run(async () => {
+      const contact = this.find(identity);
+      if (!contact) throw new Error(t('No such contact.'));
+      const { lora: _was, ...rest } = contact;
+      // Over LoRa, what goes then is small when it can be: the chat gets its key of small packets, if none.
+      const key = on && !contact.sk ? newSmallKey() : null;
+      await this.save(this.withContact(on ? { ...rest, lora: true, ...(key ? { sk: toBase64Url(key.key), skMe: key.me, skCount: 0 } : {}) } : rest));
+    });
+  }
+
+  /** Makes the key of small packets with a contact, if the chat has none: it is given with the next message (Contact.sk). */
+  wantSmall(identity: string): Promise<void> {
+    return this.run(async () => {
+      const contact = this.find(identity);
+      if (!contact || contact.sk) return;
+      const key = newSmallKey();
+      await this.save(this.withContact({ ...contact, sk: toBase64Url(key.key), skMe: key.me, skCount: 0 }));
+    });
+  }
+
+  /** Whether the chat with `identity` has a key of small packets that they have too. */
+  smallReady(identity: string): boolean {
+    const contact = this.find(identity);
+    return !!contact?.sk && contact.skHas === true;
+  }
+
+  /** The keys of small packets of the chats, to open what came (lib/small-packet.ts openSmall). */
+  smallKeys(): { key: Uint8Array; of: string }[] {
+    return this.data.contacts.filter((c) => c.sk).map((c) => ({ key: fromBase64Url(c.sk!), of: c.identity }));
+  }
+
+  /** Seals a small packet for a contact with the chat's key, under its next count, kept. Null when there is no key they have. */
+  sealSmall(identity: string, small: Small): Promise<Uint8Array | null> {
+    return this.run(async () => {
+      const contact = this.find(identity);
+      if (!contact?.sk || !contact.skHas) return null;
+      const key = { key: fromBase64Url(contact.sk), me: contact.skMe ?? 1, count: contact.skCount ?? 0, until: 0 };
+      const bytes = sealSmall(key, small);
+      await this.save(this.withContact({ ...contact, skCount: key.count }));
+      return bytes;
+    });
+  }
+
+  /** Whether the owner set what goes to `identity` to go over LoRa too (Contact.lora). */
+  loraToo(identity: string): boolean {
+    return this.find(identity)?.lora === true;
   }
 
   /** The voice the chat with `identity` changes its voice messages to, if any. */
@@ -3067,6 +3197,7 @@ export class E2E {
         ...shotsSaid(contact),
         ...(tellsName ? { nm: this.myName() } : {}),
         ...(tellsPhone ? { pn: this.myPhone() ?? { n: '', s: false } } : {}),
+        ...smallSaid(contact),
         rf,
       };
       // Writing, reacting, pinning or calling accepts a request; telling them only what came or was read never does.
@@ -3304,16 +3435,15 @@ export class E2E {
     const packs = !through && !direct && contact.packs === true;
     const plaintexts = main.map((m) => encodeMessage(m, packs));
     const sealTo = (direct ?? contact).sealTo;
-    let conversation = through ? null : fromBase64((direct ?? contact).conversations[0]);
     const packets: Uint8Array[] = [];
-    for (const plaintext of plaintexts) {
-      if (through) {
-        packets.push(await this.link!.wrap(contact.identity, plaintext));
-        continue;
-      }
-      const sealed = await core.seal(conversation!, plaintext);
-      conversation = sealed.conversation;
-      packets.push(sealTo ? sealPacket(this.keysOf(sealTo), sealed.packet) : sealed.packet);
+    let conversations = (direct ?? contact).conversations;
+    if (through) {
+      for (const plaintext of plaintexts) packets.push(await this.link!.wrap(contact.identity, plaintext));
+    } else {
+      // In the first not held (sealFirst): one a backup put back seals nothing in its old chain.
+      const sealed = await sealFirst(conversations, plaintexts);
+      conversations = sealed.conversations;
+      for (const packet of sealed.packets) packets.push(sealTo ? sealPacket(this.keysOf(sealTo), packet) : packet);
     }
     const request = contact.request && !writes;
     const held = release ? { heldGot: [], heldRead: [] } : {};
@@ -3323,11 +3453,7 @@ export class E2E {
     const mine = this.mineHere(contact);
     const toldOwn = !this.link?.through && said.some((m) => !!m.from && m.from !== mine?.s);
     const knows = toldOwn ? { knows: this.ownAge > 0 ? this.ownAge : undefined } : {};
-    const sentIn = direct
-      ? { direct: { ...direct, conversations: [toBase64(conversation!), ...direct.conversations.slice(1)] } }
-      : through
-        ? {}
-        : { conversations: [toBase64(conversation!), ...contact.conversations.slice(1)] };
+    const sentIn = direct ? { direct: { ...direct, conversations } } : through ? {} : { conversations };
     await this.save(this.withContact({ ...contact, ...held, ...kept, request, ...sentIn, ...knows }));
     if (said.some((message) => message.on > 0)) this.told.set(contact.identity, now);
     if (!through) for (const plaintext of plaintexts) this.link?.sealed(contact.identity, plaintext);
@@ -4276,7 +4402,7 @@ export class E2E {
       ...(known?.phoneSaid !== undefined && stale ? { phoneSaid: known.phoneSaid } : {}),
     };
     const learned = this.partOf(contact) ? await this.heardOf(contact, message) : {};
-    const { contact: next, twice } = tookIn(this.seenIn(this.phonedIn(namedIn({ ...contact, ...learned }, message), message), message), message, this.link?.through === true);
+    const { contact: next, twice } = tookIn(this.seenIn(this.phonedIn(smallIn(namedIn({ ...contact, ...learned }, message), message), message), message), message, this.link?.through === true);
     const kept = { ...this.withContact(next), seen: [...this.data.seen, id].slice(-MAX_SEEN) };
     if (welcomed) {
       const invited = (kept.invited ?? []).filter((i) => i.hi !== welcomed.hi);
@@ -4661,7 +4787,7 @@ export class E2E {
     const account = !given && (!way || direct);
     const renewed = account && !way ? await this.startedAgain(updated, message) : null;
     const learned = account && this.partOf(updated) ? await this.heardOf(updated, message) : null;
-    const { contact: took, twice } = tookIn(this.seenIn(this.phonedIn(namedIn({ ...updated, ...renewed, ...learned }, message), message), message), message, this.link?.through === true);
+    const { contact: took, twice } = tookIn(this.seenIn(this.phonedIn(smallIn(namedIn({ ...updated, ...renewed, ...learned }, message), message), message), message), message, this.link?.through === true);
     const next = withShots(cameThrough(took, message), timing.shots);
     await this.save(this.withContact(next));
     if (next.list && next.list.n !== contact.list?.n) await this.retryUnverified(contact.identity);

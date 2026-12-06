@@ -358,7 +358,7 @@ kraj među njima kao vaši razgovori: server ih prenosi samo šifrirane.
 | --- | --- |
 | **Općenito** | **Jezik**, {~**Moduli**, |}**Ažuriranja**, **Daj Erevos obližnjem telefonu** (Android), **Šta je novo**, **O Erevosu**, **Podržite Erevos** i **Dozvole** (Android i web-aplikacija). Pogledajte Jezik ispod, {~[Moduli](#modules), |}[Ažuriranja](#updates) i [Erevos obližnjem telefonu](#give-app). |
 | **Izgled** | **Stil i boje** (površina, staklo, stil, tema, boje i tekst na obojenim površinama, s pregledom), **Pozadina**, **Poruke** (oblik oblačića), **Ikone u pokretaču** (Android), **Widget** (Android) i **Vibracija na dodir** (Android). Pogledajte [Izgled](#appearance). |
-| **Obavijesti** | **U pozadini** (Android i aplikacija za računar): primanje i zvonjenje dok je Erevos zatvoren, i obavijest o porukama; na računaru, ostaje li Erevos pokrenut sa zatvorenim prozorom. **Obavijesti dok je Erevos zatvoren** (web-aplikacija): Web Push. **Broj na ikoni**: koliko poruka nije pročitano, na ikoni Erevosa. Pogledajte [Na iPhoneu](#iphone) i [Na računaru](#desktop). |
+| **Obavijesti** | **U pozadini** (Android i aplikacija za računar): primanje i zvonjenje dok je Erevos zatvoren, i obavijest o porukama; na računaru, ostaje li Erevos pokrenut sa zatvorenim prozorom. **Obavijesti dok je Erevos zatvoren**: Web Push u web-aplikaciji, UnifiedPush aplikacija na Androidu. **Broj na ikoni**: koliko poruka nije pročitano, na ikoni Erevosa. Pogledajte [Na iPhoneu](#iphone) i [Na računaru](#desktop). |
 | **Privatnost i sigurnost** | **Koliko ste vidljivi?** (SPEED, ANONYMOUS ili INVISIBLE: ko vidi vašu internet adresu, i kako idu pozivi), **Zaključavanje i druga lozinka** (zaključavanje pri otvaranju Erevosa, lozinka, privatnost ekrana, otisak prsta ili lice, druga lozinka), **Skriveni razgovori** (PIN-ovi 4 mjesta), **Gumb za paniku** (s lozinkom za paniku), **Kalkulator umjesto Erevosa** (Android, u Izgledu), **Snimci ekrana** (Android) i **Ova web-aplikacija** (samo web-aplikacija). Pogledajte [Koliko ste vidljivi?](#direct), [Zaključavanje lozinkom](#lock), [Druga lozinka](#second), [Skriveni razgovori](#hidden) i [Gumb za paniku](#panic). Vidi i [Obriši me odasvud](#forget). |
 | **Server i mreže** | **Putevi**, **Server** (otvara **Novi razgovor** s otvorenim **Za napredne korisnike**), **Kućni server**, **Tor** (Android), **Nostr**{+,}{- i} **LoRa radio** (Android){+, **Matrix**, **XMPP** i **Nostr razgovori**}. Pogledajte [Razgovor preko servera](#relay), [Kućni server](#home-relay), [Preko Tora](#tor), [Preko Nostra](#nostr){+,}{- i} [Preko LoRa radija](#lora){+, [Matrix](#matrix), [XMPP](#xmpp) i [Razgovori s drugim Nostr aplikacijama](#nostr-chats)}. |
 [~] | **Telefon i SMS** (Android) | **Telefon**, postavke aplikacije za telefon, iste kao **Telefon** → **Postavke**. **SMS**, u dijelovima: **Erevos kao SMS aplikacija**, **Pronađi Erevos na broju**, **SMS kad ništa drugo ne radi**, **Imena iz vaših kontakata**, **Arhiva, spam i otpad**, **Filter spama**, **Blokirani brojevi**, **Povlačenje SMS-a**, **Dvije SIM kartice** (samo s dvije SIM kartice) i **Novi SMS**. Pogledajte [Telefon](#phone) i [SMS](#sms). |
@@ -523,25 +523,34 @@ postavite radio, i samo na Androidu.
    dodirnite svoj radio kad se pojavi. Radio koji još nije uparen traži svoj PIN: prikazuje se na ekranu radija, ili
    je 123456.
 3. Novi radio nema **regiju**, i bez nje ništa ne šalje: izaberite je u **Postavkama radija**, na istom ekranu. Erevos
-   prvo nudi onu na koju upućuju postavke jezika telefona: provjerite da li je to zemlja u kojoj ste (EU_868 u
-   cijeloj Evropi).
+   prvo nudi onu iz vremenske zone telefona: provjerite da li je to zemlja u kojoj ste (EU_868 u cijeloj Evropi). Kad
+   vremenska zona i postavke jezika telefona upućuju na različite regije, pita u kojoj ste zemlji i prvo nudi obje.
+   Radio već podešen na drugu regiju od one iz vremenske zone telefona prikazuje se tako, da to provjerite.
 4. Vaš kontakt radi isto sa svojim, na istoj mesh mreži: ista regija i isti prvi kanal.
 5. Pišite kao i uvijek. Kad server nije dostupan i nijedan telefon nije u blizini, tekst ide preko LoRa veze, a linija
-   ispod razgovora to i kaže.
+   ispod razgovora to i kaže. Kad ga je server preuzeo, ali vam je kontakt u posljednjih sat vremena pisao preko LoRa
+   veze, ide i preko LoRa veze, jer možda nema internet.
 
 - **Samo tekst, i to sporo:** poruka ide u dijelovima od oko 220 bajtova, svaki po sekundu-dvije u eteru, a zakon
   radiju dozvoljava samo ograničeno vrijeme emitiranja (u EU desetinu svakog sata). Zato LoRa prenosi samo tekstove i
   brisanja, i to samo kad to ništa drugo ne može. Glasovne poruke, fotografije i datoteke čekaju u razgovoru, označene
   s **Na čekanju**, i odlaze same čim ih server ili telefon u blizini mogu preuzeti; i za pozive je potrebno jedno od
   toga. Prva poruka kontaktu traje duže, jer sadrži ključeve.
-- **Oznake:** **✓✓** dolazi s njegovom sljedećom porukom, jer same oznake ne idu preko LoRa veze.
+- **Oznake:** kad mu je vaša poruka stigla preko LoRa veze, njegov Erevos to javlja takođe preko LoRa veze, pa se
+  pojavi **✓✓**; **Pročitano** dolazi s njegovom sljedećom porukom.
+- **Šta je s njom bilo:** držite pritisnutu poruku koja je otišla preko LoRa veze: njen meni kaže šta je javio vaš
+  radio: čeka na radiju, poslana je, drugi radio ju je proslijedio, nijedan radio je nije proslijedio nakon tri
+  pokušaja, ili nije stigla biti poslana na vrijeme. Samo **✓✓** kaže da je stigla na njegov telefon.
+- **I preko LoRa:** u detaljima razgovora, dok je vaš radio povezan, vaše poruke tom kontaktu idu preko LoRa veze
+  pored servera, za nekoga ko je često bez interneta. Svaka uzima nekoliko sekundi emitiranja.
+- **Kad se radio ponovo pokrene** s novim postavkama, ono što čeka ode samo čim se ponovo poveže.
 - **Rezervni dijelovi, i dugi tekstovi sažeti:** poruka od dva dijela ili više ide s rezervnim dijelovima iza sebe,
   jednim na svaka četiri, pa Erevos vašeg kontakta nadoknadi dijelove izgubljene usput, bez ponovnog slanja; traže
   malo više vremena u eteru. Dug tekst ide sažet, manji i bez ikakvog gubitka, kontaktu čiji Erevos čita sažete
   poruke, pa traži manje dijelova, ili uopšte stane; kratak ide kakav jeste.
 - **Svakom radiju u dometu:** svaku poruku čuje svaki radio u okolini, a Meshtastic radiji je prosljeđuju dalje, kao
   što to Meshtastic radi. Svaki Erevos je isproba; otvara je samo radio vašeg kontakta. Preko LoRa veze ništa se ne
-  prenosi za druge.
+  prenosi za druge, osim na izletu, pogledajte [Izleti](#outing).
 - **Njegovo ime i lokacija:** Meshtastic radiji povremeno javljaju svoje ime svakom radiju u dometu, a i gdje se
   nalaze ako imaju GPS ili fiksnu poziciju, nešifrirano. Erevos to sprječava kod vašeg (**Skriveno**): postavlja mu
   ulogu Client hidden, isključuje GPS i uklanja fiksnu poziciju. I dalje odgovara radiju koji pita za njegovo ime, pa
@@ -559,8 +568,19 @@ postavite radio, i samo na Androidu.
   ploče; ostali se povezuju preko Bluetootha. Kablom ništa o vezi ne ide kroz zrak. Kad
   priključite radio, Android nudi da otvori Erevos, na njegovom LoRa ekranu; može to ponuditi i za druge ploče istih
   proizvođača, gdje je dovoljno **Otkaži**.
-- **Firmver radija** se ne ažurira u Erevosu: koristite aplikaciju Mesh+ (na F-Droidu) ili aplikaciju Meshtastic, pa
-  ponovo povežite radio s Erevosom.
+- **Njegov GPS:** isključen, a uključen samo tokom izleta, da radio zna gdje ste ako vaš telefon utihne. Radiju bez
+  GPS-a, kao što je Heltec T114, tokom izleta umjesto toga telefon kaže gdje ste. U oba slučaja on to kaže samo na
+  vlastitom šifriranom kanalu izleta, njegovim članovima, nikad na otvorenom.
+- **Repetitor na visini:** za rezervni radio ostavljen na vrhu ili krovu tokom izleta: prosljeđuje ono što čuje, da
+  ostali dosegnu dalje, i kaže samo svoje ime, jednom sedmično. Uključite ga ovdje, ostavite ga tamo s njegovom
+  baterijom, i poslije ga vratite na **Isključeno**.
+- **Firmver radija:** za Heltec T114 povezan preko Bluetootha, **Njegov firmware** kaže njegovu verziju i nudi
+  **Ažuriraj radio** kad postoji novija, isprobana s Erevosom (samo na Androidu, nikad tokom izleta). Svaka dolazi s
+  novom verzijom Erevosa, koja zna njen paket: Erevos ga uzme sa svog servera i provjeri prije slanja, tako da nijedan
+  server ne bi mogao dati radiju drugi. Pusti radio dok traje, i poslije se ponovo poveže. Držite telefon pored radija,
+  oba napunjena. Ako ne uspije, radio čeka u svom bootloaderu: **Pokušajte ponovo** ga šalje ponovo odavde, ili
+  pošaljite firmver kablom s računara. Ostali radiji se ažuriraju u aplikaciji Meshtastic ili na flasher.meshtastic.org.
+  Dok nijedan firmware nije testiran sa ovom verzijom Erevosa, to piše: nije greška.
 
 **Zašto:** ono što Meshtastic radio kaže o sebi ide nešifrirano, svakome ko sluša kilometrima daleko: njegovo ime i
 lokacija mogli bi otkriti gdje ste i povezati radio s vama, pa ga Erevos drži skrivenim osim ako ne izaberete drukčije.
@@ -570,6 +590,116 @@ ništa drugo ne može prenijeti, nikad za ono što bi drugi telefoni htjeli da p
 > LoRa radio se čuje kilometrima daleko, a njegov signal može se pratiti do mjesta gdje se nalazi, skriven ili ne. Ono
 > što Erevos šalje ostaje šifrirano s kraja na kraj, ali svako s radiom može saznati da vaš radio šalje, kada i koliko.
 > S postavkom **Javlja se svima u dometu**, svako s radiom može pročitati i njegovo ime i lokaciju.
+
+## Gdje ste, uživo {#live}
+
+U razgovoru s kontaktom, **+** → **Lokacija** ispod mjesta nudi **Ili je dijelite uživo**: na 15 minuta, sat, 8 sati,
+ili **Dok ne zaustavim**. Erevos tada svake minute šalje kuda idete, šifrirano s kraja na kraj, kako idu poruke
+razgovora: preko servera, Nostra ili telefona u blizini. Dok je vaš LoRa radio povezan i kontakt se nedavno čuo preko
+LoRa veze, ide i preko LoRa veze, svakih pet minuta, u vlastitom malom paketu. Na Androidu.
+
+- **Dok traje:** vidi se obavještenje, s **Zaustavi**. Uz **Dok ne zaustavim**, Erevos jednom dnevno pita da li
+  nastaviti.
+- **U razgovoru:** kartica ispod zakačenih poruka kaže gdje je drugi: koliko daleko i u kom pravcu, koliko više ili
+  niže, prije koliko, kojim putem je stiglo, i koliko baterije ima njegov radio. **Prikaži na karti** to pokazuje na
+  karti sačuvanoj na telefonu (pogledajte [Karte bez interneta](#maps)); bez karte za to mjesto, samo mjesta, sa
+  sjeverom gore.
+- **U grupi:** u vašoj grupi, ne javnoj, **+** → **Lokacija** → **Ili je dijelite uživo** dijeli gdje idete sa svakim
+  članom, svake minute, unutar poruka grupe, šifrirano s kraja na kraj njenim ključem, nikad preko LoRa veze. Kartica
+  **Karta grupe** na vrhu pokazuje svakog člana koji tu dijeli svoju, koliko daleko, u kom pravcu i prije koliko, i sve
+  na karti; niko se ne vidi ako nije izabrao da dijeli. Izlazak iz grupe to zaustavlja.
+  Ako neko uđe dok dijelite, rečeno vam je, s **Prekini dijeljenje**. Grupa s više od 30 drugih ga nema.
+- **Ko vidi gdje sam:** u **Postavke** → **Privatnost i sigurnost** kaže s kim dijelite i do kada, i ima **Zaustavi
+  sve**. Gumb za paniku tiho zaustavlja svako dijeljenje.
+  Prikazuje i izlete koji vide gdje ste: **Zaustavi sve** njih ne zaustavlja, napustite izlet u **Izletima**.
+- **Skriveni razgovori** takođe dijele uživo, samo kroz svoje razgovore dok su otvoreni, nikad preko LoRa veze; svako
+  dijeljenje prestaje, uz poruku kontaktu, kad se zatvore.
+
+**Zašto:** mjesto poslano jednom zastari za minut hoda. Ono uživo ide samo onome koga izaberete, samo onoliko koliko
+kažete, šifrirano s kraja na kraj, a dnevno pitanje sprječava da zaboravljeno dijeljenje traje zauvijek.
+
+> S kim dijelite vidi kuda idete, svake minute, dok ne prestane. Preko LoRa veze svako s radijem može znati da vaš
+> emituje, ali ne šta ni za koga.
+
+## Izleti {#outing}
+
+Za šetnju, uspon ili vožnju čamcem gdje nema interneta: svako vidi gdje su ostali, preko LoRa radija i telefona u
+blizini, šifrirano s kraja na kraj vlastitim ključem izleta. SOS, kratki tekstovi, i obavještenje kad se neko izgubi
+ili udalji. Na Androidu, najbolje s LoRa radijem za svakog (pogledajte [Preko LoRa radija](#lora)).
+
+1. Prije polaska, dok ima interneta, otvorite **Postavke** → **Server i mreže** → **Izleti** → **Novi izlet**: njegovo
+   ime, koliko traje, ko ide (samo vaši kontakti), karte koje koristi (pogledajte [Karte bez interneta](#maps)) i koja
+   udaljenost je prevelika.
+2. Svako odmah dobije poziv, s ključem izleta, i dodirne **Idem**. Kome nedostaje neka od njegovih karata, kaže mu se
+   da je preuzme.
+   Izlet tada na svakom telefonu kaže koliko je njegovih karata tu, da li je radio povezan i ima postavljenu regiju, i kada je telefon posljednji put pronašao gdje ste, da se ono što nedostaje vidi prije polaska.
+3. Napolju držite radio povezan. Gdje ste ide preko LoRa veze kad ste se pomjerili oko 100 metara, najviše svake dvije
+   minute, i svakih šest minuta kad ostajete na mjestu, da bi ostali znali da ste tu; preko interneta svake minute, gdje
+   ga ima. Izlet pokazuje svakog člana, koliko daleko i u kom pravcu, i na karti.
+
+- **SOS:** držite **SOS** tri sekunde. Ide s vašom lokacijom, svakih pola minute, kasnije svake dvije minute, dok neko
+  ne dodirne **Vidio sam**, i nakon kraja izleta, najviše jedan dan; tada vaš ekran kaže **Vaš SOS je viđen**. Prije
+  nego što vaš telefon pronađe gdje ste, ide bez toga, a ostali vide posljednje mjesto koje su imali od vas. Pored je
+  **Pozovi 112**. Telefoni ostalih zvone obavještenjem kao alarmom i vibriraju, i zaključani, govoreći samo da ih izlet
+  treba.
+- **SOS svima:** dok vaš SOS ide, **SOS svima s Meshtastic radijom** prvo pita, pa ga šalje nešifrovano na otvorenom
+  kanalu radija svakome s Meshtastic radijom u dometu: SOS, gdje ste i vrijeme, nikad vaše ime, svakih 5 minuta dok ne
+  dodirnete **Zaustavi SOS svima**. Svako ga može pročitati i ne može se povući; nije služba spašavanja, i možda ga čuje
+  malo njih. Ono što u međuvremenu stigne na tom kanalu pokazuje se kao s nepoznatog radija, nešifrovano, možda nije
+  istina.
+- **Kratki tekstovi:** do 160 bajtova svaki (na grčkom oko 80 slova), s brzim: **Dobro sam**, **Sačekajte me**,
+  **Vraćam se**, **Trebam pomoć**, **Ovdje**. Vođino **Spremni?** pita sve, a oni odgovaraju jednim dodirom.
+- **Izgubljen ili daleko:** ko se nije čuo više od 15 minuta piše **nije se čuo više od 15 minuta**, ko je dalje nego
+  što izlet dozvoljava **dalje nego što je dozvoljeno**, uz obavještenje. Petnaest minuta prije kraja, svako dobije i
+  obavještenje. Pored svakog člana, **čuo vas je prije … minuta** kaže kad je njegov telefon posljednji put rekao da je
+  čuo vaš.
+- **Vrijeme u eteru:** izlet kaže koliko je vaš radio potrošio od etera ovog sata. Preko pola, lokacije idu rjeđe;
+  pred kraj idu samo lokacije i SOS, a tekstovi čekaju da se eter oslobodi.
+- **Pitajte njihov radio:** kad telefon člana utihne, **Pitaj njihov radio gdje su** pita njegov radio na vlastitom
+  kanalu izleta, nakon što je njegov telefon rekao koji je radio njegov. Odgovara s mjestom koje mu je telefon zadnje
+  rekao, ili koje je našao njegov GPS, uzetim samo ako je novije od onoga što je stiglo s telefona.
+- **Ovaj telefon je baza:** telefon ostavljen gdje ima interneta, s radijem, prenosi izlet između LoRa veze i interneta,
+  da vide i oni kod kuće. Telefon člana s radijem takođe prenosi preko LoRa veze ono što mu je stiglo preko telefona u
+  blizini. Ništa drugo se ne prenosi. Telefoni baze i vođe čuvaju posljednje tekstove, SOS koje još niko nije vidio,
+  odgovore na njih i produženje, jedan sat, najviše 8, i ponovo ih šalju preko LoRe članu koji se ponovo čuje nakon 10
+  minuta tišine; nikad stara mjesta.
+- **Za kraj:** vođa ima **Više vremena**, koje preko LoRe stiže i do onih bez interneta, i **Završi izlet za sve**;
+  ostali **Napusti izlet**, i vođa to sazna. Vaša lokacija tada prestaje ići, i kad mu istekne vrijeme. **Prekini
+  dijeljenje** u obavještenju o vašoj lokaciji zaustavlja ono što ide u razgovore; izlet i dalje vidi gdje ste dok ga ne
+  napustite.
+
+**Zašto:** daleko od interneta, sam telefon ne može reći gdje mu je vlasnik. LoRa radio doseže kilometre, a vlastiti
+ključ izleta čuva ono što kaže za njegove članove.
+
+> Svako s radijem može znati da radiji emituju, kada, koliko i otprilike odakle, ali ne ko ni šta. Telefon ostavljen
+> kao baza vidi sve s izleta, kao član.
+
+## Karte bez interneta {#maps}
+
+Karta sačuvana na telefonu pokazuje gdje su vaši kontakti kad nema interneta: u lokaciji uživo i na izletu.
+**Postavke** → **Server i mreže** → **Karte bez interneta**, u aplikaciji na telefonu.
+
+- **Za preuzimanje:** karte koje nudi server Erevosa, napravljene od OpenStreetMapa, sa izohipsama. **Preuzmi** donosi
+  jednu u dijelovima; ako stane, **Preuzmi ponovo** nastavlja odakle je stalo. Ono što stigne provjeri se prema listi,
+  i briše ako nije karta koju lista navodi.
+- **Na mobilnim podacima** Erevos prvo pita, s veličinom karte: **Preuzmi sada** ili **Sačekaj Wi-Fi**.
+- **Preko Tora:** lista i karte stižu preko Tora, pa server ne vidi vašu internet adresu (pogledajte [Preko
+  Tora](#tor)). U ANONYMOUS i INVISIBLE uvijek.
+- **Na telefonu:** sačuvane karte i prostor koji zauzimaju; svaka se može obrisati, i kasnije ponovo preuzeti.
+- **Čuvane šifrovane:** svaka karta i njihova lista čuvaju se šifrovane na telefonu, ključem u sigurnoj memoriji samog
+  telefona, ne vašom lozinkom: ko može otvoriti Erevos, vidi ih, ali ono što od njih ostane na telefonu nakon dugmeta za
+  paniku nikad se ne otvara, jer ono prvo briše ključ. Skriveni razgovori vide iste karte, i nikad nijednu ne preuzimaju
+  niti brišu.
+- **Gdje je nema:** ispod lokacije uživo, karte grupe ili izleta, **Pronađi kartu** traži od servera njegovu listu, tek
+  tada, i nudi najmanju kartu koja ima to mjesto, s njenom veličinom.
+- **Za izlet:** čim ste u njemu, karte koje je izabrao vođa stižu same, nekoliko minuta kasnije, preko Wi-Fi mreže, do
+  200 MB ukupno; inače izlet kaže **Karta: nedostaje** s veličinom, i **Preuzmi sada**. One se brišu mjesec dana nakon
+  kraja izleta, osim ako ste ih sami preuzeli.
+- **Na karti:** povucite je da je pomjerite, **+** i **−** da priđete bliže ili odete dalje. Na njoj se vidi zahvala
+  saradnicima OpenStreetMapa.
+
+**Zašto:** karta učitana s interneta kaže svom serveru kuda gledate. Karta na telefonu radi bez ikakvog interneta, a
+karte su iste za sve, pa preuzimanje jedne kaže samo da ju je ovaj telefon preuzeo.
 
 ## Razgovor preko servera {#relay}
 
@@ -1512,6 +1642,19 @@ Skriveni razgovori i računari to nemaju.
   otvorite. Na Androidu 11 i novijem isto mjesto pod **Postavke** → **Obavijesti** → **U pozadini** kaže i kad se to
   posljednji put desilo i zašto, kako je Android to sačuvao, mjesec dana. Ništa od toga ne napušta telefon. Ako je
   telefonu nedostajalo memorije, pomaže da zatvorite druge aplikacije; ako se Erevos srušio, javite nam kad.
+- **Obavijesti dok je Erevos zatvoren (Android):** za telefon koji ipak gasi Erevos, ili prostor koji ostavite
+  zaključan. Uz instaliranu UnifiedPush aplikaciju (kao što je ntfy, koja donosi push sa svog servera), **Postavke** →
+  **Obavijesti** → **Obavijesti dok je Erevos zatvoren** → **Uključi** traži od nje push adresu za prostor, a Vaš server
+  šalje push na nju kad nešto stigne. Dok nijedan prostor nije otvoren, Erevos tada pokazuje „Nova poruka“ ili koliko ih
+  je stiglo, ili „Dolazni poziv“ s „Otvori Erevos da se javiš“, ili „Propušten poziv“: nikad ko, ni u kom prostoru.
+  Push ne nosi ni poruku ni pošiljaoca, a ono što kaže šifrovano je za ovaj telefon, ali server UnifiedPush aplikacije
+  vidi kad nešto stigne. Dok je neki prostor otvoren, Erevos sam čeka na serveru, kao i bez njih. Svaki prostor ima
+  svoju adresu, a UnifiedPush aplikacija prikazuje Erevos isti broj puta, koliko god prostora ih uključi. Vaš server
+  mora biti dovoljno nov da prima takve adrese. Dugme za paniku ih sve uklanja.
+  Ko vidi Erevos na tom spisku može zaključiti da ih je neki prostor ovdje uključio, čak i onaj koji ne pokazujete.
+  Prostor na drugom serveru se prijavljuje ključem tog servera, koji UnifiedPush aplikacija vidi: ostavite ih isključene
+  u prostoru koji ne pokazujete. U ANONYMOUS i INVISIBLE, UnifiedPush aplikacija se sama povezuje sa svojim serverom, izvan
+  Tora, pa taj server vidi internet adresu telefona: Erevos to kaže prije uključivanja.
 - **Broj na ikoni:** uz uključeno **Javi da je stigla poruka**, kad napustite Erevos s nepročitanim porukama u
   razgovorima i grupama otvorenog prostora, obavijest ostaje, bez zvuka, i kaže koliko ih je, s onima koje javi
   poslije; nestaje dok je Erevos na ekranu, i vraća se kad ga napustite, dok ih ne pročitate. Ne broji poruke utišanog
@@ -3638,10 +3781,10 @@ skrivene razgovore.
 
 Zbirka je šifrirano mjesto za vaše fotografije, datoteke i foldere, u svakom prostoru i u svakom skrivenom mjestu, svako sa svojom: ona prostora otvara se samo u prostoru, ona skrivenog mjesta samo u tom skrivenom mjestu, i ništa na telefonu ne govori da neko mjesto ima Zbirku. Njena ikona, dvije slike s sitnom lokotom, nalazi se na početnom ekranu lijevo od lokota i na vrhu razgovora skrivenog mjesta. To je modul, na Androidu, u aplikaciji za računar, u web aplikaciji i na Sailfish OS-u: **Postavke** → **Općenito** → **Moduli**.
 
-- **Unutra:** kartice na vrhu: **Fotografije** u mreži po mjesecima, **Video snimci**, **Muzika**, **Kartice** (kartice koje napravite i .pkpass karte) i ostali **Fajlovi** u popisima, svaka s folderima iznad koji imaju nešto njeno (**Fajlovi** i prazne). **+** snima fotografiju kamerom, koja ide direktno ovamo, a u galeriju ili na Immich samo ako to uključiš (niže), donosi datoteku iz datoteka telefona, do 4 GB, šifriranu dok se čita, bez kopije prije, ili pravi novi folder. Dugo pritisnite da odaberete više, da ih premjestite, pošaljete ili izbrišete; dugo pritisnite folder da ga preimenujete ili izbrišete, čime njegove datoteke ostaju.
+- **Unutra:** kartice na vrhu: **Fotografije** u mreži po mjesecima, **Video snimci**, **Muzika**, **Kartice** (kartice koje napravite i .pkpass karte) i ostali **Fajlovi** u popisima, svaka s folderima iznad koji imaju nešto njeno (**Fajlovi** i prazne). **+** snima fotografiju kamerom, koja ide direktno ovamo, a u galeriju ili na Immich samo ako to uključiš (niže), donosi datoteku iz datoteka telefona, do 16 GB, šifriranu dok se čita, bez kopije prije, ili pravi novi folder. Dugo pritisnite da odaberete više, da ih premjestite, pošaljete ili izbrišete; dugo pritisnite folder da ga preimenujete ili izbrišete, čime njegove datoteke ostaju.
 - **Šifrirana:** svaka datoteka je šifrirana vlastitim ključem, u dijelovima sa slučajnim nazivima među dijelovima razgovora, pa ništa na telefonu ne razlikuje datoteku Zbirke od fotografije iz razgovora. Samo vlastiti katalog Zbirke, zapečaćen kao razgovori, kaže šta je šta. Zbirka ostaje izvan snimaka ekrana i zatvara se kad se prostor zaključa.
 - **Traži ponovo:** gde prostor ima lozinku, Zbirka je traži svaki put kad se otvara, i ponovo kad je Erevos bio napušten duže od 30 sekundi, pre nego što išta pokaže; otisak prsta ili lice takođe rade gde otključavaju Erevos. Pogrešne lozinke se broje kao na ekranu zaključavanja. Zbirka skrivenog mesta ne traži ništa više, jer se skriveni razgovori zatvaraju čim napustite Erevos.
-- **Iz razgovora ili druge aplikacije:** dugo pritisnite fotografiju ili datoteku u razgovoru, pa **Spremi u Zbirku**: kopira se u Zbirku mjesta tog razgovora. Iz Dijeljenja druge aplikacije, **Pošalji u** ima **Zbirku** prvu i pita u koji folder; ulazi kakva je stigla, već šifrirana, pa nikad ne leži nešifrirana na telefonu. Može imati do 4 GB; ona veća od 100 MB može ići samo u Zbirku, jer razgovor prima najviše 100 MB.
+- **Iz razgovora ili druge aplikacije:** dugo pritisnite fotografiju ili datoteku u razgovoru, pa **Spremi u Zbirku**: kopira se u Zbirku mjesta tog razgovora. Iz Dijeljenja druge aplikacije, **Pošalji u** ima **Zbirku** prvu i pita u koji folder; ulazi kakva je stigla, već šifrirana, pa nikad ne leži nešifrirana na telefonu. Može imati do 16 GB; ona veća od 100 MB može ići samo u Zbirku, jer razgovor prima najviše 100 MB.
 - **Iz Zbirke van:** fotografija se otvara preko cijelog ekrana, za listanje i zumiranje, s **Pošalji u razgovor**, **Spremi na telefon**, **Informacije** i **Izbriši**. Spremanje na telefon ili otvaranje datoteke drugom aplikacijom izvodi je nešifriranu, a Erevos to kaže unaprijed. Slanje u razgovor ostavlja kopiju u Zbirci. Iz Zbirke skrivenog mjesta datoteke idu samo u razgovore i grupe tog skrivenog mjesta, nikad u one prostora, a Zbirka prostora nikad u skriveno mjesto. Prevucite, ili koristite strelice, za sljedeću ili prethodnu fotografiju; **Projekcija slajdova** gore ih prikazuje jednu za drugom, svake 4 sekunde, do dodira.
 - **Iz razgovora:** **+** ispod polja poruke, pa **Zbirka**, otvara Zbirku mjesta tog razgovora: dodirnite fotografije ili datoteke za slanje, pa **Pošalji**, i idu u taj razgovor.
 - **Sigurnosne kopije:** sigurnosna kopija sadrži Zbirku s ostatkom telefona. **Postavke** → **Podaci i uređaji** → **Zbirka**, ili tri tačke u Zbirci, mogu ostaviti tu Zbirku izvan kopija napravljenih dok je otvorena: svaka Zbirka ima svoj izbor.
@@ -3654,7 +3797,7 @@ Zbirka je šifrirano mjesto za vaše fotografije, datoteke i foldere, u svakom p
 - **Originali u galeriji:** s uključenim **Izbriši original iz galerije nakon uvoza**, fotografija ili video izabran iz datoteka telefona briše se iz galerije čim je u Zbirci, nakon što Android zatraži da potvrdite. Potreban je Android 11 ili noviji. Ako Android ne kaže koja je to fotografija galerije (kao iz **Nedavnih** u biraču datoteka), original ostaje i Erevos to kaže: izaberite je iz **Slika** ili iz memorije telefona.
 - **Fotografije i video:** u **+**, **Kamera** je Erevosova vlastita: fotografije i video jedno za drugim, s blicem i prednjom kamerom, pravo u Zbirku, i nijedna druga aplikacija ih ne vidi, osim ako pošalješ kopije van (niže); fotografija se nikad nigdje ne zapisuje, ni na trenutak, i ne nosi ništa osim slike. Gdje ih proizvođač telefona nudi, kao na Pixelu, uz **Fotografija** stoje **Noć** i **Portret**, a gore **HDR uključen**: to su telefonovi vlastiti, rade se na njemu, i ništa ne izlazi. Dodir izoštrava i podešava svjetlo tamo; dva prsta zumiraju, a dugmad iznad okidača prelaze na široki objektiv (**0.5×**), **1×**, **2×** i **5×** gdje ih telefon ima. **Zatvori**, ili Nazad, odmah nakon fotografije ili videa čeka da se sačuva i tek onda zatvara kameru: ništa što se još snima ne propada, a ako se ne može sačuvati, kamera ostaje otvorena i kaže zašto. Nakon 15 sekundi kamera se ipak zatvara, a ono što se još čuva i dalje se čuva. **Više** ima tajmer od 3 ili 10 sekundi, mrežu, okidač bez zvuka gdje zakon to dozvoljava, **Tamnije** i **Svjetlije** i, za video, HD, Full HD ili 4K, i **HDR video uključen** gdje ga telefon snima; u videu svjetlo može ostati uključeno. **Iz galerije** unosi mnogo fotografija i video snimaka odjednom; s uključenim **Izbriši original iz galerije nakon uvoza**, Android pita jednom za sve. HEIC i AVIF fotografije se vide među **Fotografijama** (Android prikazuje HEIC od 9 i AVIF od 12); ona koju uređaj ne može prikazati nudi **Otvori drugom aplikacijom**. Ispod fotografije, **Uredi** je okreće za po četvrtinu i reže okvirom koji vučete za uglove: čuva se kao nova fotografija, a ona od koje je nastala ostaje kakva je bila. **Informacije** kažu da li fotografija ili video govori gdje je snimljen. JPEG, PNG, WebP ili GIF fotografija sačuvana van ili otvorena drugom aplikacijom izlazi bez mjesta i vremena snimanja i bez telefona, osim ako je u postavkama Zbirke uključeno **Fotografije izlaze s mjestom i vremenom**; video ili HEIC fotografija izlazi kakva jeste, a Erevos prvo kaže ako navodi mjesto. Kamera, galerija i **Uredi** su na Androidu; u desktop aplikaciji i u pregledniku vide se i AVIF fotografije.
 - **Kamera prije lozinke:** dok je Erevos zaključan, ikona kamere i **Kamera** na ikoni Erevosa odmah otvaraju kameru, bez lozinke. Ono što snimi, fotografije i video snimci, šifrira se dok se snima, za prostor otvoren posljednji put, i vidi se tek nakon lozinke tog prostora, u njegovoj Zbirci; kamera kaže koliko je snimila. Ništa se drugo odande ne otvara, čak ni ono što je upravo snimila: zaključana kamera ne drži nijedan ključ koji išta otvara, pa ko drži telefon može dodati onome što čeka, a ništa od toga ne vidjeti. Ono što je snimljeno za jedan prostor nikad se ne vidi u drugom, a ono što čeka nije ni u jednoj rezervnoj kopiji: vraćanje rezervne kopije ga briše. **Otvori kameru bez lozinke**, u postavkama Zbirke, uključeno je dok ga ne isključite, i važi za ovaj telefon, isto u svakom prostoru; isključeno, ikona kamere čeka lozinku. Uključeno, može pokazati da neki prostor postoji: dok nešto čeka neki prostor, leži na telefonu kao datoteke koje drugi prostor, kad se otvori, ostavlja tamo, pa ko vidi taj drugi prostor i pročita telefon forenzičkim alatom nalazi ih. Gdje druga lozinka mora ostati neprimijećena, isključite ga. Ono što još čeka druge prostore briše se kad prostor prve lozinke ukloni svoju drugu lozinku ili isključi svoje zaključavanje. Radi kad se na telefonu jednom otvori prostor s lozinkom. Samo na Androidu.
-- **Kopije izvan Erevosa:** na Androidu postavke Zbirke imaju još prekidača za ono što snimi Erevosova kamera, svaki isključen dok ga ne uključiš. **Fotografije i video s kamere idu i u galeriju** stavlja kopiju svake fotografije i videa u galeriju telefona, u mapu Erevos (Android 10 i noviji); kopija koja još nije zapisana, kao kad se Erevos u međuvremenu zatvorio, zapisuje se kad se prostor ili skriveno mjesto ponovo otvori. **Fotografije i video s kamere idu i na Immich** šalje svaki, takav kakav je, na tvoj vlastiti Immich server (immich.app): upiši njegovu adresu i API ključ napravljen u Immichu samo za Erevos, pa dodirni **Poveži**. Idu jedan po jedan dok je prostor ili skriveno mjesto otvoreno, i ponovo kasnije kad server nije dostupan; u postavkama piše koliko ih čeka. Čekaju Wi-Fi, jer video može potrošiti velik dio paketa podataka, osim ako uključiš **I preko mobilnih podataka**; **Pošalji sada** ih šalje odmah. S uključenim njegovim **Preko Tora**, ili s prostorom na **INVISIBLE**, sve za Immich ide samo preko Tora, osim stranice za prijavu u pregledniku za **Zaključane** (niže), a datoteka veća od 64 MB ne ide. **Prikaži Immich u Zbirci** dodaje karticu **Immich** s fotografijama i videom s tog servera, najnovije prvo: dohvaćaju se dok se prikazuju i drže samo u memoriji, a video se reproducira sa servera. Iznad, **Sve**, **Albumi** i **Folderi** biraju šta se prikazuje: vaši albumi na serveru, uključujući one podijeljene s vama, ili folderi u kojima su njegove datoteke, kao u **Folderima** samog Immicha; **Nazad** ponovo izlazi. API ključu za to trebaju **album.read** i **folder.read**, ili sve dozvole. **Zaključane**, na Androidu, prikazuju fotografije i videozapise koje ste zaključali u Immichu: prijavite se e-poštom i lozinkom svog Immich računa (**Prijava e-poštom i lozinkom**), ili s **Prijava u pregledniku** na Immichovoj stranici (preko Authentika, ili kako vas već prijavljuje vaš server), a zatim unesite svoj Immich PIN, svaki put. E-pošta, lozinka i PIN idu samo na vaš server, preko Tora gdje sve za Immich ide preko Tora; preglednik nikad ne ide preko Tora, pa tu Erevos prvo pita. Za preglednik, vaša usluga prijave mora dopustiti adresu app.erevos:/immich-callback (app.erevos.plus:/immich-callback u Erevosu+). Prijava i PIN čuvaju se samo u memoriji; kad napustite **Zaključane**, Erevos se odjavljuje iz Immicha, a Immich ih ponovo zaključava nakon 15 minuta. Ako se Erevos zatvori dok su **Zaključane** otvorene, prijava ostaje među uređajima u postavkama Immich računa dok ne istekne: tamo je možete ukloniti. Ne u Zbirci skrivenog mjesta. Ono što je kamera snimila prije lozinke ide čim uđe u Zbirku. Ove kopije nisu šifrirane: u galeriji ih vidi svaka aplikacija koja smije vidjeti tvoje fotografije, kao i sve kamo ih galerija kopira, npr. Google Fotografije; na Immichu ih vide server i tko god ga vodi. U Zbirci ostaju šifrirane, a brisanje jedne ostavlja drugu. Na skrivenom mjestu kopije izvan Erevosa mogu pokazati da ono postoji.
+- **Kopije izvan Erevosa:** na Androidu postavke Zbirke imaju još prekidača za ono što snimi Erevosova kamera, svaki isključen dok ga ne uključiš. **Fotografije i video s kamere idu i u galeriju** stavlja kopiju svake fotografije i videa u galeriju telefona, u mapu Erevos (Android 10 i noviji); kopija koja još nije zapisana, kao kad se Erevos u međuvremenu zatvorio, zapisuje se kad se prostor ili skriveno mjesto ponovo otvori. **Fotografije i video s kamere idu i na Immich** šalje svaki, takav kakav je, na tvoj vlastiti Immich server (immich.app): upiši njegovu adresu i API ključ napravljen u Immichu samo za Erevos, pa dodirni **Poveži**. **Unesene fotografije i video idu i na Immich** čini isto za svaku fotografiju i video koji uđu u Zbirku iz galerije, datoteka telefona ili druge aplikacije. Idu jedan po jedan dok je prostor ili skriveno mjesto otvoreno, i ponovo kasnije kad server nije dostupan; u postavkama piše koliko ih čeka. Čekaju Wi-Fi, jer video može potrošiti velik dio paketa podataka, osim ako uključiš **I preko mobilnih podataka**; **Pošalji sada** ih šalje odmah. S uključenim njegovim **Preko Tora**, ili s prostorom na **INVISIBLE**, sve za Immich ide samo preko Tora, osim stranice za prijavu u pregledniku za **Zaključane** (niže), a datoteka veća od 64 MB ne ide. **Prikaži Immich u Zbirci** dodaje karticu **Immich** s fotografijama i videom s tog servera, najnovije prvo: dohvaćaju se dok se prikazuju i drže samo u memoriji, a video se reproducira sa servera. Iznad, **Sve**, **Albumi** i **Folderi** biraju šta se prikazuje: vaši albumi na serveru, uključujući one podijeljene s vama, ili folderi u kojima su njegove datoteke, kao u **Folderima** samog Immicha; **Nazad** ponovo izlazi. API ključu za to trebaju **album.read** i **folder.read**, ili sve dozvole. **Zaključane**, na Androidu, prikazuju fotografije i videozapise koje ste zaključali u Immichu: prijavite se e-poštom i lozinkom svog Immich računa (**Prijava e-poštom i lozinkom**), ili s **Prijava u pregledniku** na Immichovoj stranici (preko Authentika, ili kako vas već prijavljuje vaš server), a zatim unesite svoj Immich PIN. Prijavljujete se jednom: prijava se čuva za prostor, šifrovana njegovim ključem, i od tada se traži samo PIN. E-pošta, lozinka i PIN idu samo na vaš server, preko Tora gdje sve za Immich ide preko Tora; preglednik nikad ne ide preko Tora, pa tu Erevos prvo pita. Za preglednik, vaša usluga prijave mora dopustiti adresu app.erevos:/immich-callback (app.erevos.plus:/immich-callback u Erevosu+). PIN se ne čuva; kad napustite **Zaključane**, ili kad se prostor zaključa, odmah se ponovo zaključavaju, a Immich to čini i nakon 15 minuta. **Odjava iz Immicha** završava prijavu, ovdje i na serveru, kao i dugme za paniku; vidi se među uređajima u postavkama Immich računa, gdje je možete i ukloniti. Ne u Zbirci skrivenog mjesta. Ono što je kamera snimila prije lozinke ide čim uđe u Zbirku. Ove kopije nisu šifrirane: u galeriji ih vidi svaka aplikacija koja smije vidjeti tvoje fotografije, kao i sve kamo ih galerija kopira, npr. Google Fotografije; na Immichu ih vide server i tko god ga vodi. U Zbirci ostaju šifrirane, a brisanje jedne ostavlja drugu. Na skrivenom mjestu kopije izvan Erevosa mogu pokazati da ono postoji.
 - **U aplikaciji za računar:** na Linuxu, macOS-u i Windowsu Zbirka radi i tamo, s datotekama šifriranim u Erevosovom vlastitom folderu na računaru. **+** donosi datoteku s računara, šifriranu dio po dio; kamere nema. Fotografije, tekstovi, PDF-ovi (u ugrađenom pregledniku PDF-a), muzika i video otvaraju se samo u memoriji Erevosa, nikad kao nešifrirana kopija na disku, do 1 GB svaki, a muzika i video bilo koje veličine, čitani dio po dio iz svojih šifriranih dijelova dok se puštaju; datoteka se zatvara, a muzika ili video staje, kad se prostor zaključa ili dugmetom za paniku. **Spremi na računar** prvo pita, kao na telefonu; **Otvori drugom aplikacijom** tu nema.
 - **U pregledniku i na Sailfish OS-u:** web aplikacija, i na početnom ekranu iPhonea, i {=Erevos} na Sailfish OS-u takođe imaju Zbirku. **+** donosi datoteku biračem datoteka samog preglednika, čitanu i šifriranu dio po dio, pa velika nikad nije cijela u memoriji; njeni dijelovi čuvaju se u prostoru preglednika, ili na Sailfish OS-u u Erevosovom vlastitom folderu. Preglednik daje stranici samo ograničen prostor: kad ga nestane, ništa od datoteke se ne čuva, i {=Erevos} to kaže. Fotografije, tekstovi, muzika i video otvaraju se samo u memoriji, do 256 MB svaki, i zatvaraju se kad se prostor zaključa; PDF se tu ne prikazuje: spremite ga da ga čitate drugom aplikacijom. **Spremi na ovaj uređaj** (na Sailfish OS-u **Spremi na telefon**) prvo pita; u pregledniku prima do 256 MB, dok Sailfish OS u Preuzimanja upisuje datoteku bilo koje veličine dio po dio. U pregledniku WebDAV server mora pustiti web aplikaciju, kao za rezervne kopije; Sailfish OS nema kopiju na WebDAV-u.
 - **Formati:** na Androidu se puštaju MP3, AAC i M4A, FLAC, Ogg i Opus, WAV, AMR, MP4, MKV, WebM i 3GP, i datoteka koja je stigla bez tipa, prepoznata po nastavku imena, kako datoteke iz drugih aplikacija često stižu. U aplikaciji za računar i u pregledniku, ono što preglednik od toga pušta: ni 3GP ni AMR.

@@ -243,6 +243,24 @@ t("only the camera's files wait to go, while sending is on, and the newest at mo
   assert.deepEqual((await loadCollection(p)).immich?.waiting, many.slice(-MAX_IMMICH_WAITING));
 });
 
+t('photos and videos brought in wait to go to Immich only with their own switch on, and the camera\'s only with its own', async () => {
+  const p = place();
+  const [a, b] = newIds(2);
+  await setCollectionImmich(p, { ...SERVER, send: false });
+  await immichWaiting(p, [a], false, 'import');
+  assert.equal((await loadCollection(p)).immich?.waiting, undefined);
+  await setCollectionImmich(p, { ...SERVER, send: false, imports: true });
+  assert.equal((await loadCollection(p)).immich?.imports, true);
+  await immichWaiting(p, [b]);
+  assert.equal((await loadCollection(p)).immich?.waiting, undefined, 'the camera\'s switch is off');
+  await immichWaiting(p, [a], false, 'import');
+  assert.deepEqual((await loadCollection(p)).immich?.waiting, [a]);
+  // Both off: what waits is forgotten.
+  await setCollectionImmich(p, { ...SERVER, send: false, imports: false });
+  assert.equal((await loadCollection(p)).immich?.waiting, undefined);
+  assert.equal((await loadCollection(p)).immich?.imports, undefined);
+});
+
 t("the camera's copies for the gallery wait until written, only while those copies are on, and the newest at most", async () => {
   const p = place();
   const [a, b, c] = newIds(3);
@@ -276,7 +294,7 @@ test('what the camera took waits for Wi-Fi to go to Immich, unless the owner let
   assert.match(call, /Function\("networkMetered"\) \{\s*val connectivity = context\?\.applicationContext\?\.getSystemService\(ConnectivityManager::class\.java\) \?: return@Function true\s*connectivity\.isActiveNetworkMetered\s*\}/);
 });
 
-test('only what Erevos\'s camera takes is copied out, as its settings say, and no linked device is sent the server', () => {
+test('what Erevos\'s camera takes is copied out, and to Immich the photos and videos brought in too, as the settings say; no linked device is sent the server', () => {
   const copies = read('lib/camera-copies.ts');
   assert.match(copies, /if \(c\.immich\?\.send\) \{\s*await immichWaiting\(place, items\.map\(\(i\) => i\.id\)\);\s*scheduleImmichSend\(place\);\s*\}/);
   assert.match(copies, /if \(!c\.cameraGallery \|\| !CAN_SAVE_TO_GALLERY\) return true;\s*await galleryWaiting\(place, items\.map\(\(i\) => i\.id\)\);\s*await galleryCopies\(place\);/);
@@ -286,7 +304,15 @@ test('only what Erevos\'s camera takes is copied out, as its settings say, and n
   assert.match(copies, /watchCollections\(\(place, event\) => \{\s*if \(event === 'opened'\) void galleryCopies\(place\)/);
   assert.equal(read('app/_layout.tsx').match(/immichOpened\(\);\s*galleryOpened\(\);/g)?.length, 2);
   assert.match(copies, /onDropsTaken\(\(place, _came, items\) => \{\s*void cameraCopies\(place, items\)/);
-  // Who copies out: the camera, and what it took with Erevos locked (above); nothing brought in.
+  // Who copies out: the camera, and what it took with Erevos locked (above); and, to Immich only,
+  // the photos and videos brought in from the gallery or the phone's files (#116), with their own switch.
+  const sending = read('lib/collection-immich.ts');
+  assert.match(sending, /if \(ids\.length === 0 \|\| !\(await loadCollection\(place\)\)\.immich\?\.imports\) return;\s*await immichWaiting\(place, ids, false, 'import'\);/);
+  assert.match(sending, /i\.file\.mime\.startsWith\('image\/'\) \|\| i\.file\.mime\.startsWith\('video\/'\)/);
+  const importing = read('lib/collection-import.ts');
+  assert.equal(importing.match(/await importedToImmich\(place, /g)?.length, 4);
+  assert.ok(importing.indexOf('await importedToImmich(place, added).catch(() => undefined);\n  if (deleteOriginal)') > 0, 'waiting before the originals are deleted');
+  assert.match(read('lock/collection-data.ts'), /if \(!at \|\| \(!done && !\(from === 'camera' \? at\.send : at\.imports\)\)\)/);
   const callers = (pattern: RegExp) => {
     const found: string[] = [];
     const walk = (dir: string) => {
@@ -302,6 +328,7 @@ test('only what Erevos\'s camera takes is copied out, as its settings say, and n
   assert.deepEqual(callers(/\bcameraCopies\(/), ['components/erevos-camera.tsx', 'lib/camera-copies.ts']);
   assert.deepEqual(callers(/\bcopyToGallery\(/), ['lib/camera-copies.ts', 'lib/collection-gallery.ts']);
   assert.deepEqual(callers(/\bimmichWaiting\(/), ['lib/camera-copies.ts', 'lib/collection-immich.ts', 'lock/collection-data.ts']);
+  assert.deepEqual(callers(/\bimportedToImmich\(/), ['lib/collection-immich.ts', 'lib/collection-import.ts']);
   assert.deepEqual(callers(/\bgalleryWaiting\(/), ['lib/camera-copies.ts', 'lock/collection-data.ts']);
   // A linked device gets the Collection's files and its WebDAV server, never the Immich server nor these choices.
   assert.doesNotMatch(read('lib/sync/collection.ts'), /immich|cameraGallery|galleryWaiting/i);
@@ -402,7 +429,7 @@ test("the server's albums and folders are listed as Immich writes them, and a fo
   for (const word of ['setAlbums([]);', 'setFolders(null);', 'setAlbum(null);', 'setPath([]);']) assert.ok(tab.includes(word), word);
 });
 
-test("Immich's locked photos: a sign-in in the browser and the PIN, each time, held in memory only, and ended on leaving", () => {
+test("Immich's locked photos: a sign-in once, kept for the space, then the PIN each time; locked again on leaving", () => {
   // The browser comes back to the app's own package, and that link opens only its screen.
   assert.equal(immichRedirectOf('app.erevos'), 'app.erevos:/immich-callback');
   assert.equal(linkHref('app.erevos:/immich-callback?code=a&state=b&iss=https%3A%2F%2Fauth.example.org%2F'), '/immich-callback?code=a&state=b&iss=https%3A%2F%2Fauth.example.org%2F');
@@ -425,7 +452,8 @@ test("Immich's locked photos: a sign-in in the browser and the PIN, each time, h
   assert.match(immichUnlockTrouble(401) ?? '', /PIN/);
 
   const session = read('lib/immich-session.ts');
-  // PKCE, and the mark and the secret in memory only: nothing of a sign-in or a session is written anywhere.
+  // PKCE, and the mark and the secret in memory only: nothing of a sign-in is written anywhere, and a
+  // session only through lib/immich-kept.ts, encrypted with the space's key (#114).
   assert.ok(session.includes("ask({ url: immich.url, key: '' }, tor, 'POST', 'oauth/authorize', { redirectUri: IMMICH_BACK, state, codeChallenge: challengeOf(verifier) })"));
   for (const word of ['secureSet', 'writeFile', 'saveSetting', 'AsyncStorage', 'localStorage', 'console.']) assert.ok(!session.includes(word), word);
   // The sign-in is taken at the first answer, and only its own mark, from the same space, in time, makes a session.
@@ -437,7 +465,7 @@ test("Immich's locked photos: a sign-in in the browser and the PIN, each time, h
   assert.ok(session.includes("visibility: 'locked'"));
   // What it asks: the sign-in, the PIN, the list, and ending the session; nothing of the photos changes.
   const asks = [...session.matchAll(/\bask\(.*?, (?:tor|waiting\.tor), '([A-Z]+)', '([^']+)'/g)].map((m) => `${m[1]} ${m[2]}`);
-  assert.deepEqual(asks.sort(), ['GET auth/status', 'GET server/features', 'POST auth/login', 'POST auth/logout', 'POST auth/session/lock', 'POST auth/session/unlock', 'POST oauth/authorize', 'POST oauth/callback', 'POST search/metadata'].sort(), asks.join(', '));
+  assert.deepEqual(asks.sort(), ['GET auth/status', 'GET server/features', 'POST auth/login', 'POST auth/logout', 'POST auth/session/lock', 'POST auth/session/lock', 'POST auth/session/unlock', 'POST oauth/authorize', 'POST oauth/callback', 'POST search/metadata'].sort(), asks.join(', '));
   // Or with the account's email and password, which go only to the server, sent without the API key, and are forgotten.
   assert.ok(session.includes("ask({ url: immich.url, key: '' }, tor, 'POST', 'auth/login', { email: mail, password })"));
   assert.deepEqual(signInWaysOf({ passwordLogin: true, oauth: false }), { password: true, oauth: false });
@@ -445,8 +473,11 @@ test("Immich's locked photos: a sign-in in the browser and the PIN, each time, h
   assert.deepEqual(signInWaysOf(null), { password: true, oauth: true });
   assert.match(immichPasswordTrouble(401) ?? '', /email and password/);
   assert.equal(immichPasswordTrouble(201), null);
-  // Ended at the server the way it went, when the space locks or closes.
-  assert.ok(session.includes('onImmichStop(() => {') && session.includes('void endAt({ url, key: \'\', session: session.token }, session.tor);'));
+  // Locked again at the server the way it went, when the space locks or closes; the session is kept
+  // for the space. Signing out and the panic button end it there.
+  assert.ok(session.includes('onImmichStop(() => {') && session.includes('void lockAt({ url, key: \'\', session: session.token }, session.tor);'));
+  assert.ok(session.includes('void endAt({ url, key: \'\', session: session.token }, session.tor);'));
+  assert.ok(read('lib/panic.ts').includes('await panicImmichSessions().catch(() => undefined);\n  stopImmich();'));
   const api = read('lib/collection-immich.ts');
   assert.ok(api.includes("immich.session ? { 'x-immich-user-token': immich.session } : { 'x-api-key': immich.key }"));
   assert.ok(api.includes('for (const stop of [...stopping])'));
@@ -454,7 +485,8 @@ test("Immich's locked photos: a sign-in in the browser and the PIN, each time, h
   // The tab: Locked on Android only, not in the hidden chats' Collection; leaving it ends the session and drops what showed.
   const tab = read('components/collection-immich.tsx');
   assert.ok(tab.includes("{lockedOk && CAN_IMMICH_LOCKED ? <Chip label={t('Locked')}"));
-  assert.ok(tab.includes('endImmichSession(url);\n      dropImmichPictures();'));
+  assert.ok(tab.includes('lockImmichSession(url);\n      dropImmichPictures();'));
+  assert.ok(tab.includes("onPress={() => endImmichSession(server.url)}"));
   assert.ok(tab.includes('setPin(\'\');') && tab.includes('setPassword(\'\');'));
   assert.ok(read('app/collection.tsx').includes('lockedOk={!inHidden}'));
   // The browser never goes through Tor: where everything for Immich does, the owner is asked first,
@@ -464,4 +496,63 @@ test("Immich's locked photos: a sign-in in the browser and the PIN, each time, h
   assert.ok(session.includes('export const IMMICH_BACK = immichRedirectOf(DRIVE_PACKAGE);'));
   const back = read('app/immich-callback.tsx');
   assert.ok(back.includes('finishImmichSignIn(') && back.includes('if (!CAN_IMMICH_LOCKED)'));
+});
+
+test('a session to Immich is kept for its space only, encrypted with its key, and goes with the panic button', async () => {
+  const { keepImmichSessions, keptImmichSessions, forgetKeptImmichSessions } = await import('../lib/immich-kept');
+  const { secureGet } = await import('../lib/secure');
+  const one = randomBytes(32);
+  const two = randomBytes(32);
+  setCurrentSpace(1, one);
+  await keepImmichSessions(1, { 'https://photos.example.org': { token: 'tok-one', tor: true } });
+  const raw = await secureGet('erevos.immich.1');
+  assert.ok(raw && !raw.includes('tok-one') && !raw.includes('photos.example.org'));
+  assert.deepEqual((await keptImmichSessions()).sessions, { 'https://photos.example.org': { token: 'tok-one', tor: true } });
+  // Another space reads nothing of it, nor writes for the first.
+  setCurrentSpace(2, two);
+  assert.deepEqual((await keptImmichSessions()).sessions, {});
+  await keepImmichSessions(1, {});
+  setCurrentSpace(1, one);
+  assert.equal(Object.keys((await keptImmichSessions()).sessions).length, 1);
+  const before = (await secureGet('erevos.immich.1'))!.length;
+  await forgetKeptImmichSessions();
+  assert.deepEqual((await keptImmichSessions()).sessions, {});
+  // Written empty, of the same length, never deleted (lock/space-extra.ts).
+  assert.equal((await secureGet('erevos.immich.1'))?.length, before);
+  setCurrentSpace(null);
+});
+
+test('what a space keeps besides its data leaves the same entries, of the same lengths, whether a second space uses it or not', async () => {
+  const { store } = await import('./secure-memory');
+  const { loadExtra, prepareExtras, saveExtra, EXTRA_KINDS } = await import('../lock/space-extra');
+  const shape = () =>
+    [...store.entries()]
+      .filter(([name]) => EXTRA_KINDS.some((kind) => name.startsWith(`erevos.${kind}.`)))
+      .map(([name, value]) => `${name}:${value.length}`)
+      .sort();
+  const run = async (used: boolean) => {
+    for (const name of [...store.keys()]) if (name.startsWith('erevos.')) store.delete(name);
+    const zero = randomBytes(32);
+    const one = randomBytes(32);
+    await prepareExtras(0, zero);
+    await saveExtra('live', 0, zero, JSON.stringify({ a: 1 }));
+    await prepareExtras(1, one);
+    if (used) {
+      for (const kind of EXTRA_KINDS) await saveExtra(kind, 1, one, JSON.stringify({ kind, some: 'x'.repeat(200) }));
+      assert.equal(await loadExtra('immich', 1, one), JSON.stringify({ kind: 'immich', some: 'x'.repeat(200) }));
+      // Emptied, it is written empty, not deleted.
+      await saveExtra('immich', 1, one, null);
+      assert.equal(await loadExtra('immich', 1, one), null);
+    }
+    assert.equal(await loadExtra('live', 1, zero), null, 'another space\'s key opens nothing');
+    return shape();
+  };
+  const unused = await run(false);
+  const used = await run(true);
+  assert.equal(unused.length, 4 * EXTRA_KINDS.length);
+  assert.deepEqual(used, unused);
+  // The kinds kept before as entries of their own are kept so no more.
+  const run2 = read('lib/live-run.ts');
+  assert.ok(!/secure(Get|Set|Delete)/.test(run2));
+  assert.ok(!/secure(Get|Set|Delete)/.test(read('lib/immich-kept.ts')));
 });

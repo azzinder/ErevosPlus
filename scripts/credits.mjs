@@ -89,7 +89,7 @@ export const SECTIONS = [
     one: 'library',
     first: 'Library',
     about:
-      "Libraries that Erevos's own Android code declares (`group:name`). React Native and Expo also bring Google's AndroidX libraries (Apache-2.0) when the Android app is built. React Native WebRTC brings the WebRTC library (BSD-3-Clause, built by Jitsi) and React Native Quick Crypto brings OpenSSL (Apache-2.0).",
+      "Libraries that Erevos's own Android code declares (`group:name`). React Native and Expo also bring Google's AndroidX libraries (Apache-2.0) when the Android app is built. React Native WebRTC brings the WebRTC library (BSD-3-Clause, built by Jitsi) and React Native Quick Crypto brings OpenSSL (Apache-2.0). Nordic's DFU library brings Google's Gson (Apache-2.0).",
   },
 ];
 
@@ -110,6 +110,7 @@ const ANDROID_KNOWN = {
   'androidx.camera:camera-video': { license: 'Apache-2.0', link: 'https://developer.android.com/jetpack/androidx/releases/camera' },
   'androidx.camera:camera-view': { license: 'Apache-2.0', link: 'https://developer.android.com/jetpack/androidx/releases/camera' },
   'androidx.camera:camera-extensions': { license: 'Apache-2.0', link: 'https://developer.android.com/jetpack/androidx/releases/camera' },
+  'no.nordicsemi.android:dfu': { license: 'BSD-3-Clause', link: 'https://github.com/NordicSemiconductor/Android-DFU-Library' },
 };
 
 /** A package that names its licence nowhere in its package.json or the lock. Element Call's source files

@@ -385,7 +385,7 @@ langue et en anglais, comme **Einstellungen · Settings**, pour qu’on les trou
 | --- | --- |
 | **Général** | **Langue**, {~**Modules**, |}**Mises à jour**, **Donner Erevos à un téléphone proche** (Android), **Nouveautés**, **À propos d’Erevos**, **Soutenir Erevos** et **Autorisations** (Android et l’app web). Voir Langue ci-dessous, {~[Modules](#modules), |}[Mises à jour](#updates) et [Erevos vers un téléphone proche](#give-app). |
 | **Apparence** | **Style et couleurs** (rendu, verre, style, thème, couleurs et texte sur les zones colorées, avec l’aperçu), **Fond d’écran**, **Messages** (la forme des bulles), **Icônes du lanceur** (Android), **Widget** (Android) et **Vibrer au toucher** (Android). Voir [Apparence](#appearance). |
-| **Notifications** | **En arrière-plan** (Android et l’app pour ordinateur) : recevoir et sonner quand Erevos est fermé, et la notification des messages ; sur un ordinateur, si Erevos continue de tourner fenêtre fermée. **Notifications quand l’app est fermée** (l’app web) : Web Push. **Nombre sur l’icône** : combien de messages ne sont pas lus, sur l’icône d’Erevos. Voir [Sur un iPhone](#iphone) et [Sur un ordinateur](#desktop). |
+| **Notifications** | **En arrière-plan** (Android et l’app pour ordinateur) : recevoir et sonner quand Erevos est fermé, et la notification des messages ; sur un ordinateur, si Erevos continue de tourner fenêtre fermée. **Notifications quand l’app est fermée** : Web Push dans l’app web, une app UnifiedPush sur Android. **Nombre sur l’icône** : combien de messages ne sont pas lus, sur l’icône d’Erevos. Voir [Sur un iPhone](#iphone) et [Sur un ordinateur](#desktop). |
 | **Confidentialité et sécurité** | **À quel point es-tu visible ?** (SPEED, ANONYMOUS ou INVISIBLE : qui voit ton adresse internet, et comment passent les appels), **Verrou et second mot de passe** (verrouiller à l’ouverture d’Erevos, le mot de passe, la confidentialité de l’écran, l’empreinte digitale ou le visage, le second mot de passe), **Discussions masquées** (les codes PIN des 4 emplacements), **Bouton de panique** (avec le mot de passe de panique), **Calculatrice à la place d’Erevos** (Android, dans Apparence), **Captures d’écran** (Android) et **Cette app web** (l’app web seulement). Voir [À quel point es-tu visible ?](#direct), [Verrou par mot de passe](#lock), [Second mot de passe](#second), [Discussions masquées](#hidden) et [Bouton de panique](#panic). Voir aussi [Me supprimer partout](#forget). |
 | **Serveur et réseaux** | **Voies**, **Serveur** (il ouvre **Nouvelle discussion** avec **Pour les utilisateurs avancés** ouvert), **Serveur d’attache**, **Tor** (Android), **Nostr**{+,}{- et} **Radio LoRa** (Android){+, **Matrix**, **XMPP** et **Discussions Nostr**}. Voir [Discuter par un serveur](#relay), [Serveur d’attache](#home-relay), [Par Tor](#tor), [Par Nostr](#nostr){+,}{- et} [Par une radio LoRa](#lora){+, [Matrix](#matrix), [XMPP](#xmpp) et [Discussions avec d’autres applis Nostr](#nostr-chats)}. |
 [~] | **Téléphone et SMS** (Android) | **Téléphone**, les réglages de l’app Téléphone, les mêmes que **Téléphone** → **Réglages**. **SMS**, en parties : **Erevos comme app SMS**, **Trouver Erevos derrière un numéro**, **SMS quand rien d’autre ne marche**, **Noms de tes contacts**, **Archivées, spam et corbeille**, **Filtre anti-spam**, **Numéros bloqués**, **Annuler l’envoi d’un SMS**, **Deux SIM** (seulement avec deux SIM) et **Nouveau SMS**. Voir [Téléphone](#phone) et [SMS](#sms). |
@@ -566,11 +566,14 @@ tant que tu ne configures pas de radio, et sur Android seulement.
    appuie sur ta radio quand elle apparaît. Une radio pas encore appairée demande son code PIN : il s’affiche sur
    l’écran de la radio, ou c’est 123456.
 3. Une radio neuve n’a pas de **région**, et sans elle n’émet rien : choisis-la dans **Réglages de la radio**, sur le
-   même écran. Erevos propose d’abord celle qu’indiquent les réglages de langue du téléphone : vérifie que c’est le pays
-   où tu es (EU_868 dans toute l’Europe).
+   même écran. Erevos propose d’abord celle du fuseau horaire du téléphone : vérifie que c’est le pays où tu es
+   (EU_868 dans toute l’Europe). Quand le fuseau horaire et les réglages de langue du téléphone indiquent des régions
+   différentes, il demande dans quel pays tu es, et propose d’abord les deux.
+   Une radio déjà réglée sur une autre région que celle du fuseau horaire du téléphone est signalée, pour que tu vérifies.
 4. Ton contact fait de même avec la sienne, sur le même mesh : la même région et le même premier canal.
-5. Écris comme d’habitude. Quand le serveur est injoignable et qu’aucun téléphone n’est proche, un texte part par LoRa,
-   et la ligne sous la discussion le dit.
+5. Écris comme d’habitude. Quand le serveur est injoignable et qu’aucun téléphone n’est proche, un texte part par
+   LoRa, et la ligne sous la discussion le dit. Quand le serveur l’a pris, mais que ton contact t’a écrit par LoRa
+   dans la dernière heure, il part aussi par LoRa, car il n’a peut-être pas internet.
 
 - **Du texte seulement, et lentement :** un message part en morceaux d’environ 220 octets, chacun une seconde ou deux
   sur les ondes, et la loi limite le temps d’émission d’une radio (dans l’UE, un dixième de chaque heure). LoRa ne prend
@@ -578,7 +581,15 @@ tant que tu ne configures pas de radio, et sur Android seulement.
   fichiers attendent dans la discussion, marqués **En attente**, et partent tout seuls dès que le serveur ou un téléphone
   à proximité peut les recevoir ; les appels ont aussi besoin de l’un des deux. Le premier message à un contact prend
   plus de temps, car il contient les clés.
-- **Marques :** **✓✓** arrive avec son prochain message, car les marques seules ne passent pas par LoRa.
+- **Marques :** quand ton message lui est arrivé par LoRa, son Erevos le dit aussi par LoRa, donc **✓✓** s’affiche ;
+  **Lu** arrive avec son prochain message.
+- **Ce qu’il est devenu :** appuie longuement sur un message parti par LoRa : son menu dit ce que ta radio a indiqué :
+  il attend sur la radio, il a été envoyé, une autre radio l’a relayé, aucune radio ne l’a relayé après trois essais,
+  ou il n’a pas pu partir à temps. Seul **✓✓** dit qu’il est arrivé sur son téléphone.
+- **Aussi par LoRa :** dans les détails d’une discussion, tant que ta radio est connectée, tes messages pour ce
+  contact passent par LoRa en plus du serveur, pour quelqu’un souvent sans internet. Chacun prend quelques secondes
+  d’émission.
+- **Quand la radio redémarre** avec de nouveaux réglages, ce qui attend part tout seul dès qu’elle est reconnectée.
 - **Pièces de secours, et textes longs compressés :** un message de deux pièces ou plus part avec des pièces de
   secours après lui, une pour quatre, pour que l’Erevos de ton contact refasse les pièces perdues en route, sans rien
   renvoyer ; elles prennent un peu plus de temps d’antenne. Un texte long part compressé, plus petit et sans rien
@@ -586,7 +597,7 @@ tant que tu ne configures pas de radio, et sur Android seulement.
   court ; un texte court part tel quel.
 - **À toutes les radios à portée :** chaque message est entendu par toutes les radios alentour, et retransmis par les
   radios Meshtastic, comme le fait Meshtastic. Chaque Erevos l’essaie ; seul celui de ton contact l’ouvre. Rien n’est
-  transporté pour d’autres par LoRa.
+  transporté pour d’autres par LoRa, sauf lors d’une sortie, voir [Sorties](#outing).
 - **Son nom et sa position :** les radios Meshtastic annoncent de temps en temps leur nom à toutes les radios à portée,
   et leur position si elles ont un GPS ou une position fixe, en clair. Erevos empêche la tienne de le faire (**Gardés
   secrets**) : il règle son rôle sur Client hidden, coupe son GPS et supprime une position fixe. Elle répond encore à
@@ -605,8 +616,20 @@ tant que tu ne configures pas de radio, et sur Android seulement.
   et les cartes ESP32-S3 ; les autres se relient en Bluetooth. Par câble, rien de la liaison ne passe par les ondes.
   Quand une radio est branchée, Android propose d’ouvrir Erevos, sur son écran LoRa ; il peut le proposer aussi pour
   d’autres cartes des mêmes fabricants, où **Annuler** suffit.
-- **Le firmware de la radio** ne se met pas à jour dans Erevos : utilise l’app Mesh+ (sur F-Droid) ou l’app
-  Meshtastic, puis relie de nouveau la radio à Erevos.
+- **Son GPS :** éteint, et allumé seulement pendant une sortie, pour que la radio garde où tu es si ton téléphone se
+  tait. À une radio sans GPS, comme la Heltec T114, c’est le téléphone qui dit où tu es pendant la sortie. Dans les
+  deux cas, elle ne le dit que sur le canal chiffré propre à la sortie, à ses membres, jamais sur le canal ouvert.
+- **Un relais en hauteur :** pour une radio de rechange laissée sur un sommet ou un toit pendant une sortie : elle
+  retransmet ce qu’elle entend, pour que les autres portent plus loin, et ne dit que son nom, une fois par semaine.
+  Active-le ici, laisse-la là-bas avec sa batterie, et remets-le sur **Désactivé** après.
+- **Le firmware de la radio :** pour une Heltec T114 reliée en Bluetooth, **Son firmware** donne sa version et propose
+  **Mettre à jour la radio** quand il y en a une plus récente, testée avec Erevos (sur Android seulement, jamais pendant
+  une sortie). Chacune vient avec une nouvelle version d’Erevos, qui connaît son paquet : Erevos le prend sur son
+  serveur et le vérifie avant de l’envoyer, si bien qu’aucun serveur ne pourrait donner une autre à la radio. Il lâche
+  la radio pendant ce temps, puis s’y relie de nouveau. Garde le téléphone à côté de la radio, les deux chargés. En cas
+  d’échec, la radio attend dans son bootloader : **Réessayer** l’envoie de nouveau d’ici, ou envoie le firmware par
+  câble depuis un ordinateur. Les autres radios se mettent à jour dans l’app Meshtastic ou sur flasher.meshtastic.org.
+  Tant qu’aucun firmware n’est testé avec cette version d’Erevos, il le dit : ce n’est pas une panne.
 
 **Pourquoi :** ce qu’une radio Meshtastic dit d’elle-même part en clair, vers quiconque écoute à des kilomètres : son
 nom et sa position pourraient montrer où tu es et relier la radio à toi, donc Erevos la fait taire sauf si tu choisis
@@ -616,6 +639,131 @@ d’autre ne peut les prendre, jamais à ce que d’autres téléphones voudraie
 > Une radio LoRa s’entend à des kilomètres, et son signal peut être localisé, qu’elle se taise ou non. Ce qu’Erevos
 > envoie reste chiffré de bout en bout, mais quiconque a une radio peut savoir que la tienne émet, quand et combien.
 > Avec **Annoncés à tous à portée**, quiconque a une radio peut aussi lire son nom et sa position.
+
+## Où tu es, en direct {#live}
+
+Dans une discussion avec un contact, **+** → **Position** propose **Ou partage-la en direct** sous le lieu : pendant
+15 minutes, une heure, 8 heures, ou **Jusqu'à ce que je l'arrête**. Erevos envoie alors où tu vas chaque minute,
+chiffré de bout en bout, comme partent les messages de la discussion : par le serveur, Nostr ou un téléphone à
+proximité. Tant que ta radio LoRa est reliée et que le contact a été entendu par LoRa récemment, cela part aussi par
+LoRa, toutes les cinq minutes, dans un petit paquet à part. Sur Android.
+
+- **Pendant ce temps :** une notification s’affiche, avec **Arrêter**. Avec **Jusqu'à ce que je l'arrête**, Erevos
+  demande une fois par jour s’il faut continuer.
+- **Dans la discussion :** une carte sous les messages épinglés dit où est l’autre : à quelle distance et dans quelle
+  direction, combien plus haut ou plus bas, depuis quand, par quel chemin c’est venu, et la charge de la batterie de
+  sa radio. **Afficher sur la carte** le montre sur une carte gardée sur le téléphone (voir [Cartes sans
+  internet](#maps)) ; sans carte de l’endroit, les lieux seuls, nord en haut.
+- **Dans un groupe :** dans un de tes groupes, pas un public, **+** → **Position** → **Ou partage-la en direct** partage
+  où tu vas avec chaque membre, chaque minute, dans les messages du groupe, chiffré de bout en bout avec sa clé, jamais
+  par LoRa. La carte **Carte du groupe** en haut montre chaque membre qui y partage la sienne, à quelle distance, dans
+  quelle direction et depuis quand, et tous sur la carte ; personne n’apparaît sans l’avoir choisi. Quitter le groupe
+  l’arrête.
+  Si quelqu’un entre pendant que tu partages, on te le dit, avec **Arrêter le partage**. Un groupe de plus de 30 autres
+  n’en a pas.
+- **Qui voit où je suis :** dans **Réglages** → **Confidentialité et sécurité**, dit avec qui tu partages et jusqu’à
+  quand, avec **Tout arrêter**. Le bouton panique arrête chaque partage, sans bruit.
+  Il montre aussi les sorties qui voient où tu es : **Tout arrêter** ne les arrête pas, quitte la sortie dans **Sorties**.
+- **Les discussions cachées** partagent aussi en direct, seulement par leurs propres discussions tant qu’elles sont
+  ouvertes, jamais par LoRa ; chaque partage s’arrête, le contact prévenu, quand elles se ferment.
+
+**Pourquoi :** un lieu envoyé une fois est dépassé au bout d’une minute de marche. Un lieu en direct ne va qu’à qui tu
+choisis, que pour le temps que tu dis, chiffré de bout en bout, et la question quotidienne empêche un partage oublié
+de durer toujours.
+
+> Celui avec qui tu partages voit où tu vas, chaque minute, jusqu’à l’arrêt. Par LoRa, n’importe qui avec une radio
+> peut savoir que la tienne émet, mais pas quoi ni pour qui.
+
+## Sorties {#outing}
+
+Pour une randonnée, une ascension ou une sortie en bateau là où il n’y a pas d’internet : chacun voit où sont les
+autres, par des radios LoRa et les téléphones à proximité, chiffré de bout en bout avec la clé propre à la sortie.
+SOS, textes courts, et un mot quand quelqu’un se perd ou s’éloigne. Sur Android, au mieux avec une radio LoRa chacun
+(voir [Par une radio LoRa](#lora)).
+
+1. Avant de partir, tant qu’il y a internet, ouvre **Réglages** → **Serveur et réseaux** → **Sorties** → **Nouvelle
+   sortie** : son nom, sa durée, qui vient (seulement tes contacts), les cartes qu’elle utilise (voir [Cartes sans
+   internet](#maps)) et quelle distance est de trop.
+2. Chacun reçoit l’invitation aussitôt, avec la clé de la sortie, et touche **J'en suis**. Celui à qui manque une de
+   ses cartes est invité à la récupérer.
+   La sortie dit alors, sur chaque téléphone, combien de ses cartes y sont, si la radio est reliée avec sa région configurée, et quand le téléphone a trouvé où tu es pour la dernière fois, pour que ce qui manque se voie avant de partir.
+3. Là-bas, garde ta radio reliée. Où tu es part par LoRa quand tu as bougé d’une centaine de mètres, au plus toutes les
+   deux minutes, et toutes les six minutes quand tu restes sur place, pour que les autres sachent que tu es là ; par
+   internet chaque minute, là où il y en a. La sortie montre chaque membre, à quelle distance et dans quelle direction,
+   et sur la carte.
+
+- **SOS :** maintiens **SOS** trois secondes. Il part avec ta position, toutes les demi-minutes, puis toutes les deux
+  minutes, jusqu’à ce qu’un autre touche **Je l'ai vu**, même après la fin de la sortie, un jour au plus ; ton écran dit
+  alors **Ton SOS a été vu**. Avant que ton téléphone ait trouvé où tu es, il part sans, et les autres voient le dernier
+  endroit qu’ils avaient de toi. **Appeler le 112** est à côté. Les téléphones des autres sonnent une notification comme
+  une alarme et vibrent, verrouillés aussi, en disant seulement qu’une sortie a besoin d’eux.
+- **SOS à tous :** tant que ton SOS part, **SOS à tous avec une radio Meshtastic** demande d’abord, puis l’envoie non
+  chiffré sur le canal ouvert des radios à quiconque a une radio Meshtastic à portée : SOS, ta position et l’heure,
+  jamais ton nom, toutes les 5 minutes jusqu’à **Arrêter le SOS à tous**. N’importe qui peut le lire et il ne peut pas
+  être repris ; ce n’est pas un service de secours, et peu l’entendront peut-être. Ce qui revient sur ce canal
+  entre-temps s’affiche comme venant d’une radio inconnue, non chiffré, peut-être faux.
+- **Textes courts :** jusqu’à 160 octets chacun (en grec, environ 80 lettres), avec des rapides : **Je vais bien**,
+  **Attendez-moi**, **Je fais demi-tour**, **J'ai besoin d'aide**, **Ici**. Le **Prêts ?** du chef demande à tous, qui
+  répondent d’un geste.
+- **Perdu ou loin :** celui qu’on n’entend plus depuis plus de 15 minutes est dit **pas entendu depuis plus de 15
+  minutes**, celui plus loin que la sortie ne le permet **plus loin que permis**, avec une notification. Quinze minutes
+  avant la fin, chacun reçoit aussi une notification. À côté de chaque membre, **t’a entendu il y a … minutes** dit
+  quand son téléphone a dit pour la dernière fois avoir entendu le tien.
+- **Temps d’antenne :** la sortie dit combien de l’antenne de cette heure ta radio a utilisé. Passé la moitié, les
+  positions partent moins souvent ; vers la fin, seuls les positions et le SOS partent, et les textes attendent que
+  l’antenne se libère.
+- **Demander à sa radio :** quand le téléphone d’un membre se tait, **Demander à sa radio où il est** interroge sa radio
+  sur le canal propre à la sortie, une fois que son téléphone a dit quelle radio est la sienne. Elle répond avec ce que
+  son téléphone lui a dit en dernier, ou ce que son GPS a trouvé, pris seulement s’il est plus récent que ce qui est
+  venu de son téléphone.
+- **Ce téléphone est la base :** un téléphone laissé là où il y a internet, avec une radio, porte la sortie entre LoRa
+  et internet, pour que ceux restés à la maison voient aussi. Le téléphone d’un membre avec une radio porte aussi par
+  LoRa ce qui lui est venu par un téléphone à proximité. Rien d’autre n’est porté. Les téléphones de la base et du chef
+  gardent les derniers textes, les SOS pas encore vus, leurs réponses et le temps en plus, pendant une heure, 8 au plus,
+  et les renvoient par LoRa à un membre qu’on entend de nouveau après 10 minutes de silence ; jamais d’anciennes
+  positions.
+- **Pour finir :** le chef a **Plus de temps**, qui atteint aussi par LoRa ceux qui n’ont pas internet, et **Terminer la
+  sortie pour tous** ; les autres **Quitter la sortie**, et le chef le sait. Ta position cesse alors de partir, et aussi
+  quand son temps est écoulé. **Arrêter le partage** sur la notification de ta position arrête ce qui va aux discussions
+  ; la sortie voit toujours où tu es jusqu’à ce que tu la quittes.
+
+**Pourquoi :** loin d’internet, un téléphone seul ne peut pas dire où est son propriétaire. Une radio LoRa porte à des
+kilomètres, et la clé propre à la sortie garde ce qu’elle dit pour ses membres.
+
+> N’importe qui avec une radio peut savoir que des radios émettent, quand, combien et à peu près d’où, mais pas qui ni
+> quoi. Le téléphone laissé comme base voit tout de la sortie, comme un membre.
+
+## Cartes sans internet {#maps}
+
+Une carte gardée sur le téléphone montre où sont tes contacts quand il n’y a pas d’internet : dans la position en
+direct et pendant une sortie. **Réglages** → **Serveur et réseaux** → **Cartes sans internet**, dans l’app sur un
+téléphone.
+
+- **À récupérer :** les cartes que propose le serveur d’Erevos, faites à partir d’OpenStreetMap, avec les courbes de
+  niveau. **Obtenir** en télécharge une par morceaux ; si cela s’arrête, **Obtenir à nouveau** reprend là où cela
+  s’est arrêté. Ce qui arrive est vérifié avec la liste, et supprimé si ce n’est pas la carte que dit la liste.
+- **Sur données mobiles**, Erevos demande d’abord, avec la taille de la carte : **Récupérer maintenant** ou **Attendre
+  le Wi-Fi**.
+- **Par Tor :** la liste et les cartes arrivent par Tor, ainsi le serveur ne voit pas ton adresse internet (voir [Par
+  Tor](#tor)). En ANONYMOUS et INVISIBLE, toujours.
+- **Sur le téléphone :** les cartes gardées et la place qu’elles prennent ; chacune peut être supprimée, et récupérée
+  plus tard.
+- **Gardées chiffrées :** chaque carte et leur liste sont chiffrées sur le téléphone, avec une clé dans le stockage
+  sécurisé du téléphone lui-même, pas avec ton mot de passe : qui peut ouvrir Erevos les voit, mais ce qu’il en reste
+  sur le téléphone après le bouton panique ne s’ouvre jamais, car il efface d’abord la clé. Les discussions cachées
+  voient les mêmes cartes, et n’en récupèrent ni n’en effacent jamais.
+- **Là où il n’y en a pas :** sous une position en direct, une carte du groupe ou une sortie, **Trouver une carte**
+  demande sa liste au serveur, seulement alors, et propose la plus petite carte qui a le lieu, avec sa taille.
+- **Pour une sortie :** dès que tu en es, les cartes choisies par celui qui la mène arrivent toutes seules, quelques
+  minutes plus tard, en Wi-Fi, jusqu’à 200 Mo en tout ; sinon la sortie dit **Carte : manquante** avec la taille, et
+  **Récupérer maintenant**. Elles sont effacées un mois après la fin de la sortie, sauf si tu les as récupérées
+  toi-même.
+- **Sur la carte :** fais-la glisser pour la déplacer, **+** et **−** pour te rapprocher ou t’éloigner. La mention des
+  contributeurs d’OpenStreetMap y figure.
+
+**Pourquoi :** charger une carte depuis internet dit à son serveur où tu regardes. Une carte sur le téléphone marche
+sans aucun internet, et les cartes sont les mêmes pour tous, donc en récupérer une dit seulement que ce téléphone l’a
+récupérée.
 
 ## Discuter par un serveur {#relay}
 
@@ -1661,6 +1809,20 @@ chiffré{~, pas plus qu’un SMS ordinaire}. Les discussions masquées et les or
   arrière-plan**, dit aussi quand c’est arrivé la dernière fois et pourquoi, tel qu’Android l’a gardé, pendant un mois.
   Rien de cela ne quitte le téléphone. Si le téléphone manquait de mémoire, fermer d’autres applis aide ; si Erevos a
   planté, dis-nous quand.
+- **Notifications quand l’app est fermée (Android) :** pour un téléphone qui ferme Erevos malgré tout, ou un espace
+  que tu laisses verrouillé. Avec une app UnifiedPush installée (comme ntfy, qui apporte les push depuis son propre
+  serveur), **Réglages** → **Notifications** → **Notifications quand l’app est fermée** → **Activer** lui demande une
+  adresse push pour l’espace, et ton serveur y envoie un push quand quelque chose arrive. Tant qu’aucun espace n’est
+  ouvert, Erevos montre alors « Nouveau message » ou combien sont arrivés, ou « Appel entrant » avec « Ouvre Erevos pour
+  répondre », ou « Appel manqué » : jamais qui, ni dans quel espace. Le push ne contient ni message ni expéditeur, et ce
+  qu’il dit est chiffré pour ce téléphone, mais le serveur de l’app UnifiedPush voit quand quelque chose arrive. Tant
+  qu’un espace est ouvert, Erevos attend lui-même sur le serveur, comme sans elles. Chaque espace a sa propre adresse,
+  et l’app UnifiedPush affiche Erevos autant de fois, quel que soit le nombre d’espaces qui les activent. Ton serveur
+  doit être assez récent pour accepter ces adresses. Le bouton panique les supprime toutes.
+  Qui voit Erevos dans cette liste peut savoir qu’un espace d’ici les a activées, même un que tu ne montres pas.
+  Un espace sur un autre serveur s’inscrit avec la clé de ce serveur, que l’app UnifiedPush voit : laisse-les désactivées
+  dans un espace que tu ne montres pas. En ANONYMOUS et INVISIBLE, l’app UnifiedPush se connecte d’elle-même à son serveur,
+  hors de Tor, donc ce serveur voit l’adresse internet du téléphone : Erevos le dit avant de les activer.
 - **Le nombre sur l’icône :** avec **Signaler les nouveaux messages** activé, quand tu quittes Erevos avec des messages
   non lus dans les discussions et groupes de l’espace ouvert, la notification reste, sans son, et dit combien, avec ceux
   qu’elle signale ensuite ; elle part tant qu’Erevos est affiché, et revient quand tu le quittes, jusqu’à ce que tu les
@@ -4000,10 +4162,10 @@ les lire. Pour une discussion qui ne doit même pas être vue, utilise les discu
 
 La Collection est un endroit chiffré pour tes photos, tes fichiers et tes dossiers, dans chaque espace et chaque lieu caché, chacun avec la sienne : celle de l’espace ne s’ouvre que dans l’espace, celle d’un lieu caché que dans ce lieu caché, et rien sur le téléphone ne dit qu’un lieu en a une. Son icône, deux images avec un minuscule cadenas, est sur l’écran d’accueil à gauche du cadenas, et en haut des discussions d’un lieu caché. C’est un module, sur Android, dans l’application de bureau, dans l’app web et sur Sailfish OS : **Réglages** → **Général** → **Modules**.
 
-- **Dedans :** des onglets en haut : les **Photos** en grille par mois, les **Vidéos**, la **Musique**, les **Cartes** (celles que tu fais et les cartes .pkpass) et les autres **Fichiers** en listes, chacun avec au-dessus les dossiers qui en contiennent (**Fichiers** aussi les vides). **+** prend une photo avec l’appareil photo, qui va directement ici, et dans la galerie ou sur Immich seulement si tu l’actives (plus bas), apporte un fichier depuis les fichiers du téléphone, jusqu’à 4 Go, chiffré à mesure qu’il est lu, sans copie préalable, ou crée un nouveau dossier. Un appui long permet d’en choisir plusieurs, pour les déplacer, les envoyer ou les supprimer ; un appui long sur un dossier pour le renommer ou le supprimer, ce qui garde ses fichiers.
+- **Dedans :** des onglets en haut : les **Photos** en grille par mois, les **Vidéos**, la **Musique**, les **Cartes** (celles que tu fais et les cartes .pkpass) et les autres **Fichiers** en listes, chacun avec au-dessus les dossiers qui en contiennent (**Fichiers** aussi les vides). **+** prend une photo avec l’appareil photo, qui va directement ici, et dans la galerie ou sur Immich seulement si tu l’actives (plus bas), apporte un fichier depuis les fichiers du téléphone, jusqu’à 16 Go, chiffré à mesure qu’il est lu, sans copie préalable, ou crée un nouveau dossier. Un appui long permet d’en choisir plusieurs, pour les déplacer, les envoyer ou les supprimer ; un appui long sur un dossier pour le renommer ou le supprimer, ce qui garde ses fichiers.
 - **Chiffrée :** chaque fichier est chiffré avec une clé à lui, en morceaux nommés au hasard parmi les morceaux des discussions, si bien que rien sur le téléphone ne distingue un fichier de la Collection d’une photo d’une discussion. Seul le catalogue propre à la Collection, scellé comme les discussions, dit lequel est lequel. La Collection reste hors des captures d’écran et se ferme quand l’espace se verrouille.
 - **Redemande :** là où l’espace a un mot de passe, la Collection le demande chaque fois qu’elle s’ouvre, et de nouveau quand Erevos a été quitté plus de 30 secondes, avant de rien montrer ; l’empreinte ou le visage marchent aussi là où ils déverrouillent Erevos. Les mauvais mots de passe comptent comme sur l’écran de verrouillage. La Collection d’un lieu masqué ne demande rien de plus, car les discussions masquées se ferment dès qu’on quitte Erevos.
-- **Depuis une discussion ou une autre app :** appuie longuement sur une photo ou un fichier d’une discussion, puis **Enregistrer dans la Collection** : il est copié dans la Collection du lieu de cette discussion. Depuis Partager d’une autre app, **Envoyer à** a la **Collection** en premier et demande dans quel dossier ; il y entre tel qu’il est arrivé, déjà chiffré, et ne se trouve donc jamais non chiffré sur le téléphone. Il peut faire jusqu’à 4 Go ; un fichier de plus de 100 Mo ne peut aller que dans la Collection, car une discussion prend 100 Mo au plus.
+- **Depuis une discussion ou une autre app :** appuie longuement sur une photo ou un fichier d’une discussion, puis **Enregistrer dans la Collection** : il est copié dans la Collection du lieu de cette discussion. Depuis Partager d’une autre app, **Envoyer à** a la **Collection** en premier et demande dans quel dossier ; il y entre tel qu’il est arrivé, déjà chiffré, et ne se trouve donc jamais non chiffré sur le téléphone. Il peut faire jusqu’à 16 Go ; un fichier de plus de 100 Mo ne peut aller que dans la Collection, car une discussion prend 100 Mo au plus.
 - **Hors de la Collection :** une photo s’ouvre en plein écran, pour balayer et zoomer, avec **Envoyer à une discussion**, **Enregistrer sur le téléphone**, **Informations** et **Supprimer**. Enregistrer sur le téléphone ou ouvrir un fichier avec une autre app le sort non chiffré, et Erevos le dit d’abord. Envoyer à une discussion laisse la copie de la Collection où elle est. Depuis la Collection d’un lieu caché, les fichiers vont seulement aux discussions et aux groupes de ce lieu caché, jamais à ceux de l’espace, et la Collection de l’espace jamais à un lieu caché. Glisse, ou utilise les flèches, pour la photo suivante ou la précédente ; **Diaporama** en haut les montre l’une après l’autre, toutes les 4 secondes, jusqu’à un toucher.
 - **Depuis une discussion :** **+** sous le champ du message, puis **Collection**, ouvre la Collection du lieu de cette discussion : touche les photos ou fichiers à envoyer, puis **Envoyer**, et ils partent dans cette discussion.
 - **Sauvegardes :** une sauvegarde contient la Collection avec le reste du téléphone. **Réglages** → **Données et appareils** → **Collection**, ou les trois points dans la Collection, peuvent laisser cette Collection hors des sauvegardes faites pendant qu’elle est ouverte : chaque Collection a son propre choix.
@@ -4016,7 +4178,7 @@ La Collection est un endroit chiffré pour tes photos, tes fichiers et tes dossi
 - **Originaux de la galerie :** avec **Supprimer l’original de la galerie après l’importation** activé, une photo ou une vidéo choisie dans les fichiers du téléphone est supprimée de la galerie dès qu’elle est dans la Collection, après qu’Android t’a demandé de confirmer. Il faut Android 11 ou plus récent. Si Android ne dit pas quelle photo de la galerie c’est (comme depuis **Récents** dans le sélecteur de fichiers), l’original reste et Erevos le dit : choisis-la dans **Images** ou dans le stockage du téléphone.
 - **Photos et vidéos :** dans **+**, **Appareil photo** est celui d’Erevos : photos et vidéos l’une après l’autre, avec flash et caméra avant, directement dans la Collection, et aucune autre application ne les voit, sauf si tu envoies des copies dehors (plus bas) ; une photo n’est jamais écrite nulle part, pas même un instant, et ne contient que son image. Là où le fabricant du téléphone les propose, comme sur un Pixel, **Nuit** et **Portrait** sont à côté de **Photo**, et en haut **HDR activé** : ils sont ceux du téléphone, faits sur lui, et rien ne sort. Un appui fait la mise au point et règle la lumière à cet endroit ; deux doigts zooment, et les boutons au-dessus du déclencheur passent au grand angle (**0.5×**), à **1×**, **2×** et **5×** là où le téléphone les a. **Fermer**, ou Retour, juste après une photo ou une vidéo attend qu’elle soit enregistrée, puis seulement ferme l’appareil photo : rien de ce qui est encore en train d’être pris n’est perdu, et si elle ne peut pas être enregistrée, l’appareil photo reste ouvert et dit pourquoi. Au bout de 15 secondes, l’appareil photo se ferme quand même, et ce qui est encore en cours d’enregistrement continue d’être enregistré. **Plus** a un retardateur de 3 ou 10 secondes, une grille, un déclencheur silencieux là où la loi le permet, **Plus sombre** et **Plus clair** et, pour les vidéos, HD, Full HD ou 4K, et **Vidéo HDR activée** là où le téléphone la filme ; en vidéo, la lumière peut rester allumée. **Depuis la galerie** fait entrer plusieurs photos et vidéos à la fois ; avec **Supprimer l’original de la galerie après l’importation** activé, Android demande une seule fois pour toutes. Les photos HEIC et AVIF apparaissent dans **Photos** (Android affiche HEIC dès 9 et AVIF dès 12) ; une que l’appareil ne peut pas afficher propose **Ouvrir avec une autre application**. Sous une photo, **Modifier** la fait pivoter d’un quart à la fois et la recadre avec un cadre que tu tires par ses coins : elle est gardée comme nouvelle photo, et l’originale reste telle quelle. **Informations** dit si une photo ou une vidéo dit où elle a été prise. Une photo JPEG, PNG, WebP ou GIF enregistrée dehors ou ouverte avec une autre application sort sans le lieu ni l’heure de la prise ni le téléphone, sauf si **Les photos sortent avec lieu et heure** est activé dans les réglages de la Collection ; une vidéo ou une photo HEIC sort telle quelle, et Erevos prévient avant si elle nomme un lieu. L’appareil photo, la galerie et **Modifier** sont sur Android ; dans l’app de bureau et dans un navigateur, les photos AVIF s’affichent aussi.
 - **Appareil photo avant le mot de passe :** quand Erevos est verrouillé, l’icône de l’appareil photo et **Appareil photo** sur l’icône d’Erevos ouvrent l’appareil photo tout de suite, sans mot de passe. Ce qu’il prend, photos et vidéos, est chiffré dès la prise, pour l’espace ouvert en dernier, et ne s’affiche qu’après le mot de passe de cet espace, dans sa Collection ; l’appareil photo dit combien il en a pris. Rien d’autre ne s’ouvre de là, pas même ce qu’il vient de prendre : l’appareil photo verrouillé ne détient aucune clé qui ouvre quoi que ce soit, si bien que celui qui tient le téléphone peut ajouter à ce qui attend, sans rien en voir. Ce qui a été pris pour un espace ne s’affiche jamais dans un autre, et ce qui attend n’est dans aucune sauvegarde : restaurer une sauvegarde l’efface. **Ouvrir l’appareil photo sans le mot de passe**, dans les réglages de la Collection, est activé sauf si tu le désactives, et vaut pour ce téléphone, le même dans chaque espace ; désactivé, l’icône de l’appareil photo attend le mot de passe. Activé, il peut montrer qu’un espace existe : tant que quelque chose attend un espace, cela reste sur le téléphone sous forme de fichiers qu’un autre espace, une fois ouvert, laisse là, et qui voit cet autre espace et lit le téléphone avec un outil d’analyse forensique les trouve. Là où un second mot de passe doit passer inaperçu, désactive-le. Ce qui attend encore les autres espaces est supprimé quand l’espace du premier mot de passe supprime son second mot de passe ou désactive son verrou. Cela marche une fois qu’un espace avec mot de passe a été ouvert sur le téléphone. Android seulement.
-- **Copies hors d’Erevos :** sur Android, les réglages de la Collection ont d’autres interrupteurs pour ce que prend l’appareil photo d’Erevos, chacun désactivé tant que tu ne l’actives pas. **Les photos et vidéos de l’appareil photo vont aussi dans la galerie** met une copie de chaque photo et vidéo dans la galerie du téléphone, dans un dossier Erevos (Android 10 et plus récent) ; une copie pas encore écrite, comme quand Erevos a été fermé entre-temps, est écrite quand l’espace ou le lieu caché s’ouvre de nouveau. **Les photos et vidéos de l’appareil photo vont aussi sur Immich** envoie chacune, telle quelle, à ton propre serveur Immich (immich.app) : donne son adresse et une clé API créée dans Immich pour Erevos seul, puis touche **Connecter**. Elles partent une à une tant que l’espace ou le lieu caché est ouvert, et de nouveau plus tard quand le serveur ne répond pas ; la carte dit combien attendent. Elles attendent le Wi-Fi, car une vidéo peut consommer une bonne part d’un forfait de données, sauf si tu actives **Aussi avec les données mobiles** ; **Envoyer maintenant** les envoie aussitôt. Avec son propre **Par Tor** activé, ou avec l’espace en **INVISIBLE**, tout ce qui va vers Immich passe uniquement par Tor, sauf la page de connexion dans le navigateur pour **Verrouillées** (plus bas), et un fichier de plus de 64 Mo ne part pas. **Afficher Immich dans la Collection** ajoute un onglet **Immich** avec les photos et vidéos de ce serveur, les plus récentes d’abord : elles sont chargées à l’affichage et gardées en mémoire seulement, et une vidéo se lit depuis le serveur. Au-dessus, **Tout**, **Albums** et **Dossiers** choisissent ce qui s’affiche : tes albums sur le serveur, ceux partagés avec toi compris, ou les dossiers où se trouvent ses fichiers, comme dans les **Dossiers** d’Immich lui-même ; **Retour** ressort. La clé API a besoin pour cela de **album.read** et **folder.read**, ou de toutes les autorisations. **Verrouillées**, sur Android, montre les photos et vidéos que tu as verrouillées dans Immich : connecte-toi avec l’e-mail et le mot de passe de ton compte Immich (**Se connecter avec e-mail et mot de passe**), ou avec **Se connecter dans le navigateur** sur la page d’Immich (via Authentik, ou comme ton serveur te connecte), puis saisis ton code PIN Immich, à chaque fois. L’e-mail, le mot de passe et le code PIN vont seulement à ton serveur, par Tor là où tout ce qui concerne Immich passe par Tor ; le navigateur ne passe jamais par Tor, alors là Erevos demande d’abord. Pour le navigateur, ton service de connexion doit autoriser l’adresse app.erevos:/immich-callback (app.erevos.plus:/immich-callback dans Erevos+). La connexion et le code PIN restent en mémoire seulement ; quitter **Verrouillées** déconnecte Erevos d’Immich, et Immich les verrouille de nouveau après 15 minutes. Si Erevos se ferme pendant que **Verrouillées** est ouvert, la connexion reste parmi les appareils des paramètres du compte Immich jusqu’à ce qu’elle expire : tu peux l’y retirer. Pas dans la Collection d’un lieu caché. Ce que l’appareil photo a pris avant le mot de passe part dès qu’il entre dans la Collection. Ces copies ne sont pas chiffrées : dans la galerie, toute application qui peut voir tes photos les voit, et de même partout où la galerie les copie, comme Google Photos ; sur Immich, le serveur et qui le gère les voient. Dans la Collection, elles restent chiffrées, et supprimer l’une laisse l’autre. Dans un lieu caché, des copies hors d’Erevos peuvent montrer qu’il existe.
+- **Copies hors d’Erevos :** sur Android, les réglages de la Collection ont d’autres interrupteurs pour ce que prend l’appareil photo d’Erevos, chacun désactivé tant que tu ne l’actives pas. **Les photos et vidéos de l’appareil photo vont aussi dans la galerie** met une copie de chaque photo et vidéo dans la galerie du téléphone, dans un dossier Erevos (Android 10 et plus récent) ; une copie pas encore écrite, comme quand Erevos a été fermé entre-temps, est écrite quand l’espace ou le lieu caché s’ouvre de nouveau. **Les photos et vidéos de l’appareil photo vont aussi sur Immich** envoie chacune, telle quelle, à ton propre serveur Immich (immich.app) : donne son adresse et une clé API créée dans Immich pour Erevos seul, puis touche **Connecter**. **Les photos et vidéos importées vont aussi sur Immich** fait de même pour chaque photo et vidéo qui entre dans la Collection depuis la galerie, les fichiers du téléphone ou une autre app. Elles partent une à une tant que l’espace ou le lieu caché est ouvert, et de nouveau plus tard quand le serveur ne répond pas ; la carte dit combien attendent. Elles attendent le Wi-Fi, car une vidéo peut consommer une bonne part d’un forfait de données, sauf si tu actives **Aussi avec les données mobiles** ; **Envoyer maintenant** les envoie aussitôt. Avec son propre **Par Tor** activé, ou avec l’espace en **INVISIBLE**, tout ce qui va vers Immich passe uniquement par Tor, sauf la page de connexion dans le navigateur pour **Verrouillées** (plus bas), et un fichier de plus de 64 Mo ne part pas. **Afficher Immich dans la Collection** ajoute un onglet **Immich** avec les photos et vidéos de ce serveur, les plus récentes d’abord : elles sont chargées à l’affichage et gardées en mémoire seulement, et une vidéo se lit depuis le serveur. Au-dessus, **Tout**, **Albums** et **Dossiers** choisissent ce qui s’affiche : tes albums sur le serveur, ceux partagés avec toi compris, ou les dossiers où se trouvent ses fichiers, comme dans les **Dossiers** d’Immich lui-même ; **Retour** ressort. La clé API a besoin pour cela de **album.read** et **folder.read**, ou de toutes les autorisations. **Verrouillées**, sur Android, montre les photos et vidéos que tu as verrouillées dans Immich : connecte-toi avec l’e-mail et le mot de passe de ton compte Immich (**Se connecter avec e-mail et mot de passe**), ou avec **Se connecter dans le navigateur** sur la page d’Immich (via Authentik, ou comme ton serveur te connecte), puis saisis ton code PIN Immich. Tu te connectes une fois : la connexion est gardée pour l’espace, chiffrée avec sa clé, et ensuite seul le code PIN est demandé. L’e-mail, le mot de passe et le code PIN vont seulement à ton serveur, par Tor là où tout ce qui concerne Immich passe par Tor ; le navigateur ne passe jamais par Tor, alors là Erevos demande d’abord. Pour le navigateur, ton service de connexion doit autoriser l’adresse app.erevos:/immich-callback (app.erevos.plus:/immich-callback dans Erevos+). Le code PIN n’est pas gardé ; quitter **Verrouillées**, ou le verrouillage de l’espace, les verrouille de nouveau aussitôt, et Immich le fait aussi après 15 minutes. **Se déconnecter d’Immich** met fin à la connexion, ici et sur le serveur, comme le bouton panique ; elle figure parmi les appareils des paramètres du compte Immich, où tu peux aussi la retirer. Pas dans la Collection d’un lieu caché. Ce que l’appareil photo a pris avant le mot de passe part dès qu’il entre dans la Collection. Ces copies ne sont pas chiffrées : dans la galerie, toute application qui peut voir tes photos les voit, et de même partout où la galerie les copie, comme Google Photos ; sur Immich, le serveur et qui le gère les voient. Dans la Collection, elles restent chiffrées, et supprimer l’une laisse l’autre. Dans un lieu caché, des copies hors d’Erevos peuvent montrer qu’il existe.
 - **Dans l’application de bureau :** sous Linux, macOS et Windows la Collection marche aussi, ses fichiers chiffrés dans le dossier propre d’Erevos sur l’ordinateur. **+** apporte un fichier de l’ordinateur, chiffré morceau par morceau ; il n’y a pas d’appareil photo. Photos, textes, PDF (dans la visionneuse PDF intégrée), musique et vidéos s’ouvrent seulement dans la mémoire d’Erevos, jamais en copie non chiffrée sur le disque, jusqu’à 1 Go chacun, et musique et vidéos de toute taille, lues morceau par morceau depuis leurs morceaux chiffrés pendant la lecture ; le fichier se ferme, et la musique ou une vidéo s’arrête, quand l’espace se verrouille ou avec le bouton de panique. **Enregistrer sur l’ordinateur** demande d’abord, comme sur le téléphone ; **Ouvrir avec une autre application** n’y est pas.
 - **Dans un navigateur et sur Sailfish OS :** l’app web, sur l’écran d’accueil d’un iPhone aussi, et {=Erevos} sur Sailfish OS ont aussi la Collection. **+** apporte un fichier avec le sélecteur du navigateur, lu et chiffré morceau par morceau, si bien qu’un gros fichier n’est jamais tenu en entier ; ses morceaux sont gardés dans le stockage du navigateur, ou sur Sailfish OS dans le dossier propre d’Erevos. Un navigateur ne donne à un site qu’une place limitée : quand elle manque, rien du fichier n’est gardé, et Erevos le dit. Photos, textes, musique et vidéos s’ouvrent seulement en mémoire, jusqu’à 256 Mo chacun, et se ferment quand l’espace se verrouille ; un PDF n’y est pas affiché : enregistre-le pour le lire avec une autre application. **Enregistrer sur cet appareil** (sur Sailfish OS **Enregistrer sur le téléphone**) demande d’abord ; dans un navigateur il prend jusqu’à 256 Mo, tandis que Sailfish OS écrit dans Téléchargements un fichier de toute taille morceau par morceau. Dans un navigateur, le serveur WebDAV doit laisser entrer l’app web, comme pour les sauvegardes ; Sailfish OS n’a pas de copie sur WebDAV.
 - **Formats :** sur Android, MP3, AAC et M4A, FLAC, Ogg et Opus, WAV, AMR, MP4, MKV, WebM et 3GP se lisent, même un fichier arrivé sans type, reconnu à la fin de son nom, comme arrivent souvent les fichiers d’autres applis. Dans l’appli de bureau et dans un navigateur, ce que le navigateur en lit : ni 3GP ni AMR.

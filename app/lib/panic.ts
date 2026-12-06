@@ -7,12 +7,15 @@ import { Platform } from 'react-native';
 import { collectionNative } from '../modules/erevos-collection';
 import { device, type PanicResponder, type PanicState } from '../modules/erevos-device';
 import { stopImmich } from './collection-immich';
+import { panicImmichSessions } from './immich-session';
 import { dropCollectionMemory } from './collection-memory';
 import { stopCollectionServers } from './collection-webdav';
 import { t } from './i18n';
+import { wipeMaps } from './maps';
 import { SHELL, shellFetch } from './shell';
 import { closeWebPages } from './web-pages';
 import { webWipe } from './web-store';
+import { forgetPushApp } from './web-push';
 
 export type { PanicResponder, PanicState };
 
@@ -103,11 +106,20 @@ export function panicFolderChanged(folder: string): void {
  * computer or Sailfish OS, `backupsIn` is the automatic backups' folder when they go too.
  */
 export async function wipeNow(backupsIn = ''): Promise<void> {
+  // The maps' key first, then their files: what stays of them on the phone never opens (lib/maps.ts).
+  await wipeMaps().catch(() => undefined);
+  // Where the phone is is no longer followed, and its notice goes.
+  device?.stopLivePlace?.();
+  device?.outingAlarmsGone?.();
   collectionNative?.panic();
   closeWebPages();
   dropCollectionMemory();
   stopCollectionServers();
+  // Signed out of Immich, and the sessions kept for the space go, before anything stops.
+  await panicImmichSessions().catch(() => undefined);
   stopImmich();
+  // The UnifiedPush app forgets Erevos's push addresses, so no relay can wake it any more (lib/web-push.ts).
+  forgetPushApp();
   if (CAN_PANIC_APP && device?.wipeNow?.()) return;
   if (Platform.OS !== 'web') throw new Error(t('Erevos cannot wipe itself here.'));
   if (SHELL) {

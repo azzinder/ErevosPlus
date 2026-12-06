@@ -71,7 +71,6 @@ export const msgText: Record<string, string> = {
   // Signal's calls (components/signal-call.tsx).
   "Incoming Signal call": "Εισερχόμενη κλήση Signal",
   "Busy": "Κατειλημμένο",
-  "No answer": "Δεν απάντησε",
   "Reconnecting…": "Επανασύνδεση…",
   "Signal voice call · end-to-end encrypted": "Φωνητική κλήση Signal · κρυπτογραφημένη από άκρη σε άκρη",
   "Signal video call · end-to-end encrypted": "Βιντεοκλήση Signal · κρυπτογραφημένη από άκρη σε άκρη",

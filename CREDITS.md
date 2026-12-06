@@ -688,7 +688,7 @@ Electron, which the computer app runs on, and the packages it needs (`desktop/pa
 | [electron](https://github.com/electron/electron) | 44.10.0 | MIT |
 | [env-paths](https://github.com/sindresorhus/env-paths) | 3.0.0 | MIT |
 | [graceful-fs](https://github.com/isaacs/node-graceful-fs) | 4.2.11 | ISC |
-| koffi | 2.16.3 | MIT |
+| [koffi](https://github.com/Koromix/koffi) | 2.16.3 | MIT |
 | [ms](https://github.com/vercel/ms) | 2.1.3 | MIT |
 | [progress](https://github.com/visionmedia/node-progress) | 2.0.3 | MIT |
 | [semver](https://github.com/npm/node-semver) | 7.8.5 | ISC |
@@ -1500,7 +1500,7 @@ The Android app's Tor bridges are lyrebird, built from these modules (`transport
 
 ### Android libraries
 
-Libraries that Erevos's own Android code declares (`group:name`). React Native and Expo also bring Google's AndroidX libraries (Apache-2.0) when the Android app is built. React Native WebRTC brings the WebRTC library (BSD-3-Clause, built by Jitsi) and React Native Quick Crypto brings OpenSSL (Apache-2.0). 17 libraries.
+Libraries that Erevos's own Android code declares (`group:name`). React Native and Expo also bring Google's AndroidX libraries (Apache-2.0) when the Android app is built. React Native WebRTC brings the WebRTC library (BSD-3-Clause, built by Jitsi) and React Native Quick Crypto brings OpenSSL (Apache-2.0). Nordic's DFU library brings Google's Gson (Apache-2.0). 18 libraries.
 
 | Library | Version | Licence |
 | --- | --- | --- |
@@ -1518,6 +1518,7 @@ Libraries that Erevos's own Android code declares (`group:name`). React Native a
 | [com.google.zxing:core](https://github.com/zxing/zxing) | 3.5.3 | Apache-2.0 |
 | [com.googlecode.libphonenumber:geocoder](https://github.com/google/libphonenumber) | 3.43 | Apache-2.0 |
 | [com.googlecode.libphonenumber:libphonenumber](https://github.com/google/libphonenumber) | 9.0.43 | Apache-2.0 |
+| [no.nordicsemi.android:dfu](https://github.com/NordicSemiconductor/Android-DFU-Library) | 2.11.0 | BSD-3-Clause |
 | org.jetbrains.kotlinx:kotlinx-coroutines-android | 1.9.0 | see its source |
 | org.jitsi:webrtc | 155.+ | see its source |
 | org.sessionfoundation:libsession-util-android | 1.1.0-58-gc5c6c89 | see its source |

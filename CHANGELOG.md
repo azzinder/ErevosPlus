@@ -16,6 +16,105 @@ and 0.1.15 never came out.
   reached the other side, ✓✓✓ read (Session: ✓ and ✓✓✓ only, as it has no delivery receipts); in a group, once
   anyone there got or read it. Signal, Messenger, Session, Telegram, Matrix, XMPP and Nostr chats show the day
   over the first message of each day (Today, Yesterday, the weekday, or the date).
+- **Files up to 16 GB in the Collection** (#117): a video or file brought into the Collection can be up to 16 GB,
+  where it was 4 GB: 16384 chunks instead of 4096, on Android, the computer and the camera's drops
+  (`app/lock/collection-data.ts`, `SealedFile.kt`, `desktop/play.js`). A chat still sends 100 MB at most.
+  A linked device still on 4 GB leaves a larger file out of its Collection, without deleting it.
+- **What became of a message over LoRa** (#112): hold a message that went over LoRa, and its menu says what the radio
+  told: it waits on the radio, it was sent, another radio passed it on, no radio passed it on after three tries, or it
+  could not be sent in time. **✓✓** now comes over LoRa too, when the message came that way (`app/lib/lora.ts`,
+  `app/lib/meshtastic.ts`, `app/lib/lora-sent.ts`, `app/app/chat.tsx`).
+- **Replies over LoRa too** (#113): what goes to a contact who wrote over LoRa within the last hour goes over LoRa as
+  well as through the server, as they may have no internet; **Over LoRa too** in a chat's details does it always while
+  the radio is linked (`app/lib/nearby.ts`, `app/lib/e2e.ts`, `app/app/chat.tsx`).
+- **The radio's region from the time zone** (#111): the LoRa screen offers first the region of the phone's time zone,
+  and asks which country you are in when the language settings say another. **Most allowed** shows as chosen once the
+  radio wrote back its region's most, 27 dBm in EU_868, no longer as set elsewhere (`app/lib/lora-region.ts`,
+  `app/app/lora.tsx`).
+- **Live location**: in a chat, **+** → **Location** → **Or share it live**, for 15 minutes, an hour, 8 hours or until
+  stopped: where you go is sent each minute, end-to-end encrypted, through the server, Nostr or a phone nearby, and over
+  LoRa every five minutes in a small packet when the contact was heard there lately; a card in the chat says how far,
+  which way, how much higher and by which way it came; hidden chats share too, never over LoRa; **Who sees where I am**
+  has **Stop all**, and an open-ended share is asked about once a day (`app/lib/live-place.ts`, `app/lib/live-run.ts`,
+  `app/components/live-card.tsx`, `app/app/live.tsx`, `app/app/chat.tsx`).
+- **Outings**: a leader invites contacts with the outing's own key, while there is internet; out there each sees where
+  the others are over LoRa every three minutes and through the internet each minute, with SOS (held down, sent until
+  seen, past the outing's end too, and without a place before the phone found one, **Call 112** beside it), short
+  texts of 160 bytes with quick ones, **Ready?**, a word when someone is not heard for over 15 minutes or further than
+  allowed, and 15 minutes before the end, as notices that sound as an alarm, locked too, saying only that an outing
+  needs you; the radio's air time, **More time** heard over LoRa too, and **Ask their radio where they are**; a phone
+  left with internet and a radio can be the base, carrying the outing between LoRa and the internet
+  (`app/lib/outing.ts`, `app/app/outing.tsx`, `app/lib/live-run.ts`, `app/lib/small-way.ts`, `app/lib/chat-parts.ts`,
+  `app/modules/erevos-device`).
+- **Group map**: in a group, **+** → **Location** → **Or share it live** shares where you go with every member, inside
+  the group's own messages, end-to-end encrypted with its key, never over LoRa, and never kept to send again later. A
+  **Group map** card shows each member who shares theirs there; no one shows who did not choose to. In hidden chats'
+  groups too. Being out of the group, taken out, left or closed, stops it, quietly, and its places go; a member who
+  leaves takes theirs. Whoever joins while you share there is said, with **Stop sharing**. A group of more than 30
+  others has none, and the places go out after the groups' queue, so the group's messages never wait behind them. The
+  panic button and **Stop all** stop it with the rest (`app/lib/group-live.ts`).
+- **SOS to all, the mailbox, and who heard you** (outings): while your SOS goes, **SOS to all with a Meshtastic
+  radio**, asked twice, sends it unencrypted on the radios' open channel to anyone in reach, with where you are and the
+  time, never a name, every 5 minutes until stopped, and shows what comes back there as from an unknown radio; the
+  leader's phone and the base's keep the last texts, cries for help not seen, their answers and more time (8 at most,
+  an hour) and say them again over LoRa to a member heard after 10 minutes quiet; each place says whom the phone heard
+  lately, so beside each member shows **heard you … minutes ago** (`app/lib/outing.ts`, `app/lib/lora.ts`,
+  `app/lib/small-packet.ts`, `app/app/outing.tsx`).
+- **Maps without internet**: raster maps with contour lines, in one PMTiles file each, listed by Erevos's server and
+  fetched in resumable pieces, through Tor if chosen and asked first on mobile data, each checked against the SHA-256 of
+  the list; they show live location and outings with no internet, and Erevos Lite has them too (`app/lib/pmtiles.ts`,
+  `app/lib/maps.ts`, `app/lib/map-list.ts`, `app/components/offline-map.tsx`, `app/app/maps.tsx`).
+- **Immich's locked photos with the PIN only** (#114): the sign-in to Immich, by email and password or in the browser,
+  is kept for the space in the phone's secure store, encrypted with the space's key, never in a hidden place; leaving
+  **Locked** or the space locking only locks the photos again at the server (`auth/session/lock`), so from then on only
+  the PIN is asked. **Sign out of Immich**, a session the server no longer knows, removing or changing the server, and
+  the panic button end it there (`auth/logout`) and here. What a space keeps besides its data (live location, outings,
+  the small packets seen, the sign-ins to Immich) is now kept as its data is: an entry for every slot, used or not,
+  padded, never deleted, so the keystore says nothing of which spaces use them (`app/lock/space-extra.ts`,
+  `app/lib/immich-kept.ts`, `app/lib/immich-session.ts`, `app/lib/live-run.ts`).
+- **Photos and videos brought in go to Immich too** (#116): a switch of its own in the Collection's Immich settings
+  sends each photo and video brought in from the gallery, the phone's files or another app to the Immich server, as the
+  camera's go, waiting in the same list, before the originals are deleted (`app/lib/collection-immich.ts`,
+  `app/lib/collection-import.ts`, `app/lock/collection-data.ts`, `app/app/collection-settings.tsx`).
+- **Maps kept encrypted**: each map is kept on the phone in pieces of 16 KiB, each encrypted with AES-256-GCM under a
+  key of its own file (HKDF-SHA256 from the maps' key, kept in the phone's keystore, a salt new at each download, and
+  the map's id and size), with random file names and an encrypted list; nothing is written while a hidden place is
+  open; the panic button deletes the key first, then the maps. Where a contact is and no map covers it, one tap offers
+  the smallest that does, with its size, asked first on mobile data. An outing's maps come by themselves on Wi-Fi once
+  you are in, after a wait by chance, up to 200 MB; else the outing's card has a button with the size. Unpicked outing
+  maps go 30 days after the outing (`app/lib/map-seal.ts`, `app/lib/map-store.ts`, `app/lib/maps.ts`,
+  `app/lib/outing-maps.ts`, `app/lib/outing-maps-run.ts`, `app/components/map-offer.tsx`, `app/app/outing.tsx`).
+- **The radio on an outing**: its GPS is on only during an outing; a radio with no GPS, as the Heltec T114, is told
+  where the phone is and answers members who ask it on the outing's own channel, whose place precision is full while the
+  open channel's stays at none; **A repeater up high** sets a spare radio to pass on what it hears; the duty-cycle
+  override is always written off; the outing's channels and the GPS are set in one change, as each restarts the radio
+  (`app/lib/meshtastic.ts`, `app/lib/lora.ts`, `app/lib/radio.ts`, `app/app/lora.tsx`).
+- **The radio's firmware from Erevos**: a Heltec T114 linked by Bluetooth gets a firmware tested with Erevos, each
+  with a new version of Erevos, which knows its package's SHA-256: fetched from Erevos's server and checked before it is
+  sent with Nordic's DFU library in a foreground service; never during an outing, **Try again** after a failure, and
+  Erevos links to the radio again after (`app/lib/firmware.ts`, `app/lib/firmware-list.ts`, `app/app/lora.tsx`,
+  `app/modules/erevos-radio`).
+- **Notifications while closed on Android** (#108): for a phone that closes Erevos in the background, or a space left
+  locked, **Settings** → **Notifications** → **Notifications while closed** now works on Android too, through a
+  UnifiedPush app the owner chooses (a distributor, such as ntfy). Each space asks it for a push address of its own,
+  given to its server with the phone's keys for it, so what a push says (how many messages came, a call that rings) is
+  encrypted for the phone. While no space is open, Erevos shows "New message" or how many, "Incoming call" or "Missed
+  call", never who nor in which space; while one is, it waits at its server itself. Every slot of spaces has a
+  registration, with the key of the same server, so the UnifiedPush app's list says nothing of how many spaces there
+  are (a space on another server shows its server's key); the panic button removes them all. In ANONYMOUS and
+  INVISIBLE, Erevos says first that the UnifiedPush app connects outside Tor. Off unless turned on, per space
+  (`app/lib/web-push.ts`, `app/lib/push-flow.ts`, `app/components/push-app-card.tsx`, `app/modules/erevos-call`
+  PushApp.kt, PushNotices.kt, WebPushOpen.kt).
+
+- **Who sees where I am shows outings too**: **Settings** → **Privacy and security** → **Who sees where I am** lists
+  the outings that still see where you are, until when or that your SOS still goes, and says that **Stop all** does
+  not stop them, with **Open Outings** (`app/app/live.tsx`). Only the open space's.
+- **An outing says what is missing**: how many of its maps are on the phone (2 of 3), never «ready» while one is
+  missing, whether the radio is linked with its region set, and when the phone last found where you are
+  (`app/lib/outing-maps.ts`, `app/lib/outing-maps-run.ts`, `app/app/outing.tsx`).
+- **The radio's region checked**: a radio set to another region than the phone's time zone says is shown so, to check;
+  with no firmware tested with this Erevos, **Its firmware** says it is not a fault, and a list not fetched says so
+  (`app/app/lora.tsx`).
 
 ### Under the hood
 
@@ -24,6 +123,40 @@ and 0.1.15 never came out.
   receipts; until now all three were dropped. A receipt counts only for messages of ours its sender was sent, and
   the marks stay after a restart (Signal marks.json, Messenger seen.json, Session in its state). Session on a computer
   takes read receipts too.
+- **No message key twice after a backup is put back**: a conversation put back, where a new one was started with the
+  contact, is held: it seals nothing more in the chain it had, however many messages went since the backup, and seals
+  again in a new chain once the contact's next ratchet key comes; what you write goes in the new one meanwhile
+  (`Conversation::hold`, `crates/erevos-core/src/conversation.rs`, `app/lib/e2e.ts`). Elsewhere `RESTORE_SKIP` stands.
+- **A place from a clock far ahead holds back none after it**: a live place or an outing's place said to be taken more
+  than two minutes ahead is taken as of when it came (`app/lib/live-place.ts`, `app/lib/outing.ts`).
+- **The server takes UnifiedPush addresses** (#108): besides the push services it knew, it takes a phone's push
+  address at any server its UnifiedPush app uses, but only `https:` on port 443 at a DNS name, never an IP address or
+  a name of a network's own, and pushes only to that name's public addresses, as it resolves when the push goes; at
+  most 3000 such addresses, 1000 at one server. Those pushes go on threads of their own with 5 seconds in all, and a
+  server that failed waits longer each time, so one that never answers holds up no other push.
+  `EREVOS_RELAY_UNIFIED_PUSH=off` takes none
+  (`crates/erevos-relay/src/push.rs`, `crates/erevos-relay/src/main.rs`).
+- **The UnifiedPush protocol without a library**: Erevos speaks it for Android itself and opens the pushes with Java's
+  own crypto (RFC 8291, tried on its own example), so no new library comes with it (`app/modules/erevos-call`). The
+  browser's and the phone's push share one flow to the server (`app/lib/push-flow.ts`).
+- **A message waiting for a LoRa radio goes once it is ready** (#113): a radio given its settings as it links takes
+  messages only once it has them and restarted, and what failed meanwhile is tried again as the radio links and when
+  its wait ends, with no restart of Erevos (`app/lib/lora.ts`, `app/lib/radio.ts`, `app/lib/waiting.ts`).
+- **Nordic DFU 2.11.0** (BSD-3-Clause) is added for the radio's firmware, and listed in the credits with the Gson it
+  brings (`app/modules/erevos-radio/android/build.gradle`, `scripts/credits.mjs`, `CREDITS.md`).
+- **Places over LoRa by movement in an outing**: a place goes when the phone moved some 100 metres (or twice its
+  accuracy), at most every 2 minutes (4 with the air half used), and every 6 minutes when still, each wait a little
+  random; lost after 18 minutes, as before. Live location to contacts keeps its fixed pace (`app/lib/outing.ts`).
+- **Small packets are passed on by radios**: they go with the radio's own hop limit (3 when it said none), as
+  Meshtastic 2.7.15 to 2.7.26 sets its own only for a packet that wants an ack; with 0, no radio, nor a repeater,
+  passed on a place or an SOS (`app/lib/lora.ts`).
+- **LoRa kept within its air time, and small packets kept safe**: a message at the hour's air limit waits for the air
+  instead of failing for good; the key of small packets ends the same on both phones whichever lost or remade it, is
+  made once a contact is heard over LoRa or set to go over it, and a restored chat seals under a new number; what small
+  packets came is kept across restarts; a repeater is Meshtastic's router that passes on everything, saying its name
+  once a week; places to one not heard from for half an hour go each quarter of an hour, so their queue on the server
+  does not fill (`app/lib/lora.ts`, `app/lib/e2e.ts`, `app/lib/small-way.ts`, `app/lib/small-packet.ts`,
+  `app/lib/meshtastic.ts`, `app/lib/live-place.ts`, `app/lib/outing.ts`, `app/lib/nearby.ts`).
 
 ## 3.1.0-rc.9 (2026-12-04)
 

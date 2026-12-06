@@ -368,7 +368,7 @@ como **Ajustes · Settings**, para encontrarlo en un idioma que no sabes leer.
 | --- | --- |
 | **General** | **Idioma**, {~**Módulos**, |}**Actualizaciones**, **Dar Erevos a un teléfono cercano** (Android), **Novedades**, **Acerca de Erevos**, **Apoyar Erevos** y **Permisos** (Android y la app web). Ver Idioma más abajo, {~[Módulos](#modules), |}[Actualizaciones](#updates) y [Erevos a un teléfono cercano](#give-app). |
 | **Apariencia** | **Estilo y colores** (acabado, cristal, estilo, tema, colores y texto sobre zonas de color, con la vista previa), **Fondo de pantalla**, **Mensajes** (la forma de las burbujas), **Iconos del lanzador** (Android), **Widget** (Android) y **Vibrar al tocar** (Android). Ver [Apariencia](#appearance). |
-| **Notificaciones** | **En segundo plano** (Android y la app de ordenador): recibir y sonar mientras Erevos está cerrado, y el aviso de mensajes; en un ordenador, si Erevos sigue funcionando con la ventana cerrada. **Notificaciones con la app cerrada** (la app web): Web Push. **Número en el icono**: cuántos mensajes no has leído, en el icono de Erevos. Ver [En un iPhone](#iphone) y [En un ordenador](#desktop). |
+| **Notificaciones** | **En segundo plano** (Android y la app de ordenador): recibir y sonar mientras Erevos está cerrado, y el aviso de mensajes; en un ordenador, si Erevos sigue funcionando con la ventana cerrada. **Notificaciones con la app cerrada**: Web Push en la app web, una app de UnifiedPush en Android. **Número en el icono**: cuántos mensajes no has leído, en el icono de Erevos. Ver [En un iPhone](#iphone) y [En un ordenador](#desktop). |
 | **Privacidad y seguridad** | **¿Cuánto se te ve?** (SPEED, ANONYMOUS o INVISIBLE: quién ve tu dirección de internet, y cómo van las llamadas), **Bloqueo y segunda contraseña** (bloquear al abrir Erevos, la contraseña, la privacidad de la pantalla, huella o cara, la segunda contraseña), **Chats ocultos** (los PIN de los 4 lugares), **Botón de pánico** (con la contraseña de pánico), **Calculadora en lugar de Erevos** (Android, en Apariencia), **Capturas de pantalla** (Android) y **Esta app web** (solo la app web). Ver [¿Cuánto se te ve?](#direct), [Bloqueo con contraseña](#lock), [Segunda contraseña](#second), [Chats ocultos](#hidden) y [Botón de pánico](#panic). Ver también [Borrarme de todas partes](#forget). |
 | **Servidor y redes** | **Caminos**, **Servidor** (abre **Chat nuevo** con **Para usuarios avanzados** abierto), **Servidor de casa**, **Tor** (Android), **Nostr**{+,}{- y} **Radio LoRa** (Android){+, **Matrix**, **XMPP** y **Chats de Nostr**}. Ver [Chatear a través de un servidor](#relay), [Servidor de casa](#home-relay), [A través de Tor](#tor), [A través de Nostr](#nostr){+,}{- y} [Con una radio LoRa](#lora){+, [Matrix](#matrix), [XMPP](#xmpp) y [Chats con otras apps de Nostr](#nostr-chats)}. |
 [~] | **Teléfono y SMS** (Android) | **Teléfono**, los ajustes de la app de teléfono, los mismos que **Teléfono** → **Ajustes**. **SMS**, en partes: **Erevos como app de SMS**, **Descubrir Erevos en un número**, **SMS cuando nada más funciona**, **Nombres de tus contactos**, **Archivadas, spam y papelera**, **Filtro de spam**, **Números bloqueados**, **Deshacer el envío de un SMS**, **Dos SIM** (solo con dos SIM) y **SMS nuevo**. Ver [Teléfono](#phone) y [SMS](#sms). |
@@ -539,18 +539,29 @@ desactivado salvo que configures una radio, y solo en Android.
 2. Abre **Ajustes** → **Servidor y redes** → **Radio LoRa**, toca **Buscar mi radio**, lee lo que dice, y toca tu radio
    cuando aparezca. Una radio aún no emparejada pide su PIN: aparece en la pantalla de la radio, o es 123456.
 3. Una radio nueva no tiene **región**, y sin ella no transmite nada: elígela en **Ajustes de la radio**, en la misma
-   pantalla. Erevos ofrece primero la que indican los ajustes de idioma del teléfono: comprueba que es el país donde
-   estás (EU_868 en toda Europa).
+   pantalla. Erevos ofrece primero la de la zona horaria del teléfono: comprueba que es el país donde estás (EU_868 en
+   toda Europa). Cuando la zona horaria y los ajustes de idioma del teléfono indican regiones distintas, pregunta en
+   qué país estás y ofrece primero las dos.
+   Una radio ya configurada en otra región que la de la zona horaria del teléfono se muestra así, para que lo compruebes.
 4. Tu contacto hace lo mismo con la suya, en la misma malla: la misma región y el mismo primer canal.
-5. Escribe como siempre. Cuando el servidor no está disponible y no hay ningún teléfono cerca, un texto va por LoRa,
-   y la línea bajo el chat lo dice.
+5. Escribe como siempre. Cuando el servidor no está disponible y no hay ningún teléfono cerca, un texto va por LoRa, y
+   la línea bajo el chat lo dice. Cuando el servidor lo tomó, pero tu contacto te escribió por LoRa en la última hora,
+   va también por LoRa, ya que puede no tener internet.
 
 - **Solo texto, y despacio:** un mensaje va en trozos de unos 220 bytes, cada uno un segundo o dos en el aire, y la ley
   solo permite a una radio cierto tiempo de emisión (en la UE, una décima parte de cada hora). Así que LoRa solo lleva
   textos y eliminaciones, y solo cuando nada más lo hace. Los mensajes de voz, las fotos y los archivos esperan en el
   chat, marcados como **En espera**, y salen solos en cuanto el servidor o un teléfono cercano pueden recibirlos; las
   llamadas también necesitan uno de esos. El primer mensaje a un contacto tarda más, porque lleva las claves.
-- **Marcas:** **✓✓** llega con su siguiente mensaje, ya que las marcas solas no van por LoRa.
+- **Marcas:** cuando tu mensaje le llegó por LoRa, su Erevos lo dice también por LoRa, así que aparece **✓✓**;
+  **Leído** llega con su siguiente mensaje.
+- **Qué fue de él:** mantén pulsado un mensaje que fue por LoRa: su menú dice lo que contó tu radio: espera en la
+  radio, se envió, otra radio lo pasó, ninguna radio lo pasó tras tres intentos, o no pudo enviarse a tiempo. Solo
+  **✓✓** dice que llegó a su teléfono.
+- **También por LoRa:** en los detalles de un chat, mientras tu radio esté conectada, tus mensajes para ese contacto
+  van por LoRa además del servidor, para alguien que a menudo está sin internet. Cada uno ocupa unos segundos de
+  emisión.
+- **Cuando la radio se reinicia** con ajustes nuevos, lo que espera sale solo en cuanto vuelve a conectarse.
 - **Piezas de repuesto, y textos largos comprimidos:** un mensaje de dos piezas o más va con piezas de repuesto
   detrás, una por cada cuatro, para que el Erevos de tu contacto rehaga las piezas perdidas por el camino, sin
   volver a enviar nada; ocupan algo más de tiempo en el aire. Un texto largo va comprimido, más pequeño y sin perder
@@ -558,7 +569,7 @@ desactivado salvo que configures una radio, y solo en Android.
   cual.
 - **A todas las radios al alcance:** cada mensaje lo oyen todas las radios de alrededor, y lo retransmiten las radios
   Meshtastic, como hace Meshtastic. Todos los Erevos lo prueban; solo el de tu contacto lo abre. Por LoRa no se lleva
-  nada de otros.
+  nada de otros, salvo en una salida, consulta [Salidas](#outing).
 - **Su nombre y dónde está:** las radios Meshtastic anuncian su nombre de vez en cuando a todas las radios al alcance, y
   dónde están si tienen GPS o una posición fija, sin cifrar. Erevos impide que la tuya lo haga (**Ocultos**): pone su
   rol en Client hidden, apaga su GPS y quita una posición fija. Aun así responde a una radio que le pregunte su nombre,
@@ -576,8 +587,20 @@ desactivado salvo que configures una radio, y solo en Android.
   placas ESP32-S3; las demás se conectan por Bluetooth. Por cable, nada de la conexión pasa por el aire.
   Al conectar una radio, Android ofrece abrir Erevos, en su pantalla LoRa; puede ofrecerlo también con otras placas
   de los mismos fabricantes, donde basta con **Cancelar**.
-- **El firmware de la radio** no se actualiza en Erevos: usa la app Mesh+ (en F-Droid) o la app Meshtastic, y luego
-  vuelve a conectar la radio a Erevos.
+- **Su GPS:** apagado, y encendido solo durante una salida, para que la radio guarde dónde estás si tu teléfono se
+  calla. A una radio sin GPS, como la Heltec T114, se lo dice en cambio el teléfono durante la salida. En ambos casos
+  lo dice solo en el canal cifrado propio de la salida, a sus miembros, nunca en el abierto.
+- **Un repetidor en lo alto:** para una radio de repuesto que dejas en una cima o una azotea durante una salida: pasa lo
+  que oye, para que los demás lleguen más lejos, y solo dice su nombre, una vez por semana. Actívalo aquí, déjala allí
+  con su batería, y vuelve a ponerlo en **Desactivado** después.
+- **El firmware de la radio:** para una Heltec T114 conectada por Bluetooth, **Su firmware** dice su versión y ofrece
+  **Actualizar la radio** cuando hay una más nueva, probada con Erevos (solo en Android, nunca durante una salida). Cada
+  una llega con una nueva versión de Erevos, que conoce su paquete: Erevos lo trae de su servidor y lo comprueba antes
+  de enviarlo, así ningún servidor podría darle otro a la radio. Suelta la radio mientras dura, y vuelve a conectarse
+  después. Deja el teléfono junto a la radio, ambos cargados. Si falla, la radio espera en su bootloader: **Volver a
+  intentarlo** lo envía de nuevo desde aquí, o envía el firmware por cable desde un ordenador. Las demás radios se
+  actualizan en la app Meshtastic o en flasher.meshtastic.org.
+  Mientras no haya firmware probado con esta versión de Erevos, lo dice: no es un fallo.
 
 **Por qué:** lo que una radio Meshtastic dice de sí misma va sin cifrar, a cualquiera que escuche a kilómetros: su nombre
 y dónde está podrían mostrar dónde estás tú y vincular la radio contigo, así que Erevos la mantiene en silencio salvo que
@@ -587,6 +610,121 @@ textos, cuando nada más puede llevarlos, nunca para lo que otros teléfonos le 
 > Una radio LoRa se oye a kilómetros, y su señal se puede rastrear hasta donde está, en silencio o no. Lo que Erevos
 > envía sigue cifrado de extremo a extremo, pero cualquiera con una radio puede saber que la tuya transmite, cuándo y
 > cuánto. Con **Anunciados a todos al alcance**, cualquiera con una radio también puede leer su nombre y dónde está.
+
+## Dónde estás, en vivo {#live}
+
+En un chat con un contacto, **+** → **Ubicación** ofrece **O compártela en vivo** debajo del lugar: durante 15
+minutos, una hora, 8 horas, o **Hasta que la detenga**. Erevos envía entonces por dónde vas cada minuto, cifrado de
+extremo a extremo, como van los mensajes del chat: por el servidor, Nostr o un teléfono cercano. Mientras tu radio
+LoRa está conectada y al contacto se le oyó por LoRa hace poco, va también por LoRa, cada cinco minutos, en un paquete
+pequeño propio. En Android.
+
+- **Mientras va:** se ve un aviso, con **Detener**. Con **Hasta que la detenga**, Erevos pregunta una vez al día si
+  seguir.
+- **En el chat:** una tarjeta bajo los mensajes fijados dice dónde está el otro: a qué distancia y hacia dónde, cuánto
+  más alto o más bajo, hace cuánto, por qué camino llegó, y cuánta batería tiene su radio. **Mostrar en el mapa** lo
+  muestra en un mapa guardado en el teléfono (consulta [Mapas sin internet](#maps)); sin mapa de allí, solo los
+  lugares, con el norte arriba.
+- **En un grupo:** en un grupo tuyo, no público, **+** → **Ubicación** → **O compártela en vivo** comparte adónde vas
+  con cada miembro, cada minuto, dentro de los mensajes del grupo, cifrado de extremo a extremo con su clave, nunca por
+  LoRa. La tarjeta **Mapa del grupo** arriba muestra a cada miembro que comparte allí la suya, a qué distancia, hacia
+  dónde y hace cuánto, y a todos en el mapa; nadie aparece sin haber elegido compartir. Salir del grupo lo detiene.
+  Si alguien entra mientras compartes, se te dice, con **Dejar de compartir**. Un grupo de más de 30 otros no lo tiene.
+- **Quién ve dónde estoy:** en **Ajustes** → **Privacidad y seguridad** dice con quién compartes y hasta cuándo, y
+  tiene **Detener todo**. El botón de pánico detiene cada envío, en silencio.
+  También muestra las salidas que ven dónde estás: **Detener todo** no las detiene, deja la salida en **Salidas**.
+- **Los chats ocultos** también comparten en vivo, solo por sus propios chats mientras están abiertos, nunca por LoRa;
+  cada envío se detiene, avisando al contacto, al cerrarse.
+
+**Por qué:** un lugar enviado una vez queda viejo en un minuto cuando caminas. Uno en vivo va solo a quien eliges,
+solo el tiempo que digas, cifrado de extremo a extremo, y la pregunta diaria impide que uno olvidado siga para
+siempre.
+
+> Con quien compartes ve por dónde vas, cada minuto, hasta que se detiene. Por LoRa, cualquiera con una radio puede
+> saber que la tuya transmite, pero no qué ni para quién.
+
+## Salidas {#outing}
+
+Para una caminata, una escalada o un paseo en barco donde no hay internet: cada uno ve dónde están los demás, por
+radios LoRa y los teléfonos cercanos, cifrado de extremo a extremo con la clave propia de la salida. SOS, textos
+cortos, y un aviso cuando alguien se pierde o se aleja. En Android, mejor con una radio LoRa cada uno (consulta [Con
+una radio LoRa](#lora)).
+
+1. Antes de salir, mientras hay internet, abre **Ajustes** → **Servidor y redes** → **Salidas** → **Nueva salida**: su
+   nombre, por cuánto tiempo, quién viene (solo tus contactos), los mapas que usa (consulta [Mapas sin
+   internet](#maps)) y qué distancia es demasiada.
+2. Cada uno recibe la invitación al momento, con la clave de la salida, y toca **Me apunto**. A quien le falta uno de
+   sus mapas se le dice que lo obtenga.
+   La salida dice entonces, en cada teléfono, cuántos de sus mapas hay, si la radio está conectada con su región configurada y cuándo encontró el teléfono por última vez dónde estás, para que lo que falta se vea antes de salir.
+3. Allí fuera, mantén tu radio conectada. Dónde estás va por LoRa cuando te has movido unos 100 metros, como mucho cada
+   dos minutos, y cada seis minutos cuando te quedas en un sitio, para que los demás sepan que estás ahí; por internet
+   cada minuto, donde lo haya. La salida muestra a cada miembro, a qué distancia y hacia dónde, y en el mapa.
+
+- **SOS:** mantén pulsado **SOS** tres segundos. Va con dónde estás, cada medio minuto, luego cada dos minutos, hasta
+  que otro toca **Lo vi**, incluso tras el final de la salida, un día como mucho; entonces tu pantalla dice **Tu SOS fue
+  visto**. Antes de que tu teléfono sepa dónde estás, va sin ello, y los demás ven el último lugar que tenían de ti. Al
+  lado está **Llamar al 112**. Los teléfonos de los demás suenan con un aviso como una alarma y vibran, también
+  bloqueados, diciendo solo que una salida los necesita.
+- **SOS a todos:** mientras va tu SOS, **SOS a todos con radio Meshtastic** pregunta primero y luego lo envía sin cifrar
+  por el canal abierto de las radios a quien tenga una radio Meshtastic al alcance: SOS, dónde estás y la hora, nunca tu
+  nombre, cada 5 minutos hasta **Detener el SOS a todos**. Cualquiera puede leerlo y no se puede retirar; no es un
+  servicio de rescate, y quizá lo oigan pocos. Lo que llegue por ese canal mientras tanto se muestra como de una radio
+  desconocida, sin cifrar, que puede no ser cierto.
+- **Textos cortos:** hasta 160 bytes cada uno (en griego, unas 80 letras), con rápidos: **Estoy bien**, **Esperadme**,
+  **Vuelvo**, **Necesito ayuda**, **Aquí**. El **¿Listos?** del líder pregunta a todos, que responden con un toque.
+- **Perdido o lejos:** quien no se oye en más de 15 minutos aparece **sin oírse desde hace más de 15 minutos**, quien
+  está más lejos de lo que permite la salida **más lejos de lo permitido**, con un aviso. Quince minutos antes del
+  final, cada uno recibe también un aviso. Junto a cada miembro, **te oyó hace … minutos** dice cuándo su teléfono dijo
+  por última vez que oyó el tuyo.
+- **Tiempo en el aire:** la salida dice cuánto del aire de esta hora ha usado tu radio. Pasada la mitad, los lugares
+  van más espaciados; cerca del final, solo van lugares y SOS, y los textos esperan a que se libere el aire.
+- **Preguntar a su radio:** cuando el teléfono de un miembro se calla, **Preguntar a su radio dónde está** pregunta a su
+  radio en el canal propio de la salida, una vez que su teléfono dijo cuál es su radio. Responde con dónde le dijo su
+  teléfono por última vez, o dónde lo encontró su GPS, y se toma solo si es más reciente que lo que llegó de su
+  teléfono.
+- **Este teléfono es la base:** un teléfono que queda donde hay internet, con una radio, lleva la salida entre LoRa e
+  internet, para que también la vean los que están en casa. El teléfono de un miembro con radio también lleva por LoRa
+  lo que le llegó por un teléfono cercano. No se lleva nada más. Los teléfonos de la base y del líder guardan los
+  últimos textos, los SOS que nadie vio aún, sus respuestas y el tiempo extra, durante una hora, 8 como mucho, y los
+  reenvían por LoRa a un miembro que se vuelve a oír tras 10 minutos de silencio; nunca lugares viejos.
+- **Para terminar:** el líder tiene **Más tiempo**, que llega por LoRa también a quienes no tienen internet, y
+  **Terminar la salida para todos**; los demás, **Salir de la salida**, y el líder se entera. Dónde estás deja de
+  enviarse entonces, y cuando se acaba su tiempo. **Dejar de compartir** en el aviso de tu ubicación detiene lo que va a
+  los chats; la salida sigue viendo dónde estás hasta que sales de ella.
+
+**Por qué:** lejos de internet, un teléfono solo no puede decir dónde está su dueño. Una radio LoRa llega a
+kilómetros, y la clave propia de la salida guarda lo que dice para sus miembros.
+
+> Cualquiera con una radio puede saber que hay radios transmitiendo, cuándo, cuánto y más o menos desde dónde, pero no
+> quién ni qué. El teléfono que queda como base ve todo lo de la salida, como un miembro.
+
+## Mapas sin internet {#maps}
+
+Un mapa guardado en el teléfono muestra dónde están tus contactos cuando no hay internet: en la ubicación en vivo y en
+una salida. **Ajustes** → **Servidor y redes** → **Mapas sin internet**, en la app de un teléfono.
+
+- **Para descargar:** los mapas que ofrece el servidor de Erevos, hechos con OpenStreetMap, con curvas de nivel.
+  **Obtener** descarga uno por partes; si se detiene, **Obtener otra vez** sigue desde donde paró. Lo que llega se
+  comprueba con la lista, y se borra si no es el mapa que dice la lista.
+- **Con datos móviles** Erevos pregunta primero, con el tamaño del mapa: **Descargar ahora** o **Esperar al Wi-Fi**.
+- **A través de Tor:** la lista y los mapas llegan por Tor, así el servidor no ve tu dirección de internet (consulta [A
+  través de Tor](#tor)). En ANONYMOUS e INVISIBLE, siempre.
+- **En el teléfono:** los mapas guardados y el espacio que ocupan; cada uno se puede borrar, y obtener de nuevo más
+  tarde.
+- **Guardados cifrados:** cada mapa y su lista se guardan cifrados en el teléfono, con una clave en el almacén seguro
+  del propio teléfono, no con tu contraseña: quien pueda abrir Erevos los ve, pero lo que quede de ellos en el teléfono
+  tras el botón de pánico nunca se abre, porque borra primero la clave. Los chats ocultos ven los mismos mapas, y nunca
+  descargan ni borran ninguno.
+- **Donde no hay:** bajo una ubicación en vivo, un mapa del grupo o una salida, **Buscar un mapa** pide al servidor su
+  lista, solo entonces, y ofrece el mapa más pequeño que tiene el lugar, con su tamaño.
+- **Para una salida:** en cuanto entras, los mapas que eligió quien la lidera llegan solos, unos minutos después, con
+  wifi, hasta 200 MB en total; si no, la salida dice **Mapa: falta** con el tamaño, y **Descargar ahora**. Esos se
+  borran un mes después de que termine, salvo que los descargaras tú.
+- **En el mapa:** arrástralo para moverlo, **+** y **−** para acercarte o alejarte. El crédito a los colaboradores de
+  OpenStreetMap se ve en él.
+
+**Por qué:** cargar un mapa de internet le dice a su servidor dónde miras. Un mapa en el teléfono funciona sin
+internet alguno, y los mapas son iguales para todos, así que obtener uno solo dice que este teléfono lo descargó.
 
 ## Chatear a través de un servidor {#relay}
 
@@ -1574,6 +1712,20 @@ que un SMS normal}. Los chats ocultos y los ordenadores no la tienen.
   segundo plano** también dice cuándo pasó por última vez y por qué, tal como lo guardó Android, durante un mes. Nada de
   ello sale del teléfono. Si dice que al teléfono le faltaba memoria, ayuda cerrar otras apps; si Erevos se bloqueó,
   dinos cuándo.
+- **Notificaciones con la app cerrada (Android):** para un teléfono que cierra Erevos de todos modos, o un espacio
+  que dejas bloqueado. Con una app de UnifiedPush instalada (como ntfy, que trae los push desde su propio servidor),
+  **Ajustes** → **Notificaciones** → **Notificaciones con la app cerrada** → **Activar** le pide una dirección push para el
+  espacio, y tu servidor envía allí un push cuando llega algo. Mientras no haya ningún espacio abierto, Erevos muestra
+  entonces «Mensaje nuevo» o cuántos llegaron, o «Llamada entrante» con «Abre Erevos para responder», o «Llamada
+  perdida»: nunca quién, ni en qué espacio. El push no lleva ningún mensaje ni remitente, y lo que dice va cifrado para
+  este teléfono, pero el servidor de la app de UnifiedPush ve cuándo llega algo. Mientras un espacio está abierto,
+  Erevos espera en el servidor por sí mismo, como sin ellas. Cada espacio tiene su propia dirección, y la app de
+  UnifiedPush muestra Erevos las mismas veces, la activen los espacios que la activen. Tu servidor debe ser lo bastante
+  nuevo para aceptar esas direcciones. El botón de pánico las elimina todas.
+  Quien vea Erevos en esa lista puede saber que algún espacio de aquí las activó, incluso uno que no muestras.
+  Un espacio en otro servidor se registra con la clave de ese servidor, que la app UnifiedPush ve: déjalas desactivadas
+  en un espacio que no muestras. En ANONYMOUS e INVISIBLE, la app UnifiedPush se conecta sola a su servidor, fuera de Tor,
+  así que ese servidor ve la dirección de internet del teléfono: Erevos lo dice antes de activarlas.
 - **El número en el icono:** con **Avisar de mensajes nuevos** activado, cuando sales de Erevos con mensajes sin leer
   en los chats y grupos del espacio abierto, el aviso se queda, sin sonido, y dice cuántos son, con los que avise
   después; se va mientras Erevos está a la vista, y vuelve al salir, hasta que los hayas leído. No cuenta los mensajes
@@ -3806,10 +3958,10 @@ debe verse, usa los chats ocultos.
 
 La Colección es un lugar cifrado para tus fotos, archivos y carpetas, en cada espacio y en cada lugar oculto, cada uno con la suya: la del espacio solo se abre en el espacio, la de un lugar oculto solo en ese lugar oculto, y nada en el teléfono dice que un lugar tiene una. Su icono, dos imágenes con un diminuto candado, está en la pantalla de inicio a la izquierda del candado y arriba en los chats de un lugar oculto. Es un módulo, en Android, en la aplicación de escritorio, en la app web y en Sailfish OS: **Ajustes** → **General** → **Módulos**.
 
-- **Dentro:** pestañas arriba: las **Fotos** en una cuadrícula por meses, los **Vídeos**, la **Música**, las **Tarjetas** (las que haces tú y los pases) y los demás **Archivos** en listas, cada una con encima las carpetas que tienen algo suyo (**Archivos** también las vacías). **+** hace una foto con la cámara, que va directa aquí, y a la galería o a Immich solo si lo activas (abajo), trae un archivo de los archivos del teléfono, de hasta 4 GB, cifrado a medida que se lee, sin copia previa, o crea una carpeta nueva. Mantén pulsado para elegir varios, para moverlos, enviarlos o borrarlos; mantén pulsada una carpeta para renombrarla o borrarla, lo que conserva sus archivos.
+- **Dentro:** pestañas arriba: las **Fotos** en una cuadrícula por meses, los **Vídeos**, la **Música**, las **Tarjetas** (las que haces tú y los pases) y los demás **Archivos** en listas, cada una con encima las carpetas que tienen algo suyo (**Archivos** también las vacías). **+** hace una foto con la cámara, que va directa aquí, y a la galería o a Immich solo si lo activas (abajo), trae un archivo de los archivos del teléfono, de hasta 16 GB, cifrado a medida que se lee, sin copia previa, o crea una carpeta nueva. Mantén pulsado para elegir varios, para moverlos, enviarlos o borrarlos; mantén pulsada una carpeta para renombrarla o borrarla, lo que conserva sus archivos.
 - **Cifrada:** cada archivo se cifra con una clave propia, en trozos con nombres al azar entre los trozos de los chats, de modo que nada en el teléfono distingue un archivo de la Colección de una foto de un chat. Solo el catálogo propio de la Colección, sellado como los chats, dice cuál es cuál. La Colección queda fuera de las capturas de pantalla y se cierra cuando el espacio se bloquea.
 - **Pide de nuevo:** donde el espacio tiene contraseña, la Colección la pide cada vez que se abre, y otra vez cuando Erevos estuvo fuera más de 30 segundos, antes de mostrar nada; también sirve la huella o la cara donde desbloquea Erevos. Las contraseñas erróneas cuentan como en la pantalla de bloqueo. La Colección de un lugar oculto no pide nada más, porque los chats ocultos se cierran en cuanto sales de Erevos.
-- **Desde un chat u otra app:** mantén pulsada una foto o un archivo de un chat y luego **Guardar en la Colección**: se copia en la Colección del lugar de ese chat. Desde Compartir de otra app, **Enviar a** tiene primero la **Colección** y pregunta en qué carpeta; entra tal como llegó, ya cifrado, así que nunca queda sin cifrar en el teléfono. Puede ser de hasta 4 GB; uno de más de 100 MB solo puede ir a la Colección, ya que un chat acepta 100 MB como máximo.
+- **Desde un chat u otra app:** mantén pulsada una foto o un archivo de un chat y luego **Guardar en la Colección**: se copia en la Colección del lugar de ese chat. Desde Compartir de otra app, **Enviar a** tiene primero la **Colección** y pregunta en qué carpeta; entra tal como llegó, ya cifrado, así que nunca queda sin cifrar en el teléfono. Puede ser de hasta 16 GB; uno de más de 100 MB solo puede ir a la Colección, ya que un chat acepta 100 MB como máximo.
 - **Fuera de la Colección:** una foto se abre a pantalla completa, para deslizar y hacer zoom, con **Enviar a un chat**, **Guardar en el teléfono**, **Información** y **Borrar**. Guardar en el teléfono o abrir un archivo con otra app lo saca sin cifrar, y Erevos lo avisa antes. Enviar a un chat deja la copia de la Colección donde está. Desde la Colección de un lugar oculto los archivos van solo a los chats y grupos de ese lugar oculto, nunca a los del espacio, y la Colección del espacio nunca a un lugar oculto. Desliza, o usa las flechas, para la foto siguiente o la anterior; **Presentación** arriba las muestra una tras otra, cada 4 segundos, hasta un toque.
 - **Desde un chat:** **+** bajo el campo del mensaje y luego **Colección** abre la Colección del lugar de ese chat: toca las fotos o archivos que quieras enviar y luego **Enviar**, y van a ese chat.
 - **Copias de seguridad:** una copia guarda la Colección con el resto del teléfono. **Ajustes** → **Datos y dispositivos** → **Colección**, o los tres puntos dentro de la Colección, pueden dejar esa Colección fuera de las copias que se hacen mientras está abierta: cada Colección tiene su propia elección.
@@ -3822,7 +3974,7 @@ La Colección es un lugar cifrado para tus fotos, archivos y carpetas, en cada e
 - **Originales de la galería:** con **Borrar el original de la galería tras importarlo** activado, una foto o un vídeo elegido de los archivos del teléfono se borra de la galería en cuanto está en la Colección, después de que Android te pida confirmarlo. Hace falta Android 11 o posterior. Si Android no dice qué foto de la galería es (como desde **Recientes** en el selector de archivos), el original se queda y Erevos lo dice: elígela en **Imágenes** o en el almacenamiento del teléfono.
 - **Fotos y vídeos:** en **+**, **Cámara** es la propia de Erevos: fotos y vídeos uno tras otro, con flash y cámara frontal, directo a la Colección, y ninguna otra aplicación los ve, salvo que envíes copias fuera (abajo); una foto nunca se escribe en ningún sitio, ni por un momento, y no lleva nada más que su imagen. Donde el fabricante del teléfono los ofrece, como en un Pixel, **Noche** y **Retrato** están junto a **Foto**, y arriba **HDR activado**: son del propio teléfono, se hacen en él, y nada sale. Un toque enfoca y ajusta la luz ahí; con dos dedos haces zoom, y los botones sobre el obturador van al gran angular (**0.5×**), a **1×**, **2×** y **5×** donde el teléfono los tiene. **Cerrar**, o Atrás, justo después de una foto o un vídeo espera a que se guarde y solo entonces cierra la cámara: no se pierde nada que aún se esté tomando, y si no se puede guardar, la cámara sigue abierta y dice por qué. A los 15 segundos la cámara se cierra de todos modos, y lo que aún se está guardando se sigue guardando. **Más** tiene un temporizador de 3 o 10 segundos, una cuadrícula, un obturador silencioso donde la ley lo permite, **Más oscuro** y **Más claro** y, para vídeos, HD, Full HD o 4K, y **Vídeo HDR activado** donde el teléfono lo graba; en vídeo la luz puede quedarse encendida. **De la galería** trae muchas fotos y vídeos a la vez; con **Borrar el original de la galería tras importarlo** activado, Android pregunta una sola vez por todos. Las fotos HEIC y AVIF aparecen en **Fotos** (Android muestra HEIC desde 9 y AVIF desde 12); una que el dispositivo no puede mostrar ofrece **Abrir con otra aplicación**. Bajo una foto, **Editar** la gira un cuarto cada vez y la recorta con un marco que arrastras por las esquinas: se guarda como foto nueva, y la original se queda como estaba. **Información** dice si una foto o un vídeo dice dónde se tomó. Una foto JPEG, PNG, WebP o GIF guardada fuera o abierta con otra aplicación sale sin dónde ni cuándo se tomó ni el teléfono, salvo que **Las fotos salen con lugar y hora** esté activado en los ajustes de la Colección; un vídeo o una foto HEIC sale tal cual, y Erevos avisa antes si nombra un lugar. La cámara, la galería y **Editar** están en Android; en la app de escritorio y en un navegador también se ven las fotos AVIF.
 - **Cámara antes de la contraseña:** con Erevos bloqueado, el icono de la cámara y **Cámara** en el icono de Erevos abren la cámara al instante, sin contraseña. Lo que toma, fotos y vídeos, se cifra al tomarlo, para el espacio abierto por última vez, y solo se ve tras la contraseña de ese espacio, en su Colección; la cámara dice cuántas tomó. Nada más se abre desde ahí, ni siquiera lo que acaba de tomar: la cámara bloqueada no tiene ninguna clave que abra nada, así que quien tenga el teléfono puede añadir a lo que espera, y no ver nada de ello. Lo tomado para un espacio nunca se ve en otro, y lo que espera no va en ninguna copia de seguridad: restaurar una copia lo borra. **Abrir la cámara sin la contraseña**, en los ajustes de la Colección, está activado salvo que lo desactives, y es de este teléfono, igual en todos los espacios; desactivado, el icono de la cámara espera la contraseña. Activado, puede mostrar que un espacio existe: mientras algo espera a un espacio, está en el teléfono como archivos que otro espacio, una vez abierto, deja ahí, y quien vea ese otro espacio y lea el teléfono con una herramienta forense los encuentra. Donde una segunda contraseña deba pasar inadvertida, desactívalo. Lo que aún espera a los otros espacios se borra cuando el espacio de la primera contraseña quita su segunda contraseña o desactiva su bloqueo. Funciona una vez que se ha abierto en el teléfono un espacio con contraseña. Solo en Android.
-- **Copias fuera de Erevos:** en Android, los ajustes de la Colección tienen más interruptores para lo que hace la cámara de Erevos, cada uno desactivado hasta que lo actives. **Las fotos y vídeos de la cámara van también a la galería** pone una copia de cada foto y vídeo en la galería del teléfono, en una carpeta Erevos (Android 10 y posteriores); una copia aún no escrita, como cuando Erevos se cerró entretanto, se escribe cuando el espacio o lugar oculto vuelve a abrirse. **Las fotos y vídeos de la cámara van también a Immich** envía cada uno, tal como es, a tu propio servidor Immich (immich.app): da su dirección y una clave API creada en Immich solo para Erevos, y toca **Conectar**. Van de uno en uno mientras el espacio o lugar oculto está abierto, y otra vez más tarde cuando no se llega al servidor; la tarjeta dice cuántos esperan. Esperan al Wi-Fi, ya que un vídeo puede gastar buena parte de un plan de datos, salvo que actives **También con datos móviles**; **Enviar ahora** los envía de inmediato. Con su propio **Por Tor** activado, o con el espacio en **INVISIBLE**, todo lo de Immich va solo por Tor, salvo la página de inicio de sesión en el navegador para **Bloqueadas** (abajo), y un archivo de más de 64 MB no va. **Mostrar Immich en la Colección** añade una pestaña **Immich** con las fotos y vídeos de ese servidor, los más nuevos primero: se traen al mostrarse y se guardan solo en la memoria, y un vídeo se reproduce desde el servidor. Encima, **Todo**, **Álbumes** y **Carpetas** eligen qué se muestra: tus álbumes en el servidor, también los compartidos contigo, o las carpetas donde están sus archivos, como en las **Carpetas** del propio Immich; **Atrás** vuelve a salir. La clave API necesita para ello **album.read** y **folder.read**, o todos los permisos. **Bloqueadas**, en Android, muestra las fotos y vídeos que bloqueaste en Immich: inicia sesión con el correo y la contraseña de Immich (**Iniciar sesión con correo y contraseña**), o con **Iniciar sesión en el navegador** en la página de Immich (con Authentik, o como te identifique tu servidor), y luego escribe tu PIN de Immich, cada vez. El correo, la contraseña y el PIN van solo a tu servidor, por Tor donde todo lo de Immich va por Tor; el navegador nunca pasa por Tor, así que allí Erevos pregunta antes. Para el navegador, tu servicio de inicio de sesión debe permitir la dirección app.erevos:/immich-callback (app.erevos.plus:/immich-callback en Erevos+). El inicio de sesión y el PIN se guardan solo en memoria; al salir de **Bloqueadas**, Erevos cierra la sesión en Immich, e Immich las vuelve a bloquear a los 15 minutos. Si Erevos se cierra con **Bloqueadas** abierta, la sesión queda entre los dispositivos de los ajustes de cuenta de Immich hasta que caduque: puedes quitarla allí. No en la Colección de un lugar oculto. Lo que la cámara hizo antes de la contraseña va en cuanto entra en la Colección. Estas copias no están cifradas: en la galería las ve cualquier aplicación que pueda ver tus fotos, y también todo sitio adonde la galería las copie, como Google Fotos; en Immich las ven el servidor y quien lo gestiona. En la Colección siguen cifradas, y borrar una deja la otra. En un lugar oculto, las copias fuera de Erevos pueden mostrar que existe.
+- **Copias fuera de Erevos:** en Android, los ajustes de la Colección tienen más interruptores para lo que hace la cámara de Erevos, cada uno desactivado hasta que lo actives. **Las fotos y vídeos de la cámara van también a la galería** pone una copia de cada foto y vídeo en la galería del teléfono, en una carpeta Erevos (Android 10 y posteriores); una copia aún no escrita, como cuando Erevos se cerró entretanto, se escribe cuando el espacio o lugar oculto vuelve a abrirse. **Las fotos y vídeos de la cámara van también a Immich** envía cada uno, tal como es, a tu propio servidor Immich (immich.app): da su dirección y una clave API creada en Immich solo para Erevos, y toca **Conectar**. **Las fotos y vídeos que traes van también a Immich** hace lo mismo con cada foto y vídeo que entra en la Colección desde la galería, los archivos del teléfono u otra app. Van de uno en uno mientras el espacio o lugar oculto está abierto, y otra vez más tarde cuando no se llega al servidor; la tarjeta dice cuántos esperan. Esperan al Wi-Fi, ya que un vídeo puede gastar buena parte de un plan de datos, salvo que actives **También con datos móviles**; **Enviar ahora** los envía de inmediato. Con su propio **Por Tor** activado, o con el espacio en **INVISIBLE**, todo lo de Immich va solo por Tor, salvo la página de inicio de sesión en el navegador para **Bloqueadas** (abajo), y un archivo de más de 64 MB no va. **Mostrar Immich en la Colección** añade una pestaña **Immich** con las fotos y vídeos de ese servidor, los más nuevos primero: se traen al mostrarse y se guardan solo en la memoria, y un vídeo se reproduce desde el servidor. Encima, **Todo**, **Álbumes** y **Carpetas** eligen qué se muestra: tus álbumes en el servidor, también los compartidos contigo, o las carpetas donde están sus archivos, como en las **Carpetas** del propio Immich; **Atrás** vuelve a salir. La clave API necesita para ello **album.read** y **folder.read**, o todos los permisos. **Bloqueadas**, en Android, muestra las fotos y vídeos que bloqueaste en Immich: inicia sesión con el correo y la contraseña de Immich (**Iniciar sesión con correo y contraseña**), o con **Iniciar sesión en el navegador** en la página de Immich (con Authentik, o como te identifique tu servidor), y luego escribe tu PIN de Immich. Inicias sesión una vez: la sesión se guarda para el espacio, cifrada con su clave, y desde entonces solo se pide el PIN. El correo, la contraseña y el PIN van solo a tu servidor, por Tor donde todo lo de Immich va por Tor; el navegador nunca pasa por Tor, así que allí Erevos pregunta antes. Para el navegador, tu servicio de inicio de sesión debe permitir la dirección app.erevos:/immich-callback (app.erevos.plus:/immich-callback en Erevos+). El PIN no se guarda; al salir de **Bloqueadas**, o al bloquearse el espacio, se vuelven a bloquear enseguida, e Immich también lo hace a los 15 minutos. **Cerrar sesión en Immich** termina la sesión, aquí y en el servidor, igual que el botón de pánico; aparece entre los dispositivos de los ajustes de cuenta de Immich, donde también puedes quitarla. No en la Colección de un lugar oculto. Lo que la cámara hizo antes de la contraseña va en cuanto entra en la Colección. Estas copias no están cifradas: en la galería las ve cualquier aplicación que pueda ver tus fotos, y también todo sitio adonde la galería las copie, como Google Fotos; en Immich las ven el servidor y quien lo gestiona. En la Colección siguen cifradas, y borrar una deja la otra. En un lugar oculto, las copias fuera de Erevos pueden mostrar que existe.
 - **En la aplicación de escritorio:** en Linux, macOS y Windows la Colección también funciona, con sus archivos cifrados en la carpeta propia de Erevos en el ordenador. **+** trae un archivo del ordenador, cifrado trozo a trozo; no hay cámara. Fotos, textos, PDF (en el visor de PDF integrado), música y vídeos se abren solo en la memoria de Erevos, nunca como copia sin cifrar en el disco, hasta 1 GB cada uno, y música y vídeos de cualquier tamaño, leídos trozo a trozo de sus partes cifradas mientras suenan; el archivo se cierra, y la música o un vídeo se detiene, cuando el espacio se bloquea o con el botón de pánico. **Guardar en el ordenador** pregunta antes, como en el teléfono; **Abrir con otra aplicación** no está.
 - **En un navegador y en Sailfish OS:** la app web, también en la pantalla de inicio de un iPhone, y {=Erevos} en Sailfish OS tienen también la Colección. **+** trae un archivo con el selector del propio navegador, leído y cifrado trozo a trozo, así que uno grande nunca se tiene entero en memoria; sus trozos se guardan en el almacenamiento del navegador, o en Sailfish OS en la carpeta propia de Erevos. Un navegador da a un sitio un espacio limitado: cuando se acaba, no se guarda nada del archivo, y Erevos lo dice. Fotos, textos, música y vídeos se abren solo en memoria, hasta 256 MB cada uno, y se cierran cuando el espacio se bloquea; un PDF no se muestra allí: guárdalo para leerlo con otra aplicación. **Guardar en este dispositivo** (en Sailfish OS **Guardar en el teléfono**) pregunta antes; en un navegador admite hasta 256 MB, mientras que Sailfish OS escribe en Descargas un archivo de cualquier tamaño trozo a trozo. En un navegador el servidor WebDAV tiene que dejar entrar a la app web, como para las copias de seguridad; Sailfish OS no tiene copia en WebDAV.
 - **Formatos:** en Android se reproducen MP3, AAC y M4A, FLAC, Ogg y Opus, WAV, AMR, MP4, MKV, WebM y 3GP, también un archivo que llegó sin tipo, reconocido por la terminación de su nombre, como suelen llegar los archivos de otras apps. En la app de escritorio y en un navegador, lo que el navegador reproduce de ellos: ni 3GP ni AMR.

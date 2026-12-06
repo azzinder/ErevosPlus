@@ -7,10 +7,13 @@ import { useEffect, useState } from 'react';
 import { Button, Card, Chip, Page, Row, Text } from '../components/ui';
 import { ask } from '../lib/alert';
 import { mark, plural, t } from '../lib/i18n';
-import { canLora, findRadios, lora, resumeLora, savedRadio, setRadio, setSharing, type SavedRadio } from '../lib/radio';
-import type { LoraState } from '../lib/lora';
+import { canLora, findRadios, lora, resumeLora, savedRadio, setMostPower, setPower, setRadio, setRepeater, setSharing, type SavedRadio } from '../lib/radio';
+import { atMostPower, type LoraState } from '../lib/lora';
+import { canTryAgain, compareVersions, FirmwareCheckError, firmwareOffers, tryAgain, updateFirmware, whyNot, type FirmwareOffer } from '../lib/firmware';
+import { TESTED } from '../lib/firmware-list';
+import type { DfuEvent } from '../modules/erevos-radio';
 import type { LoraChange } from '../lib/meshtastic';
-import { COMMON_REGIONS, REGIONS, suggestedRegion } from '../lib/lora-region';
+import { COMMON_REGIONS, REGIONS, suggestion } from '../lib/lora-region';
 
 // LoRa through a Meshtastic radio (lib/lora.ts), by Bluetooth or a USB cable, off unless a radio
 // is set here: finding one, what it means for privacy before it is on, whether the radio may say
@@ -96,6 +99,17 @@ export default function LoraScreen() {
     }
   }
 
+  // Whether the radio has a GPS: null until it is linked and said.
+  const gps = state.status === 'up' ? lora.hasGps() : null;
+
+  function repeat(on: boolean) {
+    if (!radio || on === (radio.repeater === true)) return;
+    setNote('');
+    setRepeater(on)
+      .then(() => setRadioShown({ ...radio, repeater: on || undefined }))
+      .catch((error: unknown) => setNote(error instanceof Error ? error.message : String(error)));
+  }
+
   function share(on: boolean) {
     if (!radio || on === (radio.shares === true)) return;
     const change = () => {
@@ -122,9 +136,24 @@ export default function LoraScreen() {
     );
   }
 
+  // Why a change did not go to the radio.
+  const notChanged = () =>
+    setNote(lora.busy() ? t('The radio is sending a message now. Try again in a moment.') : t('The radio is not linked now. Try again once it is.'));
+
   function change(what: LoraChange) {
     setNote('');
-    if (!lora.changeLora(what)) setNote(t('The radio is not linked now. Try again once it is.'));
+    if (!lora.changeLora(what)) notChanged();
+  }
+
+  // The power, remembered as Erevos set it: the most allowed shows so whatever number the radio writes back for it.
+  function power(most: boolean) {
+    setNote('');
+    (most ? setMostPower() : setPower(LOW_POWER))
+      .then((done) => {
+        if (!done) notChanged();
+        else savedRadio().then(setRadioShown).catch(() => undefined);
+      })
+      .catch(notChanged);
   }
 
   function pickRegion(code: number) {
@@ -168,10 +197,13 @@ export default function LoraScreen() {
   }
 
   const { status, detail, name, region, transmits, hopLimit, txPower, waiting, notQuiet } = state;
-  const suggested = suggestedRegion();
+  const suggested = suggestion();
+  // The region offered first: the time zone's, or both when it and the language say two.
+  const first = suggested.region ? [suggested.region] : [suggested.zone, suggested.language].filter((code) => code > 0);
   const offered = allRegions
     ? REGIONS.map((_, code) => code).filter((code) => code > 0)
-    : [...new Set([...(suggested ? [suggested] : []), ...COMMON_REGIONS, ...(region ? [region] : [])])];
+    : [...new Set([...first, ...COMMON_REGIONS, ...(region ? [region] : [])])];
+  const most = atMostPower(txPower, region, radio ?? null);
   const hops = hopLimit || 3;
   return (
     <Page>
@@ -241,8 +273,24 @@ export default function LoraScreen() {
               'Each country allows radios only some frequencies, and a new radio sends nothing until it knows which. Choose the region for where you are: EU_868 all over Europe.',
             )}
           </Text>
-          {suggested && region !== suggested ? (
-            <Text variant="caption" tone="muted">{t('From the phone\'s language settings: {region}. Check that it is the country you are in.', { region: REGIONS[suggested] })}</Text>
+          {region && suggested.zone && region !== suggested.zone ? (
+            <Text variant="caption" tone="muted">
+              {t('The radio is set to {region}, the phone\'s time zone says {zone}. Check that it is the region of the country you are in now.', {
+                region: REGIONS[region] ?? String(region),
+                zone: REGIONS[suggested.zone],
+              })}
+            </Text>
+          ) : null}
+          {region === 0 && suggested.region ? (
+            <Text variant="caption" tone="muted">{t('From the phone\'s time zone: {region}. Check that it is the country you are in.', { region: REGIONS[suggested.region] })}</Text>
+          ) : null}
+          {region === 0 && !suggested.region && suggested.zone && suggested.language ? (
+            <Text variant="caption" tone="muted">
+              {t('Which country are you in? The phone\'s time zone says {zone}, its language settings {language}. Choose the region of the country you are in now.', {
+                zone: REGIONS[suggested.zone],
+                language: REGIONS[suggested.language],
+              })}
+            </Text>
           ) : null}
           <Row wrap>
             {offered.map((code) => (
@@ -270,10 +318,10 @@ export default function LoraScreen() {
             )}
           </Text>
           <Row wrap>
-            <Chip label={t('Most allowed')} selected={txPower === 0} onPress={() => txPower !== 0 && change({ txPower: 0 })} />
-            <Chip label={t('Lower')} selected={txPower === LOW_POWER} onPress={() => txPower !== LOW_POWER && change({ txPower: LOW_POWER })} />
+            <Chip label={t('Most allowed')} selected={most} onPress={() => !most && power(true)} />
+            <Chip label={t('Lower')} selected={!most && txPower === LOW_POWER} onPress={() => (most || txPower !== LOW_POWER) && power(false)} />
           </Row>
-          {txPower !== 0 && txPower !== LOW_POWER ? (
+          {!most && txPower !== LOW_POWER ? (
             <Text variant="caption" tone="faint">{t('Now: {n} dBm, set elsewhere.', { n: txPower })}</Text>
           ) : null}
 
@@ -308,7 +356,148 @@ export default function LoraScreen() {
           ) : null}
         </Card>
       ) : null}
+      {radio && !radio.shares ? (
+        <Card>
+          <Text variant="bodyStrong">{t('Its GPS')}</Text>
+          <Text tone="muted">
+            {gps === null
+              ? t('Said once the radio is linked.')
+              : gps
+                ? t('Off, and on only during an outing, so the radio keeps where you are should your phone go quiet.')
+                : t('This radio has no GPS: during an outing your phone tells it where you are, to keep.')}
+          </Text>
+        </Card>
+      ) : null}
+      {radio && !radio.shares ? (
+        <Card>
+          <Text variant="bodyStrong">{t('A repeater up high')}</Text>
+          <Row wrap>
+            <Chip label={t('Off')} selected={!radio.repeater} onPress={() => repeat(false)} />
+            <Chip label={t('On')} selected={radio.repeater === true} onPress={() => repeat(true)} />
+          </Row>
+          <Text variant="caption" tone="muted">
+            {t('For a spare radio left on a hilltop or a roof during an outing: it passes on what it hears, so the others reach further, and says only its name, once a week. Set it here, then leave it there with its battery; set it back to Off after.')}
+          </Text>
+        </Card>
+      ) : null}
+      {radio ? <FirmwareCard /> : null}
       {note ? <Text tone="muted">{note}</Text> : null}
     </Page>
+  );
+}
+
+const WHY_NOT: Record<string, string> = {
+  'not-android': mark('Firmware is updated from the app on Android.'),
+  'not-linked': mark('Said once the radio is linked.'),
+  'not-t114': mark('Erevos updates only a Heltec T114. Update this radio in the Meshtastic app or on flasher.meshtastic.org.'),
+  cable: mark('Link the radio by Bluetooth to update it from here.'),
+  outing: mark('Not during an outing: end it first.'),
+};
+
+const DFU_SHOWN: Record<DfuEvent['state'], string> = {
+  connecting: mark('Linking to the radio…'),
+  starting: mark('Starting…'),
+  bootloader: mark('The radio restarts to take it…'),
+  sending: mark('Sending…'),
+  checking: mark('The radio checks it…'),
+  done: mark('Done: the radio starts its new firmware, and Erevos links to it again.'),
+  failed: mark('It did not go. The radio waits in its bootloader: try again, or send the firmware by cable from a computer.'),
+};
+
+// A T114's firmware: the version it has, and a newer one Erevos's server lists as tested, sent over Bluetooth.
+function FirmwareCard() {
+  const [offers, setOffers] = useState<FirmwareOffer[] | null>(null);
+  const [going, setGoing] = useState<DfuEvent | null>(null);
+  const [error, setError] = useState('');
+  const [unreached, setUnreached] = useState(false);
+  const [, setTick] = useState(0);
+  useEffect(() => lora.onChange(() => setTick((n) => n + 1)), []);
+  const firmware = lora.firmwareOf();
+  const why = whyNot();
+  useEffect(() => {
+    if (why || offers) return;
+    // None tested with this Erevos: nothing to ask the server, and nothing that looks like a failure.
+    if (Object.keys(TESTED).length === 0) return setOffers([]);
+    firmwareOffers()
+      .then(setOffers)
+      .catch(() => {
+        setUnreached(true);
+        setOffers([]);
+      });
+  }, [why]);
+  const newest = offers?.[0] ?? null;
+  const newer = !!newest && !!firmware && compareVersions(newest.version, firmware.version) > 0;
+  const busy = going !== null && going.state !== 'done' && going.state !== 'failed';
+  return (
+    <Card>
+      <Text variant="bodyStrong">{t('Its firmware')}</Text>
+      {firmware?.version ? <Text>{t('Version {version}', { version: firmware.version })}</Text> : null}
+      {why && !going ? <Text tone="muted">{t(WHY_NOT[why])}</Text> : null}
+      {!why && offers !== null && !newer && !going ? (
+        <Text tone="muted">
+          {Object.keys(TESTED).length === 0
+            ? t('No firmware is tested with this version of Erevos yet. This is not a fault: update it in the Meshtastic app for now.')
+            : unreached
+              ? t('The list of tested firmware could not be fetched now. Try again later.')
+              : offers.length === 0
+                ? t('No firmware is tested with Erevos yet: update it in the Meshtastic app for now.')
+                : t('It has the newest firmware tested with Erevos.')}
+        </Text>
+      ) : null}
+      {!why && newer && !going ? (
+        <>
+          <Text>{t('Version {version} is tested with Erevos.', { version: newest.version })}</Text>
+          <Button
+            title={t('Update the radio')}
+            onPress={() =>
+              ask(
+                t('Update the radio?'),
+                t('It takes a few minutes. Keep the phone beside the radio, both charged, and do not turn either off. Erevos checks the package before it sends it.'),
+                [
+                  { text: t('Cancel'), style: 'cancel' },
+                  {
+                    text: t('Update'),
+                    onPress: () => {
+                      setError('');
+                      setGoing({ state: 'starting' });
+                      updateFirmware(newest, setGoing).catch((e: unknown) => {
+                        setGoing(null);
+                        setError(e instanceof FirmwareCheckError ? t('The package is not the one the list says, so nothing was sent.') : t('It did not start. Try again later.'));
+                      });
+                    },
+                  },
+                ],
+              )
+            }
+          />
+        </>
+      ) : null}
+      {going ? (
+        <Text>
+          {t(DFU_SHOWN[going.state])}
+          {going.state === 'sending' && going.percent !== undefined ? ` ${going.percent}%` : ''}
+        </Text>
+      ) : null}
+      {going?.state === 'failed' && canTryAgain() ? (
+        <Button
+          kind="secondary"
+          title={t('Try again')}
+          onPress={() => {
+            setError('');
+            setGoing({ state: 'starting' });
+            tryAgain(setGoing).catch((e: unknown) => {
+              setGoing(null);
+              setError(e instanceof FirmwareCheckError ? t('The package is not the one the list says, so nothing was sent.') : t('It did not start. Try again later.'));
+            });
+          }}
+        />
+      ) : null}
+      {busy ? (
+        <Text variant="caption" tone="muted">
+          {t('LoRa is off while it goes.')}
+        </Text>
+      ) : null}
+      {error ? <Text tone="muted">{error}</Text> : null}
+    </Card>
   );
 }

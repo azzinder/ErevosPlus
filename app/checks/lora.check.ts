@@ -16,11 +16,13 @@ import { test } from 'node:test';
 import { setCore, type Core } from '../lib/core';
 import { randomBytes } from '../lib/crypto';
 import { E2E, toBase64Url, type Received } from '../lib/e2e';
-import { keepRadio, Lora, piecesOf, type LoraTiming, type RadioStore, type SavedRadio } from '../lib/lora';
-import { phoneCountry, regionFor } from '../lib/lora-region';
-import { ADMIN_APP, CONFIG_ONLY, fromRadio, loraWith, PRIVATE_APP, quieted, readFromRadio, toRadioPacket, type FromRadio } from '../lib/meshtastic';
+import { atMostPower, keepRadio, Lora, packetKey, piecesOf, type LoraSent, type LoraTiming, type RadioStore, type SavedRadio } from '../lib/lora';
+import { phoneCountry, regionFor, suggestion, zoneCountry } from '../lib/lora-region';
+import { loraSent, loraSentFrom, loraSentState } from '../lib/lora-sent';
+import { ADMIN_APP, CONFIG_ONLY, fromRadio, loraWith, PRIVATE_APP, quieted, readFromRadio, TEXT_APP, toRadioPacket, type FromRadio } from '../lib/meshtastic';
 import { framesOf, Nearby, NoWayError, TooLargeForLoraError } from '../lib/nearby';
 import { RelayError } from '../lib/relay';
+import { newSmallKey, sealSmall } from '../lib/small-packet';
 import { files } from './files-memory';
 
 const require = createRequire(import.meta.url);
@@ -58,6 +60,9 @@ class Radio {
   up = false;
   connects = 0;
   written: { id: number; payload: Uint8Array }[] = [];
+  // Each packet's hop limit and whether it wants an ack, as written.
+  hops: { hopLimit: number; wantAck: boolean }[] = [];
+  texts: { portnum: number; payload: Uint8Array }[] = [];
   answer: (id: number) => number | null = () => 0;
   // Whether the air loses a piece this radio sent, before the others hear it.
   loses: (payload: Uint8Array) => boolean = () => false;
@@ -111,8 +116,9 @@ class Radio {
       this.settings(fromRadio.admin(said.payload));
       return true;
     }
-    assert.equal(said.portnum, PRIVATE_APP);
-    assert.ok(said.wantAck);
+    assert.ok(said.portnum === PRIVATE_APP || said.portnum === TEXT_APP);
+    this.hops.push({ hopLimit: said.hopLimit, wantAck: said.wantAck });
+    this.texts.push({ portnum: said.portnum, payload: said.payload });
     this.written.push({ id: said.id, payload: said.payload });
     const res = this.answer(said.id);
     setTimeout(() => {
@@ -578,4 +584,240 @@ test('the region offered first comes from the phone\'s language settings', () =>
   assert.equal(regionFor('AU'), 6);
   assert.equal(regionFor('UA'), 15);
   assert.equal(regionFor('ZZ'), 0, 'not known: the user chooses');
+});
+
+test('the region offered first comes from the time zone, and none when the language says another', () => {
+  assert.equal(zoneCountry('Europe/Athens'), 'EU');
+  assert.equal(zoneCountry('Europe/Kyiv'), 'UA');
+  assert.equal(zoneCountry('America/New_York'), 'US');
+  assert.equal(zoneCountry('Asia/Novosibirsk'), 'RU');
+  assert.equal(zoneCountry('Etc/UTC'), '');
+  assert.deepEqual(suggestion('Europe/Athens', 'el-GR'), { region: 3, zone: 3, language: 3 });
+  // A phone in Greece set to US English: the US region is not offered as if it were sure (#111).
+  assert.deepEqual(suggestion('Europe/Athens', 'en-US'), { region: 0, zone: 3, language: 1 });
+  assert.equal(suggestion('Europe/Athens', 'en').region, 3, 'a language with no country leaves it to the zone');
+  assert.equal(suggestion('America/Chicago', 'en-US').region, 1);
+  assert.equal(suggestion(null, 'el-GR').region, 0, 'no zone: the user chooses');
+});
+
+test('the most power allowed is known also once the radio wrote back what that is', () => {
+  assert.equal(atMostPower(0, 3, null), true);
+  // Meshtastic 2.7 writes 0 back as the region's most, 27 dBm in EU_868 (#111).
+  assert.equal(atMostPower(27, 3, null), true);
+  assert.equal(atMostPower(30, 1, null), true);
+  assert.equal(atMostPower(20, 3, null), false);
+  assert.equal(atMostPower(22, 3, { most: 22 }), true, 'as this radio wrote it back');
+  assert.equal(atMostPower(27, 3, { most: 22 }), false);
+  assert.equal(atMostPower(27, null, null), false);
+});
+
+test('a radio given its settings as it links takes messages only once it has them, even if it restarts', async () => {
+  const air: Radio[] = [];
+  const a = phone(air, 1);
+  let release: (restarts: boolean) => void = () => undefined;
+  a.lora.settleWith(() => new Promise<boolean>((resolve) => (release = resolve)));
+  a.lora.turnOn('usb:1');
+  await until('its settings read', () => a.lora.state().status === 'starting' && a.radio.up);
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  assert.equal(a.lora.link(), null, 'not a link while it is given its settings');
+  assert.equal(a.lora.state().status, 'starting');
+  assert.equal(a.links.length, 0);
+  release(false);
+  await until('the link', () => a.links.length === 1);
+  assert.equal(a.lora.state().status, 'up');
+  a.lora.turnOff();
+});
+
+test('most of the hour\'s air spent: a message waits, and the link is said again once the air is back, not lost for good', async () => {
+  const air: Radio[] = [];
+  const a = phone(air, 1);
+  a.lora.turnOn('usb:1');
+  await until('the link', () => a.links.length === 1);
+  const link = a.links[0];
+  // Air spent so that it leaves the hour in a moment.
+  const spent = (a.lora as unknown as { air: { at: number; s: number }[] });
+  spent.air = [{ at: Date.now() - 3600_000 + 300, s: 10_000 }];
+  assert.ok(a.lora.airShare() >= 0.7);
+  assert.equal(a.lora.sendFrame(link, framesOf(randomBytes(100))![0]), false);
+  assert.equal(a.lora.state().waiting, 0, 'nothing taken');
+  await until('the link said again', () => a.links.length === 2, 4000);
+  assert.ok(a.lora.airShare() < 0.7);
+  assert.ok(a.lora.sendFrame(link, framesOf(randomBytes(100))![0]));
+});
+
+test('what became of a packet over LoRa is as the radio says: waiting, sent, passed on, heard by none, dropped', async () => {
+  const air: Radio[] = [];
+  const a = phone(air, 1);
+  a.lora.turnOn('usb:1');
+  await until('the link', () => a.links.length === 1);
+  const link = a.links[0];
+  const send = (size: number) => {
+    const packet = randomBytes(size);
+    assert.ok(a.lora.sendFrame(link, framesOf(packet)![0]));
+    return packetKey(packet);
+  };
+  const ids = () => a.radio.written.map((w) => w.id);
+
+  // One piece: taken, then another radio passed it on.
+  const one = send(100);
+  await until('taken', () => a.lora.state().waiting === 0);
+  assert.equal(a.lora.sentState(one), 'sent');
+  a.lora.meshData(fromRadio.routing(77, ids()[0], 0));
+  assert.equal(a.lora.sentState(one), 'sent', 'only what its own radio says counts');
+  a.lora.meshData(fromRadio.routing(1, ids()[0], 0));
+  assert.equal(a.lora.sentState(one), 'passed');
+
+  // Sent three times with no radio passing it on.
+  const two = send(100);
+  await until('taken', () => ids().length === 2 && a.lora.state().waiting === 0);
+  a.lora.meshData(fromRadio.routing(1, ids()[1], 5));
+  assert.equal(a.lora.sentState(two), 'unheard');
+
+  // Not sent, the hour's air time spent: it waits, and goes again.
+  const three = send(100);
+  await until('taken', () => ids().length === 3 && a.lora.state().waiting === 0);
+  a.lora.meshData(fromRadio.routing(1, ids()[2], 9));
+  assert.equal(a.lora.sentState(three), 'waiting');
+  await until('sent again', () => ids().length === 4 && a.lora.state().waiting === 0);
+  assert.deepEqual(a.radio.written[3].payload, a.radio.written[2].payload);
+  a.lora.meshData(fromRadio.routing(1, ids()[3], 0));
+  assert.equal(a.lora.sentState(three), 'passed');
+
+  // In pieces, with a spare: passed on once enough pieces were, whatever became of the rest.
+  const four = send(500);
+  const pieces = piecesOf(randomBytes(500))!.length;
+  await until('all taken', () => ids().length === 4 + pieces && a.lora.state().waiting === 0);
+  const mine = ids().slice(4);
+  a.lora.meshData(fromRadio.routing(1, mine[0], 5));
+  assert.equal(a.lora.sentState(four), 'sent');
+  for (const id of mine.slice(1)) a.lora.meshData(fromRadio.routing(1, id, 0));
+  assert.equal(a.lora.sentState(four), 'passed');
+
+  // Unlinked before the radio took it.
+  a.radio.answer = () => null;
+  const five = send(100);
+  assert.equal(a.lora.sentState(five), 'waiting');
+  a.lora.turnOff();
+  assert.equal(a.lora.sentState(five), 'dropped');
+  assert.equal(a.lora.sentState(packetKey(randomBytes(10))), null, 'not sent from here');
+
+  // A message is as far as its least far packet.
+  const states = new Map<string, LoraSent>([
+    ['a', 'passed'],
+    ['b', 'sent'],
+  ]);
+  loraSentFrom((key) => states.get(key) ?? null);
+  const p1 = randomBytes(20);
+  const p2 = randomBytes(30);
+  states.clear();
+  states.set(packetKey(p1), 'passed');
+  states.set(packetKey(p2), 'sent');
+  loraSent('tag-1', [p1, p2]);
+  assert.equal(loraSentState('tag-1'), 'sent');
+  states.set(packetKey(p2), 'passed');
+  assert.equal(loraSentState('tag-1'), 'passed');
+  states.set(packetKey(p1), 'unheard');
+  assert.equal(loraSentState('tag-1'), 'unheard');
+  assert.equal(loraSentState('tag-2'), null);
+  loraSentFrom(() => null);
+});
+
+test('what goes to a contact heard over LoRa within the hour goes over it too, with the server\'s copy', async () => {
+  const nearby = new Nearby();
+  const sent: string[] = [];
+  nearby.start((link) => {
+    sent.push(link);
+    return true;
+  });
+  nearby.linkUp('lora-1');
+  const packet = randomBytes(100);
+  const relay = async () => undefined;
+  const now = Date.now();
+  assert.equal(await nearby.deliver('x', [packet], relay, null, true), 'relay', 'not heard over LoRa: the server only');
+  assert.equal(sent.length, 0);
+  nearby.heardOn('x', 'lora-1', now);
+  assert.equal(await nearby.deliver('x', [packet], relay, null, true), 'relay-lora');
+  assert.deepEqual(sent, ['lora-1']);
+  assert.equal(await nearby.deliver('x', [packet], relay, null, false), 'relay', 'a mark that need not go over LoRa');
+  // Through Nostr's servers, it still went over LoRa too, and is kept so.
+  assert.equal(await nearby.deliver('x', [packet], async () => 'nostr' as const, null, true), 'relay-lora');
+  // Theirs came through the server: they reach the internet again.
+  nearby.heardElsewhere('x');
+  assert.equal(await nearby.deliver('x', [packet], relay, null, true), 'relay');
+  // Heard over LoRa more than an hour ago.
+  nearby.heardOn('y', 'lora-1', now - 3600_001);
+  assert.equal(nearby.alsoSlow('y', now), false);
+  // Set so by the owner for the chat.
+  nearby.slowToo = (identity) => identity === 'z';
+  assert.equal(await nearby.deliver('z', [packet], relay, null, true), 'relay-lora');
+  // Too large for LoRa: the server's copy only.
+  assert.equal(await nearby.deliver('z', [randomBytes(5000)], relay, null, true), 'relay');
+  nearby.slowToo = null;
+  assert.equal(Nearby.routeOf('lora-1'), 'lora');
+  assert.equal(Nearby.routeOf('ble-link-1'), 'nearby');
+  assert.equal(Nearby.routeOf('sms'), 'sms');
+  assert.equal(Nearby.routeOf(null), undefined);
+});
+
+test('the outings\' channels go on the radio together, a second outing too, and no settings go while it restarts', async () => {
+  const air: Radio[] = [];
+  const a = phone(air, 1);
+  a.lora.turnOn('usb:1');
+  await until('the link', () => a.links.length === 1);
+  type Channel = { role: number; bytes: Uint8Array; name: string; precision: number };
+  const channels = (a.lora as unknown as { channels: Map<number, Channel> }).channels;
+  channels.set(0, { role: 1, bytes: new Uint8Array(0), name: '', precision: 0 });
+  channels.set(1, { role: 2, bytes: new Uint8Array(0), name: 'Evold', precision: 32 });
+  channels.set(2, { role: 2, bytes: new Uint8Array(0), name: 'Friends', precision: 32 });
+  const psk = randomBytes(32);
+  const change = a.lora.outingChannelsChange('Ev', [{ psk, name: 'Evone' }, { psk, name: 'Evtwo' }]);
+  assert.ok(change);
+  assert.equal(change.settings.length, 2, 'the old one\'s place taken by one new, the other on a free place: two channels set');
+  assert.ok(a.lora.applyChanges([], change));
+  assert.equal(a.radio.admin.filter((x) => x.commit).length, 1, 'one change: one restart');
+  assert.deepEqual([...channels].filter(([, c]) => c.name.startsWith('Ev')).map(([i, c]) => [i, c.name]).sort(), [[1, 'Evone'], [3, 'Evtwo']]);
+  assert.equal(channels.get(2)?.name, 'Friends', 'not an outing\'s: left');
+  assert.equal(a.lora.outingChannelsChange('Ev', [{ psk, name: 'Evone' }, { psk, name: 'Evtwo' }]), null, 'nothing more to change');
+  // Restarting: nothing else goes till it is back.
+  assert.equal(a.lora.changing(), true);
+  assert.equal(a.lora.applySettings([{ lora: new Uint8Array(0) }]), false);
+  a.lora.turnOff();
+});
+
+test('a small packet goes with the radio\'s own hop limit, never 0, so radios and a repeater pass it on', async () => {
+  const air: Radio[] = [];
+  const a = phone(air, 1);
+  a.lora.turnOn('usb:1');
+  await until('the link', () => a.links.length === 1);
+  const link = a.links[0];
+  assert.ok(a.lora.sendFrame(link, framesOf(randomBytes(100))![0]));
+  await until('the message sent', () => a.radio.hops.length === 1);
+  assert.deepEqual(a.radio.hops[0], { hopLimit: 0, wantAck: true }, 'a whole message: the radio\'s own, by its ack');
+  const small = sealSmall(newSmallKey(), { kind: 'place', at: Date.now(), lat: 1, lon: 2 });
+  await until('the queue free', () => a.lora.state().waiting === 0);
+  assert.ok(a.lora.sendSmall(small, 'sos'));
+  await until('the small packet sent', () => a.radio.hops.length === 2);
+  assert.deepEqual(a.radio.hops[1], { hopLimit: 3, wantAck: false });
+  a.lora.turnOff();
+});
+
+test('an SOS to all goes as a plain text on the open channel, passed on, and texts there are heard only while one listens', async () => {
+  const air: Radio[] = [];
+  const a = phone(air, 1);
+  a.lora.turnOn('usb:1');
+  await until('the link', () => a.links.length === 1);
+  assert.ok(a.lora.sendPublicText('SOS 40.08530,22.35840 07:15Z'));
+  await until('sent', () => a.radio.texts.length === 1);
+  assert.equal(a.radio.texts[0].portnum, TEXT_APP);
+  assert.equal(new TextDecoder().decode(a.radio.texts[0].payload), 'SOS 40.08530,22.35840 07:15Z');
+  assert.deepEqual(a.radio.hops[0], { hopLimit: 3, wantAck: false });
+  const heard: string[] = [];
+  const text = (t: string, channel = 0) => toRadioPacket({ id: 9, channel, portnum: TEXT_APP, payload: new TextEncoder().encode(t), hopLimit: 3, wantAck: false });
+  a.lora.meshData(fromRadio.heard(77, text('not heard')));
+  const stop = a.lora.onPublicText((_from, t) => heard.push(t));
+  a.lora.meshData(fromRadio.heard(77, text('coming\u202e')));
+  a.lora.meshData(fromRadio.heard(77, text('on another channel', 2)));
+  stop();
+  assert.deepEqual(heard, ['coming']);
+  a.lora.turnOff();
 });

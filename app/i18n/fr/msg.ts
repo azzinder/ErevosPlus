@@ -71,7 +71,6 @@ export const msgText: Record<string, string> = {
   // Signal's calls (components/signal-call.tsx).
   "Incoming Signal call": "Appel Signal entrant",
   "Busy": "Occupé",
-  "No answer": "Pas de réponse",
   "Reconnecting…": "Reconnexion…",
   "Signal voice call · end-to-end encrypted": "Appel vocal Signal · chiffré de bout en bout",
   "Signal video call · end-to-end encrypted": "Appel vidéo Signal · chiffré de bout en bout",

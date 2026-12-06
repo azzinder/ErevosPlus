@@ -14,6 +14,7 @@ import { plural, t } from './i18n';
 import { NoCameraError, preparePhoto } from './pick-photo';
 import { photoSize } from './photo';
 import { pickLinks, pickSource } from './pick-file';
+import { importedToImmich } from './collection-immich';
 import { whilePicking } from './picking';
 import { isSharedPhoto, readShared, type SharedFile } from './share-in';
 import { cameraView, collectionNative } from '../modules/erevos-collection';
@@ -23,7 +24,7 @@ import { cameraView, collectionNative } from '../modules/erevos-collection';
 // and a photo or file of a chat, Erevos's, one on another network or an MMS. Each goes straight into the Collection, encrypted a piece at a
 // time, with a small picture of a photo. A file picked from the phone's files is read from
 // Android's link by modules/erevos-collection and encrypted as it is read, with no copy anywhere,
-// up to the Collection's 4 GB. A photo or file another app shared comes already encrypted the same
+// up to the Collection's 16 GB. A photo or file another app shared comes already encrypted the same
 // way (modules/erevos-collection, ShareActivity.kt), with no copy either. In a build without that,
 // and for the camera, the copies that Android or the picker leave in the app's cache are deleted
 // as soon as they are read. When the owner chose it (lock/collection-data.ts
@@ -171,6 +172,7 @@ export async function importFromFiles(
     } finally {
       picked.close();
     }
+    await importedToImmich(place, [added]).catch(() => undefined);
     if (deleteOriginal && picked.uri) await deleteOriginals([added], [picked.uri], told);
     return added;
   }
@@ -194,9 +196,12 @@ export async function importFromFiles(
   } catch (error) {
     // What came in before stays; the owner hears how many, then why the rest did not.
     if (added.length === 0) throw error;
+    await importedToImmich(place, added).catch(() => undefined);
     told?.(t('{done} of {count} files are in the Collection. {error}', { done: String(added.length), count: String(count), error: error instanceof Error ? error.message : String(error) }));
     return added[added.length - 1];
   }
+  // Their copies for Immich wait in its list first, so deleting the originals loses none.
+  await importedToImmich(place, added).catch(() => undefined);
   if (deleteOriginal) await deleteOriginals(added, uris, told);
   if (picked.tooLarge > 0) told?.(plural(picked.tooLarge, '{n} file was left out: larger than the Collection holds.', '{n} files were left out: larger than the Collection holds.'));
   else if (count > 1 && !deleteOriginal) told?.(plural(count, '{n} file is in the Collection.', '{n} files are in the Collection.'));
@@ -282,6 +287,13 @@ async function keepSource(place: CollectionPlace, folder: string, file: { name: 
  * a copy in the cache is deleted once read.
  */
 export async function importShared(place: CollectionPlace, shared: SharedFile, folder: string, progress?: Progress): Promise<CollectionItem> {
+  const added = await keepShared(place, shared, folder, progress);
+  // A photo or video shared from another app goes to Immich too, as one picked from the gallery (#116).
+  await importedToImmich(place, [added]).catch(() => undefined);
+  return added;
+}
+
+async function keepShared(place: CollectionPlace, shared: SharedFile, folder: string, progress?: Progress): Promise<CollectionItem> {
   if (shared.sealed) {
     const sealed = shared.sealed;
     // Android lets go of its key first: should the catalogue not take it, addSealedToCollection deletes the chunks.

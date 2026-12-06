@@ -10,12 +10,17 @@ import { takeCall } from '../lib/call-handoff';
 import { CAN_KEEP_PRIVATE, keepPrivate, loadScreenPrivacy } from '../lib/screen-privacy';
 import { notYoursToSee } from '../lib/see-once';
 import { CAN_DIRECT, canLora, HAS_LINKS, HAS_RADIO, lora, SAMSUNG } from '../lib/radio';
+import { loraSent, loraSentState } from '../lib/lora-sent';
+import { hiddenLive, live, liveGroupOf } from '../lib/live-place';
+import { followGroupMap, tellGroup } from '../lib/group-live';
+import { joinedWhileSharing } from '../lib/group-live-ask';
+import { outings } from '../lib/outing';
 import { CAN_GIVE } from '../lib/give-app';
 import { pastedLink } from '../lib/open-link';
 import { nearbyOn as nearbyOnNow, nearbySettings, setAwareKept, setCarryingKept, setDirectKept, setLanKept, setNearbyKept } from '../lib/nearby-links';
-import { nearby, SMS_LINK, TooLargeForSlowWayError, TooLargeForSmsError, type Delivery, type NearHeard } from '../lib/nearby';
+import { Nearby, nearby, SMS_LINK, TooLargeForSlowWayError, TooLargeForSmsError, type Delivery, type NearHeard } from '../lib/nearby';
 import { openHeldIn, openPlaceNearby, placeNear, unopenedNearby, type PlaceOpener } from '../lib/place-nearby';
-import { canWait, dropHeld, handOverHidden, heldAfter, heldFor, keepUnsent, Owed, OwedError, sendWaiting, takeBack, type SendPlace, type Unsent, type Went } from '../lib/waiting';
+import { canWait, dropHeld, handOverHidden, heldAfter, heldFor, keepUnsent, newWay, onTriesDue, Owed, OwedError, sendWaiting, takeBack, type SendPlace, type Unsent, type Went } from '../lib/waiting';
 import { currentCall, soon } from '../lib/call';
 import { currentGroupCall } from '../lib/group-call';
 import { inMatrixCall, onMatrixCallChange } from '../lib/matrix-calls';
@@ -82,6 +87,7 @@ import { UndoBar } from '../components/undo-bar';
 import { SwipeBack } from '../components/swipe-back';
 import { Pinned } from '../components/message-parts';
 import { PLAYS_LAST, StickerPicker } from '../components/stickers';
+import { LiveCard } from '../components/live-card';
 import { PlaceSheet } from '../components/place-sheet';
 import { CardSheet, saveCard } from '../components/card-share';
 import { SelectBar, selectAction, useSelection } from '../components/select-bar';
@@ -752,6 +758,22 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   // them at once. Everything else waits for e2e.
   const [earlyE2E, setEarlyE2E] = useState<E2E | null>(null);
   const linkE2E = e2e ?? earlyE2E;
+  // The hidden chats' live shares (lib/live-place.ts hiddenLive) go through their own chats while
+  // they are open, never over LoRa, and stop, told to each, as they close.
+  const liveSend = useRef<(identity: string, extra: Extra) => Promise<unknown>>(async () => undefined);
+  useEffect(() => {
+    if (!hiddenKey || !e2e) return;
+    hiddenLive.setWays({
+      tell: (identity, extra) => liveSend.current(identity, extra).then(() => undefined),
+      small: async () => false,
+      loraUp: () => false,
+      slowFor: () => false,
+      wantSmall: async () => undefined,
+    });
+    return () => {
+      void hiddenLive.stopAll().finally(() => hiddenLive.clear());
+    };
+  }, [hiddenKey, e2e]);
   // Chats imported into this space, or into these hidden chats: theirs, kept only in their chats.
   const [archive, setArchive] = useState<Archive | null>(null);
   // Counts the changes to what was imported made here (lock/archive.ts changes in place).
@@ -1052,7 +1074,9 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
         if (!active) return;
         const read = () => setPlaceGroupList(groups.list());
         read();
-        stop = groups.onChange(read);
+        // Their group maps (lib/group-live.ts).
+        const stops = [groups.onChange(read), followGroupMap(hiddenLive, groups, (group, who) => joinedWhileSharing(hiddenLive, groups, group, who))];
+        stop = () => stops.forEach((s) => s());
       },
       () => undefined,
     );
@@ -1669,16 +1693,20 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       setDirectOn(settings.direct);
       setAwareOn(settings.aware);
     });
-    // A contact heard nearby, or a LoRa radio linked: what waits for them may go now.
+    // A contact heard nearby, or a LoRa radio linked: what waits for them may go now, at once.
     const stopWatching = nearby.onChange(() => {
       setNearbyChanged((n) => n + 1);
+      newWay();
       void sendWaitingNow.current(false);
     });
+    // And what failed, once its wait is over, with nothing else happening (#113).
+    const stopTries = onTriesDue(() => void sendWaitingNow.current(false));
     const stopWatchingLora = lora.onChange(() => setNearbyChanged((n) => n + 1));
     const release = takeNearby((link, packet) => nearbyCame.current(link, packet));
     return () => {
       active = false;
       stopWatching();
+      stopTries();
       stopWatchingLora();
       release();
     };
@@ -1714,7 +1742,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     }
     if (!link) nearby.dropHeld(packet);
     if (received.kind === 'message' && link && link !== SMS_LINK) nearby.heardOn(received.identity, link);
-    handle(received, nostr, link === SMS_LINK ? 'sms' : link ? 'nearby' : undefined);
+    handle(received, nostr, Nearby.routeOf(link));
     await sendReceipts(relayTarget());
   };
 
@@ -2202,6 +2230,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   const selectedHidden = contacts.some((c) => `${CONTACT_PREFIX}${c.identity}` === selected && c.hide);
   const selectedTor = contacts.some((c) => `${CONTACT_PREFIX}${c.identity}` === selected && c.tor === true);
   const selectedVoice = contacts.find((c) => `${CONTACT_PREFIX}${c.identity}` === selected)?.voice;
+  const selectedLora = contacts.some((c) => `${CONTACT_PREFIX}${c.identity}` === selected && c.lora === true);
   // While the chat gets its encrypted conversation going again by itself, where that stands
   // (lib/chat-heal.ts): for a chat that stays at one tick, what this phone did and when.
   const selectedHeal = details && e2e && selected?.startsWith(CONTACT_PREFIX) ? healLine(e2e.healing(selected.slice(CONTACT_PREFIX.length))) : '';
@@ -2633,6 +2662,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       return;
     }
     const peer = `${CONTACT_PREFIX}${received.identity}`;
+    if (received.kind === 'message' && (route === 'relay' || (nostr && route === undefined))) nearby.heardElsewhere(received.identity);
     // Erevos in the background: the notice says one more came (lib/background.ts), at its time
     // for one sent for later that a relay sent too soon (lib/later.ts), and so it shows.
     const shows = showsAt(received.due);
@@ -2734,6 +2764,12 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     // They type to us now, or wrote: then they no longer do.
     if (received.more.typing) setTyping((now) => ({ ...now, [peer]: Date.now() + TYPING_SHOWS }));
     else if (received.text || received.voice || received.file) setTyping(({ [peer]: _done, ...others }) => others);
+    // Where they are, as they share it live (lib/live-place.ts); in hidden chats, their own. Anything
+    // from them says they read their queue, so places go to them each minute again.
+    (hiddenKey ? hiddenLive : live).answered(received.identity);
+    if (!hiddenKey) outings.answered(received.identity);
+    if (received.more.outing && !hiddenKey && !twice) outings.came(received.identity, received.more.outing, route === 'nearby');
+    if (received.more.live) (hiddenKey ? hiddenLive : live).heard(received.identity, received.more.live, route === 'nearby' ? 'nearby' : route === 'lora' ? 'lora' : 'server');
     // One of the chat's messages pinned to its top on their phone, or taken down; their vote on a poll.
     const { pin, vote } = received.more;
     if (pin) pinHere(peer, pin.tag, pin.on);
@@ -3544,6 +3580,15 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     await send(0, false, { text: t('Payment request: {amount}{what}', { amount, what: pay.w ? ` · ${pay.w}` : '' }), pay }, peer);
   }
 
+  // Shares where the phone is live with the contact of the chat open, from the place found (lib/live-place.ts).
+  function startLive(place: Place, minutes: number) {
+    setPlacing(false);
+    const identity = selected?.startsWith(CONTACT_PREFIX) ? selected.slice(CONTACT_PREFIX.length) : '';
+    if (!identity) return;
+    const shares = hiddenKey ? hiddenLive : live;
+    void shares.start(identity, minutes).then(() => shares.moved({ ...place, at: Date.now() }));
+  }
+
   // Sends the place found, with where it is as its words for an Erevos from before.
   function sendPlace(place: Place) {
     setPlacing(false);
@@ -3650,6 +3695,13 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
 
   // Seals a message for a contact and hands it to their phone (handOver). Returns the message's
   // tag, how long it lasts, and how it went. `waits`: should it fail, it is tried again as it is.
+  liveSend.current = async (identity, extra) => {
+    // A share with one of these hidden chats' groups goes inside the group's messages.
+    const of = liveGroupOf(identity);
+    if (!of) return sendToContact(relayTarget(), identity, '', extra);
+    const said = extra.more?.live;
+    if (said && placeGroups && canGroup()) await tellGroup(hiddenLive, await placeGroups.groups(), of.group, said, placeGroups.transport);
+  };
   async function sendToContact(target: Relay | null, identity: string, text: string, extra: Extra = {}, waits = false): Promise<{ tag: string; timer: number; way: Delivery }> {
     if (!e2e) throw new Error(notOpen());
     // A hidden place that rings says its ring queue (lock/hidden-ring.ts); '' tells contacts it no
@@ -3657,7 +3709,12 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     const rf = hiddenKey ? (ringing && ringQueue ? ringQueue.senderHex : '') : undefined;
     const sealed = await e2e.seal(identity, text, ownQueue?.senderHex ?? '', { ...extra, at: here(), rf });
     // What is only a mark, or asks whether their phone is open, is not worth carrying for days.
-    const way = await handOver(e2e, target, identity, sealed, [sealed.packet], markOf(text, extra.call), !!text || !!extra.erase, waits);
+    // A mark that theirs came goes over LoRa too, when theirs came over it lately, so they learn it came
+    // (lib/nearby.ts alsoSlow): in small packets when the chat has their key, else with this message.
+    const overLora = !!extra.got?.length && !hiddenKey && nearby.alsoSlow(identity);
+    const slow = !!text || !!extra.erase || (overLora && !(await nearby.cameSmall?.(identity, extra.got ?? []).catch(() => false)));
+    const way = await handOver(e2e, target, identity, sealed, [sealed.packet], markOf(text, extra.call), !!text || !!extra.erase, waits, slow);
+    if (way === 'lora' || way === 'relay-lora') loraSent(sealed.tag, sealed.first ? [sealed.first, sealed.packet] : [sealed.packet]);
     // A call to a hidden contact that rings: wake it too, so it rings while its hidden chats are closed.
     if (target && extra.call) void ringOffer(e2e, target, identity, extra.call, sealed.packet.length).catch(() => undefined);
     // Writing, reacting or pinning in a message request accepts it.
@@ -3685,6 +3742,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     mark: RelayMark,
     carried = false,
     waits = false,
+    slow = carried,
   ): Promise<Delivery> {
     if (hiddenKey) return handOverHidden(chats, target, identity, { sealed: { ...sealed, spare: sealed.spare ?? null }, packets }, mark, waits, nearHeard.current);
     // Words go through Nostr when they read there (lib/nostr-chats.ts), the relay their backup; with
@@ -3697,7 +3755,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     const carry = carried ? () => carriedFor(sealed, all, { url: relayUrl, key: ownRelayKey }, sentMark(sealed, mark)) : null;
     // What is worth carrying is worth LoRa's air time too, when it is small (lib/lora.ts), and,
     // when nothing else took it, an SMS, where the owner turned that on (lib/sms-way.ts).
-    return chats.copiesAfter(sealed.copies, nearby.deliver(identity, all, relay, carry, carried), waits);
+    return chats.copiesAfter(sealed.copies, nearby.deliver(identity, all, relay, carry, slow), waits);
   }
 
   // A call's line in the chat, kept with its messages. It needs no read mark, and it disappears
@@ -3824,10 +3882,28 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
 
   // Where a message's menu says it went or came, when this phone knows.
   function wayLine(m: Message): string | undefined {
+    const said = wayOf(m);
+    const radio = m.mine ? loraLine(m.tag) : undefined;
+    return said && radio ? `${said} ${radio}` : (said ?? radio);
+  }
+
+  // What the radio said of a message of ours that went over LoRa lately (lib/lora-sent.ts).
+  function loraLine(tag: string): string | undefined {
+    const state = loraSentState(tag);
+    if (state === 'waiting') return t('It waits on your radio, which sends only so much each hour.');
+    if (state === 'sent') return t('Your radio sent it; no other radio has said yet that it heard it.');
+    if (state === 'passed') return t('Another radio heard it and passed it on. Two ticks: it came to their phone.');
+    if (state === 'unheard') return t('Your radio sent it three times and no other radio passed it on: it may not have come. Without two ticks, send it again later.');
+    if (state === 'dropped') return t('Your radio could not send it in time, or was unlinked first: it did not go over LoRa. Send it again once the radio is linked.');
+    return undefined;
+  }
+
+  function wayOf(m: Message): string | undefined {
     if (m.nostr) return m.mine ? t('Went through Nostr.') : t('Came through Nostr.');
     if (m.route === 'relay') return m.mine ? t('Went through the server.') : t('Came through the server.');
     if (m.route === 'nearby') return m.mine ? t('Went to their phone nearby.') : t('Came from a phone nearby.');
-    if (m.route === 'lora') return t('Went over LoRa.');
+    if (m.route === 'lora') return m.mine ? t('Went over LoRa.') : t('Came over LoRa.');
+    if (m.route === 'relay-lora') return t('Went through the server and over LoRa.');
     if (m.route === 'sms') return m.mine ? t('Went by SMS, end-to-end encrypted.') : t('Came by SMS, end-to-end encrypted.');
     if (m.route === 'carried') return t('Went to the phones nearby, which carry it to their server.');
     if (m.route === 'spread') return t('Went to the phones nearby, in case theirs is one of them.');
@@ -3838,6 +3914,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   function sentNote(way: Delivery, what: string, name: string): string {
     if (way === 'nearby') return t('{what} nearby, end-to-end encrypted.', { what });
     if (way === 'relay') return t('{what} through the server, end-to-end encrypted.', { what });
+    if (way === 'relay-lora') return t('{what} through the server and over LoRa, end-to-end encrypted.', { what });
     if (way === 'nostr') return t('{what} through Nostr, end-to-end encrypted.', { what });
     if (way === 'sms') {
       return t("{what} by SMS, end-to-end encrypted, as nothing else could take it. The phone company sees that you wrote to {name}'s number, and when, as with any SMS.", { what, name });
@@ -5251,6 +5328,17 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       await e2e.setTor(peer.slice(CONTACT_PREFIX.length), on);
       setContacts(e2e.contacts());
       setNote(on ? t('Messages and files with {name} now go only through Tor. They wait while Tor starts.', { name: label(peer, shownContacts) }) : t('Messages with {name} go as the space’s Tor setting says.', { name: label(peer, shownContacts) }));
+    } catch (error) {
+      setNote(errorText(error));
+    }
+  }
+
+  // What goes to the contact goes over LoRa too, with the server's copy, while a radio is linked (lib/nearby.ts alsoSlow).
+  async function changeLora(peer: string, on: boolean) {
+    if (!e2e) return;
+    try {
+      await e2e.setLora(peer.slice(CONTACT_PREFIX.length), on);
+      setContacts(e2e.contacts());
     } catch (error) {
       setNote(errorText(error));
     }
@@ -7205,6 +7293,17 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                             ? t('They do not see when you are online, nor that their messages came or were read, until you write. You do not see when they are online either.')
                             : t('They see when you are online, and which of their messages you read.')}
                         </Text>
+                        {!hiddenKey && canLora() ? (
+                          <>
+                            <View style={styles.rule} />
+                            <DetailRow title={t('Over LoRa too')} checked={selectedLora} onPress={() => void changeLora(selectedContact, !selectedLora)} />
+                            <Text variant="caption" tone="muted" style={styles.rowMore}>
+                              {selectedLora
+                                ? t('While your LoRa radio is linked, your messages to them go over LoRa too, besides the server, for when they have no internet. Each takes a few seconds of the air time LoRa allows.')
+                                : t('Your messages to them go over LoRa only when the server cannot be reached, or when their messages came over LoRa within the last hour.')}
+                            </Text>
+                          </>
+                        ) : null}
                         <View style={styles.rule} />
                         <DetailRow title={t('Last seen')} checked={lastSeenOn} onPress={() => changeLastSeen(!lastSeenOn)} />
                         <Text variant="caption" tone="muted" style={styles.rowMore}>
@@ -8415,6 +8514,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
             }}
           />
         ) : null}
+        {selectedIdentity ? <LiveCard shares={hiddenKey ? hiddenLive : live} identity={selectedIdentity} name={selectedName} letter={selectedName.slice(0, 1).toUpperCase()} /> : null}
         <View style={styles.thread} onLayout={(event) => measured({ end: event.nativeEvent.layout.y + event.nativeEvent.layout.height })}>
           <ScrollView
             ref={thread}
@@ -8735,6 +8835,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
           visible={placing && shown}
           onClose={() => setPlacing(false)}
           onSend={sendPlace}
+          onLive={selected?.startsWith(CONTACT_PREFIX) ? startLive : undefined}
           said={t('{name} gets this place once, end-to-end encrypted. Erevos does not follow where you go after.', { name: selectedName })}
         />
         <ConnectPicker visible={picking && shown && !!connecting} among={among} identity={connecting ?? ''} onPick={(card) => void connectTo(card)} onClose={() => setPicking(false)} note={pickNote} />

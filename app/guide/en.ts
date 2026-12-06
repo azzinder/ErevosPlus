@@ -346,7 +346,7 @@ phone's own settings do. In the other languages it is named in that language and
 | --- | --- |
 | **General** | **Language**, {~**Modules**, |}**Updates**, **Give Erevos to a phone nearby** (Android), **What's new**, **About Erevos**, **Support Erevos** and **Permissions** (Android and the web app). See Language below, {~[Modules](#modules), |}[Updates](#updates) and [Erevos to a phone nearby](#give-app). |
 | **Appearance** | **Style and colours** (look, glass, style, theme, colours and text on coloured areas, with the preview), **Wallpaper**, **Messages** (the bubbles' shape), **Launcher icons** (Android), **Widget** (Android) and **Vibrate on touch** (Android). See [Appearance](#appearance). |
-| **Notifications** | **In the background** (Android and the computer app): receiving and ringing while Erevos is closed, and the notice for messages; on a computer, whether Erevos keeps running with its window closed. **Notifications while closed** (the web app): Web Push. **Number on the icon**: how many messages are not read, on Erevos's icon. See [On an iPhone](#iphone) and [On a computer](#desktop). |
+| **Notifications** | **In the background** (Android and the computer app): receiving and ringing while Erevos is closed, and the notice for messages; on a computer, whether Erevos keeps running with its window closed. **Notifications while closed**: Web Push in the web app, a UnifiedPush app on Android. **Number on the icon**: how many messages are not read, on Erevos's icon. See [On an iPhone](#iphone) and [On a computer](#desktop). |
 | **Privacy and security** | **How visible are you?** (SPEED, ANONYMOUS or INVISIBLE: who sees your internet address, and how calls go), **Lock and second password** (lock when Erevos opens, the password, screen privacy, fingerprint or face, the second password), **Hidden chats** (the PINs of the 4 places), **Panic button** (with the panic password), **Calculator in place of Erevos** (Android, under Appearance), **Screenshots** (Android) and **This web app** (the web app only). See [How visible are you?](#direct), [Password lock](#lock), [Second password](#second), [Hidden chats](#hidden) and [Panic button](#panic). See also [Delete me from everywhere](#forget). |
 | **Server and networks** | **Ways**, **Server** (it opens **New chat** with **For advanced users** open), **Home server**, **Tor** (Android), **Nostr**{+,}{- and} **LoRa radio** (Android){+, **Matrix**, **XMPP** and **Nostr chats**}. See [Chat through a server](#relay), [Home server](#home-relay), [Through Tor](#tor), [Through Nostr](#nostr){+,}{- and} [Over a LoRa radio](#lora){+, [Matrix](#matrix), [XMPP](#xmpp) and [Chats with other Nostr apps](#nostr-chats)}. |
 [~] | **Phone and SMS** (Android) | **Phone**, the phone app's settings, the same as **Phone** → **Settings**. **SMS**, in parts: **Erevos as the SMS app**, **Find Erevos on a number**, **SMS when nothing else works**, **Names from your contacts**, **Archived, Spam and Trash**, **Spam filter**, **Blocked numbers**, **Taking an SMS back**, **Two SIMs** (only with two SIMs) and **New SMS**. See [Phone](#phone) and [SMS](#sms). |
@@ -504,24 +504,34 @@ radio, and on Android only.
 2. Open **Settings** → **Server and networks** → **LoRa radio**, tap **Find my radio**, read what it says, and tap
    your radio when it shows. A radio not paired yet asks for its PIN: it shows on the radio's screen, or is 123456.
 3. A new radio has no **region**, and sends nothing without one: choose it under **The radio's settings**, on the same
-   screen. Erevos offers first the one the phone's language settings point to: check that it is the country you are in
-   (EU_868 all over Europe).
+   screen. Erevos offers first the one of the phone's time zone: check that it is the country you are in (EU_868 all
+   over Europe). When the time zone and the phone's language settings point to different regions, it asks which
+   country you are in, and offers both first.
+   A radio already set to another region than the phone's time zone says is shown so, for you to check.
 4. Your contact does the same with theirs, on the same mesh: the same region and the same first channel.
-5. Write as always. When the server cannot be reached and no phone is near, a text goes over LoRa,
-   and the line under the chat says so.
+5. Write as always. When the server cannot be reached and no phone is near, a text goes over LoRa, and the line under
+   the chat says so. When the server took it, but your contact wrote to you over LoRa within the last hour, it goes
+   over LoRa too, as they may have no internet.
 
 - **Only text, and slowly:** a message goes in pieces of about 220 bytes, each a second or two on the air, and the law
   allows a radio only so much air time (in the EU, a tenth of each hour). So LoRa takes only texts and deletes, and
   only when nothing else does. Voice messages, photos and files wait in the chat, marked **Waiting**, and go by
   themselves once the server or a phone nearby can take them; calls need one of those too. The first message to a
   contact takes longer, as it holds the keys.
-- **Marks:** **✓✓** comes with their next message, as marks alone do not go over LoRa.
+- **Marks:** when your message came to them over LoRa, their Erevos says so over LoRa too, so **✓✓** shows; **Read**
+  comes with their next message.
+- **What became of it:** press and hold a message that went over LoRa: its menu says what your radio told: it waits on
+  the radio, it was sent, another radio passed it on, or no radio passed it on after three tries, or it could not be
+  sent in time. Only **✓✓** says it came to their phone.
+- **Over LoRa too:** in a chat's details, while your radio is linked, your messages to that contact go over LoRa as
+  well as through the server, for someone often without internet. Each takes a few seconds of air time.
+- **When the radio restarts** with new settings, what waits goes by itself once it is linked again.
 - **Spare pieces, and long texts packed:** a message of two pieces or more goes with spare pieces after it, one for
   every four, so your contact's Erevos makes up pieces lost on the way, with nothing sent again; they take a little
   more air time. A long text goes packed, smaller and with nothing lost, to a contact whose Erevos reads packed
   messages, so it takes fewer pieces, or fits at all; a short one goes as it is.
 - **To every radio in reach:** each message is heard by every radio around, and passed on by the Meshtastic radios, as
-  Meshtastic does. Every Erevos tries it; only your contact's opens it. Nothing is carried for others over LoRa.
+  Meshtastic does. Every Erevos tries it; only your contact's opens it. Nothing is carried for others over LoRa, but within an outing, see [Outings](#outing).
 - **Its name and where it is:** Meshtastic radios say their name to every radio in reach now and then, and where they
   are if they have GPS or a fixed position, in the clear. Erevos keeps yours from doing so (**Kept quiet**): it sets
   its role to Client hidden, turns its GPS off and removes a fixed position. It still answers a radio that asks its
@@ -539,8 +549,20 @@ radio, and on Android only.
   ESP32-S3 boards; others link by Bluetooth. Over a cable, nothing about the link goes over the air. When a radio is
   plugged in, Android offers to open Erevos, on its LoRa screen; it may offer it for other boards of the same makers
   too, where **Cancel** is enough.
-- **The radio's firmware** is not updated in Erevos: use the Mesh+ app (on F-Droid) or the Meshtastic app, then link
-  the radio to Erevos again.
+- **Its GPS:** off, and on only during an outing, so the radio keeps where you are should your phone go quiet. A radio
+  with no GPS, as the Heltec T114, is told where you are by the phone during an outing instead. Either way it says it
+  only on the outing's own encrypted channel, to its members, never on the open one.
+- **A repeater up high:** for a spare radio left on a hilltop or a roof during an outing: it passes on what it hears,
+  so the others reach further, and says only its name, once a week. Turn it on here, then leave it there with its battery, and
+  set it back to **Off** after.
+- **The radio's firmware:** for a Heltec T114 linked by Bluetooth, **Its firmware** says its version and offers
+  **Update the radio** when there is a newer one tested with Erevos (Android only, never during an outing). Each comes
+  with a new version of Erevos, which knows its package: it is fetched from Erevos's server and checked before it is
+  sent, so no server could give the radio another. Erevos lets go of the radio while it goes, and links to it again
+  after. Keep the phone beside the radio, both charged. Should it fail, the radio waits in its bootloader: **Try
+  again** sends it again from here, or send the firmware by cable from a computer. Other radios are updated in the Meshtastic app
+  or on flasher.meshtastic.org.
+  Until a firmware is tested with this version of Erevos, it says so: that is not a fault.
 
 **Why:** what a Meshtastic radio says of itself goes in the clear, to anyone listening kilometres away: its name and
 where it is could show where you are and tie the radio to you, so Erevos keeps it quiet unless you choose otherwise.
@@ -550,6 +572,112 @@ never for what other phones would have it carry.
 > A LoRa radio is heard kilometres away, and its signal can be traced to where it is, quiet or not. What Erevos sends
 > stays end-to-end encrypted, but anyone with a radio can tell that yours sends, when and how much. With
 > **Said to all in reach**, anyone with a radio can also read its name and where it is.
+
+## Where you are, live {#live}
+
+In a chat with a contact, **+** → **Location** offers **Or share it live** under the place: for 15 minutes, an hour, 8
+hours, or **Until I stop it**. Erevos then sends where you go each minute, end-to-end encrypted, as the chat's
+messages go: through the server, Nostr or a phone nearby. While your LoRa radio is linked and the contact was heard
+over LoRa lately, it goes over LoRa too, every five minutes, in a small packet of its own. On Android.
+
+- **While it goes:** a notice shows, with **Stop**. With **Until I stop it**, Erevos asks once a day whether to go on.
+- **In the chat:** a card under the pinned messages says where the other is: how far and which way, how much higher or
+  lower, how long ago, which way it came, and how full their radio's battery is. **Show on the map** shows it on a map
+  kept on the phone (see [Maps without internet](#maps)); with none for there, the places alone, north up.
+- **In a group:** in a group of yours, not a public one, **+** → **Location** → **Or share it live** shares where you go
+  with every member, each minute, inside the group's messages, end-to-end encrypted with its key, never over LoRa. The
+  **Group map** card at the top shows each member who shares theirs there, how far and which way and how long ago, and
+  all on the map; no one shows who did not choose to share. Leaving the group stops it.
+  If someone joins while you share, you are told, with **Stop sharing**. A group of more than 30 others has none.
+- **Who sees where I am:** under **Settings** → **Privacy and security**, it says with whom you share and until when,
+  and has **Stop all**. The panic button stops every share, quietly.
+  It lists the outings that see where you are too: **Stop all** does not stop those, leave the outing in **Outings**.
+- **Hidden chats** share live too, only through their own chats while they are open, never over LoRa; each share
+  stops, told to the contact, as they close.
+
+**Why:** a place sent once is old in a minute when you walk. A live one goes only to whom you choose, only for as long
+as you say, encrypted end to end, and the daily question keeps one you forgot from going on for ever.
+
+> Whoever you share with sees where you go, every minute, until it stops. Over LoRa, anyone with a radio can tell that
+> yours sends, but not what or for whom.
+
+## Outings {#outing}
+
+For a walk, a climb or a boat trip where there is no internet: each sees where the others are, over LoRa radios and
+the phones nearby, end-to-end encrypted with the outing's own key. SOS, short texts, and a word when someone is lost
+or far. On Android, best with a LoRa radio each (see [Over a LoRa radio](#lora)).
+
+1. Before you leave, while there is internet, open **Settings** → **Server and networks** → **Outings** → **New
+   outing**: its name, for how long, who comes (only your contacts), the maps it uses (see [Maps without
+   internet](#maps)) and how far apart is too far.
+2. Each gets the invite at once, with the outing's key, and taps **I'm in**. Whoever lacks one of its maps is told to
+   get it.
+   The outing then says, on each phone, how many of its maps are there, whether the radio is linked with its region set, and when the phone last found where you are, so what is missing shows before you leave.
+3. Out there, keep your radio linked. Where you are goes over LoRa when you have moved some 100 metres, at most every
+   two minutes, and every six minutes when you stay put, so the others know you are there; through the internet each
+   minute where there is any. The outing shows each member, how far and which way, and on the map.
+
+- **SOS:** hold **SOS** for three seconds. It goes with where you are, every half a minute, later every two minutes,
+  until another taps **I saw it**, even past the outing's end, for a day at most; your screen then says **Your SOS was
+  seen**. Before your phone has found where you are, it goes without, and the others see the last place they had of
+  you. **Call 112** is beside it. The others' phones sound a notice as an alarm and vibrate, locked too, saying only
+  that an outing needs them.
+- **SOS to all:** while your SOS goes, **SOS to all with a Meshtastic radio** asks first, then sends it unencrypted on
+  the radios' open channel to anyone with a Meshtastic radio in reach: SOS, where you are and the time, never your name,
+  every 5 minutes until **Stop the SOS to all**. Anyone may read it and it cannot be taken back; it is not a rescue
+  service, and few may hear it. What comes back on that channel meanwhile shows as from an unknown radio, unencrypted,
+  which may not be true.
+- **Short texts:** up to 160 bytes each (in Greek, about 80 letters), with quick ones: **I'm fine**, **Wait for me**,
+  **Going back**, **I need help**, **Here**. The leader's **Ready?** asks everyone, who answer with one tap.
+- **Lost or far:** one not heard for over 15 minutes is said **not heard for over 15 minutes**, one further than the
+  outing allows **further than allowed**, with a notice. Fifteen minutes before the end, each gets a notice too. Beside
+  each member, **heard you … minutes ago** says when their phone last said it heard yours.
+- **Air time:** the outing says how much of this hour's air your radio has used. Past half, places go less often; near
+  the end, only places and SOS go, and texts wait until the air frees.
+- **Ask their radio:** when a member's phone goes quiet, **Ask their radio where they are** asks their radio on the
+  outing's own channel, once their phone said which radio is theirs. It answers with where their phone last told it,
+  or where its GPS found, taken only when newer than what came from their phone.
+- **This phone is the base:** a phone left where there is internet, with a radio, carries the outing between LoRa and
+  the internet, so those at home see too. A member's phone with a radio also carries on over LoRa what came to it
+  through a phone nearby. Nothing else is carried. The base's and the leader's phones keep the last texts, cries for
+  help not yet seen, their answers and more time, for an hour, at most 8, and send them again over LoRa to a member
+  heard again after 10 minutes quiet; never old places.
+- **To end:** the leader has **More time**, which reaches those out of the internet over LoRa too, and **End the
+  outing for everyone**; the others **Leave the outing**, and the leader is told. Where you are stops going then, and
+  when its time is up. **Stop sharing** on the notice of where you are stops what goes to chats; the outing still sees
+  where you are until you leave it.
+
+**Why:** out of reach of the internet, a phone alone cannot say where its owner is. A LoRa radio reaches kilometres,
+and the outing's own key keeps what it says to its members.
+
+> Anyone with a radio can tell that radios send, when and how much, and roughly from where, but not who or what. The
+> phone left as the base sees everything of the outing, as a member does.
+
+## Maps without internet {#maps}
+
+A map kept on the phone shows where your contacts are when there is no internet: in live location and on an outing.
+**Settings** → **Server and networks** → **Maps without internet**, in the app on a phone.
+
+- **To get:** the maps Erevos's server offers, made from OpenStreetMap, with contour lines. **Get** fetches one in
+  pieces; if it stops, **Get again** goes on from where it stopped. What comes is checked against the list, and
+  deleted if it is not the map the list says.
+- **On mobile data** Erevos asks first, with the map's size: **Fetch now**, or **Wait for Wi-Fi**.
+- **Through Tor:** the list and the maps come through Tor, so the server does not see your internet address (see
+  [Through Tor](#tor)). In ANONYMOUS and INVISIBLE always.
+- **On the phone:** the maps kept and the room they take; each can be deleted, and fetched again later.
+- **Kept encrypted:** each map and the list of them are encrypted on the phone, with a key in the phone's own secure
+  store, not your password: whoever can open Erevos can see them, but what is left of them on the phone after the panic
+  button never opens, as it deletes the key first. Hidden chats see the same maps, and never fetch or delete one.
+- **Where there is none:** under a live card, a group map or an outing, **Find a map** asks the server for its list,
+  only then, and offers the smallest map that has the place, with its size.
+- **For an outing:** once you are in, the maps its leader chose come by themselves, a few minutes later, on Wi-Fi, up to
+  200 MB in all; otherwise the outing says **Map: missing** with the size, and **Get now**. Those go a month after the
+  outing ends, unless you got them yourself.
+- **On the map:** drag it to move, **+** and **−** to come nearer or go further. The credit to OpenStreetMap's
+  contributors shows on it.
+
+**Why:** loading a map from the internet tells its server where you look. A map kept on the phone works with no
+internet at all, and the maps are the same for everyone, so getting one says only that this phone fetched it.
 
 ## Chat through a server {#relay}
 
@@ -1453,6 +1581,19 @@ call goes over the phone company's network and is not encrypted{~, as a plain SM
   same place in **Settings** → **Notifications** → **In the background** also says when it last happened and why, as
   Android kept it, for a month. Nothing of it leaves the phone. If it says the phone was short of memory, closing other
   apps helps; if Erevos crashed, tell us when.
+- **Notifications while closed (Android):** for a phone that closes Erevos anyway, or a space you leave locked.
+  With a UnifiedPush app installed (such as ntfy, which brings the pushes from its own server), **Settings** →
+  **Notifications** → **Notifications while closed** → **Turn on** asks it for a push address for the space, and your
+  server pushes to it when something comes. While no space is open, Erevos then shows "New message" or how many came,
+  or "Incoming call" with "Open Erevos to answer", or "Missed call": never who, nor in which space. The push carries no
+  message and no sender, and what it says is encrypted for this phone, but the UnifiedPush app's server sees when
+  something comes. While a space is open, Erevos waits at the server itself, as without them. Each space has an address
+  of its own, and the UnifiedPush app lists Erevos as many times however many spaces turn them on. Your server must be
+  new enough to take such addresses. The panic button removes them all.
+  Whoever sees Erevos in that list can tell that some space here turned them on, even one you do not show.
+  A space on another server registers with that server's key, which the UnifiedPush app sees: leave them off in a
+  space you do not show. In ANONYMOUS and INVISIBLE, the UnifiedPush app connects to its server by itself, outside
+  Tor, so that server sees this phone's internet address: Erevos says so before turning them on.
 - **The number on the icon:** with **Say a message came** on, when you leave Erevos with messages not read in the open
   space's chats and groups, the notice stays, without sound, and says how many, with those it tells of after; it goes
   while Erevos shows, and comes back as you leave it, until you have read them. Messages in a muted chat are not
@@ -3533,10 +3674,10 @@ while the space is open could still read them. For a chat that must not even be 
 
 The Collection is an encrypted place for your photos, files and folders, in every space and in every hidden place, each with its own: the space's opens only in the space, a hidden place's only in that hidden place, and nothing on the phone tells that a place has one. Its icon, two pictures with a tiny padlock, is on the home screen left of the lock, and at the top of a hidden place's chats. It is a module, on Android, in the desktop app, in the web app and on Sailfish OS: **Settings** → **General** → **Modules**.
 
-- **Inside:** tabs across the top: **Photos** as a grid by month, **Videos**, **Music**, **Cards** (the cards you make and the passes) and the other **Files** as lists, each with the folders that hold any of its files above it (**Files** the empty ones too). **+** takes a photo with the camera, which goes straight here, and to the gallery or to Immich only if you turn that on (below), brings in a file from the phone's files, up to 4 GB, encrypted as it is read with no copy first, or makes a new folder. Press and hold to choose several, to move, send or delete them; press and hold a folder to rename or delete it, which keeps its files.
+- **Inside:** tabs across the top: **Photos** as a grid by month, **Videos**, **Music**, **Cards** (the cards you make and the passes) and the other **Files** as lists, each with the folders that hold any of its files above it (**Files** the empty ones too). **+** takes a photo with the camera, which goes straight here, and to the gallery or to Immich only if you turn that on (below), brings in a file from the phone's files, up to 16 GB, encrypted as it is read with no copy first, or makes a new folder. Press and hold to choose several, to move, send or delete them; press and hold a folder to rename or delete it, which keeps its files.
 - **Encrypted:** each file is encrypted with a key of its own, in pieces named at random lying among the chats' pieces, so nothing on the phone tells a file of the Collection from a photo of a chat. Only the Collection's own catalogue, sealed as the chats are, says which is which. The Collection stays out of screenshots, and closes when the space locks.
 - **Asks again:** where the space has a password, the Collection asks for it each time it opens, and again once Erevos was away more than 30 seconds, before anything of it shows; a fingerprint or face works too where it unlocks Erevos. Wrong passwords count as on the lock screen. A hidden place's Collection asks nothing more, as hidden chats close as soon as Erevos is left.
-- **From a chat or another app:** press and hold a photo or file in a chat, then **Save to the Collection**: it is copied into the Collection of that chat's place. From another app's Share, **Send to** has the **Collection** first, and asks which folder; it goes in as it came, already encrypted, so it never lies unencrypted on the phone. It can be up to 4 GB; one larger than 100 MB can go only to the Collection, as a chat takes 100 MB at most.
+- **From a chat or another app:** press and hold a photo or file in a chat, then **Save to the Collection**: it is copied into the Collection of that chat's place. From another app's Share, **Send to** has the **Collection** first, and asks which folder; it goes in as it came, already encrypted, so it never lies unencrypted on the phone. It can be up to 16 GB; one larger than 100 MB can go only to the Collection, as a chat takes 100 MB at most.
 - **Out of the Collection:** a photo opens on the whole screen, to swipe and zoom, with **Send to a chat**, **Save to phone**, **Information** and **Delete**. Saving to the phone, or opening a file with another app, takes it out unencrypted, and Erevos says so first. Sending to a chat leaves the Collection's copy where it is. From a hidden place's Collection, files go only to the chats and groups of that hidden place, never to the space's, and the space's Collection never to a hidden place's. Swipe, or use the arrows, for the next photo or the one before; **Slideshow** at the top shows them one after the other, every 4 seconds, till a tap.
 - **From a chat:** **+** under the message field, then **Collection**, opens the Collection of that chat's place: tap the photos or files to send, then **Send**, and they go in that chat.
 - **Backups:** a backup holds the Collection with the rest of the phone. **Settings** → **Data and devices** → **Collection**, or the three dots in the Collection, can leave that Collection out of the backups made while it is open: each Collection has its own choice.
@@ -3549,7 +3690,7 @@ The Collection is an encrypted place for your photos, files and folders, in ever
 - **Gallery originals:** with **Delete the original from the gallery after importing** on, a photo or video picked from the phone's files is deleted from the gallery once it is in the Collection, after Android asks you to confirm. It needs Android 11 or later. If Android does not say which photo of the gallery it is (as from **Recent** in the file picker), the original stays and Erevos says so: pick it from **Images** or the phone's storage.
 - **Photos and videos:** in **+**, **Camera** is Erevos's own: photos and videos one after the other, with the flash and the front camera, straight into the Collection, and no other app sees them unless you send copies out (below); a photo is never written anywhere, not even for a moment, and holds nothing but its picture. Where the phone's maker offers them, as on a Pixel, **Night** and **Portrait** stand beside **Photo**, and **HDR on** at the top: they are the phone's own, made on the phone, and nothing goes out. A tap focuses and sets the light there; two fingers zoom, and the buttons above the shutter go to the wide lens (**0.5×**), **1×**, **2×** and **5×** where the phone has them. **Close**, or Back, right after a photo or a video waits until it is kept, then closes the camera: nothing still being taken is lost, and should it not be kept, the camera stays open and says why. After 15 seconds the camera closes all the same, and what is still being kept goes on being kept. **More** has a timer of 3 or 10 seconds, a grid, a silent shutter where the law allows it, **Darker** and **Brighter** and, for videos, HD, Full HD or 4K, and **HDR video on** where the phone films it; in video the light can stay on. **From the gallery** brings in many photos and videos at once; with **Delete the original from the gallery after importing** on, Android then asks once for all of them. HEIC and AVIF photos show among the **Photos** (Android draws HEIC from 9 and AVIF from 12); one the device cannot draw offers **Open with another app**. Under a photo, **Edit** turns it a quarter at a time and cuts it with a frame dragged by its corners: it is kept as a new photo, and the one it came from stays as it was. **Information** says whether a photo or video says where it was taken. A JPEG, PNG, WebP or GIF photo saved out or opened with another app goes without where and when it was taken and the phone, unless **Photos leave with their place and time** is on in the Collection's settings; a video or a HEIC photo goes as it is, and Erevos says first when it names a place. The camera, the gallery and **Edit** are on Android; in the desktop app and a browser AVIF photos show too.
 - **Camera before the password:** with Erevos locked, the camera's icon and **Camera** on Erevos's icon open the camera at once, with no password. What it takes, photos and videos, is encrypted as it is taken, for the space opened last, and shows only after that space's password, in its Collection; the camera says how many it took. Nothing else opens from there, not even what it just took: the locked camera holds no key that opens anything, so whoever holds the phone can add to what waits, and see none of it. What was taken for one space never shows in another, and what waits is in no backup: a backup restored deletes it. **Open the camera without the password**, in the Collection's settings, is on unless you turn it off, and is this phone's, the same in every space; off, the camera's icon waits for the password. Left on, it can show that a space exists: while something waits for a space, it lies on the phone as files that another space, once opened, leaves there, and someone shown that other space who reads the phone with a forensic tool finds them. Where a second password must stay unseen, turn it off. What still waits for the other spaces is deleted when the first password's space removes its second password or turns its lock off. It works once a space with a password has been opened on the phone. Android only.
-- **Copies outside Erevos:** on Android the Collection's settings have more switches for what Erevos's camera takes, each off unless you turn it on. **Camera photos and videos go to the gallery too** puts a copy of each photo and video in the phone's gallery, in an Erevos folder (Android 10 and later); a copy not written yet, as when Erevos closed meanwhile, is written when the space or hidden place opens again. **Camera photos and videos go to Immich too** sends each, as it is, to your own Immich server (immich.app): give its address and an API key made in Immich for Erevos alone, then tap **Connect**. They go one at a time while the space or hidden place is open, and again later when the server cannot be reached; the card says how many wait. They wait for Wi-Fi, as a video can use up much of a data plan, unless you turn on **Over mobile data too**; **Send now** sends them at once. With its own **Through Tor** on, or with the space on **INVISIBLE**, everything for Immich goes only through Tor, all but the browser's sign-in page for **Locked** (below), and a file larger than 64 MB does not go. **Show Immich in the Collection** adds an **Immich** tab with the photos and videos on that server, newest first: they are fetched as they show and held in memory only, and a video plays from the server. Above them, **Everything**, **Albums** and **Folders** choose what shows: your albums on the server, those shared with you among them, or the folders its files lie in, as in Immich's own **Folders**; **Back** steps out again. The API key needs **album.read** and **folder.read** for these, or all permissions. **Locked**, on Android, shows the photos and videos you locked in Immich: sign in with your Immich email and password (**Sign in with email and password**), or with **Sign in in the browser** on Immich's page (through Authentik, or however your server signs you in), then type your Immich PIN, each time. The email, the password and the PIN go only to your server, through Tor where everything for Immich does; the browser never goes through Tor, so there Erevos asks first. For the browser, your sign-in service must allow the address app.erevos:/immich-callback (app.erevos.plus:/immich-callback in Erevos+). The sign-in and the PIN are held in memory only; leaving **Locked** signs Erevos out of Immich, and Immich locks them again after 15 minutes. Should Erevos close while **Locked** is open, the sign-in stays among the devices in Immich's account settings until it runs out: you can remove it there. Not in a hidden place's Collection. What the camera took before the password goes once it comes into the Collection. These copies are not encrypted: in the gallery any app that may see your photos sees them, and so does wherever the gallery copies them, such as Google Photos; on Immich the server and whoever runs it see them. In the Collection they stay encrypted, and deleting one leaves the other. In a hidden place, copies outside Erevos can show that it is there.
+- **Copies outside Erevos:** on Android the Collection's settings have more switches for what Erevos's camera takes, each off unless you turn it on. **Camera photos and videos go to the gallery too** puts a copy of each photo and video in the phone's gallery, in an Erevos folder (Android 10 and later); a copy not written yet, as when Erevos closed meanwhile, is written when the space or hidden place opens again. **Camera photos and videos go to Immich too** sends each, as it is, to your own Immich server (immich.app): give its address and an API key made in Immich for Erevos alone, then tap **Connect**. **Photos and videos brought in go to Immich too** does the same for each photo and video brought into the Collection from the gallery, the phone's files or another app. They go one at a time while the space or hidden place is open, and again later when the server cannot be reached; the card says how many wait. They wait for Wi-Fi, as a video can use up much of a data plan, unless you turn on **Over mobile data too**; **Send now** sends them at once. With its own **Through Tor** on, or with the space on **INVISIBLE**, everything for Immich goes only through Tor, all but the browser's sign-in page for **Locked** (below), and a file larger than 64 MB does not go. **Show Immich in the Collection** adds an **Immich** tab with the photos and videos on that server, newest first: they are fetched as they show and held in memory only, and a video plays from the server. Above them, **Everything**, **Albums** and **Folders** choose what shows: your albums on the server, those shared with you among them, or the folders its files lie in, as in Immich's own **Folders**; **Back** steps out again. The API key needs **album.read** and **folder.read** for these, or all permissions. **Locked**, on Android, shows the photos and videos you locked in Immich: sign in with your Immich email and password (**Sign in with email and password**), or with **Sign in in the browser** on Immich's page (through Authentik, or however your server signs you in), then type your Immich PIN. You sign in once: the sign-in is kept for the space, encrypted with its key, and from then on only the PIN is asked. The email, the password and the PIN go only to your server, through Tor where everything for Immich does; the browser never goes through Tor, so there Erevos asks first. For the browser, your sign-in service must allow the address app.erevos:/immich-callback (app.erevos.plus:/immich-callback in Erevos+). The PIN is not kept; leaving **Locked**, or the space locking, locks them again at once, and Immich does so after 15 minutes too. **Sign out of Immich** ends the sign-in, here and on the server, and so does the panic button; it shows among the devices in Immich's account settings, where you can remove it too. Not in a hidden place's Collection. What the camera took before the password goes once it comes into the Collection. These copies are not encrypted: in the gallery any app that may see your photos sees them, and so does wherever the gallery copies them, such as Google Photos; on Immich the server and whoever runs it see them. In the Collection they stay encrypted, and deleting one leaves the other. In a hidden place, copies outside Erevos can show that it is there.
 - **In the desktop app:** on Linux, macOS and Windows the Collection works too, its files kept encrypted in Erevos's own folder on the computer. **+** brings in a file from the computer, encrypted a piece at a time; there is no camera. Photos, text, PDFs (in the built-in PDF viewer), music and videos open in Erevos's memory only, never as a plain copy on the disk, up to 1 GB each, and music and videos of any size, read a piece at a time from their encrypted pieces as they play; the file closes, and music or a video stops, when the space locks or with the panic button. **Save to the computer** asks first, as on the phone; **Open with another app** is not there.
 - **In a browser and on Sailfish OS:** the web app, on an iPhone's home screen too, and {=Erevos} on Sailfish OS have the Collection as well. **+** brings in a file with the browser's own picker, read and encrypted a piece at a time, so a large one is never held whole; its pieces are kept in the browser's storage, or on Sailfish OS in Erevos's own folder. A browser gives a site only so much room: when it runs out, nothing of the file is kept, and Erevos says so. Photos, text, music and videos open in memory only, up to 256 MB each, and close when the space locks; a PDF is not shown there: save it to read it with another app. **Save to this device** (on Sailfish OS **Save to phone**) asks first; in a browser it takes up to 256 MB, while Sailfish OS writes a file of any size to Downloads a piece at a time. In a browser the WebDAV server has to let the web app in, as for backups; Sailfish OS has no copy on WebDAV.
 - **Formats:** on Android MP3, AAC and M4A, FLAC, Ogg and Opus, WAV, AMR, MP4, MKV, WebM and 3GP play, a file that came with no type too, known by its name's ending, as files from other apps often come. In the desktop app and a browser, what the browser plays of them: not 3GP nor AMR.
