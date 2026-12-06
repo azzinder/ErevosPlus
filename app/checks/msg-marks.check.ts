@@ -9,7 +9,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { applyEvent, emptyMsgState, markOf, marksText, type MsgState } from '../lib/messenger';
+import { RECONNECTING, applyEvent, emptyMsgState, markOf, marksText, type MsgState } from '../lib/messenger';
 
 function withChat(): MsgState {
   let s = applyEvent(emptyMsgState(), { type: 'thread', thread: { key: '-5', name: 'A', lastMs: 2000 } });
@@ -63,7 +63,7 @@ test('Messenger watermarks mark ours up to them, also when they came before the 
 
 test('an engine that says it connected shows no trouble card', () => {
   let s = applyEvent(emptyMsgState(), { type: 'status', network: 'signal', status: 'επανασύνδεση' });
-  assert.equal(s.status, 'επανασύνδεση');
+  assert.equal(s.status, RECONNECTING, 'the engine\'s Greek word becomes a key the screens translate');
   s = applyEvent(s, { type: 'status', network: 'signal', status: 'συνδέθηκε' });
   assert.equal(s.status, '');
   assert.equal(s.connected, true);

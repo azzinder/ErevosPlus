@@ -31,7 +31,7 @@ import { ask, confirm } from '../lib/alert';
 import { CAN_COPY, copyText } from '../lib/clipboard';
 import { t } from '../lib/i18n';
 import { callsOff, callsOffNote } from '../lib/modes';
-import { SERVICE_NAMES, markOf, marksText, type MsgMessage, type MsgService } from '../lib/messenger';
+import { RECONNECTING, SERVICE_NAMES, markOf, marksText, type MsgMessage, type MsgService } from '../lib/messenger';
 import { msgHistory } from '../lib/chat-history-plus';
 import { exportNetworkChat } from '../lib/network-export';
 import { accountThroughTor } from '../lib/account-tor';
@@ -361,7 +361,7 @@ function MsgChat({ service }: { service: MsgService }) {
         {/* A short chat keeps the field at the bottom of the screen, not under its last message (#61). */}
         <View style={{ flexGrow: 1, marginTop: -space.md }} />
         {answered ? <Quote name={answered.mine ? t('You') : answered.name} line={lineOf(answered)} onClose={() => setReplyId(null)} /> : null}
-        <NetworkTrouble network={SERVICE_NAMES[service]} problem={state.status} tryAgain={() => msgTryAgain(service)} settings={`/${service}`} />
+        <NetworkTrouble network={SERVICE_NAMES[service]} problem={state.status === RECONNECTING ? t('Reconnecting…') : state.status} tryAgain={() => msgTryAgain(service)} settings={`/${service}`} />
         {note ? (
           <Text variant="caption" color={colors.danger}>
             {note}

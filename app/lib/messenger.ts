@@ -272,6 +272,10 @@ function editMessage(state: MsgState, id: string, edit: (m: MsgMessage) => MsgMe
 
 /** The engines' own words for «connected» (Signal's engine.rs, Session.kt, desktop/session/engine.js). */
 const CONNECTED_WORDS = new Set(['συνδέθηκε', 'connected']);
+/** The engines' own words for «reconnecting» (the same engines, and Messenger's App.kt). */
+const RECONNECTING_WORDS = new Set(['επανασύνδεση', 'επανασύνδεση…', 'reconnecting']);
+/** A status that says the engine is reconnecting: the screens show it as t('Reconnecting…'), in the app's language. */
+export const RECONNECTING = 'Reconnecting…';
 
 /** The state after one of the engine's events (messenger/docs/api.md). Unknown events change nothing. */
 export function applyEvent(state: MsgState, event: unknown, fresh: (key: string, ms: number | null) => boolean = () => true): MsgState {
@@ -286,6 +290,7 @@ export function applyEvent(state: MsgState, event: unknown, fresh: (key: string,
       // card for it.
       const status = str(e.status);
       if (CONNECTED_WORDS.has(status)) return { ...state, connected: true, status: '' };
+      if (RECONNECTING_WORDS.has(status)) return { ...state, status: RECONNECTING };
       return { ...state, status };
     }
     case 'signalLink':

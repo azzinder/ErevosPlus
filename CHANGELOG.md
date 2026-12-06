@@ -8,18 +8,56 @@ Until then releases were numbered `0.1.<run of the release workflow>`, so some n
 and 0.1.15 never came out.
 4.0.0-rc.6 is the first release with a macOS build. After 4.0.0-rc.10 comes 6.0.0-rc.1, and after 7.0.2 comes 7.2.0-beta.1 (7.1 and 7.3 are Erevos+). After 7.2.0-rc.2 comes 3.0.0-beta.1: since then the second number says the edition (3.0.x Erevos, 3.1.x Erevos+, 3.2.x Erevos Lite), and What's new in the app starts again there. **Not audited.**
 
-## Unreleased
+## 3.1.0-rc.10 (2026-12-06)
+
+The tenth release candidate of Erevos+: Erevos 3.0.0-rc.10 with every network.
 
 ### For you
 
+- Everything Erevos 3.0.0-rc.10 brought (below), in Erevos+: **live location** in chats and groups, with **Who sees
+  where I am**; **outings** over LoRa radios, with SOS and SOS to all; **maps without internet**, kept encrypted; over
+  LoRa, what became of a message, replies over LoRa too, a text that did not come goes over LoRa too, and the radio's
+  region from the time zone; Immich's locked photos with the PIN only, imported photos to Immich too, files up to
+  16 GB in the Collection, and notifications while closed on Android, through a UnifiedPush app you choose.
 - Ticks and days in Signal, Messenger and Session (#110): next to the time of each message of yours, ✓ sent, ✓✓
   reached the other side, ✓✓✓ read (Session: ✓ and ✓✓✓ only, as it has no delivery receipts); in a group, once
   anyone there got or read it. Signal, Messenger, Session, Telegram, Matrix, XMPP and Nostr chats show the day
   over the first message of each day (Today, Yesterday, the weekday, or the date).
+
+### Under the hood
+
+- Signal and Session no longer show «not connected» once connected: their engines say so as a status word, which
+  the screens took for a problem; `app/lib/messenger.ts` now takes it as connected, and a reconnecting engine's word
+  shows in your language (`app/checks/msg-marks.check.ts`).
+- The Signal engine takes the others' delivery and read receipts (kept encrypted, the newest 5000), the Messenger
+  engine Meta's delivery and read watermarks and the receipts of its encrypted chats, and the Session engine its read
+  receipts; until now all three were dropped. A receipt counts only for messages of ours its sender was sent, and
+  the marks stay after a restart (Signal marks.json, Messenger seen.json, Session in its state). Session on a computer
+  takes read receipts too.
+
+## 3.2.0-rc.10 (2026-12-06)
+
+The tenth release candidate of Erevos Lite: Erevos 3.0.0-rc.10 for Erevos's own chats and calls, with what is below.
+
+### For you
+
+- What Erevos 3.0.0-rc.10 brought: **live location** in chats and groups, with **Who sees where I am**.
+- **Outings** over LoRa radios, with SOS and SOS to all, and **maps without internet**, kept encrypted.
+- **Over LoRa**: what became of a message, replies over LoRa too, a text that did not come goes over LoRa too, and
+  the radio's region from the time zone.
+- **Notifications while closed on Android**, through a UnifiedPush app you choose.
+
+## 3.0.0-rc.10 (2026-12-06)
+
+### For you
+
 - **Files up to 16 GB in the Collection** (#117): a video or file brought into the Collection can be up to 16 GB,
   where it was 4 GB: 16384 chunks instead of 4096, on Android, the computer and the camera's drops
   (`app/lock/collection-data.ts`, `SealedFile.kt`, `desktop/play.js`). A chat still sends 100 MB at most.
   A linked device still on 4 GB leaves a larger file out of its Collection, without deleting it.
+- **The day over the messages in Matrix, XMPP and Nostr chats** (#110, Erevos+): as in Erevos's own chats, the day
+  (Today, Yesterday, the weekday, or the date) now shows over the first message of each day, where only the time
+  showed before (`app/app/matrix-chat.tsx`, `app/app/xmpp-chat.tsx`, `app/app/nostr-chat.tsx`, `app/lib/day-mark.ts`).
 - **What became of a message over LoRa** (#112): hold a message that went over LoRa, and its menu says what the radio
   told: it waits on the radio, it was sent, another radio passed it on, no radio passed it on after three tries, or it
   could not be sent in time. **✓✓** now comes over LoRa too, when the message came that way (`app/lib/lora.ts`,
@@ -123,14 +161,9 @@ and 0.1.15 never came out.
 
 ### Under the hood
 
-- Signal and Session no longer show «not connected» once connected: their engines say so as the status word
-  «συνδέθηκε», which the screens took for a problem; lib/messenger.ts now takes it as connected
-  (checks/msg-marks.check.ts).
-- The Signal engine takes the others' delivery and read receipts (kept encrypted, the newest 5000), the Messenger
-  engine Meta's delivery and read watermarks and the receipts of its encrypted chats, and the Session engine its read
-  receipts; until now all three were dropped. A receipt counts only for messages of ours its sender was sent, and
-  the marks stay after a restart (Signal marks.json, Messenger seen.json, Session in its state). Session on a computer
-  takes read receipts too.
+- **The LPHL Panel sees whether the LoRa maps and firmware lists are on the server**: each address `erevos-status`
+  checks now gives its HTTP code too, so 200 (there) and 404 (not yet) are told apart (`deploy/relay/erevos-status`).
+
 - **No message key twice after a backup is put back**: a conversation put back, where a new one was started with the
   contact, is held: it seals nothing more in the chain it had, however many messages went since the backup, and seals
   again in a new chain once the contact's next ratchet key comes; what you write goes in the new one meanwhile

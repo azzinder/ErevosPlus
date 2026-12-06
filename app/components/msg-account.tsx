@@ -13,7 +13,7 @@ import { Button, Chip, Input, Page, Row, Text } from './ui';
 import { ask } from '../lib/alert';
 import { CAN_COPY, copyText } from '../lib/clipboard';
 import { plural, t } from '../lib/i18n';
-import { SERVICE_NAMES, threadList, type MsgService } from '../lib/messenger';
+import { RECONNECTING, SERVICE_NAMES, threadList, type MsgService } from '../lib/messenger';
 import { facebookWay, messengerCaseHere, msgMessengerWay, msgSetMessengerWay, openFacebook, openMessengerCase, sessionSignInWay, messengerHere, messengerNow, messengerSignIn, msgCall, msgSearch, msgSignedIn, msgSignOut, msgStartChat, onMessengerChange, msgChatsThroughTor, msgSetTorChoice, msgTorChoice, signalCaptcha, signalSignInWay, msgTryAgain } from '../lib/messenger-store';
 import { AccountTorChoice } from './account-tor';
 import { space } from '../theme/colors';
@@ -68,7 +68,7 @@ export function MsgAccountScreen({ service }: { service: MsgService }) {
       {signedIn ? (
         <>
           <Text variant="label">{state.connected || service !== 'messenger' || inCase ? t('Signed in on this phone.') : t('Signed in; connecting…')}</Text>
-          <NetworkTrouble network={name} problem={state.status} tryAgain={() => msgTryAgain(service)} />
+          <NetworkTrouble network={name} problem={state.status === RECONNECTING ? t('Reconnecting…') : state.status} tryAgain={() => msgTryAgain(service)} />
           {service === 'session' ? <SessionId /> : null}
           {inCase ? <CaseButton onError={fail} /> : null}
           {service === 'messenger' ? <MessengerWayChoice onError={fail} /> : null}
