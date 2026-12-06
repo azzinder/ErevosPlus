@@ -270,6 +270,9 @@ function editMessage(state: MsgState, id: string, edit: (m: MsgMessage) => MsgMe
   return state;
 }
 
+/** The engines' own words for «connected» (Signal's engine.rs, Session.kt, desktop/session/engine.js). */
+const CONNECTED_WORDS = new Set(['συνδέθηκε', 'connected']);
+
 /** The state after one of the engine's events (messenger/docs/api.md). Unknown events change nothing. */
 export function applyEvent(state: MsgState, event: unknown, fresh: (key: string, ms: number | null) => boolean = () => true): MsgState {
   const e = obj(event);
@@ -278,8 +281,13 @@ export function applyEvent(state: MsgState, event: unknown, fresh: (key: string,
       return { ...state, signedIn: true, connected: true, signInAgain: false, status: '' };
     case 'disconnected':
       return { ...state, connected: false };
-    case 'status':
-      return { ...state, status: str(e.status) };
+    case 'status': {
+      // Signal's and Session's engines say they connected as a status word, not as a problem: no
+      // card for it.
+      const status = str(e.status);
+      if (CONNECTED_WORDS.has(status)) return { ...state, connected: true, status: '' };
+      return { ...state, status };
+    }
     case 'signalLink':
       return { ...state, linkUrl: str(e.url), linkError: '' };
     case 'signalLinked':

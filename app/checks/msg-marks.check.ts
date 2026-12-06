@@ -60,3 +60,11 @@ test('Messenger watermarks mark ours up to them, also when they came before the 
   assert.equal(of('m1'), 'read');
   assert.equal(of('m2'), 'got');
 });
+
+test('an engine that says it connected shows no trouble card', () => {
+  let s = applyEvent(emptyMsgState(), { type: 'status', network: 'signal', status: 'επανασύνδεση' });
+  assert.equal(s.status, 'επανασύνδεση');
+  s = applyEvent(s, { type: 'status', network: 'signal', status: 'συνδέθηκε' });
+  assert.equal(s.status, '');
+  assert.equal(s.connected, true);
+});

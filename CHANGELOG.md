@@ -123,6 +123,9 @@ and 0.1.15 never came out.
 
 ### Under the hood
 
+- Signal and Session no longer show «not connected» once connected: their engines say so as the status word
+  «συνδέθηκε», which the screens took for a problem; lib/messenger.ts now takes it as connected
+  (checks/msg-marks.check.ts).
 - The Signal engine takes the others' delivery and read receipts (kept encrypted, the newest 5000), the Messenger
   engine Meta's delivery and read watermarks and the receipts of its encrypted chats, and the Session engine its read
   receipts; until now all three were dropped. A receipt counts only for messages of ours its sender was sent, and
