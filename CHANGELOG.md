@@ -8,10 +8,46 @@ Until then releases were numbered `0.1.<run of the release workflow>`, so some n
 and 0.1.15 never came out.
 4.0.0-rc.6 is the first release with a macOS build. After 4.0.0-rc.10 comes 6.0.0-rc.1, and after 7.0.2 comes 7.2.0-beta.1 (7.1 and 7.3 are Erevos+). After 7.2.0-rc.2 comes 3.0.0-beta.1: since then the second number says the edition (3.0.x Erevos, 3.1.x Erevos+, 3.2.x Erevos Lite), and What's new in the app starts again there. **Not audited.**
 
-## Unreleased
+## 3.1.0-rc.11 (2026-12-07)
+
+The eleventh release candidate of Erevos+: Erevos 3.0.0-rc.11 with every network.
 
 ### For you
 
+- Everything Erevos 3.0.0-rc.11 brought (below), in Erevos+: **maps without internet drawn on the phone**, with
+  roads, paths and peaks; **“typing…” in groups**, and straight between phones in SPEED, where hidden chats call
+  straight too (#123); a photo or video picked from a folder leaves the gallery too (#119); a computer or tablet back
+  after days off no longer shows what was deleted (#124); **Change the app** for notifications while closed (#122);
+  and the **Log for testing** (#120).
+
+### Under the hood
+
+- **serde_json 1.0.157 in the Signal engine too**: the same two advisories as in Erevos's core (RUSTSEC-2026-0649,
+  RUSTSEC-2026-0650) also touched `messenger/signal/Cargo.lock`, which had 1.0.154.
+
+## 3.2.0-rc.11 (2026-12-07)
+
+The eleventh release candidate of Erevos Lite: Erevos 3.0.0-rc.11 for Erevos's own chats and calls, with what is below.
+
+### For you
+
+- **Maps without internet** drawn on the phone from OpenStreetMap's own shapes: roads, paths, rivers, places and peaks.
+- **“Typing…” in groups**, and straight between phones in SPEED; in SPEED hidden chats call straight too.
+- **Change the app** for notifications while closed, with two or more UnifiedPush apps on the phone.
+- **Log for testing**, under **Settings** → **For testing**.
+- **A computer or tablet back after days off no longer shows what was deleted** meanwhile (#124).
+
+## 3.0.0-rc.11 (2026-12-07)
+
+### For you
+
+- **A computer or tablet back after days off no longer shows what was deleted** (#124): while a linked device is off
+  long enough that its queue on the server fills, the phone keeps what it could not tell it; what was deleted
+  meanwhile, for everyone or on the phone only, was dropped with the rest, and the history brought once it is back does
+  not say it, so messages it had before showed until something else said they were gone. The phone now keeps what was
+  deleted for it and tells it first, before the contacts and the history, and a late copy of one deleted is not taken
+  again (`app/lib/devices.ts`, `app/lib/siblings.ts` Missed). Erevos on the phone and on the device both need this
+  version.
 - **A photo or video picked from a folder leaves the gallery too** (#119): with **Delete the original from the gallery
   after importing** on, a photo or video brought in through **From the gallery** from a folder of the phone's storage
   is now deleted there once you confirm in Android's window. Android names such a file only as a file, and its delete
@@ -46,6 +82,12 @@ and 0.1.15 never came out.
   at most once each two minutes. Hidden chats and their groups have links of their own, and in SPEED hidden chats call
   straight too, as the space's chats do; their other warnings are still asked (`app/lib/typing-links.ts`,
   `app/lib/space-typing.ts`, `app/lib/groups.ts` typing, `app/lib/direct.ts`).
+
+### Under the hood
+
+- **serde_json 1.0.157**: two advisories on 1.0.154 (RUSTSEC-2026-0649, RUSTSEC-2026-0650: JSON from untrusted input
+  could overflow the stack, and a `RawValue` taken from a map skipped validation) are closed by the newer version
+  (`Cargo.lock`).
 
 ## 3.1.0-rc.10 (2026-12-06)
 
