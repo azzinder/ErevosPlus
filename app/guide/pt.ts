@@ -373,7 +373,7 @@ em grupos, como fazem as configurações do próprio celular. Nos outros idiomas
 | **Servidor e redes** | **Caminhos**, **Servidor** (abre **Nova conversa** com **Para usuários avançados** aberto), **Servidor de casa**, **Tor** (Android), **Nostr**{+,}{- e} **Rádio LoRa** (Android){+, **Matrix**, **XMPP** e **Conversas Nostr**}. Veja [Conversar por um servidor](#relay), [Servidor de casa](#home-relay), [Pelo Tor](#tor), [Pelo Nostr](#nostr){+,}{- e} [Por um rádio LoRa](#lora){+, [Matrix](#matrix), [XMPP](#xmpp) e [Conversas com outros apps Nostr](#nostr-chats)}. |
 [~] | **Telefone e SMS** (Android) | **Telefone**, as configurações do app de telefone, as mesmas de **Telefone** → **Configurações**. **SMS**, em partes: **O Erevos como app de SMS**, **Descobrir o Erevos num número**, **SMS quando nada mais funciona**, **Nomes dos seus contatos**, **Arquivadas, Spam e Lixeira**, **Filtro de spam**, **Números bloqueados**, **Desfazer envio de SMS**, **Dois chips** (só com dois chips) e **Novo SMS**. Veja [Telefone](#phone) e [SMS](#sms). |
 | **Dados e dispositivos** | **Backups**, **Partes do backup**, **Dispositivos conectados** e **Conversas importadas**. Veja [Backups](#backup), [Partes do backup com amigos](#backup-pieces), [Dispositivos conectados](#devices) e [Conversas importadas](#import). |
-| **Para testes** | **Teste do servidor** e **Teste de rádio** (Android). Veja [As telas de teste](#tests). |
+| **Para testes** | **Teste do servidor**, **Teste de rádio** (Android) e **Registro para testes**. Veja [As telas de teste](#tests). |
 
 ### Idioma
 
@@ -709,7 +709,7 @@ quilômetros, e a chave própria da saída guarda o que ele diz para os membros 
 Um mapa guardado no celular mostra onde os seus contatos estão quando não há internet: na localização ao vivo e numa
 saída. **Configurações** → **Servidor e redes** → **Mapas sem internet**, no app de um celular.
 
-- **Para baixar:** os mapas que o servidor do Erevos oferece, feitos a partir do OpenStreetMap, com curvas de nível.
+- **Para baixar:** os mapas que o servidor do Erevos oferece, feitos a partir do OpenStreetMap, com estradas, trilhas, rios, lugares e picos, os nomes no seu idioma onde o OpenStreetMap os tem.
   **Baixar** traz um em pedaços; se parar, **Baixar de novo** continua de onde parou. O que chega é conferido com a
   lista, e apagado se não for o mapa que a lista diz.
 - **Nos dados móveis** o Erevos pergunta antes, com o tamanho do mapa: **Baixar agora** ou **Esperar o Wi-Fi**.
@@ -1723,6 +1723,9 @@ SMS comum não é}. As conversas ocultas e os computadores não têm isso.
   Um espaço em outro servidor se registra com a chave desse servidor, que o app UnifiedPush vê: deixe-as desativadas em
   um espaço que você não mostra. No ANONYMOUS e no INVISIBLE, o app UnifiedPush se conecta sozinho ao servidor dele, fora
   do Tor, então esse servidor vê o endereço de internet do celular: o Erevos avisa antes de ativá-las.
+  **Trocar o app**, ali quando há dois ou mais apps UnifiedPush no celular (como ntfy e NextPush), deixa você escolher
+  outro sem desinstalar nenhum: o que estava registrado no antigo some, este espaço se registra logo no novo, e outro
+  espaço que as tenha ativadas passa para ele quando abrir de novo.
 - **O número no ícone:** com **Avisar quando chega mensagem** ligado, quando você sai do Erevos com mensagens não
   lidas nas conversas e grupos do espaço aberto, a notificação fica, sem som, e diz quantas são, com as que avisar
   depois; ela some enquanto o Erevos está na tela, e volta quando você sai dele, até você lê-las. Não conta as
@@ -5143,6 +5146,12 @@ Duas telas em **Configurações** → **Para testes** servem para testar as cone
 > têm cada uma a sua própria fila no servidor e as suas próprias chaves. Crie as duas filas no mesmo servidor, toque em
 > **Compartilhar meu link de contato** numa e copie-o, depois adicione-o na outra, e escreva nos dois sentidos. O link
 > próprio de uma conversa é recusado como contato.
+
+**Registro para testes** anota, quando você o ativa, o que o Erevos faz e os erros que encontra, para que uma falha
+possa ser achada: nunca o que diz uma mensagem ou um arquivo, nem nomes, números, endereços ou chaves. Fica só neste
+telefone, criptografado no espaço onde você o ativou, por 24 horas, e só anota enquanto esse espaço está aberto, nada
+enquanto houver conversas ocultas abertas; desativado, tudo é apagado. **Compartilhar** o envia, como texto, para o app
+que você escolher, por exemplo para uma conversa com quem procura a falha.
 
 ## O que está protegido hoje {#privacy}
 

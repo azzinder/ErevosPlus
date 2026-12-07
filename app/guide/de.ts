@@ -393,7 +393,7 @@ nicht lesen kannst.
 | **Server und Netze** | **Wege**, **Server** (er öffnet **Neuer Chat** mit geöffnetem **Für Fortgeschrittene**), **Heimserver**, **Tor** (Android), **Nostr**{+,}{- und} **LoRa-Funk** (Android){+, **Matrix**, **XMPP** und **Nostr-Chats**}. Siehe [Chat über einen Server](#relay), [Heimserver](#home-relay), [Über Tor](#tor), [Über Nostr](#nostr){+,}{- und} [Über LoRa-Funk](#lora){+, [Matrix](#matrix), [XMPP](#xmpp) und [Chats mit anderen Nostr-Apps](#nostr-chats)}. |
 [~] | **Telefon und SMS** (Android) | **Telefon**, die Einstellungen der Telefon-App, dieselben wie **Telefon** → **Einstellungen**. **SMS**, in Teilen: **Erevos als SMS-App**, **Erevos hinter einer Nummer finden**, **SMS, wenn sonst nichts geht**, **Namen aus deinen Kontakten**, **Archiv, Spam und Papierkorb**, **Spamfilter**, **Blockierte Nummern**, **SMS zurückholen**, **Zwei SIMs** (nur mit zwei SIMs) und **Neue SMS**. Siehe [Telefon](#phone) und [SMS](#sms). |
 | **Daten und Geräte** | **Backups**, **Backup-Teile**, **Verknüpfte Geräte** und **Importierte Chats**. Siehe [Backups](#backup), [Backup-Teile bei Freunden](#backup-pieces), [Verknüpfte Geräte](#devices) und [Importierte Chats](#import). |
-| **Zum Testen** | **Servertest** und **Funktest** (Android). Siehe [Die Testbildschirme](#tests). |
+| **Zum Testen** | **Servertest**, **Funktest** (Android) und **Protokoll zum Testen**. Siehe [Die Testbildschirme](#tests). |
 
 ### Sprache
 
@@ -751,7 +751,7 @@ kilometerweit, und der eigene Schlüssel des Ausflugs hält, was es sagt, unter 
 Eine Karte auf dem Handy zeigt, wo deine Kontakte sind, wenn es kein Internet gibt: beim Live-Standort und auf einem
 Ausflug. **Einstellungen** → **Server und Netze** → **Karten ohne Internet**, in der App auf einem Handy.
 
-- **Zum Holen:** die Karten, die der Server von Erevos anbietet, aus OpenStreetMap gemacht, mit Höhenlinien. **Holen**
+- **Zum Holen:** die Karten, die der Server von Erevos anbietet, aus OpenStreetMap gemacht, mit Straßen, Wegen, Flüssen, Orten und Gipfeln, die Namen in deiner Sprache, wo OpenStreetMap sie hat. **Holen**
   lädt eine in Stücken; bricht es ab, macht **Erneut holen** dort weiter, wo es aufhörte. Was kommt, wird anhand der
   Liste geprüft und gelöscht, wenn es nicht die Karte ist, die die Liste nennt.
 - **Mit mobilen Daten** fragt Erevos zuerst, mit der Größe der Karte: **Jetzt holen** oder **Auf WLAN warten**.
@@ -1846,6 +1846,9 @@ Versteckte Chats und Computer haben das nicht.
   Ein Bereich auf einem anderen Server meldet sich mit dem Schlüssel dieses Servers an, den die UnifiedPush-App sieht:
   Lass sie in einem Bereich aus, den du nicht zeigst. In ANONYMOUS und INVISIBLE verbindet sich die UnifiedPush-App selbst
   mit ihrem Server, außerhalb von Tor, sodass dieser Server die Internetadresse des Telefons sieht: Erevos sagt es vor dem Einschalten.
+  **App wechseln**, dort, wenn zwei oder mehr UnifiedPush-Apps auf dem Handy sind (wie ntfy und NextPush), lässt dich
+  eine andere wählen, ohne eine zu entfernen: was bei der alten angemeldet war, geht, dieser Bereich meldet sich sofort
+  bei der neuen an, und ein anderer Bereich, in dem sie an sind, wechselt, sobald er wieder geöffnet wird.
 - **Die Zahl auf dem Symbol:** Mit **Neue Nachrichten melden** bleibt die Meldung, wenn du Erevos mit ungelesenen
   Nachrichten in den Chats und Gruppen des offenen Bereichs verlässt, ohne Ton stehen und sagt, wie viele es sind, mit
   denen, die sie danach meldet; sie geht, solange Erevos sichtbar ist, und kommt wieder, wenn du es verlässt, bis du
@@ -5478,6 +5481,12 @@ testen.
 > **Versteckte Chats** haben jeweils ihre eigene Server-Warteschlange und ihre eigenen Schlüssel. Lege beide
 > Warteschlangen auf demselben Server an, tippe in einem auf **Meinen Kontaktlink teilen** und kopiere ihn, füge ihn
 > dann im anderen hinzu, und schreibe in beide Richtungen. Der eigene Link eines Chats wird als Kontakt abgelehnt.
+
+**Protokoll zum Testen** schreibt, wenn du es einschaltest, auf, was Erevos tut und welche Fehler es trifft, damit sich
+ein Fehler finden lässt: nie, was eine Nachricht oder eine Datei sagt, keine Namen, Nummern, Adressen oder Schlüssel. Es
+bleibt nur auf diesem Telefon, verschlüsselt in dem Bereich, in dem du es eingeschaltet hast, für 24 Stunden, und es
+schreibt nur, solange dieser Bereich offen ist, nichts, solange versteckte Chats offen sind; ausgeschaltet wird alles
+gelöscht. **Teilen** schickt es als Text an die App, die du wählst, etwa in einen Chat mit dem, der dem Fehler nachgeht.
 
 ## Was heute geschützt ist {#privacy}
 

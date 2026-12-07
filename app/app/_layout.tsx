@@ -21,6 +21,7 @@ import { Button, Text } from '../components/ui';
 import { startBackground, syncBootStart } from '../lib/background';
 import { CHECK_MS as BACKUP_CHECK_MS, checkAutoBackup, runAutoBackup } from '../lib/backup-folder';
 import { forgetBackupMaking } from '../lib/backup-making';
+import { startDebugLog } from '../lib/debug-log-run';
 import { currentCall } from '../lib/call';
 import { endCall, onCallChange } from '../lib/calls';
 import { forgetOffered } from '../lib/contact-code';
@@ -1310,6 +1311,8 @@ function Receiver({ space }: { space: number }) {
         // calls and the SMS come through Android itself.
         ...(chats ? [startBackground()] : []),
         followAppShown(),
+        // The log for testing, when the space keeps one (lib/debug-log.ts).
+        startDebugLog(),
         ...(erevos || moduleOn('matrix') || moduleOn('xmpp') ? [watchCalls()] : []),
         ...(moduleOn('matrix') ? [startMatrix()] : []),
         ...(moduleOn('xmpp') ? [startXmpp()] : []),

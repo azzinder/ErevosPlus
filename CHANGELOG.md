@@ -8,6 +8,36 @@ Until then releases were numbered `0.1.<run of the release workflow>`, so some n
 and 0.1.15 never came out.
 4.0.0-rc.6 is the first release with a macOS build. After 4.0.0-rc.10 comes 6.0.0-rc.1, and after 7.0.2 comes 7.2.0-beta.1 (7.1 and 7.3 are Erevos+). After 7.2.0-rc.2 comes 3.0.0-beta.1: since then the second number says the edition (3.0.x Erevos, 3.1.x Erevos+, 3.2.x Erevos Lite), and What's new in the app starts again there. **Not audited.**
 
+## Unreleased
+
+### For you
+
+- **A photo or video picked from a folder leaves the gallery too** (#119): with **Delete the original from the gallery
+  after importing** on, a photo or video brought in through **From the gallery** from a folder of the phone's storage
+  is now deleted there once you confirm in Android's window. Android names such a file only as a file, and its delete
+  window takes only a photo's or a video's own name, so it refused and the original stayed; it is now named by its type
+  (`ErevosCollectionModule.kt`).
+- **Log for testing** (#120): **Settings** → **For testing** → **Log for testing**, off unless turned on, keeps what
+  Erevos does and the errors it meets for 24 hours, to send with **Share** to whoever looks into a fault: errors that
+  nobody caught, Erevos coming to the front or going behind, what the Collection picked and what Android said of the
+  originals, the way each message went, LoRa's later sends, backups and what could not be received. Never what a
+  message or file says, nor names, numbers, addresses, keys or links: only short words and counts, and errors with only
+  their plain lowercase English words and small numbers kept. It is the space's own, encrypted with its key in a file
+  the same size whether any space keeps a log; it notes only while that space is open, what a chat does only while no
+  hidden chats are, and no backup holds it (`app/lib/debug-log.ts`, `app/app/debug-log.tsx`).
+- **Maps with roads, paths and peaks**: the maps without internet are now maps of shapes (vector tiles) cut on
+  Erevos's server from the OpenStreetMap builds of Protomaps (© OpenStreetMap contributors), drawn on the phone with
+  nothing fetched from anywhere else: roads, paths, rivers, places and peaks, sharp at every zoom and up to three steps
+  nearer than the map's own tiles, in the light and the dark look, with the names in the app's language where
+  OpenStreetMap has them. They are listed under their own name in the server's list, which Erevos 3.0.0-rc.10 never
+  reads, so it never fetches one it cannot open; they are kept encrypted as before. Greece is the first
+  (`app/lib/mvt.ts`, `app/lib/vector-draw.ts`, `app/components/offline-map.tsx`).
+- **Change the app for notifications while closed** (#122): with two or more UnifiedPush apps on the phone (such as ntfy
+  and NextPush), **Change the app** picks another without removing one. The registrations with the old app go, the open
+  space registers with the new one and gives its server the new address at once, with every slot registered again so
+  the new app's list says no more than the old one's; another space with them on moves as it next opens
+  (`PushApp.kt`, `ErevosCallModule.kt` pushChange, `app/lib/web-push.ts` changePushApp).
+
 ## 3.1.0-rc.10 (2026-12-06)
 
 The tenth release candidate of Erevos+: Erevos 3.0.0-rc.10 with every network.

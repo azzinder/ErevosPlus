@@ -363,7 +363,7 @@ kraj među njima kao vaši razgovori: server ih prenosi samo šifrirane.
 | **Server i mreže** | **Putevi**, **Server** (otvara **Novi razgovor** s otvorenim **Za napredne korisnike**), **Kućni server**, **Tor** (Android), **Nostr**{+,}{- i} **LoRa radio** (Android){+, **Matrix**, **XMPP** i **Nostr razgovori**}. Pogledajte [Razgovor preko servera](#relay), [Kućni server](#home-relay), [Preko Tora](#tor), [Preko Nostra](#nostr){+,}{- i} [Preko LoRa radija](#lora){+, [Matrix](#matrix), [XMPP](#xmpp) i [Razgovori s drugim Nostr aplikacijama](#nostr-chats)}. |
 [~] | **Telefon i SMS** (Android) | **Telefon**, postavke aplikacije za telefon, iste kao **Telefon** → **Postavke**. **SMS**, u dijelovima: **Erevos kao SMS aplikacija**, **Pronađi Erevos na broju**, **SMS kad ništa drugo ne radi**, **Imena iz vaših kontakata**, **Arhiva, spam i otpad**, **Filter spama**, **Blokirani brojevi**, **Povlačenje SMS-a**, **Dvije SIM kartice** (samo s dvije SIM kartice) i **Novi SMS**. Pogledajte [Telefon](#phone) i [SMS](#sms). |
 | **Podaci i uređaji** | **Rezervne kopije**, **Dijelovi rezervne kopije**, **Povezani uređaji** i **Uvezeni razgovori**. Pogledajte [Rezervne kopije](#backup), [Dijelovi rezervne kopije kod prijatelja](#backup-pieces), [Povezani uređaji](#devices) i [Uvezeni razgovori](#import). |
-| **Za testiranje** | **Test servera** i **Test radija** (Android). Pogledajte [Ekrani za testiranje](#tests). |
+| **Za testiranje** | **Test servera**, **Test radija** (Android) i **Zapis za testiranje**. Pogledajte [Ekrani za testiranje](#tests). |
 
 ### Jezik
 
@@ -683,7 +683,7 @@ ključ izleta čuva ono što kaže za njegove članove.
 Karta sačuvana na telefonu pokazuje gdje su vaši kontakti kad nema interneta: u lokaciji uživo i na izletu.
 **Postavke** → **Server i mreže** → **Karte bez interneta**, u aplikaciji na telefonu.
 
-- **Za preuzimanje:** karte koje nudi server Erevosa, napravljene od OpenStreetMapa, sa izohipsama. **Preuzmi** donosi
+- **Za preuzimanje:** karte koje nudi server Erevosa, napravljene od OpenStreetMapa, sa putevima, stazama, rijekama, mjestima i vrhovima, imena na Vašem jeziku gdje ih OpenStreetMap ima. **Preuzmi** donosi
   jednu u dijelovima; ako stane, **Preuzmi ponovo** nastavlja odakle je stalo. Ono što stigne provjeri se prema listi,
   i briše ako nije karta koju lista navodi.
 - **Na mobilnim podacima** Erevos prvo pita, s veličinom karte: **Preuzmi sada** ili **Sačekaj Wi-Fi**.
@@ -1659,6 +1659,9 @@ Skriveni razgovori i računari to nemaju.
   Prostor na drugom serveru se prijavljuje ključem tog servera, koji UnifiedPush aplikacija vidi: ostavite ih isključene
   u prostoru koji ne pokazujete. U ANONYMOUS i INVISIBLE, UnifiedPush aplikacija se sama povezuje sa svojim serverom, izvan
   Tora, pa taj server vidi internet adresu telefona: Erevos to kaže prije uključivanja.
+  **Promijeni aplikaciju**, tu kad su na telefonu dvije ili više UnifiedPush aplikacija (kao ntfy i NextPush), dopušta
+  Vam da izaberete drugu bez uklanjanja ijedne: ono što je bilo prijavljeno kod stare odlazi, ovaj prostor se odmah
+  prijavljuje kod nove, a drugi prostor u kojem su uključene prelazi na nju kad se sljedeći put otvori.
 - **Broj na ikoni:** uz uključeno **Javi da je stigla poruka**, kad napustite Erevos s nepročitanim porukama u
   razgovorima i grupama otvorenog prostora, obavijest ostaje, bez zvuka, i kaže koliko ih je, s onima koje javi
   poslije; nestaje dok je Erevos na ekranu, i vraća se kad ga napustite, dok ih ne pročitate. Ne broji poruke utišanog
@@ -4953,6 +4956,12 @@ Dva ekrana pod **Postavke** → **Za testiranje** služe za testiranje veza, kor
 > svaki vlastiti red na serveru i vlastite ključeve. Napravite oba reda na istom serveru, u jednom dodirnite **Podijeli
 > moj link za kontakt** i kopirajte ga, zatim ga dodajte u drugom i pišite u oba smjera. Vlastiti link razgovora
 > odbija se kao kontakt.
+
+**Zapis za testiranje** bilježi, kad ga uključite, što Erevos radi i greške na koje nailazi, da se može naći kvar: nikad
+ono što piše u poruci ili datoteci, ni imena, brojeve, adrese ili ključeve. Ostaje samo na ovom telefonu, šifriran u
+prostoru u kojem ste ga uključili, 24 sata, i bilježi samo dok je taj prostor otvoren, ništa dok su otvoreni skriveni
+razgovori; kad ga isključite, sve se briše. **Podijeli** ga šalje, kao tekst, u aplikaciju koju odaberete, na primjer u
+razgovor s onim tko traži kvar.
 
 ## Šta je danas zaštićeno {#privacy}
 

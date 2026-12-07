@@ -351,7 +351,7 @@ phone's own settings do. In the other languages it is named in that language and
 | **Server and networks** | **Ways**, **Server** (it opens **New chat** with **For advanced users** open), **Home server**, **Tor** (Android), **Nostr**{+,}{- and} **LoRa radio** (Android){+, **Matrix**, **XMPP** and **Nostr chats**}. See [Chat through a server](#relay), [Home server](#home-relay), [Through Tor](#tor), [Through Nostr](#nostr){+,}{- and} [Over a LoRa radio](#lora){+, [Matrix](#matrix), [XMPP](#xmpp) and [Chats with other Nostr apps](#nostr-chats)}. |
 [~] | **Phone and SMS** (Android) | **Phone**, the phone app's settings, the same as **Phone** → **Settings**. **SMS**, in parts: **Erevos as the SMS app**, **Find Erevos on a number**, **SMS when nothing else works**, **Names from your contacts**, **Archived, Spam and Trash**, **Spam filter**, **Blocked numbers**, **Taking an SMS back**, **Two SIMs** (only with two SIMs) and **New SMS**. See [Phone](#phone) and [SMS](#sms). |
 | **Data and devices** | **Backups**, **Backup pieces**, **Linked devices** and **Imported chats**. See [Backups](#backup), [Backup pieces with friends](#backup-pieces), [Linked devices](#devices) and [Imported chats](#import). |
-| **For testing** | **Server test** and **Radio test** (Android). See [The test screens](#tests). |
+| **For testing** | **Server test**, **Radio test** (Android) and **Log for testing**. See [The test screens](#tests). |
 
 ### Language
 
@@ -662,7 +662,7 @@ and the outing's own key keeps what it says to its members.
 A map kept on the phone shows where your contacts are when there is no internet: in live location and on an outing.
 **Settings** → **Server and networks** → **Maps without internet**, in the app on a phone.
 
-- **To get:** the maps Erevos's server offers, made from OpenStreetMap, with contour lines. **Get** fetches one in
+- **To get:** the maps Erevos's server offers, made from OpenStreetMap, with roads, paths, rivers, places and peaks, the names in your language where OpenStreetMap has them. **Get** fetches one in
   pieces; if it stops, **Get again** goes on from where it stopped. What comes is checked against the list, and
   deleted if it is not the map the list says.
 - **On mobile data** Erevos asks first, with the map's size: **Fetch now**, or **Wait for Wi-Fi**.
@@ -1598,6 +1598,9 @@ call goes over the phone company's network and is not encrypted{~, as a plain SM
   A space on another server registers with that server's key, which the UnifiedPush app sees: leave them off in a
   space you do not show. In ANONYMOUS and INVISIBLE, the UnifiedPush app connects to its server by itself, outside
   Tor, so that server sees this phone's internet address: Erevos says so before turning them on.
+  **Change the app**, there with two or more UnifiedPush apps on the phone (such as ntfy and NextPush), lets you pick
+  another without removing one: what was registered with the old app goes, this space registers with the new one at
+  once, and another space with them on moves to it as it next opens.
 - **The number on the icon:** with **Say a message came** on, when you leave Erevos with messages not read in the open
   space's chats and groups, the notice stays, without sound, and says how many, with those it tells of after; it goes
   while Erevos shows, and comes back as you leave it, until you have read them. Messages in a muted chat are not
@@ -4795,6 +4798,12 @@ Two screens under **Settings** → **For testing** are there to test the connect
 > With one phone you can still try a chat through the server: your chats and your **Hidden chats** each have their
 > own server queue and their own keys. Create both queues on the same server, tap **Share my contact link** in one and
 > copy it, then add it in the other, and write both ways. A chat's own link is refused as a contact.
+
+**Log for testing** keeps, when you turn it on, what Erevos does and the errors it meets, so that a fault can be found:
+never what a message or a file says, nor names, numbers, addresses or keys. It stays only on this phone, encrypted in
+the space where you turned it on, for 24 hours, and it notes only while that space is open, nothing while hidden chats
+are open; turned off, all of it is deleted. **Share** sends it, as text, to the app you pick, such as a chat with
+whoever looks into the fault.
 
 ## What is protected today {#privacy}
 

@@ -116,7 +116,7 @@ its files.
 
 Erevos+ has every feature of Erevos, plus the other networks (Erevos+ is not yet on macOS and Sailfish OS). Open a group to see it line by line, beside Erevos and Erevos Lite.
 
-Of 150 features: Erevos Lite 104, Erevos 134, Erevos+ 148.
+Of 151 features: Erevos Lite 105, Erevos 135, Erevos+ 149.
 
 <details><summary><b>Getting started and contacts</b></summary>
 
@@ -216,6 +216,7 @@ Of 150 features: Erevos Lite 104, Erevos 134, Erevos+ 148.
 | Your own server, and up to three home servers | ✓ | ✓ | ✓ |
 | «Delete me from everywhere» | ✓ | ✓ | ✓ |
 | Give Erevos to a nearby phone with no internet | ✓ | ✓ | ✓ |
+| Notifications while Erevos is closed, through a UnifiedPush app <sub>Android, e.g. ntfy; off unless you turn it on</sub> | ✓ | ✓ | ✓ |
 
 </details>
 

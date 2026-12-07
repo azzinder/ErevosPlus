@@ -373,7 +373,7 @@ inglese, come **Impostazioni · Settings**, così la trovi anche in una lingua c
 | **Server e reti** | **Vie**, **Server** (apre **Nuova chat** con **Per utenti esperti** aperto), **Server di casa**, **Tor** (Android), **Nostr**{+,}{- e} **Radio LoRa** (Android){+, **Matrix**, **XMPP** e **Chat Nostr**}. Vedi [Chat tramite un server](#relay), [Server di casa](#home-relay), [Tramite Tor](#tor), [Tramite Nostr](#nostr){+,}{- e} [Con una radio LoRa](#lora){+, [Matrix](#matrix), [XMPP](#xmpp) e [Chat con altre app Nostr](#nostr-chats)}. |
 [~] | **Telefono e SMS** (Android) | **Telefono**, le impostazioni dell’app Telefono, le stesse di **Telefono** → **Impostazioni**. **SMS**, in parti: **Erevos come app per gli SMS**, **Scopri Erevos dietro un numero**, **SMS quando nient’altro funziona**, **Nomi dai tuoi contatti**, **Archiviate, Spam e Cestino**, **Filtro antispam**, **Numeri bloccati**, **Annullare l’invio di un SMS**, **Due SIM** (solo con due SIM) e **Nuovo SMS**. Vedi [Telefono](#phone) e [SMS](#sms). |
 | **Dati e dispositivi** | **Backup**, **Pezzi del backup**, **Dispositivi collegati** e **Chat importate**. Vedi [Backup](#backup), [Pezzi del backup presso amici](#backup-pieces), [Dispositivi collegati](#devices) e [Chat importate](#import). |
-| **Per i test** | **Test del server** e **Test radio** (Android). Vedi [Le schermate di test](#tests). |
+| **Per i test** | **Test del server**, **Test radio** (Android) e **Registro per i test**. Vedi [Le schermate di test](#tests). |
 
 ### Lingua
 
@@ -710,7 +710,7 @@ chilometri, e la chiave propria dell’uscita tiene ciò che dice per i suoi mem
 Una mappa tenuta sul telefono mostra dove sono i tuoi contatti quando non c’è internet: nella posizione dal vivo e in
 un’uscita. **Impostazioni** → **Server e reti** → **Mappe senza internet**, nell’app su un telefono.
 
-- **Da scaricare:** le mappe che offre il server di Erevos, fatte da OpenStreetMap, con le curve di livello.
+- **Da scaricare:** le mappe che offre il server di Erevos, fatte da OpenStreetMap, con strade, sentieri, fiumi, luoghi e vette, i nomi nella tua lingua dove OpenStreetMap li ha.
   **Scarica** ne prende una a pezzi; se si ferma, **Scarica di nuovo** riprende da dove si era fermata. Ciò che arriva
   è controllato con l’elenco, e cancellato se non è la mappa che dice l’elenco.
 - **Con dati mobili** Erevos chiede prima, con la dimensione della mappa: **Scarica ora** o **Aspetta il Wi-Fi**.
@@ -1737,6 +1737,9 @@ computer non ce l’hanno.
   Uno spazio su un altro server si registra con la chiave di quel server, che l’app UnifiedPush vede: lasciale disattivate
   in uno spazio che non mostri. In ANONYMOUS e INVISIBLE, l’app UnifiedPush si collega da sola al suo server, fuori da Tor,
   quindi quel server vede l’indirizzo internet del telefono: Erevos lo dice prima di attivarle.
+  **Cambia app**, lì quando sul telefono ci sono due o più app UnifiedPush (come ntfy e NextPush), ti lascia sceglierne
+  un’altra senza disinstallarne nessuna: ciò che era registrato con la vecchia se ne va, questo spazio si registra subito
+  con la nuova, e un altro spazio che le ha attive passa a lei quando si riapre.
 - **Il numero sull’icona:** con **Avvisa dei nuovi messaggi** attivo, quando esci da Erevos con messaggi non letti
   nelle chat e nei gruppi dello spazio aperto, la notifica resta, senza suono, e dice quanti sono, con quelli che
   segnala dopo; se ne va mentre Erevos è visibile, e torna quando lo lasci, finché non li hai letti. Non conta i
@@ -5202,6 +5205,12 @@ Due schermate in **Impostazioni** → **Per i test** servono a provare i collega
 > ognuna la sua coda sul server e le sue chiavi. Crea entrambe le code sullo stesso server, tocca **Condividi il mio link
 > di contatto** in una e copialo, poi aggiungilo nell’altra, e scrivi in entrambe le direzioni. Il link della chat
 > stessa viene rifiutato come contatto.
+
+**Registro per i test** annota, quando lo attivi, cosa fa Erevos e gli errori che incontra, per poter trovare un guasto:
+mai cosa dice un messaggio o un file, né nomi, numeri, indirizzi o chiavi. Resta solo su questo telefono, cifrato nello
+spazio dove l’hai attivato, per 24 ore, e annota solo mentre quello spazio è aperto, niente mentre sono aperte chat
+nascoste; disattivato, viene eliminato tutto. **Condividi** lo invia, come testo, all’app che scegli, per esempio in una
+chat con chi cerca il guasto.
 
 ## Che cosa è protetto oggi {#privacy}
 

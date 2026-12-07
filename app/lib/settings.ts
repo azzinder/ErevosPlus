@@ -205,7 +205,7 @@ export const SETTINGS: SettingsGroup[] = [
       // Outings (lib/outing.ts): where each is with no internet, over LoRa and the phones nearby, SOS.
       { id: 'outing', title: mark('Outings'), detail: mark('Out with no internet: where each is, SOS, short texts'), href: '/outing', when: phoneUses('erevos') },
       // Maps kept on the phone, for live location and outings with no internet (lib/maps.ts).
-      { id: 'maps', title: mark('Maps without internet'), detail: mark('Maps kept on the phone, with contour lines'), href: '/maps', when: phoneUses('erevos') },
+      { id: 'maps', title: mark('Maps without internet'), detail: mark('Maps kept on the phone: roads, paths, peaks'), href: '/maps', when: phoneUses('erevos') },
     ],
   },
   {
@@ -257,6 +257,8 @@ export const SETTINGS: SettingsGroup[] = [
     items: [
       { id: 'relay-test', title: mark('Server test'), detail: mark('For testing a server'), href: '/relay', when: uses('erevos') },
       { id: 'radio-test', title: mark('Radio test'), detail: mark('For testing the nearby link'), href: '/radio', when: phoneUses('erevos') },
+      // The open space's log for testing (lib/debug-log.ts), in every build.
+      { id: 'debug-log', title: mark('Log for testing'), detail: mark('What Erevos does and its errors, to find a fault'), href: '/debug-log' },
     ],
   },
 ];

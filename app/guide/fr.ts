@@ -390,7 +390,7 @@ langue et en anglais, comme **Einstellungen · Settings**, pour qu’on les trou
 | **Serveur et réseaux** | **Voies**, **Serveur** (il ouvre **Nouvelle discussion** avec **Pour les utilisateurs avancés** ouvert), **Serveur d’attache**, **Tor** (Android), **Nostr**{+,}{- et} **Radio LoRa** (Android){+, **Matrix**, **XMPP** et **Discussions Nostr**}. Voir [Discuter par un serveur](#relay), [Serveur d’attache](#home-relay), [Par Tor](#tor), [Par Nostr](#nostr){+,}{- et} [Par une radio LoRa](#lora){+, [Matrix](#matrix), [XMPP](#xmpp) et [Discussions avec d’autres applis Nostr](#nostr-chats)}. |
 [~] | **Téléphone et SMS** (Android) | **Téléphone**, les réglages de l’app Téléphone, les mêmes que **Téléphone** → **Réglages**. **SMS**, en parties : **Erevos comme app SMS**, **Trouver Erevos derrière un numéro**, **SMS quand rien d’autre ne marche**, **Noms de tes contacts**, **Archivées, spam et corbeille**, **Filtre anti-spam**, **Numéros bloqués**, **Annuler l’envoi d’un SMS**, **Deux SIM** (seulement avec deux SIM) et **Nouveau SMS**. Voir [Téléphone](#phone) et [SMS](#sms). |
 | **Données et appareils** | **Sauvegardes**, **Morceaux de sauvegarde**, **Appareils associés** et **Discussions importées**. Voir [Sauvegardes](#backup), [Morceaux de sauvegarde chez des amis](#backup-pieces), [Appareils associés](#devices) et [Discussions importées](#import). |
-| **Pour les tests** | **Test du serveur** et **Test radio** (Android). Voir [Les écrans de test](#tests). |
+| **Pour les tests** | **Test du serveur**, **Test radio** (Android) et **Journal pour les tests**. Voir [Les écrans de test](#tests). |
 
 ### Langue
 
@@ -744,8 +744,7 @@ Une carte gardée sur le téléphone montre où sont tes contacts quand il n’y
 direct et pendant une sortie. **Réglages** → **Serveur et réseaux** → **Cartes sans internet**, dans l’app sur un
 téléphone.
 
-- **À récupérer :** les cartes que propose le serveur d’Erevos, faites à partir d’OpenStreetMap, avec les courbes de
-  niveau. **Obtenir** en télécharge une par morceaux ; si cela s’arrête, **Obtenir à nouveau** reprend là où cela
+- **À récupérer :** les cartes que propose le serveur d’Erevos, faites à partir d’OpenStreetMap, avec routes, sentiers, rivières, lieux et sommets, les noms dans ta langue là où OpenStreetMap les a. **Obtenir** en télécharge une par morceaux ; si cela s’arrête, **Obtenir à nouveau** reprend là où cela
   s’est arrêté. Ce qui arrive est vérifié avec la liste, et supprimé si ce n’est pas la carte que dit la liste.
 - **Sur données mobiles**, Erevos demande d’abord, avec la taille de la carte : **Récupérer maintenant** ou **Attendre
   le Wi-Fi**.
@@ -1828,6 +1827,9 @@ chiffré{~, pas plus qu’un SMS ordinaire}. Les discussions masquées et les or
   Un espace sur un autre serveur s’inscrit avec la clé de ce serveur, que l’app UnifiedPush voit : laisse-les désactivées
   dans un espace que tu ne montres pas. En ANONYMOUS et INVISIBLE, l’app UnifiedPush se connecte d’elle-même à son serveur,
   hors de Tor, donc ce serveur voit l’adresse internet du téléphone : Erevos le dit avant de les activer.
+  **Changer d’app**, là quand le téléphone a deux apps UnifiedPush ou plus (comme ntfy et NextPush), te laisse en
+  choisir une autre sans en désinstaller : ce qui était enregistré auprès de l’ancienne s’en va, cet espace s’enregistre
+  tout de suite auprès de la nouvelle, et un autre espace où elles sont activées passe à elle à sa prochaine ouverture.
 - **Le nombre sur l’icône :** avec **Signaler les nouveaux messages** activé, quand tu quittes Erevos avec des messages
   non lus dans les discussions et groupes de l’espace ouvert, la notification reste, sans son, et dit combien, avec ceux
   qu’elle signale ensuite ; elle part tant qu’Erevos est affiché, et revient quand tu le quittes, jusqu’à ce que tu les
@@ -5460,6 +5462,12 @@ Deux écrans sous **Réglages** → **Pour les tests** servent à tester les con
 > masquées** ont chacune leur propre file d’attente sur un serveur et leurs propres clés. Crée les deux files d’attente
 > sur le même serveur, appuie sur **Partager mon lien de contact** dans l’une et copie-le, puis ajoute-le dans l’autre,
 > et écris dans les deux sens. Le propre lien d’une discussion est refusé comme contact.
+
+**Journal pour les tests** note, quand tu l’actives, ce que fait Erevos et les erreurs qu’il rencontre, pour qu’on
+puisse trouver une panne : jamais ce que dit un message ou un fichier, ni noms, numéros, adresses ou clés. Il reste
+seulement sur ce téléphone, chiffré dans l’espace où tu l’as activé, pendant 24 heures, et il note seulement pendant que
+cet espace est ouvert, rien pendant que des discussions cachées sont ouvertes ; désactivé, tout est supprimé.
+**Partager** l’envoie, en texte, à l’app que tu choisis, par exemple dans une discussion avec qui cherche la panne.
 
 ## Ce qui est protégé aujourd’hui {#privacy}
 
