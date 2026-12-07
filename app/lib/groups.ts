@@ -214,6 +214,7 @@ type Said =
   | ({ t: 'text'; text: string; tag: string } & GroupParts)
   | { t: 'name'; name: string }
   | { t: 'call'; call: GroupCallSignal }
+  | { t: 'typing' }
   | { t: 'live'; live: Live }
   | ({ t: 'file'; file: FileOffer; tag: string; ms?: number } & GroupParts)
   | { t: 'renew'; kp: string }
@@ -254,6 +255,7 @@ function decodeSaid(bytes: Uint8Array): Said | null {
       const call = decodeGroupCall(v.call);
       if (call) return { t: 'call', call };
     }
+    if (v.t === 'typing') return { t: 'typing' };
     if (v.t === 'live') {
       const live = checkedLive(v.live);
       if (live) return { t: 'live', live };
@@ -354,6 +356,7 @@ export class Groups {
   private readonly listeners = new Set<() => void>();
   private readonly callListeners = new Set<(group: string, from: string, signal: GroupCallSignal) => void>();
   private readonly liveListeners = new Set<(group: string, from: string, live: Live) => void>();
+  private readonly typingListeners = new Set<(group: string, from: string) => void>();
   private readonly messageListeners = new Set<(group: string, named?: boolean) => void>();
   private readonly goneListeners = new Set<(group: string) => void>();
   private readonly outListeners = new Set<(group: string) => void>();
@@ -386,6 +389,14 @@ export class Groups {
     this.liveListeners.add(listener);
     return () => {
       this.liveListeners.delete(listener);
+    };
+  }
+
+  /** Calls `listener` as a member says they write in a group now (typing). Returns how to stop. */
+  onTyping(listener: (group: string, from: string) => void): () => void {
+    this.typingListeners.add(listener);
+    return () => {
+      this.typingListeners.delete(listener);
     };
   }
 
@@ -1056,6 +1067,31 @@ export class Groups {
     });
     const went = await Promise.all(packets.map((p) => transport.post(p.to, p.packet, 'quiet').then(() => true, () => false)));
     if (packets.length > 0 && !went.some(Boolean)) throw new Error('no member took it');
+  }
+
+  /**
+   * Says to members of a group that this phone writes there now (#123): only to those in `to` (the
+   * members shown online, lib/space-typing.ts), so a member away does not find their queue full of
+   * it; quiet, never kept to send again. Not in public groups, nor in one of more than
+   * GROUP_LIVE_MOST others, nor from a linked device that does not hold the groups. Says nothing,
+   * with no error, where it may not, or to no one. A member left out misses a generation of the
+   * group's keys, which MLS allows for far beyond what typing skips (its forward distance, 1024).
+   */
+  async typing(id: string, transport: GroupTransport, to: ReadonlySet<string>): Promise<void> {
+    if (to.size === 0) return;
+    const packets = await this.run(async () => {
+      if (this.through() || this.find(id)?.status !== 'in' || this.isPublic(id)) return [];
+      const members = (await this.membersIn(id)).filter((m) => !m.me && m.about);
+      if (members.length > GROUP_LIVE_MOST) return [];
+      const told = members.filter((m) => to.has(m.about!.id));
+      if (told.length === 0) return [];
+      const sealed = await core.group.seal(this.kept(), fromHex(id), encodeSaid({ t: 'typing' }));
+      await this.save({ ...this.data, state: toBase64(sealed.state) });
+      const out: { to: About; packet: Uint8Array }[] = [];
+      for (const m of told) out.push({ to: m.about!, packet: await this.sealFor(m.about!, sealed.message) });
+      return out;
+    });
+    await Promise.all(packets.map((p) => transport.post(p.to, p.packet, 'quiet').catch(() => undefined)));
   }
 
   /** Whether a group may have its group map: a group of this phone's, not public, of at most GROUP_LIVE_MOST others. */
@@ -1782,6 +1818,11 @@ export class Groups {
         // there in a public group, lib/public-groups.ts aboutAs), as `call` sends it (above).
         if ('to' in signal && signal.to !== ((await this.membersIn(id)).find((m) => m.me)?.about?.id ?? (await this.me()).id)) return;
         this.callListeners.forEach((listener) => listener(id, from, signal));
+        return;
+      }
+      if (said.t === 'typing') {
+        if (this.isPublic(id)) return;
+        this.typingListeners.forEach((listener) => listener(id, from));
         return;
       }
       if (said.t === 'live') {

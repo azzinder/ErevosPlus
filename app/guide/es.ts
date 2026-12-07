@@ -1211,7 +1211,15 @@ modos.
 
 Mientras escribes a un contacto que aparece en línea, su chat muestra **escribiendo…** bajo tu nombre durante unos
 segundos, y el tuyo bajo el suyo cuando escribe. Se dice como mucho cada pocos segundos, solo mientras aparece en línea,
-nunca a una solicitud de mensaje, y no en los grupos.
+nunca a una solicitud de mensaje. También en los grupos: el grupo muestra **Anna está escribiendo…** bajo su nombre,
+dicho a sus miembros del mismo modo, pero no en los grupos públicos ni en uno de más de 30 otros.
+
+En **SPEED**, mientras está abierto el chat de un contacto (o un grupo en el que está) y aparece en línea, un pequeño
+enlace propio va directamente entre los dos teléfonos, como una llamada, y **escribiendo…** va por él, así que el servidor
+nunca ve cuándo escribes; cada teléfono ve la dirección de internet del otro, como en una llamada. Hasta que se abre, y en
+ANONYMOUS e INVISIBLE, va como antes cifrado de extremo a extremo a través del servidor. **Avisar cuando escribo**, bajo
+**Última vez** en los detalles de un chat, lo apaga para todos los chats y grupos del espacio. Los chats ocultos, y sus grupos, lo dicen como estos,
+directamente también en **SPEED**, diga lo que diga el interruptor.
 
 **Por qué:** estar en línea solo se dice entre tú y un contacto cuyo chat está abierto, dentro del cifrado, así que el
 servidor no ve más que un mensaje de vez en cuando entre dos personas que hablan. La hora en que estuviste por última vez
@@ -1934,7 +1942,7 @@ añade o saca miembros.
   sigue aparecen encima: toca uno para poner su nombre entero. Un miembro nombrado así se entera del mensaje aunque
   haya silenciado el grupo. Solo cuentan los nombres enteros, así que **@Ana** no nombra a Ana María. Un Erevos de antes
   muestra solo las palabras y avisa como dicen los ajustes del grupo.
-- **Todavía no:** escribiendo y mensajes temporales en los grupos, y grupos a través de un teléfono cercano.
+- **Todavía no:** mensajes temporales en los grupos, y grupos a través de un teléfono cercano.
 
 ## Grupos públicos {#public-groups}
 
@@ -2331,7 +2339,8 @@ Ninguno de ellos ve lo que escribes o dices: eso sigue cifrado de extremo a extr
 
 **Lo que no cambia ninguna de ellas:**
 
-- Los chats ocultos, y los chats puestos en **Por Tor**, nunca se conectan directamente y siguen preguntando.
+- Los chats puestos en **Por Tor** nunca se conectan directamente y siguen preguntando. Los chats ocultos llaman y dicen
+  **escribiendo…** directamente también, como estos; sus otros avisos siguen preguntando.
 - Erevos sigue preguntando antes de abrir un enlace web o de mostrar la vista previa de un enlace, y antes de traer los
   mensajes de un teléfono a su lado desde un servidor que este teléfono no usa.
 - Tor desactivado en su propia pantalla deja el espacio en **ANONYMOUS**: nada se conecta directamente hasta que eliges

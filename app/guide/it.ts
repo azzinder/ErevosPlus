@@ -1209,7 +1209,15 @@ verso di loro quando apri e chiudi Erevos, quindi può capire quando lo fai: spe
 
 Mentre scrivi a un contatto che appare online, la sua chat mostra **sta scrivendo…** sotto il tuo nome per qualche
 secondo, e la tua sotto il suo quando scrive. Viene detto al massimo ogni pochi secondi, solo mentre appare online, mai
-a una richiesta di messaggio, e non nei gruppi.
+a una richiesta di messaggio. Anche nei gruppi: il gruppo mostra **Anna sta scrivendo…** sotto il suo nome, detto ai
+suoi membri allo stesso modo, ma non nei gruppi pubblici né in uno con più di 30 altri.
+
+In **SPEED**, mentre la chat di un contatto (o un gruppo in cui è) è aperta e risulta online, un piccolo collegamento a
+sé va direttamente tra i due telefoni, come una chiamata, e **sta scrivendo…** passa da lì, quindi il server non vede mai
+quando scrivi; ogni telefono vede l’indirizzo internet dell’altro, come in una chiamata. Finché non è aperto, e in
+ANONYMOUS e INVISIBLE, passa come prima crittografato end-to-end attraverso il server. **Dire quando scrivo**, sotto
+**Ultimo accesso** nei dettagli di una chat, lo spegne per tutte le chat e i gruppi dello spazio. Le chat nascoste, e i loro gruppi, lo dicono come
+queste, direttamente anche in **SPEED**, qualunque cosa dica l’interruttore.
 
 **Perché:** essere online viene detto solo tra te e un contatto la cui chat è aperta, dentro la crittografia, quindi
 il server non vede più di un messaggio ogni tanto tra due persone che parlano. L’ora del tuo ultimo accesso viaggia
@@ -1945,7 +1953,7 @@ solo l’admin aggiunge o rimuove membri.
   compaiono sopra: tocca uno per inserire il suo nome intero. Un membro nominato così viene avvisato del messaggio
   anche se ha silenziato il gruppo. Contano solo i nomi interi, quindi **@Anna** non nomina Anna Maria. Un Erevos di
   prima mostra solo le parole e avvisa come dicono le impostazioni del gruppo.
-- **Non ancora:** scrittura in corso e messaggi effimeri nei gruppi, e gruppi tramite un telefono vicino.
+- **Non ancora:** messaggi effimeri nei gruppi, e gruppi tramite un telefono vicino.
 
 ## Gruppi pubblici {#public-groups}
 
@@ -2347,7 +2355,8 @@ Nessuno di essi vede ciò che scrivi o dici: resta crittografato end-to-end.
 
 **Cosa non cambia nessuna delle tre:**
 
-- Le chat nascoste, e le chat impostate su **Tramite Tor**, non si collegano mai direttamente e continuano a chiedere.
+- Le chat impostate su **Tramite Tor** non si collegano mai direttamente e continuano a chiedere. Le chat nascoste
+  chiamano e dicono **sta scrivendo…** direttamente anche loro, come queste; gli altri avvisi continuano a chiedere.
 - Erevos continua a chiedere prima di aprire un link web o di mostrare l’anteprima di un link, e prima di portare i
   messaggi di un telefono accanto a questo da un server che questo telefono non usa.
 - Tor spento nella sua schermata lascia lo spazio in **ANONYMOUS**: niente si collega direttamente finché non scegli di
