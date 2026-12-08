@@ -224,4 +224,6 @@ export const outingsText: Record<string, string> = {
   'Someone invites you to {outing}': 'Κάποιος σε καλεί στην εκδρομή {outing}',
   'and {n} more outing': 'και {n} ακόμα εκδρομή',
   'and {n} more outings': 'και {n} ακόμα εκδρομές',
+  'Checking the map: {n}%': 'Έλεγχος του χάρτη: {n}%',
+  'heard, with no place': 'ακούγεται, χωρίς θέση',
 };

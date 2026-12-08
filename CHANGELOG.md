@@ -26,6 +26,18 @@ and 0.1.15 never came out.
   the top of the chats, with until when, or in red when an SOS is heard or yours goes; tapped, it opens the outing.
   At most two show there, an SOS first, then the nearest end, then invites; the rest in one line that opens
   Outings. Settings → Outings stays. `app/components/outing-row.tsx`, `app/app/index.tsx`, `app/app/outing.tsx`.
+- **A map of a gigabyte stayed at “992 MB of 992 MB”** (#127): once all of it came, its SHA-256 was taken again from
+  the whole file, decrypted piece by piece, in JavaScript, which took an older phone many minutes with nothing said,
+  and nothing while Erevos was in the background. A map fetched in one go is now hashed as it comes, with OpenSSL's
+  SHA-256 where the app has it (`app/lib/sha256-stream.ts`, shared with the update's check); one gone on with after a
+  cut is checked from the file as before, saying how far (“Checking the map: n%”), and **Stop** stops it. A map whose
+  last piece is shorter than the others no longer counts as not all fetched. `app/lib/map-store.ts`,
+  `app/lib/map-seal.ts`, `app/app/maps.tsx`.
+- **Outings without a place yet** (#126): a phone with no GPS fix sent nothing, so after 15 minutes the others were told
+  it was not heard; it now says "I am here" with no place each round, as often as a place would at the least, and the
+  others see "heard, with no place". The notices named a member who is a contact by a number (#4229); now by the
+  contact's name, as the Outings screen does. `app/lib/outing.ts` (HERE_NOWHERE), `app/lib/live-run.ts`,
+  `app/app/outing.tsx`.
 
 ## 3.1.0-rc.11 (2026-12-07)
 
