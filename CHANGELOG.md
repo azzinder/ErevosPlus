@@ -38,6 +38,52 @@ and 0.1.15 never came out.
   others see "heard, with no place". The notices named a member who is a contact by a number (#4229); now by the
   contact's name, as the Outings screen does. `app/lib/outing.ts` (HERE_NOWHERE), `app/lib/live-run.ts`,
   `app/app/outing.tsx`.
+- **Only an area of a map** (#128): beside a map, **Only an area** draws the server's map a piece at a time; the cross
+  is moved to where the owner goes, 25 to 150 km around it chosen, and only that square is fetched and kept, under a
+  name given, not the whole country (100 km around Litochoro instead of 992 MB of Greece). The phone reads the server
+  file's directories for those tiles alone and makes a PMTiles file of its own (one directory, the tiles as packed on
+  the server, fetched in few long ranges), kept encrypted as any map. Not gone on with when cut short. The server sees
+  which area was fetched; through Tor, not who. `app/lib/map-area.ts`, `app/app/map-area.tsx`,
+  `app/lib/map-store.ts` keepMade, `app/components/offline-map.tsx`.
+- **A reminder to back up** (#132): after 14 days with no backup, by hand or automatic, to a folder, a server or
+  Google Drive, the home screen says **Make a backup** with how many days; one tap opens Backups, **Not now** says it
+  again in three days. A phone just set up counts from its first look. Kept on the device, never in a space; not on a
+  linked device. `app/lib/backup-remind.ts`, `app/components/backup-banner.tsx`.
+- **I'm fine on a timer in an outing** (#129): under **I'm fine on a timer**, 30 minutes, 1 hour or 2 hours; ten
+  minutes before, a notice asks. Not said in time, the phone tells the others by itself, sealed with the outing's key
+  as all its packets: where it is, then a word they read as "did not say I'm fine", at an SOS's level over LoRa, three
+  rounds at most, kept in the leader's and the base's mailbox; their phones sound an alarm once and show it beside
+  the member, the last place on the map. I'm fine after, or the timer turned off, tells them so. Only on the phone
+  that set it, kept with the outing. `app/lib/outing.ts` (LATE, FINE, setCheck, imFine), `app/app/outing.tsx`,
+  `app/lib/live-run.ts`.
+- **The route of an outing** (#131): while an outing lasts, the phone keeps where it went, its own only, a point each
+  25 metres or 5 minutes, in a file of its own sealed with the space's key (lock/sealed-file.ts, paged as the others),
+  sent nowhere. When the outing ends, or the phone leaves it, a notice and Outings ask: **Keep it** keeps it under
+  **Kept routes**, drawn on the map, until deleted; **Delete it** deletes it. Not answered within 7 days, it is
+  deleted. Kept routes go with the space's backups. An outing's members heard with no place, or late, are forgotten
+  with it. `app/lib/outing-tracks.ts`, `app/lib/live-run.ts`, `app/app/outing.tsx`, `app/lock/backup.ts`.
+- **Maps from phone to phone in an outing** (#130): with no internet and no server, a member taps **Give the maps**;
+  the phone encrypts a copy of each of the outing's maps it has into chunks with a new random key (as a file is,
+  `keepFile`), listens on the fast channel the account's own devices use for large files on the same Wi-Fi
+  (ChunkChannel.kt, desktop/chunks.js, unchanged), and tells the other members, end-to-end encrypted as every outing
+  message, where it listens, a key for the outing's members alone, and each map's chunks and key. A member's phone
+  missing one of the maps the outing names brings it by itself, each chunk opened with its key, then keeps it as maps
+  are kept, checked against the SHA-256 the giver said, for the outing; the chunks are then deleted. Only from
+  members, only maps the outing names, only while it goes on; giving stops with the outing, or on **Stop giving**. Only
+  local addresses (10/8, 172.16/12, 192.168/16, 169.254/16) are told and taken, so no member can make a phone connect to
+  an address on the internet (which would show where it is, in Anonymous and Invisible too), and the giver tells none of
+  its mobile data or VPN. Neither side goes on without room: the giver for the copy and the taker for chunks and map,
+  each with 300 MB to spare; said so, with **Try again**. An area of a map is not ticked by itself for a new outing (its
+  name says where its middle is), and members are told it comes only from a member. `app/lib/outing-share.ts`,
+  `app/lib/outing-give.ts`, `app/lib/map-store.ts` keepMade, `app/app/outing.tsx`.
+- **Reminders from outside** (#115): **Remind me** on any message of an Erevos chat, as in the SMS, Matrix,
+  XMPP and Nostr chats, into Chat with myself with the name of the chat. A calendar file (.ics, RFC 5545) in a chat, or
+  shared to Erevos from another app, has **Add to reminders**: its events (at most 50, of a file up to 512 KB), each
+  with what, where and when it reminds (its earliest alarm before it, or when it starts; a time in a named zone taken as
+  the phone's own), added one by one or all, never one already past; read on the phone only, nothing sent. Words shared
+  in have **Remind me** above the chats. **+** → **Reminder** in a chat sends the contact a reminder as a calendar file
+  (what, when, a random UID), which reminds them only if they add it, in Erevos or in their calendar. `app/lib/ics.ts`,
+  `app/components/ics-sheet.tsx`, `app/app/chat.tsx`, `app/app/share.tsx`.
 
 ## 3.1.0-rc.11 (2026-12-07)
 

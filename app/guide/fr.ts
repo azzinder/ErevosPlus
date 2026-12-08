@@ -311,6 +311,14 @@ fichiers et messages vocaux, comme pour les discussions.
   rappeler, choisis une heure (**Dans 1 heure**, **Ce soir 20:00**, **Demain 09:00**, ou n’importe quel jour, heure et
   minute) et appuie sur **Me rappeler**. Il va dans Discussion avec moi-même, avec une cloche et son heure. Dans la
   discussion, **+** → **Me rappeler**, ou maintenir la flèche d’envoi, donne aussi une heure à la note que tu écris.
+- **De l’extérieur :** le menu d’un message a **Me rappeler** dans toute discussion. Un fichier de calendrier (.ics)
+  dans une discussion a **Ajouter aux rappels** : il montre ses événements, chacun avec le moment du rappel (sa première
+  alarme, ou quand il commence), à ajouter un par un ou avec **Tout ajouter** ; un événement déjà passé n’est pas
+  proposé. Des mots ou un fichier de calendrier partagés vers Erevos depuis une autre app ont **Me rappeler** ou
+  **Ajouter aux rappels** au-dessus des discussions. Un fichier de calendrier est lu sur le téléphone seulement, jamais
+  envoyé ailleurs. Dans une discussion, **+** → **Rappel** envoie au contact un rappel en fichier de calendrier : écris
+  quoi, choisis quand et appuie sur **Envoyer** ; il ne rappelle que si le contact l’ajoute, dans Erevos ou dans son
+  calendrier.
 - **À son heure**, sur Android, le téléphone montre une notification, **Reminder** (ou **3 reminders**) – « Open Chat
   with myself to read it », jamais ce que dit le rappel, même avec Erevos fermé et verrouillé ; quand tu appuies
   dessus, elle ouvre Discussion avec moi-même, après le mot de passe. Tant que tu n’as pas ouvert la discussion, le
@@ -711,6 +719,23 @@ SOS, textes courts, et un mot quand quelqu’un se perd ou s’éloigne. Sur And
   jamais ton nom, toutes les 5 minutes jusqu’à **Arrêter le SOS à tous**. N’importe qui peut le lire et il ne peut pas
   être repris ; ce n’est pas un service de secours, et peu l’entendront peut-être. Ce qui revient sur ce canal
   entre-temps s’affiche comme venant d’une radio inconnue, non chiffré, peut-être faux.
+- **« Je vais bien » avec minuteur :** dans la sortie, sous **« Je vais bien » avec minuteur**, choisis **30
+  minutes**, **1 heure** ou **2 heures**, et touche **Je vais bien** avant la fin du temps. Dix
+  minutes avant, une notification te le demande. Si tu ne le dis pas, ton téléphone prévient les autres de lui-même,
+  avec l’endroit où tu es, par LoRa aussi, et leurs téléphones sonnent comme une alarme ; à côté de toi, ils voient que
+  tu ne l’as pas dit, et ton dernier endroit est sur la carte. Toucher **Je vais bien** ensuite leur dit que tu vas
+  bien. Seulement sur ton téléphone ; **Désactivé** l’arrête.
+- **Le parcours :** tant qu’une sortie dure, ton téléphone garde où il est allé, son propre parcours seulement, chiffré
+  dans l’espace et envoyé nulle part. Quand la sortie se termine, ou que tu la quittes, Sorties demande s’il faut le
+  garder : **Le garder** le garde, chiffré, dans **Parcours gardés**, où **Afficher** le dessine sur la carte et
+  **Supprimer** le supprime ; **Supprimer** dans la question le supprime aussitôt. Sans réponse sous 7 jours, il est
+  supprimé. Les parcours gardés vont dans les sauvegardes de l’espace.
+- **Cartes de téléphone à téléphone :** là-bas sans internet, un membre qui a les cartes de la sortie touche **Donner
+  les cartes** à côté ; les autres sur le même Wi-Fi, ou sur le point d’accès de ce téléphone, prennent d’eux-mêmes
+  les cartes qui leur manquent, de téléphone à téléphone, sans serveur, chiffrées de bout en bout avec une clé pour
+  les seuls membres de la sortie, et chaque carte est vérifiée avant d’être gardée. Une carte venue ainsi est gardée
+  pour la sortie, comme une téléchargée pour elle. **Arrêter de donner** l’arrête ; cela s’arrête aussi à la fin de
+  la sortie. Sur Android et dans l’app de bureau.
 - **Textes courts :** jusqu’à 160 octets chacun (en grec, environ 80 lettres), avec des rapides : **Je vais bien**,
   **Attendez-moi**, **Je fais demi-tour**, **J'ai besoin d'aide**, **Ici**. Le **Prêts ?** du chef demande à tous, qui
   répondent d’un geste.
@@ -752,6 +777,10 @@ téléphone.
 
 - **À récupérer :** les cartes que propose le serveur d’Erevos, faites à partir d’OpenStreetMap, avec routes, sentiers, rivières, lieux et sommets, les noms dans ta langue là où OpenStreetMap les a. **Obtenir** en télécharge une par morceaux ; si cela s’arrête, **Obtenir à nouveau** reprend là où cela
   s’est arrêté. Ce qui arrive est vérifié avec la liste, et supprimé si ce n’est pas la carte que dit la liste.
+- **Seulement une zone :** **Seulement une zone** à côté d’une carte l’affiche depuis le serveur, morceau par morceau
+  : déplace-la jusqu’à ce que la croix soit là où tu vas, choisis de **25 km** à **150 km** autour, et **Combien ça
+  prend** donne la taille ; **Obtenir** télécharge et garde seulement ce carré, sous le nom que tu lui donnes, pas
+  tout le pays. Le serveur voit quelle zone tu télécharges ; via Tor, il ne voit pas qui. Interrompu, il recommence.
 - **Sur données mobiles**, Erevos demande d’abord, avec la taille de la carte : **Récupérer maintenant** ou **Attendre
   le Wi-Fi**.
 - **Par Tor :** la liste et les cartes arrivent par Tor, ainsi le serveur ne voit pas ton adresse internet (voir [Par
@@ -4237,6 +4266,10 @@ le ramener : sans sauvegarde, les discussions, les photos et les clés qu’il c
 est chiffrée avec un mot de passe à elle avant de quitter Erevos, si bien que l’endroit qui la garde n’en lit rien.
 
 [+] Le compte et les conversations de Session entrent dans une sauvegarde, chiffrés avec son mot de passe et celui du premier espace (une sauvegarde faite depuis un autre espace les tient tels que le premier espace les a gardés la dernière fois), et une restauration les ramène, chiffrés de nouveau sur le nouveau téléphone, dès que le premier espace s’ouvre ; un téléphone avec un autre compte Session garde le sien, et Erevos le dit ; ses photos et fichiers non, ils reviennent de Session tant qu’il les garde. L’historique de Signal y entre aussi, chiffré de la même façon : ses conversations et messages, sans leurs photos et fichiers, et pas son lien avec le compte, ses clés ni ses numéros de sécurité. Après une restauration, réinscrivez ou reliez de nouveau Signal ; dès que le premier espace s’ouvre, les anciens messages s’affichent dans leurs conversations à côté des nouveaux, en lecture seule. La connexion de Messenger y entre aussi, chiffrée de la même façon, jamais un mot de passe, et la connexion Telegram de chaque espace, chiffrée avec la clé de cet espace : après une restauration, ils sont de nouveau connectés, Messenger dès que le premier espace s’ouvre et Telegram dès que son espace s’ouvre, si le téléphone n’est pas connecté à un autre compte ; leurs conversations reviennent dans la mesure où chaque réseau les garde. Une connexion ainsi restaurée est celle de l’ancien téléphone : utilisez-la sur un seul téléphone, et sur l’ancien supprimez Erevos+ plutôt que de vous déconnecter, car s’y déconnecter déconnecte aussi le nouveau. Après la restauration, Erevos le dit une fois, à mesure que chaque connexion revient. Ce qu’Erevos garde d’eux y entre aussi : les notifications de chaque conversation, le choix de Tor et les clés du chiffrement ErevosGram.
+
+**Un rappel au bout de deux semaines :** sans sauvegarde depuis 14 jours, à la main ou automatique, l’écran d’accueil
+dit **Créer une sauvegarde**, avec combien de jours ; un geste ouvre Sauvegardes, **Pas maintenant** le redit dans trois
+jours. Pas sur un appareil lié.
 
 1. **Créer une sauvegarde :** sous **Créer une sauvegarde**, appuie sur **Dans un dossier**, choisis un dossier (sur
    le téléphone, une carte mémoire, ou une app cloud qui y montre ses dossiers ; sur un ordinateur, n’importe quel

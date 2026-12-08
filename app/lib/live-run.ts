@@ -13,8 +13,11 @@ import { hiddenLive, live, liveGroupOf, NET_EVERY, takenAt, type Mine } from './
 import { nearby } from './nearby';
 import { holdNearbyLinks } from './nearby-links';
 import { OUTING_CHANNEL, outingChannelOf, outings, type Outing } from './outing';
-import { closeMaps, openMaps } from './maps';
+import { closeMaps, keepGivenMap, keptMaps, mapSource, openMaps } from './maps';
+import { chunkChannel } from './chunk-channel';
+import { outingShare } from './outing-share';
 import { prepareOutingMaps } from './outing-maps-run';
+import { loadTracks, saveTracks, tracks, type Track } from './outing-tracks';
 import { lora, setRadioGps } from './radio';
 import { cameOver, tellContact } from './receiver';
 import type { Small } from './small-packet';
@@ -24,6 +27,7 @@ import { spaceGroupTransport, spaceGroups, spaceGroupsNow } from './space-groups
 import { followGroupMap, tellGroup } from './group-live';
 import { joinedWhileSharing } from './group-live-ask';
 import { canGroup } from './core';
+import { freeRoom } from './files';
 
 // Live location and the small packets of the space open (lib/live-place.ts, lib/small-way.ts), from
 // when it opens until it closes (app/_layout.tsx): what this phone shares, kept encrypted with the
@@ -200,6 +204,17 @@ export function startLiveRun(): () => void {
       notice('ready', outing, t('The leader asks: ready?'), false);
     } else if (what.kind === 'text') {
       notice('text', `${outing}: ${name}`, what.text ?? '', false);
+    } else if (what.kind === 'check') {
+      // I'm fine on a timer (#129): asked a while before; not said by then, the others are told.
+      Vibration.vibrate([0, 400, 200, 400], false);
+      notice('check', t("Say I'm fine in {outing}", { outing }), t('Within 10 minutes, or the others are told by themselves, with where you are.'), true);
+    } else if (what.kind === 'unchecked') {
+      notice('unchecked', t('{outing} was told', { outing }), t("You did not say I'm fine in time: the others were told, with where you are. Open the outing to say you are fine."), true);
+    } else if (what.kind === 'late') {
+      Vibration.vibrate([0, 600, 300, 600], false);
+      notice('late', t("{name} did not say I'm fine", { name }), t("{name} did not say I'm fine in time in {outing}. See where they were last on the outing's map.", { name, outing }), true);
+    } else if (what.kind === 'fine') {
+      notice('late', t('{name} is fine', { name }), t("{name} said I'm fine after all.", { name }), false);
     }
   };
   let holdLinks: (() => void) | null = null;
@@ -223,11 +238,58 @@ export function startLiveRun(): () => void {
     }
   };
   const stopOutings = outings.onChange(watchOutings);
+  // The routes of the outings (#131): this phone's own, sealed in the space, kept or deleted at the
+  // end on the owner's word. Kept at most each minute while they grow, and as the space closes.
+  let tracksDue: ReturnType<typeof setTimeout> | null = null;
+  let tracksNow: Track[] | null = null;
+  const saveTracksNow = () => {
+    tracksDue = null;
+    const all = tracksNow;
+    tracksNow = null;
+    if (all) void saveTracks(space, key, all).catch(() => undefined);
+  };
+  tracks.keep = (all) => {
+    if (stopped) return;
+    tracksNow = all;
+    tracksDue ??= setTimeout(saveTracksNow, 60_000);
+  };
+  tracks.asks = (track) => {
+    if (stopped) return;
+    try {
+      device?.outingAlarm?.(alarmIdOf(`route:${track.id}`), t('Keep the route of {outing}?', { outing: track.name }), t('Open Outings to keep it, encrypted, or delete it. Not answered within 7 days, it is deleted.'), t('Erevos: an outing'), false);
+    } catch {
+      // A build from before the notices.
+    }
+  };
+  void loadTracks(space, key)
+    .then((saved) => {
+      if (!stopped) tracks.load(saved);
+    })
+    .catch(() => undefined);
+  // Maps from phone to phone (#130): given by this phone while the outing goes on; brought from a
+  // member who gives them, those the outing names that are missing here.
+  outingShare.setWays({
+    channel: chunkChannel,
+    mapSource,
+    keepMap: (map, bytes, until, progress, stopped) => keepGivenMap(map, bytes, until, (got) => progress(got), stopped),
+    has: (id) => keptMaps().some((m) => m.id === id),
+    free: () => freeRoom(),
+  });
+  outings.gift = (outing, from, give) => {
+    if (!stopped) void outingShare.came(outing, from, give).catch(() => undefined);
+  };
+  const watchTracks = () => {
+    const going = new Set(outings.active().map((o) => o.id));
+    tracks.watch(going);
+    for (const id of outingShare.givingFor()) if (!going.has(id)) void outingShare.stopGiving(id);
+  };
+  const stopTracks = outings.onChange(watchTracks);
   // A cry for help goes again every half a minute, whether the phone moved or not.
   const outingTick = setInterval(() => {
     const here = outings.herePlace();
     if (here && outings.active().length > 0) outings.moved(here);
     else outings.tick();
+    watchTracks();
   }, 15_000);
 
   // The phone's place followed only while it shares, or is on an outing.
@@ -277,6 +339,7 @@ export function startLiveRun(): () => void {
     void live.moved(place);
     void hiddenLive.moved(place);
     outings.moved(place);
+    tracks.moved(outings.active(), place);
   });
   follow();
   // A share with no end asks each day whether it goes on: unanswered, it goes on, and asks again.
@@ -314,6 +377,14 @@ export function startLiveRun(): () => void {
     stopHidden();
     stopOutingsFollow();
     stopOutings();
+    stopTracks();
+    if (tracksDue) clearTimeout(tracksDue);
+    saveTracksNow();
+    tracks.keep = null;
+    tracks.asks = null;
+    tracks.clear();
+    outings.gift = null;
+    void outingShare.clear();
     clearInterval(outingTick);
     stopRadioWatch();
     stopKeys();

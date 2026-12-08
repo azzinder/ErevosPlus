@@ -298,6 +298,13 @@ foto, file e messaggi vocali, come per le chat.
   ricordarti, scegli un’ora (**Tra 1 ora**, **Stasera 20:00**, **Domani 09:00**, o qualsiasi giorno, ora e minuto) e
   tocca **Ricordamelo**. Va nella Chat con me stesso, con una campanella e la sua ora. Nella chat, **+** →
   **Ricordamelo**, o tenere premuta la freccia di invio, dà un’ora anche alla nota che scrivi.
+- **Da fuori:** il menu di un messaggio ha **Ricordamelo** in ogni chat. Un file di calendario (.ics) in una chat ha
+  **Aggiungi ai promemoria**: mostra i suoi eventi, ognuno con quando ricorda (il suo primo avviso, o quando inizia), da
+  aggiungere uno per uno o con **Aggiungi tutti**; uno già passato non è offerto. Parole o un file di calendario
+  condivisi con Erevos da un’altra app hanno **Ricordamelo** o **Aggiungi ai promemoria** sopra le chat. Un file di
+  calendario è letto solo sul telefono, mai inviato altrove. In una chat, **+** → **Promemoria** invia al contatto un
+  promemoria come file di calendario: scrivi cosa, scegli quando e tocca **Invia**; ricorda solo se il contatto lo
+  aggiunge, in Erevos o nel suo calendario.
 - **All’ora stabilita**, su Android, il telefono mostra una notifica, **Reminder** (o **3 reminders**) – «Open Chat
   with myself to read it», mai quello che dice, anche con Erevos chiuso e bloccato; se la tocchi, apre la Chat con me
   stesso, dopo la password. Finché non apri la chat, il promemoria appare sulla sua riga in cima alle chat, con un
@@ -680,6 +687,22 @@ LoRa](#lora)).
   ogni 5 minuti fino a **Ferma l’SOS a tutti**. Chiunque può leggerlo e non si può ritirare; non è un servizio di
   soccorso, e forse lo sentono in pochi. Ciò che torna su quel canale nel frattempo appare come da una radio
   sconosciuta, non cifrato, forse non vero.
+- **«Sto bene» con timer:** nell’uscita, sotto **«Sto bene» con timer**, scegli **30 minuti**, **1 ora** o
+  **2 ore**, e tocca **Sto bene** prima che scada il tempo. Dieci minuti prima, una notifica te lo chiede. Se non
+  lo dici, il tuo telefono avvisa gli altri da solo, con dove sei, anche via LoRa, e i loro telefoni suonano come una
+  sveglia; accanto a te vedono che non l’hai detto, e il tuo ultimo posto è sulla mappa. Toccare **Sto bene** dopo dice
+  loro che stai bene. Solo sul tuo telefono; **Disattivato** lo ferma.
+- **Il percorso:** finché dura un’uscita, il tuo telefono tiene dov’è andato, solo il proprio percorso, cifrato nello
+  spazio e non inviato da nessuna parte. Quando l’uscita finisce, o la lasci, Uscite chiede se tenerlo: **Tienilo** lo
+  tiene, cifrato, in **Percorsi tenuti**, dove **Mostra** lo disegna sulla mappa ed **Elimina** lo elimina; **Elimina**
+  nella domanda lo elimina subito. Senza risposta entro 7 giorni, viene eliminato. I percorsi tenuti vanno nei backup
+  dello spazio.
+- **Mappe da telefono a telefono:** là fuori senza internet, un membro che ha le mappe dell’uscita tocca **Dai le
+  mappe** accanto; gli altri sulla stessa Wi-Fi, o sull’hotspot di quel telefono, prendono da soli le mappe che
+  mancano loro, da telefono a telefono, senza server, cifrate end-to-end con una chiave solo per i membri
+  dell’uscita, e ogni mappa è controllata prima di essere tenuta. Una mappa arrivata così è tenuta per l’uscita, come
+  una scaricata per essa. **Smetti di dare** la ferma; si ferma anche alla fine dell’uscita. Su Android e nell’app
+  desktop.
 - **Testi brevi:** fino a 160 byte ciascuno (in greco, circa 80 lettere), con quelli rapidi: **Sto bene**,
   **Aspettatemi**, **Torno indietro**, **Ho bisogno di aiuto**, **Qui**. Il **Pronti?** del capo chiede a tutti, che
   rispondono con un tocco.
@@ -719,6 +742,10 @@ un’uscita. **Impostazioni** → **Server e reti** → **Mappe senza internet**
 - **Da scaricare:** le mappe che offre il server di Erevos, fatte da OpenStreetMap, con strade, sentieri, fiumi, luoghi e vette, i nomi nella tua lingua dove OpenStreetMap li ha.
   **Scarica** ne prende una a pezzi; se si ferma, **Scarica di nuovo** riprende da dove si era fermata. Ciò che arriva
   è controllato con l’elenco, e cancellato se non è la mappa che dice l’elenco.
+- **Solo una zona:** **Solo una zona** accanto a una mappa la mostra dal server, un pezzo alla volta: spostala finché
+  la croce è dove vai, scegli da **25 km** a **150 km** intorno, e **Quanto spazio serve** dice la dimensione;
+  **Scarica** scarica e tiene solo quel quadrato, con il nome che gli dai, non tutto il paese. Il server vede quale
+  zona scarichi; tramite Tor non vede chi. Se si interrompe, ricomincia.
 - **Con dati mobili** Erevos chiede prima, con la dimensione della mappa: **Scarica ora** o **Aspetta il Wi-Fi**.
 - **Tramite Tor:** l’elenco e le mappe arrivano tramite Tor, così il server non vede il tuo indirizzo internet (vedi
   [Tramite Tor](#tor)). In ANONYMOUS e INVISIBLE sempre.
@@ -4053,6 +4080,10 @@ indietro: senza un backup, le chat, le foto e le chiavi che contiene se ne vanno
 una password tutta sua prima di lasciare Erevos, così il posto che lo conserva non ne legge nulla.
 
 [+] L’account e le chat di Session entrano in un backup, cifrati con la sua password e con quella del primo spazio (un backup fatto da un altro spazio li tiene come il primo spazio li ha conservati l’ultima volta), e un ripristino li riporta, cifrati di nuovo sul nuovo telefono, appena si apre il primo spazio; un telefono con un altro account Session tiene il suo, ed Erevos lo dice; le sue foto e i suoi file no, tornano da Session finché li conserva. Entra anche la cronologia di Signal, cifrata allo stesso modo: le sue chat e i messaggi, senza le loro foto e i loro file, e non il suo collegamento all’account, le sue chiavi o i suoi numeri di sicurezza. Dopo un ripristino, registra o collega di nuovo Signal; appena si apre il primo spazio, i vecchi messaggi si vedono nelle loro chat accanto ai nuovi, in sola lettura. Entra anche l’accesso di Messenger, cifrato allo stesso modo, mai una password, e l’accesso Telegram di ogni spazio, cifrato con la chiave di quello spazio: dopo un ripristino hanno di nuovo l’accesso, Messenger appena si apre il primo spazio e Telegram appena si apre il suo spazio, se il telefono non ha l’accesso a un altro account; le loro chat tornano per quanto ciascuna rete le conserva. Un accesso ripristinato così è quello del vecchio telefono: usalo su un solo telefono, e sul vecchio elimina Erevos+ invece di uscire dall’account, perché uscire lì fa uscire anche il nuovo. Dopo il ripristino Erevos lo dice una volta, man mano che ogni accesso torna. Ciò che Erevos tiene di loro entra anch’esso: le notifiche di ogni chat, la scelta di Tor e le chiavi della cifratura ErevosGram.
+
+**Un promemoria dopo due settimane:** senza backup da 14 giorni, a mano o automatico, la schermata iniziale dice **Crea
+un backup**, con quanti giorni; un tocco apre Backup, **Non ora** lo ripete tra tre giorni. Non su un dispositivo
+collegato.
 
 1. **Crea un backup:** sotto **Crea un backup**, tocca **In una cartella**, scegli una cartella (sul telefono, su una
    scheda di memoria, o in un’app cloud che vi mostra le sue cartelle; su un computer, qualsiasi cartella), scrivi due

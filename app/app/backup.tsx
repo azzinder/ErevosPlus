@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
+import { backupMade } from "../lib/backup-remind";
 import * as Linking from "expo-linking";
 import { useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -684,7 +685,10 @@ export default function Backups() {
       setChecks(await loadChecks());
       if (!sent) return;
       if (sent.error) say(t("Not sent. {error}", { error: sent.error }), true);
-      else say(t("Sent a backup to {server}.", { server: cloudLabel(sent) }));
+      else {
+        void backupMade();
+        say(t("Sent a backup to {server}.", { server: cloudLabel(sent) }));
+      }
     } catch (error) {
       say(errorText(error), true);
     } finally {
@@ -1323,6 +1327,7 @@ export default function Backups() {
               percent: null,
             }),
         });
+        void backupMade();
         say(
           [
             parts > 0
@@ -1412,6 +1417,7 @@ export default function Backups() {
         const total = spaceText(size + named.reduce((sum, part) => sum + part.size, 0));
         made.making({ step: t("Checking the backup…"), percent: null });
         const checked = await checkSentBackup(sent, named, size);
+        void backupMade();
         say(
           [
             named.length > 0

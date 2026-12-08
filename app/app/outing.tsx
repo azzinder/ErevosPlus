@@ -15,10 +15,12 @@ import { locale, mark, plural, t } from '../lib/i18n';
 import { compassPoint, distanceTo } from '../lib/live-place';
 import { CHAT_AIR } from '../lib/lora';
 import { fileSize } from '../lib/attachments';
-import { keptMaps, mapName } from '../lib/maps';
+import { isAreaId, keptMaps, mapName } from '../lib/maps';
 import { fetchOutingMaps, onOutingMapsChange, outingMapsOf, prepareOutingMaps } from '../lib/outing-maps-run';
 import { MAX_SMALL_TEXT } from '../lib/small-packet';
-import { fitBytes, outings, QUICK, READY_ASK, READY_SAID, type Outing } from '../lib/outing';
+import { outingShare } from '../lib/outing-share';
+import { thinned, trackLength, tracks, type Track } from '../lib/outing-tracks';
+import { CHECK_MINUTES, fitBytes, outings, QUICK, READY_ASK, READY_SAID, type Outing } from '../lib/outing';
 import { utf8Encode } from '../lib/crypto';
 import { lora } from '../lib/radio';
 import { spaceChatsNow } from '../lib/space-chats';
@@ -29,7 +31,8 @@ import { useColors } from '../theme/context';
 // components/outing-row.tsx; Settings → Server and networks; lib/outing.ts): those going on and the invites; a new
 // one, its leader choosing who, for how long, the maps and how far is too far; and one open: where
 // each is, on the map and in words, who is lost or far, SOS (held down), its texts and quick
-// replies, Ready?, more time, the base's phone, and how much of the radio's air is used.
+// replies, Ready?, more time, the base's phone, how much of the radio's air is used, and I'm fine
+// on a timer (#129); and, once one ended, its route on this phone, kept or deleted (#131).
 
 const LENGTHS = [2 * 60, 4 * 60, 8 * 60, 24 * 60, 3 * 24 * 60];
 const FARS = [0, 500, 1000, 3000];
@@ -49,10 +52,14 @@ function useTick() {
   const [now, setNow] = useState(Date.now());
   useEffect(() => {
     const stop = outings.onChange(() => setNow(Date.now()));
+    const stopTracks = tracks.onChange(() => setNow(Date.now()));
+    const stopShare = outingShare.onChange(() => setNow(Date.now()));
     const stopRadio = lora.onChange(() => setNow(Date.now()));
     const tick = setInterval(() => setNow(Date.now()), 15_000);
     return () => {
       stop();
+      stopTracks();
+      stopShare();
       stopRadio();
       clearInterval(tick);
     };
@@ -68,7 +75,8 @@ function NewOuting({ onMade }: { onMade: (id: string) => void }) {
   const [name, setName] = useState('');
   const [minutes, setMinutes] = useState(8 * 60);
   const [who, setWho] = useState<string[]>([]);
-  const [maps, setMaps] = useState<string[]>(() => keptMaps().map((m) => m.id));
+  // Every map kept, but not an area: its name says where its middle is (home, say), so it goes to the invited only when chosen.
+  const [maps, setMaps] = useState<string[]>(() => keptMaps().filter((m) => !isAreaId(m.id)).map((m) => m.id));
   const [far, setFar] = useState(1000);
   const [busy, setBusy] = useState(false);
   const contacts = contactsNow();
@@ -235,17 +243,20 @@ function OutingMaps({ outing }: { outing: Outing }) {
   if (!state) return null;
   if (state.kind === 'ready') return <Text variant="caption" tone="muted">{t('Map: ready on the phone')}</Text>;
   if (state.kind === 'fetching') return <Text variant="caption" tone="muted">{t('Map: coming, {got} of {size}', { got: fileSize(state.got), size: fileSize(state.of) })}</Text>;
+  const areaMissing = outing.maps.some((id) => isAreaId(id) && !keptMaps().some((m) => m.id === id));
   const said =
     state.why === 'hidden'
       ? t('Map: missing. Hidden chats do not fetch maps: get it in the space.')
       : state.why === 'room'
         ? t('Map: missing, {size}, and the phone has not that much room free.', { size: fileSize(state.size) })
         : state.why === 'none'
-          ? t('Map: missing. The server did not give it now.')
+          ? areaMissing
+            ? t('Map: missing. An area of a map is not on the server: a member who has it gives it with Give the maps, on the same Wi-Fi or hotspot.')
+            : t('Map: missing. The server did not give it now.')
           : state.why === 'large'
             ? t('Map: missing, {size}: more than is fetched by itself.', { size: fileSize(state.size) })
             : t('Map: missing, {size}. It comes by itself on Wi-Fi.', { size: fileSize(state.size) });
-  const can = state.why === 'data' || state.why === 'large' || state.why === 'none';
+  const can = state.why === 'data' || state.why === 'large' || (state.why === 'none' && !areaMissing);
   // Some of its maps here, not all: how many, so a partial map is never taken for the whole.
   const part = state.have !== undefined && state.need !== undefined ? t('{have} of {need} maps on the phone.', { have: state.have, need: state.need }) + ' ' : '';
   return (
@@ -267,6 +278,66 @@ function OutingMaps({ outing }: { outing: Outing }) {
         />
       ) : null}
     </Row>
+  );
+}
+
+// Maps from phone to phone (#130): this phone gives the outing's maps it has to the others on the
+// same Wi-Fi or hotspot; those coming here from a member say how far they are.
+function MapsNearby({ outing, nameOf }: { outing: Outing; nameOf: (m: number) => string }) {
+  const colors = useColors();
+  const [busy, setBusy] = useState(false);
+  const [said, setSaid] = useState<string | null>(null);
+  const mine = keptMaps().filter((m) => outing.maps.includes(m.id));
+  const others = outing.roster.some((m) => m.i && m.m !== outing.me);
+  const coming = outing.maps.map((id) => ({ id, coming: outingShare.comingOf(id) })).filter((c) => c.coming !== null);
+  const giving = outingShare.givesFor(outing.id);
+  return (
+    <>
+      {coming.map(({ id, coming: c }) => (
+        <Text key={id} variant="caption" style={c!.failed ? { color: colors.danger } : undefined}>
+          {c!.failed
+            ? c!.room
+              ? t('The map from {name} needs {size} free on this phone: make room, and try again.', { name: nameOf(c!.from), size: fileSize(2 * c!.of) })
+              : t('The map from {name} did not come: are you both on the same Wi-Fi or hotspot?', { name: nameOf(c!.from) })
+            : t('Map: coming from {name}, nearby, {got} of {size}', { name: nameOf(c!.from), got: fileSize(c!.got), size: fileSize(c!.of) })}
+        </Text>
+      ))}
+      {coming.some(({ coming: c }) => c!.failed) && outingShare.canAgain(outing.id) ? (
+        <Button compact kind="secondary" title={t('Try again')} onPress={() => void outingShare.again(outing.id).catch(() => undefined)} />
+      ) : null}
+      {mine.length > 0 && others ? (
+        <Row wrap>
+          <Text variant="caption" tone="muted" style={{ flex: 1 }}>
+            {said ?? (giving ? t('The others on the same Wi-Fi or hotspot take the maps they lack by themselves.') : t('No internet? Give your maps to the others on the same Wi-Fi, or on your hotspot.'))}
+          </Text>
+          <Button
+            compact
+            kind="secondary"
+            disabled={busy}
+            title={busy ? t('Making them ready…') : giving ? t('Stop giving') : t('Give the maps')}
+            onPress={() => {
+              if (giving) {
+                setSaid(null);
+                void outingShare.stopGiving(outing.id);
+                return;
+              }
+              setBusy(true);
+              setSaid(null);
+              void outingShare
+                .give(outing, mine)
+                .then(async (given) => {
+                  if (given === 'wifi') setSaid(t('Not on a Wi-Fi or hotspot: turn on your hotspot, have the others join it, and try again.'));
+                  else if (given === 'room') setSaid(t('No room on this phone to make the maps ready: each takes its size again while you give it.'));
+                  else if (given === 'channel') setSaid(t('This device cannot give maps.'));
+                  else if (given !== 'none') await outings.tellGive(outing.id, given);
+                })
+                .catch(() => setSaid(t('The maps could not be made ready.')))
+                .finally(() => setBusy(false));
+            }}
+          />
+        </Row>
+      ) : null}
+    </>
   );
 }
 
@@ -293,6 +364,41 @@ function OutingReady({ now }: { now: number }) {
         {hereLine}
       </Text>
     </>
+  );
+}
+
+// I'm fine on a timer (#129): this phone's own; not said in time, the others are told by themselves.
+function CheckCard({ outing, now }: { outing: Outing; now: number }) {
+  const colors = useColors();
+  const check = outings.checkOf(outing.id);
+  const minutesText = (m: number) => (m < 60 ? plural(m, '{n} minute', '{n} minutes') : plural(m / 60, '{n} hour', '{n} hours'));
+  return (
+    <Card style={check?.late ? { borderColor: colors.danger, borderWidth: 2 } : undefined}>
+      <Text variant="bodyStrong">{t("I'm fine on a timer")}</Text>
+      {check ? (
+        <>
+          {check.late ? (
+            <Text style={{ color: colors.danger }}>{t("The others were told you did not say I'm fine, with where you are.")}</Text>
+          ) : (
+            <Text tone="muted">{t('Next by {time}', { time: timeText(Math.max(check.due, now)) })}</Text>
+          )}
+          <Button title={t("I'm fine")} onPress={() => outings.imFine(outing.id)} />
+        </>
+      ) : (
+        <Text variant="caption" tone="muted">
+          {t("Say I'm fine before the time runs out; if you do not, the others are told by themselves, with where you are, over LoRa too.")}
+        </Text>
+      )}
+      <Row wrap>
+        <Chip label={t('Off')} selected={!check} onPress={() => outings.setCheck(outing.id, 0)} />
+        {CHECK_MINUTES.map((m) => (
+          <Chip key={m} label={minutesText(m)} selected={check?.minutes === m} onPress={() => outings.setCheck(outing.id, m)} />
+        ))}
+      </Row>
+      <Text variant="caption" tone="muted">
+        {t('It counts on this phone while Erevos runs with this space open, in the background too. With Erevos closed, no one is told.')}
+      </Text>
+    </Card>
   );
 }
 
@@ -328,6 +434,10 @@ function OpenOuting({ outing, now, onClose }: { outing: Outing; now: number; onC
       </Row>
       <Text tone="muted">{t('Until {time}', { time: timeText(outing.until) })}</Text>
       <OutingMaps outing={outing} />
+      <MapsNearby outing={outing} nameOf={nameOf} />
+      <Text variant="caption" tone="muted">
+        {t('While the outing goes on, this phone keeps where it went, encrypted here and sent nowhere. At the end you keep the route or delete it.')}
+      </Text>
       <OutingReady now={now} />
       {sos.map((s) => (
         <Card key={`${s.from}`} style={{ borderColor: colors.danger, borderWidth: 2 }}>
@@ -341,6 +451,7 @@ function OpenOuting({ outing, now, onClose }: { outing: Outing; now: number; onC
         </Card>
       ))}
       <SosButton outing={outing} />
+      <CheckCard outing={outing} now={now} />
       {askedByLeader ? (
         <Card>
           <Text variant="bodyStrong">{t('The leader asks: ready?')}</Text>
@@ -351,12 +462,13 @@ function OpenOuting({ outing, now, onClose }: { outing: Outing; now: number; onC
       {here ? <MapOfferLine lat={here.lat} lon={here.lon} /> : null}
       <Card>
         {members.length === 0 ? <Text tone="muted">{t('No one has said they are in yet.')}</Text> : null}
-        {members.map(({ member, heard, lost, far, metres, heardMe, nowhere }) => (
+        {members.map(({ member, heard, lost, far, metres, heardMe, nowhere, late }) => (
           <View key={member.m}>
             <Text variant="bodyStrong">
               {nameOf(member.m)}
               {leader && askedReady && ready.has(member.m) ? ` · ${t('ready')}` : ''}
             </Text>
+            {late !== null ? <Text style={{ color: colors.danger }}>{t("Did not say I'm fine in time: where they were last is on the map.")}</Text> : null}
             <Text tone={lost || far ? undefined : 'muted'} style={lost || far ? { color: colors.danger } : undefined}>
               {nowhere !== null
                 ? [
@@ -483,6 +595,76 @@ function OpenOuting({ outing, now, onClose }: { outing: Outing; now: number; onC
   );
 }
 
+const dayText = (at: number) => new Date(at).toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' });
+
+// A route on the map: where this phone went, thinned to what is drawn, its start and its end marked.
+function RouteMap({ track }: { track: Track }) {
+  const colors = useColors();
+  const drawn = thinned(track.points, 300);
+  const first = drawn[0];
+  const last = drawn[drawn.length - 1];
+  const points: MapPoint[] = drawn.map(([lat, lon]) => ({ lat, lon, color: colors.primary, faint: true }));
+  if (first) points.push({ lat: first[0], lon: first[1], color: colors.success, label: '1' });
+  if (last && last !== first) points.push({ lat: last[0], lon: last[1], color: colors.danger, label: '2' });
+  return <OfflineMap points={points} height={240} />;
+}
+
+// The routes of outings that ended (#131): each waits for a word, keep or delete; those kept after.
+function Routes() {
+  const [shown, setShown] = useState<string | null>(null);
+  const asking = tracks.asking();
+  const kept = tracks.kept();
+  const line = (track: Track) => `${distanceText(trackLength(track.points))} · ${dayText(track.from)}`;
+  return (
+    <>
+      {asking.map((track) => (
+        <Card key={track.id}>
+          <Text variant="bodyStrong">{t('The route of {outing}', { outing: track.name })}</Text>
+          <Text tone="muted">{line(track)}</Text>
+          <RouteMap track={track} />
+          <Text variant="caption" tone="muted">
+            {t('Where this phone went, sealed in this space and sent nowhere. Not answered within 7 days, it is deleted.')}
+          </Text>
+          <Row wrap>
+            <Button title={t('Keep it')} onPress={() => tracks.choose(track.id, true)} />
+            <Button kind="secondary" title={t('Delete it')} onPress={() => tracks.choose(track.id, false)} />
+          </Row>
+        </Card>
+      ))}
+      {kept.length > 0 ? (
+        <Card>
+          <Text variant="bodyStrong">{t('Kept routes')}</Text>
+          {kept.map((track) => (
+            <View key={track.id}>
+              <Row>
+                <View style={{ flex: 1 }}>
+                  <Text>{track.name}</Text>
+                  <Text variant="caption" tone="muted">
+                    {line(track)}
+                  </Text>
+                </View>
+                <Button compact kind="secondary" title={shown === track.id ? t('Hide') : t('Show')} onPress={() => setShown(shown === track.id ? null : track.id)} />
+                <Button
+                  compact
+                  kind="secondary"
+                  title={t('Delete')}
+                  onPress={() =>
+                    ask(t('Delete the route?'), t('It cannot be brought back.'), [
+                      { text: t('Cancel'), style: 'cancel' },
+                      { text: t('Delete'), style: 'destructive', onPress: () => tracks.remove(track.id) },
+                    ])
+                  }
+                />
+              </Row>
+              {shown === track.id ? <RouteMap track={track} /> : null}
+            </View>
+          ))}
+        </Card>
+      ) : null}
+    </>
+  );
+}
+
 export default function OutingScreen() {
   const now = useTick();
   const colors = useColors();
@@ -511,7 +693,10 @@ export default function OutingScreen() {
         <Card key={o.id}>
           <Text variant="bodyStrong">{t('{name} invites you to {outing}', { name: contacts.find((c) => c.identity === o.leader)?.name || o.leader.slice(0, 8), outing: o.name })}</Text>
           <Text tone="muted">{t('Until {time}', { time: timeText(o.until) })}</Text>
-          {o.maps.some((id) => !keptMaps().some((m) => m.id === id)) ? <Text variant="caption" tone="muted">{t('It uses maps this phone does not have yet: get them in Maps without internet.')}</Text> : null}
+          {o.maps.some((id) => !isAreaId(id) && !keptMaps().some((m) => m.id === id)) ? <Text variant="caption" tone="muted">{t('It uses maps this phone does not have yet: get them in Maps without internet.')}</Text> : null}
+          {o.maps.some((id) => isAreaId(id) && !keptMaps().some((m) => m.id === id)) ? (
+            <Text variant="caption" tone="muted">{t('It uses an area of a map that only a member can give: once you are in, on the same Wi-Fi or hotspot, Give the maps on their phone brings it.')}</Text>
+          ) : null}
           <Row wrap>
             <Button
               title={t("I'm in")}
@@ -540,6 +725,7 @@ export default function OutingScreen() {
           )}
         </Card>
       ))}
+      <Routes />
       {making ? (
         <NewOuting
           onMade={(id) => {

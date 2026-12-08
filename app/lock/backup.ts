@@ -34,6 +34,7 @@ import { markRestore, phoneId, thisPhone } from './restored';
 import { holdPages, POCKETS } from './sealed-file';
 import { FILE as SMS, ORDER_FILE as SMS_ORDER, smsDataChanged } from './sms-data';
 import { FILE as STARS } from './stars-data';
+import { FILE as TRACKS } from '../lib/outing-tracks';
 import { FILE as STICKERS } from './sticker-data';
 import { FILE as SYNC } from './sync-data';
 import { PREFIX as AVATAR } from './avatar-photos';
@@ -257,8 +258,9 @@ const STAYS_UNSAID = [CAMERA_OPEN_KEY];
 // place's, as last kept there (lock/telegram-sign-in.ts): a restored one is signed in to Telegram
 // again with it, and its chats come again from Telegram, its encrypted ones as they were.
 // And Erevos+'s Session account, Signal's history and Messenger's sign-in, sealed with the first
-// space's key (lock/networks-backup-data.ts).
-const TEXT_FILES = [E2E, HISTORY, ARCHIVE, GROUPS, PUBLIC_GROUPS, SMS_ORDER, CHAT_LIST, CONTACTS, STICKERS, MYSELF, MATRIX, XMPP, NOSTR_DM, NOSTR_PIECES, COLLECTION, STARS, TELEGRAM, MSG_OWN, NETWORKS, TELEGRAM_SIGN_IN];
+// space's key (lock/networks-backup-data.ts). And the routes of outings, kept or waiting for a word
+// (lib/outing-tracks.ts).
+const TEXT_FILES = [E2E, HISTORY, ARCHIVE, GROUPS, PUBLIC_GROUPS, SMS_ORDER, CHAT_LIST, CONTACTS, STICKERS, MYSELF, MATRIX, XMPP, NOSTR_DM, NOSTR_PIECES, COLLECTION, STARS, TELEGRAM, MSG_OWN, NETWORKS, TELEGRAM_SIGN_IN, TRACKS];
 // The sealed files no backup holds, whose values may lie in pages too: the linked devices and the
 // account's log (lock/devices-data.ts, lock/sync-data.ts). Restoring deletes every page the backup
 // does not hold, theirs among them, so they go with their pages: a restored space links anew, its

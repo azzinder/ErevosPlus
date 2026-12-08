@@ -289,6 +289,13 @@ bilješke, fotografije, datoteke i glasovne poruke, kao i kod razgovora.
   podsjeti, izaberite vrijeme (**Za 1 sat**, **Večeras u 20:00**, **Sutra u 09:00** ili bilo koji dan, sat i minut) i
   dodirnite **Podsjeti me**. Ide u Razgovor sa sobom, sa zvonom i svojim vremenom. U razgovoru, **+** → **Podsjeti me**,
   ili zadržavanje prsta na strelici za slanje, i bilješci koju pišete daje vrijeme.
+- **Spolja:** meni poruke ima **Podsjeti me** u svakom razgovoru. Kalendarska datoteka (.ics) u razgovoru ima **Dodaj u
+  podsjetnike**: prikazuje njene događaje, svaki s vremenom podsjećanja (njegov prvi alarm, ili kada počinje), da ih
+  dodate jedan po jedan ili sa **Dodaj sve**; onaj koji je prošao se ne nudi. Riječi ili kalendarska datoteka
+  podijeljeni s Erevosom iz druge aplikacije imaju **Podsjeti me** ili **Dodaj u podsjetnike** iznad razgovora.
+  Kalendarska datoteka se čita samo na telefonu i nikamo se ne šalje. U razgovoru, **+** → **Podsjetnik** šalje kontaktu
+  podsjetnik kao kalendarsku datoteku: napišite šta, izaberite kada i dodirnite **Pošalji**; podsjeća samo ako je
+  kontakt doda, u Erevos ili u svoj kalendar.
 - **U zadano vrijeme**, na Androidu, telefon prikazuje obavijest, **Reminder** (ili **3 reminders**) – „Open Chat with
   myself to read it“, nikad ono što podsjetnik kaže, i kad je Erevos zatvoren i zaključan; kad je dodirnete, otvara
   Razgovor sa sobom, nakon lozinke. Dok ne otvorite razgovor, podsjetnik se prikazuje u njegovom redu na vrhu
@@ -655,6 +662,20 @@ ili udalji. Na Androidu, najbolje s LoRa radijem za svakog (pogledajte [Preko Lo
   dodirnete **Zaustavi SOS svima**. Svako ga može pročitati i ne može se povući; nije služba spašavanja, i možda ga čuje
   malo njih. Ono što u međuvremenu stigne na tom kanalu pokazuje se kao s nepoznatog radija, nešifrovano, možda nije
   istina.
+- **„Dobro sam“ s tajmerom:** u izletu, pod **„Dobro sam“ s tajmerom**, izaberite **30 minuta**, **1
+  sat** ili **2 sata**, i dodirnite **Dobro sam** prije nego što vrijeme istekne. Deset minuta prije pita vas
+  obavještenje. Ako to ne kažete, vaš telefon sam obavještava druge, s tim gdje ste, i preko LoRa, a njihovi telefoni
+  zvone kao alarm; pored vas vide da niste rekli, a vaše posljednje mjesto je na mapi. Dodir na **Dobro sam** poslije
+  im kaže da ste dobro. Samo na vašem telefonu; **Isključeno** to zaustavlja.
+- **Ruta:** dok izlet traje, vaš telefon čuva kuda je išao, samo svoju rutu, šifrovanu u prostoru i nigdje poslatu.
+  Kad izlet završi, ili ga napustite, Izleti pitaju da li da je zadržite: **Zadrži ga** je zadržava, šifrovanu, u
+  **Zadržane rute**, gdje je **Prikaži** crta na mapi, a **Obriši** je briše; **Obriši je** u pitanju je odmah briše.
+  Bez odgovora u roku od 7 dana, briše se. Zadržane rute idu u rezervne kopije prostora.
+- **Mape od telefona do telefona:** vani bez interneta, član koji ima mape izleta dodirne **Daj mape** pored njih;
+  drugi na istom Wi-Fi-ju, ili na hotspotu tog telefona, sami uzimaju mape koje im nedostaju, od telefona do
+  telefona, bez servera, šifrovano s kraja na kraj ključem samo za članove izleta, i svaka mapa se provjeri prije
+  nego što se zadrži. Mapa koja je tako stigla zadržava se za izlet, kao ona preuzeta za njega. **Prestani davati**
+  to zaustavlja; zaustavlja se i kad izlet završi. Na Androidu i u desktop aplikaciji.
 - **Kratki tekstovi:** do 160 bajtova svaki (na grčkom oko 80 slova), s brzim: **Dobro sam**, **Sačekajte me**,
   **Vraćam se**, **Trebam pomoć**, **Ovdje**. Vođino **Spremni?** pita sve, a oni odgovaraju jednim dodirom.
 - **Izgubljen ili daleko:** ko se nije čuo više od 15 minuta piše **nije se čuo više od 15 minuta**, ko je dalje nego
@@ -692,6 +713,10 @@ Karta sačuvana na telefonu pokazuje gdje su vaši kontakti kad nema interneta: 
 - **Za preuzimanje:** karte koje nudi server Erevosa, napravljene od OpenStreetMapa, sa putevima, stazama, rijekama, mjestima i vrhovima, imena na Vašem jeziku gdje ih OpenStreetMap ima. **Preuzmi** donosi
   jednu u dijelovima; ako stane, **Preuzmi ponovo** nastavlja odakle je stalo. Ono što stigne provjeri se prema listi,
   i briše ako nije karta koju lista navodi.
+- **Samo jedno područje:** **Samo jedno područje** pored karte prikazuje je sa servera, dio po dio: pomjerajte je dok
+  krst ne bude tamo kuda idete, izaberite od **25 km** do **150 km** oko njega, i **Koliko prostora treba** kaže
+  veličinu; **Preuzmi** preuzima i čuva samo taj kvadrat, pod imenom koje mu date, ne cijelu zemlju. Server vidi koje
+  područje preuzimate; preko Tora ne vidi ko. Ako se prekine, počinje iznova.
 - **Na mobilnim podacima** Erevos prvo pita, s veličinom karte: **Preuzmi sada** ili **Sačekaj Wi-Fi**.
 - **Preko Tora:** lista i karte stižu preko Tora, pa server ne vidi vašu internet adresu (pogledajte [Preko
   Tora](#tor)). U ANONYMOUS i INVISIBLE uvijek.
@@ -3854,6 +3879,10 @@ rezervne kopije, razgovori, fotografije i ključevi na njemu nestaju s njim. Rez
 lozinkom prije nego što napusti Erevos, pa mjesto koje je čuva ne čita ništa iz nje.
 
 [+] Nalog i razgovori Sessiona ulaze u sigurnosnu kopiju, šifrovani njenom lozinkom i lozinkom prvog prostora (kopija iz drugog prostora ih ima kakve ih je prvi prostor zadnji put sačuvao), a vraćanje ih donosi nazad, ponovo šifrovane na novom telefonu, čim se otvori prvi prostor; telefon s drugim Session nalogom zadržava svoj, i Erevos to kaže; njegove fotografije i datoteke ne, vraćaju se iz Sessiona dok ih čuva. Ulazi i istorija Signala, šifrovana na isti način: razgovori i poruke, bez svojih fotografija i datoteka, i ne njegova veza s nalogom, ključevi ni sigurnosni brojevi. Nakon vraćanja ponovo registruj ili poveži Signal; čim se otvori prvi prostor, stare poruke se vide u svojim razgovorima pored novih, samo za čitanje. Ulazi i prijava Messengera, šifrovana na isti način, nikad lozinka, i Telegram prijava svakog prostora, šifrovana ključem tog prostora: nakon vraćanja ponovo su prijavljeni, Messenger čim se otvori prvi prostor, a Telegram čim se otvori njegov prostor, ako telefon nije prijavljen na drugi nalog; njihovi razgovori se vraćaju onoliko koliko ih svaka mreža čuva. Ovako vraćena prijava je prijava starog telefona: koristi je samo na jednom telefonu, a na starom obriši Erevos+ umjesto da se odjaviš, jer se odjavom tamo odjavljuje i novi. Posle vraćanja Erevos to kaže jednom, kako se svaka prijava vrati. Ono što Erevos čuva o njima takođe ulazi: obavještenja svakog razgovora, izbor Tora i ključevi ErevosGram šifriranja.
+
+**Podsjetnik nakon dvije sedmice:** bez rezervne kopije 14 dana, ručne ili automatske, početni ekran kaže **Napravi
+rezervnu kopiju**, s brojem dana; jedan dodir otvara Rezervne kopije, **Ne sada** ga ponavlja za tri dana. Ne na
+povezanom uređaju.
 
 1. **Napravi rezervnu kopiju:** pod **Napravi rezervnu kopiju** dodirnite **U folder**, izaberite folder (na telefonu,
    memorijskoj kartici ili u aplikaciji za oblak koja tamo prikazuje svoje foldere; na računaru, bilo koji folder),

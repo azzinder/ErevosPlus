@@ -279,6 +279,12 @@ with chats.
   (**In 1 hour**, **Tonight 20:00**, **Tomorrow 09:00**, or any day, hour and minute) and tap **Remind me**. It goes in
   Chat with myself, with a bell and its time. In the chat, **+** → **Remind me**, or holding the send arrow, gives the
   note you write a time too.
+- **From outside:** a message's menu has **Remind me** in any chat. A calendar file (.ics) in a chat has **Add to
+  reminders**: it shows its events, each with when it reminds (its first alarm, or when it starts), to add one by one or
+  with **Add all**; one already past is left out. Words or a calendar file shared to Erevos from another app have
+  **Remind me** or **Add to reminders** above the chats. A calendar file is read on the phone only, never sent anywhere.
+  In a chat, **+** → **Reminder** sends the contact a reminder as a calendar file: write what, pick when, and tap
+  **Send**; it reminds them only if they add it, in Erevos or in their calendar.
 - **At its time**, on Android, the phone shows a notice, **Reminder** (or **3 reminders**) – "Open Chat with myself to
   read it", never what it says, with Erevos closed and locked too; tapped, it opens Chat with myself, after the
   password. Until you open the chat, the reminder shows on its row at the top of the chats, with a count, and in the
@@ -635,6 +641,20 @@ or far. On Android, best with a LoRa radio each (see [Over a LoRa radio](#lora))
   every 5 minutes until **Stop the SOS to all**. Anyone may read it and it cannot be taken back; it is not a rescue
   service, and few may hear it. What comes back on that channel meanwhile shows as from an unknown radio, unencrypted,
   which may not be true.
+- **I'm fine on a timer:** in the outing, choose **30 minutes**, **1 hour** or **2 hours** under **I'm fine
+  on a timer**, and tap **I'm fine** before the time runs out. Ten minutes before, a notice asks you. If you do not
+  say it, your phone tells the others by itself, with where you are, over LoRa too, and their phones sound an alarm;
+  beside you they see that you did not say it, and your last place is on the map. Tapping **I'm fine** after tells
+  them you are fine. Only on your phone; **Off** stops it.
+- **The route:** while an outing lasts, your phone keeps where it went, its own only, sealed in the space and sent
+  nowhere. When the outing ends, or you leave it, Outings asks whether to keep it: **Keep it** keeps it, encrypted,
+  under **Kept routes**, where **Show** draws it on the map and **Delete** deletes it; **Delete it** deletes it at once.
+  Not answered within 7 days, it is deleted. Kept routes go with the space's backups.
+- **Maps from phone to phone:** out there with no internet, a member who has the outing's maps taps **Give the maps**
+  beside them; the others on the same Wi-Fi, or on that phone's hotspot, get the maps they lack by themselves, phone
+  to phone, with no server, end-to-end encrypted with a key for the outing's members alone, and each map checked
+  before it is kept. A map that came so is kept for the outing, as one fetched for it. **Stop giving** stops it; it
+  stops too when the outing ends. On Android and in the desktop app.
 - **Short texts:** up to 160 bytes each (in Greek, about 80 letters), with quick ones: **I'm fine**, **Wait for me**,
   **Going back**, **I need help**, **Here**. The leader's **Ready?** asks everyone, who answer with one tap.
 - **Lost or far:** one not heard for over 15 minutes is said **not heard for over 15 minutes**, one further than the
@@ -671,6 +691,10 @@ A map kept on the phone shows where your contacts are when there is no internet:
 - **To get:** the maps Erevos's server offers, made from OpenStreetMap, with roads, paths, rivers, places and peaks, the names in your language where OpenStreetMap has them. **Get** fetches one in
   pieces; if it stops, **Get again** goes on from where it stopped. What comes is checked against the list, and
   deleted if it is not the map the list says.
+- **Only an area:** **Only an area** beside a map draws it from the server, a piece at a time: move it until the cross
+  is where you go, choose **25 km** to **150 km** around it, and **How much it takes** says the size; **Get** fetches
+  and keeps only that square, under the name you give it, not the whole country. The server sees which area you fetch;
+  through Tor it does not see who. Cut short, it starts again.
 - **On mobile data** Erevos asks first, with the map's size: **Fetch now**, or **Wait for Wi-Fi**.
 - **Through Tor:** the list and the maps come through Tor, so the server does not see your internet address (see
   [Through Tor](#tor)). In ANONYMOUS and INVISIBLE always.
@@ -3747,6 +3771,9 @@ backup, the chats, the photos and the keys on it are gone with it. A backup is e
 before it leaves Erevos, so the place that keeps it reads nothing of it.
 
 [+] Session's account and chats go into a backup, sealed with its password and the first space's (a backup made from another space holds them as the first space last kept them), and a restore brings them back, sealed again on the new phone, once the first space opens; a phone with another Session account keeps its own, and Erevos says so; its photos and files do not, and come again from Session while it keeps them. Signal's history goes in too, sealed the same way: its chats and messages, without their photos and files, and not its link to the account, its keys or its safety numbers. After a restore, register or link Signal again; once the first space opens, the old messages show in their chats beside the new ones, to read only. Messenger's sign-in goes in too, sealed the same way, never a password, and each space's Telegram sign-in, sealed with that space's key: after a restore they are signed in again, Messenger once the first space opens and Telegram as its space opens, where the phone is not signed in to another account; their chats come back as far as each network keeps them. A sign-in so restored is the old phone's own: use it on one phone only, and on the old phone delete Erevos+ rather than sign out, as signing out there signs the new phone out too. After the restore Erevos says so once, as each sign-in goes back. What Erevos keeps of them goes in as well: each chat's notifications, the Tor choices, and the keys of the ErevosGram encryption.
+
+**A word after two weeks:** with no backup for 14 days, by hand or automatic, the home screen says **Make a backup**,
+with how many days; one tap opens Backups, **Not now** says it again in three days. Not on a linked device.
 
 1. **Make a backup:** under **Make a backup**, tap **Into a folder**, choose a folder (on the phone, a memory card, or
    a cloud app that shows its folders there; on a computer, any folder), type a password for the backup twice (at

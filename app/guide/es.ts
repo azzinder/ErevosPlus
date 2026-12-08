@@ -299,6 +299,13 @@ todo, notas, fotos, archivos y mensajes de voz, como con los chats.
   recuerde, elige una hora (**En 1 hora**, **Esta noche 20:00**, **Mañana 09:00**, o cualquier día, hora y minuto) y
   toca **Recordarme**. Va a Chat conmigo, con una campana y su hora. En el chat, **+** → **Recordarme**, o mantener
   pulsada la flecha de enviar, también da una hora a la nota que escribes.
+- **Desde fuera:** el menú de un mensaje tiene **Recordarme** en cualquier chat. Un archivo de calendario (.ics) en un
+  chat tiene **Añadir a recordatorios**: muestra sus eventos, cada uno con cuándo recuerda (su primera alarma, o cuando
+  empieza), para añadirlos uno a uno o con **Añadir todos**; uno ya pasado no se ofrece. Palabras o un archivo de
+  calendario compartidos con Erevos desde otra app tienen **Recordarme** o **Añadir a recordatorios** encima de los
+  chats. Un archivo de calendario se lee solo en el teléfono y no se envía a ninguna parte. En un chat, **+** →
+  **Recordatorio** envía al contacto un recordatorio como archivo de calendario: escribe qué, elige cuándo y toca
+  **Enviar**; solo le recuerda si lo añade, en Erevos o en su calendario.
 - **A su hora**, en Android, el teléfono muestra un aviso, **Reminder** (o **3 reminders**) – «Open Chat with myself
   to read it», nunca lo que dice, también con Erevos cerrado y bloqueado; al tocarlo, abre Chat conmigo, tras la
   contraseña. Hasta que abras el chat, el recordatorio aparece en su fila arriba de los chats, con un contador, y en el
@@ -679,6 +686,22 @@ una radio LoRa](#lora)).
   nombre, cada 5 minutos hasta **Detener el SOS a todos**. Cualquiera puede leerlo y no se puede retirar; no es un
   servicio de rescate, y quizá lo oigan pocos. Lo que llegue por ese canal mientras tanto se muestra como de una radio
   desconocida, sin cifrar, que puede no ser cierto.
+- **«Estoy bien» con temporizador:** en la salida, bajo **«Estoy bien» con temporizador**, elige **30 minutos**,
+  **1 hora** o **2 horas**, y toca **Estoy bien** antes de que acabe el tiempo. Diez minutos antes, un aviso te
+  lo pregunta. Si no lo dices, tu teléfono avisa a los demás por sí solo, con dónde estás, también por LoRa, y sus
+  teléfonos suenan como una alarma; junto a ti ven que no lo dijiste, y tu último lugar está en el mapa. Si tocas
+  **Estoy bien** después, saben que estás bien. Solo en tu teléfono; **Desactivado** lo detiene.
+- **La ruta:** mientras dura una salida, tu teléfono guarda por dónde fue, solo su propia ruta, cifrada en el espacio y
+  sin enviarla a ningún sitio. Cuando la salida termina, o sales de ella, Salidas pregunta si guardarla: **Mantenerlo**
+  la guarda, cifrada, en **Rutas guardadas**, donde **Mostrar** la dibuja en el mapa y **Eliminar** la elimina;
+  **Eliminar** en la pregunta la elimina al momento. Sin respuesta en 7 días, se elimina. Las rutas guardadas van en
+  las copias de seguridad del espacio.
+- **Mapas de teléfono a teléfono:** ahí fuera sin internet, un miembro que tiene los mapas de la salida toca **Dar los
+  mapas** junto a ellos; los demás en la misma Wi-Fi, o en el punto de acceso de ese teléfono, toman por sí solos los
+  mapas que les faltan, de teléfono a teléfono, sin servidor, cifrados de extremo a extremo con una clave solo para
+  los miembros de la salida, y cada mapa se comprueba antes de guardarse. Un mapa llegado así se guarda para la
+  salida, como uno descargado para ella. **Dejar de dar** lo detiene; también se detiene al terminar la salida. En
+  Android y en la app de escritorio.
 - **Textos cortos:** hasta 160 bytes cada uno (en griego, unas 80 letras), con rápidos: **Estoy bien**, **Esperadme**,
   **Vuelvo**, **Necesito ayuda**, **Aquí**. El **¿Listos?** del líder pregunta a todos, que responden con un toque.
 - **Perdido o lejos:** quien no se oye en más de 15 minutos aparece **sin oírse desde hace más de 15 minutos**, quien
@@ -717,6 +740,10 @@ una salida. **Ajustes** → **Servidor y redes** → **Mapas sin internet**, en 
 - **Para descargar:** los mapas que ofrece el servidor de Erevos, hechos con OpenStreetMap, con carreteras, senderos, ríos, lugares y cumbres, los nombres en tu idioma donde OpenStreetMap los tiene.
   **Obtener** descarga uno por partes; si se detiene, **Obtener otra vez** sigue desde donde paró. Lo que llega se
   comprueba con la lista, y se borra si no es el mapa que dice la lista.
+- **Solo una zona:** **Solo una zona** junto a un mapa lo muestra desde el servidor, pieza a pieza: muévelo hasta que
+  la cruz esté donde vas, elige de **25 km** a **150 km** alrededor, y **Cuánto ocupa** dice el tamaño; **Obtener**
+  descarga y guarda solo ese cuadrado, con el nombre que le das, no todo el país. El servidor ve qué zona descargas; a
+  través de Tor no ve quién. Si se corta, empieza de nuevo.
 - **Con datos móviles** Erevos pregunta primero, con el tamaño del mapa: **Descargar ahora** o **Esperar al Wi-Fi**.
 - **A través de Tor:** la lista y los mapas llegan por Tor, así el servidor no ve tu dirección de internet (consulta [A
   través de Tor](#tor)). En ANONYMOUS e INVISIBLE, siempre.
@@ -4034,6 +4061,10 @@ una copia, los chats, las fotos y las claves que tiene se van con él. Una copia
 antes de salir de Erevos, así que el lugar que la guarda no lee nada de ella.
 
 [+] La cuenta y los chats de Session entran en una copia de seguridad, cifrados con su contraseña y la del primer espacio (una copia hecha desde otro espacio los tiene como el primer espacio los guardó la última vez), y restaurar los devuelve, cifrados de nuevo en el teléfono nuevo, en cuanto se abre el primer espacio; un teléfono con otra cuenta de Session conserva la suya, y Erevos lo dice; sus fotos y archivos no, vuelven de Session mientras los guarde. También entra el historial de Signal, cifrado del mismo modo: sus chats y mensajes, sin sus fotos y archivos, y no su enlace con la cuenta, sus claves ni sus números de seguridad. Tras restaurar, registra o vincula Signal de nuevo; en cuanto se abre el primer espacio, los mensajes antiguos se ven en sus chats junto a los nuevos, solo para leer. También entra el inicio de sesión de Messenger, cifrado del mismo modo, nunca una contraseña, y el de Telegram de cada espacio, cifrado con la clave de ese espacio: tras restaurar vuelven a tener la sesión iniciada, Messenger en cuanto se abre el primer espacio y Telegram en cuanto se abre su espacio, si el teléfono no tiene la sesión iniciada en otra cuenta; sus chats vuelven hasta donde cada red los guarda. Una sesión restaurada así es la del teléfono antiguo: úsala solo en un teléfono, y en el antiguo borra Erevos+ en vez de cerrar la sesión, porque cerrarla allí la cierra también en el nuevo. Tras restaurar, Erevos lo dice una vez, cuando vuelve cada sesión. Lo que Erevos guarda de ellos también entra: las notificaciones de cada chat, la elección de Tor y las claves del cifrado ErevosGram.
+
+**Un aviso a las dos semanas:** sin copia de seguridad en 14 días, a mano o automática, la pantalla de inicio dice
+**Hacer una copia de seguridad**, con cuántos días; un toque abre Copias de seguridad, **Ahora no** lo vuelve a decir en tres
+días. No en un dispositivo vinculado.
 
 1. **Hacer una copia de seguridad:** en **Hacer una copia de seguridad**, toca **En una carpeta**, elige una carpeta
    (en el teléfono, una tarjeta de memoria, o una app en la nube que muestre ahí sus carpetas; en un ordenador,

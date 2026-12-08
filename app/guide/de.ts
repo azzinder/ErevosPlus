@@ -313,6 +313,14 @@ Ein Backup nimmt alles davon mit, Notizen, Fotos, Dateien und Sprachnachrichten,
   eine Stunde und Minute) und tippe auf **Erinnern**. Sie landet in „Chat mit mir selbst“, mit einer Glocke und ihrer
   Zeit. Im Chat gibt **+** → **Erinnern**, oder das Gedrückthalten des Sendepfeils, auch der Notiz, die du schreibst,
   eine Zeit.
+- **Von außen:** Das Menü einer Nachricht hat in jedem Chat **Erinnern**. Eine Kalenderdatei (.ics) in einem Chat hat
+  **Zu Erinnerungen hinzufügen**: Sie zeigt ihre Termine, jeden mit dem Zeitpunkt der Erinnerung (sein erster Alarm,
+  oder wann er beginnt), zum Hinzufügen einzeln oder mit **Alle hinzufügen**; ein vergangener wird nicht angeboten.
+  Worte oder eine Kalenderdatei, die du aus einer anderen App an Erevos teilst, haben **Erinnern** oder **Zu
+  Erinnerungen hinzufügen** über den Chats. Eine Kalenderdatei wird nur auf dem Telefon gelesen und nirgendwohin
+  gesendet. In einem Chat sendet **+** → **Erinnerung** dem Kontakt eine Erinnerung als Kalenderdatei: Schreib, woran,
+  wähle wann und tippe auf **Senden**; sie erinnert nur, wenn der Kontakt sie hinzufügt, in Erevos oder im eigenen
+  Kalender.
 - **Zu ihrer Zeit** zeigt das Telefon auf Android eine Benachrichtigung, **Reminder** (oder **3 reminders**) –
   „Open Chat with myself to read it“, nie den Text der Erinnerung, auch wenn Erevos geschlossen und gesperrt ist;
   angetippt öffnet sie „Chat mit mir selbst“, nach dem Passwort. Bis du den Chat öffnest, erscheint die Erinnerung in
@@ -720,6 +728,23 @@ LoRa-Funkgerät (siehe [Über LoRa-Funk](#lora)).
   Ort und die Uhrzeit, nie dein Name, alle 5 Minuten bis **SOS an alle beenden**. Jeder kann es lesen, und es lässt sich
   nicht zurücknehmen; es ist kein Rettungsdienst, und vielleicht hören es nur wenige. Was inzwischen auf diesem Kanal
   zurückkommt, erscheint als von einem unbekannten Funkgerät, unverschlüsselt, vielleicht nicht wahr.
+- **„Mir geht's gut“ mit Zeitgeber:** Wähle im Ausflug unter **„Mir geht's gut“ mit Zeitgeber** **30 Minuten**,
+  **1 Stunde** oder **2 Stunden** und tippe **Mir geht's gut**, bevor die Zeit abläuft. Zehn Minuten vorher
+  fragt dich eine Mitteilung. Sagst du es nicht, benachrichtigt dein Handy die anderen von selbst, mit deinem
+  Standort, auch über LoRa, und ihre Handys läuten wie ein Wecker; neben dir sehen sie, dass du es nicht gesagt hast,
+  und dein letzter Standort ist auf der Karte. Tippst du danach **Mir geht's gut**, erfahren sie, dass es dir gut geht.
+  Nur auf deinem Handy; **Aus** beendet es.
+- **Die Route:** Solange ein Ausflug dauert, behält dein Handy, wo es war, nur seine eigene Route, verschlüsselt im
+  Bereich und nirgendwohin gesendet. Endet der Ausflug oder verlässt du ihn, fragen die Ausflüge, ob du sie behältst:
+  **Behalten** behält sie verschlüsselt unter **Behaltene Routen**, wo **Zeigen** sie auf der Karte zeigt und
+  **Löschen** sie löscht; **Löschen** in der Frage löscht sie sofort. Ohne Antwort binnen 7 Tagen wird sie gelöscht.
+  Behaltene Routen kommen in die Backups des Bereichs.
+- **Karten von Handy zu Handy:** Draußen ohne Internet tippt ein Mitglied, das die Karten des Ausflugs hat, daneben
+  **Karten geben**; die anderen im selben WLAN oder im Hotspot dieses Handys holen sich die fehlenden Karten von
+  selbst, von Handy zu Handy, ohne Server, Ende-zu-Ende-verschlüsselt mit einem Schlüssel nur für die Mitglieder des
+  Ausflugs, und jede Karte wird geprüft, bevor sie behalten wird. Eine so gekommene Karte wird für den Ausflug
+  behalten, wie eine dafür geholte. **Nicht mehr geben** beendet es; es endet auch mit dem Ausflug. Auf Android und
+  in der Desktop-App.
 - **Kurze Texte:** bis 160 Bytes je Text (auf Griechisch etwa 80 Buchstaben), mit schnellen: **Mir geht's gut**,
   **Wartet auf mich**, **Ich gehe zurück**, **Ich brauche Hilfe**, **Hier**. **Bereit?** des Leiters fragt alle, die
   mit einem Tippen antworten.
@@ -760,6 +785,10 @@ Ausflug. **Einstellungen** → **Server und Netze** → **Karten ohne Internet**
 - **Zum Holen:** die Karten, die der Server von Erevos anbietet, aus OpenStreetMap gemacht, mit Straßen, Wegen, Flüssen, Orten und Gipfeln, die Namen in deiner Sprache, wo OpenStreetMap sie hat. **Holen**
   lädt eine in Stücken; bricht es ab, macht **Erneut holen** dort weiter, wo es aufhörte. Was kommt, wird anhand der
   Liste geprüft und gelöscht, wenn es nicht die Karte ist, die die Liste nennt.
+- **Nur ein Gebiet:** **Nur ein Gebiet** neben einer Karte zeigt sie vom Server, Stück für Stück: Verschiebe sie, bis
+  das Kreuz dort ist, wohin du gehst, wähle **25 km** bis **150 km** darum herum, und **Wie viel Platz es braucht**
+  sagt die Größe; **Holen** holt und behält nur dieses Quadrat, unter dem Namen, den du ihm gibst, nicht das ganze
+  Land. Der Server sieht, welches Gebiet du holst; über Tor sieht er nicht, wer. Unterbrochen, beginnt es von vorn.
 - **Mit mobilen Daten** fragt Erevos zuerst, mit der Größe der Karte: **Jetzt holen** oder **Auf WLAN warten**.
 - **Über Tor:** Die Liste und die Karten kommen über Tor, so sieht der Server deine Internetadresse nicht (siehe [Über
   Tor](#tor)). In ANONYMOUS und INVISIBLE immer.
@@ -4277,6 +4306,10 @@ es zurückzubringen: Ohne Backup sind die Chats, die Fotos und die Schlüssel da
 einem eigenen Passwort verschlüsselt, bevor es Erevos verlässt, sodass der Ort, der es aufbewahrt, nichts davon liest.
 
 [+] Das Konto und die Chats von Session kommen in eine Sicherung, verschlüsselt mit ihrem Passwort und dem des ersten Bereichs (eine Sicherung aus einem anderen Bereich hält sie, wie der erste Bereich sie zuletzt behielt), und eine Wiederherstellung bringt sie zurück, auf dem neuen Telefon neu verschlüsselt, sobald der erste Bereich öffnet; ein Telefon mit einem anderen Session-Konto behält seines, und Erevos sagt es; seine Fotos und Dateien nicht, sie kommen wieder von Session, solange es sie aufbewahrt. Auch der Verlauf von Signal kommt hinein, ebenso verschlüsselt: seine Chats und Nachrichten, ohne ihre Fotos und Dateien, und nicht seine Verbindung zum Konto, seine Schlüssel oder seine Sicherheitsnummern. Nach dem Wiederherstellen registrierst oder verknüpfst du Signal neu; sobald der erste Bereich öffnet, stehen die alten Nachrichten in ihren Chats neben den neuen, nur zum Lesen. Auch die Anmeldung von Messenger kommt hinein, ebenso verschlüsselt, nie ein Passwort, und die Telegram-Anmeldung jedes Bereichs, verschlüsselt mit dem Schlüssel dieses Bereichs: Nach dem Wiederherstellen sind sie wieder angemeldet, Messenger sobald der erste Bereich öffnet und Telegram sobald sein Bereich öffnet, wo das Telefon nicht bei einem anderen Konto angemeldet ist; ihre Chats kommen so weit zurück, wie jedes Netz sie aufbewahrt. Eine so wiederhergestellte Anmeldung ist die des alten Telefons: Nutze sie nur auf einem Telefon und lösche auf dem alten Telefon Erevos+, statt dich abzumelden, denn eine Abmeldung dort meldet auch das neue Telefon ab. Nach der Wiederherstellung sagt Erevos das einmal, sobald jede Anmeldung zurückkommt. Was Erevos von ihnen hält, kommt ebenfalls mit: die Benachrichtigungen jedes Chats, die Tor-Wahl und die Schlüssel der ErevosGram-Verschlüsselung.
+
+**Ein Hinweis nach zwei Wochen:** ohne Backup seit 14 Tagen, von Hand oder automatisch, sagt der Startbildschirm
+**Backup erstellen**, mit wie vielen Tagen; ein Tippen öffnet Backups, **Nicht jetzt** sagt es in drei Tagen wieder. Nicht
+auf einem verknüpften Gerät.
 
 1. **Backup erstellen:** Tippe unter **Backup erstellen** auf **In einen Ordner**, wähle einen Ordner (auf dem
    Telefon, einer Speicherkarte oder einer Cloud-App, die dort ihre Ordner zeigt; auf einem Computer jeden Ordner),
