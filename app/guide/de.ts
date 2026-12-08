@@ -318,9 +318,10 @@ Ein Backup nimmt alles davon mit, Notizen, Fotos, Dateien und Sprachnachrichten,
   oder wann er beginnt), zum Hinzufügen einzeln oder mit **Alle hinzufügen**; ein vergangener wird nicht angeboten.
   Worte oder eine Kalenderdatei, die du aus einer anderen App an Erevos teilst, haben **Erinnern** oder **Zu
   Erinnerungen hinzufügen** über den Chats. Eine Kalenderdatei wird nur auf dem Telefon gelesen und nirgendwohin
-  gesendet. In einem Chat sendet **+** → **Erinnerung** dem Kontakt eine Erinnerung als Kalenderdatei: Schreib, woran,
-  wähle wann und tippe auf **Senden**; sie erinnert nur, wenn der Kontakt sie hinzufügt, in Erevos oder im eigenen
-  Kalender.
+  gesendet. Eine Uhrzeit in einer anderen Zeitzone wird in deiner gezeigt; kennt das Telefon die Zone nicht, sagt der
+  Termin es, damit du die Uhrzeit prüfst, und er wird nur mit seinem eigenen Tippen hinzugefügt. In einem Chat sendet
+  **+** → **Erinnerung** dem Kontakt eine Erinnerung als Kalenderdatei: Schreib, woran, wähle wann und tippe auf
+  **Senden**; sie erinnert nur, wenn der Kontakt sie hinzufügt, in Erevos oder im eigenen Kalender.
 - **Zu ihrer Zeit** zeigt das Telefon auf Android eine Benachrichtigung, **Reminder** (oder **3 reminders**) –
   „Open Chat with myself to read it“, nie den Text der Erinnerung, auch wenn Erevos geschlossen und gesperrt ist;
   angetippt öffnet sie „Chat mit mir selbst“, nach dem Passwort. Bis du den Chat öffnest, erscheint die Erinnerung in
@@ -4310,6 +4311,11 @@ einem eigenen Passwort verschlüsselt, bevor es Erevos verlässt, sodass der Ort
 **Ein Hinweis nach zwei Wochen:** ohne Backup seit 14 Tagen, von Hand oder automatisch, sagt der Startbildschirm
 **Backup erstellen**, mit wie vielen Tagen; ein Tippen öffnet Backups, **Nicht jetzt** sagt es in drei Tagen wieder. Nicht
 auf einem verknüpften Gerät.
+
+**Eine abgebrochene Wiederherstellung:** Wird Erevos geschlossen, während es ein Backup wiederherstellt (beendet oder
+das Telefon ausgeschaltet), kann das Telefon teils Backup, teils vorher sein. Beim nächsten Start sagt der
+Startbildschirm **Die Wiederherstellung wurde nicht fertig**: Stelle dasselbe Backup noch einmal wieder her (ein Tippen
+öffnet Backups). **Nicht jetzt** sagt es beim nächsten Start wieder. Ein von Hand erstelltes Backup beendet es auch.
 
 1. **Backup erstellen:** Tippe unter **Backup erstellen** auf **In einen Ordner**, wähle einen Ordner (auf dem
    Telefon, einer Speicherkarte oder einer Cloud-App, die dort ihre Ordner zeigt; auf einem Computer jeden Ordner),

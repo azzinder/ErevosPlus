@@ -34,7 +34,7 @@ The twelfth release candidate of Erevos Lite: Erevos 3.0.0-rc.12 for Erevos's ow
 - **Only an area of a map**, 25 to 150 km around a place, instead of a whole country.
 - **Maps from phone to phone in an outing**, with no internet, on the same Wi-Fi or a hotspot.
 - **I'm fine on a timer** in an outing, and **the route of an outing**, kept encrypted or deleted at the end.
-- **A reminder to back up** after two weeks with none.
+- **A reminder to back up** after two weeks with none, and a word at the next start when a restore was cut off.
 - **Reminders from outside**: any message, a calendar file (.ics), words shared from another app, and a reminder sent
   to a contact.
 
@@ -106,14 +106,51 @@ The twelfth release candidate of Erevos Lite: Erevos 3.0.0-rc.12 for Erevos's ow
   each with 300 MB to spare; said so, with **Try again**. An area of a map is not ticked by itself for a new outing (its
   name says where its middle is), and members are told it comes only from a member. `app/lib/outing-share.ts`,
   `app/lib/outing-give.ts`, `app/lib/map-store.ts` keepMade, `app/app/outing.tsx`.
-- **Reminders from outside** (#115): **Remind me** on any message of an Erevos chat, as in the SMS, Matrix,
-  XMPP and Nostr chats, into Chat with myself with the name of the chat. A calendar file (.ics, RFC 5545) in a chat, or
-  shared to Erevos from another app, has **Add to reminders**: its events (at most 50, of a file up to 512 KB), each
-  with what, where and when it reminds (its earliest alarm before it, or when it starts; a time in a named zone taken as
-  the phone's own), added one by one or all, never one already past; read on the phone only, nothing sent. Words shared
-  in have **Remind me** above the chats. **+** → **Reminder** in a chat sends the contact a reminder as a calendar file
-  (what, when, a random UID), which reminds them only if they add it, in Erevos or in their calendar. `app/lib/ics.ts`,
-  `app/components/ics-sheet.tsx`, `app/app/chat.tsx`, `app/app/share.tsx`.
+- **Reminders from outside** (#115): **Remind me** on any message of an Erevos chat, as in the SMS, Matrix, XMPP and
+  Nostr chats, into Chat with myself with the name of the chat. A calendar file (.ics, RFC 5545) in a chat, or shared to
+  Erevos from another app, has **Add to reminders**: its events (at most 50, of a file up to 512 KB), each with what,
+  where and when it reminds (its earliest alarm before it, or when it starts; a time with a zone (TZID) read in that
+  zone, summer time too, by the zones the phone knows, IANA names and the Windows ones Outlook writes; one it does not
+  know is taken as the phone's own time and the event says so, to be checked and added on its own tap, not with Add all;
+  a day with no time is the phone's own day), added one by one or all, never one already past; read on the phone only,
+  nothing sent. Words shared in have **Remind me** above the chats. **+** → **Reminder** in a chat sends the contact a
+  reminder as a calendar file (what, when, a random UID), which reminds them only if they add it, in Erevos or in their
+  calendar. `app/lib/ics.ts`, `app/components/ics-sheet.tsx`, `app/app/chat.tsx`, `app/app/share.tsx`.
+- **A restore that was cut off is said**: Erevos killed or the phone turned off while a backup is restored could leave
+  the phone part backup, part before, with nothing to say so. A mark kept outside any backup is set before the restore
+  writes anything and taken away once it is over, done or put back; still there at the next start, the home screen says
+  **The restore did not finish**, to restore the same backup again (one tap opens Backups), until a restore ends or a
+  backup is made by hand. `app/lock/restored.ts`,
+  `app/lock/backup.ts`, `app/components/backup-banner.tsx`.
+
+### Under the hood
+
+- **TV and radio in the computer app only from the internet**: a stream's link, a link its playlist names, or a
+  redirect could name this computer or the home network (127.0.0.1, 192.168.x, a router's page, a local service), and
+  the desktop app's shell fetched it for the page. Now every address is checked: a name is looked up once, every
+  address it gives must be the internet's (not loopback, private, CGNAT, link-local, ULA, multicast, documentation,
+  reserved, nor an IPv4 address inside IPv6: mapped, NAT64, Teredo, 6to4), and the request goes to the address
+  checked, with the name kept for the server's certificate, so a second lookup cannot give another (DNS rebinding);
+  the same at each redirect and each link of a playlist. One that cannot be reached (an IPv6 address on a computer
+  whose IPv6 does not work) is passed over for the name's next, checked as well. Asked with Node's https, no longer
+  through the system's proxy. `desktop/stream.js`.
+- **The server: half-open connections from one address no longer shut out everyone**: one computer that opened
+  hundreds of connections and sent half a request each held all the server's places until the 30-second handshake time
+  ran out. Now one address (an IPv6 one by its /48) may have at most 32 connections still in their handshake, past
+  that a new one is closed at once, and a handshake must be over within 10 seconds. A proxy on the same machine (Caddy,
+  as the installer sets up) is not counted so: it reads each request whole first. `crates/erevos-relay/src/server.rs`.
+- **Imported chats: a zip made to fill memory is refused**: a 250 KB zip whose chat file grows to 250 MB took a GB of
+  memory. A file taken out of an export's zip may now grow to 64 MB at most, and to no more than 100 times its packed
+  size (text packs 10 to 20 times smaller; such a zip a thousand). `crates/erevos-import/src/zip.rs`.
+- **After post-quantum keys are made, a classic-only message is refused**: once the post-quantum ratchet of a
+  conversation has made a key with the other side (many post-quantum messages both ways), a message sealed with the
+  classic ratchet alone, which whoever learned only the classic keys could make, even in the place of a real one held
+  back, no longer opens; one sealed before the switch and come only that late no longer does either.
+  `crates/erevos-core/src/conversation.rs`.
+- **A restored chat whose new conversation starts later holds its old chains too**: a chat moved into hidden chats, put
+  back while the space's chats were not open, started its new conversation once they were, but its old ones could
+  still seal in the chains the backup put back; now they are held from then on, as when the new one starts at once.
+  `app/lib/e2e.ts` startDue.
 
 ## 3.1.0-rc.11 (2026-12-07)
 

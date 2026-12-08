@@ -316,9 +316,10 @@ fichiers et messages vocaux, comme pour les discussions.
   alarme, ou quand il commence), à ajouter un par un ou avec **Tout ajouter** ; un événement déjà passé n’est pas
   proposé. Des mots ou un fichier de calendrier partagés vers Erevos depuis une autre app ont **Me rappeler** ou
   **Ajouter aux rappels** au-dessus des discussions. Un fichier de calendrier est lu sur le téléphone seulement, jamais
-  envoyé ailleurs. Dans une discussion, **+** → **Rappel** envoie au contact un rappel en fichier de calendrier : écris
-  quoi, choisis quand et appuie sur **Envoyer** ; il ne rappelle que si le contact l’ajoute, dans Erevos ou dans son
-  calendrier.
+  envoyé ailleurs. Une heure dans un autre fuseau horaire est montrée dans le tien ; si le téléphone ne connaît pas le
+  fuseau, l’événement le dit, pour vérifier l’heure, et il ne s’ajoute que par son propre appui. Dans une discussion,
+  **+** → **Rappel** envoie au contact un rappel en fichier de calendrier : écris quoi, choisis quand et appuie sur
+  **Envoyer** ; il ne rappelle que si le contact l’ajoute, dans Erevos ou dans son calendrier.
 - **À son heure**, sur Android, le téléphone montre une notification, **Reminder** (ou **3 reminders**) – « Open Chat
   with myself to read it », jamais ce que dit le rappel, même avec Erevos fermé et verrouillé ; quand tu appuies
   dessus, elle ouvre Discussion avec moi-même, après le mot de passe. Tant que tu n’as pas ouvert la discussion, le
@@ -4270,6 +4271,11 @@ est chiffrée avec un mot de passe à elle avant de quitter Erevos, si bien que 
 **Un rappel au bout de deux semaines :** sans sauvegarde depuis 14 jours, à la main ou automatique, l’écran d’accueil
 dit **Créer une sauvegarde**, avec combien de jours ; un geste ouvre Sauvegardes, **Pas maintenant** le redit dans trois
 jours. Pas sur un appareil lié.
+
+**Une restauration interrompue :** si Erevos se ferme pendant qu’il restaure une sauvegarde (tué, ou le téléphone
+éteint), le téléphone peut être en partie sauvegarde, en partie d’avant. Au démarrage suivant, l’écran d’accueil dit
+**La restauration n’est pas allée au bout** : restaure à nouveau la même sauvegarde (un geste ouvre Sauvegardes).
+**Pas maintenant** le redit au démarrage suivant. Une sauvegarde faite à la main l’arrête aussi.
 
 1. **Créer une sauvegarde :** sous **Créer une sauvegarde**, appuie sur **Dans un dossier**, choisis un dossier (sur
    le téléphone, une carte mémoire, ou une app cloud qui y montre ses dossiers ; sur un ordinateur, n’importe quel

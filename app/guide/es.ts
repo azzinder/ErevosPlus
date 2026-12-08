@@ -303,9 +303,11 @@ todo, notas, fotos, archivos y mensajes de voz, como con los chats.
   chat tiene **Añadir a recordatorios**: muestra sus eventos, cada uno con cuándo recuerda (su primera alarma, o cuando
   empieza), para añadirlos uno a uno o con **Añadir todos**; uno ya pasado no se ofrece. Palabras o un archivo de
   calendario compartidos con Erevos desde otra app tienen **Recordarme** o **Añadir a recordatorios** encima de los
-  chats. Un archivo de calendario se lee solo en el teléfono y no se envía a ninguna parte. En un chat, **+** →
-  **Recordatorio** envía al contacto un recordatorio como archivo de calendario: escribe qué, elige cuándo y toca
-  **Enviar**; solo le recuerda si lo añade, en Erevos o en su calendario.
+  chats. Un archivo de calendario se lee solo en el teléfono y no se envía a ninguna parte. Una hora en otra zona
+  horaria se muestra en la tuya; si el teléfono no conoce la zona, el evento lo dice, para que compruebes la hora, y
+  solo se añade con su propio toque. En un chat, **+** → **Recordatorio** envía al contacto un recordatorio como archivo
+  de calendario: escribe qué, elige cuándo y toca **Enviar**; solo le recuerda si lo añade, en Erevos o en su
+  calendario.
 - **A su hora**, en Android, el teléfono muestra un aviso, **Reminder** (o **3 reminders**) – «Open Chat with myself
   to read it», nunca lo que dice, también con Erevos cerrado y bloqueado; al tocarlo, abre Chat conmigo, tras la
   contraseña. Hasta que abras el chat, el recordatorio aparece en su fila arriba de los chats, con un contador, y en el
@@ -4065,6 +4067,11 @@ antes de salir de Erevos, así que el lugar que la guarda no lee nada de ella.
 **Un aviso a las dos semanas:** sin copia de seguridad en 14 días, a mano o automática, la pantalla de inicio dice
 **Hacer una copia de seguridad**, con cuántos días; un toque abre Copias de seguridad, **Ahora no** lo vuelve a decir en tres
 días. No en un dispositivo vinculado.
+
+**Una restauración cortada:** si Erevos se cierra mientras restaura una copia de seguridad (forzado o con el teléfono
+apagado), el teléfono puede quedar en parte copia, en parte de antes. Al iniciar de nuevo, la pantalla de inicio dice
+**La restauración no terminó**: restaura otra vez la misma copia (un toque abre Copias de seguridad). **Ahora no** lo
+vuelve a decir en el siguiente inicio. Una copia hecha a mano también lo termina.
 
 1. **Hacer una copia de seguridad:** en **Hacer una copia de seguridad**, toca **En una carpeta**, elige una carpeta
    (en el teléfono, una tarjeta de memoria, o una app en la nube que muestre ahí sus carpetas; en un ordenador,

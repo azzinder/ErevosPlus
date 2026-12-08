@@ -293,9 +293,10 @@ bilješke, fotografije, datoteke i glasovne poruke, kao i kod razgovora.
   podsjetnike**: prikazuje njene događaje, svaki s vremenom podsjećanja (njegov prvi alarm, ili kada počinje), da ih
   dodate jedan po jedan ili sa **Dodaj sve**; onaj koji je prošao se ne nudi. Riječi ili kalendarska datoteka
   podijeljeni s Erevosom iz druge aplikacije imaju **Podsjeti me** ili **Dodaj u podsjetnike** iznad razgovora.
-  Kalendarska datoteka se čita samo na telefonu i nikamo se ne šalje. U razgovoru, **+** → **Podsjetnik** šalje kontaktu
-  podsjetnik kao kalendarsku datoteku: napišite šta, izaberite kada i dodirnite **Pošalji**; podsjeća samo ako je
-  kontakt doda, u Erevos ili u svoj kalendar.
+  Kalendarska datoteka se čita samo na telefonu i nikamo se ne šalje. Vrijeme u drugoj vremenskoj zoni prikazuje se u
+  vašoj; ako telefon ne poznaje zonu, događaj to kaže, da provjerite vrijeme, i dodaje se samo vlastitim dodirom. U
+  razgovoru, **+** → **Podsjetnik** šalje kontaktu podsjetnik kao kalendarsku datoteku: napišite šta, izaberite kada i
+  dodirnite **Pošalji**; podsjeća samo ako je kontakt doda, u Erevos ili u svoj kalendar.
 - **U zadano vrijeme**, na Androidu, telefon prikazuje obavijest, **Reminder** (ili **3 reminders**) – „Open Chat with
   myself to read it“, nikad ono što podsjetnik kaže, i kad je Erevos zatvoren i zaključan; kad je dodirnete, otvara
   Razgovor sa sobom, nakon lozinke. Dok ne otvorite razgovor, podsjetnik se prikazuje u njegovom redu na vrhu
@@ -3883,6 +3884,11 @@ lozinkom prije nego što napusti Erevos, pa mjesto koje je čuva ne čita ništa
 **Podsjetnik nakon dvije sedmice:** bez rezervne kopije 14 dana, ručne ili automatske, početni ekran kaže **Napravi
 rezervnu kopiju**, s brojem dana; jedan dodir otvara Rezervne kopije, **Ne sada** ga ponavlja za tri dana. Ne na
 povezanom uređaju.
+
+**Prekinuto vraćanje:** ako se Erevos zatvori dok vraća rezervnu kopiju (ugašen ili telefon isključen), telefon može
+biti dijelom rezervna kopija, dijelom od ranije. Pri sljedećem pokretanju početni ekran kaže **Vraćanje nije završeno**:
+vratite istu rezervnu kopiju ponovo (jedan dodir otvara Rezervne kopije). **Ne sada** ga ponavlja pri sljedećem
+pokretanju. Ručno napravljena rezervna kopija ga takođe završava.
 
 1. **Napravi rezervnu kopiju:** pod **Napravi rezervnu kopiju** dodirnite **U folder**, izaberite folder (na telefonu,
    memorijskoj kartici ili u aplikaciji za oblak koja tamo prikazuje svoje foldere; na računaru, bilo koji folder),
