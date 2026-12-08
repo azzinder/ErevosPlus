@@ -8,6 +8,25 @@ Until then releases were numbered `0.1.<run of the release workflow>`, so some n
 and 0.1.15 never came out.
 4.0.0-rc.6 is the first release with a macOS build. After 4.0.0-rc.10 comes 6.0.0-rc.1, and after 7.0.2 comes 7.2.0-beta.1 (7.1 and 7.3 are Erevos+). After 7.2.0-rc.2 comes 3.0.0-beta.1: since then the second number says the edition (3.0.x Erevos, 3.1.x Erevos+, 3.2.x Erevos Lite), and What's new in the app starts again there. **Not audited.**
 
+## Unreleased
+
+### For you
+
+- **A computer or tablet back after days off catches up at once, with nothing deleted on the way** (#124): an open
+  linked device now tells the phone it is there every half hour. One not heard from for three hours is taken as away:
+  the phone no longer queues each message, read mark and deletion for it on the server, to be played back one by one
+  when it returns, deleted messages showing for a moment as in fast motion. It keeps what was deleted meanwhile and,
+  once the device is back, sends that first, then the chats since it was last heard, as they are by then
+  (`app/lib/siblings.ts` isAway, `app/lib/devices.ts` beat). A device of an earlier version is told each step as
+  before. Erevos on the phone and on the device both need this version.
+- **A message deleted before it arrives is never shown** (#124): when the word that a message was deleted comes before
+  the message itself, by another way (directly and through the phone, LoRa, Nostr), it is kept for a day and the
+  message is not kept when it comes, nor a copy of it after (`app/lock/history.ts` erase).
+- **New outing** is in the home screen's menu, beside **New group** (#125); while an outing lasts it stays pinned at
+  the top of the chats, with until when, or in red when an SOS is heard or yours goes; tapped, it opens the outing.
+  At most two show there, an SOS first, then the nearest end, then invites; the rest in one line that opens
+  Outings. Settings → Outings stays. `app/components/outing-row.tsx`, `app/app/index.tsx`, `app/app/outing.tsx`.
+
 ## 3.1.0-rc.11 (2026-12-07)
 
 The eleventh release candidate of Erevos+: Erevos 3.0.0-rc.11 with every network.
