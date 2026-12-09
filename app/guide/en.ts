@@ -1438,6 +1438,17 @@ calls still ring. **Message sound** and **Ringtone** give it a sound of its own 
 from Android's own list of sounds, or **Without sound**. In a chat's details the row then says **Muted until** and the
 time, or **Sounds of its own**.
 
+**How it tells you:** **Urgent** comes down over the screen, sounds in the quiet hours too and asks to pass Do Not
+Disturb, where the phone lets it; **Important** comes down over the screen and sounds in the quiet hours; **Normal** is
+as the app's settings say; **Quiet** shows its notice without sound; **Only in the list** is muted for good. **Quiet
+hours** are in **Settings** → **Notifications** → **In the background**: from 22:00, 23:00 or midnight, a message makes no sound,
+unless its chat is Urgent or Important; calls ring. Android asks whether Erevos may show notices once you have a first contact, or when the first message or call comes, not when Erevos first opens.
+Urgent and Important sound with their own sound, not one chosen for the chat.
+
+**Inside Erevos:** with a chat open, a message in another chat of the space shows a strip at the top for a few
+seconds, with who wrote, **New message** (never its words) and **Reply**, which opens that chat. Never for hidden chats,
+nor for a muted chat.
+
 **Why:** a muted chat still counts in the list, so nothing that came is lost: only the phone stops calling you to it.
 Its sounds are kept on this phone only, with the chat in the space's encrypted data, as each phone has sounds of its
 own: a linked device keeps its own, and the other phone learns nothing of them.
@@ -1463,6 +1474,10 @@ with **Listen** and **Send**, and ✕ deletes it. It is kept only in memory whil
 takes its place. The walkie-talkie sends as you talk, so it has no Stop.
 A minute is the most: the clock turns red for the last ten seconds, and at the minute it stops and waits the same way,
 never sent by itself. Leaving the chat while it records lets it go, unsent.
+
+**Quick commands:** type **/** in an empty message bar and a list opens: **/location**, **/reminder**, **/poll**,
+**/outing** and **/disappear**. Type a few letters to narrow it, and tap one to open what it names, as the **+** panel
+does. Nothing is sent by the command itself. The words follow the app's language, and the English words work too.
 
 **Change my voice:** in a contact's chat details, **Change my voice** sends your voice messages in that chat
 **Deeper** or **Higher**, as long as you spoke. Your phone changes the sound before the message goes, so your own
@@ -1637,6 +1652,9 @@ a missed call.
 - **Your own picture:** in a video call your camera fills the screen until their picture comes; then it moves to a
   small window in the top corner, on both phones, so each of you sees the other and yourself.
 - **Switch camera:** **Flip** moves to the next camera. On a computer it shows only when there is more than one camera.
+- **Chat over the video:** in a video call with a contact, **Chat** lays the chat over their picture, see-through:
+  drag it by its top, make it bigger or smaller by its corner, and write as in the chat. ✕ or **Chat** again hides it.
+  Not in group calls.
 - **How the call connects:** hold the call screen down for a moment to see how much of their sound was lost or had to
   be filled in, heard as gaps, how often that happened, the time there and back, the way the call goes, and how long it
   took to ring and to connect. A tap closes it. It is measured on your phone only, and helps find why a call sounds bad.
@@ -1854,6 +1872,13 @@ out members.
 - **One admin:** a private group has one admin, the one who made it. **Why:** the group's changes must come in one
   order, and with MLS no server puts them in order, so two admins could change the group at once and split it in two. An
   Erevos from before this accepts changes only from the one who made the group.
+- **Members at a glance:** a member who is your contact, and shares when they were last open, shows a full dot and
+  **Online**, or an empty one and when they were last there.
+- **Who sends photos and videos:** the admin chooses **All members** or **Only the admin** in the members sheet. Phones
+  with an Erevos from before this do not follow it: photos and videos they send anyway are not shown on the others.
+  **Who adds members** is always the admin, for the reason under **One admin**.
+- **Notifications:** **Everything**, **Only when named** (a message that names you with @) or **Mute** (nothing, not
+  even that). Calls still ring. Only on this phone.
 - **Group calls:** the green handset at the top of the group starts a voice call in it, and the blue camera beside it
   a video call (also **Video call** under **⋯**). While one is going on, only its own button shows, to join it. It
   rings on the members' phones where Erevos is open, and whoever answers is in it. A call going on shows at the top of

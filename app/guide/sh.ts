@@ -1488,6 +1488,17 @@ pozivi i dalje zvone. **Zvuk poruke** i **Melodija zvona** daju mu vlastiti zvuk
 vlastite liste zvukova, ili **Bez zvuka**. U detaljima razgovora red tada kaže **Utišano do** i vrijeme, ili
 **Vlastiti zvukovi**.
 
+**Kako vas obavještava:** **Hitno** se spušta preko ekrana, zvoni i u tihim satima i traži da prođe Ne
+uznemiravaj, gdje telefon to dopušta; **Važno** se spušta preko ekrana i zvoni u tihim satima; **Normalni** je kako
+kažu postavke aplikacije; **Tiho** pokazuje obavještenje bez zvuka; **Samo na listi** je utišano zauvijek. **Tihi
+sati** su u **Postavke** → **Obavijesti** → **U pozadini**: od 22:00, 23:00 ili ponoći poruka ne zvoni, osim ako je razgovor
+Hitno ili Važno; pozivi zvone. Android pita smije li Erevos pokazivati obavještenja čim imate prvi kontakt, ili kad stigne prva poruka ili prvi poziv, ne pri prvom otvaranju.
+Hitno i Važno zvone svojim zvukom, ne onim izabranim za razgovor.
+
+**U Erevosu:** dok je razgovor otvoren, poruka u drugom razgovoru prostora pokazuje gore traku na nekoliko sekundi,
+sa time ko je pisao, **Nova poruka** (nikad njene riječi) i **Odgovori**, koje otvara taj razgovor. Nikad za skrivene
+razgovore, ni za utišan razgovor.
+
 **Zašto:** utišan razgovor se i dalje broji u listi, da se ništa od onoga što je stiglo ne izgubi: samo vas telefon
 više ne zove k njemu. Njegovi zvukovi se čuvaju samo na ovom telefonu, s razgovorom u šifriranim podacima prostora,
 jer svaki telefon ima svoje zvukove: povezani uređaj čuva svoje, a drugi telefon ne saznaje ništa o njima.
@@ -1514,6 +1525,10 @@ prstom. Zatim dodirnite strelicu da pošaljete, **Otkaži** da je odbacite, ili 
 otvoren, a novo snimanje zauzima njeno mjesto. Voki-toki šalje dok govorite, pa nema Zaustavi.
 Jedna minuta je najviše: sat postaje crven zadnjih deset sekundi, a na minuti staje i čeka isto tako, nikad poslana
 sama. Ako napustite razgovor dok snima, odbacuje se neposlana.
+
+**Brze naredbe:** upišite **/** u praznu traku za poruku i otvara se lista: **/lokacija**, **/podsjetnik**,
+**/anketa**, **/izlet** i **/nestajanje**. Upišite nekoliko slova da je suzite, i dodirnite jednu da otvori ono što
+imenuje, kao ploča **+**. Sama naredba ne šalje ništa. Riječi prate jezik aplikacije, a rade i engleske riječi.
 
 **Promeni moj glas:** u detaljima razgovora sa kontaktom, **Promeni moj glas** šalje vaše glasovne poruke u tom
 razgovoru **Dublje** ili **Više**, iste dužine. Telefon menja zvuk pre nego što poruka ode, pa vaš glas nikad ne
@@ -1692,6 +1707,9 @@ mikrofon, uključiti ili isključiti zvučnik, isključiti kameru, prebacivati s
   prozor u gornjem uglu, na oba telefona, pa svako vidi drugog i sebe.
 - **Promijeniti kameru:** **Promijeni kameru** prelazi na sljedeću kameru. Na računaru se prikazuje samo kad postoji
   više od jedne kamere.
+- **Razgovor preko videa:** u video pozivu sa kontaktom, **Razgovor** stavlja razgovor preko slike, providno:
+  povucite ga za vrh, povećajte ili smanjite za ugao, i pišite kao u razgovoru. ✕ ili ponovo **Razgovor** ga skriva.
+  Ne u grupnim pozivima.
 - **Kako se poziv povezuje:** zadrži ekran poziva pritisnutim na trenutak da vidiš koliko je zvuka druge strane
   izgubljeno ili moralo biti popunjeno, što se čuje kao prekidi, koliko puta se to desilo, vrijeme tamo i natrag, put
   poziva i koliko je trebalo da zazvoni i da se poveže. Dodir ga zatvara. Mjeri se samo na tvom telefonu i pomaže da se
@@ -1920,6 +1938,13 @@ redu: svaki telefon ih preuzima od tog jednog. Zato član izlazi tako što zamol
 - **Jedan admin:** privatna grupa ima jednog admina, onoga ko ju je napravio. **Zašto:** promjene grupe moraju stizati
   jednim redoslijedom, a s MLS-om nijedan server ih ne slaže u red, pa bi dva admina mogla istovremeno promijeniti grupu
   i raspoloviti je. Erevos od prije ovoga prihvata promjene samo od onoga ko je grupu napravio.
+- **Članovi na prvi pogled:** član koji vam je kontakt, i dijeli kada je zadnji put bio otvoren, pokazuje punu tačku i
+  **Na mreži**, ili praznu i kada je zadnji put bio tu.
+- **Ko šalje fotografije i video:** admin bira **Svi članovi** ili **Samo administrator** na listi članova. Telefoni sa
+  Erevosom od prije to ne slijede: fotografije i video koje ipak pošalju ne prikazuju se drugima. **Ko dodaje članove**
+  je uvijek admin, iz razloga pod **Jedan admin**.
+- **Obavještenja:** **Sve**, **Samo kada me spomenu** (poruka koja vas spominje sa @) ili **Utišaj** (ništa, ni to).
+  Pozivi i dalje zvone. Samo na ovom telefonu.
 - **Grupni pozivi:** zelena slušalica na vrhu grupe pokreće glasovni poziv u njoj, a plava kamera pored nje
   videopoziv (i **Videopoziv** pod **⋯**). Dok jedan traje, prikazuje se samo njegovo dugme, da mu se pridružite.
   Zvoni na telefonima članova na kojima je Erevos otvoren, a ko se javi, u pozivu je. Poziv koji traje prikazuje se na

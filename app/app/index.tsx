@@ -51,6 +51,7 @@ import { loadNotice, onNotice, shownRelease, type Told } from '../lib/release-no
 import { MSG_SERVICES, SERVICE_NAMES } from '../lib/messenger';
 import { facebookWay, messengerNow, msgCaseOnly, msgMessengerWay, onMessengerChange, openFacebook, openMessengerCase } from '../lib/messenger-store';
 import { buildInbox, filterInbox, groupRows, inboxParts, matrixInboxRows, mergeRows, msgInboxRows, nostrInboxRows, rowOn, showsIn, shownName, tabUnread, telegramInboxRows, tgFolderOf, xmppInboxRows, type InboxGroup, type InboxRow, type InboxShow, type InboxSms } from '../lib/inbox';
+import { setNoticeRows } from '../lib/in-app-notice';
 import { askReadAll, readAll as readRows, toRead, toReadIn } from '../lib/read-all';
 import { moduleOn, onModulesChange, useModules, type Module } from '../lib/modules';
 import { arrangeServices, hideService, inAllMessages, moveService, startOn, startPart, useServiceOrder } from '../lib/service-order';
@@ -200,6 +201,10 @@ function Home() {
   // In Erevos+ Telegram, Signal, Session and Messenger too: they need the same from Android.
   const receivesAway = erevosOn || modules.has('nostr') || modules.has('matrix') || modules.has('xmpp') || modules.has('telegram') || MSG_SERVICES.some((m) => modules.has(m));
   const [rows, setRows] = useState<InboxRow[] | null>(null);
+  // The rows the strip over another chat reads its who and its line from (lib/in-app-notice.ts).
+  const rowsShown = useRef<readonly InboxRow[]>([]);
+  rowsShown.current = rows ?? [];
+  useEffect(() => setNoticeRows(() => rowsShown.current), []);
   // As last read while this space is open, so that back from the password screen the line shows
   // what holds from its first drawing, never "No relay yet" while the chats are still read.
   const [relay, setRelay] = useState<Relay>(() => {

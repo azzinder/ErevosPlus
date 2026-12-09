@@ -3,6 +3,8 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { callChatChanged, lastLines, setCallChat } from '../lib/call-chat';
+import type { SlashCommand } from '../lib/slash-commands';
 import { AppState, BackHandler, Linking, Modal, Platform, Pressable, ScrollView, Share, StyleSheet, View, useWindowDimensions, type ScrollViewInstance } from 'react-native';
 import { useIsFocused, useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -43,7 +45,7 @@ import { IcsSheet, ReminderForSheet } from '../components/ics-sheet';
 import { randomBytes } from '../lib/crypto';
 import { ICS_BYTES, isIcs, readIcs, writeIcs, type IcsEvent } from '../lib/ics';
 import { AUTO_TAKE, FileGoneError, fileSize, keepFile, MAX_FILE, offerRef, onRelay, PiecesMissingError, readFile, sendFile, takeFile, takeOffRelay, takesItself, bytesSource, refSource, type FileOffer, type Source } from '../lib/attachments';
-import { canRingInBackground, loadMessageNotices, loadRingInBackground, messageCameAt, messageGone, screenOfChat, screenOfHidden, showOnScreen } from '../lib/background';
+import { canRingInBackground, loadMessageNotices, loadRingInBackground, messageCameAt, messageGone, screenOfChat, screenOfHidden, showOnScreen, wantNotices } from '../lib/background';
 import { cleanFileName, cleanMime, deleteChunks, mimeOf, type FileKind, type FileMeta, type FileRef } from '../lock/attachment-files';
 import { CAN_TAKE_PHOTOS, NoCameraError, pickPhoto, type PhotoQuality } from '../lib/pick-photo';
 import { readQrPhoto } from '../lib/read-qr';
@@ -661,6 +663,12 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   const [directOn, setDirectOn] = useState(!SAMSUNG);
   const [awareOn, setAwareOn] = useState(!SAMSUNG);
   const [contacts, setContacts] = useState<ContactInfo[]>([]);
+  // Android asks whether Erevos may show notices once there is someone to hear from, so a first
+  // message that comes in the background shows (FABLE! ο2; lib/background.ts wantNotices).
+  const anyContact = contacts.length > 0;
+  useEffect(() => {
+    if (anyContact) wantNotices();
+  }, [anyContact]);
   const [selected, setSelected] = useState<string | null>(initial);
   // Its last messages rise in as a chat opens, with the motion effects on (#139 Ε6).
   const threadOpening = useOpening(selected);
@@ -1040,6 +1048,22 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     torChat: async (identity) => latest.current.chats()?.torChat(identity) ?? false,
   });
   hiddenCalls.current.nameless = callOnly;
+  // The chat over a video call (#145 Ξ, lib/call-chat.ts): this screen's messages and its Send, read when the call asks.
+  // Only this screen's own contacts (its space, or its hidden place), and never a chat with a PIN
+  // that is not open with it now (FABLE! ξ1, ξ3); call lines and other kinds stay out (ξ2).
+  const forCall = useRef({ messages: [] as Message[], contacts: [] as ContactInfo[], unlocked: '', hidden: false, send: (_peer: string, _text: string) => Promise.resolve() });
+  forCall.current = { messages, contacts, unlocked, hidden: !!hiddenKey, send: (peer, text) => send(0, false, { text }, peer) };
+  useEffect(() => {
+    const contactOf = (peer: string) => forCall.current.contacts.find((c) => `${CONTACT_PREFIX}${c.identity}` === peer);
+    const closed = (peer: string) => !forCall.current.hidden && !!contactOf(peer)?.locked && forCall.current.unlocked !== peer;
+    return setCallChat({
+      has: (peer) => !!contactOf(peer),
+      closed,
+      lines: (peer) => (closed(peer) ? [] : lastLines(forCall.current.messages.filter((m) => !isCallLine(m.text)), peer)),
+      send: (peer, text) => (closed(peer) ? Promise.reject(new Error(t('This chat has a PIN. Open it with its PIN to write here.'))) : forCall.current.send(peer, text)),
+    });
+  }, []);
+  useEffect(() => callChatChanged(), [messages]);
   const callPlace = hiddenKey ? hiddenCalls.current : spaceCalls;
   // Answered with no PIN: once the call it answered has come and ended, or none came in time, the
   // hidden chats close again, having shown nothing.
@@ -7050,6 +7074,16 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   tiles.push({ key: 'poll', title: t('Poll'), icon: 'poll', onPress: () => afterSheet(() => setPolling(true)) });
   tiles.push({ key: 'card', title: t('Contact card'), icon: 'contact', onPress: () => afterSheet(() => setSharingCard(true)) });
   if (selectedContact) tiles.push({ key: 'reminder', title: t('Reminder'), icon: 'later', onPress: () => afterSheet(() => setRemindingThem(true)) });
+  // "/" and a word (#145 Π): the same screens as the panel's, by a word in the app's language.
+  const commands: SlashCommand[] = selectedContact
+    ? [
+        ...(CAN_PLACE ? [{ key: 'place', word: t('location'), title: t('Location'), run: () => setPlacing(true) }] : []),
+        { key: 'reminder', word: t('reminder'), title: t('Reminder'), run: () => setRemindingThem(true) },
+        { key: 'poll', word: t('poll'), title: t('Poll'), run: () => setPolling(true) },
+        ...(hiddenKey ? [] : [{ key: 'outing', word: t('outing'), title: t('New outing'), run: () => router.push('/outing?new=1') }]),
+        { key: 'vanish', word: t('disappear'), title: t('Disappearing message'), run: () => setVanishing(true) },
+      ]
+    : [];
   const ways: ComposerWay[] = selectedContact
     ? [
         {
@@ -9177,6 +9211,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                   : null
               }
               sendWays={editing ? [] : sendWays}
+              commands={editing ? [] : commands}
               voice={{ recording: talking, start: startTalking, stop: (cancel) => void stopTalking(cancel), keep: talkie ? undefined : () => void stopTalking(false, true) }}
               heard={
                 heard && heard.peer === selectedContact && !editing

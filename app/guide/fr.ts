@@ -1635,6 +1635,19 @@ les montre toujours, avec une cloche barrée, et ses appels sonnent toujours. **
 donnent un son à elle pour ses messages et pour ses appels, pris dans la liste de sons d’Android, ou **Sans son**. Dans
 les détails d’une discussion, la ligne dit alors **En sourdine jusqu’à** et l’heure, ou **Sons propres**.
 
+**Comment il te prévient :** **Urgent** descend sur l’écran, sonne aussi pendant les heures calmes et demande à passer
+Ne pas déranger, là où le téléphone le permet ; **Important** descend sur l’écran et sonne pendant les heures calmes ;
+**Normal** suit les réglages de l’app ; **Discret** affiche la notification sans son ; **Seulement dans la liste** est
+en sourdine pour toujours. Les **Heures calmes** sont dans **Réglages** → **Notifications** → **En arrière-plan** : dès 22:00,
+23:00 ou minuit, un message ne sonne pas, sauf si sa discussion est Urgent ou Important ; les appels sonnent. Android
+demande si Erevos peut afficher des notifications dès que tu as un premier contact, ou quand le premier message ou le premier appel arrive, pas à la première
+ouverture.
+Urgent et Important sonnent avec leur propre son, pas avec un son choisi pour la discussion.
+
+**Dans Erevos :** avec une discussion ouverte, un message dans une autre discussion de l’espace montre en haut un
+bandeau pendant quelques secondes, avec qui a écrit, **Nouveau message** (jamais ses mots) et **Répondre**, qui ouvre
+cette discussion. Jamais pour les discussions cachées, ni pour une discussion en sourdine.
+
 **Pourquoi :** une discussion en sourdine compte toujours dans la liste, pour que rien de ce qui est arrivé ne se perde :
 seul le téléphone cesse de t’y appeler. Ses sons sont gardés sur ce téléphone seulement, avec la discussion dans les
 données chiffrées de l’espace, car chaque téléphone a ses propres sons : un appareil associé garde les siens, et l’autre
@@ -1663,6 +1676,11 @@ n’est gardé qu’en mémoire tant que cette discussion est ouverte, et un nou
 talkie-walkie envoie pendant que tu parles, il n’a donc pas d’Arrêter.
 Une minute au plus : l’horloge passe au rouge les dix dernières secondes, et à la minute il s’arrête et attend de même,
 jamais envoyé seul. Quitter la discussion pendant l’enregistrement le laisse partir, non envoyé.
+
+**Commandes rapides :** tape **/** dans la barre de message vide et une liste s’ouvre : **/position**, **/rappel**,
+**/sondage**, **/sortie** et **/éphémère**. Tape quelques lettres pour la réduire, et touche une commande pour ouvrir ce
+qu’elle nomme, comme le panneau **+**. La commande elle-même n’envoie rien. Les mots suivent la langue de l’app, et les
+mots anglais marchent aussi.
 
 **Changer ma voix :** dans les détails de la discussion avec un contact, **Changer ma voix** envoie tes messages
 vocaux de cette discussion **Plus grave** ou **Plus aiguë**, de la même durée. Ton téléphone change le son avant que
@@ -1859,6 +1877,9 @@ appel manqué.
   soi-même.
 - **Changer de caméra :** **Retourner** passe à la caméra suivante. Sur un ordinateur, il ne s’affiche que s’il y a plus
   d’une caméra.
+- **La discussion sur la vidéo :** dans un appel vidéo avec un contact, **Discussion** pose la discussion sur son
+  image, transparente : fais-la glisser par le haut, agrandis-la ou réduis-la par le coin, et écris comme dans la
+  discussion. ✕ ou **Discussion** à nouveau la cache. Pas dans les appels de groupe.
 - **Comment l'appel est relié :** maintenez un instant l'écran de l'appel pour voir quelle part du son de l'autre a été
   perdue ou a dû être comblée, ce qui s'entend comme des coupures, combien de fois, le temps d'aller-retour, le chemin de
   l'appel et le temps qu'il a fallu pour sonner et se connecter. Un toucher le ferme. C'est mesuré sur votre téléphone
@@ -2114,6 +2135,14 @@ l’admin, et seul l’admin ajoute ou retire des membres.
   venir dans un seul ordre, et avec MLS aucun serveur ne les met en ordre, si bien que deux admins pourraient changer le
   groupe en même temps et le couper en deux. Un Erevos d’avant cela n’accepte les changements que de celui qui a créé le
   groupe.
+- **Les membres d’un coup d’œil :** un membre qui est ton contact, et qui partage quand il était ouvert pour la dernière
+  fois, montre un point plein et **En ligne**, ou un point vide et quand il y était pour la dernière fois.
+- **Qui envoie des photos et des vidéos :** l’admin choisit **Tous les membres** ou **Seulement l’admin** dans la
+  liste des membres. Les téléphones avec un Erevos d’avant ne le suivent pas : les photos et vidéos qu’ils envoient quand
+  même ne s’affichent pas chez les autres. **Qui ajoute des membres** est toujours l’admin, pour la raison sous **Un seul
+  admin**.
+- **Notifications :** **Tout**, **Seulement quand on me mentionne** (un message qui te mentionne avec @) ou **Sourdine**
+  (rien, même pas cela). Les appels sonnent toujours. Seulement sur ce téléphone.
 - **Appels de groupe :** le combiné vert en haut du groupe y lance un appel vocal, et la caméra bleue à côté un appel
   vidéo (aussi **Appel vidéo** sous **⋯**). Tant qu’un appel est en cours, seul son propre bouton s’affiche, pour le
   rejoindre. Il sonne sur les téléphones des membres où Erevos est ouvert, et qui répond y participe. Un appel en cours

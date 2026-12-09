@@ -1652,6 +1652,19 @@ weiter. **Nachrichtenton** und **Klingelton** geben ihm einen eigenen Ton für s
 aus Androids eigener Liste von Tönen, oder **Ohne Ton**. In den Details eines Chats sagt die Zeile dann **Stumm bis**
 und die Uhrzeit, oder **Eigene Töne**.
 
+**Wie es dich benachrichtigt:** **Dringend** erscheint oben auf dem Bildschirm, klingt auch in den Ruhezeiten und
+bittet, Bitte nicht stören zu durchbrechen, wo das Handy es erlaubt; **Wichtig** erscheint oben und klingt in den
+Ruhezeiten; **Normal** ist, wie es die Einstellungen der App sagen; **Leise** zeigt die Mitteilung ohne Ton; **Nur in
+der Liste** ist für immer stumm. Die **Ruhezeiten** sind unter **Einstellungen** → **Benachrichtigungen** → **Im Hintergrund**: ab
+22:00, 23:00 oder Mitternacht macht eine Nachricht keinen Ton, außer ihr Chat ist Dringend oder Wichtig; Anrufe
+klingeln. Android fragt, ob Erevos Mitteilungen zeigen darf, sobald du einen ersten Kontakt hast oder die erste Nachricht oder der erste Anruf kommt, nicht
+beim ersten Öffnen.
+Dringend und Wichtig klingen mit ihrem eigenen Ton, nicht mit einem für den Chat gewählten.
+
+**In Erevos:** Ist ein Chat offen, zeigt eine Nachricht in einem anderen Chat des Raums oben für ein paar Sekunden
+einen Streifen, mit wer schrieb, **Neue Nachricht** (nie ihre Worte) und **Antworten**, das diesen Chat öffnet. Nie für
+versteckte Chats, noch für einen stummen Chat.
+
 **Warum:** Ein stummer Chat zählt in der Liste weiter, damit nichts verloren geht, was kam: Nur das Telefon ruft dich
 nicht mehr zu ihm. Seine Töne bleiben nur auf diesem Telefon, mit dem Chat in den verschlüsselten Daten des Bereichs,
 weil jedes Telefon seine eigenen Töne hat: Ein verknüpftes Gerät behält seine eigenen, und das andere Telefon erfährt
@@ -1681,6 +1694,11 @@ Es bleibt nur im Speicher, solange dieser Chat offen ist, und eine neue Aufnahme
 während du sprichst, und hat daher kein Stoppen.
 Eine Minute ist das Längste: Die Uhr wird in den letzten zehn Sekunden rot, und nach der Minute stoppt sie und wartet
 genauso, nie von selbst gesendet. Wer den Chat verlässt, während sie aufnimmt, verwirft sie ungesendet.
+
+**Schnellbefehle:** Tippe **/** in eine leere Nachrichtenleiste, und eine Liste öffnet sich: **/standort**,
+**/erinnerung**, **/umfrage**, **/ausflug** und **/verschwinden**. Tippe ein paar Buchstaben, um sie einzugrenzen, und
+tippe einen an, um zu öffnen, was er nennt, wie im **+**-Feld. Der Befehl selbst sendet nichts. Die Wörter folgen der
+Sprache der App, und die englischen Wörter gehen auch.
 
 **Meine Stimme ändern:** In den Details des Chats mit einem Kontakt schickt **Meine Stimme ändern** deine
 Sprachnachrichten in diesem Chat **Tiefer** oder **Höher**, so lang, wie du gesprochen hast. Dein Telefon ändert den
@@ -1880,6 +1898,9 @@ und **Auflegen**. Jeder Anruf hinterlässt eine Zeile im Chat, etwa wie lange er
   Person und euch selbst seht.
 - **Kamera wechseln:** **Wechseln** geht zur nächsten Kamera. Auf einem Computer erscheint es nur, wenn es mehr als eine
   Kamera gibt.
+- **Chat über dem Video:** In einem Videoanruf mit einem Kontakt legt **Chat** den Chat durchsichtig über das Bild:
+  oben ziehen, um ihn zu verschieben, an der Ecke größer oder kleiner machen, und schreiben wie im Chat. ✕ oder noch
+  einmal **Chat** blendet ihn aus. Nicht in Gruppenanrufen.
 - **Wie der Anruf verbunden ist:** Halte den Anrufbildschirm kurz gedrückt, um zu sehen, wie viel vom Ton der anderen
   Seite verloren ging oder ergänzt werden musste, was als Lücken zu hören ist, wie oft das geschah, die Zeit hin und
   zurück, den Weg des Anrufs und wie lange es bis zum Klingeln und zur Verbindung dauerte. Ein Tippen schließt es. Es wird
@@ -2136,6 +2157,13 @@ bittet, und nur der Admin fügt Mitglieder hinzu oder nimmt sie heraus.
   müssen in einer Reihenfolge kommen, und bei MLS bringt kein Server sie in eine Reihenfolge, sodass zwei Admins die
   Gruppe gleichzeitig ändern und in zwei teilen könnten. Ein Erevos von vor dieser Funktion nimmt Änderungen nur von dem
   an, der die Gruppe gemacht hat.
+- **Mitglieder auf einen Blick:** Ein Mitglied, das dein Kontakt ist und teilt, wann es zuletzt offen war, zeigt einen
+  vollen Punkt und **Online**, oder einen leeren und wann es zuletzt da war.
+- **Wer Fotos und Videos sendet:** Der Admin wählt **Alle Mitglieder** oder **Nur der Admin** in der Mitgliederliste.
+  Handys mit einem Erevos von vorher befolgen es nicht: Fotos und Videos, die sie trotzdem senden, werden bei den anderen
+  nicht gezeigt. **Wer Mitglieder hinzufügt** ist immer der Admin, aus dem Grund unter **Ein Admin**.
+- **Benachrichtigungen:** **Alles**, **Nur wenn ich erwähnt werde** (eine Nachricht, die dich mit @ erwähnt) oder
+  **Stumm** (nichts, auch das nicht). Anrufe klingeln weiter. Nur auf diesem Handy.
 - **Gruppenanrufe:** Der grüne Hörer oben in der Gruppe startet darin einen Sprachanruf und die blaue Kamera daneben
   einen Videoanruf (auch **Videoanruf** unter **⋯**). Während einer läuft, erscheint nur seine eigene Taste, um
   beizutreten. Er klingelt auf den Telefonen der Mitglieder, auf denen Erevos offen ist, und wer annimmt, ist dabei.

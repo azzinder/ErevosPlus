@@ -12,6 +12,22 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Quick commands** (#145, part Π): **/** in an empty message bar lists **/location**, **/reminder**, **/poll**,
+  **/outing** and **/disappear**, in the app's language or in English; a tap opens what it names, and nothing is sent.
+- **Chat over the video** (#145, part Ξ): in a video call with a contact, **Chat** lays the chat over their picture,
+  see-through, dragged by its top and sized by its corner, to read and write without leaving the call. Not in group calls;
+  plain words only; nothing of a chat with a PIN unless it is open with it.
+- **A strip for another chat** (#145, part Ο): with a chat open, a message in another chat of the space shows at the
+  top for a few seconds who wrote, **New message** (never its words), and **Reply**. Never for hidden or muted chats.
+- **How a chat tells you** (#145, part Ο): in a chat's **Notifications**, five levels: **Urgent** (comes down over the
+  screen, sounds in the quiet hours, asks to pass Do Not Disturb where the phone lets it), **Important**, **Normal**,
+  **Quiet** (no sound) and **Only in the list**. **Quiet hours** (22:00, 23:00 or midnight to morning) under
+  **Settings → Notifications → In the background**. Android asks for notices at the first message or call, not at the
+  first opening. Not in hidden chats, where a level would tell which chat it is.
+- **Groups** (#145, part Λ): in the members sheet, a member who is your contact and shares when last open shows a full dot
+  and **Online**, or an empty one and when; the admin chooses who sends photos and videos (**All members** or **Only
+  the admin**; an Erevos from before does not follow it, and what it sends anyway is not shown); notifications in
+  three, **Everything**, **Only when named** or **Mute chat**, which silences messages that name you too.
 - **Voice messages, locked** (#145, part Θ4): slide up while holding the microphone, and it records on with the finger
   lifted; **Stop** keeps it over the message bar to **Listen** to first, then **Send** or delete it. At the minute it
   waits the same way, never sent by itself (the clock red for the last ten seconds); a chat left while recording lets it

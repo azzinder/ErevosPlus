@@ -1552,6 +1552,19 @@ tachada, y sus llamadas siguen sonando. **Sonido de mensaje** y **Tono de llamad
 mensajes y para sus llamadas, de la propia lista de sonidos de Android, o **Sin sonido**. En los detalles de un chat la
 fila dice entonces **Silenciado hasta** y la hora, o **Sonidos propios**.
 
+**Cómo te avisa:** **Urgente** baja sobre la pantalla, suena también en las horas de silencio y pide saltarse No
+molestar, donde el teléfono lo permite; **Importante** baja sobre la pantalla y suena en las horas de silencio;
+**Normal** es como dicen los ajustes de la app; **Silencioso** muestra el aviso sin sonido; **Solo en la lista** está
+silenciado para siempre. Las **Horas de silencio** están en **Ajustes** → **Notificaciones** → **En segundo plano**: desde las
+22:00, las 23:00 o medianoche, un mensaje no suena, salvo que su chat sea Urgente o Importante; las llamadas suenan.
+Android pregunta si Erevos puede mostrar avisos cuando tienes un primer contacto, o cuando llega el primer mensaje o la primera llamada, no al abrir Erevos
+por primera vez.
+Urgente e Importante suenan con su propio sonido, no con uno elegido para el chat.
+
+**Dentro de Erevos:** con un chat abierto, un mensaje en otro chat del espacio muestra arriba una franja unos
+segundos, con quién escribió, **Mensaje nuevo** (nunca sus palabras) y **Responder**, que abre ese chat. Nunca para chats
+ocultos, ni para un chat silenciado.
+
 **Por qué:** un chat silenciado sigue contando en la lista, para que no se pierda nada de lo que llegó: solo el
 teléfono deja de llamarte a él. Sus sonidos se guardan solo en este teléfono, con el chat en los datos cifrados del
 espacio, porque cada teléfono tiene sus propios sonidos: un dispositivo vinculado guarda los suyos, y el otro teléfono
@@ -1580,6 +1593,11 @@ ese chat está abierto, y una grabación nueva ocupa su lugar. El walkie-talkie 
 Detener.
 Un minuto es lo máximo: el reloj se pone rojo los últimos diez segundos, y al minuto se detiene y espera igual, nunca
 se envía solo. Salir del chat mientras graba lo descarta sin enviarlo.
+
+**Comandos rápidos:** escribe **/** en la barra de mensaje vacía y se abre una lista: **/ubicación**,
+**/recordatorio**, **/encuesta**, **/salida** y **/temporal**. Escribe unas letras para acotarla y toca uno para abrir lo
+que nombra, como en el panel **+**. El comando en sí no envía nada. Las palabras siguen el idioma de la app, y las
+palabras en inglés también funcionan.
 
 **Cambiar mi voz:** en los detalles del chat con un contacto, **Cambiar mi voz** envía tus mensajes de voz en ese chat
 **Más grave** o **Más aguda**, igual de largos. Tu teléfono cambia el sonido antes de que salga el mensaje, así que tu
@@ -1762,6 +1780,9 @@ trasera, y **Colgar**. Cada llamada deja una línea en el chat, como cuánto dur
   a una ventana pequeña en la esquina superior, en ambos teléfonos, para que cada uno vea al otro y a sí mismo.
 - **Cambiar de cámara:** **Girar** pasa a la siguiente cámara. En un ordenador solo aparece cuando hay más de una
   cámara.
+- **Chat sobre el vídeo:** en una videollamada con un contacto, **Chat** pone el chat sobre su imagen, transparente:
+  arrástralo por arriba, agrándalo o achícalo por la esquina y escribe como en el chat. ✕ o **Chat** otra vez lo
+  ocultan. No en llamadas de grupo.
 - **Cómo se conecta la llamada:** mantén pulsada un momento la pantalla de la llamada para ver cuánto sonido del otro
   se perdió o hubo que rellenar, lo que se oye como cortes, cuántas veces pasó, el tiempo de ida y vuelta, el camino de la
   llamada y cuánto tardó en sonar y en conectarse. Un toque lo cierra. Se mide solo en tu teléfono y ayuda a saber por
@@ -2003,6 +2024,13 @@ añade o saca miembros.
 - **Un solo admin:** un grupo privado tiene un admin, quien lo creó. **Por qué:** los cambios del grupo deben llegar en
   un solo orden, y con MLS ningún servidor los pone en orden, así que dos admins podrían cambiar el grupo a la vez y
   partirlo en dos. Un Erevos anterior a esto acepta cambios solo de quien creó el grupo.
+- **Los miembros de un vistazo:** un miembro que es tu contacto, y comparte cuándo estuvo abierto por última vez,
+  muestra un punto lleno y **En línea**, o uno vacío y cuándo estuvo por última vez.
+- **Quién envía fotos y vídeos:** el admin elige **Todos los miembros** o **Solo el administrador** en la lista de
+  miembros. Los teléfonos con un Erevos de antes no lo siguen: las fotos y vídeos que envíen igualmente no se muestran a
+  los demás. **Quién añade miembros** es siempre el admin, por lo explicado en **Un solo admin**.
+- **Notificaciones:** **Todo**, **Solo cuando me mencionan** (un mensaje que te menciona con @) o **Silenciar** (nada,
+  ni eso). Las llamadas siguen sonando. Solo en este teléfono.
 - **Llamadas de grupo:** el auricular verde de arriba del grupo inicia una llamada de voz en él, y la cámara azul de al
   lado una videollamada (también **Videollamada** bajo **⋯**). Mientras hay una en curso, solo aparece su propio botón,
   para unirse. Suena en los teléfonos de los miembros donde Erevos está abierto, y quien responde entra. Una llamada en

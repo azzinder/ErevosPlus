@@ -272,3 +272,127 @@ test('a voice message slid up records on locked; Stop keeps it to listen to, sen
   const wave = readFileSync(new URL('../components/voice-wave.tsx', import.meta.url), 'utf8');
   assert.match(wave, /onStartShouldSetPanResponder: \(\) => now\.current\.playing,/);
 });
+
+test('group rules: the later wins, the stricter at once; a photo or video, not a sticker nor a voice message, is kept out from members', async () => {
+  const { laterRules, ruledOut } = await import('../lib/group-rules');
+  assert.deepEqual(laterRules(undefined, { photos: 'admin', at: 5 }), { photos: 'admin', at: 5 });
+  assert.equal(laterRules({ photos: 'admin', at: 5 }, { photos: 'all', at: 4 }), null);
+  assert.equal(laterRules({ photos: 'admin', at: 5 }, { photos: 'all', at: 5 }), null);
+  assert.deepEqual(laterRules({ photos: 'all', at: 5 }, { photos: 'admin', at: 5 }), { photos: 'admin', at: 5 });
+  assert.deepEqual(laterRules({ photos: 'admin', at: 5 }, { photos: 'all', at: 6 }), { photos: 'all', at: 6 });
+  const only = { photos: 'admin' as const, at: 1 };
+  assert.equal(ruledOut(only, false, { kind: 'photo', mime: 'image/jpeg' }), true);
+  assert.equal(ruledOut(only, false, { kind: 'file', mime: 'video/mp4' }), true);
+  assert.equal(ruledOut(only, true, { kind: 'photo', mime: 'image/jpeg' }), false);
+  assert.equal(ruledOut(only, false, { kind: 'photo', mime: 'image/png', sticker: true }), false);
+  assert.equal(ruledOut(only, false, { kind: 'file', mime: 'audio/mp4' }, 3000), false);
+  assert.equal(ruledOut(only, false, { kind: 'file', mime: 'application/pdf' }), false);
+  assert.equal(ruledOut(undefined, false, { kind: 'photo', mime: 'image/jpeg' }), false);
+  // FABLE! λ1: a picture sent as a file, a video known by its ending only.
+  assert.equal(ruledOut(only, false, { kind: 'file', mime: 'image/jpeg' }), true);
+  assert.equal(ruledOut(only, false, { kind: 'file', mime: 'application/octet-stream', name: 'clip.MOV' }), true);
+  assert.equal(ruledOut(only, false, { kind: 'file', mime: 'application/octet-stream', name: 'notes.txt' }), false);
+  const groups = readFileSync(new URL('../lib/groups.ts', import.meta.url), 'utf8');
+  assert.match(groups, /if \(said\.t === 'rules'\) \{\s+\/\/ And only the admin says its rules\.\s+if \(opened\.sender === \(await this\.keeperLeaf\(id\)\)\)/);
+  assert.match(groups, /if \(ruledOut\(now\.rules, opened\.sender === \(await this\.keeperLeaf\(id\)\), said\.file, said\.ms\)\) return;/);
+});
+
+test("a group's notifications in three: everything, only names with @, or nothing; its own sounds stay", async () => {
+  const { notifyLevel, withNotifyLevel, tellsThrough, checkedChatNotify, ALWAYS } = await import('../lock/chat-notify');
+  assert.equal(notifyLevel(null), 'all');
+  assert.equal(notifyLevel({ until: ALWAYS }), 'named');
+  assert.equal(notifyLevel({ until: ALWAYS, named: false }), 'none');
+  assert.deepEqual(withNotifyLevel({ sound: '' }, 'none'), { sound: '', until: ALWAYS, named: false });
+  assert.deepEqual(withNotifyLevel({ sound: '', until: ALWAYS, named: false }, 'all'), { sound: '' });
+  assert.equal(withNotifyLevel({ until: ALWAYS }, 'all'), null);
+  assert.equal(tellsThrough({ until: ALWAYS }, true), true);
+  assert.equal(tellsThrough({ until: ALWAYS, named: false }, true), false);
+  assert.equal(tellsThrough({ until: ALWAYS }, false), false);
+  assert.equal(tellsThrough(null, false), true);
+  assert.deepEqual(checkedChatNotify({ until: ALWAYS, named: false }), { until: ALWAYS, named: false });
+  assert.deepEqual(checkedChatNotify({ until: ALWAYS, named: true }), { until: ALWAYS });
+});
+
+test('a chat in five levels; quiet hours over midnight; urgent and important sound through them, on channels of their own', async () => {
+  const { chatLevel, withChatLevel, soundsInQuiet, ALWAYS } = await import('../lock/chat-notify');
+  assert.equal(chatLevel(null), 'normal');
+  assert.equal(chatLevel({ until: ALWAYS }), 'list');
+  assert.equal(chatLevel({ until: Date.now() + 1000, level: 'quiet' }), 'quiet');
+  assert.deepEqual(withChatLevel({ sound: '', until: ALWAYS, named: false }, 'important'), { sound: '', level: 'important' });
+  assert.deepEqual(withChatLevel({ level: 'urgent' }, 'list'), { until: ALWAYS });
+  assert.equal(withChatLevel({ level: 'quiet' }, 'normal'), null);
+  assert.deepEqual(withChatLevel({ until: 5 }, 'quiet'), { until: 5, level: 'quiet' });
+  assert.equal(soundsInQuiet({ level: 'urgent' }) && soundsInQuiet({ level: 'important' }) && !soundsInQuiet({ level: 'quiet' }) && !soundsInQuiet(null), true);
+  const { inQuietHours, readQuietHours, quietLabel } = await import('../lib/quiet-hours');
+  const at = (h: number, m = 0) => new Date(2026, 0, 1, h, m);
+  const night = { from: 22 * 60, to: 7 * 60 };
+  assert.deepEqual([inQuietHours(night, at(23)), inQuietHours(night, at(6, 59)), inQuietHours(night, at(7)), inQuietHours(night, at(12))], [true, true, false, false]);
+  assert.deepEqual([inQuietHours({ from: 0, to: 480 }, at(0)), inQuietHours({ from: 0, to: 480 }, at(8))], [true, false]);
+  assert.equal(inQuietHours(null, at(23)), false);
+  assert.deepEqual(readQuietHours('1320-420'), night);
+  assert.equal(readQuietHours('off'), null);
+  assert.equal(readQuietHours('420-420'), null);
+  assert.equal(quietLabel(night), '22:00–07:00');
+  const background = readFileSync(new URL('../lib/background.ts', import.meta.url), 'utf8');
+  assert.match(background, /const hush = inQuietHours\(quietHours, new Date\(\)\) && !\(pocket === undefined && soundsInQuiet\(notify\)\);/);
+  assert.match(background, /if \(loud && callAudio\?\.tellMessagesAs\) callAudio\.tellMessagesAs\(unseenCount\(\), false, null, loud\);/);
+  // Android's question for notices waits for the first message or call, not the opening.
+  assert.doesNotMatch(background, /\n\s+await askNotices\(\);/);
+  const notices = readFileSync(new URL('../modules/erevos-call/android/src/main/java/expo/modules/erevoscall/Notices.kt', import.meta.url), 'utf8');
+  assert.match(notices, /setBypassDnd\(true\)/);
+  assert.match(notices, /"urgent" -> URGENT_CHANNEL/);
+});
+
+test('a strip inside Erevos for a message in another chat of the space: never the open one, a hidden one, nor where nothing is open; never its words, as the row may be older than the message', async () => {
+  const { inAppWanted, rowOf, noticeLine } = await import('../lib/in-app-notice');
+  assert.equal(inAppWanted(true, 'chat:aa', 'chat:aa', 'chat:bb'), true);
+  assert.equal(inAppWanted(true, 'group:g1', 'group:g1', 'chat:bb'), true);
+  assert.equal(inAppWanted(true, 'chat:aa', 'chat:aa', 'chat:aa'), false);
+  assert.equal(inAppWanted(true, 'chat:aa', 'chat:aa', null), false);
+  assert.equal(inAppWanted(false, 'chat:aa', 'chat:aa', 'chat:bb'), false);
+  assert.equal(inAppWanted(true, 'hidden:1', 'chat:aa', 'chat:bb'), false);
+  assert.equal(inAppWanted(true, 'sms:1', 'sms:1', 'chat:bb'), false);
+  const row = (identity: string, extra = {}) => ({ identity, name: 'N', last: 'hello', mine: false, mark: 0, at: 1, unread: 1, timer: 0, imported: false, avatar: null, sms: '', lastSms: false, ...extra }) as never;
+  const rows = [row('aa'), row('group:g1')];
+  assert.equal((rowOf('chat:aa', rows) as { identity: string }).identity, 'aa');
+  assert.equal((rowOf('group:g1', rows) as { identity: string }).identity, 'group:g1');
+  assert.equal(rowOf('chat:zz', rows), null);
+  // FABLE! ο1: the row is read for who only; the home screen's rows can be older than the message.
+  for (const extra of [{}, { locked: true }, { fades: true }, { mine: true }]) assert.equal(noticeLine(row('aa', extra)), 'New message');
+  assert.equal(noticeLine(null), '');
+  const background = readFileSync(new URL('../lib/background.ts', import.meta.url), 'utf8');
+  assert.match(background, /if \(inAppWanted\(appShown\(\), where, chat, onScreen\)\) noticeInApp\(chat\);/);
+});
+
+test('the chat over a 1:1 video call: its latest lines with words, kept on the screen, at least its smallest; only for a contact', async () => {
+  const { lastLines, keptPanel, PANEL_LEAST } = await import('../lib/call-chat');
+  const m = (id: number, peer: string, text: string, mine = false) => ({ id, peer, text, mine, at: id });
+  const lines = lastLines([m(1, 'contact:a', 'hi'), m(2, 'contact:b', 'other'), m(3, 'contact:a', '  '), m(4, 'contact:a', 'yes', true)], 'contact:a');
+  assert.deepEqual(lines.map((l) => l.id), [1, 4]);
+  // FABLE! ξ2: only plain words; nothing that disappears, is seen once, or is a file, place or poll.
+  const odd = [{ ...m(5, 'contact:a', 'x'), until: 9 }, { ...m(6, 'contact:a', 'x'), lasts: 60 }, { ...m(7, 'contact:a', 'x'), seenOnce: 1 }, { ...m(8, 'contact:a', '[here]'), place: {} }, { ...m(9, 'contact:a', 'q'), poll: {} }, { ...m(10, 'contact:a', 'f'), file: {} }];
+  assert.deepEqual(lastLines(odd, 'contact:a'), []);
+  // ξ3: by place, the latest that has the contact; ξ1: a closed chat shows nothing.
+  const { setCallChat, callChatNow } = await import('../lib/call-chat');
+  const chat = (who: string) => ({ has: (peer: string) => peer === who, closed: () => false, lines: () => [], send: async () => undefined });
+  const main = chat('contact:a');
+  const hidden = chat('contact:h');
+  const offMain = setCallChat(main);
+  const offHidden = setCallChat(hidden);
+  assert.equal(callChatNow('contact:a'), main);
+  assert.equal(callChatNow('contact:h'), hidden);
+  offHidden();
+  assert.equal(callChatNow('contact:a'), main);
+  assert.equal(callChatNow('contact:h'), null);
+  offMain();
+  const chatScreen = readFileSync(new URL('../app/chat.tsx', import.meta.url), 'utf8');
+  assert.match(chatScreen, /lines: \(peer\) => \(closed\(peer\) \? \[\] : lastLines\(/);
+  assert.match(chatScreen, /send: \(peer, text\) => \(closed\(peer\) \? Promise\.reject/);
+  assert.equal(lastLines(Array.from({ length: 50 }, (_, i) => m(i, 'contact:a', 'x')), 'contact:a').length, 30);
+  assert.deepEqual(keptPanel({ x: -50, y: -50, w: 10, h: 10 }, 400, 800, 40, 100), { x: 8, y: 48, w: PANEL_LEAST.w, h: PANEL_LEAST.h });
+  assert.deepEqual(keptPanel({ x: 390, y: 790, w: 2000, h: 2000 }, 400, 800, 40, 100), { x: 8, y: 48, w: 384, h: 644 });
+  const screen = readFileSync(new URL('../components/call-screen.tsx', import.meta.url), 'utf8');
+  assert.match(screen, /const canChat = call\.video && call\.peer\.startsWith\(CONTACT_PREFIX\) && !nameless && state === 'connected';/);
+  const group = readFileSync(new URL('../components/group-call-screen.tsx', import.meta.url), 'utf8');
+  assert.doesNotMatch(group, /CallChatPanel/);
+});
