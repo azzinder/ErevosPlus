@@ -183,6 +183,10 @@ contato ficam ao lado da conversa.}
 
 **Os detalhes de um contato no celular:** sob o rosto, botões redondos: **Ligar**, **Vídeo**, **Silenciar**, **Buscar** e **Renomear** (toque no rosto para uma imagem). Abaixo, as abas **Fotos**, **Arquivos**, **Mensagens de voz** e **Links**, cada uma com quantos há, abrem as mídias da conversa nesse tipo.
 
+**Mensagens de voz:** uma mensagem de voz mostra uma onda; toque na mensagem para ela tocar do início e, enquanto toca, toque ou deslize sobre a onda para ir a esse ponto. Sem tocar, segurar abre o menu dela e deslizar para o lado responde, como em qualquer mensagem. Enquanto toca, a velocidade ao lado passa por **1×**, **1.5×**, **2×** e volta, também para as seguintes enquanto a conversa está aberta. Escrita com **Em palavras** (só no celular, nunca enviada), suas palavras aparecem também embaixo enquanto a conversa fica aberta.
+
+**Quem reagiu:** em um grupo, toque nas reações sob uma mensagem para ver quem reagiu, com **Todas** e uma aba por emoji com quantas, **Mais recentes primeiro** ou **Mais usadas primeiro**, e quando este celular soube (não para reações de antes desta atualização). Segurar a mensagem ainda abre seu menu.
+
 **Fixadas e arquivadas:** segure qualquer conversa na tela inicial, de um contato{+ ou}{-{~,| ou}} de um grupo{-{~ ou de uma conversa de SMS}}{+, no Matrix, XMPP,
 Nostr ou SMS}, para **Fixar no topo**, **Arquivar** e, no Android, **Silenciar esta conversa**. No máximo 10 conversas
 ficam fixadas. Uma conversa arquivada sai da lista até chegar uma mensagem nova dela; toque em **Arquivadas** no topo
@@ -1563,6 +1567,14 @@ como engano e não envia nada. Depois de um minuto ela é enviada sozinha. Na pr
 Erevos pode usar o microfone: ele só grava enquanto você o segura. Com o TalkBack, toque nele uma vez para começar e
 de novo para enviar. Toque numa mensagem de voz para ouvi-la, e toque de novo para parar. As mensagens de voz têm as
 mesmas marcas que o resto, e seguem a configuração de mensagens temporárias da conversa.
+
+**Travar, e ouvir antes:** enquanto você segura o microfone, deslize para cima até o cadeado, e ele continua gravando
+com o dedo levantado. Depois toque na seta para enviar, em **Cancelar** para descartar, ou em **Parar** para ouvir
+antes: ela espera acima da barra de mensagem com **Ouvir** e **Enviar**, e o ✕ a apaga. Fica só na memória enquanto
+essa conversa está aberta, e uma nova gravação toma o lugar dela. O walkie-talkie envia enquanto você fala, então não
+tem Parar.
+Um minuto é o máximo: o relógio fica vermelho nos últimos dez segundos, e no minuto ela para e espera do mesmo jeito,
+nunca enviada sozinha. Sair da conversa enquanto grava a descarta sem enviar.
 
 **Mudar minha voz:** nos detalhes da conversa com um contato, **Mudar minha voz** envia suas mensagens de voz nessa
 conversa **Mais grave** ou **Mais aguda**, com a mesma duração. Seu telefone muda o som antes de a mensagem sair,

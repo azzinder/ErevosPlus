@@ -340,6 +340,10 @@ export const chat: Record<string, string> = {
   'Turn off disappearing': 'Απενεργοποίηση εξαφάνισης',
   'Changes how long': 'Αλλάζει πόση ώρα',
   'Slide left to cancel': 'Σύρε αριστερά για ακύρωση',
+  'Slide up to lock': 'Σύρε πάνω για κλείδωμα',
+  'Stops recording, to listen to it before it goes.': 'Σταματά την ηχογράφηση, για να την ακούσεις πριν φύγει.',
+  'Stop, to listen first': 'Διακοπή, για να το ακούσω πρώτα',
+  'Listen': 'Άκουσέ το',
   'Attach and more': 'Συνημμένα και άλλα',
   'Hold for more ways to send': 'Κράτα πατημένο για άλλους τρόπους αποστολής',
   'More ways to send': 'Άλλοι τρόποι αποστολής',
@@ -456,4 +460,5 @@ export const chat: Record<string, string> = {
   "sent": "στάλθηκε",
   "read by all": "διαβάστηκε από όλους",
   "reached all their devices": "έφτασε σε όλες τις συσκευές τους",
+  'A voice message is a minute at most. It waits above the bar: listen to it, or send it.': 'Ένα φωνητικό είναι το πολύ ένα λεπτό. Περιμένει πάνω από τη γραμμή: άκουσέ το ή στείλ’ το.',
 };

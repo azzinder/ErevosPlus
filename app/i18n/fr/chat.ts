@@ -339,6 +339,10 @@ export const chat: Record<string, string> = {
   'Turn off disappearing': 'Désactiver le message éphémère',
   'Changes how long': 'Change la durée',
   'Slide left to cancel': 'Glisse à gauche pour annuler',
+  'Slide up to lock': 'Glisse vers le haut pour verrouiller',
+  'Stops recording, to listen to it before it goes.': "Arrête l'enregistrement, pour l'écouter avant qu'il parte.",
+  'Stop, to listen first': "Arrêter pour écouter d'abord",
+  'Listen': 'Écouter',
   'Attach and more': 'Pièces jointes et plus',
   'Hold for more ways to send': 'Appui long pour d’autres façons d’envoyer',
   'More ways to send': 'Autres façons d’envoyer',
@@ -455,4 +459,5 @@ export const chat: Record<string, string> = {
   "sent": "envoyé",
   "read by all": "lu par tous",
   "reached all their devices": "arrivé sur tous leurs appareils",
+  'A voice message is a minute at most. It waits above the bar: listen to it, or send it.': 'Un message vocal dure une minute au plus. Il attend au-dessus de la barre : écoutez-le ou envoyez-le.',
 };

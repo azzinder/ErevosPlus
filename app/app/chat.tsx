@@ -32,7 +32,7 @@ import { inviteLine, isInviteCame, shownLine } from '../lib/call-lines';
 import { onSpaceCallLine, spaceCalls } from '../lib/space-calls';
 import { hiddenLinks, hiddenLinksFor, linkSignal, linksFor, linksShownBy, onLinkTyping, sayTypingNow, setSayTyping, spaceLinks } from '../lib/space-typing';
 import { rtc } from '../lib/webrtc';
-import { canChangeVoice, clearLeftovers, playVoice, useVoiceRecorder } from '../lib/audio';
+import { canChangeVoice, clearLeftovers, playVoice, useVoiceRecorder, type VoicePlay } from '../lib/audio';
 import { healLine } from '../lib/chat-heal';
 import { VOICE_KINDS, VOICE_NAMES, type VoiceKind } from '../lib/voice-change';
 import { isWeakSecret, WEAK_SECRET } from '../lib/password-strength';
@@ -103,6 +103,7 @@ import { ProtectionLabel } from '../components/protection-label';
 import { SelectBar, selectAction, useSelection } from '../components/select-bar';
 import { PollSheet } from '../components/poll';
 import { SpeechSheet } from '../components/speech-sheet';
+import { nextRate } from '../lib/voice-wave';
 import { TranslateSheet } from '../components/translate-sheet';
 import { canWriteOut } from '../lib/speech';
 import { canTranslate } from '../lib/translate';
@@ -997,13 +998,26 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   const holding = useRef(false);
   const recording = useRef<Promise<boolean> | null>(null);
   const longest = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // The chat the recording is for, taken at its start: it goes only there (#145 Θ4, FABLE! θ1).
+  const talkingTo = useRef<string | null>(null);
   // Let go of on purpose (slid away), so nothing is said of it.
   const letGo = useRef(false);
+  // A voice message stopped to listen to first (#145 Θ4), for the chat it was recorded in: in
+  // memory only, gone with the chat, and replaced by the next recording.
+  const [heard, setHeard] = useState<{ audio: Uint8Array; ms: number; peer: string } | null>(null);
+  const [heardPlaying, setHeardPlaying] = useState(false);
   // The voice message playing, and how to stop it.
   const [playingId, setPlayingId] = useState<number | null>(null);
   // How far the voice message playing has played, milliseconds.
   const [played, setPlayed] = useState(0);
   const stopPlaying = useRef<(() => void) | null>(null);
+  // The voice message playing, to move it or change its speed (#145 Ν), and how fast they play.
+  const voiceNow = useRef<VoicePlay | null>(null);
+  const [voiceRate, setVoiceRate] = useState(1);
+  // Voice messages written out here (components/speech-sheet.tsx), by id, shown under each while the
+  // chat is open: in memory only, never kept.
+  const [wordsOf, setWordsOf] = useState<ReadonlyMap<number, string>>(new Map());
+  const [hearingId, setHearingId] = useState<number | null>(null);
   // Where this chat's calls belong (lib/calls.ts): the space's, or these hidden chats', which
   // seal with this chat's own keys and keep their lines here. Its functions use this render's state.
   const latest = useRef({ send: async (_identity: string, _extra: Extra) => undefined as unknown, line: (_message: Kept) => undefined as void, name: (peer: string) => peer, relay: () => Promise.resolve(null as CallRelay | null), me: (): string => '', ipKeep: (): IpKeep | undefined => undefined, chats: (): E2E | null => null });
@@ -3340,7 +3354,13 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     }
     if (message.voice && canWriteOut()) {
       const voice = message.voice;
-      actions.push({ title: t('In words'), onPress: () => setHearing(() => () => loadClip(voice)) });
+      actions.push({
+        title: t('In words'),
+        onPress: () => {
+          setHearingId(message.id);
+          setHearing(() => () => loadClip(voice));
+        },
+      });
     }
     if (canEdit(message)) actions.push({ title: t('Edit'), onPress: () => startEditing(message) });
     // Any message to be reminded of, in Chat with myself (#115); a calendar file's events as reminders, on a tap.
@@ -4645,6 +4665,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     }
     holding.current = true;
     letGo.current = false;
+    talkingTo.current = selectedContact;
+    if (heard) dropHeard();
     const talk = talkies.has(selectedContact);
     recordingTalk.current = talk;
     const started = (talk ? talkRecorder : recorder).start().then((ok) => {
@@ -4659,7 +4681,12 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
         return false;
       }
       setTalking(true);
-      longest.current = setTimeout(() => void stopTalking(), MAX_VOICE_MS);
+      // At the limit the walkie-talkie's goes as it always did; any other waits to be listened to or
+      // sent, never sent unasked (FABLE! θ2).
+      longest.current = setTimeout(() => {
+        if (!talk) setNote(t('A voice message is a minute at most. It waits above the bar: listen to it, or send it.'));
+        void stopTalking(false, !talk);
+      }, MAX_VOICE_MS);
       return true;
     });
     recording.current = started.catch((error) => {
@@ -4668,21 +4695,23 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     });
   }
 
-  // Stops recording and sends it, or, `cancel`led (slid away), lets it go. Under a second is
-  // taken for a slip, and is let go too.
-  async function stopTalking(cancel = false) {
+  // Stops recording and sends it, or, `cancel`led (slid away), lets it go, or, to `keep`, holds it
+  // to listen to first. Under a second is taken for a slip, and is let go too.
+  async function stopTalking(cancel = false, keep = false) {
     holding.current = false;
     letGo.current = cancel;
     if (longest.current) clearTimeout(longest.current);
     longest.current = null;
     const started = recording.current;
     recording.current = null;
+    const peer = talkingTo.current;
+    talkingTo.current = null;
     if (!started || !(await started)) return;
     setTalking(false);
     try {
       const talk = recordingTalk.current;
       // The voice changed as the chat says (lib/voice-change.ts); never the walkie-talkie's.
-      const change = !talk && e2e && selectedContact?.startsWith(CONTACT_PREFIX) ? e2e.voiceOf(selectedContact.slice(CONTACT_PREFIX.length)) : undefined;
+      const change = !talk && e2e && peer?.startsWith(CONTACT_PREFIX) ? e2e.voiceOf(peer.slice(CONTACT_PREFIX.length)) : undefined;
       const recorded = await (talk ? talkRecorder.stop() : recorder.stop(change));
       if (cancel) {
         setNote(t('Recording cancelled.'));
@@ -4692,7 +4721,59 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
         setNote(t('Hold to record, and let go to send.'));
         return;
       }
-      await sendVoice(recorded.audio, recorded.ms, talk, selectedContact, false, takeVanish());
+      if (!peer) return;
+      if (keep && !talk) {
+        setHeard({ audio: recorded.audio, ms: recorded.ms, peer });
+        return;
+      }
+      await sendVoice(recorded.audio, recorded.ms, talk, peer, false, takeVanish());
+    } catch (error) {
+      setNote(t('Not sent. {reason}', { reason: errorText(error) }));
+    }
+  }
+
+  // The voice message kept to listen to: plays it, or stops it playing.
+  function playHeard() {
+    if (!heard) return;
+    stopPlaying.current?.();
+    voiceNow.current = null;
+    if (heardPlaying) return;
+    const now = playVoice(heard.audio, () => {
+      if (stopPlaying.current === now) stopPlaying.current = null;
+      setHeardPlaying(false);
+    });
+    stopPlaying.current = now;
+    setHeardPlaying(true);
+  }
+
+  // A recording whose chat closed or changed: stopped and let go, never sent (FABLE! θ1).
+  function abandonTalking() {
+    holding.current = false;
+    letGo.current = true;
+    if (longest.current) clearTimeout(longest.current);
+    longest.current = null;
+    const started = recording.current;
+    recording.current = null;
+    talkingTo.current = null;
+    setTalking(false);
+    const talk = recordingTalk.current;
+    if (started) void started.then((ok) => (ok ? (talk ? talkRecorder : recorder).stop() : undefined)).catch(() => undefined);
+  }
+
+  // Lets the kept voice message go, unsent.
+  function dropHeard() {
+    if (heardPlaying) stopPlaying.current?.();
+    setHeardPlaying(false);
+    setHeard(null);
+  }
+
+  // Sends the kept voice message to the chat it was recorded in.
+  async function sendHeard() {
+    const kept = heard;
+    if (!kept) return;
+    dropHeard();
+    try {
+      await sendVoice(kept.audio, kept.ms, false, kept.peer, false, takeVanish());
     } catch (error) {
       setNote(t('Not sent. {reason}', { reason: errorText(error) }));
     }
@@ -4784,9 +4865,10 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   }
 
   // Plays a voice message, or stops it if it is the one playing.
-  async function play(message: Message) {
+  async function play(message: Message, from = 0) {
     stopPlaying.current?.();
-    if (playingId === message.id || !message.voice) return;
+    voiceNow.current = null;
+    if ((playingId === message.id && !from) || !message.voice) return;
     try {
       const audio = await loadClip(message.voice);
       if (!audio) {
@@ -4794,16 +4876,21 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
         return;
       }
       setPlayingId(message.id);
-      setPlayed(0);
-      stopPlaying.current = playVoice(
+      setPlayed(Math.floor(from / 1000) * 1000);
+      const now = playVoice(
         audio,
         () => {
           stopPlaying.current = null;
+          if (voiceNow.current === now) voiceNow.current = null;
           setPlayingId((current) => (current === message.id ? null : current));
         },
         // In whole seconds, as it shows: the chat draws again once a second, not four times.
         (ms) => setPlayed(Math.floor(ms / 1000) * 1000),
+        undefined,
+        { from, rate: voiceRate },
       );
+      stopPlaying.current = now;
+      voiceNow.current = now;
     } catch (error) {
       setNote(t('Cannot play it. {error}', { error: errorText(error) }));
     }
@@ -6305,6 +6392,19 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     saveCard: (card) => saveCard(card, !!hiddenKey),
     thread: openThread,
     takeBack: () => void takeBackPlace(),
+    seek: (message, part) => {
+      if (!message.voice) return;
+      const at = Math.round(part * message.voice.ms);
+      if (playingId === message.id && voiceNow.current) {
+        voiceNow.current.seek(at);
+        setPlayed(Math.floor(at / 1000) * 1000);
+      } else void play(message, at);
+    },
+    speed: () => {
+      const next = nextRate(voiceRate);
+      setVoiceRate(next);
+      voiceNow.current?.speed(next);
+    },
   };
   // The SMS with their number, among the messages by time (lib/sms-chat.ts): never in hidden chats.
   const smsWith = selected?.startsWith(CONTACT_PREFIX) ? selected.slice(CONTACT_PREFIX.length) : '';
@@ -6670,6 +6770,18 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   const [placeArchive, setPlaceArchive] = useState(false);
   const [placeTarget, setPlaceTarget] = useState<InboxRow | null>(null);
   const selectedContact = selected?.startsWith(CONTACT_PREFIX) ? selected : null;
+  // A voice message kept to listen to goes with the chat it was recorded in, unsent.
+  // So does a recording still running for it, locked or not: stopped, and not sent anywhere.
+  useEffect(() => {
+    if (heard && heard.peer !== selectedContact) dropHeard();
+    if (recording.current && talkingTo.current !== selectedContact) {
+      abandonTalking();
+      setNote(t('Recording cancelled.'));
+    }
+  }, [selectedContact]);
+  const abandonNow = useRef(abandonTalking);
+  abandonNow.current = abandonTalking;
+  useEffect(() => () => abandonNow.current(), []);
   // A message request's first messages, looked at on this phone for what often comes with a scam
   // (lib/scam-shield.ts): only a word of care, nothing is blocked.
   const requestOf = selectedContact ? contacts.find((c) => c.request && `${CONTACT_PREFIX}${c.identity}` === selectedContact) : undefined;
@@ -8944,7 +9056,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                 <Text variant="caption" tone="muted" style={styles.divider}>
                   {t('No messages yet. What you write here is end-to-end encrypted, and kept sealed on this phone.')}
                 </Text>
-                {selectedContact && !editing ? (
+                {/* Only with nothing typed, so nothing typed is lost to it. */}
+                {selectedContact && !editing && nothingTyped ? (
                   <Button
                     title={t('Say hello 👋')}
                     kind="secondary"
@@ -8982,6 +9095,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                   tail={tail}
                   lit={lit === message.id}
                   played={playingId === message.id ? played : null}
+                  rate={playingId === message.id ? voiceRate : 1}
+                  words={message.voice ? wordsOf.get(message.id) : undefined}
                   photo={message.file ? photos[message.file.id] : undefined}
                   taking={taking[`${message.peer}|${message.tag}`] ?? (message.file?.history ? shareShown[`${message.peer}|${message.tag}`] : undefined)}
                   stranger={strangers.has(message.peer)}
@@ -9062,7 +9177,12 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                   : null
               }
               sendWays={editing ? [] : sendWays}
-              voice={{ recording: talking, start: startTalking, stop: (cancel) => void stopTalking(cancel) }}
+              voice={{ recording: talking, start: startTalking, stop: (cancel) => void stopTalking(cancel), keep: talkie ? undefined : () => void stopTalking(false, true) }}
+              heard={
+                heard && heard.peer === selectedContact && !editing
+                  ? { ms: heard.ms, playing: heardPlaying, onPlay: playHeard, onSend: () => void sendHeard(), onDelete: dropHeard }
+                  : null
+              }
               talkie={editing ? null : { on: talkie, onOff: () => toggleTalkie(selectedContact) }}
               vanish={
                 editing
@@ -9184,7 +9304,14 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
             draft.set((typed) => (typed.trim() ? `${typed}\n${text}` : text));
           }}
         />
-        <SpeechSheet sound={shown ? hearing : null} onClose={() => setHearing(null)} />
+        <SpeechSheet
+          sound={shown ? hearing : null}
+          onClose={() => setHearing(null)}
+          onWords={(words) => {
+            const id = hearingId;
+            if (id !== null) setWordsOf((was) => new Map(was).set(id, words));
+          }}
+        />
         <TranslateSheet text={shown ? translating : null} onClose={() => setTranslating(null)} />
         <RemindSheet of={shown ? reminding : null} where={hiddenKey ? 'place' : 'space'} onClose={() => setReminding(null)} say={setNote} />
         <ReminderForSheet visible={remindingThem && shown} onClose={() => setRemindingThem(false)} onSend={sendReminderFor} />

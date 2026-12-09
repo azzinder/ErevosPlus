@@ -184,6 +184,10 @@ contacto quedan junto al chat.}
 
 **Los detalles de un contacto en el móvil:** bajo su cara, botones redondos: **Llamar**, **Vídeo**, **Silenciar**, **Buscar** y **Cambiar nombre** (toca la cara para una imagen). Debajo, las pestañas **Fotos**, **Archivos**, **Mensajes de voz** y **Enlaces**, cada una con cuántos hay, abren los medios del chat en ese tipo.
 
+**Mensajes de voz:** un mensaje de voz muestra una onda; toca el mensaje para que suene desde el principio y, mientras suena, toca o desliza sobre la onda para ir a ese punto. Sin sonar, mantenerlo pulsado abre su menú y deslizarlo de lado responde, como en cualquier mensaje. Mientras suena, la velocidad a su lado pasa por **1×**, **1.5×**, **2×** y vuelve, también para los siguientes mientras el chat está abierto. Escrito con **En palabras** (solo en el teléfono, nunca se envía), sus palabras aparecen también debajo mientras el chat sigue abierto.
+
+**Quién reaccionó:** en un grupo, toca las reacciones bajo un mensaje para ver quién reaccionó, con **Todo** y una pestaña por emoji con cuántas, **Lo más nuevo primero** o **Más usadas primero**, y cuándo lo supo este teléfono (no para reacciones de antes de esta actualización). Mantenerlo pulsado sigue abriendo su menú.
+
 **Fijados y archivados:** mantén pulsado cualquier chat en la pantalla de inicio, de un contacto o de un grupo{~, de
 |}{+Matrix, XMPP, Nostr o SMS}{-{~una conversación SMS}}, para **Fijar arriba**, **Archivar** y, en Android, **Silenciar este chat**. Como mucho 10
 chats quedan fijados. Un chat archivado sale de la lista hasta que llega un mensaje nuevo de él; toca **Archivadas**
@@ -1568,6 +1572,14 @@ segundo se toma por un descuido y no envía nada. Al cabo de un minuto se envía
 Erevos puede usar el micrófono: solo graba mientras lo mantienes pulsado. Con TalkBack, tócalo una vez para empezar y
 otra para enviar. Toca un mensaje de voz para reproducirlo, y tócalo otra vez para pararlo. Los mensajes de voz tienen
 las mismas marcas que el resto, y siguen el ajuste de mensajes temporales del chat.
+
+**Bloquear y escuchar antes:** mientras mantienes el micrófono, desliza hacia arriba hasta el candado y sigue grabando
+con el dedo levantado. Luego toca la flecha para enviar, **Cancelar** para descartarlo o **Detener** para escucharlo
+antes: espera sobre la barra de mensajes con **Escuchar** y **Enviar**, y ✕ lo borra. Solo se guarda en memoria mientras
+ese chat está abierto, y una grabación nueva ocupa su lugar. El walkie-talkie envía mientras hablas, así que no tiene
+Detener.
+Un minuto es lo máximo: el reloj se pone rojo los últimos diez segundos, y al minuto se detiene y espera igual, nunca
+se envía solo. Salir del chat mientras graba lo descarta sin enviarlo.
 
 **Cambiar mi voz:** en los detalles del chat con un contacto, **Cambiar mi voz** envía tus mensajes de voz en ese chat
 **Más grave** o **Más aguda**, igual de largos. Tu teléfono cambia el sonido antes de que salga el mensaje, así que tu

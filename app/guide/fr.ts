@@ -189,6 +189,10 @@ message vocal bougent pendant la lecture, une lumière lente tourne autour du mi
 
 **Les détails d’un contact sur le téléphone :** sous son visage, des boutons ronds : **Appeler**, **Vidéo**, **Sourdine**, **Rechercher** et **Renommer** (touchez le visage pour une image). Dessous, les onglets **Photos**, **Fichiers**, **Messages vocaux** et **Liens**, chacun avec son nombre, ouvrent les médias de la discussion sur ce type.
 
+**Messages vocaux :** un message vocal montre une onde ; touchez le message pour le jouer depuis le début, et pendant qu’il joue, touchez ou glissez sur l’onde pour aller à ce point. Quand il ne joue pas, un appui long ouvre son menu et un glissement de côté répond, comme pour tout message. Pendant qu’il joue, la vitesse à côté passe à **1×**, **1.5×**, **2×** puis revient, aussi pour les suivants tant que la discussion est ouverte. Écrit avec **En mots** (sur le téléphone seulement, jamais envoyé), ses mots s’affichent aussi dessous tant que la discussion reste ouverte.
+
+**Qui a réagi :** dans un groupe, touchez les réactions sous un message pour voir qui a réagi, avec **Tous** et un onglet par emoji avec leur nombre, **Les plus récentes d’abord** ou **Les plus utilisées d’abord**, et quand ce téléphone l’a appris (pas pour les réactions d’avant cette mise à jour). Un appui long ouvre toujours son menu.
+
 **Épinglées et archivées :** garde le doigt sur n’importe quelle discussion de l’écran d’accueil, d’un contact ou d’un
 groupe{~, |}{+sur Matrix, XMPP, Nostr ou en SMS}{-{~ou d’une conversation SMS}}, pour **Épingler en haut**, **Archiver** et, sur Android, **Mettre cette
 discussion en sourdine**. Au plus 10 discussions restent épinglées. Une discussion archivée quitte la liste jusqu’à ce
@@ -1651,6 +1655,14 @@ seconde est pris pour une erreur et n’envoie rien. Au bout d’une minute, il 
 Android demande si Erevos peut utiliser le micro : il n’enregistre que tant que tu le maintiens. Avec TalkBack, appuie
 une fois pour commencer et une autre pour envoyer. Appuie sur un message vocal pour l’écouter, et de nouveau pour
 l’arrêter. Les messages vocaux ont les mêmes marques que le reste, et suivent le réglage éphémère de la discussion.
+
+**Verrouiller, et écouter d’abord :** pendant que tu tiens le micro, glisse vers le haut jusqu’au cadenas : il continue
+d’enregistrer doigt levé. Ensuite, touche la flèche pour envoyer, **Annuler** pour le jeter, ou **Arrêter** pour
+l’écouter d’abord : il attend au-dessus de la barre de message avec **Écouter** et **Envoyer**, et ✕ le supprime. Il
+n’est gardé qu’en mémoire tant que cette discussion est ouverte, et un nouvel enregistrement prend sa place. Le
+talkie-walkie envoie pendant que tu parles, il n’a donc pas d’Arrêter.
+Une minute au plus : l’horloge passe au rouge les dix dernières secondes, et à la minute il s’arrête et attend de même,
+jamais envoyé seul. Quitter la discussion pendant l’enregistrement le laisse partir, non envoyé.
 
 **Changer ma voix :** dans les détails de la discussion avec un contact, **Changer ma voix** envoie tes messages
 vocaux de cette discussion **Plus grave** ou **Plus aiguë**, de la même durée. Ton téléphone change le son avant que

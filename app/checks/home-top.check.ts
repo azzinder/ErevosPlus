@@ -217,3 +217,58 @@ test("a contact's details: round Mute and Search beside Call and Video, and a ta
   const media = readFileSync(new URL('../components/chat-media.tsx', import.meta.url), 'utf8');
   assert.match(media, /if \(visible && start && counts\[start\] > 0\) setTab\(start\);/);
 });
+
+test('a voice message: a wave the same for the same message, a touch goes to its part, speeds 1, 1.5, 2 and back', async () => {
+  const { waveOf, waveAt, nextRate, WAVE_BARS } = await import('../lib/voice-wave');
+  assert.deepEqual(waveOf('a1'), waveOf('a1'));
+  assert.notDeepEqual(waveOf('a1'), waveOf('b2'));
+  assert.equal(waveOf('x').length, WAVE_BARS);
+  assert.ok(waveOf('x').every((h) => h >= 0.25 && h <= 1));
+  assert.deepEqual([waveAt(-5, 100), waveAt(50, 100), waveAt(150, 100), waveAt(10, 0)], [0, 0.5, 1, 0]);
+  assert.deepEqual([nextRate(1), nextRate(1.5), nextRate(2)], [1.5, 2, 1]);
+  const chat = readFileSync(new URL('../app/chat.tsx', import.meta.url), 'utf8');
+  assert.match(chat, /\{ from, rate: voiceRate \}/);
+});
+
+test('who reacted: a tab per emoji, the most used first; newest first, those with no time last; times kept as reactions come', async () => {
+  const { reactionTabs, reactedIn } = await import('../lib/reactions-list');
+  const list = [
+    { who: 'a', emoji: '👍', at: 10 },
+    { who: 'b', emoji: '❤️', at: 30 },
+    { who: 'c', emoji: '👍' },
+    { who: '', emoji: '👍', at: 20 },
+  ];
+  assert.deepEqual(reactionTabs(list), [{ emoji: '👍', n: 3 }, { emoji: '❤️', n: 1 }]);
+  assert.deepEqual(reactedIn(list, null, 'time').map((r) => r.who), ['b', '', 'a', 'c']);
+  assert.deepEqual(reactedIn(list, null, 'count').map((r) => r.who), ['', 'a', 'c', 'b']);
+  assert.deepEqual(reactedIn(list, '❤️', 'time').map((r) => r.who), ['b']);
+  const { withMarked } = await import('../lib/group-parts');
+  const base = [{ tag: 't1', from: 'f'.repeat(64), text: 'hi', at: 1 }] as never[];
+  const after = withMarked(base, '', { t: 'react', tag: 't1', emoji: '👍' }, 500) as { reactedAt?: Record<string, number> }[];
+  assert.deepEqual(after[0].reactedAt, { '': 500 });
+  const gone = withMarked(after as never[], '', { t: 'react', tag: 't1', emoji: '' }, 600) as { reactedAt?: Record<string, number> }[];
+  assert.equal(gone[0].reactedAt, undefined);
+});
+
+test('a voice message slid up records on locked; Stop keeps it to listen to, sent or dropped, never for the walkie-talkie', () => {
+  const composer = readFileSync(new URL('../components/composer.tsx', import.meta.url), 'utf8');
+  assert.match(composer, /const LOCK_SLIDE = \d+;/);
+  assert.match(composer, /if \(dy < -LOCK_SLIDE\) lock\(\);/);
+  assert.match(composer, /if \(held\.current\.stopPress\) \{\s+held\.current\.stopPress = false;\s+end\(false\);/);
+  assert.match(composer, /locked && voice\.keep \?/);
+  const chat = readFileSync(new URL('../app/chat.tsx', import.meta.url), 'utf8');
+  assert.match(chat, /keep: talkie \? undefined : \(\) => void stopTalking\(false, true\)/);
+  assert.match(chat, /if \(keep && !talk\) \{\s+setHeard\(\{ audio: recorded\.audio, ms: recorded\.ms, peer \}\);/);
+  assert.match(chat, /if \(heard && heard\.peer !== selectedContact\) dropHeard\(\);/);
+  // FABLE! θ1: it goes only to the chat it was started in; a chat closed or changed lets it go.
+  assert.match(chat, /talkingTo\.current = selectedContact;/);
+  assert.match(chat, /await sendVoice\(recorded\.audio, recorded\.ms, talk, peer, false, takeVanish\(\)\);/);
+  assert.doesNotMatch(chat, /sendVoice\(recorded\.audio, recorded\.ms, talk, selectedContact/);
+  assert.match(chat, /if \(recording\.current && talkingTo\.current !== selectedContact\) \{\s+abandonTalking\(\);/);
+  assert.match(chat, /useEffect\(\(\) => \(\) => abandonNow\.current\(\), \[\]\);/);
+  // θ2: at the minute it waits to be listened to, never sent unasked; the walkie-talkie's goes.
+  assert.match(chat, /void stopTalking\(false, !talk\);\s+\}, MAX_VOICE_MS\);/);
+  // ν8: not playing, the wave takes no touch, so the bubble's tap, hold and slide work.
+  const wave = readFileSync(new URL('../components/voice-wave.tsx', import.meta.url), 'utf8');
+  assert.match(wave, /onStartShouldSetPanResponder: \(\) => now\.current\.playing,/);
+});
