@@ -12,6 +12,9 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Easier to read** (#145): the paler words, the time and the delivery word under a message, labels and hints, now
+  read clearly on every style and look, light or dark, on glass too. At night the glass is a dark grey instead of
+  near-black, which is gentler on the eyes.
 - **Add a contact, in place of New chat** (#134): one question, **How do you want to connect with someone?**, and two
   answers. **They are beside me** finds the phones beside you and now shows each by the name its owner gave themselves,
   with a list to pick from when there are several, then the six pictures and **The same · Connect**. **They are far
@@ -98,6 +101,9 @@ and 0.1.15 never came out.
 
 ### Under the hood
 
+- **Log for testing notes stalls** (#146): while Erevos is in front with the log on, a look every quarter second that comes
+  half a second late or more is noted as `app slow`, with how long it held, how long after Erevos came to the front, and
+  the area that noted last and how long before, so a slow start can be traced. The looks run only while the log is on.
 - Near me's pairing has one more frame, `name`: once the two phones have agreed on a key, each tells the other the
   name its owner gave themselves, encrypted with that key (lib/near-pair.ts). Any Erevos beside you with the page open
   can agree on a key, so it reads the name; a phone that only listens reads nothing. The contact link still goes only
