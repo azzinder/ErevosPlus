@@ -1191,7 +1191,7 @@ ist. **Verschlüsselt · Nicht verifiziert** (orange): Ende-zu-Ende verschlüsse
 bis du prüfst. **Ende-zu-Ende-verschlüsselt** (grün): ein Chat auf einem verknüpften Gerät, ohne
 Prüfung zum Zeigen; eine Gruppe sagt es unter ihrem Namen. {+**Verschlüsselt · Schlüssel nicht verglichen** (orange):
 ein XMPP- oder Matrix-Chat, dessen Geräteschlüssel so genommen wurden, wie der Server sie gab. **Nur bis zum Server** (grau): ein Matrix- oder XMPP-Chat ohne Ende-zu-Ende-Verschlüsselung, den
-der Server lesen kann. }{~**Nicht verschlüsselt** (rot): SMS, die der Mobilfunkanbieter lesen kann. }Tippe auf das
+der Server lesen kann. In Telegram-, Signal-, Session- und Messenger-Chats ist es genauso: ein Telegram-Chat, eine Gruppe oder ein Kanal und ein Messenger-Chat ohne Ende-zu-Ende-Verschlüsselung sagen **Nur bis zum Server**; ein geheimer Chat, ein ErevosGram-Chat, ein Signal-Chat und ein verschlüsselter Messenger-Chat sagen **Verschlüsselt · Schlüssel nicht verglichen**, weil ihre Schlüssel über dieses Netz kamen; ein ErevosGram-Chat, dessen Sicherheitsnummer du verglichen und markiert hast, sagt **Verschlüsselt · Verifiziert**; ein Session-Chat sagt **Ende-zu-Ende-verschlüsselt**, weil die Session-ID selbst der Schlüssel ist. }{~**Nicht verschlüsselt** (rot): SMS, die der Mobilfunkanbieter lesen kann. }Tippe auf das
 Etikett, um zu sehen, was vor wem geschützt ist; steht dort Nicht verifiziert, öffnet **Kontakt verifizieren** die
 Sicherheitsnummer. Halte eine Nachricht gedrückt, um zu sehen, wo sie ist: **Wartet auf diesem Telefon**, **Auf dem
 Server, verschlüsselt**, **Auf dem anderen Telefon angekommen** oder **Gelesen**. Eine Nachricht per Funk sagt auch, ob

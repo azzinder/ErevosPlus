@@ -8,6 +8,8 @@ import { Image, Linking, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ChatTorSwitch } from './account-tor';
+import { ProtectionLabel } from './protection-label';
+import { msgProtection } from '../lib/protection-plus';
 import { ipGate } from './ip-warning';
 import { ChatScreen } from './chat-look';
 import { DayMark } from './chat-thread-lines';
@@ -325,6 +327,8 @@ function MsgChat({ service }: { service: MsgService }) {
               </IconButton>
             ) : null}
           </Row>
+          {/* How it is protected, as every chat says it (#136, lib/protection-plus.ts). */}
+          <ProtectionLabel level={msgProtection(service, chat?.encrypted ?? service !== 'messenger')} name={chat?.name || SERVICE_NAMES[service]} />
           <Text variant="caption" tone="muted">
             {aboutOf(service, chat?.encrypted ?? service !== 'messenger')}
           </Text>

@@ -1044,7 +1044,7 @@ own screen checks nothing, and a photo of the code says nothing of who you are t
 verified** (amber): end-to-end encrypted, but the name alone proves nothing until you check. **End-to-end encrypted**
 (green): a chat on a linked device, with no check to show; a group says so under its name. {+**Encrypted · Keys not
 compared** (amber): an XMPP or Matrix chat whose devices' keys were taken as the server gave them. **Only to the server** (grey): a Matrix or
-XMPP chat without end-to-end encryption, which the server can read. }{~**Not encrypted** (red): SMS, which the phone
+XMPP chat without end-to-end encryption, which the server can read. In Telegram, Signal, Session and Messenger chats it is the same: a Telegram chat, group or channel, and a Messenger chat without end-to-end encryption, say **Only to the server**; a secret chat, an ErevosGram chat, a Signal chat and an encrypted Messenger chat say **Encrypted · Keys not compared**, as their keys came through that network; an ErevosGram chat whose safety number you compared and marked says **Encrypted · Verified**; a Session chat says **End-to-end encrypted**, as the Session ID is the key itself. }{~**Not encrypted** (red): SMS, which the phone
 company can read. }Tap the label to see what is kept from whom; when it says Not verified, **Verify contact** opens the
 safety number. Hold a message down to see where it is: **Waits on this phone**, **On the server, encrypted**,
 **Reached their phone** or **Read**. A message sent by radio also says whether the radio sent it and whether it was

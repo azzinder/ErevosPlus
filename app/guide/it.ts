@@ -1120,7 +1120,7 @@ Non verificato** (arancione): crittografato end-to-end, ma il nome da solo non p
 end-to-end** (verde): una chat su un dispositivo collegato, senza verifica da mostrare; un gruppo lo dice
 sotto il suo nome. {+**Crittografato · Chiavi non confrontate** (arancione): una chat XMPP o Matrix le cui chiavi dei
 dispositivi sono state prese come le ha date il server. **Solo fino al
-server** (grigio): una chat Matrix o XMPP senza crittografia end-to-end, che il server può leggere. }{~**Non cifrato**
+server** (grigio): una chat Matrix o XMPP senza crittografia end-to-end, che il server può leggere. Nelle chat Telegram, Signal, Session e Messenger è lo stesso: una chat, un gruppo o un canale Telegram, e una chat Messenger senza crittografia end-to-end, dicono **Solo fino al server**; una chat segreta, una chat con crittografia ErevosGram, una chat Signal e una chat Messenger crittografata dicono **Crittografato · Chiavi non confrontate**, perché le loro chiavi sono arrivate da quella rete; una chat ErevosGram di cui hai confrontato e segnato il numero di sicurezza dice **Crittografato · Verificato**; una chat Session dice **Crittografato end-to-end**, perché l’ID Session è la chiave stessa. }{~**Non cifrato**
 (rosso): gli SMS, che l’operatore telefonico può leggere. }Tocca l’etichetta per vedere cosa è nascosto a chi; quando
 dice Non verificato, **Verifica contatto** apre il codice di sicurezza. Tieni premuto un messaggio per vedere dov’è:
 **Aspetta su questo telefono**, **Sul server, cifrato**, **Arrivato sul suo telefono** o **Letto**. Un messaggio via

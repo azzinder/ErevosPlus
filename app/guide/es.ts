@@ -1123,7 +1123,7 @@ Sin verificar** (ámbar): cifrado de extremo a extremo, pero el nombre solo no p
 **Cifrado de extremo a extremo** (verde): un chat en un dispositivo vinculado, sin comprobación que mostrar; un grupo
 lo dice bajo su nombre. {+**Cifrado · Claves sin comparar** (ámbar): un chat de XMPP o Matrix cuyas claves de
 dispositivos se tomaron tal como las dio el servidor. **Solo hasta el servidor** (gris): un chat de Matrix o XMPP sin cifrado de extremo a extremo, que el servidor puede
-leer. }{~**Sin cifrar** (rojo): SMS, que la compañía telefónica puede leer. }Toca la etiqueta para ver qué se oculta a
+leer. En los chats de Telegram, Signal, Session y Messenger es igual: un chat, grupo o canal de Telegram, y un chat de Messenger sin cifrado de extremo a extremo, dicen **Solo hasta el servidor**; un chat secreto, un chat con cifrado ErevosGram, un chat de Signal y un chat cifrado de Messenger dicen **Cifrado · Claves sin comparar**, porque sus claves llegaron por esa red; un chat de ErevosGram cuyo número de seguridad comparaste y marcaste dice **Cifrado · Verificado**; un chat de Session dice **Cifrado de extremo a extremo**, porque el ID de Session es la propia clave. }{~**Sin cifrar** (rojo): SMS, que la compañía telefónica puede leer. }Toca la etiqueta para ver qué se oculta a
 quién; si dice Sin verificar, **Verificar contacto** abre el número de seguridad. Mantén pulsado un mensaje para ver
 dónde está: **Espera en este teléfono**, **En el servidor, cifrado**, **Llegó a su teléfono** o **Leído**. Un mensaje
 por radio dice también si la radio lo envió y si se oyó.

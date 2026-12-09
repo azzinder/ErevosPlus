@@ -1077,7 +1077,7 @@ provjereno** (narandžasto): šifrirano s kraja na kraj, ali samo ime ne dokazuj
 kraja na kraj** (zeleno): razgovor na povezanom uređaju, bez provjere za pokazati; grupa to kaže ispod
 imena. {+**Šifrirano · Ključevi nisu upoređeni** (narandžasto): XMPP ili Matrix razgovor čiji su ključevi uređaja
 uzeti onako kako ih je server dao. **Samo do servera**
-(sivo): Matrix ili XMPP razgovor bez šifrovanja s kraja na kraj, koji server može čitati. }{~**Nije šifrovano**
+(sivo): Matrix ili XMPP razgovor bez šifrovanja s kraja na kraj, koji server može čitati. U Telegram, Signal, Session i Messenger razgovorima je isto: Telegram razgovor, grupa ili kanal, i Messenger razgovor bez šifrovanja s kraja na kraj, kažu **Samo do servera**; tajni razgovor, razgovor sa ErevosGram šifrovanjem, Signal razgovor i šifrovani Messenger razgovor kažu **Šifrirano · Ključevi nisu upoređeni**, jer su im ključevi stigli kroz tu mrežu; ErevosGram razgovor čiji si sigurnosni broj uporedio i označio kaže **Šifrirano · Provjereno**; Session razgovor kaže **Šifrirano s kraja na kraj**, jer je Session ID sam ključ. }{~**Nije šifrovano**
 (crveno): SMS, koji mobilni operater može čitati. }Dodirni oznaku da vidiš šta je skriveno od koga; kad piše Nije
 provjereno, **Provjeri kontakt** otvara sigurnosni broj. Drži poruku pritisnutu da vidiš gdje je: **Čeka na ovom
 telefonu**, **Na serveru, šifrovano**, **Stiglo na njegov telefon** ili **Pročitano**. Poruka poslata radiom kaže i da

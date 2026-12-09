@@ -1184,7 +1184,7 @@ personne. **Chiffré · Non vérifié** (orange) : chiffré de bout en bout, mai
 pas vérifié. **Chiffré de bout en bout** (vert) : une discussion sur un appareil lié, sans vérification à
 montrer ; un groupe le dit sous son nom. {+**Chiffré · Clés non comparées** (orange) : une discussion XMPP ou Matrix
 dont les clés des appareils ont été prises comme le serveur les a données. **Seulement jusqu’au serveur** (gris) : une discussion Matrix ou XMPP sans chiffrement de bout en bout, que
-le serveur peut lire. }{~**Non chiffré** (rouge) : les SMS, que l’opérateur peut lire. }Touche l’étiquette pour voir ce
+le serveur peut lire. Dans les discussions Telegram, Signal, Session et Messenger, c’est pareil : une discussion, un groupe ou un canal Telegram, et une discussion Messenger sans chiffrement de bout en bout, disent **Seulement jusqu’au serveur** ; une discussion secrète, une discussion avec le chiffrement ErevosGram, une discussion Signal et une discussion Messenger chiffrée disent **Chiffré · Clés non comparées**, car leurs clés sont venues par ce réseau ; une discussion ErevosGram dont tu as comparé et marqué le numéro de sécurité dit **Chiffré · Vérifié** ; une discussion Session dit **Chiffré de bout en bout**, car l’ID Session est la clé elle-même. }{~**Non chiffré** (rouge) : les SMS, que l’opérateur peut lire. }Touche l’étiquette pour voir ce
 qui est caché à qui ; quand elle dit Non vérifié, **Vérifier le contact** ouvre le numéro de sécurité. Maintiens un
 message appuyé pour voir où il en est : **Attend sur ce téléphone**, **Sur le serveur, chiffré**, **Arrivé sur son
 téléphone** ou **Lu**. Un message envoyé par radio dit aussi si la radio l’a envoyé et s’il a été entendu.

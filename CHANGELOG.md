@@ -53,6 +53,12 @@ and 0.1.15 never came out.
   Matrix room or XMPP chat without end-to-end encryption, an XMPP channel) or **Not encrypted** (SMS). A tap says what
   is kept from whom, and **Verify contact** opens the safety number. Holding a message down says where it is now, in the
   same words in every chat: **Waits on this phone**, **On the server, encrypted**, **Reached their phone**, **Read**.
+- **Erevos+: the same label in Telegram, Signal, Session and Messenger chats** (#136): a Telegram chat, group or
+  channel says **Only to the server** (Telegram reads it), and so does a Messenger chat without end-to-end encryption
+  (Meta reads it). A secret chat, a chat with ErevosGram encryption, a Signal chat and an encrypted Messenger chat say
+  **Encrypted · Keys not compared**: the keys came through the network's server and nothing here compared them. An
+  ErevosGram chat whose safety number you compared and marked says **Encrypted · Verified**, until their keys change.
+  A Session chat says **End-to-end encrypted**: the Session ID is the key itself.
 
 - **A lost device, said plainly** (#137): in **Linked devices** each device shows **Holds the account**, **Trusted**,
   **Waiting** or **Unlinked** (the last five unlinked stay listed, with the day). **I lost a device** asks what was

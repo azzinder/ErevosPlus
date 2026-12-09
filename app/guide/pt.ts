@@ -1116,7 +1116,7 @@ sua própria tela não confere nada, e uma foto do código não diz quem vocês 
 verificar. **Criptografada de ponta a ponta** (verde): uma conversa num dispositivo vinculado, sem
 verificação para mostrar; um grupo diz isso embaixo do nome. {+**Criptografada · Chaves não comparadas** (âmbar):
 uma conversa XMPP ou Matrix cujas chaves de dispositivos vieram como o servidor as deu. **Só até o servidor** (cinza): uma conversa Matrix ou XMPP sem criptografia de ponta a
-ponta, que o servidor pode ler. }{~**Sem criptografia** (vermelho): SMS, que a operadora pode ler. }Toque na etiqueta
+ponta, que o servidor pode ler. Nas conversas do Telegram, Signal, Session e Messenger é igual: uma conversa, grupo ou canal do Telegram, e uma conversa do Messenger sem criptografia de ponta a ponta, dizem **Só até o servidor**; uma conversa secreta, uma conversa com criptografia ErevosGram, uma conversa do Signal e uma conversa criptografada do Messenger dizem **Criptografada · Chaves não comparadas**, porque as chaves delas vieram por essa rede; uma conversa ErevosGram cujo número de segurança você comparou e marcou diz **Criptografada · Verificada**; uma conversa do Session diz **Criptografada de ponta a ponta**, porque o ID do Session é a própria chave. }{~**Sem criptografia** (vermelho): SMS, que a operadora pode ler. }Toque na etiqueta
 para ver o que fica escondido de quem; quando diz Não verificada, **Verificar contato** abre o número de segurança.
 Segure uma mensagem para ver onde ela está: **Esperando neste celular**, **No servidor, criptografado**, **Chegou ao
 celular da pessoa** ou **Lida**. Uma mensagem por rádio diz também se o rádio a enviou e se ela foi ouvida.

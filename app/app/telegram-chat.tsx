@@ -55,6 +55,8 @@ import { telegramHistory, TELEGRAM_MOST } from '../lib/chat-history-plus';
 import { exportNetworkChat } from '../lib/network-export';
 import type { TgCan, TgMediaKind, TgQuiz, TgSticker } from '../lib/telegram-store';
 import type { SealInfo, Shown } from '../lib/telegram-seal';
+import { ProtectionLabel } from '../components/protection-label';
+import { tgProtection } from '../lib/protection-plus';
 import {
   onTelegramChange,
   runTelegram,
@@ -949,6 +951,10 @@ function TelegramChat() {
             </IconButton>
           ) : null}
         </Row>
+        {/* How it is protected, as every chat says it (#136): Telegram reads its cloud chats; a secret chat and
+            ErevosGram encryption are end to end, with keys that came through Telegram until the safety number
+            is compared and marked. */}
+        <ProtectionLabel level={tgProtection(chat.type, isPrivate ? seal : null)} name={chat.title} />
         {searching ? (
           <Card>
             <Input
