@@ -38,10 +38,15 @@ export interface Look {
   font: FontChoice;
   /** How large the text of the messages is in a chat (TEXT_SCALE). */
   textSize: TextSize;
+  /** Motion effects (#139, lib/motion.ts): cards that rise, sheets that slide, the wallpaper that moves; off
+   *  all the same while the phone asks for reduced motion. */
+  motion: boolean;
+  /** Under each message of ours, where it is now, in words, changing as it goes (#139); off, the ticks alone. */
+  liveWhere: boolean;
 }
 
-export type Wallpaper = 'auto' | 'plain' | 'dots' | 'grid' | 'stripes' | 'stars' | 'bokeh' | 'gradient' | 'photo';
-export const WALLPAPERS: Wallpaper[] = ['auto', 'plain', 'dots', 'grid', 'stripes', 'stars', 'bokeh', 'gradient', 'photo'];
+export type Wallpaper = 'auto' | 'plain' | 'dots' | 'grid' | 'stripes' | 'stars' | 'bokeh' | 'gradient' | 'silk' | 'photo';
+export const WALLPAPERS: Wallpaper[] = ['auto', 'plain', 'dots', 'grid', 'stripes', 'stars', 'bokeh', 'gradient', 'silk', 'photo'];
 
 export type BubbleShape = 'round' | 'square' | 'line';
 export const BUBBLE_SHAPES: BubbleShape[] = ['round', 'square', 'line'];
@@ -67,10 +72,13 @@ export const DEFAULT_LOOK: Look = {
   glassKind: 'cards',
   bubbles: 'square',
   customGround: DEFAULT_CUSTOM_GROUND,
-  wallpaper: 'auto',
+  // A new install starts on the Silk wallpaper (#139); a kept look keeps its own (KEPT_LOOK).
+  wallpaper: 'silk',
   wallpaperPhoto: null,
   font: 'sans',
   textSize: 'normal',
+  motion: true,
+  liveWhere: true,
 };
 
 /** What a field missing from a kept look meant when it was kept: the defaults before 7.0.1, so a
@@ -84,6 +92,7 @@ export const KEPT_LOOK: Look = {
   prevStyle: 'classic',
   look: 'flat',
   bubbles: 'round',
+  wallpaper: 'auto',
   font: 'style',
 };
 
@@ -113,6 +122,8 @@ export function checkedLook(value: unknown): Look {
     wallpaperPhoto: isPhotoRef(o.wallpaperPhoto) ? { id: o.wallpaperPhoto.id, key: o.wallpaperPhoto.key } : null,
     font: pick(FONT_CHOICES, o.font, KEPT_LOOK.font),
     textSize: pick(TEXT_SIZES, o.textSize, KEPT_LOOK.textSize),
+    motion: o.motion !== false,
+    liveWhere: o.liveWhere !== false,
   };
 }
 

@@ -149,6 +149,19 @@ odjednom bilo bi sporo, naročito na starijim telefonima. Skriveni razgovori izo
 ekrana kako bi početni ekran izgledao isto, imao prostor skrivene razgovore ili ne: njihove poruke mogu se čitati samo
 dok ih njihov PIN drži otvorenima.
 
+**Gore i dole:** početni ekran te pozdravlja prema dobu dana, a dvije kartice kažu šta čeka: **Nepročitano**,
+koliko poruka u koliko razgovora (dodirni da vidiš samo njih, i ponovo za sve), i sljedeći **Podsjetnik** (dodirni da
+otvoriš Razgovor sa sobom, ili, ako ga nema, da napišeš jedan). Ispod, u Sve, tvoji zakačeni razgovori su red lica,
+prvo **Ja** (Razgovor sa sobom); drži lice pritisnuto za iste izbore kao red. Na dnu, traka vodi na **Poruke**{~,
+**Pozivi**}, **Kontakti**{~, **Zbirka**} i **Uređaji**; Podešavanja ostaju u meniju gore. **Podešavanja** → **Izgled**
+→ **Stil i boje** → **Kretanje** gasi **Efekte kretanja**, koji ionako miruju dok telefon traži manje kretanja.
+Povucite red razgovora ulijevo za **Utišaj** i **Arhiviraj**. S efektima kretanja kartice i redovi se podižu jedan za
+drugim, ekrani ulaze zdesna, a pozadina se omekšava dok lista klizi preko nje. U razgovoru se zadnje poruke podižu,
+poslana dolazi iz trake, tačkice „piše…“ skakuću, trake glasovne poruke se miču dok svira, sporo svjetlo kruži oko
+mikrofona, a listovi iskaču odozdo.
+{~Na računaru, ili u prozoru preglednika širokom bar 1000 tačaka, traka stoji lijevo s **Podešavanjima** na dnu, a
+razgovor kontakta otvara se pored liste umjesto preko nje.}
+
 **Prikvačeni i arhivirani:** na početnom ekranu zadržite bilo koji razgovor, s kontaktom ili grupom{+, na Matrixu,
 XMPP-u, Nostru ili u SMS-u}{-{~, pa i SMS razgovor}}, za **Prikvači na vrh**, **Arhiviraj** i, na Androidu, **Utišaj ovaj razgovor**. Najviše 10
 razgovora ostaje prikvačeno. Arhivirani razgovor napušta popis dok iz njega ne stigne nova poruka; dodirnite
@@ -1082,6 +1095,9 @@ uzeti onako kako ih je server dao. **Samo do servera**
 provjereno, **Provjeri kontakt** otvara sigurnosni broj. Drži poruku pritisnutu da vidiš gdje je: **Čeka na ovom
 telefonu**, **Na serveru, šifrovano**, **Stiglo na njegov telefon** ili **Pročitano**. Poruka poslata radiom kaže i da
 li ju je radio poslao i da li je čuta.
+Kad je **Gdje je poruka, uživo** uključeno (**Izgled** → **Kretanje**), red ispod svake vaše poruke to kaže riječima
+dok ide: **čeka ovdje**, **stiglo na server**, **stiglo na uređaj**, **pročitano**; u grupi **stiglo na sve njihove
+uređaje** i **svi su pročitali**{~; SMS, **poslano**}.
 
 ### Upoznavanje dva kontakta
 
@@ -4447,7 +4463,7 @@ otvara zasebno: **Stil i boje** (površina, staklo, stil, tema, boje i tekst na 
 | **Prilagođeno** | Kad je izabrano **Prilagođeno**: njegova **pozadina** (osam svijetlih, osam tamnih) i njegov **naglasak**. Tekst i površine prave se iz pozadine, a svaka boja se provjerava da je čitljiva na njoj. |
 | **Tekst na obojenim površinama** | **Bijela**, **Kao u paleti** ili **Moja boja**. |
 | **Font** | Slova svakog teksta: **Kao u stilu**, **Kao na telefonu**, **Serifni** (sitne crtice na krajevima slova, kao u knjigama) ili **Jednake širine** (svako slovo jednako široko, kao na pisaćoj mašini). |
-| **Pozadina** | Ono što je iza svakog ekrana: **Zadano za stil** (vlastita scena ili sjaj stila), **Jednobojno**, ili uzorak blago iscrtan u boji naglaska: **Kružići**, **Mreža**, **Pruge**, **Zvijezde**, **Svjetla** (meki krugovi svjetla) ili **Gradijent**; ili **Fotografija**, vaša vlastita fotografija, smanjena, ponovo iscrtana i zapečaćena, ispod vela kako bi tekst bio čitljiv (**Promijeni fotografiju** bira drugu). Ekran za lozinku umjesto toga prikazuje vlastitu pozadinu stila. |
+| **Pozadina** | Ono što je iza svakog ekrana: **Zadano za stil** (vlastita scena ili sjaj stila), **Jednobojno**, ili uzorak blago iscrtan u boji naglaska: **Kružići**, **Mreža**, **Pruge**, **Zvijezde**, **Svjetla** (meki krugovi svjetla), **Gradijent** ili **Svila** (meke vrpce boje koje polako plutaju dok su **Efekti kretanja** uključeni; nova instalacija počinje s njom); ili **Fotografija**, vaša vlastita fotografija, smanjena, ponovo iscrtana i zapečaćena, ispod vela kako bi tekst bio čitljiv (**Promijeni fotografiju** bira drugu). Ekran za lozinku umjesto toga prikazuje vlastitu pozadinu stila. |
 | **Poruke** | Kako razgovor iscrtava poruke: oblačići **Zaobljeno** ili **Uglato**, ili **Linija**, bez oblačića, s linijom pored teksta, kao u zapisniku. |
 | **Veličina teksta** | Koliko je velik tekst poruka: **Mali**, **Normalni**, **Veliki** ili **Veći**. Ostatak ekrana ostaje kakav jest. |
 
@@ -4723,6 +4739,9 @@ Razgovori tada stižu na računar, a nakon njih i izabrane poruke.
   računar imao ostaje na njemu, iza njegovog PIN-a, dok ne izađe na internet, i Erevos ne može vratiti ključeve koje
   uređaj već ima. Na računaru, **Izgubio sam telefon** kaže šta i dalje radi bez telefona i šta da radiš: vrati
   rezervnu kopiju na novi telefon, i traži ponovno povezivanje samo od uređaja koje imaš u rukama.
+- **Šta ide na njih:** ispod uređaja, telefon pokazuje šta povezani uređaji dobijaju: razgovore, grupe, kontakte,
+  datoteke i oznake čitanja{~, i **Zbirku** i **SMS** kada ih dodirnete}. Skriveni razgovori se povezuju zasebno, a
+  PIN, otisak prsta, dozvole i LoRa ostaju na svakom uređaju.
 
 ## Na iPhoneu, iz preglednika {#iphone}
 

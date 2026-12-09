@@ -153,6 +153,20 @@ lento, soprattutto sui telefoni più vecchi. Le chat nascoste restano fuori dall
 così che la schermata principale appaia uguale che uno spazio ne abbia o no: i loro messaggi si possono leggere solo
 mentre il loro PIN le tiene aperte.
 
+**In alto e in basso:** la schermata principale ti saluta secondo l’ora, e due schede dicono cosa aspetta: **Non
+letti**, quanti messaggi in quante chat (toccala per vedere solo quelle, e di nuovo per tutte), e il prossimo
+**Promemoria** (toccalo per aprire la Chat con me stesso, o, se non ce n’è, per scriverne uno). Sotto, in Tutti, le chat
+fissate sono una fila di volti, prima **Io** (Chat con me stesso); tieni premuto un volto per le stesse scelte di una
+riga. In fondo, una barra porta a **Messaggi**{~, **Chiamate**}, **Contatti**{~, **Raccolta**} e **Dispositivi**; le
+Impostazioni restano nel menu in alto. **Impostazioni** → **Aspetto** → **Stile e colori** → **Movimento** spegne gli
+**Effetti di movimento**, che restano comunque fermi finché il telefono chiede meno movimento.
+Scorri la riga di una chat a sinistra per **Silenzia** e **Archivia**. Con gli effetti di movimento le schede e le righe
+salgono una dopo l’altra, le schermate entrano da destra e lo sfondo si ammorbidisce mentre la lista scorre sopra. In una chat gli ultimi messaggi
+salgono, quello che invii arriva dalla barra, i puntini di «sta scrivendo…» saltellano, le barre di un messaggio vocale
+si muovono mentre suona, una luce lenta gira intorno al microfono e i pannelli salgono dal basso.
+{~Su un computer, o in una finestra del browser larga almeno 1000 punti, la barra sta a sinistra con **Impostazioni** in
+fondo, e la chat di un contatto si apre accanto alla lista invece che sopra.}
+
 **Fissate e archiviate:** tieni premuta una chat qualsiasi nella schermata principale, di un contatto o di un gruppo{~,
 |}{+su Matrix, XMPP, Nostr o SMS}{-{~o una conversazione SMS}}, per **Fissa in alto**, **Archivia** e, su Android, **Silenzia questa chat**. Al massimo
 10 chat restano fissate. Una chat archiviata lascia l’elenco finché non ne arriva un nuovo messaggio; tocca
@@ -1125,6 +1139,9 @@ server** (grigio): una chat Matrix o XMPP senza crittografia end-to-end, che il 
 dice Non verificato, **Verifica contatto** apre il codice di sicurezza. Tieni premuto un messaggio per vedere dov’è:
 **Aspetta su questo telefono**, **Sul server, cifrato**, **Arrivato sul suo telefono** o **Letto**. Un messaggio via
 radio dice anche se la radio lo ha inviato e se è stato sentito.
+Con **Dov’è il messaggio, dal vivo** attivo (**Aspetto** → **Movimento**), la riga sotto ogni tuo messaggio lo dice a
+parole mentre va avanti: **aspetta qui**, **arrivato al server**, **arrivato al dispositivo**, **letto**; in un gruppo,
+**arrivato a tutti i loro dispositivi** e **letto da tutti**{~; un SMS, **inviato**}.
 
 ### Presentare due contatti
 
@@ -4664,7 +4681,7 @@ qui sotto, con l’**Anteprima**), **Sfondo**, **Messaggi**, e su Android **Icon
 | **Personalizzato** | Con **Personalizzato** scelto: il suo **fondo** (otto chiari, otto scuri) e il suo **accento**. Il testo e le superfici derivano dal fondo, e ogni colore viene controllato perché si legga bene sopra. |
 | **Testo sulle aree colorate** | **Bianco**, **Come la tavolozza**, o **Il mio colore**. |
 | **Carattere** | Le lettere di ogni testo: **Quello dello stile**, **Quello del telefono**, **Con grazie** (piccoli tratti alle estremità delle lettere, come nei libri) o **A spaziatura fissa** (ogni lettera larga uguale, come in una macchina da scrivere). |
-| **Sfondo** | Quello che c’è dietro ogni schermata: **Come lo stile** (la scena o il bagliore propri dello stile), **Tinta unita**, o un motivo disegnato tenue nel colore d’accento: **Puntini**, **Griglia**, **Righe**, **Stelle**, **Luci** (morbidi cerchi di luce) o **Sfumatura**; oppure **Foto**, una tua foto, rimpicciolita, ridisegnata e sigillata, sotto un velo perché il testo si legga (**Cambia foto** ne sceglie un’altra). La schermata della password mostra invece quello dello stile. |
+| **Sfondo** | Quello che c’è dietro ogni schermata: **Come lo stile** (la scena o il bagliore propri dello stile), **Tinta unita**, o un motivo disegnato tenue nel colore d’accento: **Puntini**, **Griglia**, **Righe**, **Stelle**, **Luci** (morbidi cerchi di luce), **Sfumatura** o **Seta** (morbidi nastri di colore che scorrono lenti finché gli **Effetti di movimento** sono attivi; una nuova installazione parte con questa); oppure **Foto**, una tua foto, rimpicciolita, ridisegnata e sigillata, sotto un velo perché il testo si legga (**Cambia foto** ne sceglie un’altra). La schermata della password mostra invece quello dello stile. |
 | **Messaggi** | Come una chat disegna i messaggi: nuvolette **Arrotondato**, nuvolette **Squadrato**, o **Linea**, nessuna nuvoletta ma una linea accanto al testo, come un registro. |
 | **Dimensione del testo** | Quanto è grande il testo dei messaggi: **Piccolo**, **Normale**, **Grande** o **Più grande**. Il resto della schermata resta com’è. |
 
@@ -4961,6 +4978,9 @@ Le chat arrivano allora sul computer, e dopo di esse i messaggi scelti.
   riprendersi chiavi che un dispositivo ha già. Su un computer, **Ho perso il mio telefono** dice cosa funziona ancora
   senza il telefono e cosa fare: ripristina il backup su un nuovo telefono, e chiedi di ricollegare solo i dispositivi
   che hai in mano.
+- **Cosa arriva a loro:** sotto i dispositivi, il telefono mostra cosa ricevono quelli collegati: chat, gruppi,
+  contatti, file e segni di lettura{~, e la **Raccolta** e gli **SMS** quando li tocchi}. Le chat nascoste si
+  collegano a parte, e il PIN, l’impronta, i permessi e LoRa restano su ogni dispositivo.
 
 ## Su iPhone, dal browser {#iphone}
 

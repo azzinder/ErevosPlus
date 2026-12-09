@@ -161,6 +161,21 @@ zeichnen wäre langsam, vor allem auf älteren Telefonen. Versteckte Chats sind 
 ausgenommen, damit der Startbildschirm gleich aussieht, ob ein Bereich welche hat oder nicht: Ihre Nachrichten lassen
 sich nur lesen, solange ihre PIN sie geöffnet hat.
 
+**Oben und unten:** Der Startbildschirm grüßt dich nach der Tageszeit, und zwei Karten sagen, was wartet:
+**Ungelesen**, wie viele Nachrichten in wie vielen Chats (tippe, um nur diese zu sehen, und noch einmal für alle), und
+die nächste **Erinnerung** (tippe, um den Chat mit mir selbst zu öffnen, oder ohne eine, um eine zu schreiben).
+Darunter, unter Alle, sind deine angehefteten Chats eine Reihe von Gesichtern, **Ich** (Chat mit mir selbst) zuerst;
+halte ein Gesicht gedrückt für dieselben Möglichkeiten wie bei einer Zeile. Unten führt eine Leiste zu
+**Nachrichten**{~, **Anrufe**}, **Kontakte**{~, **Sammlung**} und **Geräte**; die Einstellungen bleiben im Menü oben.
+**Einstellungen** → **Darstellung** → **Stil und Farben** → **Bewegung** schaltet die **Bewegungseffekte** aus, und sie
+bleiben ohnehin still, solange das Telefon weniger Bewegung wünscht.
+Wische die Zeile eines Chats nach links für **Stumm** und **Archivieren**. Mit den Bewegungseffekten steigen die Karten
+und Zeilen nacheinander auf, Bildschirme gleiten von rechts herein, und der Hintergrund wird weicher, wenn die Liste darüber rollt. In einem Chat steigen die letzten
+Nachrichten auf, eine gesendete kommt aus der Leiste herauf, die Punkte von „schreibt…“ hüpfen, die Balken einer
+Sprachnachricht bewegen sich beim Abspielen, ein langsames Licht kreist um das Mikrofon, und Fenster federn von unten herauf.
+{~Auf einem Computer, oder in einem Browserfenster ab 1000 Punkten Breite, steht die Leiste links mit **Einstellungen**
+unten, und der Chat eines Kontakts öffnet sich neben der Liste statt darüber.}
+
 **Angeheftet und archiviert:** Halte auf dem Startbildschirm einen beliebigen Chat gedrückt, den eines Kontakts oder
 einer Gruppe{~, |}{+bei Matrix, XMPP, Nostr oder SMS}{-{~auch eine SMS-Unterhaltung}}, für **Oben anheften**, **Archivieren** und, auf Android, **Diesen Chat
 stummschalten**. Höchstens 10 Chats bleiben angeheftet. Ein archivierter Chat verlässt die Liste, bis eine neue
@@ -1196,6 +1211,9 @@ Etikett, um zu sehen, was vor wem geschützt ist; steht dort Nicht verifiziert, 
 Sicherheitsnummer. Halte eine Nachricht gedrückt, um zu sehen, wo sie ist: **Wartet auf diesem Telefon**, **Auf dem
 Server, verschlüsselt**, **Auf dem anderen Telefon angekommen** oder **Gelesen**. Eine Nachricht per Funk sagt auch, ob
 das Funkgerät sie gesendet hat und ob sie gehört wurde.
+Mit **Wo die Nachricht ist, live** (**Darstellung** → **Bewegung**) sagt die Zeile unter jeder deiner Nachrichten es in
+Worten, während sie unterwegs ist: **wartet hier**, **auf dem Server angekommen**, **auf dem Gerät angekommen**,
+**gelesen**; in einer Gruppe **auf allen Geräten angekommen** und **von allen gelesen**{~; eine SMS **gesendet**}.
 
 ### Zwei Kontakte einander vorstellen
 
@@ -4920,7 +4938,7 @@ Flächen unten, mit der **Vorschau**), **Hintergrund**, **Nachrichten** und auf 
 | **Eigener** | Mit gewähltem **Eigener**: seine **Grundfarbe** (acht helle, acht dunkle) und seine **Akzentfarbe**. Der Text und die Flächen werden aus der Grundfarbe gemacht, und jede Farbe wird geprüft, ob sie darauf lesbar ist. |
 | **Text auf farbigen Flächen** | **Weiß**, **Wie die Palette** oder **Meine Farbe**. |
 | **Schrift** | Die Schrift jedes Textes: **Die des Stils**, **Die des Telefons**, **Serifen** (kleine Striche an den Enden der Buchstaben, wie in Büchern) oder **Feste Breite** (jeder Buchstabe gleich breit, wie auf einer Schreibmaschine). |
-| **Hintergrund** | Was hinter jedem Bildschirm liegt: **Wie der Stil** (die eigene Szene oder das Leuchten des Stils), **Schlicht** oder ein Muster, blass in der Akzentfarbe gezeichnet: **Punkte**, **Raster**, **Streifen**, **Sterne**, **Lichter** (weiche Lichtkreise) oder **Verlauf**; oder **Foto**, ein eigenes Foto, verkleinert, neu gezeichnet und versiegelt, unter einem Schleier, damit der Text lesbar bleibt (**Foto ändern** wählt ein anderes). Der Passwortbildschirm zeigt stattdessen den des Stils. |
+| **Hintergrund** | Was hinter jedem Bildschirm liegt: **Wie der Stil** (die eigene Szene oder das Leuchten des Stils), **Schlicht** oder ein Muster, blass in der Akzentfarbe gezeichnet: **Punkte**, **Raster**, **Streifen**, **Sterne**, **Lichter** (weiche Lichtkreise), **Verlauf** oder **Seide** (weiche Farbbänder, die langsam treiben, solange **Bewegungseffekte** an sind; eine neue Installation beginnt damit); oder **Foto**, ein eigenes Foto, verkleinert, neu gezeichnet und versiegelt, unter einem Schleier, damit der Text lesbar bleibt (**Foto ändern** wählt ein anderes). Der Passwortbildschirm zeigt stattdessen den des Stils. |
 | **Nachrichten** | Wie ein Chat Nachrichten zeichnet: **Rund** (runde Blasen), **Eckig** (eckige) oder **Linie**, keine Blase, sondern eine Linie neben dem Text, wie in einem Protokoll. |
 | **Textgröße** | Wie groß der Text der Nachrichten ist: **Klein**, **Normal**, **Groß** oder **Größer**. Der Rest des Bildschirms bleibt, wie er ist. |
 
@@ -5229,6 +5247,9 @@ Die Chats kommen dann auf den Computer, und nach ihnen die gewählten Nachrichte
   kann Schlüssel, die ein Gerät schon hat, nicht zurücknehmen. Auf einem Computer sagt **Ich habe mein Telefon
   verloren**, was ohne das Telefon noch geht und was zu tun ist: Spiele deine Sicherung auf ein neues Telefon zurück
   und bitte nur die Geräte um erneutes Verknüpfen, die du in der Hand hast.
+- **Was zu ihnen geht:** unter den Geräten zeigt das Telefon, was die verknüpften Geräte bekommen: Chats, Gruppen,
+  Kontakte, Dateien und Lesemarken{~, und die **Sammlung** und **SMS**, wenn du sie antippst}. Versteckte Chats werden
+  einzeln verknüpft, und PIN, Fingerabdruck, Berechtigungen und LoRa bleiben auf jedem Gerät.
 
 ## Auf einem iPhone, im Browser {#iphone}
 

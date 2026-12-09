@@ -35,6 +35,8 @@ import { loadCollection, setCollectionOption } from '../lock/collection-data';
 import { currentSpace } from '../lock/keys';
 import { loadCurrentSpaceData, loadHiddenData, updateCurrentSpaceData, updateHiddenData } from '../lock/space-data';
 import { space } from '../theme/colors';
+import { BottomBar } from '../components/bottom-bar';
+import { BAR_ROOM } from '../lib/bottom-bar';
 
 // Settings → Data and devices → Linked devices (lib/devices.ts, docs/linked-devices.md). On a computer or in a browser:
 // Link to my phone shows a code for the phone to read, then the code both show, to compare. On the
@@ -366,6 +368,24 @@ export function LinkedDevices({ hidden }: { hidden: boolean }) {
 
   // With a device linked already, the chips start as the space has it now; else both on.
   const anyLinked = devices.some((d) => d.linked);
+
+  /** The Collection or SMS sent to the linked devices too, or no longer (#139 Δ8), as the setting for all of them. */
+  async function goesToo(what: 'collection' | 'sms', on: boolean) {
+    const { space: at, key } = currentSpace();
+    try {
+      if (what === 'collection') {
+        await setCollectionOption({ holder: 'space', space: at, key }, 'devices', on);
+        setAlsoCollection(on);
+      } else {
+        const sms = await SmsLink.open(at, key);
+        await sms.setDevices(on);
+        smsDevicesChanged();
+        setAlsoSms(on);
+      }
+    } catch (error) {
+      setNote(errorText(error));
+    }
+  }
   useEffect(() => {
     if (place || !anyLinked) return;
     let active = true;
@@ -778,7 +798,8 @@ export function LinkedDevices({ hidden }: { hidden: boolean }) {
     // Not heard from for a while: what still works here, and what waits for it (#135).
     const quiet = !!phone && Date.now() - phone.heard > PHONE_QUIET;
     return (
-      <Page>
+      <>
+        <Page>
         <Text variant="title">{t('Linked devices')}</Text>
         {quiet && phone ? (
           <Card>
@@ -860,12 +881,17 @@ export function LinkedDevices({ hidden }: { hidden: boolean }) {
         {fromPhone}
         {sharing}
         {note ? <Text tone="muted">{note}</Text> : null}
-      </Page>
+        {place ? null : <View style={{ height: BAR_ROOM }} />}
+        </Page>
+        {/* The bar at the foot (#139); not in hidden chats. */}
+        {place ? null : <BottomBar current="devices" />}
+      </>
     );
   }
 
   return (
-    <Page>
+    <>
+      <Page>
       <Text variant="title">{t('Linked devices')}</Text>
       <Text tone="muted">
         {place
@@ -952,6 +978,21 @@ export function LinkedDevices({ hidden }: { hidden: boolean }) {
               </Text>
             </Card>
           ))}
+          {/* What goes to them and what stays on each (#139 Δ8): the Collection and SMS turn on and off here. */}
+          {!place && anyLinked ? (
+            <Card>
+              <Text variant="heading">{t('What goes to them')}</Text>
+              <Text tone="muted">{t('Always: chats, groups, contacts, files and read marks.')}</Text>
+              <Row wrap>
+                {modules.has('collection') ? <Chip label={t('Collection')} selected={alsoCollection} onPress={() => void goesToo('collection', !alsoCollection)} /> : null}
+                {modules.has('sms') ? <Chip label={t('SMS')} selected={alsoSms} onPress={() => void goesToo('sms', !alsoSms)} /> : null}
+              </Row>
+              {modules.has('collection') || modules.has('sms') ? <Text variant="caption" tone="muted">{t('Tap the Collection or SMS to send it to them too, or to stop.')}</Text> : null}
+              <Text variant="caption" tone="muted">
+                {t('Hidden chats link on their own, from inside them, with their own PIN: they do not show here. The PIN, fingerprint, permissions and LoRa stay on each device.')}
+              </Text>
+            </Card>
+          ) : null}
           {devices.length > 0 && !lost ? <Button title={t('I lost a device')} kind="secondary" disabled={busy} onPress={() => setLost({ step: 'what' })} /> : null}
           {lostCard}
         </>
@@ -992,6 +1033,10 @@ export function LinkedDevices({ hidden }: { hidden: boolean }) {
       {quick ? null : ON_COMPUTER ? fromComputer : toPhone}
 
       {note ? <Text tone="muted">{note}</Text> : null}
-    </Page>
+      {place ? null : <View style={{ height: BAR_ROOM }} />}
+      </Page>
+      {/* The bar at the foot (#139); not in hidden chats. */}
+      {place ? null : <BottomBar current="devices" />}
+    </>
   );
 }

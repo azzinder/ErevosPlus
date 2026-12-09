@@ -147,6 +147,20 @@ the lower arrow, goes back to the end.
 on older phones most of all. Hidden chats are left out of the home screen's search so that the home screen looks the
 same whether a space has any or not: their messages can be read only while their PIN has them open.
 
+**At the top and the foot:** the home screen greets you by the hour, and two cards say what waits: **Unread**, how many
+messages in how many chats (tap it to see only those, and again for all), and **Reminder**, the next one (tap it to open
+Chat with myself, or, with none, to write one). Under them, on All, your pinned chats are a row of faces, **Me** (Chat
+with myself) first; hold a face down for the same choices as a row. At the foot, a bar goes to **Messages**{~,
+**Calls**}, **Contacts**{~, **Collection**} and **Devices**; Settings stay under the menu at the top. **Settings** →
+**Appearance** → **Style and colours** → **Motion** turns the **Motion effects** off, and they stay still anyway while
+the phone asks for reduced motion.
+Swipe a chat's row to the left for **Mute** and **Archive**. With the motion effects the cards and rows rise one after
+another, screens slide in from the right and the wallpaper softens as the list scrolls over it. In a chat, the last
+messages rise in, one you send comes up from the bar, the dots of typing… hop, a voice message's bars move as it plays,
+a slow light goes round the microphone, and sheets spring up from below.
+{~On a computer, or a browser window at least 1000 points wide, the bar stands at the left with **Settings** at its foot,
+and a contact's chat opens beside the list instead of over it.}
+
 **Pinned and archived:** hold any chat down on the home screen, a contact's or a group's{~, |}{+on Matrix, XMPP, Nostr or
 SMS}{-{~or an SMS conversation}}, for **Pin to the top**, **Archive** and, on Android, **Mute this chat**. At most 10 chats stay pinned. An
 archived chat leaves the list until a new message comes from it; tap **Archived** at the top to see what you archived,{~
@@ -1049,6 +1063,9 @@ company can read. }Tap the label to see what is kept from whom; when it says Not
 safety number. Hold a message down to see where it is: **Waits on this phone**, **On the server, encrypted**,
 **Reached their phone** or **Read**. A message sent by radio also says whether the radio sent it and whether it was
 heard.
+With **Where the message is, live** on (**Appearance** → **Motion**), the line under each message of yours says it in
+words as it goes: **waits here**, **reached the server**, **reached their device**, **was read**; a group's, **reached
+all their devices** and **read by all**{~; an SMS, **sent**}.
 
 ### Introducing two contacts
 
@@ -4305,7 +4322,7 @@ open alone: **Style and colours** (the look, glass, style, theme, colours and te
 | **Custom** | With **Custom** chosen: its **background** (eight light, eight dark) and its **accent**. The text and the surfaces are made from the background, and every color is checked to read on it. |
 | **Text on colored areas** | **White**, **As in the palette**, or **My color**. |
 | **Letters** | The letters of every text: **The style's own**, **The phone's**, **Serif** (small strokes at the letters' ends, as in books) or **Monospace** (every letter as wide, as on a typewriter). |
-| **Wallpaper** | What lies behind every screen: **Style default** (the style's own scene or glow), **Plain**, or a pattern drawn faintly in the accent: **Dots**, **Grid**, **Stripes**, **Stars**, **Lights** (soft circles of light) or **Gradient**; or **Photo**, a photo of your own, made smaller, drawn anew and sealed, under a veil so the text reads (**Change photo** picks another). The password screen shows the style's own instead. |
+| **Wallpaper** | What lies behind every screen: **Style default** (the style's own scene or glow), **Plain**, or a pattern drawn faintly in the accent: **Dots**, **Grid**, **Stripes**, **Stars**, **Lights** (soft circles of light), **Gradient** or **Silk** (soft ribbons of colour that drift slowly while **Motion effects** are on; a new install starts on it); or **Photo**, a photo of your own, made smaller, drawn anew and sealed, under a veil so the text reads (**Change photo** picks another). The password screen shows the style's own instead. |
 | **Messages** | How a chat draws messages: **Round** bubbles, **Square** ones, or **Line**, no bubble but a line beside the text, as a log. |
 | **Text size** | How large the messages' text is: **Small**, **Normal**, **Large** or **Larger**. The rest of the screen stays as it is. |
 
@@ -4571,6 +4588,9 @@ The chats then come to the computer, and after them the messages chosen.
   behind its own PIN, until it goes online, and Erevos cannot take back keys a device already has. On a computer,
   **I lost my phone** says what still works without the phone and what to do: put your backup on a new phone, and ask to
   link again only the devices you have in your hands.
+- **What goes to them:** under the devices, the phone shows what its linked devices get: chats, groups, contacts,
+  files and read marks{~, and the **Collection** and **SMS** when you tap them on}. Hidden chats link on their own, and the
+  PIN, fingerprint, permissions and LoRa stay on each device.
 
 ## On an iPhone, from the browser {#iphone}
 

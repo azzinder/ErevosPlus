@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, BackHandler, Linking, Modal, Platform, Pressable, ScrollView, Share, StyleSheet, View, useWindowDimensions, type ScrollViewInstance } from 'react-native';
 import { useIsFocused, useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -245,6 +245,8 @@ import { forgetSpare, hiddenSpare, homeRelays, lookAtSpare, readySpare, setSpare
 import { space } from '../theme/colors';
 import { bubbleStyles } from '../theme/bubbles';
 import { useColors, useStyles, useTheme } from '../theme/context';
+import { TypingDots } from '../components/typing-dots';
+import { Arrive, useOpening } from '../components/rise';
 import { ChatTheme, type ChatLook } from '../theme/chat-theme';
 import { callAudio } from '../modules/erevos-call';
 import { sendSms, smsPacketsReady, type SmsMessage } from '../modules/erevos-sms';
@@ -327,7 +329,40 @@ import { QuickAction, DetailRow, SearchStep, dayOf, dayText, clock, dayLabel, ty
 
 /** How long a relay address stays the same before its queue is made by itself (#11). */
 const AUTO_QUEUE_MS = 3000;
+/** What opens a chat: the route's own search params, or what the wide home's pane gives (#139). */
+export type ChatParams = { contact?: string; hidden?: string; setup?: string; phone?: string; at?: string };
+
+/**
+ * Where a chat is shown in the wide home's middle pane (#139 Δ3), how it closes there instead of
+ * going back a screen; null as a screen of its own.
+ */
+const ChatPane = createContext<(() => void) | null>(null);
+
+/** Back from a chat: the pane closes it; a screen goes back, or home if there is nothing behind. */
+function useLeaveChat(): () => void {
+  const router = useRouter();
+  const close = useContext(ChatPane);
+  return close ?? (() => (router.canGoBack() ? router.back() : router.replace('/')));
+}
+
 export default function ChatScreen() {
+  const params = useLocalSearchParams<ChatParams>();
+  return <ChatView params={params} />;
+}
+
+/**
+ * A chat as a screen of its own, or (`onClose`) in the wide home's pane, beside the list: there it
+ * closes the pane where a screen would go back.
+ */
+export function ChatView({ params, onClose }: { params: ChatParams; onClose?: () => void }) {
+  return (
+    <ChatPane.Provider value={onClose ?? null}>
+      <ChatScreenBody params={params} />
+    </ChatPane.Provider>
+  );
+}
+
+function ChatScreenBody({ params }: { params: ChatParams }) {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   // A contact to open with (from the home screen, or an imported chat that goes on with them),
@@ -339,13 +374,7 @@ export default function ChatScreen() {
   // the tag of a message to go to, starred or found. A call to start with the contact comes only
   // from a tap in Erevos (lib/call-handoff.ts), never from the address, which any app or web page
   // can open.
-  const { contact, hidden, setup, phone, at } = useLocalSearchParams<{
-    contact?: string;
-    hidden?: string;
-    setup?: string;
-    phone?: string;
-    at?: string;
-  }>();
+  const { contact, hidden, setup, phone, at } = params;
   const fromSearch = hidden === 'open';
   // A hidden contact's call answered with no PIN (components/hidden-ring-screen.tsx): the place's
   // chats run for the call alone, never shown, and close as it ends.
@@ -485,11 +514,11 @@ export default function ChatScreen() {
 
 /** Back to the screen before, or home when the chat was opened first; or `onPress`. */
 function BackButton({ onPress }: { onPress?: () => void }) {
-  const router = useRouter();
+  const leave = useLeaveChat();
   const colors = useColors();
   return (
     <Pressable
-      onPress={onPress ?? (() => (router.canGoBack() ? router.back() : router.replace('/')))}
+      onPress={onPress ?? leave}
       accessibilityRole="button"
       accessibilityLabel={t('Back')}
       hitSlop={8}
@@ -616,6 +645,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   const [awareOn, setAwareOn] = useState(!SAMSUNG);
   const [contacts, setContacts] = useState<ContactInfo[]>([]);
   const [selected, setSelected] = useState<string | null>(initial);
+  // Its last messages rise in as a chat opens, with the motion effects on (#139 Ε6).
+  const threadOpening = useOpening(selected);
   // Counts the times a hidden place's chat was opened from outside, so what was handed to it goes even if it was open already.
   const [arrival, setArrival] = useState(0);
   // A chat locked with a PIN of its own (lock/chat-pin.ts) shows only once its PIN is typed, until
@@ -764,6 +795,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   const [relayOffer, setRelayOffer] = useState(false);
   const [moving, setMoving] = useState(false);
   const router = useRouter();
+  const leaveChat = useLeaveChat();
   const [e2e, setE2E] = useState<E2E | null>(null);
   // The space's chats as soon as they are open, before a look at the relay under way ends (held):
   // only for this phone's contact link and QR codes, which need no look to end, so New chat shows
@@ -5560,7 +5592,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       } catch {
         setNote(t('Moved to the hidden chats. Their phone learns where to write when you next write to them from there.'));
       }
-      if (initial) router.canGoBack() ? router.back() : router.replace('/');
+      if (initial) leaveChat();
     } catch (error) {
       setMoveNote(
         error instanceof SamePasswordError
@@ -5704,7 +5736,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       } catch {
         setNote(t('Moved to the other space. Their phone learns where to write when you next write to them from there.'));
       }
-      if (initial) router.canGoBack() ? router.back() : router.replace('/');
+      if (initial) leaveChat();
     } catch (error) {
       setMoveNote(t('Not moved. {error}', { error: errorText(error) }));
     } finally {
@@ -7017,7 +7049,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       ? () => setSelected(null)
       : hiddenKey && onHidden
         ? onHidden
-        : () => (router.canGoBack() ? router.back() : router.replace('/'));
+        : leaveChat;
 
   if (myselfShown && notesAt) {
     return (
@@ -7994,6 +8026,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                         ) : null}
                         {selectedOnline ? <View style={[styles.onlineDot, { backgroundColor: colors.success }]} /> : null}
                         {selectedTimer ? <TimerIcon color={colors.textMuted} size={11} /> : null}
+                        {selectedTyping ? <TypingDots color={colors.accentText} /> : null}
                         {headerSays ? (
                           <Text variant="caption" numberOfLines={1} color={selectedTyping ? colors.accentText : colors.textMuted} style={styles.grow}>
                             {headerSays}
@@ -8809,8 +8842,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
               }
               const message = line.message;
               return (
+                <Arrive key={message.id} order={lastLine - 1 - i} opening={threadOpening} fresh={message.mine && Date.now() - message.at < 2500}>
                 <MessageLine
-                  key={message.id}
                   message={message}
                   quoted={message.re ? byTag.get(message.re) : undefined}
                   name={selectedName}
@@ -8833,6 +8866,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                   colors={colors}
                   acts={rowActs}
                 />
+                </Arrive>
               );
             })}
             {later > 0 ? <TextButton title={t('Show later messages ({n} more)', { n: later })} onPress={showLater} /> : null}

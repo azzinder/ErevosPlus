@@ -44,6 +44,34 @@ and 0.1.15 never came out.
     messages are here**; **The same on both** says what goes both ways; and when the phone has not been heard from for
     45 minutes (the phone now answers the computer's beat, every 30 minutes while it is open), a card says what still works without it and what waits for it.
 
+- **A new home screen** (#139, part A): it greets you by the hour, and two cards say what waits, **Unread** (tap: only
+  those chats) and the next **Reminder** (tap: Chat with myself, or write one). On All, pinned chats are a row of faces,
+  **Me** first. A bar at the foot goes to **Messages**, **Calls**, **Contacts**, **Collection** and **Devices** (each only
+  where the edition and its modules have it: Lite shows three); the tiles at the top went into it. **Appearance** has
+  **Motion**: **Motion effects** (on, still whenever the phone asks for reduced motion) and **Where the message is, live**.
+
+- **Silk, swipes and motion on home** (#139, part B): a new wallpaper, **Silk**, soft ribbons in the accent that drift
+  slowly while the motion effects are on; a new install starts on Glass and Silk, and a look kept from before stays as it
+  was. Swipe a chat's row to the left for **Mute** and **Archive** (with Undo). With the motion effects, home's cards and
+  first rows rise one after another, screens come in from the right (the bar's by fading), and the wallpaper softens as the
+  list scrolls over it. Under Glass in panes, each chat's row is a pane of its own.
+
+- **Where the message is, live, and motion in chats** (#139, part C): with **Where the message is, live** on, the line
+  under each message of yours says where it is in words, fading to the next as it moves on: **waits here**, **reached
+  the server**, **reached their device**, **was read** (a group: **reached all their devices**, **read by all**; an SMS:
+  **sent**). With the motion effects, a chat's last messages rise in, one you send comes up from the bar, the dots of
+  **typing…** hop, a voice message's bars move as it plays, a slow light goes round the microphone, and sheets spring up
+  with the screen behind them dimmed. Motion and the live line are the space's settings, the same in a chat with a look
+  of its own.
+
+- **Chats beside the list on a computer** (#139, part D): on the computer app, or a browser window at least 1000 points
+  wide, the bar stands at the left (with **Settings** at its foot), the list beside it, and a contact's chat opens in the
+  pane beside the list instead of over it; groups and other networks still open as their own screen.
+
+- **What goes to linked devices** (#139, part E): under the devices, the phone's **Linked devices** shows what they get
+  (chats, groups, contacts, files, read marks) and lets you tap the **Collection** and **SMS** on or off for them at any
+  time, not only while linking; it says that hidden chats link on their own and what stays on each device.
+
 - **What the keyboard is on shows** (#138): in the browser and the computer app, **Tab** moves through buttons, links and
   fields, and a ring in the look's colour shows where it is; a mouse click on a button shows none.
 
@@ -86,6 +114,10 @@ and 0.1.15 never came out.
 - The Collection and SMS chosen as a computer links are set once it is linked (with the full code, once the computer
   said the codes matched), on or off as chosen; with a device linked already the choice starts as the space has it,
   and bringing messages again changes neither.
+- The look keeps `motion` and `liveWhere` (`theme/look.ts`, on unless kept off); `useMotion()` (`theme/context.tsx`,
+  `lib/motion.ts`, `lib/reduce-motion.ts`) is the one answer every effect asks. The home's top is `components/home-top.tsx`
+  (`lib/home-summary.ts`), the bar `components/bottom-bar.tsx` (`lib/bottom-bar.ts`); `rowHref` and `RowFace` came out of
+  `components/chat-row.tsx` to be shared.
 - The ring is one style sheet put in the page by `components/focus-ring.tsx` (`:focus-visible`, over the fields' own
   `outlineStyle: 'none'`), changed with the look; nothing off the web.
 - The label's levels and words are in `lib/protection.ts` (`Protection`, `protectionLabel`, `protectionTold`,

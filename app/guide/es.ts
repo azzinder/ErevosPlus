@@ -155,6 +155,20 @@ sería lento, sobre todo en teléfonos antiguos. Los chats ocultos quedan fuera 
 para que se vea igual tanto si un espacio tiene alguno como si no: sus mensajes solo se pueden leer mientras su PIN los
 tiene abiertos.
 
+**Arriba y abajo:** la pantalla de inicio te saluda según la hora, y dos tarjetas dicen qué espera: **Sin leer**,
+cuántos mensajes en cuántos chats (tócala para ver solo esos, y otra vez para todos), y el próximo **Recordatorio**
+(tócalo para abrir el Chat conmigo, o, si no hay, para escribir uno). Debajo, en Todos, tus chats fijados son una fila
+de caras, primero **Yo** (Chat conmigo); mantén pulsada una cara para las mismas opciones que una fila. Abajo, una barra
+lleva a **Mensajes**{~, **Llamadas**}, **Contactos**{~, **Colección**} y **Dispositivos**; los Ajustes quedan en el menú
+de arriba. **Ajustes** → **Apariencia** → **Estilo y colores** → **Movimiento** apaga los **Efectos de movimiento**, que
+de todos modos se quedan quietos mientras el teléfono pida reducir el movimiento.
+Desliza la fila de un chat a la izquierda para **Silenciar** y **Archivar**. Con los efectos de movimiento, las tarjetas
+y las filas suben una tras otra, las pantallas entran desde la derecha y el fondo se suaviza al desplazar la lista sobre él. En un chat, los últimos mensajes
+suben, el que envías llega desde la barra, los puntos de «escribiendo…» saltan, las barras de un mensaje de voz se
+mueven mientras suena, una luz lenta gira alrededor del micrófono y las hojas suben desde abajo.
+{~En un ordenador, o en una ventana del navegador de al menos 1000 puntos de ancho, la barra queda a la izquierda con
+**Ajustes** al pie, y el chat de un contacto se abre junto a la lista en lugar de encima.}
+
 **Fijados y archivados:** mantén pulsado cualquier chat en la pantalla de inicio, de un contacto o de un grupo{~, de
 |}{+Matrix, XMPP, Nostr o SMS}{-{~una conversación SMS}}, para **Fijar arriba**, **Archivar** y, en Android, **Silenciar este chat**. Como mucho 10
 chats quedan fijados. Un chat archivado sale de la lista hasta que llega un mensaje nuevo de él; toca **Archivadas**
@@ -1127,6 +1141,9 @@ leer. En los chats de Telegram, Signal, Session y Messenger es igual: un chat, g
 quién; si dice Sin verificar, **Verificar contacto** abre el número de seguridad. Mantén pulsado un mensaje para ver
 dónde está: **Espera en este teléfono**, **En el servidor, cifrado**, **Llegó a su teléfono** o **Leído**. Un mensaje
 por radio dice también si la radio lo envió y si se oyó.
+Con **Dónde está el mensaje, en directo** activo (**Apariencia** → **Movimiento**), la línea bajo cada mensaje tuyo lo dice
+con palabras a medida que avanza: **espera aquí**, **llegó al servidor**, **llegó al dispositivo**, **leído**; en un
+grupo, **llegó a todos sus dispositivos** y **leído por todos**{~; un SMS, **enviado**}.
 
 ### Presentar a dos contactos
 
@@ -4648,7 +4665,7 @@ lanzador** y **Widget**.
 | **Personalizado** | Con **Personalizado** elegido: su **fondo** (ocho claros, ocho oscuros) y su **acento**. El texto y las superficies se crean a partir del fondo, y se comprueba que cada color se lea bien sobre él. |
 | **Texto sobre zonas de color** | **Blanco**, **Como la paleta**, o **Mi color**. |
 | **Tipo de letra** | Las letras de todo texto: **La del estilo**, **La del teléfono**, **Con serifa** (trazos pequeños en los extremos de las letras, como en los libros) o **Monoespaciada** (cada letra igual de ancha, como en una máquina de escribir). |
-| **Fondo de pantalla** | Lo que hay detrás de cada pantalla: **Según el estilo** (la escena o el brillo propios del estilo), **Liso**, o un motivo dibujado suavemente en el color de acento: **Puntos**, **Cuadrícula**, **Rayas**, **Estrellas**, **Luces** (círculos suaves de luz) o **Degradado**; o **Foto**, una foto tuya, reducida, redibujada y sellada, bajo un velo para que el texto se lea (**Cambiar foto** elige otra). La pantalla de la contraseña muestra en su lugar el del estilo. |
+| **Fondo de pantalla** | Lo que hay detrás de cada pantalla: **Según el estilo** (la escena o el brillo propios del estilo), **Liso**, o un motivo dibujado suavemente en el color de acento: **Puntos**, **Cuadrícula**, **Rayas**, **Estrellas**, **Luces** (círculos suaves de luz), **Degradado** o **Seda** (suaves cintas de color que se mueven despacio mientras los **Efectos de movimiento** están activos; una instalación nueva empieza con ella); o **Foto**, una foto tuya, reducida, redibujada y sellada, bajo un velo para que el texto se lea (**Cambiar foto** elige otra). La pantalla de la contraseña muestra en su lugar el del estilo. |
 | **Mensajes** | Cómo dibuja un chat los mensajes: burbujas de tipo **Redondeado**, de tipo **Cuadrado**, o **Línea**, sin burbuja sino una línea junto al texto, como un registro. |
 | **Tamaño del texto** | Cómo de grande es el texto de los mensajes: **Pequeño**, **Normal**, **Grande** o **Más grande**. El resto de la pantalla sigue igual. |
 
@@ -4943,6 +4960,9 @@ Los chats llegan entonces al ordenador, y tras ellos los mensajes elegidos.
   Erevos no puede quitar claves que un dispositivo ya tiene. En un ordenador, **He perdido mi teléfono** dice qué sigue
   funcionando sin el teléfono y qué hacer: restaura tu copia en un teléfono nuevo, y pide volver a vincular solo los
   dispositivos que tienes en tus manos.
+- **Lo que les llega:** bajo los dispositivos, el teléfono muestra lo que reciben los vinculados: chats, grupos,
+  contactos, archivos y marcas de lectura{~, y la **Colección** y los **SMS** cuando los tocas}. Los chats ocultos se
+  vinculan aparte, y el PIN, la huella, los permisos y LoRa se quedan en cada dispositivo.
 
 ## En un iPhone, desde el navegador {#iphone}
 

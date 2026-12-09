@@ -153,6 +153,21 @@ sobretudo em celulares mais antigos. As conversas ocultas ficam fora da busca da
 pareça igual, quer um espaço tenha alguma ou não: as mensagens delas só podem ser lidas enquanto o PIN delas as mantém
 abertas.
 
+**Em cima e embaixo:** a tela inicial cumprimenta você conforme a hora, e dois cartões dizem o que espera: **Não
+lidas**, quantas mensagens em quantas conversas (toque para ver só essas, e de novo para todas), e o próximo
+**Lembrete** (toque para abrir a Conversa comigo, ou, se não houver, para escrever um). Embaixo deles, em Todas, suas
+conversas fixadas são uma fileira de rostos, primeiro **Eu** (Conversa comigo); segure um rosto para as mesmas opções de
+uma linha. No pé da tela, uma barra leva a **Mensagens**{~, **Chamadas**}, **Contatos**{~, **Coleção**} e
+**Dispositivos**; as Configurações ficam no menu em cima. **Configurações** → **Aparência** → **Estilo e cores** →
+**Movimento** desliga os **Efeitos de movimento**, que de qualquer forma ficam parados enquanto o celular pedir menos
+movimento.
+Deslize a linha de uma conversa para a esquerda para **Silenciar** e **Arquivar**. Com os efeitos de movimento, os cartões
+e as linhas sobem um após o outro, as telas entram pela direita e o fundo fica mais suave quando a lista rola sobre ele. Numa conversa, as últimas mensagens
+sobem, a que você envia vem da barra, os pontos de “digitando…” saltam, as barras de uma mensagem de voz se movem
+enquanto toca, uma luz lenta gira em volta do microfone e os painéis sobem de baixo.
+{~Num computador, ou numa janela do navegador com pelo menos 1000 pontos de largura, a barra fica à esquerda com
+**Configurações** embaixo, e a conversa de um contato abre ao lado da lista em vez de por cima.}
+
 **Fixadas e arquivadas:** segure qualquer conversa na tela inicial, de um contato{+ ou}{-{~,| ou}} de um grupo{-{~ ou de uma conversa de SMS}}{+, no Matrix, XMPP,
 Nostr ou SMS}, para **Fixar no topo**, **Arquivar** e, no Android, **Silenciar esta conversa**. No máximo 10 conversas
 ficam fixadas. Uma conversa arquivada sai da lista até chegar uma mensagem nova dela; toque em **Arquivadas** no topo
@@ -1120,6 +1135,9 @@ ponta, que o servidor pode ler. Nas conversas do Telegram, Signal, Session e Mes
 para ver o que fica escondido de quem; quando diz Não verificada, **Verificar contato** abre o número de segurança.
 Segure uma mensagem para ver onde ela está: **Esperando neste celular**, **No servidor, criptografado**, **Chegou ao
 celular da pessoa** ou **Lida**. Uma mensagem por rádio diz também se o rádio a enviou e se ela foi ouvida.
+Com **Onde está a mensagem, ao vivo** ligado (**Aparência** → **Movimento**), a linha sob cada mensagem sua diz isso em
+palavras conforme avança: **espera aqui**, **chegou ao servidor**, **chegou ao aparelho**, **lida**; num grupo,
+**chegou a todos os aparelhos** e **lida por todos**{~; um SMS, **enviada**}.
 
 ### Apresentar dois contatos
 
@@ -4622,7 +4640,7 @@ abaixo, com a **Prévia**), **Papel de parede**, **Mensagens**, e no Android **�
 | **Personalizado** | Com **Personalizado** escolhido: o **fundo** dele (oito claros, oito escuros) e o **destaque** dele. O texto e as superfícies são feitos a partir do fundo, e cada cor é verificada para ser legível sobre ele. |
 | **Texto em áreas coloridas** | **Branco**, **Como a paleta**, ou **Minha cor**. |
 | **Tipo de letra** | As letras de todo texto: **A do estilo**, **A do telefone**, **Com serifa** (pequenos traços nas pontas das letras, como nos livros) ou **Monoespaçada** (cada letra com a mesma largura, como numa máquina de escrever). |
-| **Papel de parede** | O que fica atrás de cada tela: **Como o estilo** (a cena ou o brilho próprio do estilo), **Liso**, ou um padrão desenhado de leve na cor de destaque: **Pontos**, **Grade**, **Listras**, **Estrelas**, **Luzes** (círculos suaves de luz) ou **Degradê**; ou **Foto**, uma foto sua, reduzida, redesenhada e selada, sob um véu para o texto ser legível (**Trocar foto** escolhe outra). A tela da senha mostra a do próprio estilo no lugar. |
+| **Papel de parede** | O que fica atrás de cada tela: **Como o estilo** (a cena ou o brilho próprio do estilo), **Liso**, ou um padrão desenhado de leve na cor de destaque: **Pontos**, **Grade**, **Listras**, **Estrelas**, **Luzes** (círculos suaves de luz), **Degradê** ou **Seda** (fitas suaves de cor que se movem devagar enquanto os **Efeitos de movimento** estão ligados; uma instalação nova começa com ela); ou **Foto**, uma foto sua, reduzida, redesenhada e selada, sob um véu para o texto ser legível (**Trocar foto** escolhe outra). A tela da senha mostra a do próprio estilo no lugar. |
 | **Mensagens** | Como uma conversa desenha as mensagens: balões em formato **Arredondado** ou **Quadrado**, ou **Linha**, sem balão mas com uma linha ao lado do texto, como um registro. |
 | **Tamanho do texto** | Qual o tamanho do texto das mensagens: **Pequeno**, **Normal**, **Grande** ou **Maior**. O resto da tela continua como está. |
 
@@ -4911,6 +4929,9 @@ Então as conversas chegam ao computador, e depois delas as mensagens escolhidas
   Erevos não pode tomar de volta chaves que um dispositivo já tem. Num computador, **Perdi meu celular** diz o que ainda
   funciona sem o celular e o que fazer: restaure o backup num celular novo, e peça para vincular de novo só os
   dispositivos que estão nas suas mãos.
+- **O que vai para eles:** abaixo dos aparelhos, o celular mostra o que os vinculados recebem: conversas, grupos,
+  contatos, arquivos e marcas de leitura{~, e a **Coleção** e os **SMS** quando você toca neles}. As conversas ocultas se
+  vinculam à parte, e o PIN, a digital, as permissões e o LoRa ficam em cada aparelho.
 
 ## Num iPhone, pelo navegador {#iphone}
 

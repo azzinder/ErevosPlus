@@ -4,10 +4,13 @@
 
 import { router, useFocusEffect, useLocalSearchParams, useNavigation, type Href } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { FlatList, Image, PermissionsAndroid, Platform, Pressable, StyleSheet, TextInput, useWindowDimensions, Vibration, View } from 'react-native';
+import { Animated, FlatList, Image, PermissionsAndroid, Platform, Pressable, StyleSheet, TextInput, useWindowDimensions, Vibration, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { ChatActions, useArrangedChats } from '../components/chat-actions';
+import { archiveSwiped, ChatActions, muteRow, useArrangedChats } from '../components/chat-actions';
+import { canNotifyChats } from '../components/chat-notify-sheet';
+import { Rise } from '../components/rise';
+import { shutSwipedRow, SwipeRow } from '../components/swipe-row';
 import { ChatRow, MyselfRow } from '../components/chat-row';
 import { OutingRows, useOutingsShown } from '../components/outing-row';
 import { NewSmsSheet } from '../components/new-sms-sheet';
@@ -15,12 +18,18 @@ import { FirstHome, NoPlaceCard } from '../components/first-home';
 import { firstServer, onFirstServer } from '../lib/open-place';
 import { FoundRow } from '../components/found-row';
 import { gradientStyle } from '../components/glass';
-import { BellIcon, ChevronIcon, GearIcon, MoreIcon, PencilIcon, PinIcon, PlusIcon, SearchIcon } from '../components/icons';
+import { BellIcon, ChatsIcon, ChevronIcon, GearIcon, MoreIcon, PencilIcon, PinIcon, PlusIcon, SearchIcon } from '../components/icons';
 import { LaterPicker } from '../components/later-picker';
 import { KeyboardPaddedView } from '../components/keyboard';
 import { ReceiveReadyLine } from '../components/receive-ready';
 import { usePublicFeed } from '../components/public-feed';
-import { CollectionSign, LockSign, PersonSign, PhoneSign, ShortcutTile } from '../components/shortcut-tile';
+import { useBackdropSpec } from '../components/backdrop';
+import { BottomBar, SideRail } from '../components/bottom-bar';
+import { ChatView } from './chat';
+import { PinnedFaces, SummaryCards } from '../components/home-top';
+import { LockSign, ShortcutTile } from '../components/shortcut-tile';
+import { BAR_ROOM, SPLIT_WIDTH } from '../lib/bottom-bar';
+import { greeting, splitPinned } from '../lib/home-summary';
 import { ListSection, Services, type Service } from '../components/services';
 import { SmsActions, type SmsTarget } from '../components/sms-actions';
 import { SmsHome } from '../components/sms-home';
@@ -88,7 +97,7 @@ import { GoesBanner } from '../components/goes-banner';
 import { waysNow } from '../lib/ways';
 import { HUES, NO_INPUT, stateColor, useWays } from '../lib/ways-read';
 import { radius, shape, space, withAlpha, type Colors } from '../theme/colors';
-import { useStyles, useTheme } from '../theme/context';
+import { useMotion, useStyles, useTheme } from '../theme/context';
 import Contacts from './contacts';
 
 // The home screen: the space's chats, newest first, as a messenger shows them, with a search over
@@ -311,7 +320,17 @@ function Home() {
   const [reminding, setReminding] = useState(false);
   const [reminder, setReminder] = useState('');
   const [reminderSaid, setReminderSaid] = useState('');
-  const wide = useWindowDimensions().width >= 400;
+  const windowWidth = useWindowDimensions().width;
+  const wide = windowWidth >= 400;
+  // A wide screen, the computer's or a browser's (#139 Δ3): the bar stands at the left, the list
+  // beside it, and a chat opens in the pane beside the list instead of a screen of its own.
+  const split = Platform.OS === 'web' && windowWidth >= SPLIT_WIDTH;
+  const [paneContact, setPaneContact] = useState<string | null>(null);
+  /** On a wide screen, a contact's chat opens in the pane; anything else as its own screen. */
+  const openOf = (row: InboxRow): (() => void) | undefined => {
+    if (!split || row.sms || row.network || row.identity.startsWith('group:') || !/^[0-9a-f]{64}$/.test(row.identity)) return undefined;
+    return () => setPaneContact(row.identity);
+  };
   // A new Erevos, told by Erevos itself above the chats until it is installed (lib/release-notice.ts),
   // and whether Updates was opened since it was told.
   const [release, setRelease] = useState<(Told & { seen: boolean }) | null>(null);
@@ -407,6 +426,8 @@ function Home() {
   // The SMS conversations archived, and whether the list shows what is archived instead of itself.
   const [smsArchived, setSmsArchived] = useState<InboxSms[]>([]);
   const [archiveShown, setArchiveShown] = useState(false);
+  // The Unread card tapped (#139): only the chats with messages not read, until tapped again.
+  const [unreadOnly, setUnreadOnly] = useState(false);
   const smsRead = useRef(false);
   // Whether the list read now shows, or still the copy kept from last time (lock/inbox-cache.ts).
   const readShown = useRef(false);
@@ -682,13 +703,34 @@ function Home() {
   // With no search, the chats with messages not read come first, under Unread, and the rest under
   // Recent, each in the order they had (an SMS conversation pinned stays first of its own). A muted
   // chat's messages wait under Recent, as its number is left out of the service's.
+  // On All with no search, the pinned chats are the row of faces above the list (#139), not rows in it.
+  // The cards and the first rows rise one after another as home first shows its chats (#139 Ε2),
+  // not again as the list is read anew or scrolled.
+  const moving = useMotion();
+  const [rising, setRising] = useState(true);
+  const hasRows = (everyRow?.length ?? 0) > 0;
+  useEffect(() => {
+    if (!hasRows || !rising) return;
+    const done = setTimeout(() => setRising(false), 1600);
+    return () => clearTimeout(done);
+  }, [hasRows, rising]);
+  const rise = moving && rising;
+  // The wallpaper softens under the list as it scrolls over it (#139 Ε3): a veil of the ground that
+  // thickens over the first 240 points, where there is a wallpaper and the effects are on.
+  const walled = useBackdropSpec() !== null;
+  const scrolled = useRef(new Animated.Value(0)).current;
+  const onListScroll = useMemo(() => Animated.event([{ nativeEvent: { contentOffset: { y: scrolled } } }], { useNativeDriver: false }), [scrolled]);
+  const veil = scrolled.interpolate({ inputRange: [0, 240], outputRange: [0, 0.5], extrapolate: 'clamp' });
+  const facesOn = show === 'all' && !query.trim() && !archiveOn;
+  const { faces, rest: unpinned } = useMemo(() => splitPinned(shown, facesOn), [shown, facesOn]);
   const listed = useMemo((): (InboxRow | Section)[] => {
     if (query.trim() || archiveOn) return shown;
-    const waiting = shown.filter((row) => row.unread > 0 && !row.muted);
-    if (waiting.length === 0) return shown;
-    const rest = shown.filter((row) => !(row.unread > 0 && !row.muted));
+    const waiting = unpinned.filter((row) => row.unread > 0 && !row.muted);
+    if (unreadOnly) return waiting;
+    if (waiting.length === 0) return unpinned;
+    const rest = unpinned.filter((row) => !(row.unread > 0 && !row.muted));
     return [{ section: 'unread' }, ...waiting, ...(rest.length ? [{ section: 'recent' } as Section, ...rest] : [])];
-  }, [shown, query, archiveOn]);
+  }, [shown, unpinned, unreadOnly, query, archiveOn]);
   // The chats of the part shown with messages not read, whatever the search says, for Mark all as
   // read in the menu (lib/read-all.ts): none in the public feed.
   const unreadShown = useMemo(() => toReadIn((show === 'all' ? allRows : everyRow) ?? [], show), [everyRow, allRows, show]);
@@ -828,28 +870,18 @@ function Home() {
   // The bar at the top, with the name and its buttons, stays where it is while the list scrolls (#12).
   const topBar = (
     <View style={styles.topBar}>
+      {/* A greeting by the hour and what it is (#139); Phone, Contacts and the Collection are in the bar at the foot. */}
       <View style={styles.brand}>
-        <Logo size={30} />
-        <Text variant="title">{editionName()}</Text>
+        <View style={{ flexShrink: 1 }}>
+          <Text variant="title" numberOfLines={1}>
+            {t(greeting(new Date(now).getHours()))}
+          </Text>
+          <Text variant="caption" tone="muted" numberOfLines={1}>
+            {t('Your summary for today')}
+          </Text>
+        </View>
       </View>
       <View style={styles.tools}>
-        {Platform.OS !== 'web' ? (
-          <>
-            {phoneOn ? (
-              <ShortcutTile label={t('Phone')} tint="green" onPress={() => router.push('/phone')}>
-                <PhoneSign />
-              </ShortcutTile>
-            ) : null}
-            <ShortcutTile label={t('Contacts')} tint="violet" onPress={() => router.push('/contacts')}>
-              <PersonSign />
-            </ShortcutTile>
-          </>
-        ) : null}
-        {collectionOn ? (
-          <ShortcutTile label={t('Collection')} tint="blue" onPress={() => router.push('/collection')}>
-            <CollectionSign tint="blue" />
-          </ShortcutTile>
-        ) : null}
         <ShortcutTile
           label={lock.passwordLock ? t('Lock now') : t('Lock and second password')}
           tint="orange"
@@ -1012,6 +1044,23 @@ function Home() {
 
   const header = (
     <View style={styles.headerBlock}>
+      {/* What is not read and the reminder, then the pinned chats as faces (#139). */}
+      {/* Not before the first chat: the first home says what to do then. */}
+      {messagesOn && (everyRow?.length ?? 0) > 0 && !query.trim() && !archiveOn && show !== 'public' ? (
+        <Rise index={0} on={rise}>
+          <SummaryCards rows={shown} notes={erevosOn ? notes : []} now={now} unreadOnly={unreadOnly} onUnread={() => setUnreadOnly(!unreadOnly)} onRemind={() => setReminding(true)} />
+        </Rise>
+      ) : null}
+      {facesOn && (everyRow?.length ?? 0) > 0 ? (
+        <Rise index={1} on={rise}>
+          <PinnedFaces
+            rows={faces}
+            online={allOnline}
+            myself={erevosOn && notes !== null}
+            onLong={(row) => (row.sms ? setTarget({ address: row.sms, name: shownName(row), at: row.at, folder: 'list' }) : setChatTarget(row))}
+          />
+        </Rise>
+      ) : null}
       {/* A free place LPHL's server let go and cannot give again now: why, above the chats (the first home says it with none). */}
       {erevosOn && listed.length > 0 && (server.kind === 'refused' || server.kind === 'failed') ? <NoPlaceCard server={server} /> : null}
       {hasSmsRows && !smsMirrored() && show === 'sms' ? (
@@ -1038,13 +1087,17 @@ function Home() {
       {receivesAway && listed.length > 0 && !query.trim() && !archiveOn && (show === 'all' || show === 'erevos') ? <ReceiveReadyLine served={!erevosOn || relay === 'ready'} /> : null}
       {/* A new Erevos, then Chat with myself, stay first, whatever comes in, but for one network alone and a search. */}
       {release && !query.trim() && !archiveOn && (show === 'all' || show === 'erevos') ? <ReleaseRow release={release} /> : null}
-      {erevosOn && notes !== null && !query.trim() && !archiveOn && (show === 'all' || show === 'erevos') ? <MyselfRow notes={notes} /> : null}
+      {erevosOn && notes !== null && !query.trim() && !archiveOn && (show === 'erevos' || (show === 'all' && (everyRow?.length ?? 0) === 0)) ? <MyselfRow notes={notes} /> : null}
     </View>
   );
 
   // The list ends above the keyboard while the search is typed in, and New chat floats above it.
   return (
+    <View style={styles.split}>
+    {split ? <SideRail current="messages" unread={tabUnread(allRows ?? [], 'all')} /> : null}
+    <View style={split ? styles.splitList : styles.splitWhole}>
     <KeyboardPaddedView inset={insets.bottom} style={styles.container}>
+      {walled && moving ? <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: colors.background, opacity: veil }]} /> : null}
       {/* A swipe to the side goes to the chip beside (All messages, SMS, Erevos, Matrix, XMPP, Public, Nostr), on the rows too:
           an SMS conversation is archived or deleted by holding it down. */}
       <View style={[styles.list, styles.fixedBar]}>
@@ -1063,11 +1116,14 @@ function Home() {
           keyExtractor={(item) => (isSection(item) ? `section:${item.section}` : isPublicItem(item) ? item.id : item.identity)}
           ListHeaderComponent={header}
           keyboardShouldPersistTaps="handled"
-          contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + 120 }]}
-          renderItem={({ item }) =>
+          contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + BAR_ROOM + 120 }]}
+          onScrollBeginDrag={shutSwipedRow}
+          onScroll={moving && walled ? onListScroll : undefined}
+          scrollEventThrottle={32}
+          renderItem={({ item, index }) =>
             isSection(item) ? (
               item.section === 'unread' ? (
-                <ListSection title={t('Unread · {n}', { n: tabUnread(shown, 'all') })} action={readAll ? t('Mark all as read') : undefined} onAction={readAll} />
+                <ListSection title={t('Unread · {n}', { n: tabUnread(unpinned, 'all') })} action={readAll ? t('Mark all as read') : undefined} onAction={readAll} />
               ) : (
                 <ListSection title={t('Recent')} />
               )
@@ -1075,9 +1131,21 @@ function Home() {
               feed.render(item)
             ) : item.sms ? (
               <ChatRow row={item} now={now} onLong={() => setTarget({ address: item.sms, name: shownName(item), at: item.at, folder: archiveOn ? 'archived' : 'list' })} />
+            ) : item.invited || item.locked || !listPlace ? (
+              // An invitation is answered on its own screen.
+              <ChatRow row={item} now={now} online={allOnline.has(item.identity)} onLong={item.invited ? undefined : () => setChatTarget(item)} onOpen={item.invited ? undefined : openOf(item)} />
             ) : (
-              // Held down, what can be done to it: an invitation is answered on its own screen.
-              <ChatRow row={item} now={now} online={allOnline.has(item.identity)} onLong={item.invited ? undefined : () => setChatTarget(item)} />
+              // Held down, what can be done to it; swiped to the left, Mute and Archive (#139).
+              <Rise index={index + 2} on={rise && index < 9}>
+                <SwipeRow
+                  muted={!!item.muted}
+                  archived={archiveOn}
+                  onMute={canNotifyChats ? () => muteRow(item, listPlace, 'space', () => reload.current()) : null}
+                  onArchive={() => archiveSwiped(listPlace, item)}
+                >
+                  <ChatRow row={item} now={now} online={allOnline.has(item.identity)} onLong={() => setChatTarget(item)} onOpen={openOf(item)} />
+                </SwipeRow>
+              </Rise>
             )
           }
           extraData={feedShown ? feed.extra : allOnline}
@@ -1092,6 +1160,11 @@ function Home() {
             ) : query ? (
               <Text tone="muted" style={styles.emptyText}>
                 {t('No chat has “{query}” in it.', { query: query.trim() })}
+              </Text>
+            ) : shown.length > 0 ? (
+              // Chats there are, but none in the list: all read while Unread is on, or all pinned above (#139).
+              <Text tone="muted" style={styles.emptyText}>
+                {unreadOnly ? t('All read. Tap Unread again to see every chat.') : t('All your chats are pinned, above.')}
               </Text>
             ) : show === 'matrix' ? (
               <Text tone="muted" style={styles.emptyText}>
@@ -1208,7 +1281,7 @@ function Home() {
       {/* Remind me, named where there is room for it beside New chat: Remind me only with Erevos, as it
           goes in Chat with myself, and New chat with any part that has chats (lib/modules.ts). */}
       {newChat || newPost ? (
-        <View style={[styles.fabs, { bottom: insets.bottom + space.xl }]}>
+        <View style={[styles.fabs, { bottom: insets.bottom + BAR_ROOM + space.sm }]}>
           {erevosOn ? (
             <Pressable
               onPress={() => setReminding(true)}
@@ -1268,7 +1341,9 @@ function Home() {
         </View>
       ) : null}
       <NewSmsSheet visible={writingSms} onClose={() => setWritingSms(false)} />
-      <UndoBar bottom={insets.bottom + space.xl + 56 + space.md} />
+      <UndoBar bottom={insets.bottom + BAR_ROOM + space.xl + 56 + space.md} />
+      {/* Messages · Calls · Contacts · Collection · Devices (#139), not while a search is typed. */}
+      {query || split ? null : <BottomBar current="messages" unread={tabUnread(allRows ?? [], 'all')} />}
       <SmsActions target={target} onClose={() => setTarget(null)} />
       <ChatActions
         target={chatTarget}
@@ -1386,6 +1461,20 @@ function Home() {
         </Pressable>
       </Sheet>
     </KeyboardPaddedView>
+    </View>
+    {split ? (
+      <View style={styles.pane}>
+        {paneContact ? (
+          <ChatView key={paneContact} params={{ contact: paneContact }} onClose={() => setPaneContact(null)} />
+        ) : (
+          <View style={styles.paneEmpty}>
+            <ChatsIcon color={colors.textFaint} size={40} />
+            <Text tone="muted">{t('Choose a chat to read it here.')}</Text>
+          </View>
+        )}
+      </View>
+    ) : null}
+    </View>
   );
 }
 
@@ -1449,6 +1538,11 @@ const makeStyles = (colors: Colors) =>
       flex: 1,
       backgroundColor: colors.ground,
     },
+    split: { flex: 1, flexDirection: 'row' },
+    splitList: { width: 400, borderRightWidth: 1, borderRightColor: colors.border },
+    splitWhole: { flex: 1 },
+    pane: { flex: 1 },
+    paneEmpty: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.md },
     list: {
       width: '100%',
       maxWidth: 760,
