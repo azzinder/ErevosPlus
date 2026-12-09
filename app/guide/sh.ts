@@ -124,7 +124,7 @@ koja se nikad ne čuva: upišete je ponovo. Otvoren s pozivnicom, Erevos je prik
   također donosi: dozvole, zatim otisak prsta i kamo idu automatske rezervne kopije, koji ostaju uz svaki telefon;
   zaključavanje lozinkom koje je donijela rezervna kopija prikazuje se kao uključeno. **Još nemam rezervnu kopiju** kaže
   kako je napraviti, a **Počni bez rezervne kopije** počinje kao neko nov.
-- [~] **Na računaru ili u pregledniku:** **Poveži s mojim telefonom** preskače korake i otvara **Povezani uređaji**.
+- [~] **Na računaru ili u pregledniku:** **Već imam Erevos na telefonu** preskače korake i otvara **Povezani uređaji**.
 
 Početni ekran je popis vaših razgovora, s onim u kojem se posljednje nešto desilo na vrhu. Svaki prikazuje sliku
 kontakta, posljednju poruku s njenim oznakama, kada je stigla i koliko poruka te osobe niste pročitali. Sat pored njega
@@ -168,13 +168,13 @@ telefona**; skriveni razgovori to pitaju i s popisa. Razgovor zaključan PIN-om 
 - **Razgovor sa sobom**, uvijek prvi među razgovorima, prikvačen, čuva vaše bilješke za sebe: pogledajte Razgovor sa
   sobom i podsjetnici ispod.
 - [+] **Matrix razgovori**, kad se prijavite na Matrix, nalaze se na listi s ostalima, najnoviji prvi, svaki označen
-  **Matrix**, a pozivnica stoji na vrhu. Dugme **Matrix** pokazuje samo njih, i tamo **Novi razgovor** počinje
+  **Matrix**, a pozivnica stoji na vrhu. Dugme **Matrix** pokazuje samo njih, i tamo **Dodaj kontakt** počinje
   Matrix razgovor: pogledajte [Matrix](#matrix).
 - [+] **XMPP razgovori**, kad se prijavite na XMPP, nalaze se na listi na isti način, svaki označen **XMPP**, a ko traži da
-  vas doda ili grupa koja vas poziva stoji na vrhu. Dugme **XMPP** pokazuje samo njih, i tamo **Novi razgovor** počinje
+  vas doda ili grupa koja vas poziva stoji na vrhu. Dugme **XMPP** pokazuje samo njih, i tamo **Dodaj kontakt** počinje
   XMPP razgovor: pogledajte [XMPP](#xmpp).
 - [+] **Nostr razgovori**, kad prostor ima Nostr ključ, na popisu su na isti način, svaki označen s **Nostr**. Dugme
-  **Nostr** prikazuje samo njih, s brojem nepročitanih poruka, a tamo **Novi razgovor** otvara ekran Nostr razgovora:
+  **Nostr** prikazuje samo njih, s brojem nepročitanih poruka, a tamo **Dodaj kontakt** otvara ekran Nostr razgovora:
   pogledajte [Razgovori s drugim Nostr aplikacijama](#nostr-chats).
 - **Označi sve kao pročitano**, u meniju ⋮, odjednom čita svaki razgovor onog dijela liste u kojem se nalazite (sve
   poruke{~, SMS| ili}{-{~ ili|} Erevos}{+, Erevos, Matrix, XMPP ili Nostr}), i utišane i zaključane PIN-om, nakon što pita. Svaki se čita kao da ste
@@ -188,7 +188,7 @@ telefona**; skriveni razgovori to pitaju i s popisa. Razgovor zaključan PIN-om 
   a **Fotografije** biraju kako se fotografije i kartice donose. Ispod objave: odgovoriti, ponovo podijeliti, označiti
   da vam se sviđa i podijeliti; ispod Matrix poruke: odgovoriti, reagovati i podijeliti. **Nova objava**, olovka dolje,
   piše javnu objavu, s do četiri fotografije. Pogledajte [Razgovori s drugim Nostr aplikacijama](#nostr-chats).
-- **Novi razgovor**, na dnu, pita gdje je druga osoba, **Pored mene**, **Daleko** ili **Imam njegov kod**, i dodaje
+- **Dodaj kontakt**, na dnu, pita gdje je druga osoba, **Uz mene je**, **Daleko je** ili **Imam njegov kod**, i dodaje
   je; redovi ispod otvaraju vaš vlastiti link, blokirane kontakte i postavke servera. **Podsjeti me**, narandžasto
   zvono pored njega, piše podsjetnik za vas.
 - **{~Zelena slušalica i ljubičasta osoba|Ljubičasta osoba}** na vrhu, na Androidu, {~odmah otvaraju ekrane **Telefon** i **Kontakti**, u
@@ -273,7 +273,7 @@ Dobar prvi sat:
    niko ko uzme telefon ne bi mogao otvoriti Erevos.
 2. Otvorite **Telefoni u blizini** iz menija na dva telefona koji su blizu jedan drugog i dozvolite ono što Android
    traži.
-3. Dodajte jedno drugo pomoću **Novi razgovor** → **Pored mene**, na oba telefona, kao u [Razgovor s telefonom u
+3. Dodajte jedno drugo pomoću **Dodaj kontakt** → **Uz mene je**, na oba telefona, kao u [Razgovor s telefonom u
    blizini](#nearby), i pošaljite poruku: ide u blizini, šifrirana s kraja na kraj, bez servera i bez interneta.
 4. Da biste razgovarali s veće udaljenosti, postavite server kao u [Razgovor preko servera](#relay).
 
@@ -285,7 +285,7 @@ drugom: ostaje šifrirano u prostoru, a ide samo na vaše vlastite povezane ure�
 ima iste bilješke i podsjetnike (pogledajte [Povezani uređaji](#devices)). Rezervna kopija uzima sve iz njega,
 bilješke, fotografije, datoteke i glasovne poruke, kao i kod razgovora.
 
-- **Podsjetnik:** dodirnite **Podsjeti me** (narandžasto zvono pored **Novi razgovor**), napišite na šta da vas
+- **Podsjetnik:** dodirnite **Podsjeti me** (narandžasto zvono pored **Dodaj kontakt**), napišite na šta da vas
   podsjeti, izaberite vrijeme (**Za 1 sat**, **Večeras u 20:00**, **Sutra u 09:00** ili bilo koji dan, sat i minut) i
   dodirnite **Podsjeti me**. Ide u Razgovor sa sobom, sa zvonom i svojim vremenom. U razgovoru, **+** → **Podsjeti me**,
   ili zadržavanje prsta na strelici za slanje, i bilješci koju pišete daje vrijeme.
@@ -369,7 +369,7 @@ kraj među njima kao vaši razgovori: server ih prenosi samo šifrirane.
 | **Izgled** | **Stil i boje** (površina, staklo, stil, tema, boje i tekst na obojenim površinama, s pregledom), **Pozadina**, **Poruke** (oblik oblačića), **Ikone u pokretaču** (Android), **Widget** (Android) i **Vibracija na dodir** (Android). Pogledajte [Izgled](#appearance). |
 | **Obavijesti** | **U pozadini** (Android i aplikacija za računar): primanje i zvonjenje dok je Erevos zatvoren, i obavijest o porukama; na računaru, ostaje li Erevos pokrenut sa zatvorenim prozorom. **Obavijesti dok je Erevos zatvoren**: Web Push u web-aplikaciji, UnifiedPush aplikacija na Androidu. **Broj na ikoni**: koliko poruka nije pročitano, na ikoni Erevosa. Pogledajte [Na iPhoneu](#iphone) i [Na računaru](#desktop). |
 | **Privatnost i sigurnost** | **Koliko ste vidljivi?** (SPEED, ANONYMOUS ili INVISIBLE: ko vidi vašu internet adresu, i kako idu pozivi), **Zaključavanje i druga lozinka** (zaključavanje pri otvaranju Erevosa, lozinka, privatnost ekrana, otisak prsta ili lice, druga lozinka), **Skriveni razgovori** (PIN-ovi 4 mjesta), **Gumb za paniku** (s lozinkom za paniku), **Kalkulator umjesto Erevosa** (Android, u Izgledu), **Snimci ekrana** (Android) i **Ova web-aplikacija** (samo web-aplikacija). Pogledajte [Koliko ste vidljivi?](#direct), [Zaključavanje lozinkom](#lock), [Druga lozinka](#second), [Skriveni razgovori](#hidden) i [Gumb za paniku](#panic). Vidi i [Obriši me odasvud](#forget). |
-| **Server i mreže** | **Putevi**, **Server** (otvara **Novi razgovor** s otvorenim **Za napredne korisnike**), **Kućni server**, **Tor** (Android), **Nostr**{+,}{- i} **LoRa radio** (Android){+, **Matrix**, **XMPP** i **Nostr razgovori**}. Pogledajte [Razgovor preko servera](#relay), [Kućni server](#home-relay), [Preko Tora](#tor), [Preko Nostra](#nostr){+,}{- i} [Preko LoRa radija](#lora){+, [Matrix](#matrix), [XMPP](#xmpp) i [Razgovori s drugim Nostr aplikacijama](#nostr-chats)}. |
+| **Server i mreže** | **Putevi**, **Server** (otvara **Dodaj kontakt** s otvorenim **Za napredne korisnike**), **Kućni server**, **Tor** (Android), **Nostr**{+,}{- i} **LoRa radio** (Android){+, **Matrix**, **XMPP** i **Nostr razgovori**}. Pogledajte [Razgovor preko servera](#relay), [Kućni server](#home-relay), [Preko Tora](#tor), [Preko Nostra](#nostr){+,}{- i} [Preko LoRa radija](#lora){+, [Matrix](#matrix), [XMPP](#xmpp) i [Razgovori s drugim Nostr aplikacijama](#nostr-chats)}. |
 [~] | **Telefon i SMS** (Android) | **Telefon**, postavke aplikacije za telefon, iste kao **Telefon** → **Postavke**. **SMS**, u dijelovima: **Erevos kao SMS aplikacija**, **Pronađi Erevos na broju**, **SMS kad ništa drugo ne radi**, **Imena iz vaših kontakata**, **Arhiva, spam i otpad**, **Filter spama**, **Blokirani brojevi**, **Povlačenje SMS-a**, **Dvije SIM kartice** (samo s dvije SIM kartice) i **Novi SMS**. Pogledajte [Telefon](#phone) i [SMS](#sms). |
 | **Podaci i uređaji** | **Rezervne kopije**, **Dijelovi rezervne kopije**, **Povezani uređaji** i **Uvezeni razgovori**. Pogledajte [Rezervne kopije](#backup), [Dijelovi rezervne kopije kod prijatelja](#backup-pieces), [Povezani uređaji](#devices) i [Uvezeni razgovori](#import). |
 | **Za testiranje** | **Test servera**, **Test radija** (Android) i **Zapis za testiranje**. Pogledajte [Ekrani za testiranje](#tests). |
@@ -433,13 +433,13 @@ ga telefon ima, Wi-Fi Aware, te na Wi-Fi mreži na kojoj se nalazi, i telefone i
 ni SIM kartica, ni Wi-Fi mreža. Prenosi poruke vašim kontaktima, šifrirane s kraja na kraj kao i one preko servera.
 
 Traži tek kad je uključeno **Traži telefone u blizini**, pod **Za napredne korisnike** → **U blizini, bez interneta**,
-u **Novi razgovor**: isključeno je dok ga ne uključiš, na oba telefona, a do tada sve ide preko servera. Samo **Pored
-mene**, u Novom razgovoru, traži i bez toga, dok je njegova stranica otvorena, da bi se dodao kontakt.
+u **Dodaj kontakt**: isključeno je dok ga ne uključiš, na oba telefona, a do tada sve ide preko servera. Samo **Uz
+mene je**, u Novom razgovoru, traži i bez toga, dok je njegova stranica otvorena, da bi se dodao kontakt.
 
 1. Otvorite **Telefoni u blizini** iz menija na oba telefona. Prvi put Android traži dozvolu za pronalaženje uređaja u
    blizini (na Androidu 12 i starijem i za lokaciju); dozvolite to, inače se telefoni ne mogu pronaći.
-2. Ako još niste kontakti, dodajte jedno drugo: na oba telefona dodirnite **Novi razgovor**, a zatim **Pored mene**, i
-   dodirnite **Da, iste** čim oba pokažu iste slike, kao u [Razgovor preko servera](#relay). Bez servera svaki telefon
+2. Ako još niste kontakti, dodajte jedno drugo: na oba telefona dodirnite **Dodaj kontakt**, a zatim **Uz mene je**, i
+   dodirnite **Iste · Poveži** čim oba pokažu iste slike, kao u [Razgovor preko servera](#relay). Bez servera svaki telefon
    daje samo svoje ključeve, i možete se povezati samo u blizini, dok ga ne budete imali.
 3. Izaberite kontakt, pišite u traci za poruku na dnu i dodirnite strelicu za slanje. Kad telefon te osobe odgovori,
    na vrhu razgovora piše **U blizini**.
@@ -459,7 +459,7 @@ mene**, u Novom razgovoru, traži i bez toga, dok je njegova stranica otvorena, 
   Android pita da li da ostane na Wi-Fi mreži bez interneta, ostanite. Svi na toj Wi-Fi mreži mogu vidjeti da je tu
   neka Erevos aplikacija, ali ne i čija. Zaštitni zid (firewall) računara mora propuštati port 47905 (UDP i TCP). Da
   to zaustavite, isključite **Pronađi Erevos na istoj Wi-Fi mreži** pod **Za napredne korisnike** → **U blizini, bez
-  interneta**, u ekranu **Novi razgovor**.
+  interneta**, u ekranu **Dodaj kontakt**.
 - **Vlastita Wi-Fi mreža (Android 10 i noviji):** bez zajedničke Wi-Fi mreže, dva {=Erevos} telefona jedan blizu drugog
   prave vlastitu malu Wi-Fi mrežu (Wi-Fi Direct) i komuniciraju preko nje kao na istoj Wi-Fi mreži: brže nego preko
   Bluetootha, a poziv ide preko nje bez interneta. Ništa ne pita; svaki telefon, gdje može, ostaje i na svojoj Wi-Fi
@@ -480,7 +480,7 @@ mene**, u Novom razgovoru, traži i bez toga, dok je njegova stranica otvorena, 
   mogu je čitati niti saznati od koga je i za koga: vide samo adresu servera. Ostaje i kad se Erevos zatvori,
   zapečaćena na telefonu. Vaše ostaju u vašem prostoru i idu samo dok je on otvoren. Prenošenje za druge je uključeno
   dok ne isključite **Prenosi poruke za druge** pod **Za napredne korisnike** → **U blizini, bez interneta**, u ekranu
-  **Novi razgovor**, i samo za servere na internetu preko TLS-a (wss://): nepoznata osoba u blizini nikad ne može
+  **Dodaj kontakt**, i samo za servere na internetu preko TLS-a (wss://): nepoznata osoba u blizini nikad ne može
   natjerati vaš telefon ili vaš server da se obrate serveru na lokalnoj mreži ili na samom telefonu. Vaše vlastite
   poruke prenose telefoni u blizini koji to imaju uključeno.
 - **Donose ih drugi telefoni:** obrnuto, kad vaš telefon nema internet, {=Erevos} telefon pored njega koji ima internet i
@@ -749,22 +749,22 @@ vlastitog servera** ispod.
 **Zašto:** s redovima i bez naloga nijedan server ne čuva popis ko koga poznaje i nikome ne treba vaš broj telefona ni
 e-mail da bi vas dosegao: ko god ima vaš link za kontakt može pisati u vaš red, a čitate ga samo vi.
 
-1. Na početnom ekranu dodirnite **Novi razgovor**. Dok nešto nedostaje, na vrhu **Kako ste sada povezani**
+1. Na početnom ekranu dodirnite **Dodaj kontakt**. Dok nešto nedostaje, na vrhu **Kako ste sada povezani**
    jednostavnim riječima kaže kako vas kontakti dosežu: preko vašeg servera, preko Nostra bez servera ili samo u
    blizini; kad sve radi, ne prikazuje se. Sa serverom, polje na samom vrhu nalazi kontakt po imenu ili dodaje link
-   zalijepljen u njega. Zatim dolazi jedno pitanje, **Gdje je druga osoba?**, a svaki odgovor otvara vlastitu
-   stranicu: **Pored mene**, **Daleko** i **Imam njegov kod**, kao u koracima od 4 do 6 ispod. Tri mala dugmeta ispod
+   zalijepljen u njega. Zatim dolazi jedno pitanje, **Kako želiš da se povežeš s nekim?**, a svaki odgovor otvara vlastitu
+   stranicu: **Uz mene je**, **Daleko je** i **Imam njegov kod**, kao u koracima od 4 do 6 ispod. Prva dva su velika; **Imam njegov kod** se otvara iz **Nalepi**, u retku **Dobio si kod ili link?** ispod njih, a način povezivanja, šifriranje i putevi biraju se sami. Tri mala dugmeta ispod
    otvaraju ostalo: **Moj link**, **Blokirani kontakti** i **Za napredne korisnike**, gdje su vlastite postavke
    servera, a telefon koji još nema server ima još jedno, **Nemam pozivnicu**, koje otvara istu stranicu; **Postavke** →
-   **Server i mreže** → **Server** otvara Novi razgovor s tim postavkama otvorenim.
+   **Server i mreže** → **Server** otvara „Dodaj kontakt“ s tim postavkama otvorenim.
 2. Pod **Za napredne korisnike** upišite adresu u polje **Adresa servera**: \`ws://<adresa računara>:7879\` za server na
    vlastitoj mreži ili \`wss://relay.example.org\` za server na internetu. Dodajte **Token** ako ga server traži.
 3. Erevos sam pravi vaš red na njemu, nekoliko sekundi kasnije, i kaže **Red na serveru je napravljen**: sve radi, tekstovi, fotografije, glasovne poruke,
    pozivi i grupe, a **Kako ste sada povezani** nestaje, jer ništa ne nedostaje. Ako ne uspije, bilješka kaže zašto; **Napravi moj red na serveru**, ispod adrese, pokušava ponovo.
-4. **Pored mene**, za nekoga ko je pored vas: na oba telefona dodirnite **Novi razgovor**, a zatim **Pored mene**. Dva
+4. **Uz mene je**, za nekoga ko je pored vas: na oba telefona dodirnite **Dodaj kontakt**, a zatim **Uz mene je**. Dva
    telefona se sama pronađu, preko Bluetootha ili Wi-Fi mreže koju dijele, i svaki prikaže **Pronađen je telefon** sa
-   šest slika. Pogledajte oba ekrana: kad su slike iste, istim redom, svako od vas dodirne **Da, iste**, i postajete
-   kontakti, bez servera, bez interneta i bez ikakvog kucanja. **Ne, druge** ostavlja taj telefon po strani. Slike
+   šest slika. Pogledajte oba ekrana: kad su slike iste, istim redom, svako od vas dodirne **Iste · Poveži**, i postajete
+   kontakti, bez servera, bez interneta i bez ikakvog kucanja. **Nisu iste** ostavlja taj telefon po strani. Slike
    nastaju iz ključa koji dva telefona naprave međusobno, pa bi telefon koji bi se našao između njih svakome pokazao
    druge; svaki telefon daje svoj link za kontakt tek kad njegov vlasnik kaže da, šifriran tim ključem. Stranica traži
    telefone samo dok je otvorena, i kad je **Traži telefone u blizini** isključeno, a ono ostaje isključeno; u
@@ -773,8 +773,16 @@ e-mail da bi vas dosegao: ko god ima vaš link za kontakt može pisati u vaš re
    poziva, a inače vaš link za kontakt; **Pokaži kod od 8 cifara**, koji druga osoba ukuca kao u koraku 6; **Skeniraj
    njegov** i **Ukucaj njegov kod**, za njen; i, na Androidu, **Nema Erevos na svom telefonu?**, koje joj daje samu
    aplikaciju. QR kod se tamo prikazuje malen; dodir ga prikazuje velikim.
-5. **Daleko**, za nekoga ko nije s vama: stranica pravi pozivnicu, jedan link za jednu osobu, unutar poruke spremne za
-   slanje. Dodirnite **Pošalji pomoću…** i izaberite aplikaciju kojom ide (u pregledniku i na računaru, **Kopiraj
+   Svaki telefon umjesto **Pronađen je telefon** prikazuje ime koje je druga osoba sebi dala, a kad je više telefona
+   uz vas, **Ko je pored tebe?** ih prvo navede: telefon kaže svoje ime, šifrirano, samo telefonima uz njega na kojima
+   je otvorena ova stranica, a ime ne dokazuje ništa, slike dokazuju. Kontakt dodan slikama od početka je
+   **Provereno**, i **Povezani ste** to kaže; dodan drugačije kaže **Dodano**, a detalji razgovora kažu **Dodato · još
+   nije provereno** pod **Sigurnosni broj** dok ga ne provjerite uživo.
+   Razgovor s nekim ko je tako dodan pita jednom, iznad poruka, **Je li ovo sigurno …?**: **Provjeri sada** otvara sigurnosni broj i kod za fotografisanje, **Ne sada** uklanja pitanje zauvijek. Ako se nakon nekog vremena ne pojavi nijedan
+   telefon, **Drugi telefon nije pronađen** kaže šta vjerovatno nije u redu, uz **Traži ponovo** i **Poveži QR
+   kodom**.
+5. **Daleko je**, za nekoga ko nije s vama: stranica pravi pozivnicu, jedan link za jednu osobu, unutar poruke spremne za
+   slanje. Dodirnite **Pošalji pozivnicu** i izaberite aplikaciju kojom ide (u pregledniku i na računaru, **Kopiraj
    pozivnicu**), ili **QR kod pozivnice** da je pokažete kao kod. Ta osoba dodirne link: s Erevosom na njenom telefonu
    otvara se u njemu, a bez njega link prvo pokaže gdje ga može nabaviti. Njen telefon se zatim pridružuje vašem
    serveru s vlastitim pristupom, bez ikakvog kucanja, i postajete kontakti. Stranica kaže dokle se stiglo, **Pozivnica
@@ -784,8 +792,8 @@ e-mail da bi vas dosegao: ko god ima vaš link za kontakt može pisati u vaš re
    umjesto toga daje vaš link za kontakt za slanje: ta osoba ga otvori u Erevosu, ili ga zalijepi pod **Imam njegov
    kod**. Na stranici se link u poruci prikazuje skraćeno, bez sredine; ono što se šalje, kopira ili prikazuje kao QR
    kod uvijek je cijeli link.
-6. **Imam njegov kod**, za ono što vam je druga osoba dala. Ukucajte 8 cifara koje njen telefon prikazuje pod **Pored
-   mene** → **Pokaži kod od 8 cifara**, pored vas ili izgovorenih u pozivu: tada svaki telefon ima drugi kao kontakt.
+6. **Imam njegov kod**, za ono što vam je druga osoba dala. Ukucajte 8 cifara koje njen telefon prikazuje pod **Uz
+   mene je** → **Pokaži kod od 8 cifara**, pored vas ili izgovorenih u pozivu: tada svaki telefon ima drugi kao kontakt.
    Sam kod nikad ne napušta telefone: dokazuju jedan drugom da ga znaju, a njihovi linkovi za kontakt idu šifrirani
    ključem koji daje samo isti kod. Sastaju se na javnim Nostr serverima, koji ne vide ni kod ni linkove, a ko pogađa
    ima 3 pokušaja prije nego što se kod zatvori. Kod važi 10 minuta. Ispod cifara zalijepite njen link za kontakt ili
@@ -803,7 +811,7 @@ e-mail da bi vas dosegao: ko god ima vaš link za kontakt može pisati u vaš re
    radi u blizini bez interneta, a **Mali QR kod** vraća nazad. **Podijeli**, ispod njega, šalje kratak link koji
    svaka aplikacija dopušta dodirnuti; na Androidu otvara Erevos, koji pita prije nego ga preuzme. Da biste nekoga
    dodali njegovim QR kodom za kontakt, vašem telefonu prvo treba server. Ovaj QR kod radi samo ako oba telefona imaju
-   server, kao što stranica kaže: inače koristite **Pored mene**, ili pozivnicu iz **Daleko**. **Skeniraj njegov** i
+   server, kao što stranica kaže: inače koristite **Uz mene je**, ili pozivnicu iz **Daleko je**. **Skeniraj njegov** i
    **Iz fotografije njegovog QR koda**, ispod, čitaju odavde kod drugog telefona. Isto vrijedi za dodir: dok se
    prikazuje mali kod za kontakt, a NFC je na Androidu uključen, drugi telefon ga uzima ako njegovu poleđinu
    prislonite uz poleđinu svog. Radi samo dok je Erevos u prvom planu, ne u pozadini, i nikad s velikim QR kodom.
@@ -882,19 +890,19 @@ Jedan QR kod ili link dovodi nekoga novog: njegov telefon ulazi u {=Erevos} na v
 ikakvog upisivanja, a vi ste odmah kontakti jedno drugom, bez zahtjeva za razgovor.
 
 - **Da pozovete:** na početnom ekranu dodirnite **Pozovi** pored retka servera ili, u **Novom razgovoru**, dodirnite
-  **Daleko**. Pozivnica se napravi odmah i prikaže unutar poruke spremne za slanje: dodirnite **Pošalji pomoću…** i
+  **Daleko je**. Pozivnica se napravi odmah i prikaže unutar poruke spremne za slanje: dodirnite **Pošalji pozivnicu** i
   izaberite aplikaciju, ili dodirnite **QR kod pozivnice** i pustite je da ga skenira kamerom svog telefona. **Za koga
   je?**, ispod, otvara dva polja, ime te osobe u vašim razgovorima i **Vaše ime, za tu osobu**: popunite ih, ili oba
   ostavite prazna. Ako je opet otvorite dok je niko nije uzeo i dok joj ostaje bar jedan dan, prikazuje istu
   pozivnicu, pa ne troši nijednu od 5 na čekanju ni od 10 dnevno; **Pozovite nekog drugog** pravi novu, a **Povuci ovu
   pozivnicu** zatvara njen link dok je nijedan telefon nije uzeo. Pozivnica je za jednu osobu, na 7 dana, ili kraće
   ako pozivnica za server ističe ranije. Ko je prvi iskoristi, njegova je, pa je dajte samo toj osobi. Za nekoga ko je
-  pored vas, i **Pored mene** prikazuje takvu pozivnicu kao QR kod. Na Android telefonu s uključenim NFC-om možete je
+  pored vas, i **Uz mene je** prikazuje takvu pozivnicu kao QR kod. Na Android telefonu s uključenim NFC-om možete je
   dati i dodirom: prislonite poleđinu njenog telefona uz poleđinu svog dok se kod prikazuje, a njen telefon sam otvori
   link, u Erevosu ako je instaliran, a inače na web stranici Erevosa, koja nudi {=Erevos}. Ako je NFC isključen, na
   stranici piše da ga uključite u postavkama Androida.
 - **Da se pridružite:** dodirnite link koji vam je ta osoba poslala, ili skenirajte pozivnicu kamerom i otvorite link
-  u Erevosu: otvara **… vas poziva u Erevos**, a **Pridruži se** dodirnite samo ako je stigao od te osobe. Unutar
+  u Erevosu: otvara **Pozivnica u Erevos**, a **Prihvati i započni razgovor** dodirnite samo ako je stigao od te osobe. Unutar
   Erevosa, i **Imam njegov kod** u **Novom razgovoru** prima pozivnicu: dodirnite **Skeniraj njegov QR kod** i snimite
   pozivnicu na njenom ekranu, ili **Iz fotografije njegovog QR koda**, ili zalijepite link u tamošnje polje i
   dodirnite **Dodaj**. Erevos uzima vlastiti pristup njenom serveru i red na njemu, dodaje je i kaže **Dobro došli u
@@ -925,7 +933,7 @@ ikakvog upisivanja, a vi ste odmah kontakti jedno drugom, bez zahtjeva za razgov
   SMS-a**. Piše SMS na njegov prvi broj s kratkim linkom, u SMS aplikaciji (Erevosovoj kad je on SMS aplikacija
   telefona), a vi odlučujete hoćete li ga poslati. Stranica linka na LPHL-ovom web serveru nudi toj osobi {=Erevos}
   (Android aplikaciju ili web-aplikaciju na iPhoneu), a zatim u njemu otvara pozivnicu; u web-aplikaciji na iPhoneu
-  ona zalijepi link pod **Imam pozivnicu**. Dodirne **Pridruži se**: njen telefon ulazi na vaš server kao iznad i
+  ona zalijepi link pod **Imam pozivnicu**. Dodirne **Prihvati i započni razgovor**: njen telefon ulazi na vaš server kao iznad i
   preko njega odgovara vašem, koji je dodaje, povezanu s tim brojem i pod imenom s kartice. Njegova prva poruka, koja
   ide sama, čini vas njenim kontaktom, pod imenom kojim ste sebe nazvali u svojoj posljednjoj pozivnici. Pozivnica
   slijedi iza znaka **#** u linku, koji se ne šalje nijednom web serveru, ali telefonska kompanija vidi SMS, kao i
@@ -942,7 +950,7 @@ na njemu, bez tokena.
   osobe, posuđeno putem njenog linka, i od tada ga koristi kao vlastiti: vaš vlastiti link ga navodi, pa i drugi tamo
   dopiru do vas.
 - **Ko posuđuje:** vaš link nosi kartu za mjesto na vašem serveru samo kad uključite **Podijeli mjesto na mom serveru s
-  ovim linkom**, pod **Moj link** u ekranu **Novi razgovor**, i to samo za link koji je tada prikazan: sljedeći put
+  ovim linkom**, pod **Moj link** u ekranu **Dodaj kontakt**, i to samo za link koji je tada prikazan: sljedeći put
   kad se razgovor otvori, ponovo je isključeno. Serveru je potreban ključ za slanje u dva skoka, a posuđuje tek kad
   onaj ko ga vodi uključi posuđivanje; on može i povući mjesta neke karte. Karta traje 30 dana i daje najviše četiri
   mjesta. Svako ko vidi link s kartom može s njom uzeti mjesto, pa takav link dajte samo onome kome ste ga namijenili.
@@ -964,7 +972,7 @@ ograničene su na nekoliko fotografija i glasovnih poruka dnevno, pa nikad ne za
 Telefon s vlastitim tokenom na serveru koji prima pozivnice može dozvoliti još jednom telefonu da koristi taj server,
 s vlastitim tokenom tog telefona, pa se nijedan token ne upisuje niti prosljeđuje.
 
-- **Da pozovete:** pod **Za napredne korisnike** u ekranu **Novi razgovor**, ispod polja **Token**, dodirnite **Pozovi
+- **Da pozovete:** pod **Za napredne korisnike** u ekranu **Dodaj kontakt**, ispod polja **Token**, dodirnite **Pozovi
   na server**, upišite za koga je i dodirnite **Napravi pozivnicu**. Otvara se QR kod: neka ga telefon te osobe
   skenira kamerom i otvori link u Erevosu, ili dodirnite **Podijeli pozivnicu** i pošaljite joj je. Vrijedi za jedan
   telefon 7 dana, a ko je prvi iskoristi, njegova je, pa je pokažite samo toj osobi.
@@ -1062,6 +1070,18 @@ razgovore ili izlazi iz njih, i ne prenosi se na vaše povezane uređaje. Kod iz
 
 **Zašto:** kod sadrži samo hash vaša dva ključa, redom koji razlikuje dva telefona, pa fotografija vašeg vlastitog
 ekrana ne provjerava ništa, a fotografija koda ne govori ko ste nikome ko već nema oba ključa.
+
+**Oznaka ispod imena:** na vrhu svakog razgovora oznaka kaže, riječima i bojom, kako je zaštićen. **Šifrirano ·
+Provjereno** (zeleno): šifrirano s kraja na kraj, i uživo si provjerio da je to ta osoba. **Šifrirano · Nije
+provjereno** (narandžasto): šifrirano s kraja na kraj, ali samo ime ne dokazuje ništa dok ne provjeriš. **Šifrirano s
+kraja na kraj** (zeleno): razgovor na povezanom uređaju, bez provjere za pokazati; grupa to kaže ispod
+imena. {+**Šifrirano · Ključevi nisu upoređeni** (narandžasto): XMPP ili Matrix razgovor čiji su ključevi uređaja
+uzeti onako kako ih je server dao. **Samo do servera**
+(sivo): Matrix ili XMPP razgovor bez šifrovanja s kraja na kraj, koji server može čitati. }{~**Nije šifrovano**
+(crveno): SMS, koji mobilni operater može čitati. }Dodirni oznaku da vidiš šta je skriveno od koga; kad piše Nije
+provjereno, **Provjeri kontakt** otvara sigurnosni broj. Drži poruku pritisnutu da vidiš gdje je: **Čeka na ovom
+telefonu**, **Na serveru, šifrovano**, **Stiglo na njegov telefon** ili **Pročitano**. Poruka poslata radiom kaže i da
+li ju je radio poslao i da li je čuta.
 
 ### Upoznavanje dva kontakta
 
@@ -1291,7 +1311,7 @@ redove svih vaših kontakata (pogledajte [Na iPhoneu](#iphone)).
 - **Blokiraj kontakt**, ispod toga, radi isto, a uz to odbacuje i ono što ta osoba pošalje kasnije, pa i zahtjev.
   **Blokiraj**, pored **Odbij**, blokira zahtjev za razgovor: zahtjev zna samo vaš link za kontakt, pa premješta vaš
   red samo dok link još navodi upravo taj red, što je tako do vašeg prvog premještanja. Oni koje ste blokirali nalaze
-  se pod **Blokirani kontakti** u ekranu **Novi razgovor**, s dugmetom **Odblokiraj**. Ponovno dodavanje iz njihovog
+  se pod **Blokirani kontakti** u ekranu **Dodaj kontakt**, s dugmetom **Odblokiraj**. Ponovno dodavanje iz njihovog
   linka prvo traži da ih odblokirate; do tada ih ništa ne dodaje, {~ni njihov odgovor na pozivnicu putem SMS-a ni
   njihov link za kontakt|čak ni njihov link za kontakt} u grupi. Svako ko piše preko vašeg linka za kontakt može natjerati telefon da se oglasi, kao
   i svaka poruka: **Odbij** ili **Blokiraj** zaustavlja tu osobu, **Obavijesti** → **Utišano** u njenom razgovoru
@@ -2216,7 +2236,7 @@ vas, tamo idu i slike, datoteke i glasovne poruke (pogledajte Bez ikakvog server
 Telefon bez servera, bez pozivnice i bez LPHL naloga ipak može početi: njegov link za kontakt i QR kod kažu gdje čita na
 Nostru, i to je dovoljno za razgovor.
 
-- **Da počnete:** u ekranu **Novi razgovor**, pod **Za napredne korisnike**, dodirnite **Počnite bez servera**, zatim
+- **Da počnete:** u ekranu **Dodaj kontakt**, pod **Za napredne korisnike**, dodirnite **Počnite bez servera**, zatim
   **Prikaži moj QR kod** ili **Podijeli moj link za kontakt**, i dajte ga nekome ko koristi {=Erevos}. Onaj ko ga doda
   piše vam preko Nostra i prikazuje se kao zahtjev za razgovor, koji prihvatate. I vi možete dodati njegov link ili QR
   kod, na isti način.
@@ -2310,7 +2330,7 @@ pokazuje šta pišete. Ko se spoji na vaš telefon, vidi je, osim ako veza ne id
   Tora** pod **Postavke** → **Server i mreže** → **Nostr**, ili **Preko Tora** za jedan razgovor. Na
   računaru, u web-aplikaciji i na Sailfish OS-u nema Tora: tamo je krije od njih samo **Tekstovi preko Nostra** na
   **Isključeno**. Vidi [Preko Nostra](#nostr).
-- **Kod od 8 cifara**, pod **Pored mene** i **Imam njegov kod**: dva telefona se sreću na tim istim javnim Nostr
+- **Kod od 8 cifara**, pod **Uz mene je** i **Imam njegov kod**: dva telefona se sreću na tim istim javnim Nostr
   serverima, pa bez Nostra preko Tora oni vide adresu, ali ne i kod ni linkove za kontakt. Erevos to kaže prije prvog
   puta.
 
@@ -2776,7 +2796,7 @@ privatne poruke kako traži NIP-17. To nije [Preko Nostra](#nostr), koji prenosi
   (njegov javni popis praćenih, tražen i na serverima koji prikupljaju takve popise te na serverima na kojima vaš ključ
   piše), s njihovim imenima: dodirnite jednu osobu da joj napišete. Kad nikoga ne nađe, kaže zašto, čiji je popis
   tražio i kako je svaki server odgovorio. Ništa se ne učitava dok ne dodirnete, a profilne slike se ne učitavaju.
-  Razgovori su i na popisu početnog ekrana, svaki označen s **Nostr**; dugme **Nostr** prikazuje samo njih, a tamo **Novi razgovor** otvara ovaj ekran. **Imenujte ih ovdje** daje razgovoru ime koje vidite samo vi.
+  Razgovori su i na popisu početnog ekrana, svaki označen s **Nostr**; dugme **Nostr** prikazuje samo njih, a tamo **Dodaj kontakt** otvara ovaj ekran. **Imenujte ih ovdje** daje razgovoru ime koje vidite samo vi.
 - **Grupe:** **Nova grupa** pravi jednu od dvoje ili više ljudi s kojima razgovarate, najviše dvadeset, s imenom ako
   želite. Nostr grupe nemaju administratore: grupa su ljudi koje njezine poruke navode, svaka poruka ide svakome od
   njih, šifrirana za svakoga, i nikoga se kasnije ne može dodati ni ukloniti; grupa s drugim ljudima je nova grupa.
@@ -3670,7 +3690,7 @@ sadrže uklonjena mjesta.
    PIN od 4 ili više znakova, dodirnite **Novi skriveni razgovori**, izaberite mjesto, a zatim **Pokreni i
    premjesti**. Zapamtite koja mjesta koristite: radi privatnosti, Erevos ne može reći koja su slobodna.
 2. Da ih otvorite, upišite PIN u **Traži razgovore** na početnom ekranu i pritisnite Enter (tipku za pretragu na
-   tastaturi). Ili zadržite prst na **Novi razgovor** trenutak: otvara se polje za PIN, uz kratku vibraciju na Androidu, isto u svakom prostoru;
+   tastaturi). Ili zadržite prst na **Dodaj kontakt** trenutak: otvara se polje za PIN, uz kratku vibraciju na Androidu, isto u svakom prostoru;
    upišite ga i dodirnite **Otvori**. Otvara se samo mjesto s tim PIN-om. Pogrešan PIN je samo pretraga, ili samo
    zatvara polje: ništa se ne dešava.
 3. Otvaraju se s naslovom **Skriveni razgovori**, s **Kontakti** i **Promijeni PIN** na vrhu, i navode svoje razgovore
@@ -4336,7 +4356,7 @@ Zatim:
 
 Da biste nastavili razgovor u Erevosu, i drugoj osobi treba Erevos:
 
-1. S **Novi razgovor** dodajte je kao kontakt preko servera, kao u [Razgovor preko servera](#relay).
+1. S **Dodaj kontakt** dodajte je kao kontakt preko servera, kao u [Razgovor preko servera](#relay).
 2. Otvorite uvezeni razgovor, dodirnite **Nastavi u Erevosu** i izaberite tu osobu.
 3. Njen razgovor sada prikazuje stare poruke ispred novih, kao da su oduvijek bile u Erevosu: u oblačićima, po
    danima, s vremenima, i **Nastavljeno u Erevosu** između njih i novih. **Otvori razgovor** vodi vas tamo, a kontakt
@@ -4486,6 +4506,8 @@ tekst uvijek bio dobro čitljiv, i na staklu.
 
 Erevos radi i na računaru, s Linuxom, macOS-om ili Windowsom, kao zasebna aplikacija. Razgovara preko servera,
 šifrirano s kraja na kraj kao na telefonu, i čuva svoje kontakte, poruke i postavke zapečaćene na isti način.
+
+Tastaturom, **Tab** prelazi s dugmeta na dugme i s polja na polje, ovdje i u pregledniku, a okvir u boji vašeg izgleda pokazuje gdje ste; **Enter** ili razmaknica pritišće.
 
 1. Instalirajte ga. Na Linuxu: paket za sisteme zasnovane na Archu (\`erevos-linux-x86_64.pacman\`, sa
    \`sudo pacman -U\`) ili AppImage. Na Macu: otvorite sliku diska i prevucite Erevos u Applications. Nema plaćeni
@@ -4650,8 +4672,7 @@ Razgovori tada stižu na računar, a nakon njih i izabrane poruke.
   (prvo izađi iz njih). Da bi odvojio taj računar, prvo vrati grupe na telefon. Ako je izgubljen, ipak ga odvoji: grupe se tada na
   telefonu prikazuju kao napuštene. Računar sa starijim Erevosom ne može ih držati.
 - **Skriveni razgovori i druge lozinke** nikad ne idu s vezom prostora: svaki se povezuje zasebno, iznutra. Za mjesto
-  skrivenih razgovora: na računaru otvorite to mjesto njegovim PIN-om, novo i prazno kakvim ga ostavlja novi PIN, i
-  dajte mu vlastiti red na serveru pod **Za napredne korisnike** tamo; zatim dodirnite **Povezani uređaji** ispod
+  skrivenih razgovora: na računaru otvorite to mjesto njegovim PIN-om, novo i prazno kakvim ga ostavlja novi PIN; ono samo dobija vlastiti red na serveru, na istom serveru kao vaši razgovori; zatim dodirnite **Povezani uređaji** ispod
   njegovog popisa, i **Poveži s mojim telefonom**. Na telefonu otvorite isto mjesto njegovim PIN-om, dodirnite
   **Povezani uređaji** ispod njegovog popisa i skenirajte kod računara kamerom dok mjesto ostaje otvoreno, ili ga tamo
   zalijepite; zatim kao gore. Kod prikazan na mjestu povezuje samo mjesto, a kod prostora samo prostor: ako ga pročita
@@ -4696,6 +4717,12 @@ Razgovori tada stižu na računar, a nakon njih i izabrane poruke.
 - **Do četiri** uređaja povezuje se s jednim telefonom. Rezervna kopija ne nosi veze, ali nakon vraćanja kopije na
   drugom telefonu, taj telefon traži od svakog uređaja koji je još vaš da se ponovo poveže, jednim dodirom na svaki,
   pogledajte [Rezervne kopije](#backup).
+- **Riječ za svaki uređaj:** u **Povezanim uređajima** na telefonu svaki uređaj pokazuje **Drži nalog** (ovaj
+  telefon), **Pouzdan** (povezan), **Na čekanju** (Podudaraju se još nije dodirnuto na njemu) ili **Odvezan**, s danom.
+  **Izgubio sam uređaj** kaže, prije nego dodirneš **Odveži sada**, šta se dešava odmah a šta ne: ono što je izgubljeni
+  računar imao ostaje na njemu, iza njegovog PIN-a, dok ne izađe na internet, i Erevos ne može vratiti ključeve koje
+  uređaj već ima. Na računaru, **Izgubio sam telefon** kaže šta i dalje radi bez telefona i šta da radiš: vrati
+  rezervnu kopiju na novi telefon, i traži ponovno povezivanje samo od uređaja koje imaš u rukama.
 
 ## Na iPhoneu, iz preglednika {#iphone}
 
@@ -4708,7 +4735,7 @@ postavke zapečaćene na isti način, u Safarijevoj pohrani za aplikaciju.
    ekrana. Potreban je iOS 17 ili noviji.
 2. U Erevosu otvorite **Postavke** → **Privatnost i sigurnost** → **Ova web-aplikacija** i uporedite otisak ključa
    izdanja s onim koji ste dobili uz adresu, znak po znak. Ako se razlikuje, obrišite aplikaciju i javite to onome ko
-   vam je dao adresu.
+   vam je dao adresu. {~**I Kolekcija** i **I SMS** biraju da li i oni idu na računar.} Vaš PIN, otisak prsta, dozvole telefona i LoRa ostaju na svakom uređaju posebno. Dok poruke stižu, **Povezani uređaji** na računaru kažu **Donosim tvoje poruke…** s brojem pristiglih do sada, i možete ga koristiti u međuvremenu; tamo **Isto na oba** kaže šta ide u oba smjera, a ako se telefon ne javi 45 minuta, kartica kaže šta i dalje radi bez njega.
 3. Postavite zaključavanje lozinkom (u Erevosu, **Postavke** → **Privatnost i sigurnost** → **Zaključavanje i druga
    lozinka**). Na webu je to najvažnije: pogledajte ispod.
 4. Postavite server i dodajte kontakte kao na telefonu, pogledajte [Razgovor preko servera](#relay).

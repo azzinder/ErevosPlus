@@ -8,6 +8,86 @@ Until then releases were numbered `0.1.<run of the release workflow>`, so some n
 and 0.1.15 never came out.
 4.0.0-rc.6 is the first release with a macOS build. After 4.0.0-rc.10 comes 6.0.0-rc.1, and after 7.0.2 comes 7.2.0-beta.1 (7.1 and 7.3 are Erevos+). After 7.2.0-rc.2 comes 3.0.0-beta.1: since then the second number says the edition (3.0.x Erevos, 3.1.x Erevos+, 3.2.x Erevos Lite), and What's new in the app starts again there. **Not audited.**
 
+## Unreleased
+
+### For you
+
+- **Add a contact, in place of New chat** (#134): one question, **How do you want to connect with someone?**, and two
+  answers. **They are beside me** finds the phones beside you and now shows each by the name its owner gave themselves,
+  with a list to pick from when there are several, then the six pictures and **The same · Connect**. **They are far
+  away** makes the invite, with one button, **Send invite**. A code or link you were given goes under **Paste it**.
+  The way to connect, the encryption and the routes are chosen by themselves.
+- **Added and Verified are two things**: a contact added beside you, by the same pictures on both phones, is
+  **Verified** from the start; one added by an invite or a link is **Added**, and the chat's details say **Added · not
+  verified yet** until you check them in person. The note after adding by the pictures says so, and no longer asks to compare the safety
+  number; under a name a phone beside you gives, a line says the name comes from that phone and the pictures are the
+  proof.
+- **The chat asks once, Is this surely …?**: over the messages of someone added by an invite or a link, with
+  **Check now**, which opens the safety number and the code to photograph, and **Not now**, which puts the question
+  away for good. Contacts from before are not asked.
+- **An invite says what it is**: **An invite to Erevos**, who wants to start an encrypted conversation with you, that
+  the name shown is not yet proof of who they are, and **Accept and start the conversation**.
+- **One card when the phone beside you is not found**: what is likely wrong, **Look again** and **Connect with a QR
+  code**, in place of looking on without a word.
+- **A computer's code pasted on the phone links again** (#133): the short code a computer shows under Link to my phone
+  was taken only by the phone's camera. Pasted in Linked devices, the phone said it was not a code from Linked devices;
+  now it links the same way as when the camera reads it.
+
+- **The phone and the computer as one Erevos** (#135):
+  - A computer starts at **I already have Erevos on my phone**, which opens Linked devices; **Start from the
+    beginning** is beside it.
+  - As a computer links, the phone asks **The Collection too** and **SMS too**, both on, and says what stays on each
+    device: the PIN, fingerprint, the phone's permissions and LoRa.
+  - Hidden chats on the computer get a server queue of their own as you tap **Link to my phone**, on the same server as
+    your chats: nothing to set under For advanced users first.
+  - The computer's Linked devices shows **Bringing over your messages…** with how many came so far, then **Your
+    messages are here**; **The same on both** says what goes both ways; and when the phone has not been heard from for
+    45 minutes (the phone now answers the computer's beat, every 30 minutes while it is open), a card says what still works without it and what waits for it.
+
+- **What the keyboard is on shows** (#138): in the browser and the computer app, **Tab** moves through buttons, links and
+  fields, and a ring in the look's colour shows where it is; a mouse click on a button shows none.
+
+- **Every chat says how it is protected** (#136): under the name, a label in words and colour: **Encrypted · Verified**,
+  **Encrypted · Not verified**, **Encrypted · Keys not compared** (XMPP OMEMO, an encrypted Matrix room: their devices'
+  keys as the server gave them), **End-to-end encrypted** (on a linked device, in Nostr chats), **Only to the server** (a
+  Matrix room or XMPP chat without end-to-end encryption, an XMPP channel) or **Not encrypted** (SMS). A tap says what
+  is kept from whom, and **Verify contact** opens the safety number. Holding a message down says where it is now, in the
+  same words in every chat: **Waits on this phone**, **On the server, encrypted**, **Reached their phone**, **Read**.
+
+- **A lost device, said plainly** (#137): in **Linked devices** each device shows **Holds the account**, **Trusted**,
+  **Waiting** or **Unlinked** (the last five unlinked stay listed, with the day). **I lost a device** asks what was
+  lost; for a computer or tablet it says what unlinking does at once and what it cannot (what it had stays on it behind
+  its own PIN until it goes online; keys a device has cannot be taken back), then **Unlink now**. On a computer, **I lost
+  my phone** says what still works without the phone and what to do. The account's keys are not changed.
+
+### Under the hood
+
+- Near me's pairing has one more frame, `name`: once the two phones have agreed on a key, each tells the other the
+  name its owner gave themselves, encrypted with that key (lib/near-pair.ts). Any Erevos beside you with the page open
+  can agree on a key, so it reads the name; a phone that only listens reads nothing. The contact link still goes only
+  with the owner's yes, and an Erevos from before leaves the frame alone and shows no name.
+- A contact added by the pictures is marked checked in person at once (`E2E.markVerified`): the pictures say no phone
+  sat between the two as the contact link came.
+- A contact kept from now on carries `toCheck` until its key is checked or the question is put off (`E2E.asksCheck`,
+  `putOffCheck`, lock/e2e-data.ts): only this phone knows it, a message request is not asked about, and nothing of it
+  is said to the other side.
+- On a linked device, whose phone does not tell it which contacts were checked in person, a chat's details say
+  **End-to-end encrypted** under Safety number, not **Added · not verified yet**, and the chat asks nothing.
+- A linked device counts the messages of the history it takes in (`DevicesData.came`, `Links.coming`), anew after a
+  pack that follows the last; forgotten when it links or is unlinked.
+- A hidden place linking from the computer with no queue makes one, on its own server or else the space's, as a chat
+  moved into hidden chats does (app/devices.tsx `showCode`).
+- The Collection and SMS chosen as a computer links are set once it is linked (with the full code, once the computer
+  said the codes matched), on or off as chosen; with a device linked already the choice starts as the space has it,
+  and bringing messages again changes neither.
+- The ring is one style sheet put in the page by `components/focus-ring.tsx` (`:focus-visible`, over the fields' own
+  `outlineStyle: 'none'`), changed with the look; nothing off the web.
+- The label's levels and words are in `lib/protection.ts` (`Protection`, `protectionLabel`, `protectionTold`,
+  `whereNow`), shown by `components/protection-label.tsx`; the header no longer says a bare "Encrypted".
+- The devices unlinked lately are kept on the phone as `gone` (`lock/devices-data.ts`, five at most, `lib/lost-device.ts`),
+  set as one is unlinked from the phone or unlinks itself; **Unlink now** for a lost device unlinks with the groups held
+  there all the same (`unlink(id, true)`).
+
 ## 3.1.0-rc.12 (2026-12-08)
 
 The twelfth release candidate of Erevos+: Erevos 3.0.0-rc.12 with every network.

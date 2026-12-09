@@ -67,7 +67,6 @@ export const telegramText: Record<string, string> = {
   "They may have a new phone, or someone may be in between. Compare the safety number with them by another way before you trust this chat again.": "Podem ter um telemóvel novo, ou alguém pode estar pelo meio. Compara o número de segurança com eles por outra via antes de voltares a confiar nesta conversa.",
   "Shows the safety number": "Mostra o número de segurança",
   "Encrypted end to end (ErevosGram)": "Cifrada de ponta a ponta (ErevosGram)",
-  "Verified": "Verificada",
   "Compare this safety number with the one on their phone, by another way than this chat. If the two are the same, nobody sits in between.": "Compara este número de segurança com o do telemóvel deles, por outra via que não esta conversa. Se forem iguais, ninguém está pelo meio.",
   "Mark as verified": "Marcar como verificada",
   "Mark as not verified": "Marcar como não verificada",

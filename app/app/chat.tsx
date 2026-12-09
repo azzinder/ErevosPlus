@@ -97,6 +97,7 @@ import { PLAYS_LAST, StickerPicker } from '../components/stickers';
 import { LiveCard } from '../components/live-card';
 import { PlaceSheet } from '../components/place-sheet';
 import { CardSheet, saveCard } from '../components/card-share';
+import { ProtectionLabel } from '../components/protection-label';
 import { SelectBar, selectAction, useSelection } from '../components/select-bar';
 import { PollSheet } from '../components/poll';
 import { SpeechSheet } from '../components/speech-sheet';
@@ -119,6 +120,7 @@ import { isSharedPhoto, readShared, takeShared } from '../lib/share-in';
 import { messageLine } from '../lib/message-line';
 import { cameAt, canPick, laterLabel, showsAt } from '../lib/later';
 import { inTurn, SAFETY_HOURS, safetyDue, stopSafety } from '../lib/safety';
+import { whereNow, whereSaysWay, type Protection } from '../lib/protection';
 import { ask, choose, confirm } from '../lib/alert';
 import { fasouliPaidLink, payAmount, takePay, type Pay } from '../lib/pay';
 import { contactLink, contactLinkName, offerFor, onContactOffered, parseContact, type ContactCode, type NostrCode, type Offer } from '../lib/contact-code';
@@ -1310,7 +1312,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   // Adds the contact of a link. `mine`: the relay, token and queue this phone has just taken for
   // itself, not in this render's state yet (takeWelcome). `hi`: the secret of their invite, said
   // back so they take this phone as a contact at once (lib/welcome.ts). Returns who was added, or null.
-  async function acceptContact(code: ContactCode, offered?: Offer, asked = false, mine?: { url: string; token: string; queue: Queue }, hi = ''): Promise<string | null> {
+  // `seen`: added beside this phone by the same pictures (#134), so the note asks for no comparing.
+  async function acceptContact(code: ContactCode, offered?: Offer, asked = false, mine?: { url: string; token: string; queue: Queue }, hi = '', seen = false): Promise<string | null> {
     if (!e2e) {
       setNote(notOpen());
       return null;
@@ -1397,9 +1400,11 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       // Nearby only, with phones nearby off here: said, and where to turn them on opened for when it is looked for.
       const nearbyOff = added && nearbyOnly && HAS_LINKS && !nearbyOnNow();
       if (nearbyOff) setNearbyShown(true);
-      const turnOn = nearbyOff ? ` ${t('Phones nearby are off on this phone: turn on Look for phones nearby, on New chat, under For advanced users.')}` : '';
+      const turnOn = nearbyOff ? ` ${t('Phones nearby are off on this phone: turn on Look for phones nearby, on Add a contact, under For advanced users.')}` : '';
       setNote(
-        (added
+        (added && seen
+          ? t('Contact added and verified: you both saw the same pictures. Messages to it are end-to-end encrypted.')
+          : added
           ? nearbyOnly
             ? noPlace
               ? t('Contact added. Messages to it are end-to-end encrypted. Compare the safety number with theirs. Their server gave no place: {error}. Until you have a server, you reach each other nearby only.', {
@@ -3938,11 +3943,11 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     return way === 'nostr' ? { nostr: true } : { route: way };
   }
 
-  // Where a message's menu says it went or came, when this phone knows.
+  // Where a message's menu says it went or came, when this phone knows: first where one of ours is
+  // now, in the words every chat uses (#136), then the way, then what the radio said.
   function wayLine(m: Message): string | undefined {
-    const said = wayOf(m);
-    const radio = m.mine ? loraLine(m.tag) : undefined;
-    return said && radio ? `${said} ${radio}` : (said ?? radio);
+    const parts = [m.mine ? whereNow(m) : undefined, m.mine && whereSaysWay(m) ? undefined : wayOf(m), m.mine ? loraLine(m.tag) : undefined].filter((p): p is string => !!p);
+    return parts.length > 0 ? parts.join(' ') : undefined;
   }
 
   // What the radio said of a message of ours that went over LoRa lately (lib/lora-sent.ts).
@@ -4509,7 +4514,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   function newContactLink() {
     const url = relayUrl.trim();
     if (!url || !ownQueue || !mover.current) {
-      setNote(t('Create your server queue first, on New chat.'));
+      setNote(t('Create your server queue first, on Add a contact.'));
       return;
     }
     const date = new Date(Date.now() + 14 * 24 * 3600_000).toLocaleDateString(locale());
@@ -6068,6 +6073,21 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     return addContactLink(link.trim(), said);
   }
 
+  // By Near me's pictures (#134): the same six on both screens say no phone sat between the two as
+  // the link came, so the contact is checked in person from the start (E2E.markVerified).
+  function addNear(link: string, said = '') {
+    const code = parseContact(link.trim());
+    if (!code) {
+      setNote(t('That is not an Erevos contact link.'));
+      return;
+    }
+    void acceptContact(code, said ? { place: contactsPlace, name: said } : undefined, true, undefined, '', true).then(async (identity) => {
+      if (!identity || !e2e) return;
+      await e2e.markVerified(identity).catch(() => undefined);
+      setContacts(e2e.contacts());
+    });
+  }
+
   // The name typed on You are connected, for the contact just added: theirs in these chats from then on.
   async function nameJoined(identity: string, name: string) {
     if (!e2e) return;
@@ -6785,7 +6805,19 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
         ? t('Nearby')
         : selectedSeen
           ? lastSeenText(selectedSeen, now)
-          : t('Encrypted');
+          : '';
+
+  // How the open chat is protected (#136, lib/protection.ts): checked in person or not; on a linked
+  // device, which is not told the phone's checks, only that it is encrypted.
+  const selectedProtection: Protection =
+    selectedIdentity && e2e?.verifiedAt(selectedIdentity) ? 'verified' : e2e?.onLinkedDevice() ? 'e2e' : 'unverified';
+
+  // Verify contact: the chat's details, at its safety number and the code to photograph.
+  function verifySelected() {
+    if (!selectedContact) return;
+    setDetails(true);
+    if (safety?.peer !== selectedContact) void toggleSafety(selectedContact);
+  }
 
   // What "+" opens under the message bar: what can be sent, as tiles, then how the next message
   // goes, as rows. "Send as SMS" (a chat whose contact has a phone number linked) goes last of the
@@ -7604,8 +7636,11 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                           title={t('Safety number')}
                           value={
                             (safety?.peer === selectedContact ? safety.verified : (e2e?.verifiedAt(selectedContact.slice(CONTACT_PREFIX.length)) ?? 0))
-                              ? t('Checked in person')
-                              : t('End-to-end encrypted')
+                              ? t('Verified')
+                              : e2e?.onLinkedDevice()
+                                ? // A check made on the phone is not told to its devices (FABLE! υ1): here, no word of it either way.
+                                  t('End-to-end encrypted')
+                                : t('Added · not verified yet')
                           }
                           open={safety?.peer === selectedContact}
                           onPress={() => void toggleSafety(selectedContact)}
@@ -7953,15 +7988,17 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                     </Text>
                     {selectedContact ? (
                       <View style={styles.subtitle}>
-                        {selectedOnline ? (
-                          <View style={[styles.onlineDot, { backgroundColor: colors.success }]} />
-                        ) : !selectedTyping && !narrow ? (
-                          <ShieldIcon color={colors.success} size={11} />
+                        {/* How the chat is protected, as every chat says it (#136); tapped, what that means. */}
+                        {!selectedTyping ? (
+                          <ProtectionLabel level={selectedProtection} name={selectedName} short={!!headerSays} onVerify={() => verifySelected()} />
                         ) : null}
+                        {selectedOnline ? <View style={[styles.onlineDot, { backgroundColor: colors.success }]} /> : null}
                         {selectedTimer ? <TimerIcon color={colors.textMuted} size={11} /> : null}
-                        <Text variant="caption" numberOfLines={1} color={selectedTyping ? colors.accentText : colors.textMuted} style={styles.grow}>
-                          {headerSays}
-                        </Text>
+                        {headerSays ? (
+                          <Text variant="caption" numberOfLines={1} color={selectedTyping ? colors.accentText : colors.textMuted} style={styles.grow}>
+                            {headerSays}
+                          </Text>
+                        ) : null}
                       </View>
                     ) : null}
                   </View>
@@ -7969,9 +8006,9 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
               ) : (
                 <Text variant="title" numberOfLines={1} style={styles.grow}>
                   {door === 'near'
-                    ? t('Near me')
+                    ? t('They are beside me')
                     : door === 'far'
-                      ? t('Far away')
+                      ? t('They are far away')
                       : door === 'code'
                         ? t('I have their code')
                         : door === 'link'
@@ -7982,7 +8019,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                               ? t('For advanced users')
                               : hiddenKey
                                 ? t('Hidden chats')
-                                : t('New chat')}
+                                : t('Add a contact')}
                 </Text>
               )}
               {selectedContact ? (
@@ -8213,7 +8250,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                 search={HAS_LINKS && !hiddenKey}
                 held={!nearbyOn}
                 own={() => (ownLink ? { link: ownLink, name: linkE2E?.invitedAs() ?? '' } : null)}
-                onJoined={(end) => void addPaired(end.link, end.name)}
+                onJoined={(end) => addNear(end.link, end.name)}
                 qr={
                   canWelcome && !nearPlain ? (
                     // An invite, which anyone's camera reads and which works with or without Erevos on their phone;
@@ -8300,6 +8337,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                   face={<KeyFace identity={joined} name={contacts.find((c) => c.identity === joined)?.name ?? ''} size={72} avatar={contacts.find((c) => c.identity === joined)?.avatar} />}
                   name={contacts.find((c) => c.identity === joined)?.name ?? ''}
                   onName={(name) => void nameJoined(joined, name)}
+                  verified={!!e2e?.verifiedAt(joined)}
                   onWrite={() => setSelected(`${CONTACT_PREFIX}${joined}`)}
                   onAnother={leaveDoor}
                 />
@@ -8317,7 +8355,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                 >
                   {card && !bigQr ? (
                     <Text variant="caption" tone="muted" style={styles.centered}>
-                      {t('This small code works only when both phones have a server. Otherwise use Near me, or an invite from Far away.')}
+                      {t('This small code works only when both phones have a server. Otherwise use They are beside me, or an invite from They are far away.')}
                     </Text>
                   ) : null}
                   {card && !bigQr && cardNfc === 'on' ? (
@@ -8553,6 +8591,28 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
               <TextButton title={t('Accept')} onPress={() => void acceptRequest(selectedContact)} />
               <TextButton title={t('Refuse')} onPress={() => refuseRequest(selectedContact)} />
               <TextButton title={t('Block')} onPress={() => deleteContact(selectedContact, true)} />
+            </Row>
+          </View>
+        ) : null}
+        {/* Asked once of someone added by a link or an invite (#134): the name alone proves nothing. */}
+        {selectedContact && e2e && !threadRoot && e2e.asksCheck(selectedContact.slice(CONTACT_PREFIX.length)) ? (
+          <View style={styles.panel}>
+            <Text>{t('Is this surely {name}?', { name: selectedName })}</Text>
+            <Text variant="caption" tone="muted">
+              {t('Your messages are encrypted, but a name alone is no proof of who they are. When you meet, take a photo of the code on their phone. On a call, compare the safety number.')}
+            </Text>
+            <Row wrap>
+              <TextButton
+                title={t('Check now')}
+                onPress={verifySelected}
+              />
+              <TextButton
+                title={t('Not now')}
+                onPress={() => {
+                  const identity = selectedContact.slice(CONTACT_PREFIX.length);
+                  void e2e.putOffCheck(identity).then(() => setContacts(e2e.contacts()), () => undefined);
+                }}
+              />
             </Row>
           </View>
         ) : null}
