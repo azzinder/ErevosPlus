@@ -470,6 +470,7 @@ function MsgChat({ service }: { service: MsgService }) {
         visible={!!menuMessage}
         onClose={() => setMenuFor(null)}
         line={menuMessage ? lineOf(menuMessage) : ''}
+        mine={!!menuMessage?.mine}
         reaction={menuMessage ? Object.entries(menuMessage.reactions).find(([who]) => who === 'me')?.[1] : undefined}
         onReact={menuMessage ? (emoji) => void msgReact(service, menuMessage.id, emoji).catch(fail) : undefined}
         actions={menuMessage ? actions(menuMessage) : []}

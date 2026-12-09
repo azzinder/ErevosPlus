@@ -1202,6 +1202,7 @@ function TelegramChat() {
             setMenuCan(null);
           }}
           line={menuMessage ? lineOf(menuMessage) : ''}
+          mine={!!menuMessage?.outgoing}
           actions={menuMessage ? actionsOf(menuMessage) : []}
         />
         <ReactSheet

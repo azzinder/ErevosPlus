@@ -361,7 +361,7 @@ export default function TelegramThreadScreen() {
         {!draft.trim() ? <MicButton voice={voice} /> : <Button title={t('Send')} compact disabled={!thread} onPress={send} />}
       </Row>
       {note ? <Text tone="muted">{note}</Text> : null}
-      <MessageMenu visible={!!menuMessage && menuable(menuMessage)} onClose={() => setMenuFor(null)} line={menuMessage ? lineOf(menuMessage) : ''} actions={menuMessage ? actionsOf(menuMessage) : []} />
+      <MessageMenu visible={!!menuMessage && menuable(menuMessage)} onClose={() => setMenuFor(null)} line={menuMessage ? lineOf(menuMessage) : ''} mine={!!menuMessage?.outgoing} actions={menuMessage ? actionsOf(menuMessage) : []} />
       <ReactSheet
         visible={reacting !== null}
         onClose={() => setReacting(null)}
