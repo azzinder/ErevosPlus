@@ -709,7 +709,7 @@ LoRa](#lora)).
    Lì se ne vedono al massimo due; le altre in una riga che apre Uscite.
 2. Ognuno riceve subito l’invito, con la chiave dell’uscita, e tocca **Ci sono**. A chi manca una delle sue mappe
    viene detto di scaricarla.
-   L’uscita dice allora, su ogni telefono, quante delle sue mappe ci sono, se la radio è collegata con la regione impostata e quando il telefono ha trovato l’ultima volta dove sei, così ciò che manca si vede prima di partire.
+   **Pronto a partire** o **Non ancora pronto** apre un elenco su ogni telefono: le mappe dell’uscita (mai pronto finché ne manca una, è in arrivo o c’è solo in parte), dove sei (trovato negli ultimi 15 minuti), la radio se ce n’è una (collegata, regione impostata), chi è dentro e quando si è sentito qualcuno l’ultima volta, **«Sto bene» con timer**, e un invito a caricare telefono e radio, la cui batteria Erevos non può leggere.
 3. Là fuori, tieni la radio collegata. Dove sei va via LoRa quando ti sei spostato di circa 100 metri, al massimo ogni
    due minuti, e ogni sei minuti quando resti fermo, così gli altri sanno che ci sei; tramite internet ogni minuto, dove
    c’è. L’uscita mostra ogni membro, quanto lontano e in che direzione, e sulla mappa.
@@ -3698,6 +3698,11 @@ blocco di Erevos: con una password, appena l’hai inserita.
 - **Un contatto:** toccane uno per vederlo tutto. Tocca un numero per chiamarlo{~, o **SMS** accanto per scrivergli in
   Erevos}; tocca un’email o un indirizzo per aprirlo. **Aggiungi ai preferiti** in alto gli dà una stella, nei contatti
   di Android, così anche l’app Telefono lo elenca tra i preferiti.
+- [+] **Su altre reti:** su un contatto, **Unisci una sua chat** mostra le tue chat XMPP, Nostr e Matrix; tocca
+  **È questa persona** sulla sua, e la scheda la mostra in **Su altre reti**, con **Messaggio** per scrivere lì.
+  Solo tu le unisci: Erevos non lo fa mai perché un nome, una foto o un numero sembrano uguali. Ogni chat tiene la
+  sua rete e le sue chiavi, quindi controllale in quella chat; nulla è inviato su una rete per un’altra. **Non è**
+  lo annulla.
 - **Nuovo contatto** e **Modifica:** nome e cognome, azienda e qualifica, tutti i numeri, le email e gli indirizzi che
   ti servono, ognuno con il suo tipo (**Cellulare**, **Casa**, **Lavoro**, **Altro**), un compleanno (giorno/mese/anno,
   o giorno/mese) e una nota. Un nuovo contatto viene salvato **Solo su questo telefono**, o in un account con cui il
@@ -4265,7 +4270,7 @@ all’avvio successivo. Anche un backup fatto a mano lo chiude.
   loro cartella ha comunque bisogno delle password degli spazi per leggere le chat.
 - **Cosa occupa spazio:** su Android, **Misura** in **Cosa occupa spazio** mostra quanto spazio occupa Erevos sul telefono, per tipo: {~la Raccolta con |}le foto e i file delle chat, i messaggi vocali, la cronologia delle chat, Tor e i resti di scritture non concluse. Ogni backup automatico contiene tutto questo, così si vede perché è grande. Si guardano solo i nomi e le dimensioni dei file, sul telefono, e non si invia nulla.
 - **Avanzi:** foto e file che nessuna chat{~, Raccolta|} o importazione nomina più, come quelli di un'importazione interrotta a metà, restano sul telefono e in ogni backup. In **Avanzi**, scrivi uno alla volta, o più insieme separati da virgole o spazi, il PIN di ciascuna delle tue chat nascoste e la password di ogni altro spazio, poi tocca **Cerca avanzi**: Erevos legge quali file nomina ciascuno di essi e questo spazio, e mostra quanto non ne nomina nessuno. **Eliminali** li elimina, dopo un'altra conferma. Un luogo che non hai aperto lì perde le sue foto e i suoi file: aprili tutti prima. Un file scritto nell'ultimo giorno non viene mai preso{~, e nemmeno ciò che la fotocamera ha scattato con Erevos bloccato finché aspetta il suo spazio}, e i backup già fatti conservano tutto. Prima di contare qualcosa chiede se hai scritto ogni PIN e password: non può sapere se hai chat nascoste o un altro spazio, quindi lo chiede ogni volta, e non conta nulla finché non lo dici.
-- **L’ultimo backup confermato:** dove si possono fare backup automatici, la scheda in cima a **Backup** dice quando è stato fatto il più recente che si sa essere lì e dove, che cosa contiene un backup, se è più vecchio di quanto dovrebbe e perché l’ultimo non è riuscito, se è così. **Prova di ripristino** chiede la password dei backup automatici, come farebbe un ripristino, controlla che sia quella giusta, poi rilegge il backup più recente da ogni posto e lo apre, come **Controlla ora**. Niente di ciò che Erevos conserva cambia: ti dice che ricordi ancora la password e che il backup si apre, prima del giorno in cui ti servirà.
+- **L’ultimo backup confermato:** dove si possono fare backup automatici, la scheda in cima a **Backup** dice quando è stato fatto il più recente che si sa essere lì e dove, che cosa contiene un backup, se è più vecchio di quanto dovrebbe e perché l’ultimo non è riuscito, se è così. **Prova di ripristino** chiede la password dei backup automatici, come farebbe un ripristino, controlla che sia quella giusta, poi rilegge il backup più recente da ogni posto e lo apre, come **Controlla ora**. Niente di ciò che Erevos conserva cambia: ti dice che ricordi ancora la password e che il backup si apre, prima del giorno in cui ti servirà. La scheda dice anche se quel backup è stato riletto da quando è stato fatto: uno che c’è non è ancora uno che si sa che si apre. **Fai il backup e controlla ora** ne fa uno e lo rilegge; ciò che ha trovato l’ultima **Prova di ripristino** resta scritto. Gli altri luoghi dei backup e lo spazio occupato sono in **Più scelte**.
 - **Controlla i backup:** dopo ogni backup in una cartella, automatico o fatto a mano, su Android e nell’app per computer, Erevos lo rilegge dalla cartella: si apre con la sua password, ogni parte che nomina c’è, della sua dimensione, e due parti scelte a caso vengono lette per intero. Nella cartella di un’app cloud, forse quell’app sta ancora inviando il backup al suo server mentre Erevos lo legge: allora un controllo che non lo trova intero guarda di nuovo alcune volte nell’arco di circa quattro minuti. Dopo un backup fatto a mano, **Controlla di nuovo** sotto ciò che ha trovato il suo controllo guarda ancora una volta, finché il suo spazio resta aperto. Di un server guarda allora solo l’elenco: il backup e ogni parte che nomina ci sono, ognuno della dimensione con cui è stato inviato, quindi non si scarica nulla. **Controlla ora** scarica anche il backup più recente del server e dieci sue parti. Una parte mancante o danneggiata appare in rosso: fai un backup ora, poi controlla di nuovo. **Controllo completo della cartella** legge per intero ogni parte lì e la confronta con lo SHA-256 che il backup ha annotato per essa: qualche minuto con molti GB, e nulla lascia il telefono.
 - **Su un server:** il backup che va lì è sigillato con la sua password come gli altri, e quella password non lascia
   mai il telefono, quindi il server non può aprirlo. Il suo nome è casuale e il file sembra fatto di byte casuali, di
@@ -4888,6 +4893,10 @@ Per collegare un computer:
    file**, poi tocca **Collega**. Tutto qui: il telefono dà al computer ciò che gli serve tramite Nostr, cifrato
    end-to-end, il computer mostra al telefono il suo codice e i codici di sicurezza si confrontano da soli, quindi non
    scrivi né confronti nulla.
+   Per più sicurezza, attiva **Verifica con un codice di sicurezza** prima di **Collega**: entrambi gli schermi mostrano
+   allora un codice di quattro gruppi di cinque cifre, e il computer viene collegato solo quando tocchi **Coincidono** su
+   di esso; **Sono diversi** crea un nuovo codice. Un computer con un Erevos precedente resta in attesa: collegalo
+   nell’altro modo, sotto.
 3. Se Nostr non è raggiungibile, o il computer non può usare il server, lo dice. Lì tocca **Collega in un altro modo**:
    se chiede un server, quello di LPHL è già inserito, quindi tocca **Accedi con LPHL** per un token tutto del computer,
    o scrivi un altro server e il suo token. Dai un nome al dispositivo e tocca **Collega al mio telefono**: mostra allora
@@ -4899,6 +4908,10 @@ Per collegare un computer:
    collegano solo così, da dentro, con il codice completo.
 
 Le chat arrivano allora sul computer, e dopo di esse i messaggi scelti.
+
+Mentre **Dispositivi collegati** o le impostazioni di privacy e sicurezza vengono letti, una piccola rotella lo indica; se non si riesce a
+leggerli, lo dice, con **Riprova**, e mai le parole dell’errore stesso, che potrebbero nominare un file o
+un’impostazione.
 
 - **I messaggi** dei contatti arrivano a entrambi, e ognuno li conserva una volta: uno che arriva di nuovo entro 30
   giorni (fino a 2000 da un contatto) non viene conservato di nuovo, anche dopo che è scomparso o è stato eliminato lì.

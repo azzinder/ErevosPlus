@@ -683,7 +683,7 @@ ili udalji. Na Androidu, najbolje s LoRa radijem za svakog (pogledajte [Preko Lo
    Tamo se vide najviše dva; ostali u jednom redu koji otvara Izlete.
 2. Svako odmah dobije poziv, s ključem izleta, i dodirne **Idem**. Kome nedostaje neka od njegovih karata, kaže mu se
    da je preuzme.
-   Izlet tada na svakom telefonu kaže koliko je njegovih karata tu, da li je radio povezan i ima postavljenu regiju, i kada je telefon posljednji put pronašao gdje ste, da se ono što nedostaje vidi prije polaska.
+   **Spremno za polazak** ili **Još nije spremno** stoji iznad liste na svakom telefonu: karte izleta (nikad spremno dok neka nedostaje, još stiže ili je tu samo djelimično), gdje ste (pronađeno u zadnjih 15 minuta), radio ako je podešen (povezan, regija podešena), ko je unutra i kada se zadnji put neko čuo, **„Dobro sam“ s tajmerom**, i podsjetnik da napunite telefon i radio, čiju bateriju Erevos ne može pročitati.
 3. Napolju držite radio povezan. Gdje ste ide preko LoRa veze kad ste se pomjerili oko 100 metara, najviše svake dvije
    minute, i svakih šest minuta kad ostajete na mjestu, da bi ostali znali da ste tu; preko interneta svake minute, gdje
    ga ima. Izlet pokazuje svakog člana, koliko daleko i u kom pravcu, i na karti.
@@ -3513,6 +3513,11 @@ upišete.
 - **Kontakt:** dodirnite jedan da vidite sve o njemu. Dodirnite broj da ga pozovete{~, ili **SMS** pored njega da mu
   pišete u Erevosu}; dodirnite e-mail ili adresu da je otvorite. **Dodaj u favorite** na vrhu daje mu zvjezdicu, u
   Androidovim kontaktima, pa ga i aplikacija za telefon navodi među favoritima.
+- [+] **Na drugim mrežama:** na kontaktu, **Spoji njihov razgovor** pokazuje tvoje XMPP, Nostr i Matrix razgovore;
+  dodirni **To je ta osoba** na njihovom, i kartica ga pokazuje pod **Na drugim mrežama**, s **Poruka** da pišeš
+  tamo. Samo ti ih spajaš: Erevos to nikad ne radi zato što ime, fotografija ili broj izgledaju isto. Svaki razgovor
+  zadržava svoju mrežu i svoje ključeve, pa ih provjeri u tom razgovoru; ništa se ne šalje jednom mrežom za drugu.
+  **Nije** to poništava.
 - **Novi kontakt** i **Uredi:** ime i prezime, firma i radno mjesto, onoliko brojeva, e-mail adresa i adresa koliko
   vam treba, svaki sa svojom vrstom (**Mobilni**, **Kuća**, **Posao**, **Ostalo**), rođendan (dan/mjesec/godina, ili
   dan/mjesec) i bilješka. Novi kontakt čuva se **Samo na ovom telefonu** ili na nalogu s kojim telefon sinhronizuje
@@ -4058,7 +4063,7 @@ pokretanju. Ručno napravljena rezervna kopija ga takođe završava.
   njihov folder i dalje trebaju lozinke prostora da bi čitao razgovore.
 - **Šta zauzima prostor:** na Androidu, **Izmjeri** pod **Šta zauzima prostor** pokazuje koliko prostora Erevos zauzima na telefonu, po vrsti: {~Zbirka s fotografijama i datotekama|fotografije i datoteke} iz razgovora, glasovne poruke, historija razgovora, Tor i ostaci nedovršenih upisa. Svaka automatska rezervna kopija sadrži sve to, pa se tako vidi zašto je velika. Gledaju se samo imena i veličine datoteka, na telefonu, i ništa se ne šalje.
 - **Ostaci:** fotografije i datoteke koje više ne navodi nijedan razgovor{~, Zbirka|} ni uvoz, poput onih iz uvoza prekinutog na pola, ostaju na telefonu i u svakoj rezervnoj kopiji. Pod **Ostaci** upiši jedan po jedan, ili više odjednom odvojenih zarezom ili razmakom, PIN svakog svog skrivenog razgovora i lozinku svakog drugog prostora, pa dodirni **Pronađi ostatke**: Erevos čita koje datoteke navodi svako od njih i ovaj prostor, i pokazuje koliko ne navodi nijedno. **Obriši ih** ih briše, nakon još jedne potvrde. Mjesto koje tamo nisi otvorio gubi svoje fotografije i datoteke: prvo otvori sva. Datoteka upisana u posljednjem danu nikad se ne uzima{~, kao ni ono što je kamera snimila dok je Erevos bio zaključan, dok čeka svoj prostor}, a već napravljene rezervne kopije čuvaju sve. Prije nego što išta prebroji, pita jeste li upisali svaki PIN i lozinku: ne može znati imate li skrivene razgovore ili drugi prostor, pa pita svaki put, i ne broji ništa dok to ne kažete.
-- **Posljednja potvrđena rezervna kopija:** tamo gdje se mogu praviti automatske rezervne kopije, kartica na vrhu **Rezervnih kopija** kaže kada je napravljena najnovija za koju se zna da je tu i gdje, šta rezervna kopija sadrži, da li je starija nego što bi smjela biti i zašto posljednja nije uspjela, ako nije. **Proba vraćanja** traži lozinku automatskih rezervnih kopija, kao što bi je tražilo vraćanje, provjerava da je prava, zatim ponovo čita najnoviju rezervnu kopiju sa svakog mjesta i otvara je, kao **Provjeri sada**. Ništa od onoga što Erevos čuva se ne mijenja: saznajete da još znate lozinku i da se rezervna kopija otvara, prije dana kada vam zatreba.
+- **Posljednja potvrđena rezervna kopija:** tamo gdje se mogu praviti automatske rezervne kopije, kartica na vrhu **Rezervnih kopija** kaže kada je napravljena najnovija za koju se zna da je tu i gdje, šta rezervna kopija sadrži, da li je starija nego što bi smjela biti i zašto posljednja nije uspjela, ako nije. **Proba vraćanja** traži lozinku automatskih rezervnih kopija, kao što bi je tražilo vraćanje, provjerava da je prava, zatim ponovo čita najnoviju rezervnu kopiju sa svakog mjesta i otvara je, kao **Provjeri sada**. Ništa od onoga što Erevos čuva se ne mijenja: saznajete da još znate lozinku i da se rezervna kopija otvara, prije dana kada vam zatreba. Kartica kaže i da li je ta rezervna kopija pročitana nazad otkad je napravljena: ona koja postoji još nije ona za koju se zna da se otvara. **Napravi i provjeri sada** pravi jednu i čita je nazad; ono što je našla zadnja **Proba vraćanja** ostaje napisano. Druga mjesta za kopije i zauzet prostor su pod **Više izbora**.
 - **Provjera rezervnih kopija:** nakon svake kopije u mapu, automatske ili napravljene ručno, na Androidu i u aplikaciji za računar, Erevos je ponovo čita iz mape: otvara se svojom lozinkom, svaki dio koji navodi je tu, svoje veličine, a dva nasumično odabrana dijela čitaju se cijela. U mapi aplikacije u oblaku ta aplikacija možda još šalje kopiju na svoj server dok je Erevos čita: tada provjera koja je ne nađe cijelu pogleda ponovo nekoliko puta tijekom otprilike četiri minute. Nakon kopije napravljene ručno, **Provjeri ponovo** ispod onoga što je njena provjera našla pogleda još jednom, dok njen prostor ostaje otvoren. Na serveru tada gleda samo popis: kopija i svaki dio koji navodi su tu, svaki veličine s kojom je poslan, pa se ništa ne preuzima. **Provjeri sada** uz to preuzima najnoviju kopiju sa servera i deset njenih dijelova. Dio koji nedostaje ili je oštećen prikazuje se crveno: napravi kopiju sada, pa provjeri ponovo. **Potpuna provjera mape** čita cijeli svaki dio tamo i uspoređuje ga sa SHA-256 koji je kopija za njega zapisala: nekoliko minuta za mnogo GB, i ništa ne napušta telefon.
 - **Na serveru:** rezervna kopija koja ide tamo zapečaćena je svojom lozinkom kao i ostale, a ta lozinka nikad ne
   napušta telefon, pa je server ne može otvoriti. Ime joj je nasumično, a datoteka izgleda kao nasumični bajtovi,
@@ -4661,6 +4666,9 @@ Da povežete računar:
    dodirnite **Poveži**. To je sve: telefon daje računaru ono što mu treba preko Nostra, šifrovano od kraja do kraja,
    računar telefonu pokazuje vlastiti kod, a sigurnosni kodovi se upoređuju sami, pa vi ništa ne upisujete niti
    upoređujete.
+   Za više sigurnosti, uključite **Provjeri sigurnosnim kodom** prije **Poveži**: oba ekrana tada pokazuju kod od četiri
+   grupe po pet cifara, a računar se povezuje tek kad na njemu dodirnete **Podudaraju se**; **Razlikuju se** pravi novi
+   kod. Računar sa starijim Erevosom čeka: povežite ga na drugi način, ispod.
 3. Ako se Nostr ne može dosegnuti, ili računar ne može koristiti server, javlja to. Ondje dodirnite **Poveži
    drugačije**: ako traži server, LPHL-ov je već upisan, pa dodirnite **Prijava preko LPHL** za vlastiti token računara,
    ili upišite drugi server i njegov token. Dajte ime uređaju i dodirnite **Poveži s mojim telefonom**: tada prikazuje
@@ -4672,6 +4680,9 @@ Da povežete računar:
    se samo tako, iznutra, s punim kodom.
 
 Razgovori tada stižu na računar, a nakon njih i izabrane poruke.
+
+Dok se čitaju **Povezani uređaji** ili podešavanja privatnosti i sigurnosti, mali točak to pokazuje; ako se ne mogu pročitati, to piše, sa
+**Pokušajte ponovo**, i nikad riječi same greške, koje bi mogle imenovati datoteku ili podešavanje.
 
 - **Poruke** od kontakata stižu na oba, a svaki ih čuva jednom: poruka koja ponovo stigne u roku od 30 dana (do 2000
   od jednog kontakta) ne čuva se ponovo, čak ni nakon što je tamo nestala ili je obrisana. Za to svaki uređaj čuva,

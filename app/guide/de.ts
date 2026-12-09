@@ -750,7 +750,7 @@ LoRa-Funkgerät (siehe [Über LoRa-Funk](#lora)).
    Höchstens zwei stehen dort; die übrigen in einer Zeile, die Ausflüge öffnet.
 2. Jeder bekommt die Einladung sofort, mit dem Schlüssel des Ausflugs, und tippt **Ich bin dabei**. Wem eine seiner
    Karten fehlt, dem wird gesagt, sie zu holen.
-   Der Ausflug sagt dann auf jedem Telefon, wie viele seiner Karten dort sind, ob das Funkgerät verbunden und seine Region eingestellt ist und wann das Telefon zuletzt gefunden hat, wo du bist, damit sich vor dem Aufbruch zeigt, was fehlt.
+   **Bereit zum Aufbruch** oder **Noch nicht bereit** steht über einer Liste auf jedem Telefon: die Karten des Ausflugs (nie bereit, solange eine fehlt, noch kommt oder nur teilweise da ist), wo du bist (in den letzten 15 Minuten gefunden), das Funkgerät, wenn eins eingerichtet ist (verbunden, Region eingestellt), wer dabei ist und wann zuletzt jemand zu hören war, **„Mir geht's gut“ mit Zeitgeber** und der Hinweis, Telefon und Funkgerät zu laden, deren Akku Erevos nicht lesen kann.
 3. Draußen bleibt dein Funkgerät verbunden. Wo du bist, geht über LoRa, wenn du dich etwa 100 Meter bewegt hast,
    höchstens alle zwei Minuten, und alle sechs Minuten, wenn du an einer Stelle bleibst, damit die anderen wissen, dass
    du da bist; übers Internet jede Minute, wo es welches gibt. Der Ausflug zeigt jedes Mitglied, wie weit und in welcher
@@ -3897,6 +3897,11 @@ Sperre von Erevos öffnet: mit Passwort, sobald du es eingibst.
   **SMS** daneben, um ihr in Erevos zu schreiben}; tippe auf eine E-Mail-Adresse oder eine Adresse, um sie zu öffnen.
   **Zu Favoriten hinzufügen** oben gibt ihm einen Stern, in den Kontakten von Android, sodass auch die Telefon-App ihn
   unter den Favoriten aufführt.
+- [+] **In anderen Netzen:** bei einem Kontakt zeigt **Einen Chat von ihnen verbinden** deine XMPP-, Nostr- und
+  Matrix-Chats; tippe bei ihrem auf **Das sind sie**, und die Karte zeigt ihn unter **In anderen Netzen**, mit
+  **Nachricht**, um dort zu schreiben. Nur du verbindest sie: Erevos tut es nie, weil ein Name, ein Foto oder eine
+  Nummer gleich aussieht. Jeder Chat behält sein Netz und seine Schlüssel, prüfe sie also in diesem Chat; nichts geht
+  über ein Netz für ein anderes. **Nicht sie** hebt es auf.
 - **Neuer Kontakt** und **Bearbeiten:** Vor- und Nachname, Firma und Position, so viele Nummern, E-Mail-Adressen und
   Adressen, wie du brauchst, jede mit ihrer Art (**Mobil**, **Privat**, **Geschäftlich**, **Andere**), ein Geburtstag
   (Tag/Monat/Jahr oder Tag/Monat) und eine Notiz. Ein neuer Kontakt wird **Nur auf diesem Telefon** gespeichert oder in
@@ -4500,7 +4505,7 @@ Startbildschirm **Die Wiederherstellung wurde nicht fertig**: Stelle dasselbe Ba
   brauchen. Wer ihren Ordner öffnet, braucht trotzdem die Passwörter der Bereiche, um die Chats zu lesen.
 - **Was Platz belegt:** Unter Android zeigt **Messen** bei **Was Platz belegt**, wie viel Platz Erevos auf dem Telefon belegt, nach Art: {~die Sammlung mit den|die} Fotos und Dateien der Chats, Sprachnachrichten, Chatverlauf, Tor und Reste unvollendeter Schreibvorgänge. Jedes automatische Backup enthält all das, so sieht man, warum eines groß ist. Nur Namen und Größen der Dateien werden angesehen, auf dem Telefon, und nichts wird gesendet.
 - **Reste:** Fotos und Dateien, die kein Chat{~, keine Sammlung} und kein Import mehr nennt, etwa die eines mittendrin abgebrochenen Imports, bleiben auf dem Telefon und in jedem Backup. Gib unter **Reste** einzeln, oder mehrere auf einmal durch Komma oder Leerzeichen getrennt, die PIN jedes deiner versteckten Chats und das Passwort jedes anderen Bereichs ein und tippe auf **Reste suchen**: Erevos liest, welche Dateien jeder davon und dieser Bereich nennen, und zeigt, wie viel keiner nennt. **Sie löschen** löscht diese, nachdem du es noch einmal bestätigt hast. Ein Ort, den du dort nicht geöffnet hast, verliert seine Fotos und Dateien: Öffne zuerst alle. Eine am letzten Tag geschriebene Datei wird nie erfasst{~, auch nicht, was die Kamera bei gesperrtem Erevos aufgenommen hat, solange es auf seinen Bereich wartet}, und bereits erstellte Backups behalten alles. Bevor es etwas zählt, fragt es, ob du jede PIN und jedes Passwort eingegeben hast: Es kann nicht wissen, ob du versteckte Chats oder einen anderen Bereich hast, also fragt es jedes Mal und zählt nichts, bevor du es sagst.
-- **Das letzte bestätigte Backup:** Wo automatische Backups möglich sind, sagt die Karte ganz oben in **Backups**, wann das neueste, von dem bekannt ist, dass es da ist, gemacht wurde und wo, was ein Backup enthält, ob es älter ist, als es sein sollte, und warum das letzte fehlgeschlagen ist, falls es das ist. **Wiederherstellungstest** fragt nach dem Passwort der automatischen Backups, wie es eine Wiederherstellung täte, prüft, ob es das richtige ist, liest dann das neueste Backup von jedem Ort zurück und öffnet es, wie **Jetzt prüfen**. Nichts von dem, was Erevos aufbewahrt, ändert sich: Du erfährst, dass du das Passwort noch kennst und dass sich das Backup öffnen lässt, bevor der Tag kommt, an dem du es brauchst.
+- **Das letzte bestätigte Backup:** Wo automatische Backups möglich sind, sagt die Karte ganz oben in **Backups**, wann das neueste, von dem bekannt ist, dass es da ist, gemacht wurde und wo, was ein Backup enthält, ob es älter ist, als es sein sollte, und warum das letzte fehlgeschlagen ist, falls es das ist. **Wiederherstellungstest** fragt nach dem Passwort der automatischen Backups, wie es eine Wiederherstellung täte, prüft, ob es das richtige ist, liest dann das neueste Backup von jedem Ort zurück und öffnet es, wie **Jetzt prüfen**. Nichts von dem, was Erevos aufbewahrt, ändert sich: Du erfährst, dass du das Passwort noch kennst und dass sich das Backup öffnen lässt, bevor der Tag kommt, an dem du es brauchst. Die Karte sagt auch, ob diese Sicherung seit ihrer Erstellung zurückgelesen wurde: Eine, die da ist, ist noch keine, von der man weiß, dass sie sich öffnet. **Jetzt sichern und prüfen** macht eine und liest sie zurück; was der letzte **Wiederherstellungstest** fand, bleibt stehen. Andere Orte für Sicherungen und der belegte Platz sind unter **Mehr Optionen**.
 - **Backups prüfen:** Nach jedem Backup in einen Ordner, automatisch oder von Hand, auf Android und in der Desktop-App, liest Erevos es aus dem Ordner zurück: Es öffnet sich mit seinem Passwort, jeder Teil, den es nennt, ist da, in seiner Größe, und zwei zufällig gewählte Teile werden ganz gelesen. Im Ordner einer Cloud-App schickt diese App das Backup vielleicht noch an ihren Server, während Erevos es liest: Dann schaut eine Prüfung, die es nicht ganz findet, innerhalb von etwa vier Minuten noch ein paar Mal nach. Nach einem von Hand gemachten Backup schaut **Erneut prüfen** unter dem, was seine Prüfung gefunden hat, noch einmal nach, solange sein Bereich offen bleibt. Von einem Server sieht es dann nur die Liste an: Das Backup und jeder Teil, den es nennt, sind da, jeweils in der Größe, mit der sie gesendet wurden, also wird nichts heruntergeladen. **Jetzt prüfen** lädt außerdem das neueste Backup des Servers und zehn seiner Teile herunter. Ein fehlender oder beschädigter Teil erscheint rot: Mach jetzt ein Backup und prüfe dann erneut. **Ordner vollständig prüfen** liest jeden Teil dort ganz und vergleicht ihn mit dem SHA-256, den das Backup für ihn festgehalten hat: einige Minuten bei vielen GB, und nichts verlässt das Telefon.
 - **Auf einem Server:** Das Backup, das dorthin geht, ist wie die anderen mit seinem Passwort versiegelt, und dieses
   Passwort verlässt nie das Telefon, also kann der Server es nicht öffnen. Sein Name ist zufällig und die Datei sieht
@@ -5153,6 +5158,10 @@ So verknüpfst du einen Computer:
    und Dateien**, und tippe dann auf **Verknüpfen**. Das ist alles: Das Telefon gibt dem Computer über Nostr,
    Ende-zu-Ende-verschlüsselt, was er braucht, der Computer zeigt dem Telefon seinen eigenen Code, und die
    Sicherheitscodes werden von selbst verglichen. Du tippst und vergleichst also nichts.
+   Für mehr Sicherheit schalte vor **Verknüpfen** **Mit Sicherheitscode prüfen** ein: Dann zeigen beide Bildschirme einen
+   Code aus vier Gruppen von fünf Ziffern, und der Computer wird erst verbunden, wenn du dort auf **Stimmen überein**
+   tippst; **Stimmen nicht überein** macht einen neuen Code. Ein Computer mit älterem Erevos wartet weiter: Verbinde ihn
+   auf die andere Art, unten.
 3. Ist Nostr nicht erreichbar oder kann der Computer den Server nicht nutzen, sagt er es. Tippe dort auf **Anders
    verknüpfen**: Wenn nach einem Server gefragt wird, ist der von LPHL schon eingetragen. Tippe auf **Mit LPHL
    anmelden** für ein eigenes Token des Computers, oder trage einen anderen Server und sein Token ein. Benenne das Gerät
@@ -5165,6 +5174,10 @@ So verknüpfst du einen Computer:
    gegangen. Versteckte Chats werden nur so verknüpft, von innen, mit dem vollständigen Code.
 
 Die Chats kommen dann auf den Computer, und nach ihnen die gewählten Nachrichten.
+
+Während **Verknüpfte Geräte** oder die Einstellungen zu Datenschutz und Sicherheit gelesen werden, zeigt ein kleines Rad das an; kann es nicht gelesen
+werden, steht das dort, mit **Erneut versuchen**, und nie die Worte des Fehlers selbst, die eine Datei oder Einstellung
+nennen könnten.
 
 - **Nachrichten** von Kontakten kommen auf beide, und jedes bewahrt sie einmal auf: Eine, die innerhalb von 30 Tagen
   erneut kommt (bis zu 2000 von einem Kontakt), wird nicht noch einmal aufbewahrt, auch nachdem sie dort verschwunden

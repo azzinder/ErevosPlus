@@ -664,7 +664,7 @@ or far. On Android, best with a LoRa radio each (see [Over a LoRa radio](#lora))
    Two at most show there; the rest in one line that opens Outings.
 2. Each gets the invite at once, with the outing's key, and taps **I'm in**. Whoever lacks one of its maps is told to
    get it.
-   The outing then says, on each phone, how many of its maps are there, whether the radio is linked with its region set, and when the phone last found where you are, so what is missing shows before you leave.
+   **Ready to go** or **Not ready yet** heads one list on each phone: the outing's maps (never ready while one is missing, coming or there only in part), where you are (found in the last 15 minutes), the radio if one is set up (linked, its region set), who is in and when someone was last heard, **I'm fine on a timer**, and a word to charge the phone and the radio, which Erevos cannot read.
 3. Out there, keep your radio linked. Where you are goes over LoRa when you have moved some 100 metres, at most every
    two minutes, and every six minutes when you stay put, so the others know you are there; through the internet each
    minute where there is any. The outing shows each member, how far and which way, and on the map.
@@ -3429,6 +3429,11 @@ password, once you type it.
 - **A contact:** tap one to see all of it. Tap a number to call it{~, or **SMS** beside it to write to it in Erevos};
   tap an email or an address to open it. **Add to favourites** at the top gives it a star, in Android's contacts,
   so the phone app lists it among the favourites too.
+- [+] **On other networks:** on a contact, **Join a chat of theirs** lists your XMPP, Nostr and Matrix chats; tap
+  **This is them** on theirs, and the card shows it under **On other networks**, with **Message** to write there.
+  Only you join them: Erevos never does it because a name, a photo or a number looks the same. Each chat keeps its
+  own network and its own keys, so check them in that chat; nothing is sent on one network for another. **Not them**
+  undoes it.
 - **New contact** and **Edit:** first and last name, company and job title, as many numbers, emails and addresses
   as you need, each with its kind (**Mobile**, **Home**, **Work**, **Other**), a birthday (day/month/year, or
   day/month) and a note. A new contact is kept **On this phone only**, or in an account the phone syncs contacts
@@ -3944,7 +3949,7 @@ backup again (one tap opens Backups). **Not now** says it again at the next star
   folder still needs the spaces' passwords to read the chats.
 - **What takes room:** on Android, **Measure** under **What takes room** shows how much room Erevos takes on the phone, by kind: {~the Collection with |}the chats' photos and files, voice messages, chat history, Tor, and what writes that did not end left over. Each automatic backup holds it all, so this tells why one is large. Only the files' names and sizes are looked at, on the phone, and nothing is sent.
 - **Leftovers:** photos and files no chat{~, Collection|} or import names any more, as those of an import that stopped in its middle, stay on the phone and in every backup. Under **Leftovers**, type one at a time, or several at once separated by commas or spaces, the PIN of each of your hidden chats and the password of any other space, then tap **Find leftovers**: Erevos reads which files each of them and this space name, and shows how much none of them names. **Delete them** deletes those, after you say so once more. A place you did not open there loses its photos and files: open every one first. A file written in the last day is never taken{~, nor what the camera took with Erevos locked while it waits for its space}, and backups already made keep everything. Before it counts anything it asks whether you typed every PIN and password: it cannot tell whether you have hidden chats or another space, so it asks each time, and counts nothing until you say so.
-- **The last confirmed backup:** where automatic backups can be made, the card at the top of **Backups** says when the newest one known to be there was made and where, what a backup holds, whether it is older than it should be, and why the last one failed, if it did. **Restore test** asks for the password of automatic backups, as a restore would, checks it is the right one, then reads the newest backup back from each place and opens it, as **Check now** does. Nothing Erevos keeps changes: it tells you that you still know the password and that the backup opens, before the day you need it.
+- **The last confirmed backup:** where automatic backups can be made, the card at the top of **Backups** says when the newest one known to be there was made and where, what a backup holds, whether it is older than it should be, and why the last one failed, if it did. **Restore test** asks for the password of automatic backups, as a restore would, checks it is the right one, then reads the newest backup back from each place and opens it, as **Check now** does. Nothing Erevos keeps changes: it tells you that you still know the password and that the backup opens, before the day you need it. The card also says whether that backup was read back since it was made: one that is there is not yet one known to open. **Back up and check now** makes one and reads it back; what the last **Restore test** found stays said. Other places backups go to, and what takes room, are under **More choices**.
 - **Check the backups:** after each backup into a folder, automatic or made by hand, on Android and in the desktop app, Erevos reads it back from the folder: it opens with its password, every part it names is there, of its size, and two parts picked at random are read through. In a cloud app's folder, that app may still be sending the backup to its server as Erevos reads it: then a check that does not find it whole looks again a few times over about four minutes. After a backup made by hand, **Check again** under what its check found looks once more, while its space stays open. Of a server it then only looks at the listing: the backup and every part it names are there, each of the size it was sent with, so nothing is downloaded. **Check now** also downloads the server’s newest backup and ten of its parts. A part missing or damaged shows in red: back up now, then check again. **Full check of the folder** reads every part there through and compares it with the SHA-256 the backup wrote down for it: a few minutes for many GB, and nothing leaves the phone.
 - **On a server:** the backup sent there is sealed with its password like the others, and that password never leaves
   the phone, so the server cannot open it. Its name is random and the file looks like random bytes, of one of a few
@@ -4514,6 +4519,9 @@ To link a computer:
    **Link**. That is all: the phone gives the computer what it needs through Nostr, end-to-end encrypted, and the
    computer shows its own code to the phone and the safety codes are compared on their own, so nothing is typed or
    compared by you.
+   For more safety, turn on **Check with a safety code** before **Link**: both screens then show a code of four groups
+   of five digits, and the computer is linked only once you tap **They match** on it; **They differ** makes a new code. A
+   computer with an older Erevos waits on: link it the other way, below.
 3. If Nostr cannot be reached, or the computer cannot use the server, it says so. Tap **Link another way** there: if it
    asks for a server, LPHL's is filled in, so tap **Sign in with LPHL** for a token of the computer's own, or type
    another server and its token. Name the device and tap **Link to my phone**: it then shows a larger QR code. Scan it
@@ -4524,6 +4532,9 @@ To link a computer:
    inside them, with the full code.
 
 The chats then come to the computer, and after them the messages chosen.
+
+While **Linked devices** or the privacy and security settings are read, a small wheel says so; should it not be read, it says so, with **Try
+again**, and never the error's own words, which could name a file or a setting.
 
 - **Messages** from contacts come to both, and each keeps them once: one that comes again within 30 days (up to 2000
   from one contact) is not kept again, even after it disappeared or was deleted there. For that each keeps, for 30

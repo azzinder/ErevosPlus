@@ -709,7 +709,7 @@ una radio LoRa](#lora)).
    Ahí se ven dos como mucho; las demás, en una línea que abre Salidas.
 2. Cada uno recibe la invitación al momento, con la clave de la salida, y toca **Me apunto**. A quien le falta uno de
    sus mapas se le dice que lo obtenga.
-   La salida dice entonces, en cada teléfono, cuántos de sus mapas hay, si la radio está conectada con su región configurada y cuándo encontró el teléfono por última vez dónde estás, para que lo que falta se vea antes de salir.
+   **Listo para salir** o **Aún no está listo** encabeza una lista en cada teléfono: los mapas de la salida (nunca listo mientras falte uno, siga llegando o esté solo en parte), dónde estás (encontrado en los últimos 15 minutos), la radio si hay una configurada (vinculada, con región), quién está dentro y cuándo se supo de alguien por última vez, **«Estoy bien» con temporizador**, y un aviso para cargar el teléfono y la radio, cuya batería Erevos no puede leer.
 3. Allí fuera, mantén tu radio conectada. Dónde estás va por LoRa cuando te has movido unos 100 metros, como mucho cada
    dos minutos, y cada seis minutos cuando te quedas en un sitio, para que los demás sepan que estás ahí; por internet
    cada minuto, donde lo haya. La salida muestra a cada miembro, a qué distancia y hacia dónde, y en el mapa.
@@ -3689,6 +3689,10 @@ los abre tras el bloqueo de Erevos: con contraseña, en cuanto la escribes.
 - **Un contacto:** toca uno para verlo entero. Toca un número para llamarlo{~, o **SMS** a su lado para escribirle en
   Erevos}; toca un email o una dirección para abrirlo. **Añadir a favoritos** arriba le da una estrella, en los contactos
   de Android, para que la app de teléfono también lo liste entre los favoritos.
+- [+] **En otras redes:** en un contacto, **Unir un chat suyo** muestra tus chats de XMPP, Nostr y Matrix; toca
+  **Es esta persona** en el suyo, y la ficha lo muestra en **En otras redes**, con **Mensaje** para escribir allí.
+  Solo tú los unes: Erevos nunca lo hace porque un nombre, una foto o un número parezcan iguales. Cada chat conserva
+  su red y sus claves, así que compruébalas en ese chat; nada se envía por una red para otra. **No es** lo deshace.
 - **Contacto nuevo** y **Editar:** nombre y apellidos, empresa y cargo, tantos números, emails y direcciones como
   necesites, cada uno con su tipo (**Móvil**, **Casa**, **Trabajo**, **Otro**), un cumpleaños (día/mes/año, o
   día/mes) y una nota. Un contacto nuevo se guarda **Solo en este teléfono**, o en una cuenta con la que el teléfono
@@ -4250,7 +4254,7 @@ vuelve a decir en el siguiente inicio. Una copia hecha a mano también lo termin
   su carpeta sigue necesitando las contraseñas de los espacios para leer los chats.
 - **Qué ocupa espacio:** en Android, **Medir** en **Qué ocupa espacio** muestra cuánto espacio ocupa Erevos en el teléfono, por tipo: {~la Colección con |}las fotos y archivos de los chats, los mensajes de voz, el historial de chats, Tor y los restos de escrituras que no terminaron. Cada copia automática lo contiene todo, así se ve por qué una es grande. Solo se miran los nombres y tamaños de los archivos, en el teléfono, y no se envía nada.
 - **Restos:** las fotos y archivos que ya ningún chat{~, Colección ni| ni} importación nombra, como los de una importación que se cortó a medias, se quedan en el teléfono y en cada copia. En **Restos**, escribe uno a uno, o varios a la vez separados por comas o espacios, el PIN de cada uno de tus chats ocultos y la contraseña de cualquier otro espacio, y toca **Buscar restos**: Erevos lee qué archivos nombra cada uno y este espacio, y muestra cuánto no nombra ninguno. **Borrarlos** los borra, después de que lo confirmes una vez más. Un lugar que no abriste allí pierde sus fotos y archivos: abre todos primero. Un archivo escrito en el último día nunca se toma{~, ni lo que la cámara tomó con Erevos bloqueado mientras espera a su espacio}, y las copias ya hechas lo conservan todo. Antes de contar nada pregunta si escribiste cada PIN y contraseña: no puede saber si tienes chats ocultos u otro espacio, así que pregunta cada vez, y no cuenta nada hasta que lo digas.
-- **La última copia confirmada:** donde se pueden hacer copias automáticas, la tarjeta de arriba del todo en **Copias de seguridad** dice cuándo se hizo la más reciente que se sabe que está ahí y dónde, qué contiene una copia, si es más antigua de lo que debería y por qué falló la última, si falló. **Prueba de restauración** pide la contraseña de las copias automáticas, como lo haría una restauración, comprueba que es la correcta y luego vuelve a leer la copia más reciente de cada lugar y la abre, como **Comprobar ahora**. Nada de lo que Erevos guarda cambia: te dice que aún sabes la contraseña y que la copia se abre, antes del día en que la necesites.
+- **La última copia confirmada:** donde se pueden hacer copias automáticas, la tarjeta de arriba del todo en **Copias de seguridad** dice cuándo se hizo la más reciente que se sabe que está ahí y dónde, qué contiene una copia, si es más antigua de lo que debería y por qué falló la última, si falló. **Prueba de restauración** pide la contraseña de las copias automáticas, como lo haría una restauración, comprueba que es la correcta y luego vuelve a leer la copia más reciente de cada lugar y la abre, como **Comprobar ahora**. Nada de lo que Erevos guarda cambia: te dice que aún sabes la contraseña y que la copia se abre, antes del día en que la necesites. La tarjeta también dice si esa copia se leyó de nuevo desde que se hizo: una que está ahí aún no es una que se sepa que se abre. **Copiar y comprobar ahora** hace una y la lee de nuevo; lo que halló la última **Prueba de restauración** sigue dicho. Los otros lugares de las copias y el espacio ocupado están en **Más opciones**.
 - **Comprobar las copias:** tras cada copia en una carpeta, automática o hecha a mano, en Android y en la app de escritorio, Erevos la vuelve a leer de la carpeta: se abre con su contraseña, cada parte que nombra está ahí, con su tamaño, y dos partes elegidas al azar se leen enteras. En la carpeta de una app en la nube, puede que esa app todavía esté enviando la copia a su servidor mientras Erevos la lee: entonces una comprobación que no la encuentra entera vuelve a mirar unas cuantas veces durante unos cuatro minutos. Tras una copia hecha a mano, **Comprobar de nuevo** bajo lo que halló su comprobación vuelve a mirar una vez más, mientras su espacio siga abierto. De un servidor solo mira entonces la lista: la copia y cada parte que nombra están ahí, cada una con el tamaño con que se envió, así que no se descarga nada. **Comprobar ahora** además descarga la copia más reciente del servidor y diez de sus partes. Una parte que falta o está dañada se ve en rojo: haz una copia ahora y vuelve a comprobar. **Comprobación completa de la carpeta** lee entera cada parte de ahí y la compara con el SHA-256 que la copia anotó para ella: unos minutos con muchos GB, y nada sale del teléfono.
 - **En un servidor:** la copia que va allí está sellada con su contraseña como las demás, y esa contraseña nunca sale
   del teléfono, así que el servidor no puede abrirla. Su nombre es aleatorio y el archivo parece bytes aleatorios, de
@@ -4872,6 +4876,10 @@ Para vincular un ordenador:
    archivos**, y toca **Vincular**. Eso es todo: el teléfono da al ordenador lo que necesita a través de Nostr, cifrado
    de extremo a extremo, el ordenador muestra al teléfono su propio código y los códigos de seguridad se comparan solos,
    así que tú no escribes ni comparas nada.
+   Para más seguridad, activa **Comprobar con un código de seguridad** antes de **Vincular**: las dos pantallas muestran
+   entonces un código de cuatro grupos de cinco cifras, y el ordenador se vincula solo cuando tocas **Coinciden** en él;
+   **No coinciden** crea un código nuevo. Un ordenador con un Erevos anterior sigue esperando: vincúlalo de la otra
+   forma, abajo.
 3. Si no se llega a Nostr, o el ordenador no puede usar el servidor, lo dice. Toca ahí **Vincular de otra forma**: si pide
    un servidor, el de LPHL ya viene rellenado, así que toca **Iniciar sesión con LPHL** para un token propio del
    ordenador, o escribe otro servidor y su token. Ponle nombre al dispositivo y toca **Vincular a mi teléfono**: entonces
@@ -4883,6 +4891,9 @@ Para vincular un ordenador:
    desde dentro, con el código completo.
 
 Los chats llegan entonces al ordenador, y tras ellos los mensajes elegidos.
+
+Mientras se leen **Dispositivos vinculados** o los ajustes de privacidad y seguridad, una pequeña rueda lo indica; si no se pueden leer, lo
+dice, con **Volver a intentarlo**, y nunca las palabras del propio error, que podrían nombrar un archivo o un ajuste.
 
 - **Los mensajes** de los contactos llegan a los dos, y cada uno los guarda una vez: uno que vuelve a llegar en 30 días
   (hasta 2000 de un mismo contacto) no se vuelve a guardar, aunque haya desaparecido o se haya eliminado ahí. Para eso

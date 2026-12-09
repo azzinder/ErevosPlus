@@ -711,7 +711,7 @@ LoRa](#lora)).
    Ali aparecem no máximo duas; as demais numa linha que abre Saídas.
 2. Cada um recebe o convite na hora, com a chave da saída, e toca em **Eu vou**. Quem não tem um dos mapas dela é
    avisado para baixá-lo.
-   A saída diz então, em cada celular, quantos dos seus mapas estão nele, se o rádio está conectado com a região definida e quando o celular encontrou pela última vez onde você está, para que o que falta apareça antes de sair.
+   **Pronto para sair** ou **Ainda não está pronto** encabeça uma lista em cada celular: os mapas da saída (nunca pronto enquanto faltar um, ainda estiver chegando ou só em parte), onde você está (encontrado nos últimos 15 minutos), o rádio se houver um (conectado, região definida), quem está dentro e quando se teve notícia de alguém, **«Estou bem» com temporizador**, e um lembrete para carregar o celular e o rádio, cuja bateria o Erevos não consegue ler.
 3. Lá fora, mantenha o seu rádio conectado. Onde você está vai por LoRa quando você se moveu uns 100 metros, no máximo a
    cada dois minutos, e a cada seis minutos quando você fica parado, para que os outros saibam que você está lá; pela
    internet a cada minuto, onde houver. A saída mostra cada membro, a que distância e para que lado, e no mapa.
@@ -3669,6 +3669,11 @@ Erevos: com uma senha, depois de você digitá-la.
 - **Um contato:** toque num para ver tudo dele. Toque num número para ligar{~, ou em **SMS** ao lado dele para escrever
   para ele no Erevos}; toque num e-mail ou num endereço para abri-lo. **Adicionar aos favoritos** no topo dá a ele uma
   estrela, nos contatos do Android, para que o app de telefone também o liste entre os favoritos.
+- [+] **Em outras redes:** em um contato, **Juntar uma conversa dela** mostra suas conversas de XMPP, Nostr e Matrix;
+  toque em **É essa pessoa** na dela, e o cartão a mostra em **Em outras redes**, com **Mensagem** para escrever lá.
+  Só você as junta: o Erevos nunca faz isso porque um nome, uma foto ou um número parecem iguais. Cada conversa
+  mantém a sua rede e as suas chaves, então confira-as nessa conversa; nada é enviado por uma rede para outra.
+  **Não é** desfaz.
 - **Novo contato** e **Editar:** nome e sobrenome, empresa e cargo, quantos números, e-mails e endereços você
   precisar, cada um com o seu tipo (**Celular**, **Casa**, **Trabalho**, **Outro**), um aniversário (dia/mês/ano, ou
   dia/mês) e uma nota. Um contato novo fica guardado **Só neste celular**, ou numa conta com a qual o celular
@@ -4229,7 +4234,7 @@ terminou**: restaure o mesmo backup de novo (um toque abre Backups). **Agora nã
   pasta deles ainda precisa das senhas dos espaços para ler as conversas.
 - **O que ocupa espaço:** no Android, **Medir** em **O que ocupa espaço** mostra quanto espaço o Erevos ocupa no telefone, por tipo: {~a Coleção com |}as fotos e ficheiros das conversas, as mensagens de voz, o histórico das conversas, o Tor e os restos de escritas que não terminaram. Cada cópia automática contém tudo isto, assim vê-se porque é grande. Só se olham os nomes e tamanhos dos ficheiros, no telefone, e nada é enviado.
 - **Restos:** fotos e ficheiros que já nenhuma conversa{~, Coleção|} ou importação nomeia, como os de uma importação que parou a meio, ficam no telefone e em cada cópia. Em **Restos**, escreve um de cada vez, ou vários de uma vez separados por vírgulas ou espaços, o PIN de cada uma das tuas conversas ocultas e a palavra-passe de qualquer outro espaço, e toca em **Procurar restos**: o Erevos lê que ficheiros cada um deles e este espaço nomeiam, e mostra quanto nenhum nomeia. **Apagá-los** apaga-os, depois de confirmares mais uma vez. Um lugar que não abriste ali perde as suas fotos e ficheiros: abre todos primeiro. Um ficheiro escrito no último dia nunca é tomado{~, nem o que a câmera capturou com o Erevos bloqueado enquanto espera pelo seu espaço}, e as cópias já feitas guardam tudo. Antes de contar qualquer coisa, pergunta se você digitou cada PIN e senha: não pode saber se você tem conversas ocultas ou outro espaço, então pergunta toda vez, e não conta nada até você dizer.
-- **O último backup confirmado:** onde backups automáticos podem ser feitos, o cartão no topo de **Backups** diz quando foi feito o mais recente que se sabe estar lá e onde, o que um backup contém, se ele é mais antigo do que deveria e por que o último falhou, se falhou. **Teste de restauração** pede a senha dos backups automáticos, como uma restauração pediria, verifica se é a certa, depois lê de volta o backup mais recente de cada lugar e o abre, como **Verificar agora**. Nada do que o Erevos guarda muda: você fica sabendo que ainda lembra a senha e que o backup abre, antes do dia em que precisar dele.
+- **O último backup confirmado:** onde backups automáticos podem ser feitos, o cartão no topo de **Backups** diz quando foi feito o mais recente que se sabe estar lá e onde, o que um backup contém, se ele é mais antigo do que deveria e por que o último falhou, se falhou. **Teste de restauração** pede a senha dos backups automáticos, como uma restauração pediria, verifica se é a certa, depois lê de volta o backup mais recente de cada lugar e o abre, como **Verificar agora**. Nada do que o Erevos guarda muda: você fica sabendo que ainda lembra a senha e que o backup abre, antes do dia em que precisar dele. O cartão também diz se esse backup foi lido de volta desde que foi feito: um que está lá ainda não é um que se sabe que abre. **Fazer backup e conferir agora** faz um e o lê de volta; o que o último **Teste de restauração** encontrou continua dito. Os outros lugares dos backups e o espaço ocupado ficam em **Mais opções**.
 - **Verificar as cópias:** depois de cada cópia numa pasta, automática ou feita à mão, no Android e na app para computador, o Erevos volta a lê-la da pasta: abre com a sua palavra-passe, cada parte que nomeia está lá, com o seu tamanho, e duas partes escolhidas ao acaso são lidas por inteiro. Na pasta de um app de nuvem, esse app pode ainda estar a enviar a cópia para o seu servidor enquanto o Erevos a lê: então uma verificação que não a encontra inteira volta a olhar algumas vezes ao longo de cerca de quatro minutos. Depois de uma cópia feita à mão, **Verificar de novo** por baixo do que a sua verificação encontrou volta a olhar mais uma vez, enquanto o seu espaço se mantiver aberto. De um servidor só olha então para a lista: a cópia e cada parte que nomeia estão lá, cada uma com o tamanho com que foi enviada, por isso nada é descarregado. **Verificar agora** descarrega também a cópia mais recente do servidor e dez das suas partes. Uma parte em falta ou danificada aparece a vermelho: faz uma cópia agora e verifica de novo. **Verificação completa da pasta** lê por inteiro cada parte lá e compara-a com o SHA-256 que a cópia anotou para ela: alguns minutos com muitos GB, e nada sai do telefone.
 - **Num servidor:** o backup que vai para lá é selado com a senha dele como os outros, e essa senha nunca sai do
   celular, então o servidor não consegue abri-lo. O nome é aleatório e o arquivo parece bytes aleatórios, de um entre
@@ -4846,6 +4851,10 @@ Para conectar um computador:
    também**, depois toque em **Conectar**. É só isso: o celular dá ao computador o que ele precisa pelo Nostr,
    criptografado de ponta a ponta, o computador mostra ao celular o próprio código e os códigos de segurança são
    comparados sozinhos, então você não digita nem compara nada.
+   Para mais segurança, ative **Conferir com um código de segurança** antes de **Conectar**: as duas telas mostram então
+   um código de quatro grupos de cinco dígitos, e o computador só é vinculado quando você toca em **São iguais** nele;
+   **São diferentes** cria um código novo. Um computador com um Erevos anterior fica esperando: vincule-o do outro
+   jeito, abaixo.
 3. Se o Nostr não puder ser alcançado, ou o computador não puder usar o servidor, ele avisa. Ali toque em **Conectar de
    outro jeito**: se ele pedir um servidor, o do LPHL já vem preenchido, então toque em **Entrar com LPHL** para um token
    próprio do computador, ou digite outro servidor e o token dele. Dê um nome ao dispositivo e toque em **Conectar ao meu
@@ -4857,6 +4866,9 @@ Para conectar um computador:
    assim, por dentro delas, com o código completo.
 
 Então as conversas chegam ao computador, e depois delas as mensagens escolhidas.
+
+Enquanto **Dispositivos conectados** ou as configurações de privacidade e segurança são lidos, uma pequena roda mostra isso; se não der para ler, ele
+diz, com **Tentar de novo**, e nunca as palavras do próprio erro, que poderiam citar um arquivo ou uma configuração.
 
 - **Mensagens** dos contatos chegam aos dois, e cada um as guarda uma vez: uma que chega de novo dentro de 30 dias
   (até 2000 de um contato) não é guardada de novo, mesmo depois de ter desaparecido ou sido apagada ali. Para isso

@@ -741,7 +741,7 @@ SOS, textes courts, et un mot quand quelqu’un se perd ou s’éloigne. Sur And
    Deux au plus y figurent ; les autres tiennent en une ligne qui ouvre Sorties.
 2. Chacun reçoit l’invitation aussitôt, avec la clé de la sortie, et touche **J'en suis**. Celui à qui manque une de
    ses cartes est invité à la récupérer.
-   La sortie dit alors, sur chaque téléphone, combien de ses cartes y sont, si la radio est reliée avec sa région configurée, et quand le téléphone a trouvé où tu es pour la dernière fois, pour que ce qui manque se voie avant de partir.
+   **Prêt à partir** ou **Pas encore prêt** coiffe une liste sur chaque téléphone : les cartes de la sortie (jamais prêt tant qu’il en manque une, qu’elle arrive encore ou n’est là qu’en partie), où tu es (trouvé dans les 15 dernières minutes), la radio s’il y en a une (liée, région réglée), qui est dedans et quand on a eu des nouvelles de quelqu’un, **« Je vais bien » avec minuteur**, et un mot pour charger le téléphone et la radio, dont Erevos ne peut lire la batterie.
 3. Là-bas, garde ta radio reliée. Où tu es part par LoRa quand tu as bougé d’une centaine de mètres, au plus toutes les
    deux minutes, et toutes les six minutes quand tu restes sur place, pour que les autres sachent que tu es là ; par
    internet chaque minute, là où il y en a. La sortie montre chaque membre, à quelle distance et dans quelle direction,
@@ -3859,6 +3859,11 @@ derrière le verrou d’Erevos : avec un mot de passe, une fois que tu l’as ta
 - **Un contact :** appuie sur l’un pour tout voir. Appuie sur un numéro pour l’appeler{~, ou sur **SMS** à côté pour lui
   écrire dans Erevos} ; appuie sur un e-mail ou une adresse pour l’ouvrir. **Ajouter aux favoris** en haut lui donne une
   étoile, dans les contacts d’Android, si bien que l’app de téléphone le liste aussi parmi les favoris.
+- [+] **Sur d’autres réseaux :** sur un contact, **Joindre une de ses discussions** montre vos discussions XMPP, Nostr
+  et Matrix ; touchez **C’est bien elle** sur la sienne, et la fiche la montre sous **Sur d’autres réseaux**, avec
+  **Message** pour y écrire. Vous seul les joignez : Erevos ne le fait jamais parce qu’un nom, une photo ou un numéro
+  se ressemblent. Chaque discussion garde son réseau et ses clés, vérifiez-les donc dans cette discussion ; rien
+  n’est envoyé sur un réseau pour un autre. **Pas elle** l’annule.
 - **Nouveau contact** et **Modifier** : prénom et nom, entreprise et poste, autant de numéros, d’e-mails et d’adresses
   qu’il te faut, chacun avec son type (**Mobile**, **Domicile**, **Travail**, **Autre**), un anniversaire
   (jour/mois/année, ou jour/mois) et une note. Un nouveau contact est gardé **Seulement sur ce téléphone**, ou dans un
@@ -4461,7 +4466,7 @@ jours. Pas sur un appareil lié.
   chaque fois. Celui qui ouvre leur dossier a quand même besoin des mots de passe des espaces pour lire les discussions.
 - **Ce qui prend de la place :** sur Android, **Mesurer** sous **Ce qui prend de la place** montre la place qu’Erevos prend sur le téléphone, par type : {~la Collection avec |}les photos et fichiers des discussions, les messages vocaux, l’historique des discussions, Tor et les restes d’écritures inachevées. Chaque sauvegarde automatique contient tout cela, on voit ainsi pourquoi elle est grosse. Seuls les noms et tailles des fichiers sont regardés, sur le téléphone, et rien n’est envoyé.
 - **Restes :** les photos et fichiers qu’aucune discussion{~, Collection|} ou importation ne nomme plus, comme ceux d’une importation interrompue, restent sur le téléphone et dans chaque sauvegarde. Sous **Restes**, tape un à un, ou plusieurs ensemble séparés par des virgules ou des espaces, le PIN de chacune de tes discussions cachées et le mot de passe de tout autre espace, puis touche **Chercher les restes** : Erevos lit quels fichiers chacun d’eux et cet espace nomment, et montre combien aucun ne nomme. **Les supprimer** les supprime, après une confirmation de plus. Un lieu que tu n’as pas ouvert là perd ses photos et fichiers : ouvre-les tous d’abord. Un fichier écrit le dernier jour n’est jamais pris{~, pas plus que ce que l’appareil photo a pris quand Erevos était verrouillé, tant que cela attend son espace}, et les sauvegardes déjà faites gardent tout. Avant de compter quoi que ce soit, il demande si vous avez saisi chaque PIN et mot de passe : il ne peut pas savoir si vous avez des discussions masquées ou un autre espace, donc il le demande à chaque fois, et ne compte rien avant que vous le disiez.
-- **La dernière sauvegarde confirmée :** là où des sauvegardes automatiques peuvent se faire, la carte tout en haut de **Sauvegardes** dit quand la plus récente dont on sait qu’elle est là a été faite et où, ce que contient une sauvegarde, si elle est plus ancienne qu’elle ne devrait, et pourquoi la dernière a échoué, si c’est le cas. **Test de restauration** demande le mot de passe des sauvegardes automatiques, comme le ferait une restauration, vérifie que c’est le bon, puis relit la sauvegarde la plus récente à chaque endroit et l’ouvre, comme **Vérifier maintenant**. Rien de ce qu’Erevos garde ne change : tu sais ainsi que tu connais encore le mot de passe et que la sauvegarde s’ouvre, avant le jour où tu en auras besoin.
+- **La dernière sauvegarde confirmée :** là où des sauvegardes automatiques peuvent se faire, la carte tout en haut de **Sauvegardes** dit quand la plus récente dont on sait qu’elle est là a été faite et où, ce que contient une sauvegarde, si elle est plus ancienne qu’elle ne devrait, et pourquoi la dernière a échoué, si c’est le cas. **Test de restauration** demande le mot de passe des sauvegardes automatiques, comme le ferait une restauration, vérifie que c’est le bon, puis relit la sauvegarde la plus récente à chaque endroit et l’ouvre, comme **Vérifier maintenant**. Rien de ce qu’Erevos garde ne change : tu sais ainsi que tu connais encore le mot de passe et que la sauvegarde s’ouvre, avant le jour où tu en auras besoin. La carte dit aussi si cette sauvegarde a été relue depuis sa création : une qui est là n’est pas encore une dont on sait qu’elle s’ouvre. **Sauvegarder et vérifier maintenant** en fait une et la relit ; ce que le dernier **Test de restauration** a trouvé reste affiché. Les autres lieux des sauvegardes et la place prise sont sous **Plus de choix**.
 - **Vérifier les sauvegardes :** après chaque sauvegarde dans un dossier, automatique ou faite à la main, sur Android et dans l’app de bureau, Erevos la relit depuis le dossier : elle s’ouvre avec son mot de passe, chaque partie qu’elle nomme est là, à sa taille, et deux parties prises au hasard sont lues en entier. Dans le dossier d’une app cloud, cette app est peut-être encore en train d’envoyer la sauvegarde à son serveur pendant qu’Erevos la lit : une vérification qui ne la trouve pas entière regarde alors encore quelques fois pendant environ quatre minutes. Après une sauvegarde faite à la main, **Vérifier à nouveau** sous ce que sa vérification a trouvé regarde encore une fois, tant que son espace reste ouvert. D’un serveur, il ne regarde alors que la liste : la sauvegarde et chaque partie qu’elle nomme sont là, chacune à la taille avec laquelle elle a été envoyée, donc rien n’est téléchargé. **Vérifier maintenant** télécharge en plus la dernière sauvegarde du serveur et dix de ses parties. Une partie manquante ou endommagée s’affiche en rouge : fais une sauvegarde maintenant, puis vérifie à nouveau. **Vérification complète du dossier** lit en entier chaque partie qui s’y trouve et la compare avec le SHA-256 que la sauvegarde a noté pour elle : quelques minutes pour beaucoup de Go, et rien ne quitte le téléphone.
 - **Sur un serveur :** la sauvegarde envoyée là-bas est scellée avec son mot de passe comme les autres, et ce mot de
   passe ne quitte jamais le téléphone, donc le serveur ne peut pas l’ouvrir. Son nom est aléatoire et le fichier
@@ -5131,6 +5136,10 @@ Pour associer un ordinateur :
    fichiers aussi**, puis appuie sur **Associer**. C’est tout : le téléphone donne à l’ordinateur ce qu’il lui faut via
    Nostr, chiffré de bout en bout, l’ordinateur montre au téléphone son propre code et les codes de sécurité se
    comparent d’eux-mêmes, donc tu ne saisis ni ne compares rien.
+   Pour plus de sécurité, active **Vérifier avec un code de sécurité** avant **Associer** : les deux écrans montrent alors un
+   code de quatre groupes de cinq chiffres, et l’ordinateur n’est lié qu’une fois que tu touches **Ils correspondent**
+   dessus ; **Ils sont différents** crée un nouveau code. Un ordinateur avec un Erevos plus ancien attend : lie-le de
+   l’autre façon, plus bas.
 3. Si Nostr est injoignable, ou si l’ordinateur ne peut pas utiliser le serveur, il le dit. Appuie là-bas sur **Associer
    autrement** : s’il demande un serveur, celui de LPHL est déjà rempli, appuie donc sur **Se connecter avec LPHL** pour
    un jeton propre à l’ordinateur, ou tape un autre serveur et son jeton. Nomme l’appareil et appuie sur **Associer à mon
@@ -5142,6 +5151,9 @@ Pour associer un ordinateur :
    parvenu. Les discussions masquées ne s’associent que de cette façon, de l’intérieur, avec le code complet.
 
 Les discussions arrivent alors sur l’ordinateur, et après elles les messages choisis.
+
+Pendant la lecture de **Appareils associés** ou des réglages de confidentialité et sécurité, une petite roue l’indique ; si la lecture échoue, c’est
+dit, avec **Réessayer**, et jamais les mots de l’erreur elle-même, qui pourraient nommer un fichier ou un réglage.
 
 - Les **messages** des contacts arrivent sur les deux, et chacun ne les garde qu’une fois : un message qui arrive de
   nouveau dans les 30 jours (jusqu’à 2000 d’un même contact) n’est pas gardé de nouveau, même après avoir disparu ou

@@ -12,6 +12,19 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **One card for a person** (#141, Erevos+): on a contact, **Join a chat of theirs** joins their XMPP, Nostr or Matrix chat to
+  the card, by hand only, never by a name, photo or number that looks the same; the card lists them under **On other
+  networks** with **Message**, each on its own network with its own keys.
+- **Ready to go?** (#142): an outing shows one list on each phone, the maps, where you are, the radio, who is in, the
+  last heard, I'm fine on a timer and the batteries, under **Ready to go** or **Not ready yet**; never ready with a map
+  missing.
+- **A clearer Backups card** (#143): it says apart whether the newest backup was read back since it was made and
+  whether its password was tried (the last **Restore test** is kept), with **Back up and check now**; other places and
+  the room taken are under **More choices**.
+- **Reading, and not read** (#144): **Linked devices** and the privacy and security settings show a small wheel while
+  they are read, and if they cannot be, say so with **Try again**, never the error's own words, in place of a blank screen.
+- **Check with a safety code** (#140): linking a computer with the small QR code, the phone can ask for the code to be
+  compared on both screens, and the computer is linked only once **They match** is tapped on it. Off unless chosen.
 - **Quick commands** (#145, part Π): **/** in an empty message bar lists **/location**, **/reminder**, **/poll**,
   **/outing** and **/disappear**, in the app's language or in English; a tap opens what it names, and nothing is sent.
 - **Chat over the video** (#145, part Ξ): in a video call with a contact, **Chat** lays the chat over their picture,
