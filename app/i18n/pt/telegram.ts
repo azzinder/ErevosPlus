@@ -132,7 +132,6 @@ export const telegramText: Record<string, string> = {
   "Groups in common: {n}": "Grupos em comum: {n}",
   "Members: {n}": "Membros: {n}",
   "Mute notifications": "Silenciar notificações",
-  "Mark as read": "Marcar como lida",
   "Mark as unread": "Marcar como não lida",
   "Telegram changes the folder on all your devices.": "O Telegram altera a pasta em todos os teus dispositivos.",
   "Delete messages automatically": "Apagar mensagens automaticamente",

@@ -132,7 +132,6 @@ export const telegramText: Record<string, string> = {
   "Groups in common: {n}": "Κοινές ομάδες: {n}",
   "Members: {n}": "Μέλη: {n}",
   "Mute notifications": "Σίγαση ειδοποιήσεων",
-  "Mark as read": "Σήμανση ως διαβασμένο",
   "Mark as unread": "Σήμανση ως μη διαβασμένο",
   "Telegram changes the folder on all your devices.": "Το Telegram αλλάζει τον φάκελο σε όλες τις συσκευές σου.",
   "Delete messages automatically": "Αυτόματη διαγραφή μηνυμάτων",

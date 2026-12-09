@@ -132,7 +132,6 @@ export const telegramText: Record<string, string> = {
   "Groups in common: {n}": "Zajedničke grupe: {n}",
   "Members: {n}": "Članovi: {n}",
   "Mute notifications": "Utišaj obavijesti",
-  "Mark as read": "Označi kao pročitano",
   "Mark as unread": "Označi kao nepročitano",
   "Telegram changes the folder on all your devices.": "Telegram mijenja mapu na svim tvojim uređajima.",
   "Delete messages automatically": "Automatski briši poruke",

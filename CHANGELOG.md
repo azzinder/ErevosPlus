@@ -12,6 +12,19 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Swipe to read, and lifted messages** (#145, part Θ1-Θ3): on the home screen, swipe a chat with unread messages to
+  the right to mark it read, as opening it would, once its **Undo** has gone (from the screen's left edge the swipe
+  still changes the tab); such a chat glows softly in
+  the list, and one archived with a swipe dissolves. Holding a message down lifts it out of the chat, larger, over a
+  dimmed (in a browser, blurred) chat, with the reactions above it and its menu below on glass. The **+** panel is
+  glass with lit tiles that rise in, and sending a photo or file counts **Encrypting and sending… %** (through Nostr,
+  **Encrypting… %** first).
+- **A deeper, brighter look** (#145, part Η): the greeting is large and fades into the accent; under it, tiles:
+  **Unread** in a lit ring, **Reminder**, and **Ways** with a dot that glows for each way that works. While you share
+  where you are, a dark pill at the top says so. Under glass, cards are deep glass with edges lit from the top left, your
+  messages shine in the accent with a soft shadow of its colour, and theirs are glass. **Silk** gains soft northern
+  lights and a fine film grain; a contact's picture has a halo of light, breathing during a call; the password screen
+  has a sphere of light behind the mark; the chosen tab in the bars glows.
 - **Easier to read** (#145): the paler words, the time and the delivery word under a message, labels and hints, now
   read clearly on every style and look, light or dark, on glass too. At night the glass is a dark grey instead of
   near-black, which is gentler on the eyes.

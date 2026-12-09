@@ -26,7 +26,7 @@ import { usePublicFeed } from '../components/public-feed';
 import { useBackdropSpec } from '../components/backdrop';
 import { BottomBar, SideRail } from '../components/bottom-bar';
 import { ChatView } from './chat';
-import { PinnedFaces, SummaryCards } from '../components/home-top';
+import { GradientWords, LiveIsland, PinnedFaces, SummaryCards } from '../components/home-top';
 import { LockSign, ShortcutTile } from '../components/shortcut-tile';
 import { BAR_ROOM, SPLIT_WIDTH, listWidth } from '../lib/bottom-bar';
 import { greeting, splitPinned } from '../lib/home-summary';
@@ -35,7 +35,7 @@ import { SmsActions, type SmsTarget } from '../components/sms-actions';
 import { SmsHome } from '../components/sms-home';
 import { SwipeTabs } from '../components/swipe-tabs';
 import { Button, Chip, font, fontStyle, Input, Row, Sheet, Text } from '../components/ui';
-import { UndoBar } from '../components/undo-bar';
+import { offerUndo, UndoBar, UNDO_SHOWS } from '../components/undo-bar';
 import { ask } from '../lib/alert';
 import { canGroup, canNostrChat, canPublicGroup, hasCore } from '../lib/core';
 import { againNote, copyNote, linkedRole } from '../lib/devices';
@@ -50,7 +50,7 @@ import { loadNotice, onNotice, shownRelease, type Told } from '../lib/release-no
 import { MSG_SERVICES, SERVICE_NAMES } from '../lib/messenger';
 import { facebookWay, messengerNow, msgCaseOnly, msgMessengerWay, onMessengerChange, openFacebook, openMessengerCase } from '../lib/messenger-store';
 import { buildInbox, filterInbox, groupRows, inboxParts, matrixInboxRows, mergeRows, msgInboxRows, nostrInboxRows, rowOn, showsIn, shownName, tabUnread, telegramInboxRows, tgFolderOf, xmppInboxRows, type InboxGroup, type InboxRow, type InboxShow, type InboxSms } from '../lib/inbox';
-import { askReadAll, toReadIn } from '../lib/read-all';
+import { askReadAll, readAll as readRows, toRead, toReadIn } from '../lib/read-all';
 import { moduleOn, onModulesChange, useModules, type Module } from '../lib/modules';
 import { arrangeServices, hideService, inAllMessages, moveService, startOn, startPart, useServiceOrder } from '../lib/service-order';
 import { matrixLearnJoins, matrixNow, onMatrixChange } from '../lib/matrix-store';
@@ -864,18 +864,23 @@ function Home() {
   const waysShown = waysNow(waysRead?.input ?? NO_INPUT, waysWaiting);
   // Until the ways were read once, no dot: one drawn from nothing would say the relay is off.
   const shownWays = waysRead ? waysShown.ways.filter((way) => way.id !== 'tor') : [];
+  // The tiles at the top (#139, #145 Η): not before the first chat, nor while searching or in the archive.
+  const tilesOn = messagesOn && (everyRow?.length ?? 0) > 0 && !query.trim() && !archiveOn && show !== 'public';
+  // With the tiles there, the Ways are one of them, and the line under the greeting gives way.
+  const waysInTiles = tilesOn && relay === 'ready' && shownWays.length > 0;
   // In a word after it, whether messages go, wait or have no way (lib/ways.ts), once read.
   const waysLabel = waysRead ? `${t('Ways')}, ${waysShown.word}, ${waysShown.lead} ${waysShown.waiting}` : t('Ways');
 
   // The bar at the top, with the name and its buttons, stays where it is while the list scrolls (#12).
   const topBar = (
+    <>
+    {erevosOn ? <LiveIsland /> : null}
     <View style={styles.topBar}>
       {/* A greeting by the hour and what it is (#139); Phone, Contacts and the Collection are in the bar at the foot. */}
-      <View style={styles.brand}>
-        <View style={{ flexShrink: 1 }}>
-          <Text variant="title" numberOfLines={1}>
-            {t(greeting(new Date(now).getHours()))}
-          </Text>
+      <View style={[styles.brand, { flex: 1, minWidth: 0 }]}>
+        {/* As wide as the bar leaves it, so a long greeting is fitted to that room (#145 Η). */}
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <GradientWords words={t(greeting(new Date(now).getHours()))} size={wide ? 40 : 34} />
           <Text variant="caption" tone="muted" numberOfLines={1}>
             {t('Your summary for today')}
           </Text>
@@ -898,6 +903,7 @@ function Home() {
         </IconButton>
       </View>
     </View>
+    </>
   );
 
   // The services: one button, which opens them all in a window (components/services.tsx), so
@@ -930,6 +936,30 @@ function Home() {
   // The search and the Ways stay under the top bar with the services while the list scrolls (as
   // the services do): a search or another way out is a tap away from anywhere in the list.
   const outingsShown = useOutingsShown();
+  // A chat swiped to the right is marked read only once its Undo has gone (#145 Θ1, ρ1): reading it
+  // is what opening it does (the other side may be told, timed messages start), so it can be taken
+  // back until then. One swiped again while it waits is left as it is.
+  const readLater = useRef(new Map<string, ReturnType<typeof setTimeout>>());
+  function swipeRead(item: InboxRow) {
+    const key = item.identity;
+    if (readLater.current.has(key)) return;
+    const go = setTimeout(() => {
+      readLater.current.delete(key);
+      void readRows([item], { sms: smsListed.current, onOwnRead: () => reload.current() }).then(
+        () => reload.current(),
+        () => undefined,
+      );
+    }, UNDO_SHOWS * 1000);
+    readLater.current.set(key, go);
+    offerUndo({
+      text: t('Marked read in a moment, as if you opened it.'),
+      undo: () => {
+        clearTimeout(go);
+        readLater.current.delete(key);
+      },
+    });
+  }
+
   const pinned = messagesOn || erevosOn ? (
     <View style={styles.pinned}>
       {messagesOn ? (
@@ -961,6 +991,8 @@ function Home() {
               messages go, wait or have no way; and how many of the space's own messages wait to go.
               Before, it says what the relay still needs. */}
           {relay === 'ready' ? (
+            // With the tiles there, the Ways are one of them, and this line gives way (#145 Η).
+            waysInTiles ? null : (
             <Pressable
               onPress={() => router.push('/ways')}
               accessibilityRole="button"
@@ -1000,6 +1032,7 @@ function Home() {
                 </View>
               ) : null}
             </Pressable>
+            )
           ) : relay === 'unknown' ? (
             // Not read yet: the line's place is kept, and it says nothing it does not know.
             <View style={[styles.status, styles.statusUnknown]} accessible={false} importantForAccessibility="no-hide-descendants">
@@ -1046,9 +1079,18 @@ function Home() {
     <View style={styles.headerBlock}>
       {/* What is not read and the reminder, then the pinned chats as faces (#139). */}
       {/* Not before the first chat: the first home says what to do then. */}
-      {messagesOn && (everyRow?.length ?? 0) > 0 && !query.trim() && !archiveOn && show !== 'public' ? (
+      {tilesOn ? (
         <Rise index={0} on={rise}>
-          <SummaryCards rows={shown} notes={erevosOn ? notes : []} now={now} unreadOnly={unreadOnly} onUnread={() => setUnreadOnly(!unreadOnly)} onRemind={() => setReminding(true)} />
+          <SummaryCards
+            rows={shown}
+            notes={erevosOn ? notes : []}
+            now={now}
+            unreadOnly={unreadOnly}
+            onUnread={() => setUnreadOnly(!unreadOnly)}
+            onRemind={() => setReminding(true)}
+            ways={relay === 'ready' ? shownWays : []}
+            waiting={waysWaiting}
+          />
         </Rise>
       ) : null}
       {facesOn && (everyRow?.length ?? 0) > 0 ? (
@@ -1142,6 +1184,7 @@ function Home() {
                   archived={archiveOn}
                   onMute={canNotifyChats ? () => muteRow(item, listPlace, 'space', () => reload.current()) : null}
                   onArchive={() => archiveSwiped(listPlace, item)}
+                  onRead={toRead([item]).length > 0 ? () => swipeRead(item) : null}
                 >
                   <ChatRow row={item} now={now} online={allOnline.has(item.identity)} onLong={() => setChatTarget(item)} onOpen={openOf(item)} />
                 </SwipeRow>
