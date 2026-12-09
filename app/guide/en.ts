@@ -166,6 +166,16 @@ and a contact's chat opens beside the list instead of over it; from 1280 points 
 
 **Rows, messages and +:** a chat with unread messages glows softly in the list. With **Motion effects** on, one archived with a swipe fades away, and a message you hold down lifts out of the chat: the chat behind dims (and blurs in a browser), the reactions come above it and what you can do below, on glass. The panel under **+** is glass too, and while a photo or a file is made ready, the line above the bar counts how much is encrypted.
 
+**Search with filters:** tap the search at the top of the home screen and chips show under it: **Photos**, **Links**, **Voice messages** and **Files**, **In which chat**, **From whom**, and how far back (**Today**, **Last 7 days**, **Last 30 days**, **Last year**). With a kind chosen you need not type: every message of that kind is found. The words you look for are lit in each message found, photos found show as a grid, and a tap opens the chat at that message. The search runs on this device only: nothing of it goes to a server.
+
+**Threads and answers:** under a message answered, a pill says how many answers its thread has, with the faces of those who wrote them; tap it to open the thread. In a thread, **To the message ↑** goes back to its first message in the whole chat, and the field says **Answer in the thread…**. In a message that answers another, the ↑ beside the quote goes up to that one and lights it for a moment. Scrolled up while messages come, the arrow down counts them: **↓ 3 new messages**. In a group, two people typing are named both, with their faces.
+
+**When a message does not go:** if a text cannot go and cannot wait either, its words come back in the field, and a soft strip over the message bar says **Not sent: the words are back in the field**, with why. **Try again** sends it once more; **Change the words** puts you in the field to fix them; **✕** hides the strip. When the server cannot be reached for a while, a strip over the bar of a chat says you can write as usual: texts go by the ways that still take them, and photos, files and voice messages wait here, encrypted, and go by themselves once the server answers; or, when nothing takes messages, that what you send waits here, encrypted. **✕** hides it until it says something else. Not in hidden chats.
+
+**Empty screens:** a chat with no messages yet shows what it keeps in a soft halo, with **Say hello 👋** to send a first word in one tap; home with no chats has **Add a contact**.
+
+**A contact's details on a phone:** under their face, round buttons: **Call**, **Video**, **Mute chat**, **Search** and **Rename** (tap the face for a picture). Under them, tabs **Photos**, **Files**, **Voice messages** and **Links**, each with how many the chat holds, open the chat's media on that kind.
+
 **Pinned and archived:** hold any chat down on the home screen, a contact's or a group's{~, |}{+on Matrix, XMPP, Nostr or
 SMS}{-{~or an SMS conversation}}, for **Pin to the top**, **Archive** and, on Android, **Mute this chat**. At most 10 chats stay pinned. An
 archived chat leaves the list until a new message comes from it; tap **Archived** at the top to see what you archived,{~
@@ -352,7 +362,7 @@ carries them only sealed.
   down.}
 - **Read with a swipe:** on the home screen, swipe a chat with unread messages to the right, away from the screen's left
   edge, and it is marked read once **Undo** goes, as opening it would: the other side may be told
-  you read it, and timed messages start. From the left edge the swipe still changes the tab.
+  you read it, and timed messages start. From the left edge the swipe still changes the tab. A chat with nothing to read swiped the same way is marked **not read**, with a dot, on this device only: the other side is not told. Opening it from the list, or a new message, takes the dot away; swiping it again does too.
 
 ### Settings
 

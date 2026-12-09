@@ -179,6 +179,16 @@ message vocal bougent pendant la lecture, une lumière lente tourne autour du mi
 
 **Lignes, messages et + :** une discussion avec des messages non lus brille doucement dans la liste. Avec les **Effets de mouvement** activés, celle que tu archives d’un balayage s’efface, et un message que tu maintiens appuyé se soulève de la discussion : la discussion derrière s’assombrit (et se floute dans un navigateur), les réactions viennent au-dessus et ce que tu peux faire en dessous, sur du verre. Le panneau sous **+** est en verre lui aussi, et pendant qu’une photo ou un fichier se prépare, la ligne au-dessus de la barre compte la part chiffrée.
 
+**Recherche avec filtres :** touche la recherche en haut de l’écran d’accueil et des puces apparaissent dessous : **Photos**, **Liens**, **Messages vocaux** et **Fichiers**, **Dans quelle discussion**, **De qui**, et jusqu’à quand (**Aujourd’hui**, **7 derniers jours**, **30 derniers jours**, **Dernière année**). Avec un type choisi, inutile de taper : tous les messages de ce type sont trouvés. Les mots cherchés sont mis en lumière dans chaque message trouvé, les photos trouvées s’affichent en grille, et un toucher ouvre la discussion à ce message. La recherche se fait sur cet appareil seulement : rien n’en part vers un serveur.
+
+**Fils et réponses :** sous un message auquel on a répondu, une pastille dit combien de réponses a son fil, avec les visages de ceux qui les ont écrites ; touche-la pour ouvrir le fil. Dans un fil, **Au message ↑** ramène à son premier message dans toute la discussion, et le champ dit **Répondre dans le fil…**. Dans un message qui répond à un autre, la ↑ près de la citation remonte à celui-ci et l’éclaire un instant. Remonté pendant que des messages arrivent, la flèche vers le bas les compte : **↓ 3 nouveaux messages**. Dans un groupe, deux personnes qui écrivent sont nommées toutes deux, avec leurs visages.
+
+**Quand un message ne part pas :** si un texte ne peut ni partir ni attendre, ses mots reviennent dans le champ, et une bande douce au-dessus de la barre de message dit **Non envoyé : le texte est revenu dans le champ**, avec la raison. **Réessayer** l’envoie encore une fois ; **Modifier le texte** vous place dans le champ pour le corriger ; **✕** masque la bande. Quand le serveur ne répond pas pendant un moment, une bande au-dessus de la barre d’une discussion dit que vous pouvez écrire comme d’habitude : les textes passent par les chemins qui les prennent encore, et les photos, fichiers et messages vocaux attendent ici, chiffrés, et partent d’eux-mêmes dès que le serveur répond ; ou, quand rien ne prend les messages, que ce que vous envoyez attend ici, chiffré. **✕** la masque jusqu’à ce qu’elle dise autre chose. Pas dans les discussions cachées.
+
+**Écrans vides :** une discussion sans message montre ce qu’elle garde dans un halo doux, avec **Dire bonjour 👋** pour envoyer un premier mot d’un toucher ; l’accueil sans discussion a **Ajouter un contact**.
+
+**Les détails d’un contact sur le téléphone :** sous son visage, des boutons ronds : **Appeler**, **Vidéo**, **Sourdine**, **Rechercher** et **Renommer** (touchez le visage pour une image). Dessous, les onglets **Photos**, **Fichiers**, **Messages vocaux** et **Liens**, chacun avec son nombre, ouvrent les médias de la discussion sur ce type.
+
 **Épinglées et archivées :** garde le doigt sur n’importe quelle discussion de l’écran d’accueil, d’un contact ou d’un
 groupe{~, |}{+sur Matrix, XMPP, Nostr ou en SMS}{-{~ou d’une conversation SMS}}, pour **Épingler en haut**, **Archiver** et, sur Android, **Mettre cette
 discussion en sourdine**. Au plus 10 discussions restent épinglées. Une discussion archivée quitte la liste jusqu’à ce
@@ -392,7 +402,7 @@ appareils, chiffrées de bout en bout entre eux comme tes discussions : le serve
   ou se supprime par un appui long.}
 - **Lu d’un balayage :** sur l’écran d’accueil, balaie vers la droite une discussion avec des messages non lus, loin du
   bord gauche de l’écran, et elle est marquée comme lue une fois **Annuler** parti, comme en l’ouvrant : l’autre côté
-  peut apprendre que tu l’as lue, et les messages minutés démarrent. Depuis le bord gauche, le balayage change toujours d’onglet.
+  peut apprendre que tu l’as lue, et les messages minutés démarrent. Depuis le bord gauche, le balayage change toujours d’onglet. Une discussion sans rien à lire, avec le même glissement, est marquée **non lue**, avec un point, sur cet appareil seulement : l’autre côté n’en sait rien. L’ouvrir depuis la liste, ou un nouveau message, enlève le point ; un nouveau glissement aussi.
 
 ### Réglages
 

@@ -12,6 +12,24 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **A contact's details on a phone** (#145, part Θ5): round **Call**, **Video**, **Mute chat**, **Search** and **Rename**,
+  then tabs **Photos**, **Files**, **Voice messages** and **Links** with their counts, each opening the chat's media there.
+- **Empty screens** (#145, part Θ6): an empty chat shows a soft halo and **Say hello 👋**; home with no chats has
+  **Add a contact**.
+- **Mark as not read** (#145): on the home screen, swipe a chat with nothing to read to the right to mark it not read,
+  with a dot, on this device only: the other side is not told. Opening it from the list, a new message or another swipe
+  takes the dot away.
+- **When a message does not go** (#145, part Μ): a text that can neither go nor wait comes back in the field with a
+  soft strip over the message bar, **Not sent: the words are back in the field**, why, **Try again** and **Change the
+  words**, in place of a note that went by itself. While the server cannot be reached for a while, a strip over a chat's
+  bar says you can write as usual, and what waits here, encrypted, until it answers. Not in hidden chats.
+- **Threads and answers** (#145, part Ι): a message answered shows how many answers with the faces of who wrote them;
+  a quote's ↑ goes up to the message it answers and lights it; a thread has **To the message ↑** and **Answer in the
+  thread…**; scrolled up, **↓ N new messages** counts what came; in a group, two typing are named both, with faces.
+- **Search with filters** (#145, part Κ): under the home screen's search, chips narrow it to **Photos**, **Links**,
+  **Voice messages** or **Files**, to one chat, to who wrote, and to today, the last 7 or 30 days or the last year. With
+  a kind chosen, every message of that kind is found without typing. The words found are lit, with the words around
+  them, and photos found show as a grid. All of it on this device only.
 - **Swipe to read, and lifted messages** (#145, part Θ1-Θ3): on the home screen, swipe a chat with unread messages to
   the right to mark it read, as opening it would, once its **Undo** has gone (from the screen's left edge the swipe
   still changes the tab); such a chat glows softly in

@@ -58,6 +58,7 @@ import { saveFile, saveText } from '../lib/save-file';
 import { chatText, exportAsked, exportName, importedWritten } from '../lib/chat-export';
 import { note as noteLog } from '../lib/debug-log';
 import { FileViewer, openRefWith, shownOf, useShownPhotos } from '../components/attachment';
+import { useGoesShown } from '../components/goes-banner';
 import { ComposerPanel, DraftComposer, IconButton, useDraft, type ComposerTile, type ComposerWay, type SendWay } from '../components/composer';
 import { ConnectPicker, useCanConnect } from '../components/connect-picker';
 import { KeyboardAwareScrollView, KeyboardPaddedView } from '../components/keyboard';
@@ -83,7 +84,7 @@ import { useDirectNow } from '../components/mode-picker';
 import { CollectionSign, PhoneSign, ShortcutTile, VideoSign } from '../components/shortcut-tile';
 import { Halo } from '../components/halo';
 import { AVATAR_COLORS, AVATAR_SIGNS, KeyFace } from '../components/key-face';
-import { ThreadArrows, useThreadAway } from '../components/thread-arrows';
+import { ThreadArrows, useThreadAway, useFreshAway } from '../components/thread-arrows';
 import { ThreadFollow } from '../lib/thread-follow';
 import { Button, Chip, Field, Input, Page, Row, Sheet, Text, TextButton } from '../components/ui';
 import { TorSwitch } from '../components/tor-switch';
@@ -93,7 +94,7 @@ import { MessageMenu, type MenuAction } from '../components/message-menu';
 import { deleteSms, maySendSms, sendSmsAgain, SmsForward, useChatSms } from '../components/sms-message';
 import { UndoBar } from '../components/undo-bar';
 import { SwipeBack } from '../components/swipe-back';
-import { Pinned } from '../components/message-parts';
+import { Pinned, ThreadTop } from '../components/message-parts';
 import { PLAYS_LAST, StickerPicker } from '../components/stickers';
 import { LiveCard } from '../components/live-card';
 import { PlaceSheet } from '../components/place-sheet';
@@ -106,7 +107,9 @@ import { TranslateSheet } from '../components/translate-sheet';
 import { canWriteOut } from '../lib/speech';
 import { canTranslate } from '../lib/translate';
 import { languageOf } from '../lib/translate-ways';
-import { acts, checkedChoices, choose as chooseOption, contentOf, editableWords, joinedText, placeWords, pollWords, pollOpen, previewAfterEdit, stillEditable, threadRoots, threadSizes, withoutPreview, type Carried, type Content, type Place, type Poll } from '../lib/chat-parts';
+import { whatGoes } from '../lib/ways';
+import { useWays } from '../lib/ways-read';
+import { acts, checkedChoices, choose as chooseOption, contentOf, editableWords, joinedText, placeWords, pollWords, pollOpen, previewAfterEdit, stillEditable, threadRoots, threadSizes, threadWriters, withoutPreview, type Carried, type Content, type Place, type Poll } from '../lib/chat-parts';
 import { cardWords } from '../lib/card-share';
 import { firstLink, fitPreview, previewWay } from '../lib/link-preview';
 import { CAN_PREVIEW, makePreview } from '../lib/make-preview';
@@ -143,7 +146,7 @@ import { mediaText, SOURCE_LABELS } from '../lib/imports';
 import { packMeta, sharable, shareSize, takeAskToShare } from '../lib/chat-share';
 import { failed as buzzFailed } from '../lib/haptics';
 import { beginShare, driveShares, dropReady, onShares, packCame, readyShare, roundsCame, shareLines, sharingNow, stopShare, takePack, takingCame, type ReadyShare, type ShareWay } from '../lib/share-rounds';
-import { chatMediaSoon, dayKey, daysOf, IMPORTED_TAG, importedTag, soundEnding, type MediaItem } from '../lib/chat-media';
+import { chatMediaSoon, dayKey, daysOf, IMPORTED_TAG, importedTag, soundEnding, type MediaItem, type MediaKind } from '../lib/chat-media';
 import { ChatMedia, DayCalendar } from '../components/chat-media';
 import { ChatActions, useArrangedChats } from '../components/chat-actions';
 import { ChatRow, MyselfRow } from '../components/chat-row';
@@ -152,7 +155,7 @@ import { GroupChat } from '../components/group-chat';
 import { GroupsWhereProvider, type GroupsWhere } from '../components/groups-at';
 import { NewGroupForm } from '../components/new-group';
 import { armPlaceReminders, myNotes, onNotesChanged, type Note, type NotesAt } from '../lib/myself';
-import { dropChat, type ChatListPlace } from '../lib/chat-list';
+import { dropChat, mutedNotify, type ChatListPlace } from '../lib/chat-list';
 import { buildInbox, groupRows, matrixInboxRows, mergeRows, nostrInboxRows, telegramInboxRows, telegramKeptRows, xmppInboxRows, type InboxGroup, type InboxRow } from '../lib/inbox';
 import { onTelegramChange, telegramKeptChats, telegramNow, telegramShown } from '../lib/telegram-store';
 import { matrixNow, onMatrixChange } from '../lib/matrix-store';
@@ -171,7 +174,7 @@ import { hiddenHolder, POCKETS } from '../lock/sealed-file';
 import { openOwnSticker, type OwnSticker, type StickerPlace } from '../lock/sticker-data';
 import { makeChatPin, opensChat, RELOCK_MS } from '../lock/chat-pin';
 import { MAX_SMS_WAY } from '../lock/sms-data';
-import type { ChatNotify } from '../lock/chat-notify';
+import { mutedNow, type ChatNotify } from '../lock/chat-notify';
 import { checkMove, moveChat } from '../lock/move-chat';
 import { ownSpaceKey, SamePasswordError } from '../lock/config';
 import { useLock } from '../lock/context';
@@ -255,7 +258,7 @@ import { sendSms, smsPacketsReady, type SmsMessage } from '../modules/erevos-sms
 import { ScreenBackdrop } from '../components/backdrop';
 import { WhyLink } from '../components/why-link';
 import { AppearanceEditor } from './appearance';
-import { t, plural, locale } from '../lib/i18n';
+import { t, plural, locale, mark } from '../lib/i18n';
 import { SCAM_LOOKED, SCAM_SAYS, scamSigns } from '../lib/scam-shield';
 import { lastSeenText, onShownEnded } from '../lib/last-seen';
 import {
@@ -331,6 +334,17 @@ import { QuickAction, DetailRow, SearchStep, dayOf, dayText, clock, dayLabel, ty
 
 /** How long a relay address stays the same before its queue is made by itself (#11). */
 const AUTO_QUEUE_MS = 3000;
+
+// The details' tabs of what a chat holds (#145 Θ5), each the kinds of media it opens on.
+const DETAIL_TABS: { label: string; kinds: MediaKind[] }[] = [
+  { label: mark('Photos'), kinds: ['photo', 'video'] },
+  { label: mark('Files'), kinds: ['file', 'music'] },
+  { label: mark('Voice messages'), kinds: ['voice'] },
+  { label: mark('Links'), kinds: ['link'] },
+];
+
+// How often the ways are read while a chat shows, for the strip over the bar (as on home), ms.
+const WAYS_EVERY = 10_000;
 /** What opens a chat: the route's own search params, or what the wide home's pane gives (#139). */
 export type ChatParams = { contact?: string; hidden?: string; setup?: string; phone?: string; at?: string };
 
@@ -681,6 +695,16 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   const drafts = useRef(new Map<string, string>());
   const draftOf = useRef(selected);
   const [note, setNote] = useState('');
+  // The text that did not go and is back in the field, with why: a strip over the message bar
+  // offers to try again, only in the chat it was for (components/composer.tsx).
+  const [problem, setProblem] = useState<{ to: string; reason: string } | null>(null);
+  // While the server cannot be reached a while, a strip over the bar says writing goes on as
+  // usual, and what waits here, encrypted (components/goes-banner.tsx). Not in hidden chats, as the
+  // ways read are the space's own. Hidden by ✕ until it says something else.
+  const waysRead = useWays(WAYS_EVERY);
+  const goesRead = !hiddenKey && waysRead ? whatGoes(waysRead.input) : null;
+  const goesShown = useGoesShown(goesRead?.goes ?? null);
+  const [goesHidden, setGoesHidden] = useState(0);
   // With no chat open, New chat's pages (components/new-chat-doors.tsx): its first one asks where
   // the other person is, and each answer, and each of the three small buttons under them, is a
   // page of its own. Opened from elsewhere on one of them (the relay's settings, the phones nearby,
@@ -707,6 +731,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   // The chat's media, links and files, each kind apart (components/chat-media.tsx), and the
   // calendar that goes to a day of the chat.
   const [mediaOpen, setMediaOpen] = useState(false);
+  // The kind it opens on, from a tab of the details (#145 Θ5).
+  const [mediaStart, setMediaStart] = useState<MediaKind | null>(null);
   const [dayPicking, setDayPicking] = useState(false);
   // The chat's own look being chosen, over the chat.
   const [styling, setStyling] = useState(false);
@@ -4068,6 +4094,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     const text = content ? content.text : draft.text().trim();
     if (!text || !to?.startsWith(CONTACT_PREFIX) || previewing.current) return;
     if (!(await ipBeforeSend(to))) return;
+    setProblem(null);
     setVanishing(false);
     if (!e2e && !hasCore()) {
       setNote(t(NO_CORE));
@@ -4128,6 +4155,9 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
         if (!content && !draft.text().trim()) {
           draft.set(text);
           if (answered) setReplying(answered);
+          // Said over the bar, with Try again, in place of a note that goes by itself.
+          setProblem({ to, reason: notSentReason(error) });
+          return;
         }
         setNote(notSent(error));
         return;
@@ -6202,6 +6232,19 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   // Each message's thread, by tag, and how many answers each thread has (lib/chat-parts.ts).
   const threadRoots_ = useMemo(() => threadRoots(visible.filter((m) => m.tag && !m.sending && !isCallLine(m.text))), [visible]);
   const threadAnswers = useMemo(() => threadSizes(threadRoots_), [threadRoots_]);
+  // Their messages that came while the thread was up from its end, for «↓ N new» (#145 Ι).
+  const theirsHere = useMemo(() => visible.reduce((n, m) => (m.mine ? n : n + 1), 0), [visible]);
+  const freshAway = useFreshAway(away.end, theirsHere, `${selected ?? ''}|${threadRoot ?? ''}`);
+  // Who answered in each thread, for the faces beside its count (#145 Ι): here only the contact.
+  const threadPeople = useMemo(() => {
+    const people = new Map<string, { identity: string }[]>();
+    const writers = threadWriters(threadRoots_, (tag) => {
+      const m = byTag.get(tag);
+      return m ? (m.mine ? '' : m.peer.slice(CONTACT_PREFIX.length)) : undefined;
+    }, (tag) => byTag.get(tag)?.at ?? 0);
+    for (const [root, who] of writers) people.set(root, who.filter((w) => w !== '').map((identity) => ({ identity })));
+    return people;
+  }, [threadRoots_, byTag]);
   // A thread whose first message is gone shows no more.
   useEffect(() => {
     if (threadRoot && !threadRoots_.has(threadRoot)) setThreadRoot(null);
@@ -7035,6 +7078,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   }, [shotsBlocked]);
   const selectedAvatar = contacts.find((c) => c.identity === selectedIdentity)?.avatar ?? null;
   const said = contacts.find((c) => c.identity === selectedIdentity)?.said ?? '';
+  // Muted for good or for now, from the details' round button as from the list (lib/chat-list.ts).
+  const selectedMuted = mutedNow(selectedNotify, Date.now());
   const ownName = contacts.find((c) => c.identity === selectedIdentity)?.ownName ?? '';
   const signAvatar = selectedAvatar?.kind === 'emoji' ? selectedAvatar : null;
   // A group or Chat with myself shown here tells its own look itself, and once it closes the chat
@@ -7243,8 +7288,39 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
               setDetails(false);
               void startCall(true);
             }} />
+            <QuickAction
+              title={selectedMuted ? t('Unmute chat') : t('Mute chat')}
+              sign={selectedMuted ? '🔔' : '🔕'}
+              on={selectedMuted}
+              onPress={() => void changeNotify(mutedNotify(selectedNotify, !selectedMuted)).catch((error) => setNote(errorText(error)))}
+            />
+            <QuickAction
+              title={t('Search')}
+              sign="⌕"
+              onPress={() => {
+                setDetails(false);
+                setSearching('');
+                setSearchAt(0);
+              }}
+            />
             <QuickAction title={t('Rename')} sign="✎" on={renaming === selectedContact} onPress={() => startRenaming(selectedContact)} />
-            <QuickAction title={t('Picture')} sign="☺" on={opened === 'picture'} onPress={() => setOpened((now) => (now === 'picture' ? null : 'picture'))} />
+          </View>
+          {/* What the chat holds, a tab for each kind, each opening the media on it (#145 Θ5). */}
+          <View style={styles.mediaTabs}>
+            {DETAIL_TABS.map((tab) => {
+              const n = media ? media.filter((item) => tab.kinds.includes(item.kind)).length : 0;
+              return (
+                <Chip
+                  key={tab.label}
+                  label={n > 0 ? `${t(tab.label)} ${n}` : t(tab.label)}
+                  onPress={() => {
+                    setDetails(false);
+                    setMediaStart(tab.kinds[0]);
+                    setMediaOpen(true);
+                  }}
+                />
+              );
+            })}
           </View>
           {renaming === selectedContact ? (
             <View style={styles.group}>
@@ -7328,6 +7404,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
               value={media && media.length > 0 ? String(media.length) : ''}
               onPress={() => {
                 setDetails(false);
+                setMediaStart(null);
                 setMediaOpen(true);
               }}
             />
@@ -8656,6 +8733,17 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
             </Row>
           </View>
         ) : null}
+        {/* In a thread shown alone, back to it in the whole chat (#145 Ι). */}
+        {threadRoot && selected ? (
+          <ThreadTop
+            onPress={() => {
+              const root = threadRoot;
+              const peer = selected;
+              setThreadRoot(null);
+              setTimeout(() => rowDo.current?.goTo(peer, root), 350);
+            }}
+          />
+        ) : null}
         {/* Asked once of someone added by a link or an invite (#134): the name alone proves nothing. */}
         {selectedContact && e2e && !threadRoot && e2e.asksCheck(selectedContact.slice(CONTACT_PREFIX.length)) ? (
           <View style={styles.panel}>
@@ -8848,11 +8936,25 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
               </>
             )}
             {selected && visible.length === 0 && imported.length === 0 && chatSms.messages.length === 0 ? (
+              // An empty chat (#145 Θ6): a soft halo, what it keeps, and a first word one tap away.
               <View style={styles.hello}>
-                <ShieldIcon color={colors.textFaint} size={28} />
+                <Halo size={64}>
+                  <ShieldIcon color={colors.accentText} size={30} />
+                </Halo>
                 <Text variant="caption" tone="muted" style={styles.divider}>
                   {t('No messages yet. What you write here is end-to-end encrypted, and kept sealed on this phone.')}
                 </Text>
+                {selectedContact && !editing ? (
+                  <Button
+                    title={t('Say hello 👋')}
+                    kind="secondary"
+                    compact
+                    onPress={() => {
+                      draft.set('👋');
+                      void send();
+                    }}
+                  />
+                ) : null}
               </View>
             ) : null}
             {lines.slice(firstLine, lastLine).map((line, k) => {
@@ -8889,6 +8991,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                   choosing={selection.on}
                   chosen={selection.on && selection.chosen.has(message.id)}
                   answers={threadRoot ? 0 : (threadAnswers.get(message.tag) ?? 0)}
+                  answerPeople={threadPeople.get(message.tag)}
                   holds={placeHeld && isInviteCame(message.text)}
                   styles={styles}
                   b={b}
@@ -8905,6 +9008,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
             end={away.end || later > 0}
             seen={away.seen}
             onSeen={() => left.current.peer && left.current.tag && goTo(left.current.peer, left.current.tag)}
+            fresh={freshAway}
             onStart={toStart}
             onEnd={toEnd}
           />
@@ -8930,10 +9034,33 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
             <DraftComposer
               draft={draft}
               onChangeText={typed}
-              placeholder={t('Message {name}', { name: selectedName })}
+              placeholder={threadRoot ? t('Answer in the thread…') : t('Message {name}', { name: selectedName })}
               maxLength={4000}
               enterSends
               onSend={() => void send()}
+              problem={
+                problem && problem.to === selectedContact
+                  ? {
+                      line: problem.reason,
+                      onAgain: () => {
+                        setProblem(null);
+                        void send();
+                      },
+                      onClose: () => setProblem(null),
+                    }
+                  : null
+              }
+              waiting={
+                (goesShown.shown === 'texts' || goesShown.shown === 'none') && goesShown.shownAt !== goesHidden
+                  ? {
+                      line:
+                        goesShown.shown === 'texts'
+                          ? t('You can write as usual. Texts go by {ways}; photos, files and voice messages wait here, encrypted, and go by themselves once the server answers.', { ways: goesRead?.by ?? '' })
+                          : t('You can write as usual. What you send waits here, encrypted, and goes by itself once a way opens.'),
+                      onClose: () => setGoesHidden(goesShown.shownAt),
+                    }
+                  : null
+              }
               sendWays={editing ? [] : sendWays}
               voice={{ recording: talking, start: startTalking, stop: (cancel) => void stopTalking(cancel) }}
               talkie={editing ? null : { on: talkie, onOff: () => toggleTalkie(selectedContact) }}
@@ -9124,6 +9251,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
           visible={mediaOpen && shown && !!selected}
           items={media}
           name={selectedName}
+          start={mediaStart}
           onClose={() => setMediaOpen(false)}
           onShow={(item) => {
             holdScroll.current = true;

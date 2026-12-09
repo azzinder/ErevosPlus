@@ -172,6 +172,16 @@ stanno accanto alla chat.}
 
 **Righe, messaggi e +:** una chat con messaggi non letti brilla piano nella lista. Con gli **Effetti di movimento** attivi, una che archivi con uno scorrimento svanisce, e un messaggio che tieni premuto si solleva dalla chat: la chat dietro si scurisce (e si sfoca in un browser), le reazioni arrivano sopra e quello che puoi fare sotto, su vetro. Anche il pannello sotto **+** è di vetro, e mentre una foto o un file si prepara, la riga sopra la barra conta quanto è crittografato.
 
+**Ricerca con filtri:** tocca la ricerca in cima alla schermata iniziale e sotto compaiono dei pulsanti: **Foto**, **Link**, **Messaggi vocali** e **File**, **In quale chat**, **Da chi**, e fin dove (**Oggi**, **Ultimi 7 giorni**, **Ultimi 30 giorni**, **Ultimo anno**). Scelto un tipo, non serve scrivere: si trovano tutti i messaggi di quel tipo. Le parole cercate sono illuminate in ogni messaggio trovato, le foto trovate appaiono in una griglia e un tocco apre la chat a quel messaggio. La ricerca avviene solo su questo dispositivo: niente va a un server.
+
+**Thread e risposte:** sotto un messaggio a cui si è risposto, una pillola dice quante risposte ha il suo thread, con i volti di chi le ha scritte; toccala per aprire il thread. In un thread, **Al messaggio ↑** torna al suo primo messaggio nell’intera chat, e il campo dice **Rispondi nel thread…**. In un messaggio che risponde a un altro, la ↑ accanto alla citazione sale a quello e lo illumina per un attimo. Se sei salito mentre arrivano messaggi, la freccia in basso li conta: **↓ 3 nuovi messaggi**. In un gruppo, due che scrivono sono nominati entrambi, con i loro volti.
+
+**Quando un messaggio non parte:** se un testo non può partire né aspettare, le sue parole tornano nel campo, e una striscia morbida sopra la barra del messaggio dice **Non inviato: il testo è tornato nel campo**, con il motivo. **Riprova** lo invia ancora una volta; **Cambia il testo** ti porta nel campo per correggerlo; **✕** nasconde la striscia. Quando il server non risponde per un po’, una striscia sopra la barra di una chat dice che puoi scrivere come sempre: i testi passano dalle vie che li prendono ancora, e foto, file e messaggi vocali aspettano qui, cifrati, e partono da soli appena il server risponde; oppure, quando niente prende i messaggi, che ciò che invii aspetta qui, cifrato. **✕** la nasconde finché non dice altro. Non nelle chat nascoste.
+
+**Schermate vuote:** una chat senza messaggi mostra ciò che custodisce in un alone morbido, con **Saluta 👋** per inviare una prima parola con un tocco; la home senza chat ha **Aggiungi un contatto**.
+
+**I dettagli di un contatto sul telefono:** sotto il volto, pulsanti rotondi: **Chiama**, **Video**, **Silenzia**, **Cerca** e **Rinomina** (tocca il volto per un’immagine). Sotto, le schede **Foto**, **File**, **Messaggi vocali** e **Link**, ognuna con quanti ce ne sono, aprono i media della chat su quel tipo.
+
 **Fissate e archiviate:** tieni premuta una chat qualsiasi nella schermata principale, di un contatto o di un gruppo{~,
 |}{+su Matrix, XMPP, Nostr o SMS}{-{~o una conversazione SMS}}, per **Fissa in alto**, **Archivia** e, su Android, **Silenzia questa chat**. Al massimo
 10 chat restano fissate. Una chat archiviata lascia l’elenco finché non ne arriva un nuovo messaggio; tocca
@@ -374,7 +384,7 @@ dispositivi, crittografate end-to-end tra loro come le tue chat: il server le tr
   elimina tenendola premuta.}
 - **Letto con uno scorrimento:** nella schermata iniziale, scorri verso destra una chat con messaggi non letti, lontano dal
   bordo sinistro dello schermo, e viene segnata come letta quando sparisce **Annulla**, come aprendola: l’altra parte
-  può sapere che l’hai letta, e i messaggi a tempo partono. Dal bordo sinistro lo scorrimento cambia ancora scheda.
+  può sapere che l’hai letta, e i messaggi a tempo partono. Dal bordo sinistro lo scorrimento cambia ancora scheda. Una chat senza nulla da leggere, con lo stesso scorrimento, viene segnata **da leggere**, con un punto, solo su questo dispositivo: l’altra parte non lo sa. Aprirla dalla lista, o un nuovo messaggio, toglie il punto; anche scorrerla di nuovo.
 
 ### Impostazioni
 

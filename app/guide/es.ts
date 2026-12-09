@@ -174,6 +174,16 @@ contacto quedan junto al chat.}
 
 **Filas, mensajes y +:** un chat con mensajes sin leer brilla suavemente en la lista. Con los **Efectos de movimiento** activados, uno que archivas deslizando se desvanece, y un mensaje que mantienes pulsado se eleva del chat: el chat de detrás se oscurece (y se difumina en un navegador), las reacciones aparecen encima y lo que puedes hacer debajo, sobre cristal. El panel bajo **+** también es de cristal, y mientras se prepara una foto o un archivo, la línea sobre la barra cuenta cuánto está cifrado.
 
+**Búsqueda con filtros:** toca la búsqueda arriba en la pantalla de inicio y debajo aparecen botones: **Fotos**, **Enlaces**, **Mensajes de voz** y **Archivos**, **En qué chat**, **De quién** y hasta cuándo (**Hoy**, **Últimos 7 días**, **Últimos 30 días**, **Último año**). Con un tipo elegido no hace falta escribir: se encuentran todos los mensajes de ese tipo. Las palabras que buscas se resaltan en cada mensaje encontrado, las fotos encontradas se ven en cuadrícula y un toque abre el chat en ese mensaje. La búsqueda se hace solo en este dispositivo: nada de ella va a un servidor.
+
+**Hilos y respuestas:** bajo un mensaje respondido, una etiqueta dice cuántas respuestas tiene su hilo, con las caras de quienes las escribieron; tócala para abrir el hilo. En un hilo, **Al mensaje ↑** vuelve a su primer mensaje en todo el chat, y el campo dice **Responder en el hilo…**. En un mensaje que responde a otro, la ↑ junto a la cita sube a ese y lo ilumina un momento. Si subiste mientras llegan mensajes, la flecha hacia abajo los cuenta: **↓ 3 mensajes nuevos**. En un grupo, si escriben dos, se nombran ambos, con sus caras.
+
+**Cuando un mensaje no sale:** si un texto no puede salir ni esperar, sus palabras vuelven al campo, y una franja suave sobre la barra de mensaje dice **No enviado: el texto ha vuelto al campo**, con el motivo. **Volver a intentarlo** lo envía otra vez; **Cambiar el texto** te lleva al campo para corregirlo; **✕** oculta la franja. Cuando el servidor no responde durante un rato, una franja sobre la barra de un chat dice que puedes escribir como siempre: los textos van por los caminos que aún los llevan, y las fotos, archivos y mensajes de voz esperan aquí, cifrados, y salen solos en cuanto responda el servidor; o, cuando nada lleva mensajes, que lo que envíes espera aquí, cifrado. **✕** la oculta hasta que diga otra cosa. No en los chats ocultos.
+
+**Pantallas vacías:** un chat sin mensajes muestra lo que guarda en un halo suave, con **Saluda 👋** para enviar una primera palabra de un toque; el inicio sin chats tiene **Añadir un contacto**.
+
+**Los detalles de un contacto en el móvil:** bajo su cara, botones redondos: **Llamar**, **Vídeo**, **Silenciar**, **Buscar** y **Cambiar nombre** (toca la cara para una imagen). Debajo, las pestañas **Fotos**, **Archivos**, **Mensajes de voz** y **Enlaces**, cada una con cuántos hay, abren los medios del chat en ese tipo.
+
 **Fijados y archivados:** mantén pulsado cualquier chat en la pantalla de inicio, de un contacto o de un grupo{~, de
 |}{+Matrix, XMPP, Nostr o SMS}{-{~una conversación SMS}}, para **Fijar arriba**, **Archivar** y, en Android, **Silenciar este chat**. Como mucho 10
 chats quedan fijados. Un chat archivado sale de la lista hasta que llega un mensaje nuevo de él; toca **Archivadas**
@@ -375,7 +385,7 @@ extremo entre ellos como tus chats: el servidor solo las lleva cifradas.
   elimina manteniéndola pulsada.}
 - **Leído deslizando:** en la pantalla de inicio, desliza hacia la derecha un chat con mensajes sin leer, lejos del borde
   izquierdo de la pantalla, y queda marcado como leído cuando se va **Deshacer**, como al abrirlo: la otra parte puede
-  saber que lo leíste, y los mensajes temporales empiezan. Desde el borde izquierdo, deslizar sigue cambiando la pestaña.
+  saber que lo leíste, y los mensajes temporales empiezan. Desde el borde izquierdo, deslizar sigue cambiando la pestaña. Un chat sin nada por leer, con el mismo deslizamiento, queda marcado **como no leído**, con un punto, solo en este dispositivo: el otro lado no se entera. Abrirlo desde la lista, o un mensaje nuevo, quita el punto; deslizarlo otra vez también.
 
 ### Ajustes
 

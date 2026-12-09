@@ -173,6 +173,16 @@ contato ficam ao lado da conversa.}
 
 **Linhas, mensagens e +:** uma conversa com mensagens não lidas brilha suavemente na lista. Com os **Efeitos de movimento** ligados, uma que você arquiva deslizando se desfaz, e uma mensagem que você mantém pressionada se ergue da conversa: a conversa atrás escurece (e desfoca num navegador), as reações vêm por cima e o que você pode fazer por baixo, em vidro. O painel sob **+** também é de vidro, e enquanto uma foto ou um arquivo é preparado, a linha acima da barra conta quanto já está criptografado.
 
+**Pesquisa com filtros:** toque na pesquisa no topo da tela inicial e aparecem botões por baixo: **Fotos**, **Links**, **Mensagens de voz** e **Arquivos**, **Em qual conversa**, **De quem**, e até quando (**Hoje**, **Últimos 7 dias**, **Últimos 30 dias**, **Último ano**). Com um tipo escolhido não é preciso digitar: todas as mensagens desse tipo são encontradas. As palavras procuradas ficam destacadas em cada mensagem encontrada, as fotos encontradas aparecem em grade, e um toque abre a conversa nessa mensagem. A pesquisa é feita só neste dispositivo: nada dela vai para um servidor.
+
+**Tópicos e respostas:** sob uma mensagem respondida, uma etiqueta diz quantas respostas tem o seu tópico, com os rostos de quem as escreveu; toque nela para abrir o tópico. Num tópico, **Para a mensagem ↑** volta à sua primeira mensagem na conversa inteira, e o campo diz **Responder no tópico…**. Numa mensagem que responde a outra, a ↑ ao lado da citação sobe até ela e a ilumina por um momento. Se você subiu enquanto chegam mensagens, a seta para baixo as conta: **↓ 3 mensagens novas**. Num grupo, duas pessoas digitando aparecem ambas, com seus rostos.
+
+**Quando uma mensagem não segue:** se um texto não pode seguir nem esperar, as suas palavras voltam ao campo, e uma faixa suave sobre a barra de mensagem diz **Não enviado: o texto voltou ao campo**, com o motivo. **Tentar de novo** envia de novo; **Mudar o texto** leva você ao campo para corrigi-lo; **✕** esconde a faixa. Quando o servidor não responde durante algum tempo, uma faixa sobre a barra de uma conversa diz que pode escrever como sempre: os textos vão pelos caminhos que ainda os levam, e fotos, arquivos e mensagens de voz esperam aqui, criptografados, e seguem sozinhos assim que o servidor responder; ou, quando nada leva mensagens, que o que enviar espera aqui, criptografado. **✕** esconde até dizer outra coisa. Não nas conversas ocultas.
+
+**Telas vazias:** uma conversa sem mensagens mostra o que guarda em um halo suave, com **Dizer olá 👋** para enviar uma primeira palavra com um toque; o início sem conversas tem **Adicionar um contato**.
+
+**Os detalhes de um contato no celular:** sob o rosto, botões redondos: **Ligar**, **Vídeo**, **Silenciar**, **Buscar** e **Renomear** (toque no rosto para uma imagem). Abaixo, as abas **Fotos**, **Arquivos**, **Mensagens de voz** e **Links**, cada uma com quantos há, abrem as mídias da conversa nesse tipo.
+
 **Fixadas e arquivadas:** segure qualquer conversa na tela inicial, de um contato{+ ou}{-{~,| ou}} de um grupo{-{~ ou de uma conversa de SMS}}{+, no Matrix, XMPP,
 Nostr ou SMS}, para **Fixar no topo**, **Arquivar** e, no Android, **Silenciar esta conversa**. No máximo 10 conversas
 ficam fixadas. Uma conversa arquivada sai da lista até chegar uma mensagem nova dela; toque em **Arquivadas** no topo
@@ -376,7 +386,7 @@ criptografadas de ponta a ponta entre eles como as suas conversas: o servidor s�
   última aba não faz nada: volte dali com a seta de voltar.{~ Uma conversa de SMS é arquivada ou apagada segurando-a.}
 - **Lida com um deslize:** na tela inicial, deslize para a direita uma conversa com mensagens não lidas, longe da borda
   esquerda da tela, e ela fica marcada como lida quando **Desfazer** some, como ao abri-la: o outro lado pode saber
-  que você leu, e as mensagens temporárias começam. A partir da borda esquerda, o deslize continua mudando a aba.
+  que você leu, e as mensagens temporárias começam. A partir da borda esquerda, o deslize continua mudando a aba. Uma conversa sem nada para ler, com o mesmo deslize, fica marcada **como não lida**, com um ponto, só neste dispositivo: o outro lado não sabe. Abrir pela lista, ou uma mensagem nova, tira o ponto; deslizar de novo também.
 
 ### Configurações
 

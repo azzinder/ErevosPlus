@@ -181,6 +181,16 @@ Kontakts neben dem Chat.}
 
 **Zeilen, Nachrichten und +:** Ein Chat mit ungelesenen Nachrichten leuchtet sanft in der Liste. Mit eingeschalteten **Bewegungseffekten** verblasst einer, den du mit einem Wischen archivierst, und eine Nachricht, die du gedrückt hältst, hebt sich aus dem Chat: Der Chat dahinter wird dunkler (und im Browser unscharf), die Reaktionen kommen darüber und was du tun kannst darunter, auf Glas. Auch das Feld unter **+** ist aus Glas, und während ein Foto oder eine Datei vorbereitet wird, zählt die Zeile über der Leiste, wie viel verschlüsselt ist.
 
+**Suche mit Filtern:** Tippe oben auf dem Startbildschirm auf die Suche, und darunter erscheinen Chips: **Fotos**, **Links**, **Sprachnachrichten** und **Dateien**, **In welchem Chat**, **Von wem** und wie weit zurück (**Heute**, **Letzte 7 Tage**, **Letzte 30 Tage**, **Letztes Jahr**). Mit einer gewählten Art musst du nichts tippen: Jede Nachricht dieser Art wird gefunden. Die gesuchten Wörter leuchten in jeder gefundenen Nachricht, gefundene Fotos erscheinen als Raster, und ein Tippen öffnet den Chat bei dieser Nachricht. Die Suche läuft nur auf diesem Gerät: Nichts davon geht an einen Server.
+
+**Threads und Antworten:** Unter einer beantworteten Nachricht sagt eine Pille, wie viele Antworten ihr Thread hat, mit den Gesichtern derer, die sie schrieben; tippe darauf, um den Thread zu öffnen. In einem Thread führt **Zur Nachricht ↑** zurück zu seiner ersten Nachricht im ganzen Chat, und das Feld sagt **Im Thread antworten…**. In einer Nachricht, die auf eine andere antwortet, geht der ↑ neben dem Zitat zu jener und lässt sie kurz leuchten. Bist du nach oben gescrollt, während Nachrichten kommen, zählt sie der Pfeil nach unten: **↓ 3 neue Nachrichten**. In einer Gruppe werden zwei, die schreiben, beide genannt, mit ihren Gesichtern.
+
+**Wenn eine Nachricht nicht geht:** Kann ein Text weder gehen noch warten, kommt sein Wortlaut zurück ins Feld, und ein sanfter Streifen über der Nachrichtenleiste sagt **Nicht gesendet: Der Text steht wieder im Feld**, mit dem Grund. **Erneut versuchen** sendet ihn noch einmal; **Text ändern** setzt dich ins Feld, um ihn zu korrigieren; **✕** blendet den Streifen aus. Ist der Server eine Weile nicht erreichbar, sagt ein Streifen über der Leiste eines Chats, dass du wie gewohnt schreiben kannst: Texte gehen über die Wege, die sie noch nehmen, und Fotos, Dateien und Sprachnachrichten warten hier verschlüsselt und gehen von selbst, sobald der Server antwortet; oder, wenn nichts Nachrichten nimmt, dass was du sendest hier verschlüsselt wartet. **✕** blendet ihn aus, bis er etwas anderes sagt. Nicht in versteckten Chats.
+
+**Leere Bildschirme:** Ein Chat ohne Nachrichten zeigt in einem sanften Lichtkranz, was er bewahrt, mit **Hallo sagen 👋** für ein erstes Wort mit einem Tippen; die Startseite ohne Chats hat **Kontakt hinzufügen**.
+
+**Die Details eines Kontakts auf dem Handy:** unter dem Gesicht runde Tasten: **Anrufen**, **Video**, **Stumm**, **Suchen** und **Umbenennen** (tippe auf das Gesicht für ein Bild). Darunter öffnen die Reiter **Fotos**, **Dateien**, **Sprachnachrichten** und **Links**, jeder mit seiner Anzahl, die Medien des Chats auf dieser Art.
+
 **Angeheftet und archiviert:** Halte auf dem Startbildschirm einen beliebigen Chat gedrückt, den eines Kontakts oder
 einer Gruppe{~, |}{+bei Matrix, XMPP, Nostr oder SMS}{-{~auch eine SMS-Unterhaltung}}, für **Oben anheften**, **Archivieren** und, auf Android, **Diesen Chat
 stummschalten**. Höchstens 10 Chats bleiben angeheftet. Ein archivierter Chat verlässt die Liste, bis eine neue
@@ -393,7 +403,7 @@ Der Server trägt sie nur verschlüsselt.
   archiviert oder gelöscht, indem du sie gedrückt hältst.}
 - **Mit einem Wischen gelesen:** Wische auf dem Startbildschirm einen Chat mit ungelesenen Nachrichten nach rechts, nicht
   vom linken Rand aus, und er wird als gelesen markiert, sobald **Rückgängig** verschwindet, wie beim Öffnen: Die
-  andere Seite erfährt vielleicht, dass du ihn gelesen hast, und Nachrichten mit Timer beginnen. Vom linken Rand aus wechselt das Wischen weiter den Tab.
+  andere Seite erfährt vielleicht, dass du ihn gelesen hast, und Nachrichten mit Timer beginnen. Vom linken Rand aus wechselt das Wischen weiter den Tab. Ein Chat ohne Ungelesenes wird mit derselben Wischgeste **als ungelesen** markiert, mit einem Punkt, nur auf diesem Gerät: die andere Seite erfährt nichts. Öffnest du ihn aus der Liste oder kommt eine neue Nachricht, verschwindet der Punkt; ebenso bei erneutem Wischen.
 
 ### Einstellungen
 

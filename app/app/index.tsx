@@ -11,7 +11,7 @@ import { archiveSwiped, ChatActions, muteRow, useArrangedChats } from '../compon
 import { canNotifyChats } from '../components/chat-notify-sheet';
 import { Rise } from '../components/rise';
 import { shutSwipedRow, SwipeRow } from '../components/swipe-row';
-import { ChatRow, MyselfRow } from '../components/chat-row';
+import { ChatRow, MyselfRow, openRow } from '../components/chat-row';
 import { OutingRows, useOutingsShown } from '../components/outing-row';
 import { NewSmsSheet } from '../components/new-sms-sheet';
 import { FirstHome, NoPlaceCard } from '../components/first-home';
@@ -34,6 +34,7 @@ import { ListSection, Services, type Service } from '../components/services';
 import { SmsActions, type SmsTarget } from '../components/sms-actions';
 import { SmsHome } from '../components/sms-home';
 import { SwipeTabs } from '../components/swipe-tabs';
+import { Halo } from '../components/halo';
 import { Button, Chip, font, fontStyle, Input, Row, Sheet, Text } from '../components/ui';
 import { offerUndo, UndoBar, UNDO_SHOWS } from '../components/undo-bar';
 import { ask } from '../lib/alert';
@@ -42,7 +43,7 @@ import { againNote, copyNote, linkedRole } from '../lib/devices';
 import { memberName, noteText } from '../lib/groups';
 import { handOverHidden } from '../lib/hidden-handoff';
 import { press } from '../lib/haptics';
-import type { ChatListPlace } from '../lib/chat-list';
+import { markUnread, type ChatListPlace } from '../lib/chat-list';
 import { lang, mark, plural, t, tFor } from '../lib/i18n';
 import { armReminders, myNotes, onNotesChanged, writeNote, type Note } from '../lib/myself';
 import { CURRENT_BUILD } from '../lib/release-look';
@@ -63,7 +64,8 @@ import { xmppOnline } from '../lib/xmpp';
 import { onXmppChange, xmppNow } from '../lib/xmpp-store';
 import { nostrDmNow, onNostrDmChange } from '../lib/nostr-dm-store';
 import { isPublicItem, isPublicRoom, type PublicItem } from '../lib/public-feed';
-import { foundAt, foundName, groupFindables, searchMessages, type Findable } from '../lib/message-search';
+import { findBy, findMessages, foundAt, foundName, groupFindables, type Findable, type FindFilter, type Found } from '../lib/message-search';
+import { filtered, FoundPhotos, SearchFilters } from '../components/search-filters';
 import { checksOffered, offerChecks } from '../lib/permissions';
 import { loadSetupAfter } from '../lib/setup-after';
 import { HAS_LINKS, HAS_RADIO } from '../lib/radio';
@@ -208,6 +210,9 @@ function Home() {
     }
   });
   const [query, setQuery] = useState('');
+  // The search narrowed by its chips (#145 Κ), and whether its field has the keyboard, to show them.
+  const [findFilter, setFindFilter] = useState<FindFilter>({});
+  const [searchFocus, setSearchFocus] = useState(false);
   const params = useLocalSearchParams<{ show?: string; opened?: string; from?: string }>();
   // Erevos's launcher icon (from=launcher) and a start with no link open on the part the owner
   // chose (lib/service-order.ts startPart), All messages when none; any other link on its own part.
@@ -285,6 +290,7 @@ function Home() {
       });
     if (!found) return;
     setQuery('');
+    setFindFilter({});
     if ('space' in found) {
       lock.openSpace(found.space);
       return;
@@ -330,6 +336,18 @@ function Home() {
   const openOf = (row: InboxRow): (() => void) | undefined => {
     if (!split || row.sms || row.network || row.identity.startsWith('group:') || !/^[0-9a-f]{64}$/.test(row.identity)) return undefined;
     return () => setPaneContact(row.identity);
+  };
+  // A row marked not read by hand (#145) loses its mark as it is opened from the list.
+  const openMarked = (row: InboxRow): (() => void) | undefined => {
+    const open = openOf(row);
+    if (!row.marked || !listPlace) return open;
+    const place = listPlace;
+    return () => {
+      void markUnread(place, row.identity, false).catch(() => undefined);
+      if (open) open();
+      // Messenger in its case opens there (components/chat-row.tsx openRow).
+      else openRow(row);
+    };
   };
   // A new Erevos, told by Erevos itself above the chats until it is installed (lib/release-notice.ts),
   // and whether Updates was opened since it was told.
@@ -721,16 +739,20 @@ function Home() {
   const scrolled = useRef(new Animated.Value(0)).current;
   const onListScroll = useMemo(() => Animated.event([{ nativeEvent: { contentOffset: { y: scrolled } } }], { useNativeDriver: false }), [scrolled]);
   const veil = scrolled.interpolate({ inputRange: [0, 240], outputRange: [0, 0.5], extrapolate: 'clamp' });
-  const facesOn = show === 'all' && !query.trim() && !archiveOn;
+  const facesOn = show === 'all' && !query.trim() && !findFilter.kind && !archiveOn;
   const { faces, rest: unpinned } = useMemo(() => splitPinned(shown, facesOn), [shown, facesOn]);
   const listed = useMemo((): (InboxRow | Section)[] => {
+    // Looking for a kind of message with no words, only what is found shows, not the chats (#145 Κ).
+    if (findFilter.kind && !query.trim()) return [];
     if (query.trim() || archiveOn) return shown;
-    const waiting = unpinned.filter((row) => row.unread > 0 && !row.muted);
+    // Marked not read by hand (#145) counts as not read here, never in the numbers.
+    const notRead = (row: InboxRow) => (row.unread > 0 || !!row.marked) && !row.muted;
+    const waiting = unpinned.filter(notRead);
     if (unreadOnly) return waiting;
     if (waiting.length === 0) return unpinned;
-    const rest = unpinned.filter((row) => !(row.unread > 0 && !row.muted));
+    const rest = unpinned.filter((row) => !notRead(row));
     return [{ section: 'unread' }, ...waiting, ...(rest.length ? [{ section: 'recent' } as Section, ...rest] : [])];
-  }, [shown, unpinned, unreadOnly, query, archiveOn]);
+  }, [shown, unpinned, unreadOnly, query, archiveOn, findFilter.kind]);
   // The chats of the part shown with messages not read, whatever the search says, for Mark all as
   // read in the menu (lib/read-all.ts): none in the public feed.
   const unreadShown = useMemo(() => toReadIn((show === 'all' ? allRows : everyRow) ?? [], show), [everyRow, allRows, show]);
@@ -854,8 +876,25 @@ function Home() {
     setAgain((n) => n + 1);
   }
   // Messages with what is looked for in them, once it is two letters or more.
-  const hits = useMemo(() => (query.trim().length >= 2 ? searchMessages(searched.messages, query, 50) : []), [searched, query]);
+  // With a kind of message chosen, every one of that kind is found, words or none (#145 Κ).
+  const finding = filtered(findFilter);
+  const hits = useMemo(() => findMessages(searched.messages, query.trim().length >= 2 ? query : '', findFilter, Date.now(), finding ? 120 : 50), [searched, query, findFilter, finding]);
   const nameOf = (peer: string) => searched.names.get(peer) ?? shownName({ identity: peer.replace(/^contact:/, ''), name: '' });
+  const hitName = (hit: Found) => foundName(hit, nameOf(hit.peer));
+  const foundPhotos = useMemo(() => hits.filter((hit) => hit.photo), [hits]);
+  const foundLines = useMemo(() => hits.filter((hit) => !hit.photo), [hits]);
+  // What the chips choose from: the chats with messages to look through, and who wrote in them.
+  const findChats = useMemo(() => {
+    const peers = new Set(searched.messages.map((m) => m.peer));
+    return [...peers].map((peer) => ({ peer, name: nameOf(peer) })).sort((a, b) => a.name.localeCompare(b.name));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searched]);
+  const findPeople = useMemo(() => {
+    const people = new Set(searched.messages.map(findBy).filter((by) => by !== ''));
+    return [...people].map((by) => ({ by, name: nameOf(`contact:${by}`) })).sort((a, b) => a.name.localeCompare(b.name));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searched]);
+  const filtersShown = messagesOn && !archiveOn && show !== 'public' && (searchFocus || !!query || finding);
 
   const relayText = relay === 'no-queue' ? t('Server set · no queue yet') : t('No server yet · tap to set one');
   // The ways out of the space, for the line under the top bar (lib/ways-read.ts); Tor covers others and has no dot.
@@ -865,7 +904,7 @@ function Home() {
   // Until the ways were read once, no dot: one drawn from nothing would say the relay is off.
   const shownWays = waysRead ? waysShown.ways.filter((way) => way.id !== 'tor') : [];
   // The tiles at the top (#139, #145 Η): not before the first chat, nor while searching or in the archive.
-  const tilesOn = messagesOn && (everyRow?.length ?? 0) > 0 && !query.trim() && !archiveOn && show !== 'public';
+  const tilesOn = messagesOn && (everyRow?.length ?? 0) > 0 && !query.trim() && !finding && !archiveOn && show !== 'public';
   // With the tiles there, the Ways are one of them, and the line under the greeting gives way.
   const waysInTiles = tilesOn && relay === 'ready' && shownWays.length > 0;
   // In a word after it, whether messages go, wait or have no way (lib/ways.ts), once read.
@@ -980,9 +1019,13 @@ function Home() {
             style={styles.searchInput}
             autoCorrect={false}
             returnKeyType="search"
+            onFocus={() => setSearchFocus(true)}
+            // A moment later, so a tap on a chip lands before they go.
+            onBlur={() => setTimeout(() => setSearchFocus(false), 300)}
           />
         </View>
       ) : null}
+      {filtersShown ? <SearchFilters filter={findFilter} onChange={setFindFilter} chats={findChats} people={findPeople} /> : null}
       {/* The relay is Erevos's own (lib/modules.ts). */}
       {erevosOn ? (
         <View style={styles.statusRow}>
@@ -1184,9 +1227,16 @@ function Home() {
                   archived={archiveOn}
                   onMute={canNotifyChats ? () => muteRow(item, listPlace, 'space', () => reload.current()) : null}
                   onArchive={() => archiveSwiped(listPlace, item)}
-                  onRead={toRead([item]).length > 0 ? () => swipeRead(item) : null}
+                  onRead={
+                    toRead([item]).length > 0
+                      ? () => swipeRead(item)
+                      : item.marked && listPlace
+                        ? () => void markUnread(listPlace, item.identity, false).catch(() => undefined)
+                        : null
+                  }
+                  onUnread={listPlace && !item.sms && !item.marked && !item.locked ? () => void markUnread(listPlace, item.identity, true, item.at).catch(() => undefined) : null}
                 >
-                  <ChatRow row={item} now={now} online={allOnline.has(item.identity)} onLong={() => setChatTarget(item)} onOpen={openOf(item)} />
+                  <ChatRow row={item} now={now} online={allOnline.has(item.identity)} onLong={() => setChatTarget(item)} onOpen={openMarked(item)} />
                 </SwipeRow>
               </Rise>
             )
@@ -1196,7 +1246,7 @@ function Home() {
           onEndReached={feed.more}
           onEndReachedThreshold={0.5}
           ListEmptyComponent={
-            feedShown ? (feed.empty ?? undefined) : everyRow === null || hits.length > 0 ? undefined : archiveOn && !query ? (
+            feedShown ? (feed.empty ?? undefined) : everyRow === null || hits.length > 0 || (findFilter.kind && !query.trim()) ? undefined : archiveOn && !query ? (
               <Text tone="muted" style={styles.emptyText}>
                 {t('Nothing archived.')}
               </Text>
@@ -1286,8 +1336,11 @@ function Home() {
                 // Ready, with the first person to add (components/first-home.tsx).
                 <FirstHome />
               ) : (
+                // No chats (#145 Θ6): the logo in a soft halo, and the first step one tap away.
                 <View style={styles.empty}>
-                  <Logo size={64} />
+                  <Halo size={72}>
+                    <Logo size={64} />
+                  </Halo>
                   <Text variant="heading" style={styles.emptyText}>
                     {t('No chats yet')}
                   </Text>
@@ -1296,6 +1349,7 @@ function Home() {
                       {t("No account and no phone number. Share your contact link or QR code, or add someone else's, to start a chat.")}
                     </Text>
                   ) : null}
+                  {erevosOn && newChat && newChat !== 'sms' ? <Button title={t('Add a contact')} compact onPress={() => router.push(newChat)} /> : null}
                 </View>
               )
             )
@@ -1303,20 +1357,38 @@ function Home() {
           ListFooterComponent={
             feedShown ? (feed.footer ?? undefined) : hits.length > 0 ? (
               <View style={styles.found}>
-                <Text variant="overline" tone="muted">
-                  {t('Messages')}
-                </Text>
-                {hits.map((hit) => (
+                {foundLines.length > 0 ? (
+                  <Text variant="overline" tone="muted">
+                    {t('Messages')}
+                  </Text>
+                ) : null}
+                {foundLines.map((hit) => (
                   <FoundRow
                     key={`${hit.peer}|${hit.tag}`}
-                    name={foundName(hit, nameOf(hit.peer))}
+                    name={hitName(hit)}
                     line={hit.line}
                     at={hit.at}
                     now={now}
+                    query={query}
                     onPress={() => router.push(foundAt(hit))}
                   />
                 ))}
+                {foundPhotos.length > 0 ? (
+                  <Text variant="overline" tone="muted" style={foundLines.length > 0 ? { marginTop: space.md } : null}>
+                    {t('Photos')}
+                  </Text>
+                ) : null}
+                {foundPhotos.length > 0 ? <FoundPhotos hits={foundPhotos} now={now} nameOf={hitName} onOpen={(hit) => router.push(foundAt(hit))} /> : null}
               </View>
+            ) : finding && (!!findFilter.kind || query.trim().length >= 2) ? (
+              <Text tone="muted" style={styles.emptyText}>
+                {t('Nothing found with these filters.')}
+              </Text>
+            ) : finding ? (
+              // A chat, a person or a time alone finds nothing yet: it narrows words or a kind.
+              <Text tone="muted" style={styles.emptyText}>
+                {t('Type what to find, or choose Photos, Links, Voice messages or Files.')}
+              </Text>
             ) : undefined
           }
         />

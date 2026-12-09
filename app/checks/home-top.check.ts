@@ -116,10 +116,10 @@ test('a row swiped to the right marks its chat read past READ_SWIPE, or by a fli
   assert.equal(tabsSwipe(TABS_EDGE), true);
   assert.equal(tabsSwipe(TABS_EDGE + 1), false);
   const row = readFileSync(new URL('../components/swipe-row.tsx', import.meta.url), 'utf8');
-  // A shut row takes a swipe to the right only with something to read and away from the edge.
-  assert.match(row, /!!now\.current\.onRead && !tabsSwipe\(g\.x0\)/);
+  // A shut row takes a swipe to the right only with something to do (read, or mark not read) and away from the edge.
+  assert.match(row, /!!now\.current\.onRight && !tabsSwipe\(g\.x0\)/);
   const chatRow = readFileSync(new URL('../components/chat-row.tsx', import.meta.url), 'utf8');
-  assert.match(chatRow, /const lit = row\.unread > 0 && !row\.muted;/);
+  assert.match(chatRow, /const lit = \(row\.unread > 0 \|\| !!row\.marked\) && !row\.muted;/);
 });
 
 test('a message held down lifts with the motion effects on, and is the sheet with them off', () => {
@@ -130,9 +130,90 @@ test('a message held down lifts with the motion effects on, and is the sheet wit
 
 test('a chat swiped read waits for its Undo before it is read; a long greeting is fitted on phones', () => {
   const home = readFileSync(new URL('../app/index.tsx', import.meta.url), 'utf8');
-  assert.match(home, /onRead=\{toRead\(\[item\]\)\.length > 0 \? \(\) => swipeRead\(item\) : null\}/);
+  assert.match(home, /toRead\(\[item\]\)\.length > 0\n\s+\? \(\) => swipeRead\(item\)/);
+  assert.match(home, /onUnread=\{listPlace && !item\.sms && !item\.marked/);
   assert.match(home, /offerUndo\(\{\s*text: t\('Marked read in a moment, as if you opened it\.'\)/);
   assert.match(home, /\}, UNDO_SHOWS \* 1000\);/);
   const top = readFileSync(new URL('../components/home-top.tsx', import.meta.url), 'utf8');
   assert.match(top, /const fit = room > 0 && natural > room \?/);
+});
+
+test('the search narrowed: by kind, words or none, how far back, chat and who; the words lit as written', async () => {
+  const { findMessages, markOf, findKind } = await import('../lib/message-search');
+  const now = Date.UTC(2026, 11, 9, 12);
+  const day = 24 * 60 * 60 * 1000;
+  const photo = { kind: 'photo' as const, name: 'a.jpg', id: 'f1', mime: 'image/jpeg', size: 1, key: '', chunk: 1, count: 1 };
+  const messages = [
+    { peer: 'contact:anna', tag: 't1', at: now - 1000, mine: false, text: 'Καλημέρα, δες https://erevos.app' },
+    { peer: 'contact:anna', tag: 't2', at: now - 2 * day, mine: true, text: '', file: photo },
+    { peer: 'group:g1', tag: 't3', at: now - 40 * day, mine: false, from: 'nikos', text: 'Η καλημέρα αργεί' },
+    { peer: 'group:g1', tag: 't4', at: now - 3000, mine: false, from: 'nikos', text: '', voice: { ms: 2000 } },
+  ];
+  assert.equal(findKind(messages[0]), 'link');
+  assert.equal(findKind(messages[3]), 'voice');
+  // Words or none: with no kind, nothing; with one, all of that kind.
+  assert.deepEqual(findMessages(messages, '', {}, now), []);
+  const photos = findMessages(messages, '', { kind: 'photo' }, now);
+  assert.deepEqual(photos.map((f) => f.tag), ['t2']);
+  assert.equal(photos[0].photo?.id, 'f1');
+  // Accents and case ignored; narrowed by time, chat and who.
+  assert.deepEqual(findMessages(messages, 'καλημερα', {}, now).map((f) => f.tag), ['t1', 't3']);
+  assert.deepEqual(findMessages(messages, 'καλημερα', { when: 'month' }, now).map((f) => f.tag), ['t1']);
+  assert.deepEqual(findMessages(messages, 'καλημερα', { peer: 'group:g1' }, now).map((f) => f.tag), ['t3']);
+  assert.deepEqual(findMessages(messages, 'καλημερα', { by: 'nikos' }, now).map((f) => f.tag), ['t3']);
+  assert.deepEqual(findMessages(messages, '', { kind: 'photo', by: '' }, now).map((f) => f.tag), ['t2']);
+  // Lit as written: the accent kept, the words before cut short.
+  assert.deepEqual(markOf('Η Καλημέρα αργεί', 'καλημερα'), { before: 'Η ', hit: 'Καλημέρα', after: ' αργεί' });
+  const long = markOf(`${'λέξη '.repeat(20)}στόχος`, 'στοχος');
+  assert.ok(long && long.before.startsWith('…') && long.before.length <= 30 && long.hit === 'στόχος');
+  assert.equal(markOf('τίποτα', 'άλλο'), null);
+});
+
+test('photos found are read a few at a time, never one to see once; a chat, person or time alone says what to do', () => {
+  const grid = readFileSync(new URL('../components/search-filters.tsx', import.meta.url), 'utf8');
+  assert.match(grid, /useState\(SHOWN_PHOTOS\)/);
+  assert.match(grid, /shown\.flatMap\(\(hit\) => \(hit\.photo && !hit\.photo\.once && !hit\.photo\.from/);
+  const home = readFileSync(new URL('../app/index.tsx', import.meta.url), 'utf8');
+  assert.match(home, /t\('Type what to find, or choose Photos, Links, Voice messages or Files\.'\)/);
+});
+
+test('threads: who answered, latest first, each once and four at most; «↓ N new» and the thread\'s own words in place', async () => {
+  const { threadRoots, threadWriters } = await import('../lib/chat-parts');
+  const at: Record<string, number> = { r: 1, a: 2, b: 3, c: 4, d: 5, e: 6, f: 7 };
+  const who: Record<string, string> = { r: 'x', a: 'anna', b: '', c: 'anna', d: 'nikos', e: 'eleni', f: 'maria' };
+  const roots = threadRoots([{ tag: 'r' }, { tag: 'a', re: 'r' }, { tag: 'b', re: 'a' }, { tag: 'c', re: 'r' }, { tag: 'd', re: 'r' }, { tag: 'e', re: 'r' }, { tag: 'f', re: 'r' }]);
+  const writers = threadWriters(roots, (tag) => who[tag], (tag) => at[tag]);
+  assert.deepEqual(writers.get('r'), ['maria', 'eleni', 'nikos', 'anna']);
+  const arrows = readFileSync(new URL('../components/thread-arrows.tsx', import.meta.url), 'utf8');
+  assert.match(arrows, /export function useFreshAway\(/);
+  const chat = readFileSync(new URL('../app/chat.tsx', import.meta.url), 'utf8');
+  assert.match(chat, /placeholder=\{threadRoot \? t\('Answer in the thread…'\)/);
+  assert.match(chat, /<ThreadTop/);
+  const group = readFileSync(new URL('../components/group-chat.tsx', import.meta.url), 'utf8');
+  assert.match(group, /'\{a\} and \{b\} are typing…'/);
+});
+
+test('a text that did not go: back in the field with Try again over the bar; a strip while the server is out, not in hidden chats', () => {
+  const chat = readFileSync(new URL('../app/chat.tsx', import.meta.url), 'utf8');
+  assert.match(chat, /draft\.set\(text\);\n\s+if \(answered\) setReplying\(answered\);\n(\s+\/\/.*\n)*\s+setProblem\(\{ to, reason: notSentReason\(error\) \}\);/);
+  assert.match(chat, /problem && problem\.to === selectedContact/);
+  assert.match(chat, /const goesRead = !hiddenKey && waysRead \? whatGoes\(waysRead\.input\) : null;/);
+  const composer = readFileSync(new URL('../components/composer.tsx', import.meta.url), 'utf8');
+  assert.match(composer, /t\('Not sent: the words are back in the field'\)/);
+  assert.match(composer, /input\.current\?\.focus\(\);/);
+});
+
+test('empty screens: a chat with nothing yet offers a first word, home with no chats Add a contact', () => {
+  const chat = readFileSync(new URL('../app/chat.tsx', import.meta.url), 'utf8');
+  assert.match(chat, /title=\{t\('Say hello 👋'\)\}/);
+  const home = readFileSync(new URL('../app/index.tsx', import.meta.url), 'utf8');
+  assert.match(home, /<Button title=\{t\('Add a contact'\)\} compact onPress=\{\(\) => router\.push\(newChat\)\} \/>/);
+});
+
+test("a contact's details: round Mute and Search beside Call and Video, and a tab for each kind of media", () => {
+  const chat = readFileSync(new URL('../app/chat.tsx', import.meta.url), 'utf8');
+  assert.match(chat, /changeNotify\(mutedNotify\(selectedNotify, !selectedMuted\)\)/);
+  assert.match(chat, /setMediaStart\(tab\.kinds\[0\]\);/);
+  const media = readFileSync(new URL('../components/chat-media.tsx', import.meta.url), 'utf8');
+  assert.match(media, /if \(visible && start && counts\[start\] > 0\) setTab\(start\);/);
 });
