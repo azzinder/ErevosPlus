@@ -485,6 +485,17 @@ function TelegramChat() {
     if (shown && ready && !gated && unreadIds.length) telegramRead(chatId, unreadIds).catch(() => undefined);
   }, [shown, ready, gated, chatId, unreadIds.join()]);
 
+  // Opened at a message (Starred messages, `at`): it is looked for once the chat shows. Before the
+  // return below for a chat not here yet, as every hook is (checks/hooks-order.check.ts): a render
+  // that returned there and one that did not must call the same hooks.
+  const wentAt = useRef('');
+  const showing = !!state && ready && !!chat;
+  useEffect(() => {
+    if (!showing || !at || gated || wentAt.current === at || !Number.isFinite(Number(at))) return;
+    wentAt.current = at;
+    void goFound({ id: Number(at) } as TgMessage);
+  }, [at, showing, gated]);
+
   if (!state || !ready || !chat) {
     return (
       <Page>
@@ -617,13 +628,6 @@ function TelegramChat() {
     setTimeout(() => goTo(String(m.id)), 300);
   }
 
-  // Opened at a message (Starred messages, `at`): it is looked for once the chat shows.
-  const wentAt = useRef('');
-  useEffect(() => {
-    if (!at || !ready || gated || wentAt.current === at || !Number.isFinite(Number(at))) return;
-    wentAt.current = at;
-    void goFound({ id: Number(at) } as TgMessage);
-  }, [at, ready, gated]);
 
   function closeSearch() {
     setSearching(false);
