@@ -296,7 +296,12 @@ export const contacts: Record<string, string> = {
   // The same person on other networks (#141, components/other-networks.tsx).
   "On other networks": "Na drugim mrežama",
   "Each writes on its own network, with its own keys: check them in each chat. Nothing goes on one network for another.": "Svaki piše na svojoj mreži, sa svojim ključevima: provjerite ih u svakom razgovoru. Ništa ne ide jednom mrežom umjesto druge.",
-  "No other chat to join: each is joined to a card already.": "Nema drugog razgovora za spajanje: svaki je već spojen s karticom.",
+  "No other chat to join.": "Nema drugog razgovora za spajanje.",
+  "Comes with: {names}": "Dolazi sa: {names}",
+  "Not here now": "Trenutno nije tu",
+  "Turn on another network in Modules to join this chat to the same person there.": "Uključi drugu mrežu u „Moduli“ da spojiš ovaj razgovor sa istom osobom tamo.",
+  "Same person elsewhere": "Ista osoba drugdje",
+  "This chat cannot be joined to another.": "Ovaj razgovor se ne može spojiti s drugim.",
   "This is them": "To je ta osoba",
   "Join a chat of theirs": "Spoji njihov razgovor",
   "Not them: {name}": "Nije: {name}",

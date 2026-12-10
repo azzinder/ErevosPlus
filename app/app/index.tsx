@@ -1482,6 +1482,7 @@ function Home() {
         onClose={() => setChatTarget(null)}
         onChanged={() => reload.current()}
         readMark={chatTarget ? readMarkOf(chatTarget) : null}
+        onSamePerson={(key, name) => router.push(`/person?key=${encodeURIComponent(key)}&name=${encodeURIComponent(name)}` as Href)}
       />
       {feed.sheet}
       <Sheet visible={door} onClose={closeDoor}>
