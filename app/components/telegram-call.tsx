@@ -3,7 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { useEffect, useState } from 'react';
-import { Modal, Pressable, View } from 'react-native';
+import { Modal, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { callPermissions } from '../lib/call-permissions';
@@ -14,6 +14,9 @@ import { nameOf } from '../lib/telegram';
 import type { TgCall } from '../lib/telegram-calls';
 import { onTelegramChange, telegramAnswer, telegramCallNow, telegramCamera, telegramForgetCall, telegramHangUp, telegramMute, telegramNow, telegramSwitchCamera } from '../lib/telegram-store';
 import { TelegramVideoView } from '../modules/erevos-telegram';
+import { Round } from './call-screen';
+import { CameraIcon, MicIcon, PhoneIcon, VideoIcon } from './icons';
+import { CALL_ANSWER, CALL_END, CallEnd, CallGrid, Hangup, PlusCallLook } from './plus-call-look';
 import { Text } from './ui';
 import { telegramCallGate } from './telegram-ip';
 
@@ -28,7 +31,8 @@ import { telegramCallGate } from './telegram-ip';
 // A video call rings with Answer with video beside Answer. While it goes on, the other phone's
 // picture fills the screen once their camera is on, this phone's own shows small in a corner, and
 // Camera turns ours on or off, Switch between the front and the back one. Either can be done in a
-// voice call too, which then shows pictures.
+// voice call too, which then shows pictures. It looks as Erevos's own call screen does (#152,
+// components/plus-call-look.tsx).
 
 // How long a call that ended stays on the screen, milliseconds.
 const ENDED_SHOWN = 2000;
@@ -144,74 +148,62 @@ function TelegramCallScreen({ call, where, now }: { call: TgCall; where: Network
   // Pictures, once the call goes on: theirs full screen while their camera is on, ours small.
   const pictures = !!TelegramVideoView && !ringing && !over;
   const Video = TelegramVideoView;
+  const theirs = pictures && !!Video && call.remoteVideo;
+  const hangUp = () => void (async () => telegramHangUp(call.id, where))().catch(fail);
   return (
     <Modal visible animationType="fade" statusBarTranslucent onRequestClose={() => undefined}>
-      {pictures && Video && call.remoteVideo ? <Video side="remote" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} /> : null}
-      {pictures && Video && call.camera ? (
-        <Video side="local" style={{ position: 'absolute', width: 112, height: 160, right: 16, top: insets.top + 16, borderRadius: 12, overflow: 'hidden', zIndex: 2 }} />
-      ) : null}
-      <View style={{ flex: 1, backgroundColor: pictures && call.remoteVideo ? 'transparent' : '#101418', paddingTop: insets.top + 48, paddingBottom: insets.bottom + 32, paddingHorizontal: 24, alignItems: 'center', justifyContent: 'space-between' }}>
-        <View style={{ alignItems: 'center', gap: 8 }}>
-          <Text variant="title" color="#FFFFFF" style={{ textAlign: 'center' }} numberOfLines={2}>
-            {name}
-          </Text>
-          <Text color="#C9D1D9" accessibilityLiveRegion="polite">
-            {stageWords(call, now)}
-          </Text>
-          {call.emojis.length > 0 && !over ? (
-            <View style={{ alignItems: 'center', gap: 8, marginTop: 24 }}>
-              <Text accessibilityLabel={call.emojis.join(' ')} style={{ fontSize: 40, lineHeight: 52, letterSpacing: 8 }}>
-                {call.emojis.join(' ')}
+      <PlusCallLook
+        name={name}
+        status={stageWords(call, now)}
+        pill={call.stage === 'talking' || call.stage === 'connecting' ? t('End-to-end encrypted') : undefined}
+        live={call.stage === 'talking'}
+        overVideo={theirs}
+        going={!over}
+        pictures={
+          <>
+            {theirs && Video ? <Video side="remote" style={StyleSheet.absoluteFill} /> : null}
+            {pictures && Video && call.camera ? (
+              <Video side="local" style={{ position: 'absolute', width: 108, height: 160, right: 16, top: insets.top + 16, borderRadius: 14, overflow: 'hidden', zIndex: 2 }} />
+            ) : null}
+          </>
+        }
+        below={
+          <>
+            {call.emojis.length > 0 && !over ? (
+              <View style={{ alignItems: 'center', gap: 8, marginTop: 16 }}>
+                <Text accessibilityLabel={call.emojis.join(' ')} style={{ fontSize: 40, lineHeight: 52, letterSpacing: 8 }}>
+                  {call.emojis.join(' ')}
+                </Text>
+                <Text variant="caption" color="rgba(255,255,255,0.75)" style={{ textAlign: 'center', maxWidth: 420 }}>
+                  {t('Compare these with the other phone: the same means no one listens in.')}
+                </Text>
+              </View>
+            ) : null}
+            {note ? (
+              <Text variant="caption" color="#FF8A80" style={{ textAlign: 'center' }}>
+                {note}
               </Text>
-              <Text variant="caption" color="#C9D1D9" style={{ textAlign: 'center' }}>
-                {t('Compare these with the other phone: the same means no one listens in.')}
-              </Text>
-            </View>
-          ) : null}
-          {note ? (
-            <Text variant="caption" color="#FF8A80" style={{ textAlign: 'center' }}>
-              {note}
-            </Text>
-          ) : null}
-        </View>
-        {over ? (
-          <View />
-        ) : ringing ? (
-          <View style={{ flexDirection: 'row', gap: 40 }}>
-            <Round title={t('Decline')} color="#C62828" onPress={() => void (async () => telegramHangUp(call.id, where))().catch(fail)} />
-            <View style={{ gap: 12 }}>
-              <Round title={t('Answer')} color="#2E7D32" onPress={() => answer(false)} />
-              {call.video && TelegramVideoView ? <Round title={t('Answer with video')} color="#2E7D32" onPress={() => answer(true)} /> : null}
-            </View>
-          </View>
+            ) : null}
+          </>
+        }
+      >
+        {over ? null : ringing ? (
+          <CallGrid>
+            <Round title={t('Decline')} color={CALL_END} icon={(c) => <Hangup color={c} />} size={72} onPress={hangUp} />
+            <Round title={t('Answer')} color={CALL_ANSWER} icon={(c) => <PhoneIcon color={c} size={24} />} size={72} onPress={() => answer(false)} />
+            {call.video && TelegramVideoView ? <Round title={t('Answer with video')} color={CALL_ANSWER} icon={(c) => <VideoIcon color={c} />} size={72} onPress={() => answer(true)} /> : null}
+          </CallGrid>
         ) : (
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 16 }}>
-            {TelegramVideoView ? <Round title={t('Camera')} on={call.camera} onPress={() => camera(!call.camera)} /> : null}
-            {TelegramVideoView && call.camera ? <Round title={t('Switch')} onPress={() => void (async () => telegramSwitchCamera(where))().catch(fail)} /> : null}
-            <Round
-              title={call.muted ? t('Unmute') : t('Mute')}
-              on={call.muted}
-              onPress={() => void (async () => telegramMute(!call.muted, where))().catch(fail)}
-            />
-            <Round title={t('Hang up')} color="#C62828" onPress={() => void (async () => telegramHangUp(call.id, where))().catch(fail)} />
-          </View>
+          <>
+            <CallGrid>
+              <Round title={call.muted ? t('Unmute') : t('Mute')} on={call.muted} icon={(c) => <MicIcon color={c} />} onPress={() => void (async () => telegramMute(!call.muted, where))().catch(fail)} />
+              {TelegramVideoView ? <Round title={t('Camera')} on={call.camera} icon={(c) => <VideoIcon color={c} />} onPress={() => camera(!call.camera)} /> : null}
+              {TelegramVideoView && call.camera ? <Round title={t('Switch')} icon={(c) => <CameraIcon color={c} />} onPress={() => void (async () => telegramSwitchCamera(where))().catch(fail)} /> : null}
+            </CallGrid>
+            <CallEnd title={t('Hang up')} onPress={hangUp} />
+          </>
         )}
-      </View>
+      </PlusCallLook>
     </Modal>
-  );
-}
-
-function Round({ title, color, on, onPress }: { title: string; color?: string; on?: boolean; onPress: () => void }) {
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={title}
-      style={{ minWidth: 88, minHeight: 56, paddingHorizontal: 16, borderRadius: 28, alignItems: 'center', justifyContent: 'center', backgroundColor: color ?? (on ? '#FFFFFF' : '#2D333B') }}
-    >
-      <Text variant="bodyStrong" color={!color && on ? '#101418' : '#FFFFFF'}>
-        {title}
-      </Text>
-    </Pressable>
   );
 }
