@@ -52,8 +52,13 @@ export function MsgAccountScreen({ service }: { service: MsgService }) {
     // engine's own words (English, with Facebook's addresses) go only to the log for testing.
     if (service === 'messenger' && asksSignInAgain(e)) {
       logNote('messenger', 'signed-out', undefined, true);
-      messengerSignedOut();
-      setNote('');
+      // Signed in until now: the line above the button says it. A sign-in that did not take
+      // (FABLE! μ1) says it here, in the same plain words.
+      if (state.signedIn && !state.signInAgain) {
+        messengerSignedOut();
+        setNote('');
+      } else if (!state.signInAgain) setNote(t('Messenger asks you to sign in again.'));
+      else setNote('');
       return;
     }
     setNote(e instanceof Error ? e.message : String(e));

@@ -120,6 +120,9 @@ test('Meta signing the phone out is told in plain words, not in the engine\'s En
   assert.equal(asksSignInAgain(engine), true);
   assert.equal(asksSignInAgain(new Error('dial tcp: i/o timeout')), false);
   const screen = readFileSync(new URL('../components/msg-account.tsx', import.meta.url), 'utf8');
-  assert.match(screen, /if \(service === 'messenger' && asksSignInAgain\(e\)\) \{\s*logNote\('messenger', 'signed-out', undefined, true\);\s*messengerSignedOut\(\);/);
+  assert.match(screen, /if \(service === 'messenger' && asksSignInAgain\(e\)\) \{\s*logNote\('messenger', 'signed-out', undefined, true\);/);
+  assert.match(screen, /if \(state\.signedIn && !state\.signInAgain\) \{\s*messengerSignedOut\(\);/);
+  // A sign-in that did not take still says something, in plain words (FABLE! μ1).
+  assert.match(screen, /else if \(!state\.signInAgain\) setNote\(t\('Messenger asks you to sign in again\.'\)\);/);
   assert.match(screen, /\{note && !\(service === 'messenger' && asksSignInAgain\(note\)\) \?/);
 });

@@ -456,7 +456,6 @@ export async function openMessengerCase(thread = ''): Promise<void> {
   }
 }
 
-// Whether Messenger's case shows now (openMessengerCase).
 /**
  * Whether an error only means that Meta signed this phone out of Messenger (its sign-in has to be
  * made again): the account's screen then says so in plain words, never the engine's own text.
@@ -471,6 +470,7 @@ export function messengerSignedOut(): void {
   if (states.messenger.signedIn && !states.messenger.signInAgain) set('messenger', { ...states.messenger, signInAgain: true });
 }
 
+// Whether Messenger's case shows now (openMessengerCase).
 let caseOpen = false;
 
 /**
