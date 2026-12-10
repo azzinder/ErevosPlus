@@ -12,6 +12,16 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **A new call screen (#152)**: the phone's calls (SIM) now look like the rest of Erevos. The Silk in your accent lies
+  behind, the photo or letter sits large with waves going out from it while the call rings and while it is on, and
+  small bars under the time show the call is live. A small pill at the top says what kind of call it is (Wi-Fi, HD,
+  which SIM), with a green light once it is on. Every button lies on a pane of glass at the bottom, three to a line,
+  with a wide red **End** under them; the keypad opens on that pane, with rounded keys and the photo kept small above.
+  Light or dark and the accent follow Erevos, also while it is locked; with **Motion effects** off nothing moves.
+  On a short screen, with a second call or a large font, the photo goes small so nothing covers the buttons, and the
+  phone's clock and bars stay readable on the light look. Erevos's own calls with one person get the same look (a
+  group call keeps its own): the Silk, the large face, the encryption in a pill at the top, and the buttons with
+  pictures on glass.
 - **Log for testing notes every event of the app**: besides what it noted (Erevos in front or behind, stalls, the
   Collection's jobs, backups, the radio), the lock and unlock, unlocking with a fingerprint or face and its outcome,
   the network changing, Tor's way and readiness, each server reached again or no longer (by a number, never its
@@ -203,6 +213,10 @@ and 0.1.15 never came out.
   (and English), not in some thirty others; Erevos's core library keeps no names of its own insides and builds the
   code of others that is not cryptography for size, while encrypting, signing, unlocking and writing out voice
   messages stay at full speed; the computer app carries Chromium's words only in Erevos's languages.
+- **A smaller Android app that starts sooner**: the code of the libraries Erevos carries but never runs is left out of
+  the APK (R8, which renames and rewrites nothing, keeping whole everything reached by name).
+- **Tor's bridges inside Erevos**: obfs4, Snowflake, WebTunnel and meek now run inside Erevos as a library, not as a
+  separate program that Tor starts. Bridges work as before; the download and the room on the phone stay as they were.
 - **Two native libraries fewer on Android**: files and pictures are encrypted and hashed by Android itself, with the
   phone's own instructions for it, and keys from passwords made by Erevos's core, which the app carries anyway, not by
   OpenSSL in a library of its own (react-native-quick-crypto and Nitro): about 3.6 MB less to download and 10 MB less

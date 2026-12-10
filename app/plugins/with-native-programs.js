@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
-// Tor bridges need lyrebird, a program Tor starts, carried among the native libraries as
-// liblyrebird.so (modules/erevos-core/android/build.gradle). Android runs no program from the
-// app's own folders, only from the folder it unpacks the native libraries into, and unpacks them
-// only with legacy packaging, so this turns it on. The program is kept as it was built, not
-// stripped again.
+// Tor bridges' lyrebird runs inside the app as a library, liblyrebird.so (transports/inproc,
+// modules/erevos-core/android/build.gradle). The native libraries stay compressed in the APK and
+// Android unpacks them on install (legacy packaging), the owner's choice (2026-12-10): stored
+// uncompressed they would save some room on the phone but make the download much larger.
+// lyrebird is kept as Go built it, not stripped again.
 const { withGradleProperties } = require('expo/config-plugins');
 
 const PROPERTIES = {
