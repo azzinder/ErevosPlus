@@ -14,6 +14,7 @@ import { ipGate } from './ip-warning';
 import { ChatScreen } from './chat-look';
 import { DayMark } from './chat-thread-lines';
 import { newDayAt } from '../lib/day-mark';
+import { latestOf, useFirstPaint } from '../lib/first-paint';
 import { KeyboardAwareScrollView } from './keyboard';
 import { LinkedText } from './linked-text';
 import { NetworkChatNotify, useNetworkChatShown } from './network-chat-notify';
@@ -113,6 +114,8 @@ function MsgChat({ service }: { service: MsgService }) {
     if (shown && key && unreadHere) void msgReadChat(service, key).catch(() => undefined);
   }, [shown, service, key, unreadHere]);
   const messages = state.messages[key] ?? [];
+  // Drawn first: the latest few, at once, then all of them two frames later (lib/first-paint.ts).
+  const drawn = latestOf(messages, useFirstPaint(`${service}:${key}`));
   const [draft, setDraft] = useState('');
   const [replyId, setReplyId] = useState<string | null>(null);
   const [menuFor, setMenuFor] = useState<string | null>(null);
@@ -354,10 +357,10 @@ function MsgChat({ service }: { service: MsgService }) {
           </Text>
         ) : null}
         <View style={{ gap: space.md }}>
-          {messages.map((m, i) => (
+          {drawn.map((m, i) => (
             <Fragment key={m.id}>
               {/* The day over the first message of each day, as in Erevos's own chats (#110). */}
-              {newDayAt(messages[i - 1]?.ms, m.ms) ? <DayMark at={m.ms} /> : null}
+              {newDayAt(drawn[i - 1]?.ms, m.ms) ? <DayMark at={m.ms} /> : null}
               <Bubble service={service} message={m} group={!!chat?.group} mark={markOf(m, chat)} quoted={m.replyTo ? (messages.find((x) => x.id === m.replyTo!.id) ?? null) : null} onMenu={() => setMenuFor(m.id)} onSign={(sign) => void msgReact(service, m.id, sign).catch(fail)} />
             </Fragment>
           ))}

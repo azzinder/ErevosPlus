@@ -83,6 +83,7 @@ import { runMatrix, stopMatrix } from '../lib/matrix-store';
 import { forgetSigns } from '../lib/unread-signs';
 import { runXmpp, stopXmpp } from '../lib/xmpp-store';
 import { runTelegram, setTelegramNative, stopTelegram } from '../lib/telegram-store';
+import { watchMsgLog, watchTelegramLog } from '../lib/debug-log-plus';
 import { telegramNative } from '../modules/erevos-telegram';
 import { messengerNative } from '../modules/erevos-messenger';
 import type { MsgService } from '../lib/messenger';
@@ -1311,6 +1312,9 @@ function Receiver({ space }: { space: number }) {
       const msg = space === 0 ? MSG_MODULES.filter((m) => moduleOn(m)) : [];
       const chats = erevos || moduleOn('nostr') || moduleOn('matrix') || moduleOn('xmpp') || moduleOn('telegram') || msg.length > 0;
       // A stopped space (lib/forget-me.ts) waits at no relay: its queues there are gone.
+      // The step Erevos+'s own networks start at (startLater): after Erevos's own work (steps 1-3) when
+      // its chats are on, and after each of Matrix, XMPP and Nostr that is on; with none of them, the first.
+      const plusStep = (erevos ? 4 : 1) + (['matrix', 'xmpp', 'nostr'] as const).filter((m) => moduleOn(m)).length;
       const relays = !erevos ? [] : relayStopped() ? [watchStoppedPlaces()] : [startReceiver(), startPlaceReceiver(), startPublicDoors(), startShellWatch()];
       // At once what the home screen and calls need: the space's servers, the calls, Erevos shown
       // or not, the log; the rest one after another, LATER_STEP_MS apart (startLater), so that
@@ -1330,9 +1334,10 @@ function Receiver({ space }: { space: number }) {
         ...(moduleOn('matrix') ? [startLater(4, startMatrix)] : []),
         ...(moduleOn('xmpp') ? [startLater(5, startXmpp)] : []),
         ...(moduleOn('nostr') ? [startLater(6, startNostrChats)] : []),
-        // Erevos+'s own networks after Erevos's: Telegram, then Messenger, Signal and Session.
-        ...(moduleOn('telegram') ? [startLater(8, startTelegram)] : []),
-        ...(msg.length ? [startLater(9, () => startMsgServices(msg))] : []),
+        // Erevos+'s own networks after Erevos's, by their place among those on: Telegram, then
+        // Messenger, Signal and Session, as soon as what is on before them has started.
+        ...(moduleOn('telegram') ? [startLater(plusStep, startTelegram)] : []),
+        ...(msg.length ? [startLater(plusStep + (moduleOn('telegram') ? 1 : 0), () => startMsgServices(msg))] : []),
         // What the Matrix, XMPP and Nostr chats hold to send later goes at its time (lib/chat-later.ts).
         ...(moduleOn('matrix') || moduleOn('xmpp') || moduleOn('nostr') ? [startLater(7, startChatLater)] : []),
       ];
@@ -1346,8 +1351,12 @@ function Receiver({ space }: { space: number }) {
 // The open space's Telegram runs while the space stays open, once it signed in (the ErevosGram
 // build, lib/telegram-store.ts).
 function startTelegram(): () => void {
+  const unlog = watchTelegramLog();
   runTelegram();
-  return stopTelegram;
+  return () => {
+    stopTelegram();
+    unlog();
+  };
 }
 
 // TDLib, in the ErevosGram build only (modules/erevos-telegram); null in every other.
@@ -1356,11 +1365,13 @@ setTelegramNative(telegramNative, currentLang);
 // Messenger, Signal and Session run while the first space stays open (Erevos+ for Android,
 // lib/messenger-store.ts), behind the password screen too: they stop only as the space closes.
 function startMsgServices(on: readonly MsgService[]): () => void {
+  const unlog = watchMsgLog(on);
   void startMessenger(on);
   const shown = AppState.addEventListener('change', (state) => messengerInFront(state === 'active'));
   return () => {
     shown.remove();
     void stopMessenger();
+    unlog();
   };
 }
 

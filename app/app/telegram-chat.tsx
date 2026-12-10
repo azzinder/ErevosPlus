@@ -10,6 +10,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ChatScreen } from '../components/chat-look';
 import { DayMark } from '../components/chat-thread-lines';
 import { newDayAt } from '../lib/day-mark';
+import { latestOf, useFirstPaint } from '../lib/first-paint';
 import { CardSheet } from '../components/card-share';
 import { ChatPinGate } from '../components/chat-pin-gate';
 import { openTelegramLink } from '../components/telegram-link-open';
@@ -278,6 +279,8 @@ function TelegramChat() {
   const ready = state?.auth.kind === 'ready';
   const chat = state?.chats[chatId];
   const messages = state?.messages[chatId] ?? [];
+  // Drawn first: the latest few, at once, then all of them two frames later (lib/first-paint.ts).
+  const drawn = latestOf(messages, useFirstPaint(id ?? ''));
   const waiting = state?.later?.[chatId] ?? [];
   // Which messages here are pinned: the pinned bar is asked for again when this changes.
   const pinKey = messages.filter((m) => m.pinned).map((m) => m.id).join();
@@ -1061,10 +1064,10 @@ function TelegramChat() {
         {messages.length > 0 && !older.current.done ? <TextButton title={t('Older messages')} onPress={() => void loadOlder()} /> : null}
 
         <View style={{ gap: space.md }} {...threadProps}>
-          {messages.map((m, i) => (
+          {drawn.map((m, i) => (
             <Fragment key={m.id}>
               {/* The day over the first message of each day, as in Erevos's own chats (#110). */}
-              {newDayAt(i > 0 ? messages[i - 1].date * 1000 : undefined, m.date * 1000) ? <DayMark at={m.date * 1000} /> : null}
+              {newDayAt(i > 0 ? drawn[i - 1].date * 1000 : undefined, m.date * 1000) ? <DayMark at={m.date * 1000} /> : null}
               <Bubble
               message={m}
               starred={stars.has(m.id)}
