@@ -4,11 +4,12 @@
 
 // Erevos+'s part of the lighter app and of the log for testing: its networks start by their place
 // among those on, its chats draw the latest messages first, and its engines are noted without a
-// word of what they hold.
+// word of what they hold. R8 keeps its engines whole, and lyrebird stays compressed in its APK.
 // Run with: npm run check
 /// <reference types="node" />
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { test } from 'node:test';
 
 const read = (f: string) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
@@ -41,4 +42,20 @@ test('the log notes their engines in states only', () => {
   const layout = read('app/_layout.tsx');
   assert.match(layout, /const unlog = watchTelegramLog\(\);/);
   assert.match(layout, /const unlog = watchMsgLog\(on\);/);
+});
+
+test('R8 keeps Erevos+\'s engines whole: TDLib, Messenger\'s Go engine, Session, Signal', () => {
+  const plugin = createRequire(import.meta.url)('../plugins/with-plus-keeps.js') as { RULES: string };
+  for (const name of ['org.drinkless.tdlib', 'go', 'core', 'network.loki.messenger.libsession_util', 'eu.erevos.messenger']) {
+    assert.ok(plugin.RULES.includes(`-keep class ${name}.** { *; }`), name);
+  }
+  assert.match(read('app.config.js'), /edition === 'plus' \? \[[^\]]*'\.\/plugins\/with-plus-keeps'/);
+  // Messenger's Go engine is bound as the Java package `core` (messenger/core).
+  assert.match(readFileSync(new URL('../../messenger/core/engine.go', import.meta.url), 'utf8'), /^package core$/m);
+});
+
+test('the test APK, too, carries lyrebird compressed', () => {
+  const workflow = readFileSync(new URL('../../.github/workflows/erevosgram.yml', import.meta.url), 'utf8');
+  assert.match(workflow, /Defl\.\*liblyrebird/);
+  assert.doesNotMatch(workflow, /Stored\.\*liblyrebird/);
 });

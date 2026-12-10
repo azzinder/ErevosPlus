@@ -239,6 +239,11 @@ jobs:
           rm -f app/android/app/release.keystore
           unzip -l erevosgram-android.apk 'lib/arm64-v8a/*' | grep -q 'erevos' \
             || { echo "::error::The Erevos core is missing from the APK"; exit 1; }
+          # And lyrebird for Tor bridges, a library run inside the app (transports/inproc),
+          # compressed like every native library, as Android unpacks them on install (legacy
+          # packaging, plugins/with-native-programs.js): the download stays small.
+          unzip -v erevosgram-android.apk 'lib/arm64-v8a/liblyrebird.so' | grep -q 'Defl.*liblyrebird' \
+            || { echo "::error::lyrebird (Tor bridges) is missing from the APK, or not compressed in it"; unzip -v erevosgram-android.apk 'lib/*'; exit 1; }
           for lib in libtdjsonjava.so libntgcalls.so libjingle_peerconnection_so.so; do
             unzip -l erevosgram-android.apk "lib/arm64-v8a/$lib" | grep -q "$lib" \
               || { echo "::error::$lib is missing from the APK"; unzip -l erevosgram-android.apk 'lib/*'; exit 1; }
