@@ -388,7 +388,7 @@ dispositivi, crittografate end-to-end tra loro come le tue chat: il server le tr
   elimina tenendola premuta.}
 - **Letto con uno scorrimento:** nella schermata iniziale, scorri verso destra una chat con messaggi non letti, lontano dal
   bordo sinistro dello schermo, e viene segnata come letta quando sparisce **Annulla**, come aprendola: l’altra parte
-  può sapere che l’hai letta, e i messaggi a tempo partono. Dal bordo sinistro lo scorrimento cambia ancora scheda. Una chat senza nulla da leggere, con lo stesso scorrimento, viene segnata **da leggere**, con un punto, solo su questo dispositivo: l’altra parte non lo sa. Aprirla dalla lista, o un nuovo messaggio, toglie il punto; anche scorrerla di nuovo.
+  può sapere che l’hai letta, e i messaggi a tempo partono. Dal bordo sinistro lo scorrimento cambia ancora scheda. Una chat senza nulla da leggere, con lo stesso scorrimento, viene segnata **da leggere**, con un punto, solo su questo dispositivo: l’altra parte non lo sa. Aprirla dalla lista, o un nuovo messaggio, toglie il punto; anche scorrerla di nuovo. Tenuta premuta, una chat offre lo stesso con **Segna come letto** o **Segna come da leggere**.
 
 ### Impostazioni
 
@@ -605,7 +605,7 @@ mezzo. È disattivato finché non imposti una radio, e solo su Android.
   tentativi, o non è stato possibile inviarlo in tempo. Solo **✓✓** dice che è arrivato sul suo telefono.
 - **Anche tramite LoRa:** nei dettagli di una chat, finché la tua radio è collegata, i tuoi messaggi a quel contatto
   vanno via LoRa oltre che tramite il server, per chi spesso è senza internet. Ognuno occupa qualche secondo di
-  trasmissione.
+  trasmissione. Se la tua radio non è collegata quando uno parte, va via LoRa appena è collegata di nuovo.
 - **Quando non arriva conferma:** un tuo testo andato tramite il server, per cui non è arrivato **✓✓** entro dieci
   minuti, va da solo anche tramite LoRa finché la tua radio è collegata, e un’altra volta a trenta minuti, a qualsiasi
   contatto; dalle chat nascoste solo finché sono aperte. Al massimo dieci testi l’ora, prima i più recenti; il suo

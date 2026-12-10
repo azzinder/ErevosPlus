@@ -407,7 +407,7 @@ Der Server trägt sie nur verschlüsselt.
   archiviert oder gelöscht, indem du sie gedrückt hältst.}
 - **Mit einem Wischen gelesen:** Wische auf dem Startbildschirm einen Chat mit ungelesenen Nachrichten nach rechts, nicht
   vom linken Rand aus, und er wird als gelesen markiert, sobald **Rückgängig** verschwindet, wie beim Öffnen: Die
-  andere Seite erfährt vielleicht, dass du ihn gelesen hast, und Nachrichten mit Timer beginnen. Vom linken Rand aus wechselt das Wischen weiter den Tab. Ein Chat ohne Ungelesenes wird mit derselben Wischgeste **als ungelesen** markiert, mit einem Punkt, nur auf diesem Gerät: die andere Seite erfährt nichts. Öffnest du ihn aus der Liste oder kommt eine neue Nachricht, verschwindet der Punkt; ebenso bei erneutem Wischen.
+  andere Seite erfährt vielleicht, dass du ihn gelesen hast, und Nachrichten mit Timer beginnen. Vom linken Rand aus wechselt das Wischen weiter den Tab. Ein Chat ohne Ungelesenes wird mit derselben Wischgeste **als ungelesen** markiert, mit einem Punkt, nur auf diesem Gerät: die andere Seite erfährt nichts. Öffnest du ihn aus der Liste oder kommt eine neue Nachricht, verschwindet der Punkt; ebenso bei erneutem Wischen. Lange gedrückt bietet ein Chat dasselbe als **Als gelesen markieren** oder **Als ungelesen markieren**.
 
 ### Einstellungen
 
@@ -639,7 +639,7 @@ dazwischen. Es ist aus, solange du kein Funkgerät einstellst, und nur auf Andro
   auf seinem Telefon ankam.
 - **Auch über LoRa:** In den Details eines Chats gehen deine Nachrichten an diesen Kontakt, solange dein Funkgerät
   verbunden ist, neben dem Server auch über LoRa, für jemanden, der oft ohne Internet ist. Jede braucht ein paar
-  Sekunden Sendezeit.
+  Sekunden Sendezeit. Ist dein Funkgerät beim Senden nicht verbunden, gehen sie über LoRa, sobald es wieder verbunden ist.
 - **Wenn keine Bestätigung kommt:** Ein Text von dir, der über den Server ging und für den nach zehn Minuten kein
   **✓✓** kam, geht von selbst auch über LoRa, solange dein Funkgerät verbunden ist, und noch einmal nach dreißig
   Minuten, an jeden Kontakt, aus versteckten Chats nur, solange sie offen sind. Höchstens zehn Texte pro Stunde, die

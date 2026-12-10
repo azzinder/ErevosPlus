@@ -377,7 +377,7 @@ kraj među njima kao vaši razgovori: server ih prenosi samo šifrirane.
   njemu.}
 - **Pročitano prevlačenjem:** na početnom ekranu prevuci udesno razgovor s nepročitanim porukama, dalje od lijeve ivice
   ekrana, i označen je kao pročitan kad nestane **Poništi**, kao da ga otvaraš: druga strana može saznati da je
-  pročitan, a poruke s tajmerom počinju. Od lijeve ivice prevlačenje i dalje mijenja karticu. Razgovor bez nepročitanog, istim prevlačenjem, označava se **kao nepročitan**, tačkom, samo na ovom uređaju: druga strana ništa ne saznaje. Otvaranje s liste ili nova poruka uklanja tačku; isto i ponovno prevlačenje.
+  pročitan, a poruke s tajmerom počinju. Od lijeve ivice prevlačenje i dalje mijenja karticu. Razgovor bez nepročitanog, istim prevlačenjem, označava se **kao nepročitan**, tačkom, samo na ovom uređaju: druga strana ništa ne saznaje. Otvaranje s liste ili nova poruka uklanja tačku; isto i ponovno prevlačenje. Dugo pritisnut, razgovor nudi isto kao **Označi kao pročitano** ili **Označi kao nepročitano**.
 
 ### Postavke
 
@@ -586,7 +586,7 @@ postavite radio, i samo na Androidu.
   radio: čeka na radiju, poslana je, drugi radio ju je proslijedio, nijedan radio je nije proslijedio nakon tri
   pokušaja, ili nije stigla biti poslana na vrijeme. Samo **✓✓** kaže da je stigla na njegov telefon.
 - **I preko LoRa:** u detaljima razgovora, dok je vaš radio povezan, vaše poruke tom kontaktu idu preko LoRa veze
-  pored servera, za nekoga ko je često bez interneta. Svaka uzima nekoliko sekundi emitiranja.
+  pored servera, za nekoga ko je često bez interneta. Svaka uzima nekoliko sekundi emitiranja. Ako tvoj radio nije povezan kad jedna ode, ide preko LoRa čim se ponovo poveže.
 - **Kada ne stigne potvrda:** vaš tekst koji je otišao preko servera, a za koji za deset minuta nije stiglo **✓✓**,
   sam ide i preko LoRa dok je vaš radio povezan, i još jednom nakon trideset minuta, svakom kontaktu; iz skrivenih
   razgovora samo dok su otvoreni. Najviše deset tekstova na sat, najnoviji prvi; njegov meni tada kaže da je otišao

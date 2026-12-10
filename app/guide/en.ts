@@ -366,7 +366,7 @@ carries them only sealed.
   down.}
 - **Read with a swipe:** on the home screen, swipe a chat with unread messages to the right, away from the screen's left
   edge, and it is marked read once **Undo** goes, as opening it would: the other side may be told
-  you read it, and timed messages start. From the left edge the swipe still changes the tab. A chat with nothing to read swiped the same way is marked **not read**, with a dot, on this device only: the other side is not told. Opening it from the list, or a new message, takes the dot away; swiping it again does too.
+  you read it, and timed messages start. From the left edge the swipe still changes the tab. A chat with nothing to read swiped the same way is marked **not read**, with a dot, on this device only: the other side is not told. Opening it from the list, or a new message, takes the dot away; swiping it again does too. Held down, a chat offers the same as **Mark as read** or **Mark as not read**.
 
 ### Settings
 
@@ -569,7 +569,7 @@ radio, and on Android only.
   the radio, it was sent, another radio passed it on, or no radio passed it on after three tries, or it could not be
   sent in time. Only **✓✓** says it came to their phone.
 - **Over LoRa too:** in a chat's details, while your radio is linked, your messages to that contact go over LoRa as
-  well as through the server, for someone often without internet. Each takes a few seconds of air time.
+  well as through the server, for someone often without internet. Each takes a few seconds of air time. If your radio is not linked as one goes, it goes over LoRa as soon as the radio is linked again.
 - **When no word comes:** a text of yours that went through the server, and to which no **✓✓** came after ten
   minutes, goes over LoRa too by itself while your radio is linked, and once more at thirty minutes, to any contact,
   hidden chats' only while they are open. At most ten texts an hour, the newest first; its menu then says it went

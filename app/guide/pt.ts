@@ -390,7 +390,7 @@ criptografadas de ponta a ponta entre eles como as suas conversas: o servidor s�
   última aba não faz nada: volte dali com a seta de voltar.{~ Uma conversa de SMS é arquivada ou apagada segurando-a.}
 - **Lida com um deslize:** na tela inicial, deslize para a direita uma conversa com mensagens não lidas, longe da borda
   esquerda da tela, e ela fica marcada como lida quando **Desfazer** some, como ao abri-la: o outro lado pode saber
-  que você leu, e as mensagens temporárias começam. A partir da borda esquerda, o deslize continua mudando a aba. Uma conversa sem nada para ler, com o mesmo deslize, fica marcada **como não lida**, com um ponto, só neste dispositivo: o outro lado não sabe. Abrir pela lista, ou uma mensagem nova, tira o ponto; deslizar de novo também.
+  que você leu, e as mensagens temporárias começam. A partir da borda esquerda, o deslize continua mudando a aba. Uma conversa sem nada para ler, com o mesmo deslize, fica marcada **como não lida**, com um ponto, só neste dispositivo: o outro lado não sabe. Abrir pela lista, ou uma mensagem nova, tira o ponto; deslizar de novo também. Mantida pressionada, uma conversa oferece o mesmo como **Marcar como lida** ou **Marcar como não lido**.
 
 ### Configurações
 
@@ -604,7 +604,7 @@ que você configure um rádio, e só no Android.
   está esperando no rádio, foi enviada, outro rádio a passou adiante, nenhum rádio a passou depois de três tentativas,
   ou não deu para enviá-la a tempo. Só o **✓✓** diz que chegou ao celular da pessoa.
 - **Também por LoRa:** nos detalhes de uma conversa, enquanto o seu rádio estiver conectado, as suas mensagens para
-  esse contato vão por LoRa além do servidor, para quem fica muito sem internet. Cada uma ocupa alguns segundos no ar.
+  esse contato vão por LoRa além do servidor, para quem fica muito sem internet. Cada uma ocupa alguns segundos no ar. Se o seu rádio não estiver conectado quando uma sair, ela vai por LoRa assim que ele se conectar de novo.
 - **Quando não vem confirmação:** um texto seu que foi pelo servidor, e para o qual não veio **✓✓** em dez minutos,
   vai sozinho também por LoRa enquanto o seu rádio está conectado, e mais uma vez aos trinta minutos, para qualquer
   contato; dos chats ocultos só enquanto estão abertos. No máximo dez textos por hora, os mais novos primeiro; o menu
