@@ -83,6 +83,7 @@ import { runMatrix, stopMatrix } from '../lib/matrix-store';
 import { forgetSigns } from '../lib/unread-signs';
 import { runXmpp, stopXmpp } from '../lib/xmpp-store';
 import { runTelegram, setTelegramNative, stopTelegram } from '../lib/telegram-store';
+import '../lib/person-chats-plus';
 import { telegramNative } from '../modules/erevos-telegram';
 import { messengerNative } from '../modules/erevos-messenger';
 import type { MsgService } from '../lib/messenger';
