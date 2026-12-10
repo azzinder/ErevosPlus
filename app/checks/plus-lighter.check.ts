@@ -49,6 +49,10 @@ test('R8 keeps Erevos+\'s engines whole: TDLib, Messenger\'s Go engine, Session,
   for (const name of ['org.drinkless.tdlib', 'go', 'core', 'network.loki.messenger.libsession_util', 'eu.erevos.messenger']) {
     assert.ok(plugin.RULES.includes(`-keep class ${name}.** { *; }`), name);
   }
+  // Session's native side also makes and reads Kotlin's own Pair, Triple and Unit.
+  for (const name of ['kotlin.Pair', 'kotlin.Triple', 'kotlin.Unit']) {
+    assert.ok(plugin.RULES.includes(`-keep class ${name} { *; }`), name);
+  }
   assert.match(read('app.config.js'), /edition === 'plus' \? \[[^\]]*'\.\/plugins\/with-plus-keeps'/);
   // Messenger's Go engine is bound as the Java package `core` (messenger/core).
   assert.match(readFileSync(new URL('../../messenger/core/engine.go', import.meta.url), 'utf8'), /^package core$/m);

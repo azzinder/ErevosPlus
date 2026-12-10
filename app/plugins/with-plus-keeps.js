@@ -7,7 +7,8 @@
 // - Telegram: TDLib's JSON client (org.drinkless.tdlib, tdlib/java, libtdjsonjava.so).
 // - Messenger: its Go engine through gomobile bind (Java packages `go` and `core`), whose native side
 //   finds its classes, proxies and callbacks by name.
-// - Session: libsession-util-android, whose native side makes its Kotlin objects by name.
+// - Session: libsession-util-android, whose native side makes its Kotlin objects by name, and also
+//   Kotlin's own kotlin.Pair, kotlin.Triple and kotlin.Unit, whose getters it calls through JNI.
 // - Signal and Session's own Kotlin (eu.erevos.messenger, from messenger/android), which the Signal
 //   engine (messenger/signal, Rust) reaches through JNI.
 // The calls of Telegram (NTgCalls) and Signal (RingRTC) are in their own dex (assets/tgcalls.jar,
@@ -24,6 +25,9 @@ const RULES = `${MARK}: Erevos+'s engines, reached by name from their native cod
 -keep class go.** { *; }
 -keep class core.** { *; }
 -keep class network.loki.messenger.libsession_util.** { *; }
+-keep class kotlin.Pair { *; }
+-keep class kotlin.Triple { *; }
+-keep class kotlin.Unit { *; }
 -keep class eu.erevos.messenger.** { *; }
 `;
 
