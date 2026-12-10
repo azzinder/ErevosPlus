@@ -1061,7 +1061,7 @@ function TelegramChat() {
             {channel ? t('Telegram channel · Telegram can read it') : t('Telegram group · Telegram can read it')}
           </Text>
         ) : null}
-        {messages.length > 0 && !older.current.done ? <TextButton title={t('Older messages')} onPress={() => void loadOlder()} /> : null}
+        {messages.length > 0 && drawn.length === messages.length && !older.current.done ? <TextButton title={t('Older messages')} onPress={() => void loadOlder()} /> : null}
 
         <View style={{ gap: space.md }} {...threadProps}>
           {drawn.map((m, i) => (

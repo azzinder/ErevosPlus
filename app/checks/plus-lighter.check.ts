@@ -28,6 +28,8 @@ test('their chats draw the latest messages first', () => {
     assert.match(source, /\{drawn\.map\(\(m, i\) => \(/, file);
     assert.doesNotMatch(source, /\{messages\.map\(\(m, i\) => \(/, file);
   }
+  // «Older messages» only once all of them are drawn.
+  assert.match(read('app/telegram-chat.tsx'), /messages\.length > 0 && drawn\.length === messages\.length && !older\.current\.done \?/);
 });
 
 test('the log notes their engines in states only', () => {
