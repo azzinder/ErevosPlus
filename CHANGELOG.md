@@ -36,6 +36,9 @@ and 0.1.15 never came out.
   (green once it is on), and the buttons with their pictures on a pane of glass at the bottom, with a wide red
   **Hang up** under them. Telegram's four emoji to compare stay under the time. Their pictures in a video call fill
   the screen as before.
+- **Messenger signed out by Meta says so plainly (Erevos+)**: when Meta ends this phone's sign-in, Messenger's
+  screen shows only **Messenger asks you to sign in again** and **Sign in to Messenger**, never the engine's English
+  error with Facebook's addresses; the log for testing notes that it happened.
 - **Log for testing notes every event of the app**: besides what it noted (Erevos in front or behind, stalls, the
   Collection's jobs, backups, the radio), the lock and unlock, unlocking with a fingerprint or face and its outcome,
   the network changing, Tor's way and readiness, each server reached again or no longer (by a number, never its

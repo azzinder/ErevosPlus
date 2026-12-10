@@ -7,10 +7,11 @@
 // Run with: npm run check
 /// <reference types="node" />
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { randomBytes } from '../lib/crypto';
-import { messengerNow, msgUnreadOf, setMessengerNative, startMessenger, stopMessenger } from '../lib/messenger-store';
+import { asksSignInAgain, messengerNow, msgUnreadOf, setMessengerNative, startMessenger, stopMessenger } from '../lib/messenger-store';
 import { setCurrentSpace } from '../lock/keys';
 import { files } from './files-memory';
 
@@ -111,4 +112,14 @@ test("after a fresh start, the chats the engine sends again with their last mess
     setMessengerNative(null);
     setCurrentSpace(null);
   }
+});
+
+test('Meta signing the phone out is told in plain words, not in the engine\'s English', () => {
+  const engine = 'failed to load inbox: failed to send request: Get "https://web.facebook.com/login.php?next=https%3A%2F%2Fweb.facebook.com%2Fmessages": access token is no longer valid: redirected to https://web.facebook.com/login.php?next=https%3A%2F%2Fweb.facebook.com%2Fmessages';
+  assert.equal(asksSignInAgain(new Error(engine)), true);
+  assert.equal(asksSignInAgain(engine), true);
+  assert.equal(asksSignInAgain(new Error('dial tcp: i/o timeout')), false);
+  const screen = readFileSync(new URL('../components/msg-account.tsx', import.meta.url), 'utf8');
+  assert.match(screen, /if \(service === 'messenger' && asksSignInAgain\(e\)\) \{\s*logNote\('messenger', 'signed-out', undefined, true\);\s*messengerSignedOut\(\);/);
+  assert.match(screen, /\{note && !\(service === 'messenger' && asksSignInAgain\(note\)\) \?/);
 });

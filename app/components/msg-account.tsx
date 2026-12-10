@@ -14,7 +14,8 @@ import { ask } from '../lib/alert';
 import { CAN_COPY, copyText } from '../lib/clipboard';
 import { plural, t } from '../lib/i18n';
 import { RECONNECTING, SERVICE_NAMES, threadList, type MsgService } from '../lib/messenger';
-import { facebookWay, messengerCaseHere, msgMessengerWay, msgSetMessengerWay, openFacebook, openMessengerCase, sessionSignInWay, messengerHere, messengerNow, messengerSignIn, msgCall, msgSearch, msgSignedIn, msgSignOut, msgStartChat, onMessengerChange, msgChatsThroughTor, msgSetTorChoice, msgTorChoice, signalCaptcha, signalSignInWay, msgTryAgain } from '../lib/messenger-store';
+import { asksSignInAgain, facebookWay, messengerCaseHere, msgMessengerWay, msgSetMessengerWay, openFacebook, openMessengerCase, sessionSignInWay, messengerHere, messengerNow, messengerSignIn, messengerSignedOut, msgCall, msgSearch, msgSignedIn, msgSignOut, msgStartChat, onMessengerChange, msgChatsThroughTor, msgSetTorChoice, msgTorChoice, signalCaptcha, signalSignInWay, msgTryAgain } from '../lib/messenger-store';
+import { note as logNote } from '../lib/debug-log';
 import { AccountTorChoice } from './account-tor';
 import { space } from '../theme/colors';
 import { useColors } from '../theme/context';
@@ -46,7 +47,17 @@ export function MsgAccountScreen({ service }: { service: MsgService }) {
   const colors = useColors();
   const state = useMsgState(service);
   const [note, setNote] = useState('');
-  const fail = (e: unknown) => setNote(e instanceof Error ? e.message : String(e));
+  const fail = (e: unknown) => {
+    // Meta signed this phone out: the line «Messenger asks you to sign in again» says it; the
+    // engine's own words (English, with Facebook's addresses) go only to the log for testing.
+    if (service === 'messenger' && asksSignInAgain(e)) {
+      logNote('messenger', 'signed-out', undefined, true);
+      messengerSignedOut();
+      setNote('');
+      return;
+    }
+    setNote(e instanceof Error ? e.message : String(e));
+  };
   const name = SERVICE_NAMES[service];
 
   if (!messengerHere()) {
@@ -121,7 +132,7 @@ export function MsgAccountScreen({ service }: { service: MsgService }) {
       ) : (
         <SessionSignIn onError={fail} />
       )}
-      {note ? <Text color={colors.danger}>{note}</Text> : null}
+      {note && !(service === 'messenger' && asksSignInAgain(note)) ? <Text color={colors.danger}>{note}</Text> : null}
     </Page>
   );
 }
