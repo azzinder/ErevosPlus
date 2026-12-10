@@ -210,7 +210,8 @@ function opened(): typeof open {
   if (open?.of === now) return open;
   const was = open;
   if (was && timer) void write(was);
-  const state: NonNullable<typeof open> = { of: now, space: now.space, key: now.key, on: false, entries: [], ready: false, early: [] };
+  const state: NonNullable<typeof open> = { of: now, space: now.space, key: now.key, on: false, entries: [], ready: false, early: lockedNotes };
+  lockedNotes = [];
   open = state;
   void (async () => {
     let data: LogData = { ...EMPTY };
@@ -292,6 +293,37 @@ export function note(area: string, what: string, more?: LogMore, noted = chatsNo
   }
 }
 
+// Notes made on the password screen, with no space open (noteWhileLocked), for the next space opened.
+let lockedNotes: LogEntry[] = [];
+/** How many notes made with no space open wait for the next one at most. */
+export const LOCKED_MOST = 20;
+
+/**
+ * Notes, as note does, what happened on the password screen with no space open (only the lock's
+ * own outcomes, which every space shows the same, as unlocking with a fingerprint or face): kept in
+ * memory, at most LOCKED_MOST, and noted in the next space opened if it keeps a log. With a space
+ * open, it is note.
+ */
+export function noteWhileLocked(area: string, what: string, more?: LogMore): void {
+  try {
+    if (!WORD.test(area) || !WORD.test(what)) return;
+    if (current()) {
+      note(area, what, more, true);
+      return;
+    }
+    const said = moreText(more);
+    lockedNotes.push(said ? [Date.now(), area, what, said] : [Date.now(), area, what]);
+    if (lockedNotes.length > LOCKED_MOST) lockedNotes = lockedNotes.slice(-LOCKED_MOST);
+  } catch {
+    // As note.
+  }
+}
+
+/** Notes made with no space open, waiting (for the checks). */
+export function lockedNotesWaiting(): number {
+  return lockedNotes.length;
+}
+
 // The area that noted last, and when: said beside a stall, as a hint of what was running.
 let last: { area: string; at: number } | null = null;
 
@@ -316,6 +348,22 @@ export function stallOf(before: number, now: number, every = STALL_EVERY_MS): nu
 export function noteStall(ms: number, front: number | null, now = Date.now()): void {
   const near = last ? { after: last.area, ago: Math.max(0, now - ms - last.at) } : {};
   note('app', 'slow', { ms, front: front === null ? null : Math.max(0, Math.round(front)), ...near }, true);
+}
+
+/**
+ * A job that takes a while (a sync round, a copy, an engine starting): notes `job` starting in
+ * `area` now, and the function it gives notes it ending, with how long it took and its outcome
+ * (a short word: ok, failed, stopped). `noted` as note.
+ */
+export function noteJob(area: string, job: string, noted = chatsNoted()): (outcome?: string) => void {
+  const started = Date.now();
+  note(area, `${job}-start`.slice(0, 40), undefined, noted);
+  let ended = false;
+  return (outcome = 'ok') => {
+    if (ended) return;
+    ended = true;
+    note(area, `${job}-end`.slice(0, 40), { ms: Date.now() - started, outcome }, noted);
+  };
 }
 
 /** Notes an error met in `area` (cleanError), as note does. */

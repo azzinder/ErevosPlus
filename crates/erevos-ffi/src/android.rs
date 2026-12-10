@@ -93,6 +93,7 @@ bytes_call!(Java_expo_modules_erevoscore_ErevosCoreNative_translateLetGo => crat
 bytes_call!(Java_expo_modules_erevoscore_ErevosCoreNative_sealOpen => crate::seal_open, secret, sealed);
 bytes_call!(Java_expo_modules_erevoscore_ErevosCoreNative_relayChannelKeys => crate::relay_channel_keys, relay_key, secret, answer);
 bytes_call!(Java_expo_modules_erevoscore_ErevosCoreNative_hardKey => crate::hard_key, input, salt, cost);
+bytes_call!(Java_expo_modules_erevoscore_ErevosCoreNative_pbkdf2Sha256 => crate::pbkdf2_sha256, password, salt, cost);
 bytes_call!(Java_expo_modules_erevoscore_ErevosCoreNative_signatureVerify => crate::signature_verify, key, message, signature);
 bytes_call!(Java_expo_modules_erevoscore_ErevosCoreNative_groupNew => crate::group_new, about);
 bytes_call!(Java_expo_modules_erevoscore_ErevosCoreNative_groupKeyPackage => crate::group_key_package, state);

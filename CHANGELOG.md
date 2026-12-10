@@ -12,6 +12,17 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Log for testing notes every event of the app**: besides what it noted (Erevos in front or behind, stalls, the
+  Collection's jobs, backups, the radio), the lock and unlock, unlocking with a fingerprint or face and its outcome,
+  the network changing, Tor's way and readiness, each server reached again or no longer (by a number, never its
+  address), calls set up and ended, the XMPP, Matrix and Nostr accounts going on or off line or meeting a problem,
+  linked devices changing, maps fetched with how long they took, and errors nobody caught. As before, never what a
+  message says, nor names, numbers, addresses or keys.
+- **Fingerprint or face stays on when only the phone missed an answer** (#151): when what the fingerprint opened
+  could not be checked because the phone did not answer that once, unlocking with a fingerprint or face stays on and
+  the password is asked this time, instead of turning itself off. Each try and, when it does turn itself off, why
+  (Android dropped its key, the key broke, or it opened the wrong thing) are noted in **Log for testing** once a space
+  opens.
 - **«+» turns the bar over** (#150): **+** turns the message bar over like a card, fading as it turns, to its other
   side: **✕** and, on an empty field, round buttons, **Send later** over **✕**, the camera, a photo (or a video) and a
   file, **Disappearing message** over the microphone, the place, a sticker and a reminder below; held, a button says
@@ -185,6 +196,32 @@ and 0.1.15 never came out.
 
 ### Under the hood
 
+- **A smaller Android app, and only one language in memory**: the guide is no longer in the Android app's code but in
+  files beside it, which the APK keeps compressed, read the first time the guide (or a **Why?**) is opened; and only
+  the language Erevos is in, of its words and of the guide, is ever read into memory.
+- **Smaller still, on the phone and the computer**: the Phone keeps where a number is from only in Erevos's languages
+  (and English), not in some thirty others; Erevos's core library keeps no names of its own insides and builds the
+  code of others that is not cryptography for size, while encrypting, signing, unlocking and writing out voice
+  messages stay at full speed; the computer app carries Chromium's words only in Erevos's languages.
+- **Two native libraries fewer on Android**: files and pictures are encrypted and hashed by Android itself, with the
+  phone's own instructions for it, and keys from passwords made by Erevos's core, which the app carries anyway, not by
+  OpenSSL in a library of its own (react-native-quick-crypto and Nitro): about 3.6 MB less to download and 10 MB less
+  on the phone. Each is used only once it gave exactly what the JavaScript one gives, so nothing encrypted before
+  changes.
+- **Erevos starts with less**: each part of its code now runs the first time it is needed, not all of it as Erevos
+  starts: screens, maps, networks and the guide never opened are never run. What hooks into the rest as it loads (Tor,
+  the networks' chats, the servers' receiving) still runs at the start, and a check finds any such part left out.
+- **Chats open quicker**: a chat (Erevos's, an SMS conversation, XMPP, Nostr, Matrix) draws its latest 30 messages
+  first and the rest of what it shows two frames later, above them, out of sight.
+- **Unlocking starts less at once**: what the home screen and calls need starts at once as a space opens; the rest
+  (linked accounts, nearby links, the SMS sent for later, live places, Matrix, XMPP, Nostr) starts one after another,
+  0.4 seconds apart.
+- **A lighter Silk and lighter wallpapers**: Silk's grain is one small picture repeated, not 240 marks drawn
+  each time; its ribbons are drawn once and moved as a kept picture, and move only on the screen in front (the
+  screens under it stay still); Dots, Grid and Stars are each one picture, not a few hundred small parts. They look
+  the same.
+- **Contact photos leave memory**: photos opened to show (contacts, wallpapers) are kept for at most 200 at a time, and
+  all go as the space locks or closes and as hidden chats close.
 - **Lighter unlocking with a large Collection** (#146): the Collection's index is read once and kept in
   memory while the space is open (forgotten as it locks), not again by each job; the copies to the gallery, the server
   and Immich start one after another, 20 to 40 seconds after unlocking; the gallery's waiting copies are read once a

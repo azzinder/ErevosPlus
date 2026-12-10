@@ -30,8 +30,8 @@ useWasmCore();
 
 test('the plain Erevos guide leaves out Matrix, XMPP and the chats with other Nostr apps; Erevos+ has them', () => {
   for (const lang of ['en', 'el'] as const) {
-    const plus = guideFor(lang, 'plus').map((section) => section.id);
-    const lite = guideFor(lang, 'erevos').map((section) => section.id);
+    const plus = guideFor(lang, 'plus')!.map((section) => section.id);
+    const lite = guideFor(lang, 'erevos')!.map((section) => section.id);
     for (const id of PLUS_SECTIONS) {
       assert.ok(plus.includes(id), `${lang} ${id}`);
       assert.ok(!lite.includes(id), `${lang} ${id}`);
@@ -151,7 +151,7 @@ test("Erevos+ keeps «Erevos» where it speaks of the other person's app or of w
   assert.equal(guideNamed('Erevos looks for other {=Erevos} phones.', 'lite'), 'Erevos Lite looks for other Erevos phones.');
   assert.equal(unmarkKept('a {=Erevos} b'), 'a Erevos b');
   for (const lang of ['de', 'el', 'en', 'es', 'fr', 'it', 'pt', 'sh'] as const) {
-    for (const section of guideFor(lang, 'plus')) assert.doesNotMatch(JSON.stringify(section), /\{=/, `${lang} ${section.id}`);
+    for (const section of guideFor(lang, 'plus')!) assert.doesNotMatch(JSON.stringify(section), /\{=/, `${lang} ${section.id}`);
   }
 });
 
@@ -172,8 +172,8 @@ test("Erevos Lite has Erevos's own chats alone, and says its own name", () => {
 
 test("Erevos Lite's guide and What's new leave out the Phone, the SMS and the Collection too", () => {
   for (const lang of ['en', 'el'] as const) {
-    const erevos = guideFor(lang, 'erevos').map((section) => section.id);
-    const lite = guideFor(lang, 'lite').map((section) => section.id);
+    const erevos = guideFor(lang, 'erevos')!.map((section) => section.id);
+    const lite = guideFor(lang, 'lite')!.map((section) => section.id);
     for (const id of [...PLUS_SECTIONS, ...EREVOS_SECTIONS]) assert.ok(!lite.includes(id), `${lang} ${id}`);
     for (const id of EREVOS_SECTIONS) assert.ok(erevos.includes(id), `${lang} ${id}`);
     assert.ok(lite.includes('relay') && lite.includes('nearby') && lite.includes('updates'));

@@ -34,5 +34,5 @@ test('both sources are added, gated and limited to chats with one person', () =>
   assert.match(source, /chat\.type !== 'private' && chat\.type !== 'secret'/);
   assert.match(source, /thread\.group/);
   assert.match(source, /row\.locked/);
-  assert.match(read('app/_layout.tsx'), /import '\.\.\/lib\/person-chats-plus';/);
+  assert.match(read('lib/startup-hooks.ts'), /^import '\.\/person-chats-plus';$/m);
 });

@@ -293,6 +293,8 @@ import {
   useTyped,
 } from '../lib/chat-screen';
 import { shownAnew } from '../lib/shown-anew';
+import { FIRST_LINES } from '../lib/first-paint';
+import { forgetSealedPhotos } from '../components/sealed-photo';
 import { QuickAction, DetailRow, SearchStep, dayOf, dayText, clock, dayLabel, type RowActs, steadyActs, MessageLine, SmsLine, ImportedLine, makeStyles } from '../components/chat-thread-lines';
 
 // Chat with contacts, end-to-end encrypted (lib/e2e.ts), through the relay and, while their phone
@@ -420,6 +422,8 @@ function ChatScreenBody({ params }: { params: ChatParams }) {
     return () => {
       live = false;
       if (kept) keepPrivate('hidden', false);
+      // However they close, the photos opened while they were open go (components/sealed-photo.ts).
+      forgetSealedPhotos();
     };
   }, [hiddenKey]);
   // Hidden chats opened from the search close back to the home screen, with their contacts
@@ -866,7 +870,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   // What bringing in a chat from the details has to say.
   const [importSaid, setImportSaid] = useState('');
   const [importedShown, setImportedShown] = useState(IMPORTED_PAGE);
-  const [threadShown, setThreadShown] = useState(THREAD_PAGE);
+  // The latest FIRST_LINES at first, THREAD_PAGE two frames after they show (lib/first-paint.ts).
+  const [threadShown, setThreadShown] = useState(FIRST_LINES);
   // Read away from the chat's end (gone to its start with its arrow, or to an early message): the
   // stretch of it drawn, from..to, counted over what was imported and then the thread. Null while
   // the thread is drawn to its end.
@@ -2203,7 +2208,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     }
     setConnecting((c) => (c && selected === `${CONTACT_PREFIX}${c}` ? c : null));
     setImportedShown(IMPORTED_PAGE);
-    setThreadShown(THREAD_PAGE);
+    setThreadShown(FIRST_LINES);
     setStretch(null);
     // It opens at its end, whatever was done in the chat before: kept, a scroll held for earlier
     // messages that never came, or the end left there, made it open at a message long read.
@@ -6622,6 +6627,29 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   const firstLine = stretch ? Math.max(0, stretch.from - imported.length) : Math.max(0, lines.length - threadShown);
   const lastLine = stretch ? Math.min(lines.length, Math.max(0, stretch.to - imported.length)) : lines.length;
   const later = stretch ? Math.max(0, total - stretch.to) : 0;
+  // A chat opens drawing its latest FIRST_LINES, and the rest of its first page (THREAD_PAGE) two
+  // frames after they show, above them (lib/first-paint.ts): read at its end, the thread stays
+  // there; read higher already, what is read stays in its place, as when earlier ones come.
+  const hasLines = lines.length > 0;
+  const linesNow = useRef(0);
+  linesNow.current = lines.length;
+  useEffect(() => {
+    if (!hasLines || threadShown >= THREAD_PAGE || stretch) return;
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => {
+        if (linesNow.current > threadShown) {
+          if (!atEnd.current && !growing.current) {
+            holdScroll.current = true;
+            above.current = { ...readAt.current };
+          }
+          // At its end, it goes back there at once, not sliding past what came above.
+          else endShown.current = false;
+        }
+        setThreadShown((count) => Math.max(count, THREAD_PAGE));
+      });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [hasLines, threadShown, stretch]);
   useEffect(() => {
     // Earlier SMS that came, as asked, are drawn too.
     const asked = smsAsked.current;
