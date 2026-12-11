@@ -12,10 +12,20 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **No Silk wallpaper any more (#158)**: screen changes with it did not run smoothly on phones, so it
+  is gone from **Appearance**. A look that had it shows the style's own wallpaper, and a new install
+  starts on that. The call screen keeps its own Silk behind a voice call.
+- **More room at the top of the home (#159, #160, #161)**: the **Reminder** card is gone, as the bell at
+  the foot writes one; **Unread** stands beside **Ways** at the same height, with a small ring; and
+  **Invite** has a frame in your accent, so it is seen beside **Add a contact**.
+- **The buttons over the bar fit the screen (#163)**: on a phone **Remind me** and **Invite** are
+  round, and the row stands in the middle, so none runs off the edge; named where there is room.
 - **«+» shows the turned bar alone (#150)**: on an empty field the panel with everything no longer
   opens under the turned bar at the same time. The rest waits behind a small **⋯** on the bar's top
   edge, which opens the panel with only what the bar does not have; **˅** closes it. With something
   typed, **+** opens the whole panel as before.
+- **No glimpse of the old panel at «+» (#164)**: the panel showed for a moment while the bar turned;
+  now it stays out of view from the press.
 - **More room on the home screen (#157)**: the search is now a magnifier at the top, beside the
   services button, and opens in a frame with its filters; ✕ or Back closes it. **Invite** is a round
   button at the bottom, beside **Add a contact**, and the server's line shows only while something is
