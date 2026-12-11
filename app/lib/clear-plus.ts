@@ -12,7 +12,9 @@ import type { MsgMark } from './messenger';
 /** The line above a message: «who, when» and, for ours, «. where.». */
 export function clearWords(who: string, when: string, where: string): string {
   const words = [who, when].filter(Boolean).join(', ');
-  return where ? `${words}. ${where}.` : words;
+  // One full stop at its end, never two: «Not sent.» and «Sending…» come with their own mark.
+  const said = where.replace(/[.…]+$/, '');
+  return said ? `${words}. ${said}.` : words;
 }
 
 /** Where one of ours is in a Telegram chat: its sending, and in a chat with one person whether they read it. */

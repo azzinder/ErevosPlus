@@ -7,11 +7,11 @@ import { space } from '../theme/colors';
 import { useTheme } from '../theme/context';
 import { Text } from './ui';
 
-/** Clear view's line above a message of a Telegram, Messenger, Signal or Session chat (lib/clear-plus.ts). */
-export function ClearWhoLine({ who, when, where, mine }: { who: string; when: string; where: string; mine: boolean }) {
+/** Clear view's line above a message of a Telegram, Messenger, Signal or Session chat (lib/clear-plus.ts): at the left, as the message under it. */
+export function ClearWhoLine({ who, when, where }: { who: string; when: string; where: string }) {
   const { colors } = useTheme();
   return (
-    <Text variant="label" color={colors.textMuted} style={{ paddingHorizontal: space.xs, alignSelf: mine ? 'flex-end' : 'flex-start' }}>
+    <Text variant="label" color={colors.textMuted} style={{ paddingHorizontal: space.xs, alignSelf: 'flex-start' }}>
       {clearWords(who, when, where)}
     </Text>
   );

@@ -558,10 +558,12 @@ function Bubble({ service, message, group, mark, them, quoted, onMenu, onSign }:
   const time = new Date(message.ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   // Clear view (Κ4): who and when above it, in words; under it no time and no ticks (lib/clear-plus.ts).
   const clear = look.clear;
+  // Ours at the right, except in Clear view, where every message and its line start at the left (Κ4).
+  const right = mine && !clear;
   return (
     <Pressable onLongPress={onMenu} delayLongPress={300} accessibilityRole="text" accessibilityHint={t('Hold for more')}>
-      {clear ? <ClearWhoLine who={mine ? t('You') : (group && message.name) || them} when={time} where={msgWhere(mark)} mine={mine} /> : null}
-      <View style={[{ alignSelf: mine ? 'flex-end' : 'flex-start', maxWidth: '85%', padding: space.sm + 2, gap: 4 }, softBubble(look.bubbles, colors, mine)]}>
+      {clear ? <ClearWhoLine who={mine ? t('You') : (group && message.name) || them} when={time} where={msgWhere(mark)} /> : null}
+      <View style={[{ alignSelf: right ? 'flex-end' : 'flex-start', maxWidth: '85%', padding: space.sm + 2, gap: 4 }, softBubble(look.bubbles, colors, mine)]}>
         <BubbleInks mine={mine}>
           {group && !mine && message.name && !clear ? (
             <Text variant="caption" tone="muted">
@@ -609,7 +611,7 @@ function Bubble({ service, message, group, mark, them, quoted, onMenu, onSign }:
           )}
         </BubbleInks>
       </View>
-      {signs.length ? <Reactions signs={signs} mineSide={mine} onSign={onSign} /> : null}
+      {signs.length ? <Reactions signs={signs} mineSide={right} onSign={onSign} /> : null}
     </Pressable>
   );
 }

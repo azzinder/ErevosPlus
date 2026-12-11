@@ -473,6 +473,8 @@ function BubbleView({ message, shown, group, writer, read, answered, forwardName
   // A photo or video sent hidden shows blurred until tapped, as a hidden photo in an Erevos chat.
   const [revealed, setRevealed] = useState(false);
   const mine = message.outgoing;
+  // Ours at the right, except in Clear view, where every message and its line start at the left (Κ4).
+  const right = mine && !clear;
   const when = new Date(message.date * 1000).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   // A line about the chat, not a message: a change in it, or a step of the encryption.
   if (message.kind === 'service' || (shown && shown.kind !== 'text' && shown.kind !== 'unreadable')) {
@@ -496,8 +498,8 @@ function BubbleView({ message, shown, group, writer, read, answered, forwardName
   const card = message.contact;
 
   return (
-    <View onLayout={onLayout} style={{ alignSelf: mine ? 'flex-end' : 'flex-start', maxWidth: '85%', gap: 4 }}>
-      {clear ? <ClearWhoLine who={mine ? t('You') : writer || them || ''} when={new Date(message.date * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} where={telegramWhere(message, group, read)} mine={mine} /> : null}
+    <View onLayout={onLayout} style={{ alignSelf: right ? 'flex-end' : 'flex-start', maxWidth: '85%', gap: 4 }}>
+      {clear ? <ClearWhoLine who={mine ? t('You') : writer || them || ''} when={new Date(message.date * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} where={telegramWhere(message, group, read)} /> : null}
       <Pressable
         onPress={selecting ? onSelect : undefined}
         onLongPress={selecting ? onSelect : onMenu}
@@ -507,7 +509,7 @@ function BubbleView({ message, shown, group, writer, read, answered, forwardName
         accessibilityState={{ selected: !!selected }}
         accessibilityHint={onMenu ? t('Hold for more') : undefined}
         style={[
-          { alignSelf: mine ? 'flex-end' : 'flex-start', padding: space.sm + 2, gap: 2, borderRadius: radius.md },
+          { alignSelf: right ? 'flex-end' : 'flex-start', padding: space.sm + 2, gap: 2, borderRadius: radius.md },
           softBubble(look.bubbles, colors, mine),
           // Last, so the tile's own edge (a pale tile has one) never hides that it is chosen.
           selected ? { borderWidth: 2, borderColor: colors.primary } : null,
@@ -573,14 +575,14 @@ function BubbleView({ message, shown, group, writer, read, answered, forwardName
         </BubbleInks>
       </Pressable>
       {message.reactions?.length ? (
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4, alignSelf: mine ? 'flex-end' : 'flex-start' }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4, alignSelf: right ? 'flex-end' : 'flex-start' }}>
           {message.reactions.map((r) => (
             <ReactionChip key={r.custom ?? r.emoji} reaction={r} path={path} order={message.id} disabled={!onReact || !!selecting} onPress={() => onReact?.(r.emoji, r.mine, r.custom)} />
           ))}
         </View>
       ) : null}
       {message.replies && onThread && !selecting ? (
-        <View style={{ alignSelf: mine ? 'flex-end' : 'flex-start' }}>
+        <View style={{ alignSelf: right ? 'flex-end' : 'flex-start' }}>
           <TextButton title={plural(message.replies, '{n} reply', '{n} replies')} onPress={onThread} />
         </View>
       ) : null}

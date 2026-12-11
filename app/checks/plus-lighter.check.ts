@@ -80,6 +80,8 @@ test('in Clear view the network chats say who and when above each message, and w
   const { clearWords, telegramWhere, msgWhere } = await import('../lib/clear-plus');
   assert.equal(clearWords('Anna', '15:10', ''), 'Anna, 15:10');
   assert.equal(clearWords('You', '15:12', 'Read by them'), 'You, 15:12. Read by them.');
+  assert.equal(clearWords('You', '15:12', 'Not sent.'), 'You, 15:12. Not sent.');
+  assert.equal(clearWords('You', '15:12', 'Sending…'), 'You, 15:12. Sending.');
   assert.equal(telegramWhere({ outgoing: false }, false, true), '');
   assert.equal(telegramWhere({ outgoing: true, sending: 'pending' }, false, false), 'Sending…');
   assert.equal(telegramWhere({ outgoing: true, sending: 'failed' }, false, false), 'Not sent.');
@@ -92,6 +94,13 @@ test('in Clear view the network chats say who and when above each message, and w
   assert.match(tg, /\{writer && !clear \? \(/);
   assert.match(read('app/telegram-chat.tsx'), /them=\{chat\.title\}/);
   const msg = read('components/msg-chat.tsx');
-  assert.match(msg, /\{clear \? <ClearWhoLine who=\{mine \? t\('You'\) : \(group && message\.name\) \|\| them\} when=\{time\} where=\{msgWhere\(mark\)\} mine=\{mine\} \/> : null\}/);
+  assert.match(msg, /\{clear \? <ClearWhoLine who=\{mine \? t\('You'\) : \(group && message\.name\) \|\| them\} when=\{time\} where=\{msgWhere\(mark\)\} \/> : null\}/);
   assert.match(msg, /them=\{chat\?\.name \?\? ''\}/);
+  // In Clear view ours starts at the left as theirs, with its line above it there too.
+  for (const code of [tg, msg]) {
+    assert.match(code, /const right = mine && !clear;/);
+    assert.doesNotMatch(code, /alignSelf: mine \?/);
+  }
+  assert.match(read('components/clear-plus.tsx'), /alignSelf: 'flex-start'/);
+  assert.doesNotMatch(read('components/clear-plus.tsx'), /flex-end/);
 });
