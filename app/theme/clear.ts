@@ -64,6 +64,10 @@ export const CLEAR_SIZES: ClearSize[] = ['large', 'larger', 'largest'];
 export const CLEAR_TEXT_SCALES: Record<ClearSize, number> = { large: 1.2, larger: 1.38, largest: 1.58 };
 /** The plan's «Large», the smallest of the three. */
 export const CLEAR_TEXT_SCALE = CLEAR_TEXT_SCALES.large;
+/** Clear view's smallest button or tab, dp (Κ2): a finger's width and more. */
+export const CLEAR_TARGET = 56;
+/** The word under a sign in Clear view (Κ2), before its scale: about 16 sp at «Large», as the bar's. */
+export const CLEAR_WORD = 13.5;
 /** The phone's own letter scale from which the home screen offers Clear view once (components/clear-offer.tsx). */
 export const CLEAR_OFFER_SCALE = 1.3;
 

@@ -8344,10 +8344,10 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
               {selectedContact ? (
                 <>
                   {dialTo ? <DialTile number={dialTo} onFailed={setNote} /> : null}
-                  <ShortcutTile label={t('Video call')} tint="blue" onPress={() => void startCall(true)}>
+                  <ShortcutTile label={t('Video call')} spoken={t('Video call to {name}', { name: selectedName })} tint="blue" onPress={() => void startCall(true)}>
                     <VideoSign />
                   </ShortcutTile>
-                  <ShortcutTile label={t('Voice call')} tint="green" onPress={() => void startCall(false)}>
+                  <ShortcutTile label={t('Voice call')} spoken={t('Voice call to {name}', { name: selectedName })} tint="green" onPress={() => void startCall(false)}>
                     <PhoneSign />
                   </ShortcutTile>
                 </>
@@ -9218,6 +9218,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
               draft={draft}
               onChangeText={typed}
               placeholder={threadRoot ? t('Answer in the thread…') : t('Message {name}', { name: selectedName })}
+              to={selectedName}
               maxLength={4000}
               enterSends
               onSend={() => void send()}
