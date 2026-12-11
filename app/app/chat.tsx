@@ -91,6 +91,7 @@ import { ThreadFollow } from '../lib/thread-follow';
 import { Button, Chip, Field, Input, Page, Row, Sheet, Text, TextButton } from '../components/ui';
 import { TorSwitch } from '../components/tor-switch';
 import { useGlassBlur } from '../components/glass';
+import { GlassUnder, useGlassGround } from '../components/glass-blur';
 import { LaterPicker } from '../components/later-picker';
 import { MessageMenu, type MenuAction } from '../components/message-menu';
 import { deleteSms, maySendSms, sendSmsAgain, SmsForward, useChatSms } from '../components/sms-message';
@@ -1186,6 +1187,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   const styles = useStyles(makeStyles);
   const { colors, look } = useTheme();
   const barBlur = useGlassBlur();
+  // The phone's own blur under the bar (#165), and its lighter glass over it.
+  const barGround = useGlassGround();
   // How messages are drawn: the look's bubbles (theme/bubbles.ts).
   const b = useMemo(() => bubbleStyles(look.bubbles, colors, look.textSize), [look.bubbles, colors, look.textSize]);
   // Where this chat's home relay is kept (lib/spare.ts): the space's, or this hidden place's own.
@@ -8269,7 +8272,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
           </Row>
         </Sheet>
         {/* The chat's bar, on the bars' glass from the top of the screen, behind the status bar. */}
-        <View style={[styles.topBar, { marginTop: -(insets.top + space.sm), paddingTop: insets.top + 2 }, barBlur]}>
+        <View style={[styles.topBar, { marginTop: -(insets.top + space.sm), paddingTop: insets.top + 2 }, barBlur, barGround]}>
+          <GlassUnder />
           {hiddenKey ? (
             <Text variant="overline" tone="muted" style={styles.kicker}>
               {t('Hidden chats')}
