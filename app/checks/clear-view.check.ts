@@ -201,3 +201,70 @@ test('Κ3: the home in Clear view, its line, its rows, its favourites', async ()
   assert.match(top, /button\(t\('Write'\), [^\n]*onWrite, true, undefined, onWriteLong\)/);
   assert.match(read('components/home-top.tsx'), /if \(!clear\) return list;[\s\S]*?t\('Favourite people'\)/);
 });
+
+test('Κ4: the chat in Clear view, flat at the left, who and where in words, ask before calling', async () => {
+  const { bubbleStyles, oursInks, softBubble } = await import('../theme/bubbles');
+  const { CLEAR_MINE_LINE } = await import('../theme/clear');
+  for (const scheme of ['light', 'dark'] as const) {
+    for (const strong of [false, true]) {
+      const colors = clearColors(scheme, strong);
+      const b = bubbleStyles('round', colors);
+      // Every message at the left: theirs framed on the surface, ours a thick line at its left.
+      assert.equal(b.mine.alignSelf, 'flex-start');
+      assert.equal(b.theirs.alignSelf, 'flex-start');
+      assert.equal(b.mine.borderLeftWidth, CLEAR_MINE_LINE);
+      assert.equal(b.mine.backgroundColor, 'transparent');
+      assert.equal(b.theirs.backgroundColor, colors.surface);
+      assert.deepEqual(b.mineTail, {});
+      // Words and times at 7:1 on the grounds they sit on.
+      for (const ground of [colors.surface, colors.background]) {
+        assert.ok(contrast(b.theirsText.color as string, ground) >= 7, `${scheme} text`);
+        assert.ok(contrast(b.mineTime.color as string, ground) >= 7, `${scheme} time`);
+      }
+      assert.equal(softBubble('round', colors, true).borderLeftWidth, CLEAR_MINE_LINE);
+      assert.equal(oursInks(colors), colors);
+    }
+  }
+  // Where ours is, in words alone (lib/chat-screen.ts reads React Native, so read here as text).
+  const screen = read('lib/chat-screen.ts');
+  assert.match(screen, /if \(message\.mark === WAITING\) return t\('Waits here'\);\n\s+if \(message\.mark === 2\) return t\('Read by them'\);\n\s+if \(message\.mark === 1\) return t\('Arrived'\);\n\s+return t\('Sent'\);/);
+  assert.match(screen, /message\.starred \? \[clear \? t\('Starred'\) : '★'\]/);
+  const lines = read('components/chat-thread-lines.tsx');
+  assert.match(lines, /\{isClearColors\(colors\) \? <ClearWho /);
+  assert.doesNotMatch(read('components/call-screen.tsx'), /If you miss it/);
+  const wave = read('components/voice-wave.tsx');
+  assert.match(wave, /played !== null \? `■ \$\{t\('Stop'\)\}` : `▶ \$\{t\('Listen'\)\}`/);
+  assert.match(wave, /t\('Voice message, \{time\}', \{ time: voiceDuration\(ms\) \}\)/);
+  const chat = read('app/chat.tsx');
+  assert.match(chat, /if \(look\.clear && look\.clearAskCall && !\(await askToCall\(/);
+  assert.match(chat, /\{selectedContact && look\.clear \? <ClearOffline \/> : null\}/);
+  assert.match(chat, /label=\{look\.clear \? t\('Call'\) : t\('Voice call'\)\}/);
+  assert.match(chat, /<Text variant="bodyStrong">\{t\('Back'\)\}<\/Text>/);
+  assert.equal(DEFAULT_LOOK.clearAskCall, true);
+  assert.equal(checkedLook({ clearAskCall: false }).clearAskCall, false);
+  assert.equal(checkedLook({}).clearAskCall, true);
+});
+
+test('Κ5: calls in Clear view, missed apart with «Call back», kinds in words, Answer far from Decline', async () => {
+  const phone = read('app/phone.tsx');
+  assert.match(phone, /\{clear \? \(\n\s+<ClearMissedCalls rows=\{missedRows\} onCall=\{onCall\} \/>/);
+  assert.match(phone, /callKind\(call\.type\) === 'missed' && new Date\(call\.at\)\.toDateString\(\) === today && !hiddenNumber\(call\)/);
+  assert.match(phone, /<Button title=\{t\('Call \{name\} back', \{ name: who \}\)\}/);
+  assert.match(phone, /if \(look\.clear\) return <ClearCallLine /);
+  assert.match(phone, /\{`\$\{CLEAR_CALL_SIGNS\[row\.kind\]\} \$\{detail\}`\}/);
+  assert.match(phone, /minHeight: CLEAR_TARGET[^\n]*backgroundColor: colors\.primary/);
+  assert.match(phone, /\{t\('Call'\)\}<\/Text>/);
+  const screen = read('components/call-screen.tsx');
+  assert.match(screen, /state === 'incoming' && look\.clear \? \(\n\s+<ClearAnswer /);
+  const { CLEAR_ANSWER, CLEAR_ANSWER_HIGH, CLEAR_DECLINE_HIGH, CLEAR_ANSWER_GAP } = { CLEAR_ANSWER: screen.match(/CLEAR_ANSWER = '(#[0-9A-F]{6})'/)![1], CLEAR_ANSWER_HIGH: Number(screen.match(/CLEAR_ANSWER_HIGH = (\d+)/)![1]), CLEAR_DECLINE_HIGH: Number(screen.match(/CLEAR_DECLINE_HIGH = (\d+)/)![1]), CLEAR_ANSWER_GAP: Number(screen.match(/CLEAR_ANSWER_GAP = (\d+)/)![1]) };
+  assert.deepEqual([CLEAR_ANSWER_HIGH, CLEAR_ANSWER_GAP, CLEAR_DECLINE_HIGH], [120, 40, 84]);
+  assert.ok(contrast('#FFFFFF', CLEAR_ANSWER) >= 7, 'Answer word at 7:1');
+  // The Call button's word, and a missed call's red word, at 7:1 in every Clear palette.
+  for (const scheme of ['light', 'dark'] as const) {
+    for (const strong of [false, true]) {
+      const colors = clearColors(scheme, strong);
+      assert.ok(contrast(colors.onPrimary, colors.primary) >= 7, `${scheme} call word`);
+      assert.ok(contrast(colors.danger, colors.surface) >= 7, `${scheme} missed word`);
+    }
+  }
+});

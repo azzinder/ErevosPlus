@@ -12,6 +12,17 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Clear view: calls (Κ5)**: in Clear view, Calls shows today's missed calls apart at the top, each
+  framed with a large «Call Anna back»; every other call says its kind in words beside its arrow, with
+  a «Call» button in words. A call that rings here shows «Answer» filled and large (120 dp) and, 40 dp
+  under it, «Decline» only framed (84 dp), one tap each.
+- **Clear view: the chat (Κ4)**: in Clear view every message starts at the left, flat: theirs in a
+  framed box, yours with a thick line at their left, the words and times at 7:1. Above each one it says
+  who wrote it and when («Anna, 15:10»), and for yours where it is in words: «Waits here», «Sent»,
+  «Arrived», «Read by them». A voice message says «▶ Listen» and how long it is. The top of the chat
+  says «Back» and «Call» in words, with the name on up to two lines; video calls are in the chat's
+  details. «Ask before calling», on from the start, asks «Call Anna?» before a call rings. When nothing
+  takes messages, a line over the field says so, and that you write as always.
 - **Clear view: the home screen (Κ3)**: in Clear view the home screen starts with a «Messages» plate
   in the app's colour: what is new and from whom («3 new messages, from Anna and Nikos»), and the
   buttons «Write» and «Search» with their words. Your pinned chats show as «Favourite people» with
