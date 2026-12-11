@@ -24,7 +24,7 @@ test('Telegram\'s and Signal\'s calls use it, with the buttons\' pictures and a 
   for (const file of ['components/telegram-call.tsx', 'components/signal-call.tsx']) {
     const text = read(file);
     assert.match(text, /<PlusCallLook/, file);
-    assert.match(text, /import \{ Round \} from '\.\/call-screen';/, file);
+    assert.match(text, /import \{ (?:ClearAnswer, )?Round \} from '\.\/call-screen';/, file);
     assert.match(text, /<CallEnd title=\{t\('Hang up'\)\}/, file);
     assert.match(text, /title=\{t\('Answer'\)\} color=\{CALL_ANSWER\} icon=/, file);
     // No round of words only, as before #152.
@@ -33,4 +33,15 @@ test('Telegram\'s and Signal\'s calls use it, with the buttons\' pictures and a 
   }
   // Telegram's four emoji stay, under the time.
   assert.match(read('components/telegram-call.tsx'), /below=\{[\s\S]*call\.emojis\.join/);
+});
+
+test('in Clear view a Telegram or Signal call rings with Erevos\'s large Answer and framed Decline (Κ5)', () => {
+  assert.match(read('components/call-screen.tsx'), /export function ClearAnswer\(/);
+  for (const file of ['components/telegram-call.tsx', 'components/signal-call.tsx']) {
+    const code = read(file);
+    assert.match(code, /import \{ ClearAnswer, Round \} from '\.\/call-screen';/, file);
+    assert.match(code, /\{over \? null : ringing && look\.clear \? \(\n.*\n\s+<ClearAnswer onAnswer=\{\(\) => answer\(false\)\} onVideo=\{call\.video && \w+ \? \(\) => answer\(true\) : undefined\} onDecline=\{hangUp\} \/>/, file);
+    // Read with the other hooks, before any early return.
+    assert.match(code, /CallScreen\(\{[^\n]*\) \{\n  const insets = useSafeAreaInsets\(\);\n  const \{ look \} = useTheme\(\);/, file);
+  }
 });

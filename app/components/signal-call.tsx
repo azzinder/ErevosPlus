@@ -23,10 +23,11 @@ import {
 import { signalCallTalks, type SignalCall } from '../lib/signal-calls';
 import { callAudio } from '../modules/erevos-call';
 import { SignalVideoView } from '../modules/erevos-messenger';
-import { Round } from './call-screen';
+import { ClearAnswer, Round } from './call-screen';
 import { CameraIcon, MicIcon, PhoneIcon, SpeakerIcon, VideoIcon } from './icons';
 import { CALL_ANSWER, CALL_END, CallEnd, CallGrid, Hangup, PlusCallLook } from './plus-call-look';
 import { Text } from './ui';
+import { useTheme } from '../theme/context';
 
 // A Signal voice or video call in Erevos+ (lib/signal-calls.ts) over whatever screen shows: who
 // calls or is called, how the call stands, its length while talking, with Answer and Decline while
@@ -148,6 +149,7 @@ export function SignalCallHost() {
 
 function SignalCallScreen({ call, now }: { call: SignalCall; now: number }) {
   const insets = useSafeAreaInsets();
+  const { look } = useTheme();
   const [note, setNote] = useState('');
   const name = call.name || t('Signal');
   const fail = (error: unknown) => setNote(error instanceof Error ? error.message : String(error));
@@ -205,7 +207,10 @@ function SignalCallScreen({ call, now }: { call: SignalCall; now: number }) {
           ) : null
         }
       >
-        {over ? null : ringing ? (
+        {over ? null : ringing && look.clear ? (
+          // Clear view (Κ5), as Erevos's own calls: Answer large and filled, Decline framed and apart.
+          <ClearAnswer onAnswer={() => answer(false)} onVideo={call.video && Video ? () => answer(true) : undefined} onDecline={hangUp} />
+        ) : ringing ? (
           <CallGrid>
             <Round title={t('Decline')} color={CALL_END} icon={(c) => <Hangup color={c} />} size={72} onPress={hangUp} />
             <Round title={t('Answer')} color={CALL_ANSWER} icon={(c) => <PhoneIcon color={c} size={24} />} size={72} onPress={() => answer(false)} />

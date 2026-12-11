@@ -30,6 +30,7 @@ import { ComposerPanel, IconButton } from './composer';
 import { beforePanel, usePanelBack } from './panel-close';
 import { CloseIcon, MoreIcon, OptionsIcon, PlusIcon } from './icons';
 import { PhoneSign, ShortcutTile, VideoSign } from './shortcut-tile';
+import { ClearWhoLine } from './clear-plus';
 import { ask, confirm } from '../lib/alert';
 import { CAN_COPY, copyText } from '../lib/clipboard';
 import { t } from '../lib/i18n';
@@ -52,6 +53,7 @@ import { CAN_TAKE_PHOTOS, pickPhoto } from '../lib/pick-photo';
 import { currentSpace } from '../lock/keys';
 import { openOwnSticker, type OwnSticker, type StickerPlace } from '../lock/sticker-data';
 import { space } from '../theme/colors';
+import { msgWhere } from '../lib/clear-plus';
 import { softBubble } from '../theme/bubbles';
 import { BubbleInks, useTheme } from '../theme/context';
 
@@ -361,7 +363,7 @@ function MsgChat({ service }: { service: MsgService }) {
             <Fragment key={m.id}>
               {/* The day over the first message of each day, as in Erevos's own chats (#110). */}
               {newDayAt(drawn[i - 1]?.ms, m.ms) ? <DayMark at={m.ms} /> : null}
-              <Bubble service={service} message={m} group={!!chat?.group} mark={markOf(m, chat)} quoted={m.replyTo ? (messages.find((x) => x.id === m.replyTo!.id) ?? null) : null} onMenu={() => setMenuFor(m.id)} onSign={(sign) => void msgReact(service, m.id, sign).catch(fail)} />
+              <Bubble service={service} message={m} group={!!chat?.group} mark={markOf(m, chat)} them={chat?.name ?? ''} quoted={m.replyTo ? (messages.find((x) => x.id === m.replyTo!.id) ?? null) : null} onMenu={() => setMenuFor(m.id)} onSign={(sign) => void msgReact(service, m.id, sign).catch(fail)} />
             </Fragment>
           ))}
         </View>
@@ -549,15 +551,19 @@ async function openAttachment(service: MsgService, a: { url: string; link: strin
   await Linking.openURL(a.url);
 }
 
-function Bubble({ service, message, group, mark, quoted, onMenu, onSign }: { service: MsgService; message: MsgMessage; group: boolean; mark: ReturnType<typeof markOf>; quoted: MsgMessage | null; onMenu: () => void; onSign: (sign: string) => void }) {
+function Bubble({ service, message, group, mark, them, quoted, onMenu, onSign }: { service: MsgService; message: MsgMessage; group: boolean; mark: ReturnType<typeof markOf>; them: string; quoted: MsgMessage | null; onMenu: () => void; onSign: (sign: string) => void }) {
   const { colors, look } = useTheme();
   const mine = message.mine;
   const signs = Object.values(message.reactions);
+  const time = new Date(message.ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  // Clear view (Κ4): who and when above it, in words; under it no time and no ticks (lib/clear-plus.ts).
+  const clear = look.clear;
   return (
     <Pressable onLongPress={onMenu} delayLongPress={300} accessibilityRole="text" accessibilityHint={t('Hold for more')}>
+      {clear ? <ClearWhoLine who={mine ? t('You') : (group && message.name) || them} when={time} where={msgWhere(mark)} mine={mine} /> : null}
       <View style={[{ alignSelf: mine ? 'flex-end' : 'flex-start', maxWidth: '85%', padding: space.sm + 2, gap: 4 }, softBubble(look.bubbles, colors, mine)]}>
         <BubbleInks mine={mine}>
-          {group && !mine && message.name ? (
+          {group && !mine && message.name && !clear ? (
             <Text variant="caption" tone="muted">
               {message.name}
             </Text>
@@ -588,11 +594,19 @@ function Bubble({ service, message, group, mark, quoted, onMenu, onSign }: { ser
               <LinkedText text={message.text} />
             </Text>
           ) : null}
-          <Text variant="caption" tone="faint">
-            {new Date(message.ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-            {message.edited ? ` · ${t('edited')}` : ''}
-            {mark ? ` ${marksText(mark)}` : ''}
-          </Text>
+          {clear ? (
+            message.edited ? (
+              <Text variant="caption" tone="faint">
+                {t('Edited')}
+              </Text>
+            ) : null
+          ) : (
+            <Text variant="caption" tone="faint">
+              {time}
+              {message.edited ? ` · ${t('edited')}` : ''}
+              {mark ? ` ${marksText(mark)}` : ''}
+            </Text>
+          )}
         </BubbleInks>
       </View>
       {signs.length ? <Reactions signs={signs} mineSide={mine} onSign={onSign} /> : null}

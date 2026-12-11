@@ -12,6 +12,10 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Clear view in the Telegram, Signal, Session and Messenger chats and calls**: above each message who
+  wrote it and when, and for yours where it is in words («Sent», «Arrived», «Read by them»), with no
+  time or ticks under it; a Telegram or Signal call that rings shows «Answer» large and filled and far
+  under it «Decline», as in Erevos's own chats and calls.
 - **Unread chats stand out more (#181)**: in the list of chats, the last message of a chat with
   unread messages is now in bold, a step heavier than before.
 - **Clear view: calls (Κ5)**: in Clear view, Calls shows today's missed calls apart at the top, each

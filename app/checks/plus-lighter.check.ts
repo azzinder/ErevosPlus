@@ -75,3 +75,23 @@ test('Telegram, Messenger, Signal and Session bubbles take the tiles\' inks insi
   // A chosen Telegram message keeps its mark over the tile's own edge.
   assert.match(read('components/telegram-bubble.tsx'), /softBubble\(look\.bubbles, colors, mine\),\n.*\n\s+selected \? \{ borderWidth: 2, borderColor: colors\.primary \} : null,/);
 });
+
+test('in Clear view the network chats say who and when above each message, and where ours is, in words (Κ4)', async () => {
+  const { clearWords, telegramWhere, msgWhere } = await import('../lib/clear-plus');
+  assert.equal(clearWords('Anna', '15:10', ''), 'Anna, 15:10');
+  assert.equal(clearWords('You', '15:12', 'Read by them'), 'You, 15:12. Read by them.');
+  assert.equal(telegramWhere({ outgoing: false }, false, true), '');
+  assert.equal(telegramWhere({ outgoing: true, sending: 'pending' }, false, false), 'Sending…');
+  assert.equal(telegramWhere({ outgoing: true, sending: 'failed' }, false, false), 'Not sent.');
+  assert.equal(telegramWhere({ outgoing: true }, false, true), 'Read by them');
+  // A group says no one's reading: it is sent.
+  assert.equal(telegramWhere({ outgoing: true }, true, true), 'Sent');
+  assert.deepEqual([msgWhere('read'), msgWhere('got'), msgWhere('sent'), msgWhere(null)], ['Read by them', 'Arrived', 'Sent', '']);
+  const tg = read('components/telegram-bubble.tsx');
+  assert.match(tg, /\{clear \? <ClearWhoLine who=\{mine \? t\('You'\) : writer \|\| them \|\| ''\}/);
+  assert.match(tg, /\{writer && !clear \? \(/);
+  assert.match(read('app/telegram-chat.tsx'), /them=\{chat\.title\}/);
+  const msg = read('components/msg-chat.tsx');
+  assert.match(msg, /\{clear \? <ClearWhoLine who=\{mine \? t\('You'\) : \(group && message\.name\) \|\| them\} when=\{time\} where=\{msgWhere\(mark\)\} mine=\{mine\} \/> : null\}/);
+  assert.match(msg, /them=\{chat\?\.name \?\? ''\}/);
+});

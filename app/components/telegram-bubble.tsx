@@ -14,6 +14,7 @@ import type { Shown } from '../lib/telegram-seal';
 import { telegramCustomEmoji, telegramDownload, telegramNow, type TgSticker } from '../lib/telegram-store';
 import { TelegramMediaView, TelegramStickerView, telegramFileUri } from '../modules/erevos-telegram';
 import { saveBytes } from '../lib/save-file';
+import { telegramWhere } from '../lib/clear-plus';
 import { telegramLine } from '../lib/telegram-view';
 import { hideVideo, newVideoSlots, playsNow, showVideo, takeSlot } from '../lib/video-slots';
 import { radius, space } from '../theme/colors';
@@ -24,6 +25,7 @@ import { PreviewCard, Quote } from './message-parts';
 import { LinkedText } from './linked-text';
 import { withMentions } from '../lib/telegram-links';
 import { NetworkFile } from './network-file';
+import { ClearWhoLine } from './clear-plus';
 import { BackIcon } from './icons';
 import { Button, Row, Text, TextButton } from './ui';
 
@@ -439,6 +441,8 @@ type BubbleProps = {
   onLayout?: (event: LayoutChangeEvent) => void;
   /** Starred on this phone: a star by its time. */
   starred?: boolean;
+  /** The chat's name: who wrote theirs in a chat with one person, for Clear view's line above it. */
+  them?: string;
 };
 
 // A message is drawn again only when what it shows changed, not with every letter typed below it
@@ -458,11 +462,14 @@ export const Bubble = memo(BubbleView, (a, b) =>
   !!a.selecting === !!b.selecting &&
   !!a.selected === !!b.selected &&
   !!a.starred === !!b.starred &&
+  a.them === b.them &&
   !a.onMenu === !b.onMenu,
 );
 
-function BubbleView({ message, shown, group, writer, read, answered, forwardName, selecting, selected, starred, fetch, path, onMenu, onSelect, onReact, onVote, onThread, onPerson, onLink, onLayout }: BubbleProps) {
+function BubbleView({ message, shown, group, writer, read, answered, forwardName, selecting, selected, starred, them, fetch, path, onMenu, onSelect, onReact, onVote, onThread, onPerson, onLink, onLayout }: BubbleProps) {
   const { colors, look } = useTheme();
+  // Clear view (Κ4): who and when above it, in words; under it no time and no ticks (lib/clear-plus.ts).
+  const clear = look.clear;
   // A photo or video sent hidden shows blurred until tapped, as a hidden photo in an Erevos chat.
   const [revealed, setRevealed] = useState(false);
   const mine = message.outgoing;
@@ -479,7 +486,9 @@ function BubbleView({ message, shown, group, writer, read, answered, forwardName
       </View>
     );
   }
-  const status = message.sending === 'pending' ? t('Sending…') : message.sending === 'failed' ? t('Not sent.') : [`${when}${!group && mine ? ` ${read ? MARKS.read : MARKS.sent}` : ''}`, message.edited ? t('Edited') : '', message.views ? `👁 ${message.views}` : '', starred ? '★' : ''].filter(Boolean).join('  ·  ');
+  const status = clear
+    ? [message.edited ? t('Edited') : '', message.views ? `👁 ${message.views}` : '', starred ? t('Starred') : '', shown?.kind === 'text' ? t('encrypted') : ''].filter(Boolean).join('  ·  ')
+    : `${message.sending === 'pending' ? t('Sending…') : message.sending === 'failed' ? t('Not sent.') : [`${when}${!group && mine ? ` ${read ? MARKS.read : MARKS.sent}` : ''}`, message.edited ? t('Edited') : '', message.views ? `👁 ${message.views}` : '', starred ? '★' : ''].filter(Boolean).join('  ·  ')}${shown?.kind === 'text' ? ` · ${t('encrypted')}` : ''}`;
   const file = hasFile(message) && !shown ? message : null;
   const sticker = message.kind === 'sticker' && !shown;
   const words = shown ? (shown.kind === 'text' ? shown.text : '') : message.kind === 'poll' || message.kind === 'location' ? '' : message.text;
@@ -488,6 +497,7 @@ function BubbleView({ message, shown, group, writer, read, answered, forwardName
 
   return (
     <View onLayout={onLayout} style={{ alignSelf: mine ? 'flex-end' : 'flex-start', maxWidth: '85%', gap: 4 }}>
+      {clear ? <ClearWhoLine who={mine ? t('You') : writer || them || ''} when={new Date(message.date * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} where={telegramWhere(message, group, read)} mine={mine} /> : null}
       <Pressable
         onPress={selecting ? onSelect : undefined}
         onLongPress={selecting ? onSelect : onMenu}
@@ -504,7 +514,7 @@ function BubbleView({ message, shown, group, writer, read, answered, forwardName
         ]}
       >
         <BubbleInks mine={mine}>
-          {writer ? (
+          {writer && !clear ? (
             <Text variant="caption" tone="muted" numberOfLines={1}>
               {writer}
             </Text>
@@ -555,10 +565,11 @@ function BubbleView({ message, shown, group, writer, read, answered, forwardName
             <Text tone="muted">{telegramLine(message, null)}</Text>
           ) : null}
           {message.preview && !shown && !selecting ? <PreviewCard preview={message.preview} /> : null}
-          <Text variant="caption" tone="faint">
-            {status}
-            {shown?.kind === 'text' ? ` · ${t('encrypted')}` : ''}
-          </Text>
+          {status ? (
+            <Text variant="caption" tone="faint">
+              {status}
+            </Text>
+          ) : null}
         </BubbleInks>
       </Pressable>
       {message.reactions?.length ? (

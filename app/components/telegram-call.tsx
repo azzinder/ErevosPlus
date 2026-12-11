@@ -14,11 +14,12 @@ import { nameOf } from '../lib/telegram';
 import type { TgCall } from '../lib/telegram-calls';
 import { onTelegramChange, telegramAnswer, telegramCallNow, telegramCamera, telegramForgetCall, telegramHangUp, telegramMute, telegramNow, telegramSwitchCamera } from '../lib/telegram-store';
 import { TelegramVideoView } from '../modules/erevos-telegram';
-import { Round } from './call-screen';
+import { ClearAnswer, Round } from './call-screen';
 import { CameraIcon, MicIcon, PhoneIcon, VideoIcon } from './icons';
 import { CALL_ANSWER, CALL_END, CallEnd, CallGrid, Hangup, PlusCallLook } from './plus-call-look';
 import { Text } from './ui';
 import { telegramCallGate } from './telegram-ip';
+import { useTheme } from '../theme/context';
 
 // A Telegram voice or video call (lib/telegram-calls.ts) over whatever screen shows, for the space's account,
 // and for a hidden place's while its hidden chats are open (lib/network-place.ts). It shows who calls
@@ -118,6 +119,7 @@ export function TelegramCallHost() {
 
 function TelegramCallScreen({ call, where, now }: { call: TgCall; where: NetworkWhere; now: number }) {
   const insets = useSafeAreaInsets();
+  const { look } = useTheme();
   const [note, setNote] = useState('');
   const state = telegramNow(where).state;
   const name = (state && nameOf(state, call.userId)) || t('Telegram');
@@ -187,7 +189,10 @@ function TelegramCallScreen({ call, where, now }: { call: TgCall; where: Network
           </>
         }
       >
-        {over ? null : ringing ? (
+        {over ? null : ringing && look.clear ? (
+          // Clear view (Κ5), as Erevos's own calls: Answer large and filled, Decline framed and apart.
+          <ClearAnswer onAnswer={() => answer(false)} onVideo={call.video && TelegramVideoView ? () => answer(true) : undefined} onDecline={hangUp} />
+        ) : ringing ? (
           <CallGrid>
             <Round title={t('Decline')} color={CALL_END} icon={(c) => <Hangup color={c} />} size={72} onPress={hangUp} />
             <Round title={t('Answer')} color={CALL_ANSWER} icon={(c) => <PhoneIcon color={c} size={24} />} size={72} onPress={() => answer(false)} />

@@ -1078,6 +1078,7 @@ function TelegramChat() {
               shown={shownOf(m)}
               group={group}
               writer={group && !m.outgoing ? writerOf(m) : ''}
+              them={chat.title}
               read={m.outgoing && m.id <= chat.readOutbox}
               answered={m.replyTo ? (byId.has(m.replyTo) ? { name: writerOf(byId.get(m.replyTo)!), line: lineOf(byId.get(m.replyTo)!) } : null) : undefined}
               forwardName={forwardNameOf(m)}
