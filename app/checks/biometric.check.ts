@@ -25,6 +25,7 @@ import {
   UNUSABLE_MOST,
   type BiometricSealer,
   type KeyState,
+  logKind,
 } from '../lock/biometric';
 import { loadLockConfig, removePasswordLock, setLockPassword, unlock } from '../lock/config';
 import { EMPTY_SPACE, prepareSpaces, saveSpaceData } from '../lock/space-data';
@@ -60,6 +61,8 @@ class FakePhone implements BiometricSealer {
   unconfirmed = false;
   // Everything ever given to seal, to see what was sealed.
   sealed: string[] = [];
+  // The Keystore refuses even a new key at once (#167, his phone on build 130).
+  refuseNew = false;
   // No strong fingerprint or face set up on the phone.
   bare = false;
   // How many times the Keystore was asked whether the key still works: each one is a use of the key started.
@@ -74,6 +77,7 @@ class FakePhone implements BiometricSealer {
     this.key = randomBytes(32);
     this.dropped = false;
     if (this.closePrompt) throw new BiometricError('cancelled');
+    if (this.refuseNew) throw new BiometricError('unconfirmed', 'words', 'new-usernotauthenticated');
     this.sealed.push(data);
     return { iv: toBase64(randomBytes(12)), data: encryptText(this.key, data) };
   }
@@ -241,11 +245,45 @@ test('the native side never sends Android\'s English words for a key it could no
   // Straight, or wrapped as doFinal wraps the Keystore's answer.
   assert.match(kt, /if \(cause is UserNotAuthenticatedException\) return "unconfirmed"/);
   assert.match(kt, /contains\("not authenticated", ignoreCase = true\)/);
-  assert.equal((kt.match(/promise\.reject\(notUsable\(e\), kindOf\(e\), e\)/g) ?? []).length, 3);
+  for (const step of ['new', 'start', 'use']) assert.match(kt, new RegExp(`promise\\.reject\\(notUsable\\(e\\), kindOf\\("${step}", e\\), e\\)`));
   assert.doesNotMatch(kt, /"unusable", e\.message/);
   const index = readFileSync(join(import.meta.dirname, '../modules/erevos-biometric/index.ts'), 'utf8');
   assert.match(index, /biometricWords\('unconfirmed'\)/);
   assert.match(index, /biometricWords\('unusable'\)/);
+  // Only the kind is made fit for the log: the others keep Android's words, which the screens show
+  // (Greek lockout words, «Erevos is not showing»), and «No key» stays «No key».
+  assert.equal((index.match(/logKind\(message\)/g) ?? []).length, 2);
+  assert.match(index, /const message = e instanceof Error \? e\.message : String\(e\);/);
+  assert.match(index, /code === 'cancelled' \|\| code === 'invalidated' \? code : 'failed', message\)/);
+});
+
+test('the kind of a Keystore error reaches the debug log, not «?» (#167, build 130)', () => {
+  const kept = /^[a-z0-9][a-z0-9-]{0,39}$/; // lib/debug-log.ts WORD
+  for (const said of [
+    'start-usernotauthenticated',
+    'start-keystore-6',
+    'UserNotAuthenticatedException<KeyStoreException',
+    'IllegalBlockSizeException<KeyStoreException<KeyStoreException',
+    '',
+  ]) {
+    const kind = logKind(said);
+    if (kind) assert.match(kind, kept, said);
+  }
+  assert.equal(logKind('UserNotAuthenticatedException<KeyStoreException'), 'usernotauthenticated-keystore');
+  assert.equal(logKind('start-keystore-6'), 'start-keystore-6');
+  const kt = readFileSync(join(import.meta.dirname, '../modules/erevos-biometric/android/src/main/java/expo/modules/erevosbiometric/ErevosBiometricModule.kt'), 'utf8');
+  assert.match(kt, /removeSuffix\("Exception"\)\.lowercase\(\)/);
+  assert.match(kt, /numericErrorCode/);
+});
+
+test('a new key the phone refuses while turning it on is noted, by kind only (#167)', async () => {
+  await locked();
+  const phone = new FakePhone();
+  phone.refuseNew = true;
+  const before = lockedNotesWaiting();
+  await assert.rejects(turnOnBiometric(phone, 0, 'real-1111', PROMPT), (e: unknown) => e instanceof BiometricError && e.reason === 'unconfirmed');
+  assert.equal(lockedNotesWaiting(), Math.min(LOCKED_MOST, before + 1));
+  assert.equal(await biometricOn(phone), false);
 });
 
 test('a Keystore that only misses an answer now and then does not turn it off: the count starts again each time the key is ready', async () => {
@@ -408,10 +446,11 @@ test("the phone's key is made in its secure area, for a strong check before each
     /setUserAuthenticationRequired\(true\)/,
     /setUserAuthenticationParameters\(0, KeyProperties\.AUTH_BIOMETRIC_STRONG\)/,
     /setInvalidatedByBiometricEnrollment\(true\)/,
-    /setUnlockedDeviceRequired\(true\)/,
   ]) {
     assert.match(made, rule);
   }
+  // Not «only on an unlocked phone»: the Keystore then refused even a new key at once (#167).
+  assert.doesNotMatch(code, /setUnlockedDeviceRequired/);
   // Each use waits for the prompt: the cipher goes to Android with it, and is used only after.
   assert.match(code, /BiometricPrompt\.CryptoObject\(cipher\)/);
 });

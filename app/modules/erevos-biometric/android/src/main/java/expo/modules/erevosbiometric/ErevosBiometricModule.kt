@@ -64,7 +64,7 @@ class ErevosBiometricModule : Module() {
 
     // "none" with no key, "invalidated" once Android has dropped it, "valid" while it works, and
     // "unknown" when that cannot be told now: while the phone itself is locked (an Erevos call
-    // shows over the lock screen, and the key works only on an unlocked phone), or when the
+    // shows over the lock screen, and keys made before #167 work only on an unlocked phone), or when the
     // Keystore did not answer. Only "none" and "invalidated" turn unlocking off here; a key that
     // stays "unknown" because it is broken is found out when it is used (open, below).
     // Starting a cipher needs no fingerprint, and tells whether the key still works; it is let go
@@ -85,7 +85,7 @@ class ErevosBiometricModule : Module() {
         val cipher = try {
           Cipher.getInstance(TRANSFORMATION).apply { init(Cipher.ENCRYPT_MODE, newKey()) }
         } catch (e: Exception) {
-          promise.reject(notUsable(e), kindOf(e), e)
+          promise.reject(notUsable(e), kindOf("new", e), e)
           letGo()
           return@execute
         }
@@ -119,9 +119,9 @@ class ErevosBiometricModule : Module() {
           letGo()
           return@execute
         } catch (e: Exception) {
-          // The phone is locked: the key works only on an unlocked phone, so this says nothing of it.
+          // The phone is locked: keys made before #167 work only on an unlocked phone, so this says nothing of it.
           // Unlocked: the Keystore did not answer, or the key is broken.
-          promise.reject(notUsable(e), kindOf(e), e)
+          promise.reject(notUsable(e), kindOf("start", e), e)
           letGo()
           return@execute
         }
@@ -180,7 +180,7 @@ class ErevosBiometricModule : Module() {
               promise.reject("invalidated", e.message, e)
             } catch (e: Exception) {
               // The check passed and the key still did not do its work.
-              promise.reject(notUsable(e), kindOf(e), e)
+              promise.reject(notUsable(e), kindOf("use", e), e)
             }
           }
         }
@@ -250,7 +250,7 @@ class ErevosBiometricModule : Module() {
     }, LET_GO_AFTER_MS)
   }
 
-  // Whether the phone itself is locked now: the key works only on an unlocked phone.
+  // Whether the phone itself is locked now: keys made before #167 work only on an unlocked phone.
   private fun phoneLocked(): Boolean =
     appContext.reactContext?.getSystemService(KeyguardManager::class.java)?.isDeviceLocked == true
 
@@ -259,9 +259,12 @@ class ErevosBiometricModule : Module() {
     return store.getKey(ALIAS, null) as? SecretKey
   }
 
-  // A 256-bit AES key that only a strong fingerprint or face check opens, for each single use,
-  // only while the phone itself is unlocked, and that Android drops when fingerprints or faces
-  // change. In the phone's secure area (TEE), not in its separate security chip (StrongBox) where
+  // A 256-bit AES key that only a strong fingerprint or face check opens, for each single use, and
+  // that Android drops when fingerprints or faces change. Not also «only while the phone is
+  // unlocked» (#167): with that, the Keystore can count the phone locked while it shows unlocked,
+  // and then refuses even a new key at once, before any prompt (GrapheneOS, build 130); the check
+  // for each use already needs the finger or face, and Android's prompt does not show on a locked
+  // phone. Keys made before keep that rule until unlocking is turned off and on. In the phone's secure area (TEE), not in its separate security chip (StrongBox) where
   // it has one: the chip took a moment or more to start each use, and Android's prompt waited for
   // it (#76). The fingerprint or face check that lets the key be used is made in the secure area
   // all the same, and the chip takes the secure area's word for it, so the chip kept this key no
@@ -274,14 +277,13 @@ class ErevosBiometricModule : Module() {
       .setUserAuthenticationRequired(true)
       .setUserAuthenticationParameters(0, KeyProperties.AUTH_BIOMETRIC_STRONG)
       .setInvalidatedByBiometricEnrollment(true)
-      .setUnlockedDeviceRequired(true)
       .build()
     val generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, KEYSTORE)
     generator.init(spec)
     return generator.generateKey()
   }
 
-  // Why the key did not do its work. "failed" while the phone itself is locked (the key works only
+  // Why the key did not do its work. "failed" while the phone itself is locked (keys made before #167 work only
   // on an unlocked phone, so this says nothing of it). "unconfirmed" when the Keystore said it never
   // heard of a fingerprint or face check («User not authenticated», #167), straight or wrapped in
   // another error as doFinal does: the key itself is fine, so this is never counted against it and
@@ -298,10 +300,19 @@ class ErevosBiometricModule : Module() {
     return "unusable"
   }
 
-  // What went wrong, by the name of its kind only, for the debug log: never Android's English
-  // words, which the screens replace with their own (modules/erevos-biometric/index.ts, #167).
-  private fun kindOf(e: Exception): String =
-    generateSequence<Throwable>(e) { it.cause.takeIf { cause -> cause !== it } }.take(3).joinToString("<") { it.javaClass.simpleName }
+  // What went wrong, for the debug log: the step ("new" key, "start" of the cipher before any prompt,
+  // "use" after the check passed), then the kinds of error by name, small letters and no
+  // "Exception", with the Keystore's own number where it gives one: never Android's English words,
+  // which the screens replace with their own (modules/erevos-biometric/index.ts, #167). Only small
+  // letters, digits and dashes, which is all the debug log keeps (lib/debug-log.ts).
+  private fun kindOf(step: String, e: Exception): String {
+    val kinds = generateSequence<Throwable>(e) { it.cause.takeIf { cause -> cause !== it } }.take(3).map { kind ->
+      val name = kind.javaClass.simpleName.removeSuffix("Exception").lowercase().filter { it in 'a'..'z' || it in '0'..'9' }
+      val code = if (Build.VERSION.SDK_INT >= 33 && kind is android.security.KeyStoreException) "${kind.numericErrorCode}" else ""
+      listOf(name, code).filter { it.isNotEmpty() }.joinToString("-")
+    }
+    return (sequenceOf(step) + kinds).filter { it.isNotEmpty() }.joinToString("-").take(40).trimEnd('-')
+  }
 
   private fun encode(bytes: ByteArray): String = Base64.encodeToString(bytes, Base64.NO_WRAP)
 

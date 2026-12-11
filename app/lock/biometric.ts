@@ -97,8 +97,22 @@ export class BiometricError extends Error {
 // user's language in place of Android's English («User not authenticated»).
 export function biometricWords(reason: 'unconfirmed' | 'unusable'): string {
   return reason === 'unconfirmed'
-    ? t('The phone took your fingerprint or face but did not let Erevos use it. Try again; if it keeps happening, restart the phone.')
+    ? t('The phone did not let Erevos use the fingerprint or face key. Try again; if it keeps happening, restart the phone, or open with your password and turn fingerprint or face unlock off and on once, under Settings → Privacy and security → Lock and second password.')
     : t('The phone could not use the fingerprint or face key this time. Try again; if it keeps happening, restart the phone.');
+}
+
+/**
+ * The kind as the debug log keeps it: small letters, digits and dashes, at most 40 (lib/debug-log.ts
+ * turns anything else into «?», which hid the kind on build 130, #167).
+ */
+export function logKind(said: string): string {
+  return said
+    .replace(/Exception/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+/, '')
+    .slice(0, 40)
+    .replace(/-+$/, '');
 }
 
 const ENTRY = 'erevos.biometric';
@@ -181,7 +195,15 @@ export async function turnOnBiometric(
   await secureDelete(ENTRY);
   await secureDelete(UNUSABLE);
   offeredLast = false;
-  const sealed = await sealer.seal(toBase64(space === 0 ? key : randomBytes(32)), prompt);
+  let sealed: Sealed;
+  try {
+    sealed = await sealer.seal(toBase64(space === 0 ? key : randomBytes(32)), prompt);
+  } catch (e) {
+    // Why turning it on did not work, as the unlocking notes say it: the reason and the kind of
+    // Android's error only, never its words (#167: the phone refused even a new key).
+    if (e instanceof BiometricError) noteWhileLocked('lock', 'biometric-on-no', { why: e.reason, kind: e.kind ?? '' });
+    throw e;
+  }
   await secureSet(ENTRY, JSON.stringify(sealed));
   offeredLast = true;
   return true;
