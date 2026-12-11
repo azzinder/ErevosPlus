@@ -1,0 +1,79 @@
+// SPDX-FileCopyrightText: 2026 azzinder
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
+
+// Their messages stand off the wallpaper (#176) and the bar's coloured frame is thinner (#177).
+// Run with: npm run check
+/// <reference types="node" />
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+
+import { theirsGround, theirsHardest, theirsNeed, theirsTile, THEIRS_GROUND_ALPHA, THEIRS_INKS } from '../theme/bubbles';
+import { buildColors, contrast, CUSTOM_GROUNDS, PALETTE_CHOICES, STYLES, takesGlass, timeInk, type Colors, type FrameText } from '../theme/colors';
+import { GLASS_KINDS, withLook } from '../theme/glass';
+
+const SCHEMES = ['light', 'dark'] as const;
+const FRAMES: FrameText[] = ['palette', 'white'];
+const ACCENTS = ['#0EA5E9', '#D9A441', '#94A3B8'];
+import { BAR_EDGE } from '../lib/bottom-bar';
+
+test('their bubbles are nearly solid over a see-through surface, their own colour kept (#176)', () => {
+  assert.equal(THEIRS_GROUND_ALPHA, 0.92);
+  assert.equal(theirsGround('rgba(255, 255, 255, 0.4)'), 'rgba(255, 255, 255, 0.92)');
+  assert.equal(theirsGround('rgba(30, 32, 42, 0.5)'), 'rgba(30, 32, 42, 0.92)');
+  // A solid surface stays as it is.
+  assert.equal(theirsGround('#F2F2F2'), '#F2F2F2');
+  assert.equal(theirsGround('rgba(10, 10, 10, 0.95)'), 'rgba(10, 10, 10, 0.95)');
+  const bubbles = readFileSync(new URL('../theme/bubbles.ts', import.meta.url), 'utf8');
+  assert.match(bubbles, /backgroundColor: theirsGround\(colors\.surfaceAlt\), borderRadius: corner, \.\.\.theirsEdge\(colors\)/);
+});
+
+test('their bubbles are tiles like ours, and every ink in them reads on the tile, its top and its foot, in every look (#176)', () => {
+  let tiles = 0;
+  const tryLook = (c: Colors, where: string) => {
+    const t = theirsTile(c);
+    assert.ok(t, where);
+    tiles++;
+    const dark = contrast(c.text, '#000000') > contrast(c.text, '#FFFFFF');
+    assert.notEqual(t.tile, c.primary, where);
+    for (const ground of [t.tile, t.top, t.foot]) {
+      for (const key of THEIRS_INKS) {
+        assert.ok(contrast(c[key], ground) >= theirsNeed(c[key], dark), `${where}: ${key} ${c[key]} on ${ground}`);
+        if (key !== 'danger' && key !== 'success') assert.ok(contrast(c[key], ground) >= 4.5, `${where}: ${key} ${c[key]} on ${ground} under 4.5`);
+      }
+      // The time, made from the words, reads where it is hardest.
+      assert.ok(contrast(timeInk(c.text, theirsHardest(t), c.textMuted), ground) >= 4.5, `${where}: time on ${ground}`);
+    }
+  };
+  for (const style of STYLES) {
+    for (const scheme of SCHEMES) {
+      for (const palette of PALETTE_CHOICES) {
+        for (const customAccent of ACCENTS) {
+          for (const frameText of FRAMES) {
+            for (const customGround of style === 'custom' ? CUSTOM_GROUNDS : [undefined]) {
+              tryLook(buildColors(style, scheme, palette, { customAccent, frameText, customGround }), `${style} ${scheme} ${palette} ${customAccent} ${frameText} ${customGround ?? ''}`);
+            }
+          }
+          if (!takesGlass(style)) continue;
+          const c = buildColors(style, scheme, palette, { customAccent, frameText: 'palette' });
+          for (const glassKind of GLASS_KINDS) {
+            tryLook(withLook(c, { look: 'glass', style, scheme, palette, customAccent, glassKind, blur: false }), `${style} ${scheme} ${palette} ${customAccent} glass ${glassKind}`);
+          }
+        }
+      }
+    }
+  }
+  assert.ok(tiles > 300);
+  // A colour we cannot step leaves the glass ground.
+  assert.equal(theirsTile({ text: 'rgba(0, 0, 0, 0.9)', primary: '#7C5CFF', textMuted: '#666666', accentText: '#7C5CFF', danger: '#C00000', success: '#008000' }), null);
+  const bubbles = readFileSync(new URL('../theme/bubbles.ts', import.meta.url), 'utf8');
+  assert.match(bubbles, /backgroundColor: tile\.tile, borderRadius: corner, \.\.\.theirsGloss\(tile, colors\)/);
+  assert.match(bubbles, /timeInk\(colors\.text, tile && !shape\.glow \? theirsHardest\(tile\)/);
+});
+
+test('the bar at the foot has a thin coloured frame (#177)', () => {
+  assert.ok(BAR_EDGE < 1.5 && BAR_EDGE > 0);
+  const bar = readFileSync(new URL('../components/bottom-bar.tsx', import.meta.url), 'utf8');
+  assert.match(bar, /padding: BAR_EDGE,\n\s+borderRadius: radius\.lg \+ 6\.5 \+ BAR_EDGE,/);
+});
