@@ -72,4 +72,6 @@ test('Telegram, Messenger, Signal and Session bubbles take the tiles\' inks insi
     assert.match(code, /<BubbleInks mine=\{mine\}>/, file);
     assert.doesNotMatch(code, /accentText/, file);
   }
+  // A chosen Telegram message keeps its mark over the tile's own edge.
+  assert.match(read('components/telegram-bubble.tsx'), /softBubble\(look\.bubbles, colors, mine\),\n.*\n\s+selected \? \{ borderWidth: 2, borderColor: colors\.primary \} : null,/);
 });

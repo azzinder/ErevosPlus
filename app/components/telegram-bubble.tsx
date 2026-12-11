@@ -497,8 +497,10 @@ function BubbleView({ message, shown, group, writer, read, answered, forwardName
         accessibilityState={{ selected: !!selected }}
         accessibilityHint={onMenu ? t('Hold for more') : undefined}
         style={[
-          { alignSelf: mine ? 'flex-end' : 'flex-start', padding: space.sm + 2, gap: 2, borderRadius: radius.md, borderWidth: selected ? 2 : 0, borderColor: colors.primary },
+          { alignSelf: mine ? 'flex-end' : 'flex-start', padding: space.sm + 2, gap: 2, borderRadius: radius.md },
           softBubble(look.bubbles, colors, mine),
+          // Last, so the tile's own edge (a pale tile has one) never hides that it is chosen.
+          selected ? { borderWidth: 2, borderColor: colors.primary } : null,
         ]}
       >
         <BubbleInks mine={mine}>
