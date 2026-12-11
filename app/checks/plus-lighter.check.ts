@@ -5,6 +5,7 @@
 // Erevos+'s part of the lighter app and of the log for testing: its networks start by their place
 // among those on, its chats draw the latest messages first, and its engines are noted without a
 // word of what they hold. R8 keeps its engines whole, and lyrebird stays compressed in its APK.
+// Its network chats draw their bubbles as tiles, with the tiles' inks.
 // Run with: npm run check
 /// <reference types="node" />
 import assert from 'node:assert/strict';
@@ -62,4 +63,13 @@ test('the test APK, too, carries lyrebird compressed', () => {
   const workflow = readFileSync(new URL('../../.github/workflows/erevosgram.yml', import.meta.url), 'utf8');
   assert.match(workflow, /Defl\.\*liblyrebird/);
   assert.doesNotMatch(workflow, /Stored\.\*liblyrebird/);
+});
+
+test('Telegram, Messenger, Signal and Session bubbles take the tiles\' inks inside, as the other network chats', () => {
+  for (const file of ['components/telegram-bubble.tsx', 'components/msg-chat.tsx']) {
+    const code = read(file);
+    assert.match(code, /softBubble\(look\.bubbles, colors, mine\)/, file);
+    assert.match(code, /<BubbleInks mine=\{mine\}>/, file);
+    assert.doesNotMatch(code, /accentText/, file);
+  }
 });

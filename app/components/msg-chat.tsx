@@ -53,7 +53,7 @@ import { currentSpace } from '../lock/keys';
 import { openOwnSticker, type OwnSticker, type StickerPlace } from '../lock/sticker-data';
 import { space } from '../theme/colors';
 import { softBubble } from '../theme/bubbles';
-import { useTheme } from '../theme/context';
+import { BubbleInks, useTheme } from '../theme/context';
 
 // A Messenger, Signal or Session chat (app/messenger-chat.tsx, app/signal-chat.tsx,
 // app/session-chat.tsx), in the space's look: its messages as the engine gives them
@@ -556,42 +556,44 @@ function Bubble({ service, message, group, mark, quoted, onMenu, onSign }: { ser
   return (
     <Pressable onLongPress={onMenu} delayLongPress={300} accessibilityRole="text" accessibilityHint={t('Hold for more')}>
       <View style={[{ alignSelf: mine ? 'flex-end' : 'flex-start', maxWidth: '85%', padding: space.sm + 2, gap: 4 }, softBubble(look.bubbles, colors, mine)]}>
-        {group && !mine && message.name ? (
-          <Text variant="caption" tone="muted">
-            {message.name}
-          </Text>
-        ) : null}
-        {message.replyTo ? <Quote name={message.replyTo.name || (quoted?.mine ? t('You') : '')} line={quoted ? lineOf(quoted) : message.replyTo.text} /> : null}
-        {message.forwarded ? (
-          <Text variant="caption" tone="faint">
-            {t('Forwarded')}
-          </Text>
-        ) : null}
-        {message.attachments.map((a, i) =>
-          a.missing ? (
-            // A file the backup did not hold (#68): said, not an empty tile.
-            <Text key={i} variant="caption" tone="faint">
-              {t('{what}: not in the backup', { what: lineOf({ text: '', attachments: [a] }) })}
+        <BubbleInks mine={mine}>
+          {group && !mine && message.name ? (
+            <Text variant="caption" tone="muted">
+              {message.name}
             </Text>
-          ) : (a.kind === 'image' || a.kind === 'sticker') && a.url ? (
-            <MsgImage key={i} service={service} url={a.url} label={a.kind === 'sticker' ? t('Sticker') : t('Photo')} height={a.w && a.h ? Math.min(320, (220 * a.h) / a.w) : 220} />
-          ) : (
-            <Pressable key={i} onPress={() => void openAttachment(service, a).catch((error: unknown) => ask(t('Open'), error instanceof Error ? error.message : String(error), [{ text: t('OK') }]))} accessibilityRole="link">
-              <Text variant="label">{a.title && a.title !== 'voice' ? a.title : lineOf({ text: '', attachments: [a] })}</Text>
-            </Pressable>
-          ),
-        )}
-        {message.text ? (
-          // In a Text: plain words with no link come back bare, and bare words outside a Text never show.
-          <Text>
-            <LinkedText text={message.text} />
+          ) : null}
+          {message.replyTo ? <Quote name={message.replyTo.name || (quoted?.mine ? t('You') : '')} line={quoted ? lineOf(quoted) : message.replyTo.text} /> : null}
+          {message.forwarded ? (
+            <Text variant="caption" tone="faint">
+              {t('Forwarded')}
+            </Text>
+          ) : null}
+          {message.attachments.map((a, i) =>
+            a.missing ? (
+              // A file the backup did not hold (#68): said, not an empty tile.
+              <Text key={i} variant="caption" tone="faint">
+                {t('{what}: not in the backup', { what: lineOf({ text: '', attachments: [a] }) })}
+              </Text>
+            ) : (a.kind === 'image' || a.kind === 'sticker') && a.url ? (
+              <MsgImage key={i} service={service} url={a.url} label={a.kind === 'sticker' ? t('Sticker') : t('Photo')} height={a.w && a.h ? Math.min(320, (220 * a.h) / a.w) : 220} />
+            ) : (
+              <Pressable key={i} onPress={() => void openAttachment(service, a).catch((error: unknown) => ask(t('Open'), error instanceof Error ? error.message : String(error), [{ text: t('OK') }]))} accessibilityRole="link">
+                <Text variant="label">{a.title && a.title !== 'voice' ? a.title : lineOf({ text: '', attachments: [a] })}</Text>
+              </Pressable>
+            ),
+          )}
+          {message.text ? (
+            // In a Text: plain words with no link come back bare, and bare words outside a Text never show.
+            <Text>
+              <LinkedText text={message.text} />
+            </Text>
+          ) : null}
+          <Text variant="caption" tone="faint">
+            {new Date(message.ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+            {message.edited ? ` · ${t('edited')}` : ''}
+            {mark ? ` ${marksText(mark)}` : ''}
           </Text>
-        ) : null}
-        <Text variant="caption" tone="faint">
-          {new Date(message.ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-          {message.edited ? ` · ${t('edited')}` : ''}
-          {mark ? ` ${marksText(mark)}` : ''}
-        </Text>
+        </BubbleInks>
       </View>
       {signs.length ? <Reactions signs={signs} mineSide={mine} onSign={onSign} /> : null}
     </Pressable>

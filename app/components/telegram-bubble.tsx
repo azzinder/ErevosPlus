@@ -18,7 +18,7 @@ import { telegramLine } from '../lib/telegram-view';
 import { hideVideo, newVideoSlots, playsNow, showVideo, takeSlot } from '../lib/video-slots';
 import { radius, space } from '../theme/colors';
 import { softBubble, textSized } from '../theme/bubbles';
-import { useTheme } from '../theme/context';
+import { BubbleInks, useTheme } from '../theme/context';
 
 import { PreviewCard, Quote } from './message-parts';
 import { LinkedText } from './linked-text';
@@ -501,61 +501,63 @@ function BubbleView({ message, shown, group, writer, read, answered, forwardName
           softBubble(look.bubbles, colors, mine),
         ]}
       >
-        {writer ? (
-          <Text variant="caption" tone="muted" numberOfLines={1}>
-            {writer}
+        <BubbleInks mine={mine}>
+          {writer ? (
+            <Text variant="caption" tone="muted" numberOfLines={1}>
+              {writer}
+            </Text>
+          ) : null}
+          {forwardName ? (
+            <Text variant="caption" tone="muted" numberOfLines={1}>
+              {t('Forwarded from {name}', { name: forwardName })}
+            </Text>
+          ) : null}
+          {message.replyTo ? answered ? <Quote name={answered.name} line={answered.line} /> : <Text variant="caption" tone="muted">{t('Message not here')}</Text> : null}
+          {file && file.spoiler && !revealed ? (
+            <HiddenCover message={file} path={path} onShow={() => setRevealed(true)} onMenu={onMenu} />
+          ) : file && MOVING.includes(file.kind) && TelegramMediaView ? (
+            <MovingMedia message={file} path={path} fetch={fetch} onMenu={onMenu} />
+          ) : file ? (
+            <NetworkFile name={nameOfFile(file)} type={typeOf(file)} dim={file.width && file.height ? `${file.width}x${file.height}` : undefined} fetch={() => fetch(file.file!)} onMenu={onMenu} auto={file.kind === 'photo'} />
+          ) : null}
+          {sticker ? (
+            message.animated ? (
+              <MovingSticker file={message.file} thumb={message.thumb} path={path} size={160} fallback={message.text} order={message.id} />
+            ) : (
+              <TelegramPicture fileId={message.file} path={path} size={160} fallback={message.text} />
+            )
+          ) : null}
+          {message.poll ? <PollView poll={message.poll} onVote={selecting ? undefined : onVote} /> : null}
+          {place ? (
+            <View style={{ gap: space.xs }}>
+              <Text>{`📍 ${t('Location')}`}</Text>
+              {message.text ? <Text>{message.text}</Text> : null}
+              <Button title={t('Open map')} kind="secondary" compact onPress={() => void Linking.openURL(`geo:${place.lat},${place.lon}?q=${place.lat},${place.lon}`).catch(() => undefined)} />
+            </View>
+          ) : null}
+          {card ? (
+            <View style={{ gap: space.xs }}>
+              <Text>{`👤 ${[card.name, card.phone].filter(Boolean).join(' · ')}`}</Text>
+              {card.userId && onPerson && !selecting ? <Button title={t('Message')} kind="secondary" compact onPress={() => onPerson(card.userId!)} /> : null}
+            </View>
+          ) : null}
+          {shown?.kind === 'unreadable' ? (
+            <Text tone="muted">{`🔒 ${t('Encrypted message that could not be opened on this phone')}`}</Text>
+          ) : words && !sticker ? (
+            // Not selectable when it has a menu: holding the words opens it, which can copy them.
+            <Text selectable={!onMenu && !selecting} style={textSized(look.textSize, 16)}>
+              {/* Its marks shown as they say, and its web addresses tappable, as in an Erevos chat. */}
+              <LinkedText text={words} ways={{ more: withMentions, open: onLink }} />
+            </Text>
+          ) : !file && !sticker && message.kind !== 'text' && !message.poll && !place && !card ? (
+            <Text tone="muted">{telegramLine(message, null)}</Text>
+          ) : null}
+          {message.preview && !shown && !selecting ? <PreviewCard preview={message.preview} /> : null}
+          <Text variant="caption" tone="faint">
+            {status}
+            {shown?.kind === 'text' ? ` · ${t('encrypted')}` : ''}
           </Text>
-        ) : null}
-        {forwardName ? (
-          <Text variant="caption" tone="muted" numberOfLines={1}>
-            {t('Forwarded from {name}', { name: forwardName })}
-          </Text>
-        ) : null}
-        {message.replyTo ? answered ? <Quote name={answered.name} line={answered.line} /> : <Text variant="caption" tone="muted">{t('Message not here')}</Text> : null}
-        {file && file.spoiler && !revealed ? (
-          <HiddenCover message={file} path={path} onShow={() => setRevealed(true)} onMenu={onMenu} />
-        ) : file && MOVING.includes(file.kind) && TelegramMediaView ? (
-          <MovingMedia message={file} path={path} fetch={fetch} onMenu={onMenu} />
-        ) : file ? (
-          <NetworkFile name={nameOfFile(file)} type={typeOf(file)} dim={file.width && file.height ? `${file.width}x${file.height}` : undefined} fetch={() => fetch(file.file!)} onMenu={onMenu} auto={file.kind === 'photo'} />
-        ) : null}
-        {sticker ? (
-          message.animated ? (
-            <MovingSticker file={message.file} thumb={message.thumb} path={path} size={160} fallback={message.text} order={message.id} />
-          ) : (
-            <TelegramPicture fileId={message.file} path={path} size={160} fallback={message.text} />
-          )
-        ) : null}
-        {message.poll ? <PollView poll={message.poll} onVote={selecting ? undefined : onVote} /> : null}
-        {place ? (
-          <View style={{ gap: space.xs }}>
-            <Text>{`📍 ${t('Location')}`}</Text>
-            {message.text ? <Text>{message.text}</Text> : null}
-            <Button title={t('Open map')} kind="secondary" compact onPress={() => void Linking.openURL(`geo:${place.lat},${place.lon}?q=${place.lat},${place.lon}`).catch(() => undefined)} />
-          </View>
-        ) : null}
-        {card ? (
-          <View style={{ gap: space.xs }}>
-            <Text>{`👤 ${[card.name, card.phone].filter(Boolean).join(' · ')}`}</Text>
-            {card.userId && onPerson && !selecting ? <Button title={t('Message')} kind="secondary" compact onPress={() => onPerson(card.userId!)} /> : null}
-          </View>
-        ) : null}
-        {shown?.kind === 'unreadable' ? (
-          <Text tone="muted">{`🔒 ${t('Encrypted message that could not be opened on this phone')}`}</Text>
-        ) : words && !sticker ? (
-          // Not selectable when it has a menu: holding the words opens it, which can copy them.
-          <Text selectable={!onMenu && !selecting} style={textSized(look.textSize, 16)}>
-            {/* Its marks shown as they say, and its web addresses tappable, as in an Erevos chat. */}
-            <LinkedText text={words} ways={{ more: withMentions, open: onLink }} />
-          </Text>
-        ) : !file && !sticker && message.kind !== 'text' && !message.poll && !place && !card ? (
-          <Text tone="muted">{telegramLine(message, null)}</Text>
-        ) : null}
-        {message.preview && !shown && !selecting ? <PreviewCard preview={message.preview} /> : null}
-        <Text variant="caption" tone="faint">
-          {status}
-          {shown?.kind === 'text' ? ` · ${t('encrypted')}` : ''}
-        </Text>
+        </BubbleInks>
       </Pressable>
       {message.reactions?.length ? (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4, alignSelf: mine ? 'flex-end' : 'flex-start' }}>
