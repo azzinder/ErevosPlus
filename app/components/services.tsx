@@ -11,6 +11,7 @@ import { tap } from '../lib/haptics';
 import { plural, t } from '../lib/i18n';
 import { radius, shape, space, withAlpha, type Colors } from '../theme/colors';
 import { useStyles, useTheme } from '../theme/context';
+import { useGlassPane } from './glass-blur';
 import { PlusIcon } from './icons';
 import { font, Text } from './ui';
 
@@ -125,6 +126,8 @@ export function Services({ services, hidden = [], pages = [], current, onPick, o
   // Where the window opens: under the button, as long as it has room there.
   const [at, setAt] = useState(0);
   const button = useRef<HostInstance>(null);
+  // Real glass on the phone, as the tiles under it (#173).
+  const glass = useGlassPane();
   // The card held down: what can be done with it shows under the cards, until Done.
   const [held, setHeld] = useState<string | null>(null);
   const close = () => {
@@ -175,7 +178,7 @@ export function Services({ services, hidden = [], pages = [], current, onPick, o
         onPress={show}
         accessibilityRole="button"
         accessibilityLabel={`${t('Services')}: ${title}, ${below}${total ? `, ${plural(total, '{n} unread message', '{n} unread messages')}` : ''}`}
-        style={({ pressed }) => [styles.button, pressed && styles.pressed]}
+        style={({ pressed }) => [styles.button, glass, pressed && styles.pressed]}
       >
         <View style={styles.stack}>
           {(chosen.key === 'all' ? shownSigns : [chosen]).map((s, n) => (

@@ -7,8 +7,10 @@ import { createContext, useContext, useEffect, useId, useMemo, useRef, useState,
 import { Platform, StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { noteWhileLocked } from '../lib/debug-log';
+import { withAlpha } from '../theme/colors';
 import { useTheme } from '../theme/context';
-import { glassSide, PHONE_BLUR_GROUND, PHONE_BLUR_INTENSITY, PHONE_BLUR_REDUCTION, phoneBlurs } from '../theme/glass';
+import { glassSide, paneColor, PHONE_BLUR_GROUND, PHONE_BLUR_INTENSITY, PHONE_BLUR_REDUCTION, phoneBlurs } from '../theme/glass';
+export { GLASS_PANE_ALPHA } from '../theme/glass';
 
 // Real glass on the phone (#165, his card 12-11 «Παντού μαζί»): what lies behind a bar or a sheet is
 // blurred, not only seen through a colour. A browser blurs by itself (backdrop-filter, theme/glass.ts
@@ -188,6 +190,25 @@ export function WallTarget({ layers, children }: { layers: ReactNode; children: 
 /** Whether this screen blurs on the phone, asked from anywhere on it (a sheet before it opens its own window). */
 export function useScreenBlurs(): boolean {
   return useContext(ScreenGlass) !== null;
+}
+
+/**
+ * A pane of glass in the screen's flow (a card, a chat's row, a button), looking as the Unread and
+ * Ways tiles do (#173, his word on APK 132: «όλα τα υπόλοιπα πρέπει να γίνουν έτσι»), where the
+ * phone blurs: the colour those tiles show (the blur's own tint) and
+ * light caught on the upper edge. With NO blur of its own (FABLE! φ2): a blur holds a layer the size
+ * of the whole screen, one per row or card would cost hundreds of MB and re-blur at each scroll,
+ * and the smooth wallpaper under a pane looks the same blurred or not. Pressed and lit colours show
+ * as before, since nothing is drawn over the pane's colour (FABLE! φ1). Null where the phone does
+ * not blur: the pane keeps its own look.
+ */
+export function useGlassPane(): ViewStyle | null {
+  const blurs = useGlassBlurs();
+  const { scheme } = useTheme();
+  return useMemo(
+    () => (blurs ? { backgroundColor: paneColor(scheme), borderTopColor: withAlpha('#FFFFFF', scheme === 'dark' ? 0.28 : 0.9) } : null),
+    [blurs, scheme],
+  );
 }
 
 /** A glass bar's own colour where the phone blurs under it (lighter, to show the blur), or null to keep its own. */

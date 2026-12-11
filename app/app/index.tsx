@@ -104,6 +104,7 @@ import { GoesBanner } from '../components/goes-banner';
 import { waysNow } from '../lib/ways';
 import { HUES, NO_INPUT, stateColor, useWays } from '../lib/ways-read';
 import { radius, shape, space, withAlpha, type Colors } from '../theme/colors';
+import { useGlassPane } from '../components/glass-blur';
 import { useMotion, useStyles, useTheme } from '../theme/context';
 import Contacts from './contacts';
 
@@ -935,6 +936,8 @@ function Home() {
   // Android's back closes the search first, only while the home screen is in view: a chat opened
   // from a found row goes back as usual, and the search is still there behind it (FABLE! π1).
   usePanelBack(searchShown, closeSearch);
+  // Real glass on the phone for the search's button, as the tiles (#173).
+  const glassPane = useGlassPane();
   // The search's button: a tap opens its frame; a dot when hidden chats elsewhere have news.
   const searchButton = messagesOn ? (
     <Pressable
@@ -942,7 +945,7 @@ function Home() {
       accessibilityRole="button"
       accessibilityLabel={searchShown ? t('Close the search') : t('Search chats')}
       accessibilityState={{ expanded: searchShown }}
-      style={({ pressed }) => [styles.searchButton, searchShown && { borderColor: withAlpha(colors.primary, 0.7) }, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.searchButton, glassPane, searchShown && { borderColor: withAlpha(colors.primary, 0.7) }, pressed && styles.pressed]}
     >
       <SearchIcon color={searchShown ? colors.primary : colors.text} size={20} />
       {signs.hidden ? <View accessible accessibilityLabel={t('Unread messages elsewhere')} style={[styles.searchDot, styles.searchButtonDot, { backgroundColor: colors.primary, borderColor: colors.surfaceAlt }]} /> : null}

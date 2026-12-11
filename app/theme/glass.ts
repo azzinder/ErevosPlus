@@ -518,3 +518,15 @@ export function backdropKind(style: StyleName, look: LookName, wallpaper: Wallpa
 export function barColor(side: GlassSide): string {
   return GLASS[side].bar;
 }
+
+/** How much of a pane's own colour lies over the blur: as on the Unread and Ways tiles (#171, #173). */
+export const GLASS_PANE_ALPHA = 0.25;
+
+/**
+ * The colour a tile shows over the wallpaper, as one colour: expo-blur's tint alone (dark: 25,25,25
+ * at 0.69 × intensity 50%; «default»: white at 0.44 × 50%). The tile's own ground lies under its
+ * opaque blur and is not seen (FABLE! σ1, ν1), so a pane in this colour matches the tile.
+ */
+export function paneColor(scheme: 'light' | 'dark'): string {
+  return scheme === 'dark' ? 'rgba(25, 25, 25, 0.345)' : 'rgba(255, 255, 255, 0.22)';
+}
