@@ -12,9 +12,19 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **«+» shows the turned bar alone (#150)**: on an empty field the panel with everything no longer
+  opens under the turned bar at the same time. The rest waits behind a small **⋯** on the bar's top
+  edge, which opens the panel with only what the bar does not have; **˅** closes it. With something
+  typed, **+** opens the whole panel as before.
+- **More room on the home screen (#157)**: the search is now a magnifier at the top, beside the
+  services button, and opens in a frame with its filters; ✕ or Back closes it. **Invite** is a round
+  button at the bottom, beside **Add a contact**, and the server's line shows only while something is
+  not ready. The bar of shortcuts at the bottom is lit glass with a coloured edge, with the list fading
+  out under it, so it stands apart from what is behind it.
 - **A LoRa radio that is off is looked for less often**: Erevos tried to link to it every 30 seconds
   all the time. Now it waits longer after each try, up to 5 minutes, and again 30 seconds once the
-  radio has linked and dropped.
+  radio has linked and dropped. As Erevos comes to the front, or its LoRa screen opens, it tries at
+  once, so a radio just turned on links straight away.
 - **Smooth slides with Silk again (#156)**: with the Silk wallpaper, going from one screen to another
   stuttered since the lighter Silk. Each ribbon had a picture of its own larger than the screen, made
   anew on each screen as it slid in, and the ribbons stopped and started just as the slide began. Now
