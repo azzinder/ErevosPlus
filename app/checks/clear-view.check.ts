@@ -156,3 +156,48 @@ test('Κ2: four tabs, «Others», every target 56 dp, words beside signs, names 
   assert.match(composer, /to \? t\('Record a voice message for \{name\}', \{ name: to \}\)/);
   assert.match(read('components/chat-thread-lines.tsx'), /from=\{message\.mine \? undefined : name\}/);
 });
+
+test('Κ3: the home in Clear view, its line, its rows, its favourites', async () => {
+  const { newsLine } = await import('../theme/clear');
+  const words = {
+    none: 'Nothing new',
+    count: (n: number) => `${n} new`,
+    joined: (count: string, names: string) => `${count}, from ${names}`,
+    and: ' and ',
+    more: (n: number) => `${n} more`,
+  };
+  assert.equal(newsLine(0, ['Anna'], words), 'Nothing new');
+  assert.equal(newsLine(3, [], words), '3 new');
+  assert.equal(newsLine(3, ['Anna', 'Nikos', 'Anna'], words), '3 new, from Anna and Nikos');
+  assert.equal(newsLine(1, ['Anna'], words), '1 new, from Anna');
+  assert.equal(newsLine(9, ['Anna', 'Nikos', 'Maria', 'Giorgos'], words), '9 new, from Anna, Nikos and 2 more');
+  const home = read('app/index.tsx');
+  assert.match(home, /const topBar = clear \? \(/);
+  assert.match(home, /<ClearHomeTop\s+news=\{tabUnread\(allRows \?\? \[\], 'all'\)\}/);
+  // No tiles and no floating buttons: Write is at the top.
+  assert.match(home, /const tilesOn = !clear && /);
+  assert.match(home, /\{\(newChat && !clear\) \|\| newPost \? \(/);
+  assert.match(home, /title=\{clear \? t\('New'\) :/);
+  assert.match(home, /title=\{clear \? t\('Already read'\) : t\('Recent'\)\}/);
+  // The plate's words are white on the edition's colour, at 7:1 (checked above for CLEAR_EDITION).
+  const top = read('components/clear-home.tsx');
+  assert.match(top, /const ground = EDITION === 'plus' \? CLEAR_EDITION\.plus : CLEAR_EDITION\.erevos;/);
+  assert.match(top, /minHeight: CLEAR_TARGET/);
+  const row = read('components/chat-row.tsx');
+  assert.match(row, /if \(look\.clear\) return <ClearChatRow /);
+  // A new one framed with the bar at its left and its whole text; a read one plain, two lines.
+  assert.match(row, /lit \? \{ borderWidth: 2, borderColor: colors\.border, borderLeftWidth: CLEAR_NEW_BAR, borderLeftColor: colors\.primary/);
+  assert.match(row, /<Text numberOfLines=\{lit \? CLEAR_NEW_LINES : 2\}/);
+  // In words: new also when muted, muted, marked, pinned (FABLE! ν1, ν3).
+  assert.match(row, /row\.unread \? plural\(row\.unread, '\{n\} new message', '\{n\} new messages'\) : row\.marked \? t\('Marked as not read'\) : ''/);
+  assert.match(row, /row\.muted \? t\('Muted'\) : ''/);
+  // What the floating buttons held stays reachable in Clear view (FABLE! φ1): the door of hidden
+  // chats on holding Write, as on holding New chat; Remind me and Invite as worded buttons.
+  assert.match(home, /onWriteLong=\{newChat \? askDoor : undefined\}/);
+  assert.match(home, /onLongPress=\{askDoor\}/);
+  assert.match(home, /key: 'remind', label: t\('Remind me'\), onPress: \(\) => setReminding\(true\)/);
+  assert.match(home, /key: 'invite', label: t\('Invite someone'\), onPress: \(\) => router\.push\('\/chat\?setup=invite'\)/);
+  assert.match(top, /onLongPress=\{onLongPress\}\n\s+delayLongPress=\{onLongPress \? writeHold : undefined\}/);
+  assert.match(top, /button\(t\('Write'\), [^\n]*onWrite, true, undefined, onWriteLong\)/);
+  assert.match(read('components/home-top.tsx'), /if \(!clear\) return list;[\s\S]*?t\('Favourite people'\)/);
+});

@@ -10,11 +10,12 @@ import { press } from '../lib/haptics';
 import { SERVICE_NAMES } from '../lib/messenger';
 import { ask } from '../lib/alert';
 import { msgCaseOnly, openMessengerCase } from '../lib/messenger-store';
-import { t } from '../lib/i18n';
+import { plural, t } from '../lib/i18n';
 import { rowTime, shownName, type InboxRow } from '../lib/inbox';
 import { laterLabel } from '../lib/later';
 import { notesSummary, type Note } from '../lib/myself';
 import { radius, space, takesGlass, withAlpha, type Colors } from '../theme/colors';
+import { CLEAR_NEW_BAR, CLEAR_NEW_LINES } from '../theme/clear';
 import { useStyles, useTheme } from '../theme/context';
 
 import { BellIcon, LockIcon, PinIcon, QuietIcon, TimerIcon } from './icons';
@@ -141,6 +142,7 @@ export function ChatRow({
   // A muted one stays plain, as its number does.
   const lit = (row.unread > 0 || !!row.marked) && !row.muted;
   const preview = row.locked ? t('Locked with a PIN') : row.draft || row.last || (row.imported ? t('Imported chat, goes on here') : t('No messages yet'));
+  if (look.clear) return <ClearChatRow row={row} now={now} name={name} preview={preview} lit={lit} online={online} hidden={hidden} onLong={onLong} onOpen={onOpen} />;
   return (
     <Pressable
       onLongPress={
@@ -226,6 +228,68 @@ export function ChatRow({
             <View style={styles.markedDot} />
           ) : null}
         </View>
+      </View>
+    </Pressable>
+  );
+}
+
+/**
+ * A chat's row in Clear view (Κ3): one with something new in a frame with a thick bar at its left,
+ * «N new messages» in words and the whole last message, never cut; one read plainly, with no frame.
+ */
+function ClearChatRow({ row, now, name, preview, lit, online, hidden, onLong, onOpen }: {
+  row: InboxRow;
+  now: number;
+  name: string;
+  preview: string;
+  lit: boolean;
+  online: boolean;
+  hidden: boolean;
+  onLong?: () => void;
+  onOpen?: () => void;
+}) {
+  const { colors } = useTheme();
+  // In words what the plain row says by signs (FABLE! ν1, ν3): new messages also when muted, muted, marked.
+  const said = [
+    row.unread ? plural(row.unread, '{n} new message', '{n} new messages') : row.marked ? t('Marked as not read') : '',
+    row.muted ? t('Muted') : '',
+    row.pinned ? t('Pinned') : '',
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  return (
+    <Pressable
+      onLongPress={
+        onLong
+          ? () => {
+              press();
+              onLong();
+            }
+          : undefined
+      }
+      onPress={onOpen ?? (() => openRow(row, hidden))}
+      accessibilityRole="button"
+      accessibilityLabel={`${name}${online ? t(', online') : ''}${said ? `, ${said}` : ''}, ${rowTime(row.at, now)}, ${preview}`}
+      style={({ pressed }) => [
+        { flexDirection: 'row', alignItems: 'flex-start', gap: space.md, paddingVertical: space.md, paddingHorizontal: space.md, minHeight: 72, borderRadius: radius.md },
+        lit ? { borderWidth: 2, borderColor: colors.border, borderLeftWidth: CLEAR_NEW_BAR, borderLeftColor: colors.primary, backgroundColor: colors.surface, marginVertical: space.xs } : null,
+        pressed && { backgroundColor: colors.surfacePressed },
+      ]}
+    >
+      <RowFace row={row} size={52} online={online} hidden={hidden} />
+      <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: space.sm }}>
+          <Text variant="heading" style={{ flex: 1 }}>
+            {name}
+          </Text>
+          <Text variant="caption">{rowTime(row.at, now)}</Text>
+        </View>
+        {said ? <Text variant="bodyStrong">{said}</Text> : null}
+        {row.draft && !row.locked ? <Text variant="caption" color={colors.danger}>{t('Draft')}</Text> : null}
+        {/* What came when it is new, up to CLEAR_NEW_LINES lines (the chat shows the rest); two of an old one. */}
+        <Text numberOfLines={lit ? CLEAR_NEW_LINES : 2} tone={lit ? undefined : 'muted'}>
+          {preview}
+        </Text>
       </View>
     </Pressable>
   );
