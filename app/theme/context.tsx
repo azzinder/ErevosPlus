@@ -13,6 +13,7 @@ import { refreshWidget } from '../modules/erevos-widget';
 
 import { applyStyle, buildColors, resolveScheme, setSystemTones, type Colors, type SystemTones } from './colors';
 import { ensureStyleFonts, styleFonts } from './fonts';
+import { oursInks, theirsInks } from './bubbles';
 import { withLook } from './glass';
 import { changeLook, type Look } from './look';
 
@@ -138,4 +139,14 @@ export function useColors(): Colors {
 export function useStyles<T>(make: (colors: Colors) => T): T {
   const { colors } = useTheme();
   return useMemo(() => make(colors), [colors, make]);
+}
+
+/**
+ * A bubble's inks on other networks (theme/bubbles.ts oursInks, theirsInks): every part drawn inside
+ * takes the inks that read on that side's tile.
+ */
+export function BubbleInks({ mine, children }: { mine: boolean; children: ReactNode }) {
+  const theme = useTheme();
+  const value = useMemo(() => ({ ...theme, colors: mine ? oursInks(theme.colors) : theirsInks(theme.colors) }), [mine, theme]);
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
