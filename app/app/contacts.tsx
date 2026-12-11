@@ -19,6 +19,7 @@ import { saveVCards, vcfName } from '../lib/contact-files';
 import { askedFields, birthdayComing, daysToBirthday, fillText, fieldsName, findable, found, mergeByName, mergeFields, parseBirthday, searchWords, type ErevosPerson, type Findable } from '../lib/contacts';
 import { enterHiddenScreen, useOpenHiddenPlace } from '../lib/hidden-contacts';
 import { plural, t } from '../lib/i18n';
+import { tap } from '../lib/haptics';
 import { CAN_TAKE_PHOTOS } from '../lib/pick-photo';
 import { readQrPhoto } from '../lib/read-qr';
 import { parseInvite } from '../lib/relay-invite';
@@ -30,6 +31,9 @@ import { radius, shape, space, withAlpha, type Colors } from '../theme/colors';
 import { useStyles, useTheme } from '../theme/context';
 import { BottomBar } from '../components/bottom-bar';
 import { BAR_ROOM } from '../lib/bottom-bar';
+import { useGlassPane } from '../components/glass-blur';
+import { GradientWords } from '../components/home-top';
+import { letterIndex, withLetters, type LetterItem } from '../lib/contact-letters';
 
 // Contacts: the phone's own contacts, from Android's contacts (modules/erevos-contacts), and those
 // kept only in Erevos, sealed in the space (lib/sealed-contacts.ts), each as one card with the
@@ -85,6 +89,9 @@ export default function Contacts() {
   // Which reading is the latest: one that ends after a newer one began shows nothing.
   const reading = useRef(0);
   const phoneHere = Platform.OS === 'android' && contactsReady() && !hidden;
+  // The glass of the home's tiles on the search, the menu and the panes (#174).
+  const glass = useGlassPane();
+  const list = useRef<FlatList<LetterItem<ContactCard>>>(null);
 
   useEffect(() => (hidden ? enterHiddenScreen() : undefined), [hidden]);
 
@@ -196,6 +203,18 @@ export default function Contacts() {
 
   // What a .vcf file takes of them: the contacts, not the chats' Erevos contacts, which stay sealed.
   const saveable = useMemo(() => shown.filter((c) => c.phone || c.sealed), [shown]);
+  // All of them by their first letter, each letter's one pane, the letters down the side (#174);
+  // a search, a filter's few or the birthdays (in their days' order) as one pane.
+  const byLetter = filter === 'all' && !query.trim();
+  const items = useMemo(() => withLetters(shown, byLetter), [shown, byLetter]);
+  const letters = useMemo(() => (byLetter ? letterIndex(items) : []), [items, byLetter]);
+  const favourites = useMemo(() => (byLetter ? (cards ?? []).filter((c) => c.starred).slice(0, FAVOURITE_FACES) : []), [cards, byLetter]);
+  const indexed = letters.length > LETTERS_FROM;
+  const [headerHeight, setHeaderHeight] = useState(0);
+  const [pastHeader, setPastHeader] = useState(false);
+  // A finger on the letters keeps them there, even back at the top (FABLE! φ3).
+  const [holdingLetters, setHoldingLetters] = useState(false);
+  const withErevosCount = useMemo(() => (cards ?? []).filter((c) => c.erevos).length, [cards]);
 
   // A notice on the morning of each birthday: Android 13 and later ask first whether Erevos may show notices.
   async function toggleReminders() {
@@ -264,23 +283,33 @@ export default function Contacts() {
   }
 
   const header = (
-    <View style={styles.headerBlock}>
+    <View style={styles.headerBlock} onLayout={(event) => setHeaderHeight(event.nativeEvent.layout.height)}>
       <View style={styles.topBar}>
-        <Text variant="title">{hidden ? t('Hidden contacts') : t('Contacts')}</Text>
+        {/* The title large and in the edition's colours, as the home's greeting, and how many (#174). */}
+        <View style={styles.titleBlock}>
+          <GradientWords words={hidden ? t('Hidden contacts') : t('Contacts')} size={34} />
+          {cards && cards.length > 0 ? (
+            <Text variant="caption" tone="muted" numberOfLines={1}>
+              {withErevosCount > 0
+                ? `${plural(cards.length, '{n} contact', '{n} contacts')} · ${t('{n} with Erevos', { n: withErevosCount })}`
+                : plural(cards.length, '{n} contact', '{n} contacts')}
+            </Text>
+          ) : null}
+        </View>
         <View style={styles.topActions}>
           {only ? (
             <ShortcutTile label={t('Unlock everything')} tint="orange" onPress={() => lock.unlockAll()}>
               <LockSign tint="orange" />
             </ShortcutTile>
           ) : null}
-          <Pressable onPress={() => setMenu(true)} accessibilityRole="button" accessibilityLabel={t('Menu')} hitSlop={6} style={({ pressed }) => [styles.iconButton, pressed && styles.pressed]}>
+          <Pressable onPress={() => setMenu(true)} accessibilityRole="button" accessibilityLabel={t('Menu')} hitSlop={6} style={({ pressed }) => [styles.iconButton, glass && styles.toolGlass, glass, pressed && styles.pressed]}>
             <MoreIcon color={colors.text} />
           </Pressable>
         </View>
       </View>
       {only ? <Text tone="muted">{t('Only the contacts are open. Everything else in Erevos asks for the password again.')}</Text> : null}
       {hidden ? <Text tone="muted">{t("Kept only here, sealed with the hidden chats: they show nowhere else, not even in the space's contacts.")}</Text> : null}
-      <View style={styles.search}>
+      <View style={[styles.search, glass]}>
         <SearchIcon color={colors.textFaint} />
         <TextInput
           value={query}
@@ -324,6 +353,19 @@ export default function Contacts() {
         </Card>
       ) : null}
       {note ? <Text tone="muted">{note}</Text> : null}
+      {favourites.length > 0 ? (
+        // The favourites' faces on a tile, as the home's (#174): a tap opens the contact.
+        <View style={[styles.tile, glass]}>
+          <Text variant="overline" tone="faint" numberOfLines={1}>
+            {t('Favourites')}
+          </Text>
+          <View style={styles.tileFaces}>
+            {favourites.map((card) => (
+              <FavouriteFace key={card.key} card={card} hidden={hidden} />
+            ))}
+          </View>
+        </View>
+      ) : null}
     </View>
   );
 
@@ -336,16 +378,42 @@ export default function Contacts() {
       {/* A swipe to the side goes to the filter beside, as its chip does. */}
       <SwipeTabs tabs={filters} current={filter} onChange={setFilter}>
         <FlatList
-          data={shown}
+          ref={list}
+          data={items}
           // Android's clipping of rows off the screen closed Erevos on Fabric (a row added twice).
           removeClippedSubviews={false}
-          keyExtractor={(card) => card.key}
+          keyExtractor={(item) => item.key}
+          // The letters show down the side once the list's own top has scrolled away, so they never
+          // lie over the title, the search or the filters (FABLE! φ1).
+          onScroll={(event) => {
+            // The first letter's own place counts as past (FABLE! φ3).
+            const past = event.nativeEvent.contentOffset.y >= headerHeight - space.md;
+            if (past !== pastHeader) setPastHeader(past);
+          }}
+          scrollEventThrottle={64}
+          // A letter far down, not yet laid out: near it first, then on it.
+          onScrollToIndexFailed={(info) => {
+            list.current?.scrollToOffset({ offset: info.averageItemLength * info.index, animated: false });
+            setTimeout(() => list.current?.scrollToIndex({ index: info.index, animated: false }), 80);
+          }}
           ListHeaderComponent={header}
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + (hidden ? 0 : BAR_ROOM) + 120 }]}
-          renderItem={({ item }) => (
+          renderItem={({ item: each }) => {
+            if (each.kind === 'letter') {
+              return (
+                <Text variant="heading" color={colors.accentText} style={styles.letter} accessibilityRole="header">
+                  {each.letter}
+                </Text>
+              );
+            }
+            const item = each.card;
+            return (
             <ContactRow
               card={item}
+              first={each.first}
+              last={each.last}
+              indexed={indexed}
               birthday={filter === 'birthdays'}
               hidden={hidden}
               onPress={
@@ -361,7 +429,8 @@ export default function Contacts() {
                   : undefined
               }
             />
-          )}
+            );
+          }}
           initialNumToRender={20}
           windowSize={11}
           ListEmptyComponent={
@@ -392,6 +461,14 @@ export default function Contacts() {
           }
         />
       </SwipeTabs>
+      {indexed && (pastHeader || holdingLetters) ? (
+        <LetterColumn
+          letters={letters}
+          bottom={insets.bottom + (hidden ? 0 : BAR_ROOM) + space.xl + 64}
+          onLetter={(index) => list.current?.scrollToIndex({ index, animated: false })}
+          onHold={setHoldingLetters}
+        />
+      ) : null}
       <Pressable
         onPress={() => router.push(hidden ? '/contact-edit?hidden=1' : '/contact-edit')}
         accessibilityRole="button"
@@ -473,10 +550,103 @@ function MenuRow({ title, detail, onPress }: { title: string; detail: string; on
   );
 }
 
-// Drawn again only when what it shows changes, not at every letter of a search.
-const ContactRow = memo(function ContactRow({ card, birthday, hidden, onPress }: { card: ContactCard; birthday?: boolean; hidden: boolean; onPress?: () => void }) {
+// How many favourites show their faces over the list, and from how many letters the column of
+// letters shows down the side (#174).
+const FAVOURITE_FACES = 5;
+const LETTERS_FROM = 4;
+
+/** A favourite's face and first name on their tile: a tap opens the contact (#174). */
+function FavouriteFace({ card, hidden }: { card: ContactCard; hidden: boolean }) {
+  const styles = useStyles(makeStyles);
+  const photo = useCardPhoto(card);
+  return (
+    <Pressable onPress={() => router.push(cardHref(card, hidden))} accessibilityRole="button" accessibilityLabel={card.name} style={({ pressed }) => [styles.favourite, pressed && { opacity: 0.7 }]}>
+      <ContactFace name={card.name} uri={photo} size={48} />
+      <Text variant="caption" numberOfLines={1} style={styles.favouriteName}>
+        {card.name.split(' ')[0]}
+      </Text>
+    </Pressable>
+  );
+}
+
+/** How far apart the letters down the side must be to be read, dp; closer, every second (or third…) shows. */
+const LETTER_STEP = 15;
+
+/**
+ * The letters down the side (#174): a finger put on the column and moved along it goes to the
+ * letter under it, the letters as far apart as the column's height lets them be, every second one
+ * (or third…) shown where all would not be read (FABLE! φ1). Any point of the column reaches a
+ * letter, shown or not.
+ */
+function LetterColumn({ letters, bottom, onLetter, onHold }: { letters: readonly { letter: string; index: number }[]; bottom: number; onLetter: (index: number) => void; onHold: (held: boolean) => void }) {
   const styles = useStyles(makeStyles);
   const { colors } = useTheme();
+  const glass = useGlassPane();
+  const [height, setHeight] = useState(0);
+  const [at, setAt] = useState(0);
+  const last = useRef(-1);
+  const go = (i: number) => {
+    const n = Math.max(0, Math.min(letters.length - 1, i));
+    setAt(n);
+    if (n === last.current) return;
+    last.current = n;
+    tap();
+    onLetter(letters[n].index);
+  };
+  const pick = (y: number) => height > 0 && go(Math.floor((y / height) * letters.length));
+  const every = height > 0 ? Math.max(1, Math.ceil((LETTER_STEP * letters.length) / height)) : 1;
+  return (
+    <View
+      style={[styles.letters, glass, { bottom }]}
+      onLayout={(event) => setHeight(event.nativeEvent.layout.height - 12)}
+      onStartShouldSetResponder={() => true}
+      onMoveShouldSetResponder={() => true}
+      onResponderTerminationRequest={() => false}
+      onResponderGrant={(event) => {
+        last.current = -1;
+        onHold(true);
+        pick(event.nativeEvent.locationY - 6);
+      }}
+      onResponderMove={(event) => pick(event.nativeEvent.locationY - 6)}
+      onResponderRelease={() => {
+        last.current = -1;
+        onHold(false);
+      }}
+      onResponderTerminate={() => {
+        last.current = -1;
+        onHold(false);
+      }}
+      accessible
+      accessibilityRole="adjustable"
+      accessibilityLabel={t('Go to {letter}', { letter: letters[at]?.letter ?? '' })}
+      accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }, { name: 'activate' }]}
+      onAccessibilityAction={(event) => {
+        if (event.nativeEvent.actionName === 'increment') go(at + 1);
+        else if (event.nativeEvent.actionName === 'decrement') go(at - 1);
+        else onLetter(letters[at].index);
+      }}
+    >
+      {/* The letters take no touch of their own: where the finger is on the column says the letter. */}
+      <View style={styles.letterStack} pointerEvents="none">
+        {letters
+          .filter((_, i) => i % every === 0)
+          .map((each) => (
+            <Text key={each.letter} variant="caption" color={colors.accentText} style={styles.letterText}>
+              {each.letter}
+            </Text>
+          ))}
+      </View>
+    </View>
+  );
+}
+
+// Drawn again only when what it shows changes, not at every letter of a search.
+// `first`, `last`: where it is in its letter's pane, as plain values so the row is not drawn again
+// at each letter of a search (FABLE! φ2); `indexed`: the letters show down the side, room for them.
+const ContactRow = memo(function ContactRow({ card, first, last, indexed, birthday, hidden, onPress }: { card: ContactCard; first: boolean; last: boolean; indexed: boolean; birthday?: boolean; hidden: boolean; onPress?: () => void }) {
+  const styles = useStyles(makeStyles);
+  const { colors } = useTheme();
+  const glass = useGlassPane();
   const photo = useCardPhoto(card);
   const born = birthday ? parseBirthday(card.birthday) : null;
   const onlyErevos = !card.phone && !card.sealed;
@@ -488,7 +658,8 @@ const ContactRow = memo(function ContactRow({ card, birthday, hidden, onPress }:
       onPress={onPress ?? (() => router.push(cardHref(card, hidden)))}
       accessibilityRole="button"
       accessibilityLabel={label}
-      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+      // Each letter's contacts are one pane (#174).
+      style={({ pressed }) => [styles.row, styles.paneRow, indexed && styles.paneBeside, glass, first ? styles.paneFirst : styles.paneInside, last && styles.paneLast, pressed && styles.pressed]}
     >
       <ContactFace name={card.name} uri={photo} size={44} />
       <View style={styles.rowBody}>
@@ -532,6 +703,91 @@ const makeStyles = (colors: Colors) =>
       gap: space.md,
       paddingTop: space.sm,
       paddingBottom: space.sm,
+    },
+    titleBlock: {
+      flex: 1,
+      minWidth: 0,
+    },
+    toolGlass: {
+      borderRadius: radius.lg,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    // The favourites' tile, as the home's (#174).
+    tile: {
+      gap: space.xs,
+      padding: space.md,
+      borderRadius: radius.xl,
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    tileFaces: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+    },
+    favourite: {
+      width: 60,
+      alignItems: 'center',
+      gap: 4,
+    },
+    favouriteName: {
+      maxWidth: 60,
+      textAlign: 'center',
+    },
+    letter: {
+      paddingTop: space.md,
+      paddingBottom: space.xs,
+      paddingHorizontal: space.xs,
+    },
+    // Each letter's contacts as one pane: rounded at its top and bottom, a thin line between rows.
+    paneRow: {
+      marginHorizontal: 0,
+      paddingHorizontal: space.md,
+      borderRadius: 0,
+      backgroundColor: colors.surface,
+      borderLeftWidth: 1,
+      borderRightWidth: 1,
+      borderColor: colors.border,
+    },
+    paneBeside: {
+      marginRight: space.lg,
+    },
+    paneFirst: {
+      borderTopWidth: 1,
+      borderTopLeftRadius: radius.xl,
+      borderTopRightRadius: radius.xl,
+    },
+    paneInside: {
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderTopColor: colors.border,
+    },
+    paneLast: {
+      borderBottomWidth: 1,
+      borderBottomLeftRadius: radius.xl,
+      borderBottomRightRadius: radius.xl,
+    },
+    // The letters down the side, to jump to (#174).
+    letters: {
+      position: 'absolute',
+      right: 2,
+      top: space.md,
+      width: 22,
+      paddingVertical: 6,
+      borderRadius: radius.md,
+      backgroundColor: withAlpha(colors.surface, 0.6),
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    letterStack: {
+      flex: 1,
+      alignItems: 'center',
+      justifyContent: 'space-between',
+    },
+    letterText: {
+      fontSize: 10,
+      lineHeight: 12,
+      fontWeight: '700',
     },
     topActions: {
       flexDirection: 'row',
