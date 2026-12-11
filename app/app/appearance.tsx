@@ -9,6 +9,7 @@ import { Platform, Pressable, StyleSheet, useColorScheme, View } from 'react-nat
 import { LauncherIcons } from '../components/launcher-icons';
 import { TouchChoice } from '../components/touch-choice';
 import { WidgetOrder } from '../components/widget-order';
+import { Slider } from '../components/slider';
 import { Button, Card, Chip, Page, Row, SectionTitle, Sheet, Text, TextButton, Toggle } from '../components/ui';
 import {
   buildColors,
@@ -33,13 +34,14 @@ import {
   type ThemePref,
 } from '../theme/colors';
 import { bubbleStyles } from '../theme/bubbles';
+import { CLEAR_SIZES, type ClearSize } from '../theme/clear';
 import { useStyles, useTheme } from '../theme/context';
 import { GLASS_KINDS, LOOK_NAMES, type GlassKind, type LookName } from '../theme/glass';
 import { mark, t } from '../lib/i18n';
 import { pickWallpaper } from '../lib/pick-avatar';
 import { savePhoto } from '../lock/avatar-photos';
 import { phoneTones } from '../modules/erevos-look';
-import { BUBBLE_SHAPES, FONT_CHOICES, TEXT_SIZES, WALLPAPERS, type BubbleShape, type FontChoice, type TextSize, type Wallpaper } from '../theme/look';
+import { BUBBLE_SHAPES, FONT_CHOICES, TEXT_SIZES, WALLPAPER_BLUR_STEP, WALLPAPERS, type BubbleShape, type FontChoice, type TextSize, type Wallpaper } from '../theme/look';
 
 // Appearance, as in LPHL FASOULI's settings: flat or glass (as on lphl.nekten.eu), the style,
 // light or dark, the colours (the style's own, one of the twelve LPHL palettes, or a colour of
@@ -63,6 +65,7 @@ const STYLE_LABELS: Record<StyleName, string> = { classic: 'Classic', modernist:
 };
 const BUBBLE_LABELS: Record<BubbleShape, string> = { round: mark('Round'), square: mark('Square'), line: mark('Line') };
 const FONT_LABELS: Record<FontChoice, string> = { style: mark("The style's own"), sans: mark("The phone's"), serif: mark('Serif'), mono: mark('Monospace') };
+const CLEAR_SIZE_LABELS: Record<ClearSize, string> = { large: mark('Large'), larger: mark('Larger'), largest: mark('Very large') };
 const TEXT_SIZE_LABELS: Record<TextSize, string> = { small: mark('Small'), normal: mark('Normal'), large: mark('Large'), larger: mark('Larger') };
 const WALLPAPER_LABELS: Record<Wallpaper, string> = {
   auto: mark('Style default'),
@@ -191,6 +194,40 @@ export function AppearanceEditor({ title, top, part = null }: { title?: string; 
     <Page>
       <Text variant="title">{title ?? (part ? t(PARTS[part]) : t('Appearance'))}</Text>
       {top}
+
+      {/* Clear view first (theme/clear.ts): for people who see little, over every other choice below. */}
+      {shows('style') && title === undefined ? (
+        <Card>
+          <LookSwitch
+            title={t('Clear view')}
+            text={t('Large letters, strong colours, no glass, blur or motion: for when the screen is hard to see. It stands over the choices below while it is on.')}
+            on={look.clear}
+            onPress={() => void setLook({ clear: !look.clear })}
+          />
+          {look.clear ? (
+            <>
+              <Text variant="bodyStrong">{t('Text size')}</Text>
+              <Row wrap>
+                {CLEAR_SIZES.map((size) => (
+                  <Chip key={size} label={t(CLEAR_SIZE_LABELS[size])} selected={look.clearSize === size} onPress={() => setLook({ clearSize: size })} />
+                ))}
+              </Row>
+              <LookSwitch
+                title={t('Stronger contrast')}
+                text={t('The words in pure black or white.')}
+                on={look.clearStrong}
+                onPress={() => void setLook({ clearStrong: !look.clearStrong })}
+              />
+              <LookSwitch
+                title={t('No moving effects or blur')}
+                text={t('Nothing slides, rises or moves on the screen.')}
+                on={look.clearStill}
+                onPress={() => void setLook({ clearStill: !look.clearStill })}
+              />
+            </>
+          ) : null}
+        </Card>
+      ) : null}
 
       {shows('style') ? (
         <>
@@ -381,9 +418,17 @@ export function AppearanceEditor({ title, top, part = null }: { title?: string; 
             ))}
           </Row>
           {look.wallpaper === 'photo' ? (
-            <Row wrap>
-              <TextButton title={t('Change photo')} onPress={() => void choosePhoto()} />
-            </Row>
+            <>
+              <Row wrap>
+                <TextButton title={t('Change photo')} onPress={() => void choosePhoto()} />
+              </Row>
+              {/* How blurred the photo is, on a bar (#180, his word on APK 133). */}
+              <Text variant="label">{t('Photo blur')}</Text>
+              <Slider value={look.wallpaperBlur} step={WALLPAPER_BLUR_STEP} label={t('Photo blur')} words={(v) => `${v}%`} onDone={(v) => void setLook({ wallpaperBlur: v })} />
+              <Text variant="caption" tone="faint">
+                {t('How blurred the photo behind the screens is: blurred, the tiles and frames stand out better.')}
+              </Text>
+            </>
           ) : null}
           <Text variant="caption" tone="faint">
             {look.wallpaper === 'photo'

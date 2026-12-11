@@ -209,7 +209,7 @@ test('the case takes the rest of the look: text size, bubbles, letters, what lie
   assert.match(grid.css, /--web-wash:transparent!important;/);
   assert.match(grid.css, /background-size:100% 100%,44px 44px,44px 44px!important/);
   // A photo of one's own never leaves Erevos: a gradient of the accent instead.
-  const photo = caseBackdrop({ kind: 'pattern', side: 'dusk', accent: '#D9A441', sheet: false, pattern: { name: 'photo', ground: '#0D0B09', dark: true, glass: false, photo: null } });
+  const photo = caseBackdrop({ kind: 'pattern', side: 'dusk', accent: '#D9A441', sheet: false, pattern: { name: 'photo', ground: '#0D0B09', dark: true, glass: false, photo: null, blur: 0 } });
   assert.match(photo?.layers[0].image ?? '', /^linear-gradient\(160deg/);
   assert.equal(caseBackdrop(null), null);
 });

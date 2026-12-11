@@ -7,6 +7,7 @@ import { isPhotoRef, type PhotoRef } from '../lock/avatar-photos';
 
 import { DEFAULT_CUSTOM_GROUND, FRAME_TEXTS, isFixed, PALETTE_CHOICES, STYLES, THEMES, type FrameText, type PaletteChoice, type PaletteStyle, type StyleName, type ThemePref } from './colors';
 import { GLASS_KINDS, LOOK_NAMES, type GlassKind, type LookName } from './glass';
+import { CLEAR_SIZES, type ClearSize } from './clear';
 
 // How the app looks: what the Appearance screen sets. Each space keeps its own, sealed with its
 // data (lock/space-data.ts), and a second space starts with the look of the space it was set in,
@@ -34,10 +35,23 @@ export interface Look {
   wallpaper: Wallpaper;
   /** The photo of the 'photo' wallpaper, sealed in its own file (lock/avatar-photos.ts). */
   wallpaperPhoto: PhotoRef | null;
+  /** How blurred the photo wallpaper is, 0 (sharp) to 100, in steps of WALLPAPER_BLUR_STEP (#180, his
+   *  word on APK 133: «επιλογή για το ποσοστό θολώματος με μπάρα»). */
+  wallpaperBlur: number;
   /** The letters of every text: the style's own, or the phone's, a serif or a monospace instead (theme/colors.ts applyStyle). */
   font: FontChoice;
   /** How large the text of the messages is in a chat (TEXT_SCALE). */
   textSize: TextSize;
+  /** Clear view (Καθαρή όψη, theme/clear.ts): for people who see little; over every other choice here. */
+  clear: boolean;
+  /** Clear view's letter size (theme/clear.ts CLEAR_TEXT_SCALES). */
+  clearSize: ClearSize;
+  /** Clear view: «Stronger contrast», the words black or white. */
+  clearStrong: boolean;
+  /** Clear view: «No moving effects or blur» (on by default). */
+  clearStill: boolean;
+  /** Clear view was offered once on the home screen, for the phone's large letters (components/clear-offer.tsx). */
+  clearOffered: boolean;
   /** Motion effects (#139, lib/motion.ts): cards that rise, sheets that slide, the wallpaper that moves; off
    *  all the same while the phone asks for reduced motion. */
   motion: boolean;
@@ -76,10 +90,16 @@ export const DEFAULT_LOOK: Look = {
   // screen changes stuttered with it); a look kept with it takes the style's own (checkedLook).
   wallpaper: 'auto',
   wallpaperPhoto: null,
+  wallpaperBlur: 25,
   font: 'sans',
   textSize: 'normal',
   motion: true,
   liveWhere: true,
+  clear: false,
+  clearSize: 'large',
+  clearStrong: false,
+  clearStill: true,
+  clearOffered: false,
 };
 
 /** What a field missing from a kept look meant when it was kept: the defaults before 7.0.1, so a
@@ -98,6 +118,18 @@ export const KEPT_LOOK: Look = {
 };
 
 const KEY = 'erevos.look';
+
+export const WALLPAPER_BLUR_STEP = 5;
+/** The photo's blur as a whole step from 0 to 100; anything else the default. */
+export function checkedBlur(v: unknown): number {
+  if (typeof v !== 'number' || !Number.isFinite(v)) return DEFAULT_LOOK.wallpaperBlur;
+  return Math.min(100, Math.max(0, Math.round(v / WALLPAPER_BLUR_STEP) * WALLPAPER_BLUR_STEP));
+}
+/** The photo's blur radius on the phone: 100% blurs 25 px, drawn once, as the photo opens. */
+export const WALLPAPER_BLUR_MOST = 25;
+export function wallpaperBlurRadius(blur: number): number {
+  return Math.round((checkedBlur(blur) / 100) * WALLPAPER_BLUR_MOST);
+}
 const HEX = /^#[0-9a-fA-F]{6}$/;
 
 /** A kept look, checked: anything this version does not know (written by a newer one, or damaged) takes the default. */
@@ -121,10 +153,16 @@ export function checkedLook(value: unknown): Look {
     // A photo wallpaper without its photo (as on the password screen's copy) is the style's own.
     wallpaper: o.wallpaper === 'photo' && !isPhotoRef(o.wallpaperPhoto) ? 'auto' : pick(WALLPAPERS, o.wallpaper, KEPT_LOOK.wallpaper),
     wallpaperPhoto: isPhotoRef(o.wallpaperPhoto) ? { id: o.wallpaperPhoto.id, key: o.wallpaperPhoto.key } : null,
+    wallpaperBlur: checkedBlur(o.wallpaperBlur),
     font: pick(FONT_CHOICES, o.font, KEPT_LOOK.font),
     textSize: pick(TEXT_SIZES, o.textSize, KEPT_LOOK.textSize),
     motion: o.motion !== false,
     liveWhere: o.liveWhere !== false,
+    clear: o.clear === true,
+    clearSize: pick(CLEAR_SIZES, o.clearSize, 'large'),
+    clearStrong: o.clearStrong === true,
+    clearStill: o.clearStill !== false,
+    clearOffered: o.clearOffered === true,
   };
 }
 

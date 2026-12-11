@@ -12,6 +12,22 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Clear view: letters, sizes and contrast (Κ1)**: Clear view now has its own easy-to-read letters
+  (Commissioner), three letter sizes, «Stronger contrast» for pure black or white words, and «No moving
+  effects or blur», on from the start. Every text grows with it, also where a screen set its own size,
+  and a chosen button carries a ✓ and a thicker frame, not only a colour. When the phone shows large
+  letters, the home screen offers Clear view once.
+- **Clear view, first part (Κ1)**: first in Appearance, for when the screen is hard to see. Larger
+  letters and its own colours, dark blue and yellow, in which every text reads at 7:1 or more and every
+  edge stands out, in light and in dark; no glass, wallpaper, blur or motion, and every chat drawn
+  clear too. Your other choices are kept for when you turn it off. Its own letters, sizes and buttons
+  come next.
+
+- **A large greeting on two lines, and frames that stand out (#179, #180)**: the greeting by the hour
+  is on one line and your name on the next, both large, beside the lock and the menu. The chats'
+  rows, the cards and the tiles are now frosted glass, about half see-through, with a light edge, so they stand off the wallpaper in light and in dark. With a photo wallpaper,
+  **Photo blur** in Appearance is a bar from sharp to fully blurred.
+
 - **The other side's messages stand out, and a thinner frame on the bar (#176, #177)**: in round and
   square bubbles, the messages you receive are now tiles like yours, with the same gloss and shadow, in
   a solid colour of their own (slate in dark, near-white in light, with a touch of your accent), so they

@@ -4,9 +4,8 @@
 
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 
-import { applyStyle } from './colors';
 import { useTheme, ThemeProvider } from './context';
-import { ensureStyleFonts, styleFonts } from './fonts';
+import { applyLookShape, ensureStyleFonts } from './fonts';
 import type { Look } from './look';
 
 /** A chat's own look, as the chat showing tells it to the screen that draws it, and how to keep a new one (null: the space's again). */
@@ -26,7 +25,8 @@ export function ChatTheme({ look, onChange, children }: {
 }) {
   const outer = useTheme().look;
   // The motion effects and the live line are the space's, whatever look the chat has (#139).
-  const shown = useMemo(() => (look ? { ...look, motion: outer.motion, liveWhere: outer.liveWhere } : outer), [look, outer]);
+  // In Clear view every chat is drawn clear, whatever look of its own it has.
+  const shown = useMemo(() => (look && !outer.clear ? { ...look, motion: outer.motion, liveWhere: outer.liveWhere } : outer), [look, outer]);
   // A style whose fonts are not loaded yet draws in the phone's own until they are.
   const [, loaded] = useState(0);
   useEffect(() => {
@@ -36,7 +36,8 @@ export function ChatTheme({ look, onChange, children }: {
       active = false;
     };
   }, [shown.style]);
-  useEffect(() => () => applyStyle(outer.style, styleFonts(outer.style), outer.look, outer.font), [outer]);
+  // Leaving the chat sets the space's shape again, wholly (Clear view's letters too).
+  useEffect(() => () => applyLookShape(outer), [outer]);
   return (
     <ThemeProvider look={shown} onChange={onChange}>
       {children}

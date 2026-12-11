@@ -11,9 +11,10 @@ import { phoneTones } from '../modules/erevos-look';
 import { setCallLook } from '../modules/erevos-phone';
 import { refreshWidget } from '../modules/erevos-widget';
 
-import { applyStyle, buildColors, resolveScheme, setSystemTones, type Colors, type SystemTones } from './colors';
-import { ensureStyleFonts, styleFonts } from './fonts';
+import { buildColors, resolveScheme, setSystemTones, type Colors, type SystemTones } from './colors';
+import { applyLookShape, clearFonts, ensureClearFonts, ensureStyleFonts } from './fonts';
 import { oursInks, theirsInks } from './bubbles';
+import { clearColors, clearLook } from './clear';
 import { withLook } from './glass';
 import { changeLook, type Look } from './look';
 
@@ -46,7 +47,7 @@ function usePhoneTones(): SystemTones | null {
 // layout saves it in the open space). The shape tokens and the phone's colours are module-level
 // (theme/colors.ts), set here before anything renders, and every component that reads them takes
 // the theme too, so it renders again when they change.
-export function ThemeProvider({ look, onChange, children, phone = false }: {
+export function ThemeProvider({ look: kept, onChange, children, phone = false }: {
   look: Look;
   onChange: (look: Look) => Promise<void> | void;
   children: ReactNode;
@@ -54,21 +55,28 @@ export function ThemeProvider({ look, onChange, children, phone = false }: {
   phone?: boolean;
 }) {
   const system = useColorScheme();
-  const current = useRef(look);
-  current.current = look;
+  // Clear view (theme/clear.ts) draws over every other choice; what is kept stays as chosen.
+  const look = useMemo(() => clearLook(kept), [kept]);
+  const current = useRef(kept);
+  current.current = kept;
   // The last style asked for: one asked for while the fonts of another load wins.
   const asked = useRef(0);
   const tones = usePhoneTones();
   setSystemTones(tones);
   const reduce = useReduceMotion();
-  applyStyle(look.style, styleFonts(look.style), look.look, look.font);
+  // The style's shapes and fonts, and Clear view's own letters (Commissioner) once loaded.
+  const [clearTick, clearLoaded] = useState(0);
+  applyLookShape(look);
+  useEffect(() => {
+    if (look.clear && !clearFonts()) void ensureClearFonts().then(() => clearLoaded((n) => n + 1));
+  }, [look.clear]);
 
   const theme = useMemo<Theme>(() => {
     const scheme = resolveScheme(look.style, look.theme, system, look.customGround);
     return {
       look,
       scheme,
-      colors: withLook(buildColors(look.style, scheme, look.palette, look), {
+      colors: look.clear ? clearColors(scheme, look.clearStrong) : withLook(buildColors(look.style, scheme, look.palette, look), {
         look: look.look,
         glassKind: look.glassKind,
         style: look.style,
@@ -87,12 +95,15 @@ export function ThemeProvider({ look, onChange, children, phone = false }: {
             patch = rest;
           }
         }
+        if (patch.clear) await ensureClearFonts();
         const next = changeLook(current.current, patch);
         current.current = next;
         await onChange(next);
       },
     };
-  }, [look, system, onChange, tones]);
+    // clearTick: Clear view's letters came, so every screen takes them.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [look, system, onChange, tones, clearTick]);
 
   // The phone's call screen follows the look (#152): light or dark as the look would be by day and
   // by night (the phone's own when they differ), the accent, and the motion effects; and so does the

@@ -9,9 +9,13 @@ import { Inter_400Regular } from '@expo-google-fonts/inter/400Regular';
 import { Inter_500Medium } from '@expo-google-fonts/inter/500Medium';
 import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
 import { Inter_700Bold } from '@expo-google-fonts/inter/700Bold';
+import { Commissioner_400Regular } from '@expo-google-fonts/commissioner/400Regular';
+import { Commissioner_600SemiBold } from '@expo-google-fonts/commissioner/600SemiBold';
+import { Commissioner_700Bold } from '@expo-google-fonts/commissioner/700Bold';
 import { loadAsync, type FontSource } from 'expo-font';
 
-import type { Fonts, StyleName } from './colors';
+import { applyStyle, shape, type Fonts, type StyleName } from './colors';
+import type { Look } from './look';
 
 // The styles' own fonts, as in LPHL FASOULI (src/lib/style-fonts.ts there). Modernist is set in
 // Inter Tight, which has Greek letters (FASOULI uses Archivo for English, which has none, and
@@ -78,4 +82,39 @@ export function styleFontFiles(style: StyleName): { weight: number; source: Font
 /** A style's fonts for the shape tokens (applyStyle): null until they are loaded, as an unknown name would show every text in the regular weight. */
 export function styleFonts(style: StyleName): Fonts | null {
   return isOwn(style) && ready.has(style) ? FACES[style].fonts : null;
+}
+
+// Clear view's letters (theme/clear.ts): Commissioner (SIL OFL 1.1), wide open shapes with Greek,
+// loaded only when Clear view is on.
+const CLEAR_FACE = {
+  fonts: { regular: 'Commissioner_400Regular', semibold: 'Commissioner_600SemiBold', bold: 'Commissioner_700Bold' } as Fonts,
+  sources: { Commissioner_400Regular, Commissioner_600SemiBold, Commissioner_700Bold } as Record<string, FontSource>,
+};
+let clearReady = false;
+let clearLoading: Promise<void> | null = null;
+
+/** Loads Clear view's letters (once); never rejects. If they fail, Clear view shows in the system font. */
+export function ensureClearFonts(): Promise<void> {
+  clearLoading ??= loadAsync(CLEAR_FACE.sources).then(
+    () => {
+      clearReady = true;
+    },
+    () => undefined,
+  );
+  return clearLoading;
+}
+
+/** Clear view's letters for the shape tokens: null until loaded. */
+export function clearFonts(): Fonts | null {
+  return clearReady ? CLEAR_FACE.fonts : null;
+}
+
+/**
+ * Sets the module-level shape tokens (theme/colors.ts) wholly for a shown look: its style's shapes
+ * and fonts, and in Clear view its own letters once loaded. Used by ThemeProvider as it renders and
+ * by ChatTheme when a chat closes, so leaving a chat never drops Clear view's letters.
+ */
+export function applyLookShape(look: Look): void {
+  applyStyle(look.style, styleFonts(look.style), look.look, look.font);
+  if (look.clear) shape.fonts = clearFonts();
 }
