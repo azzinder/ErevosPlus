@@ -102,7 +102,7 @@ const count99 = (n: number) => (n > 99 ? '99+' : String(n));
  * has messages not read, marks them read (lib/read-all.ts). `pages` are cards that open a page of
  * their own rather than a part of the list (Erevos+: Facebook's feed), after the services.
  */
-export function Services({ services, hidden = [], pages = [], current, onPick, onAdd, onReadAll, onMove, onHide, start = 'all', onStart }: {
+export function Services({ services, hidden = [], pages = [], current, onPick, onAdd, onReadAll, onMove, onHide, start = 'all', onStart, plain }: {
   services: Service[];
   /** The services hidden from home (lib/service-order.ts), offered at the window's foot to show again. */
   hidden?: Pick<Service, 'key' | 'label'>[];
@@ -117,6 +117,8 @@ export function Services({ services, hidden = [], pages = [], current, onPick, o
   /** The card Erevos opens on (lib/service-order.ts startPart), and choosing it when one is held. */
   start?: string;
   onStart?: (key: string) => void;
+  /** Clear view (Κ6): the button as a framed pill of words, «Services ˅» or the one chosen, 56 dp high. */
+  plain?: boolean;
 }) {
   const styles = useStyles(makeStyles);
   const { colors } = useTheme();
@@ -173,6 +175,20 @@ export function Services({ services, hidden = [], pages = [], current, onPick, o
 
   return (
     <>
+      {plain ? (
+        <Pressable
+          ref={button}
+          onPress={show}
+          accessibilityRole="button"
+          accessibilityLabel={`${t('Services')}: ${title}, ${below}${total ? `, ${plural(total, '{n} unread message', '{n} unread messages')}` : ''}`}
+          style={({ pressed }) => [styles.plain, { borderColor: colors.text }, pressed && { backgroundColor: withAlpha(colors.text, 0.08) }]}
+        >
+          <Text variant="bodyStrong" numberOfLines={1} style={{ flexShrink: 1 }}>
+            {chosen.key === 'all' ? t('Services') : chosen.label}
+          </Text>
+          <Chevron color={colors.text} />
+        </Pressable>
+      ) : (
       <Pressable
         ref={button}
         onPress={show}
@@ -204,6 +220,7 @@ export function Services({ services, hidden = [], pages = [], current, onPick, o
         ) : null}
         <Chevron color={colors.textMuted} />
       </Pressable>
+      )}
       <Modal visible={open} transparent animationType="fade" onRequestClose={close} statusBarTranslucent>
         <Pressable style={[StyleSheet.absoluteFill, { backgroundColor: colors.overlay }]} onPress={close} accessibilityLabel={t('Close')} />
         <View style={[styles.panel, { top, width: panel, left: (width - panel) / 2, maxHeight: height - top - insets.bottom - space.md }]}>
@@ -433,6 +450,16 @@ export function ListSection({ title, action, onAction }: { title: string; action
 
 const makeStyles = (colors: Colors) =>
   StyleSheet.create({
+    plain: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: space.sm,
+      minHeight: 56,
+      paddingHorizontal: space.lg,
+      borderRadius: radius.pill,
+      borderWidth: 2,
+    },
     button: {
       flexDirection: 'row',
       alignItems: 'center',
