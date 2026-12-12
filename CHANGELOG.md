@@ -8,10 +8,16 @@ Until then releases were numbered `0.1.<run of the release workflow>`, so some n
 and 0.1.15 never came out.
 4.0.0-rc.6 is the first release with a macOS build. After 4.0.0-rc.10 comes 6.0.0-rc.1, and after 7.0.2 comes 7.2.0-beta.1 (7.1 and 7.3 are Erevos+). After 7.2.0-rc.2 comes 3.0.0-beta.1: since then the second number says the edition (3.0.x Erevos, 3.1.x Erevos+, 3.2.x Erevos Lite), and What's new in the app starts again there. **Not audited.**
 
-## Unreleased
+## 3.1.0-rc.13 (2026-12-12)
+
+The thirteenth release candidate of Erevos+: Erevos 3.0.0-rc.13 with every network.
 
 ### For you
 
+- Everything Erevos 3.0.0-rc.13 brought (below), in Erevos+: **a new home screen** and **a new look everywhere**,
+  **People map and Thread**, **Easy-read view**, chats that say more (a colour for each person in a group, folders,
+  sketches, a nudge), **how each chat is protected** and a contact's new device, **Add a contact** in one place, a
+  new call screen and camera, **What's new after an update**, and a lighter, quicker app.
 - **Erevos+ portable, for Windows and Linux**: `erevos-plus-portable-x64.zip`, unzipped onto a USB
   stick, holds a folder Erevos+ with `Erevos+.exe` for Windows and `Erevos+.AppImage` for Linux over one
   folder data, locked with a passphrase of its own; Signal's key there is sealed with that passphrase
@@ -34,6 +40,38 @@ and 0.1.15 never came out.
   wrote it and when, and for yours where it is in words («Sent», «Arrived», «Read by them»), with no
   time or ticks under it; a Telegram or Signal call that rings shows «Answer» large and filled and far
   under it «Decline», as in Erevos's own chats and calls.
+- **Telegram and Signal calls get the new call screen too (Erevos+)**: the Silk in your accent behind a voice call,
+  the first letters of the name large in a halo, a small pill at the top saying the call is end-to-end encrypted
+  (green once it is on), and the buttons with their pictures on a pane of glass at the bottom, with a wide red
+  **Hang up** under them. Telegram's four emoji to compare stay under the time. Their pictures in a video call fill
+  the screen as before.
+- **Messenger signed out by Meta says so plainly (Erevos+)**: when Meta ends this phone's sign-in, Messenger's
+  screen shows only **Messenger asks you to sign in again** and **Sign in to Messenger**, never the engine's English
+  error with Facebook's addresses; the log for testing notes that it happened.
+- **Erevos+: the same label in Telegram, Signal, Session and Messenger chats** (#136): a Telegram chat, group or
+  channel says **Only to the server** (Telegram reads it), and so does a Messenger chat without end-to-end encryption
+  (Meta reads it). A secret chat, a chat with ErevosGram encryption, a Signal chat and an encrypted Messenger chat say
+  **Encrypted · Keys not compared**: the keys came through the network's server and nothing here compared them. An
+  ErevosGram chat whose safety number you compared and marked says **Encrypted · Verified**, until their keys change.
+  A Session chat says **End-to-end encrypted**: the Session ID is the key itself.
+
+## 3.2.0-rc.13 (2026-12-12)
+
+The thirteenth release candidate of Erevos Lite: Erevos 3.0.0-rc.13 for Erevos's own chats and calls, with what is below.
+
+### For you
+
+- **A new home screen and a new look**: a large greeting, Unread and the Ways as two thin strips, glass, ready-made looks
+  and a bottom bar you shape.
+- **People map and Thread**, and **Easy-read view** for when the screen is hard to see.
+- **A colour for each person in a group**, folders for chats, sketches and a nudge.
+- **Add a contact** in one place, a contact's new device shows, and screenshots Off, With a password lock or Always.
+- **A new call screen**, and What's new once after an update.
+
+## 3.0.0-rc.13 (2026-12-12)
+
+### For you
+
 - **A home with more room for the chats (#202-#205)**: Unread and the Ways are now two thin strips
   across the whole width, one over the other, so the chats start higher. «Your summary for today»
   stands under the services, just over the strips it names. Remind me and Invite at the foot look
@@ -322,14 +360,6 @@ and 0.1.15 never came out.
   phone's clock and bars stay readable on the light look. Erevos's own calls with one person get the same look (a
   group call keeps its own): the Silk, the large face, the encryption in a pill at the top, and the buttons with
   pictures on glass.
-- **Telegram and Signal calls get the new call screen too (Erevos+)**: the Silk in your accent behind a voice call,
-  the first letters of the name large in a halo, a small pill at the top saying the call is end-to-end encrypted
-  (green once it is on), and the buttons with their pictures on a pane of glass at the bottom, with a wide red
-  **Hang up** under them. Telegram's four emoji to compare stay under the time. Their pictures in a video call fill
-  the screen as before.
-- **Messenger signed out by Meta says so plainly (Erevos+)**: when Meta ends this phone's sign-in, Messenger's
-  screen shows only **Messenger asks you to sign in again** and **Sign in to Messenger**, never the engine's English
-  error with Facebook's addresses; the log for testing notes that it happened.
 - **Log for testing notes every event of the app**: besides what it noted (Erevos in front or behind, stalls, the
   Collection's jobs, backups, the radio), the lock and unlock, unlocking with a fingerprint or face and its outcome,
   the network changing, Tor's way and readiness, each server reached again or no longer (by a number, never its
@@ -499,12 +529,6 @@ and 0.1.15 never came out.
   Matrix room or XMPP chat without end-to-end encryption, an XMPP channel) or **Not encrypted** (SMS). A tap says what
   is kept from whom, and **Verify contact** opens the safety number. Holding a message down says where it is now, in the
   same words in every chat: **Waits on this phone**, **On the server, encrypted**, **Reached their phone**, **Read**.
-- **Erevos+: the same label in Telegram, Signal, Session and Messenger chats** (#136): a Telegram chat, group or
-  channel says **Only to the server** (Telegram reads it), and so does a Messenger chat without end-to-end encryption
-  (Meta reads it). A secret chat, a chat with ErevosGram encryption, a Signal chat and an encrypted Messenger chat say
-  **Encrypted · Keys not compared**: the keys came through the network's server and nothing here compared them. An
-  ErevosGram chat whose safety number you compared and marked says **Encrypted · Verified**, until their keys change.
-  A Session chat says **End-to-end encrypted**: the Session ID is the key itself.
 
 - **A lost device, said plainly** (#137): in **Linked devices** each device shows **Holds the account**, **Trusted**,
   **Waiting** or **Unlinked** (the last five unlinked stay listed, with the day). **I lost a device** asks what was
