@@ -18,6 +18,11 @@ and 0.1.15 never came out.
   wrote it and when, and for yours where it is in words («Sent», «Arrived», «Read by them»), with no
   time or ticks under it; a Telegram or Signal call that rings shows «Answer» large and filled and far
   under it «Decline», as in Erevos's own chats and calls.
+- **The greeting is large again on phones (#193)**: on the phone the greeting and your name came
+  out at half size with wide gaps between the lines, since the phone's own shrink-to-fit got
+  confused by the letters in the gradient's colours. It now starts from the room the top has, at a
+  larger size (38, 46 on wide screens), and gets a step smaller only while a word would break.
+
 - **Ready-made «Warm paper», face shapes, quieter details (#182, #183)**: Appearance has
   **Ready-made** above the styles: **Warm paper** sets in one tap a Flat look, Custom with warm
   paper (#F4F3EF) and an orange accent (#E2542F) and round bubbles, and follows the Theme with its
