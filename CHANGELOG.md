@@ -27,6 +27,15 @@ and 0.1.15 never came out.
   wrote it and when, and for yours where it is in words («Sent», «Arrived», «Read by them»), with no
   time or ticks under it; a Telegram or Signal call that rings shows «Answer» large and filled and far
   under it «Decline», as in Erevos's own chats and calls.
+- **A new look for the camera**: the picture fills the whole screen, with no black bands, and a
+  photo or a video keeps exactly what shows, in the screen's shape; and the buttons sit on it as round glass, dark or light with the look: Close, the flash and More at the
+  top, each saying its name when held, and a small «All encrypted» that says, when tapped, what
+  becomes of what you take. More opens tiles (grid, HDR, timer, the sound of the shutter, and the
+  video's quality) and a Brightness slider; a sun beside the focus square sets the brightness too.
+  The zoom is a pill, the modes change with a tap or a swipe along the picture, and the shutter is
+  larger. Bottom left, a lock counts what is in the Collection now, never a picture of it. A video
+  shows a red clock at the top while it records, a night photo a ring around the shutter, and
+  each one taken a short «Taken» above the zoom. Everything the camera did, it still does.
 - **Screenshots: Off, With a password lock or Always (#190)**: under Privacy and security →
   Screenshots there are now three choices. **Always** keeps every screen of Erevos out of
   screenshots, screen recordings and the recent apps, in every space, the password screen and calls
