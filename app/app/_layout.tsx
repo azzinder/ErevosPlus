@@ -123,7 +123,8 @@ import type { UpdateEdition } from '../lib/update-channel';
 import { radius, shape, space as gap } from '../theme/colors';
 import { ThemeProvider, useMotion, useTheme } from '../theme/context';
 import { screenAnimation } from '../lib/motion';
-import { ensureStyleFonts } from '../theme/fonts';
+import { ensureChosenFonts, ensureStyleFonts } from '../theme/fonts';
+import { shownFont } from '../theme/readies';
 import { loadSettingsShared, lookFrom, lookToShare, onSettingCame, onSettingNow, settingChanged, shareLanguage } from '../lib/sync/settings';
 import { DEFAULT_LOOK, loadLockScreenLook, saveLockScreenLook, TEXT_SCALE, type Look } from '../theme/look';
 import { keepPrivate, loadScreenPrivacy } from '../lib/screen-privacy';
@@ -255,7 +256,8 @@ export default function RootLayout() {
 
   // A look is shown once its style's fonts are ready, so no screen shows without them.
   const show = useCallback(async (next: Look) => {
-    await ensureStyleFonts(next.style);
+    // And the narrow or rounded letters, where the look is set in them (FABLE! ν3): no flash of the phone's own at a start.
+    await Promise.all([ensureStyleFonts(next.style), ensureChosenFonts(shownFont(next))]);
     setLook(next);
   }, []);
 
@@ -896,6 +898,8 @@ function Shell({ lang, phase, error, lockState, onUnlock, onRetry, onMoveLater, 
   // Meta's page in the case the whole look: its colours, dark or light, letters, text size, bubbles
   // and what lies behind the screens (lib/messenger-case-look.ts).
   const caseFonts = useCaseFonts(look.style, look.font);
+  // Messenger's page knows three kinds of letters: the narrow and the rounded ones (#198) show there as plain ones.
+  const caseFace = (face: typeof shape.face) => (face === 'tight' || face === 'round' ? 'sans' : face);
   // The backdrop is made anew each render: the page is told again only when it changes.
   const specKey = JSON.stringify(spec);
   useEffect(
@@ -905,7 +909,7 @@ function Shell({ lang, phase, error, lockState, onUnlock, onRetry, onMoveLater, 
         text: colors.text,
         accent: colors.primary,
         dark: scheme === 'dark',
-        page: messengerCaseLook(colors, scheme, shape.face ?? shape.family, {
+        page: messengerCaseLook(colors, scheme, caseFace(shape.face ?? shape.family), {
           textScale: TEXT_SCALE[look.textSize],
           bubbles: look.bubbles,
           squareCorner: radius.sm === 0 ? 0 : 4,
