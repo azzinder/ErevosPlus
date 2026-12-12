@@ -601,7 +601,7 @@ function Bubble({ service, message, group, mark, them, quoted, onMenu, onSign }:
     );
   }
   return (
-    <InThread on={thread} at={message.ms} mine={mine} who={mine ? t('You') : (group && message.name) || them} whoColor={group && !mine ? personInk(message.sender, colors) : undefined}>
+    <InThread on={thread} at={message.ms} mine={mine} who={mine ? t('You') : (group && message.name) || them} whoColor={group && !mine ? personInk(message.sender, colors) : undefined} onLongPress={onMenu}>
     <Pressable onLongPress={onMenu} delayLongPress={300} accessibilityRole="text" accessibilityHint={t('Hold for more')}>
       {clear ? <ClearWhoLine who={mine ? t('You') : (group && message.name) || them} when={time} where={msgWhere(mark)} /> : null}
       <View style={[thread ? { alignSelf: 'flex-start', padding: space.sm + 2, gap: 4 } : { alignSelf: right ? 'flex-end' : 'flex-start', maxWidth: '85%', padding: space.sm + 2, gap: 4 }, softBubble(look.bubbles, colors, mine, look.chatView), group && !mine && !flat ? { borderLeftWidth: PERSON_EDGE, borderLeftColor: personInk(message.sender, colors) } : null]}>

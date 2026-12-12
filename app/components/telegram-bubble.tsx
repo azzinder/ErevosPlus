@@ -506,7 +506,7 @@ function BubbleView({ message, shown, group, writer, read, answered, forwardName
   return (
     // Its place is measured around the Thread's row, so a jump to it lands on the whole line.
     <View onLayout={onLayout}>
-    <InThread on={thread} at={message.date * 1000} mine={mine} who={mine ? t('You') : writer || them || ''} whoColor={writer && !mine ? personInk(String(message.sender), colors) : undefined}>
+    <InThread on={thread} at={message.date * 1000} mine={mine} who={mine ? t('You') : writer || them || ''} whoColor={writer && !mine ? personInk(String(message.sender), colors) : undefined} onLongPress={selecting ? onSelect : onMenu}>
     <View style={thread ? { gap: 4 } : { alignSelf: right ? 'flex-end' : 'flex-start', maxWidth: '85%', gap: 4 }}>
       {clear ? <ClearWhoLine who={mine ? t('You') : writer || them || ''} when={new Date(message.date * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} where={telegramWhere(message, group, read)} /> : null}
       <Pressable

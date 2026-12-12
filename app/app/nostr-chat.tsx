@@ -909,7 +909,7 @@ function Bubble({ state, fetchFile, message, group, people, name = '', answered,
   const places = useMemo(() => (message.file ? [] : placesIn(message.text)), [message.file, message.text]);
   return (
     <View onLayout={onLayout} style={chosen ? [{ padding: 2 }, chosenStyle(colors)] : undefined}>
-      <InThread on={thread} at={message.at} mine={mine} who={mine ? t('You') : message.from ? personName(state, message.from) : name}>
+      <InThread on={thread} at={message.at} mine={mine} who={mine ? t('You') : message.from ? personName(state, message.from) : name} onLongPress={onChoose ?? onMenu}>
       <Pressable
         onPress={onChoose}
         onLongPress={onChoose ?? onMenu}

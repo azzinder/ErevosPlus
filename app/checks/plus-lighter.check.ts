@@ -167,14 +167,14 @@ test('Signal says «New device» when a safety number changes, until it is taken
 test('in a Thread the Telegram, Signal, Session and Messenger chats are lines of it too', () => {
   const tg = read('components/telegram-bubble.tsx');
   assert.match(tg, /const thread = threadOn\(look\);/);
-  assert.match(tg, /<InThread on=\{thread\} at=\{message\.date \* 1000\} mine=\{mine\} who=\{mine \? t\('You'\) : writer \|\| them \|\| ''\} whoColor=\{writer && !mine \? personInk\(String\(message\.sender\), colors\) : undefined\}>/);
+  assert.match(tg, /<InThread on=\{thread\} at=\{message\.date \* 1000\} mine=\{mine\} who=\{mine \? t\('You'\) : writer \|\| them \|\| ''\} whoColor=\{writer && !mine \? personInk\(String\(message\.sender\), colors\) : undefined\} onLongPress=\{selecting \? onSelect : onMenu\}>/);
   // Where ours is, in words, as the column at the left has the time.
   assert.match(tg, /\? \[thread \? telegramWhere\(message, group, read\) : '', message\.edited \? t\('Edited'\) : ''/);
   // Measured around the row, so a jump to a message lands on its whole line.
   assert.match(tg, /<View onLayout=\{onLayout\}>\n    <InThread /);
   const msg = read('components/msg-chat.tsx');
   assert.match(msg, /const thread = threadOn\(look\);/);
-  assert.match(msg, /<InThread on=\{thread\} at=\{message\.ms\} mine=\{mine\} who=\{mine \? t\('You'\) : \(group && message\.name\) \|\| them\} whoColor=\{group && !mine \? personInk\(message\.sender, colors\) : undefined\}>/);
+  assert.match(msg, /<InThread on=\{thread\} at=\{message\.ms\} mine=\{mine\} who=\{mine \? t\('You'\) : \(group && message\.name\) \|\| them\} whoColor=\{group && !mine \? personInk\(message\.sender, colors\) : undefined\} onLongPress=\{onMenu\}>/);
   assert.match(msg, /\{\[thread \? msgWhere\(mark\) : '', message\.edited \? t\('Edited'\) : ''\]\.filter\(Boolean\)\.join\('  ·  '\)\}/);
 });
 
@@ -231,4 +231,12 @@ test('the portable Erevos+ is one stick for Windows and Linux, and updates itsel
   assert.doesNotMatch(update.replace(/^\s*(\/\/|\*|\/\*\*).*$/gm, ''), /'Erevos|Erevos\.(exe|AppImage)/);
   // The lock's words of a newer data folder say Erevos+ too.
   assert.match(read('../desktop/main.js'), /version: newer \?\? app\.getVersion\(\), words: editionWords\(unlockWords\(unlockLang\(\)\)\)/);
+});
+
+test('#207 in the network chats: in a Thread the whole line is held for the message\'s menu', () => {
+  for (const file of ['components/telegram-bubble.tsx', 'components/msg-chat.tsx']) {
+    const tags = read(file).match(/<InThread[^>]*>/g) ?? [];
+    assert.ok(tags.length > 0, file);
+    for (const tag of tags) assert.match(tag, /onLongPress=/, `${file}: ${tag}`);
+  }
 });

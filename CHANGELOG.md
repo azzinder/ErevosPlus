@@ -17,6 +17,8 @@ and 0.1.15 never came out.
   folder data, locked with a passphrase of its own; Signal's key there is sealed with that passphrase
   too, never with the system's keyring. **Update the stick** in Updates takes the next Erevos+ from its
   own release, checked against the release key, and an older Erevos+ never opens a newer one's data.
+- **Thread in the network chats, held anywhere**: in a Thread, holding a Telegram, Signal, Session or
+  Messenger message's time or name opens its menu too, as in Erevos's own chats.
 - **Thread in the network chats**: with **Thread** chosen for chats, the Telegram, Signal, Session and
   Messenger chats are lines of it too: the time at the left, who wrote it beside the dot, and where
   yours is in words.
@@ -32,6 +34,17 @@ and 0.1.15 never came out.
   wrote it and when, and for yours where it is in words («Sent», «Arrived», «Read by them»), with no
   time or ticks under it; a Telegram or Signal call that rings shows «Answer» large and filled and far
   under it «Decline», as in Erevos's own chats and calls.
+- **A home with more room for the chats (#202-#205)**: Unread and the Ways are now two thin strips
+  across the whole width, one over the other, so the chats start higher. «Your summary for today»
+  stands under the services, just over the strips it names. Remind me and Invite at the foot look
+  alike now, quiet beside Add a contact. Archived, Spam and the Trash are at the end of your
+  favourite people's faces, in the same strip, which a swipe scrolls; with no faces shown they keep
+  a row of their own.
+- **A chat's Appearance has the app's choices too (#206)**: Bubbles or Thread, Easy-read view and
+  Motion are there, under «For the whole app»: they change every chat and the whole app, as they do
+  in Settings. The choices under «Only this chat» stay the chat's own.
+- **Thread: hold anywhere on a message (#207)**: in a Thread a message has no bubble around it, so
+  holding its time or its name now opens its menu too, not only its words.
 - **Easy-read view: a chat that fits (#201)**: at the top of a chat the name and how the chat is
   protected now have the whole width, and the calls and Details are on a row of their own under
   them, so nothing runs into anything; at the foot the field has the whole width, with Attach,
