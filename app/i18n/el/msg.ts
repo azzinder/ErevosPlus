@@ -104,4 +104,6 @@ export const msgText: Record<string, string> = {
   "Older messages are fetched from Telegram first, the latest {n} at most.": "Τα παλιότερα μηνύματα φέρνονται πρώτα από το Telegram, το πολύ τα {n} τελευταία.",
   "Of a {network} chat, the messages it shows here are written out: its latest {n} at most.": "Από μια συνομιλία {network} γράφονται τα μηνύματα που δείχνει εδώ: το πολύ τα {n} τελευταία της.",
   "Only the latest {n} messages were written out: the older ones are still on Telegram.": "Γράφτηκαν μόνο τα {n} τελευταία μηνύματα: τα παλιότερα είναι ακόμα στο Telegram.",
+  "{name}: the safety number changed; this phone learned it at {time}. It is usually a new phone or a new install. If you did not expect it, check in person or another way that it is them, before you write something private.": "{name}: ο αριθμός ασφαλείας άλλαξε· αυτό το κινητό το έμαθε στις {time}. Συνήθως σημαίνει νέο κινητό ή νέα εγκατάσταση. Αν δεν το περίμενες, έλεγξε από κοντά ή από άλλο δρόμο ότι είναι η επαφή σου, πριν γράψεις κάτι προσωπικό.",
+  "Their safety number changed": "Ο αριθμός ασφαλείας άλλαξε",
 };

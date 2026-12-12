@@ -10,6 +10,7 @@
 
 import type { MessengerNative } from '../modules/erevos-messenger';
 import { answerOf, applyEvent, countsAsNew, emptyMsgState, keepRead, MSG_SERVICES, readJson, SERVICE_NAMES, type MsgService, type MsgState } from './messenger';
+import { keyChangeOf, withKeyChange, type KeyChange } from './signal-device';
 import { loadMsgOwn, saveMsgOwn, type MessengerWay, type MsgOwn } from '../lock/msg-own-data';
 import { accountNeverStraight, accountThroughTor, accountTorDoor, effectiveTor, type AccountTor } from './account-tor';
 import { onTorReady, onTorWay } from './relay';
@@ -55,6 +56,8 @@ let torChats: Record<TorService, string[]> = { messenger: [], signal: [], sessio
 let ownKey: Uint8Array | null = null;
 // How Messenger is used: Erevos's engine, or its case (the official page in a closed web view).
 let messengerWay: MessengerWay = 'engine';
+// The Signal chats where someone's safety number changed, until taken in (lib/signal-device.ts).
+let signalNew: Record<string, KeyChange> = {};
 
 // Session rings its calls itself (modules/erevos-messenger): a muted chat's quietly, one with a
 // ringtone of its own with that. Told anew with each change.
@@ -81,6 +84,7 @@ async function readOwn(): Promise<void> {
     torChoice = { messenger: kept.messengerTor, signal: kept.signalTor, session: kept.sessionTor };
     torChats = { messenger: kept.messengerTorChats, signal: kept.signalTorChats, session: kept.sessionTorChats };
     messengerWay = kept.messengerWay;
+    signalNew = kept.signalNew;
     ownKey = key;
     tellSessionMuted();
     changed();
@@ -94,6 +98,38 @@ async function readOwn(): Promise<void> {
 /** A Messenger, Signal or Session chat's own notifications, or null for none. */
 export function msgNotifyOf(service: MsgService, key: string): ChatNotify | null {
   return own[`${service}:${key}`] ?? null;
+}
+
+/** A Signal chat where someone's safety number changed and it is not taken in yet, or null. */
+export function signalNewOf(key: string): KeyChange | null {
+  return signalNew[key] ?? null;
+}
+
+// Signal's engine says once that a safety number changed (its line in the chat goes with the
+// engine's memory): kept here, encrypted with the space, until the owner says it was them.
+function keyChanged(event: unknown): void {
+  const change = keyChangeOf(event);
+  if (!change) return;
+  signalNew = withKeyChange(signalNew, change.key, { at: change.at, name: change.name });
+  if (ownKey) void saveMsgOwn(ownKey, ownData()).catch(() => undefined);
+}
+
+// The engine writes that line in one language: the chat list and the chat say it in the app's.
+function keyNoteSaid(event: unknown): unknown {
+  if (!keyChangeOf(event)) return event;
+  const e = event as { message: Record<string, unknown> };
+  return { ...e, message: { ...e.message, text: '⛨ ' + t('Their safety number changed') } };
+}
+
+/** The owner took it in («It was them»): the chat says it no more. */
+export async function signalNewSeen(key: string): Promise<void> {
+  if (!signalNew[key]) return;
+  if (!ownKey) await readOwn();
+  const next = { ...signalNew };
+  delete next[key];
+  signalNew = next;
+  if (ownKey) await saveMsgOwn(ownKey, ownData());
+  changed();
 }
 
 /** Sets a chat's own notifications (null: as all others). */
@@ -232,10 +268,11 @@ function open(): Promise<void> {
     subscription = engines.addListener('onEvent', ({ service, json }) => {
       if (service !== 'messenger' && service !== 'signal' && service !== 'session') return;
       try {
-        const event = readJson(json);
+        const event = service === 'signal' ? keyNoteSaid(readJson(json)) : readJson(json);
         if (service === 'signal' && takeSignalCall(event)) return;
         if (readElsewhere(service, event)) return;
         counted(service, event);
+        if (service === 'signal') keyChanged(event);
         const next = keepRead(states[service], applyEvent(states[service], event, (key, ms) => newHere(service, key, ms)), readTo[service]);
         // Read on another device: no longer counted here.
         for (const t of Object.values(next.threads)) if (!t.unread && states[service].threads[t.key]?.unread) readHere(service, t.key);
@@ -828,6 +865,7 @@ function ownData(notify: MsgOwn = own, choice = torChoice, chats = torChats) {
     sessionTor: choice.session,
     sessionTorChats: chats.session,
     messengerWay,
+    signalNew,
   };
 }
 

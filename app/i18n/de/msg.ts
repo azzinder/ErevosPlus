@@ -104,4 +104,6 @@ export const msgText: Record<string, string> = {
   "Older messages are fetched from Telegram first, the latest {n} at most.": "Ältere Nachrichten werden zuerst von Telegram geholt, höchstens die letzten {n}.",
   "Of a {network} chat, the messages it shows here are written out: its latest {n} at most.": "Von einem {network}-Chat werden die Nachrichten geschrieben, die er hier zeigt: höchstens seine letzten {n}.",
   "Only the latest {n} messages were written out: the older ones are still on Telegram.": "Nur die letzten {n} Nachrichten wurden geschrieben: Die älteren liegen noch bei Telegram.",
+  "{name}: the safety number changed; this phone learned it at {time}. It is usually a new phone or a new install. If you did not expect it, check in person or another way that it is them, before you write something private.": "{name}: Die Sicherheitsnummer hat sich geändert; dieses Telefon hat es um {time} erfahren. Meist ist es ein neues Telefon oder eine neue Installation. Wenn du es nicht erwartet hast, prüfe persönlich oder auf einem anderen Weg, dass es die Person ist, bevor du etwas Privates schreibst.",
+  "Their safety number changed": "Die Sicherheitsnummer hat sich geändert",
 };

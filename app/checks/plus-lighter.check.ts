@@ -73,7 +73,7 @@ test('Telegram, Messenger, Signal and Session bubbles take the tiles\' inks insi
     assert.doesNotMatch(code, /accentText/, file);
   }
   // A chosen Telegram message keeps its mark over the tile's own edge.
-  assert.match(read('components/telegram-bubble.tsx'), /softBubble\(look\.bubbles, colors, mine\),\n.*\n\s+selected \? \{ borderWidth: 2, borderColor: colors\.primary \} : null,/);
+  assert.match(read('components/telegram-bubble.tsx'), /softBubble\(look\.bubbles, colors, mine\),\n(?:.*\n){1,3}?\s+selected \? \{ borderWidth: 2, borderColor: colors\.primary \} : null,/);
 });
 
 test('in Clear view the network chats say who and when above each message, and where ours is, in words (Κ4)', async () => {
@@ -115,4 +115,51 @@ test('Telegram groups and channels and Messenger, Signal and Session groups take
   assert.match(row, /<KeyFace identity=\{faceKey\(row\.identity\)\} name=\{faceName\(row\.name\)\} size=\{size\} group=\{!!row\.netGroup\} \/>/);
   assert.match(row, /PLUS_SIGNS: Partial<Record<NonNullable<InboxRow\['network'\]>, string>> = \{ telegram: 'TG', signal: 'SIG', session: 'SES', messenger: 'MSG' \};/);
   assert.match(row, /row\.network \? \(PLUS_SIGNS\[row\.network\] \?\? null\) : null;/);
+});
+
+test('each person has a colour of their own in the Telegram, Signal, Session and Messenger groups (#184)', () => {
+  const tg = read('components/telegram-bubble.tsx');
+  assert.match(tg, /writer && !clear && !mine \? \{ borderLeftWidth: PERSON_EDGE, borderLeftColor: personInk\(String\(message\.sender\), colors\) \} : null,/);
+  assert.match(tg, /<Text variant="caption" color=\{personInk\(String\(message\.sender\), colors\)\} numberOfLines=\{1\} style=\{\{ fontWeight: '700' \}\}>/);
+  const msg = read('components/msg-chat.tsx');
+  assert.match(msg, /group && !mine && !clear \? \{ borderLeftWidth: PERSON_EDGE, borderLeftColor: personInk\(message\.sender, colors\) \} : null/);
+  assert.match(msg, /<Text variant="caption" color=\{personInk\(message\.sender, colors\)\} style=\{\{ fontWeight: '700' \}\}>/);
+});
+
+test('Signal says «New device» when a safety number changes, until it is taken in (#187)', async () => {
+  const { isKeyNote, keyChangeOf, checkedKeyChanges, withKeyChange, MAX_KEY_CHANGES } = await import('../lib/signal-device');
+  assert.equal(isKeyNote('sg:info:1700000000000:1b2c'), true);
+  assert.equal(isKeyNote('sg:1700000000000:1b2c'), false);
+  const event = { type: 'message', message: { thread: '42', id: 'sg:info:1700000000000:1b2c', name: 'Ada', ms: 1700000000000, mine: false, text: 'x' } };
+  assert.deepEqual(keyChangeOf(event), { key: '42', at: 1700000000000, name: 'Ada' });
+  // Any other message, any other event, and a line with no chat tell of none.
+  assert.equal(keyChangeOf({ type: 'message', message: { thread: '42', id: 'sg:1:2', ms: 5 } }), null);
+  assert.equal(keyChangeOf({ type: 'thread', thread: { key: '42' } }), null);
+  assert.equal(keyChangeOf({ type: 'message', message: { id: 'sg:info:1:2', ms: 5 } }), null);
+  assert.equal(keyChangeOf(null), null);
+  // A name is cut; the newest change of a chat stays.
+  assert.equal(keyChangeOf({ ...event, message: { ...event.message, name: 'n'.repeat(500) } })!.name.length, 80);
+  let all = withKeyChange({}, '42', { at: 1, name: 'Ada' });
+  all = withKeyChange(all, '7', { at: 2, name: '' });
+  all = withKeyChange(all, '42', { at: 3, name: 'Ada' });
+  assert.deepEqual(all, { '7': { at: 2, name: '' }, '42': { at: 3, name: 'Ada' } });
+  for (let i = 0; i < MAX_KEY_CHANGES + 5; i += 1) all = withKeyChange(all, `c${i}`, { at: 10 + i, name: '' });
+  assert.equal(Object.keys(all).length, MAX_KEY_CHANGES);
+  assert.equal(all['42'], undefined);
+  // Read back: only what is a chat with a time.
+  assert.deepEqual(checkedKeyChanges({ '42': { at: 3, name: 'Ada' }, 'a b': { at: 3 }, x: { at: 'y' }, y: { at: -1 }, z: null }), { '42': { at: 3, name: 'Ada' } });
+  assert.deepEqual(checkedKeyChanges([1, 2]), {});
+  const { checkedMsgOwnData } = await import('../lock/msg-own-data');
+  assert.deepEqual(checkedMsgOwnData({}).signalNew, {});
+  assert.deepEqual(checkedMsgOwnData({ signalNew: { '42': { at: 3, name: 'Ada' } } }).signalNew, { '42': { at: 3, name: 'Ada' } });
+  // Kept encrypted with the space as it comes, said over the messages, and gone on «It was them».
+  const store = read('lib/messenger-store.ts');
+  assert.match(store, /if \(service === 'signal'\) keyChanged\(event\);/);
+  assert.match(store, /signalNew = withKeyChange\(signalNew, change\.key, \{ at: change\.at, name: change\.name \}\);\n  if \(ownKey\) void saveMsgOwn\(ownKey, ownData\(\)\)/);
+  assert.match(store, /const event = service === 'signal' \? keyNoteSaid\(readJson\(json\)\) : readJson\(json\);/);
+  const msg = read('components/msg-chat.tsx');
+  assert.match(msg, /const keyChange = service === 'signal' && key \? signalNewOf\(key\) : null;/);
+  assert.match(msg, /\{'⛨ ' \+ t\('New device'\)\}/);
+  assert.match(msg, /<TextButton title=\{t\('It was them'\)\} onPress=\{\(\) => void signalNewSeen\(key\)\.catch\(fail\)\} \/>/);
+  assert.match(msg, /if \(isKeyNote\(message\.id\)\) \{/);
 });

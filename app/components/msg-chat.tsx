@@ -25,7 +25,7 @@ import { MicButton, RecordingLine, useVoiceCapture } from './matrix-voice';
 import { usePhotoQuality } from './network-carry';
 import { XmppStickerSheet } from './xmpp-stickers';
 import { NetworkTrouble } from './network-trouble';
-import { Button, Input, OptionList, Row, Sheet, Text } from './ui';
+import { Button, Input, OptionList, Row, Sheet, Text, TextButton } from './ui';
 import { ComposerPanel, IconButton } from './composer';
 import { beforePanel, usePanelBack } from './panel-close';
 import { CloseIcon, MoreIcon, OptionsIcon, PlusIcon } from './icons';
@@ -39,7 +39,7 @@ import { RECONNECTING, SERVICE_NAMES, markOf, marksText, type MsgMessage, type M
 import { msgHistory } from '../lib/chat-history-plus';
 import { exportNetworkChat } from '../lib/network-export';
 import { accountThroughTor } from '../lib/account-tor';
-import { messengerMediaThroughTor, messengerNow, msgTorNow, msgDelete, msgNotifyOf, msgOpenChat, msgReact, msgReadChat, msgSetNotify, msgSend, msgSendFile, onMessengerChange, msgChatTor, msgSetChatTor, msgTryAgain, signalCallStart } from '../lib/messenger-store';
+import { messengerMediaThroughTor, messengerNow, msgTorNow, msgDelete, msgNotifyOf, msgOpenChat, msgReact, msgReadChat, msgSetNotify, msgSend, msgSendFile, onMessengerChange, msgChatTor, msgSetChatTor, msgTryAgain, signalCallStart, signalNewOf, signalNewSeen } from '../lib/messenger-store';
 import { callPermissions } from '../lib/call-permissions';
 import { SignalVideoView } from '../modules/erevos-messenger';
 import { mimeOfName } from '../lib/matrix-media';
@@ -54,6 +54,9 @@ import { currentSpace } from '../lock/keys';
 import { openOwnSticker, type OwnSticker, type StickerPlace } from '../lock/sticker-data';
 import { space } from '../theme/colors';
 import { msgWhere } from '../lib/clear-plus';
+import { PERSON_EDGE, personInk } from '../lib/person-colour';
+import { devicesWhen } from '../lib/protection';
+import { isKeyNote } from '../lib/signal-device';
 import { softBubble } from '../theme/bubbles';
 import { BubbleInks, useTheme } from '../theme/context';
 
@@ -116,6 +119,8 @@ function MsgChat({ service }: { service: MsgService }) {
     if (shown && key && unreadHere) void msgReadChat(service, key).catch(() => undefined);
   }, [shown, service, key, unreadHere]);
   const messages = state.messages[key] ?? [];
+  // Signal only: someone's safety number changed here and it is not taken in yet.
+  const keyChange = service === 'signal' && key ? signalNewOf(key) : null;
   // Drawn first: the latest few, at once, then all of them two frames later (lib/first-paint.ts).
   const drawn = latestOf(messages, useFirstPaint(`${service}:${key}`));
   const [draft, setDraft] = useState('');
@@ -346,6 +351,24 @@ function MsgChat({ service }: { service: MsgService }) {
           ) : null}
         </View>
       </View>
+      {/* Someone's safety number changed (Wire #187, lib/signal-device.ts): said over the messages until taken in. */}
+      {keyChange ? (
+        <View style={{ backgroundColor: colors.ground }}>
+          <View style={{ width: '100%', maxWidth: 760, alignSelf: 'center', paddingHorizontal: space.xl - 4, paddingBottom: space.sm }}>
+            <View style={{ gap: space.xs, padding: space.md, borderRadius: 14, backgroundColor: colors.surface, borderLeftWidth: 4, borderLeftColor: colors.warning }}>
+              <Text style={{ fontWeight: '700' }} color={colors.warning}>
+                {'⛨ ' + t('New device')}
+              </Text>
+              <Text variant="caption" tone="muted">
+                {keyChangeTold(keyChange.name || (chat?.group ? '' : (chat?.name ?? '')), keyChange.at)}
+              </Text>
+              <Row wrap>
+                <TextButton title={t('It was them')} onPress={() => void signalNewSeen(key).catch(fail)} />
+              </Row>
+            </View>
+          </View>
+        </View>
+      ) : null}
       <KeyboardAwareScrollView
         ref={scroll as never}
         style={{ flex: 1, backgroundColor: colors.ground }}
@@ -551,6 +574,11 @@ async function openAttachment(service: MsgService, a: { url: string; link: strin
   await Linking.openURL(a.url);
 }
 
+/** What the chat says of a changed safety number: what happened, what it usually is, and what to do if it was not expected. */
+export function keyChangeTold(name: string, at: number, now = Date.now()): string {
+  return t('{name}: the safety number changed; this phone learned it at {time}. It is usually a new phone or a new install. If you did not expect it, check in person or another way that it is them, before you write something private.', { name: name || t('This contact'), time: devicesWhen(at, now) });
+}
+
 function Bubble({ service, message, group, mark, them, quoted, onMenu, onSign }: { service: MsgService; message: MsgMessage; group: boolean; mark: ReturnType<typeof markOf>; them: string; quoted: MsgMessage | null; onMenu: () => void; onSign: (sign: string) => void }) {
   const { colors, look } = useTheme();
   const mine = message.mine;
@@ -560,13 +588,21 @@ function Bubble({ service, message, group, mark, them, quoted, onMenu, onSign }:
   const clear = look.clear;
   // Ours at the right, except in Clear view, where every message and its line start at the left (Κ4).
   const right = mine && !clear;
+  // The engine's own line that a safety number changed: a note in the app's language, not a message of theirs.
+  if (isKeyNote(message.id)) {
+    return (
+      <Text variant="caption" color={colors.warning} style={{ alignSelf: clear ? 'flex-start' : 'center', textAlign: clear ? 'left' : 'center' }}>
+        {'⛨ ' + keyChangeTold(message.name || them, message.ms)}
+      </Text>
+    );
+  }
   return (
     <Pressable onLongPress={onMenu} delayLongPress={300} accessibilityRole="text" accessibilityHint={t('Hold for more')}>
       {clear ? <ClearWhoLine who={mine ? t('You') : (group && message.name) || them} when={time} where={msgWhere(mark)} /> : null}
-      <View style={[{ alignSelf: right ? 'flex-end' : 'flex-start', maxWidth: '85%', padding: space.sm + 2, gap: 4 }, softBubble(look.bubbles, colors, mine)]}>
+      <View style={[{ alignSelf: right ? 'flex-end' : 'flex-start', maxWidth: '85%', padding: space.sm + 2, gap: 4 }, softBubble(look.bubbles, colors, mine), group && !mine && !clear ? { borderLeftWidth: PERSON_EDGE, borderLeftColor: personInk(message.sender, colors) } : null]}>
         <BubbleInks mine={mine}>
           {group && !mine && message.name && !clear ? (
-            <Text variant="caption" tone="muted">
+            <Text variant="caption" color={personInk(message.sender, colors)} style={{ fontWeight: '700' }}>
               {message.name}
             </Text>
           ) : null}

@@ -19,6 +19,7 @@ import { telegramLine } from '../lib/telegram-view';
 import { hideVideo, newVideoSlots, playsNow, showVideo, takeSlot } from '../lib/video-slots';
 import { radius, space } from '../theme/colors';
 import { softBubble, textSized } from '../theme/bubbles';
+import { PERSON_EDGE, personInk } from '../lib/person-colour';
 import { BubbleInks, useTheme } from '../theme/context';
 
 import { PreviewCard, Quote } from './message-parts';
@@ -511,13 +512,15 @@ function BubbleView({ message, shown, group, writer, read, answered, forwardName
         style={[
           { alignSelf: right ? 'flex-end' : 'flex-start', padding: space.sm + 2, gap: 2, borderRadius: radius.md },
           softBubble(look.bubbles, colors, mine),
+          // In a group each person has a colour (#184), at the edge of their messages; not in Clear view.
+          writer && !clear && !mine ? { borderLeftWidth: PERSON_EDGE, borderLeftColor: personInk(String(message.sender), colors) } : null,
           // Last, so the tile's own edge (a pale tile has one) never hides that it is chosen.
           selected ? { borderWidth: 2, borderColor: colors.primary } : null,
         ]}
       >
         <BubbleInks mine={mine}>
           {writer && !clear ? (
-            <Text variant="caption" tone="muted" numberOfLines={1}>
+            <Text variant="caption" color={personInk(String(message.sender), colors)} numberOfLines={1} style={{ fontWeight: '700' }}>
               {writer}
             </Text>
           ) : null}

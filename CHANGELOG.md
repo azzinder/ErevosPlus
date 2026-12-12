@@ -12,6 +12,12 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **A colour for each person in the network groups**: in the Telegram groups, and the Signal, Session and
+  Messenger groups, each person's name and a thin edge at the left of their messages take a colour of
+  their own, always the same, as in Erevos's own groups (#184). Clear view keeps its one clear colour.
+- **«New device» in Signal**: when someone's safety number changes (a new phone or a new install), the
+  chat where they next write says **New device** over the messages, with when this phone learned it,
+  until you tap **It was them**; the line in the chat and in the list of chats is in the app's language.
 - **Network groups in the groups' face shape**: Telegram groups and channels, and Messenger, Signal and
   Session groups, take the shape chosen for **Faces of groups** in the list of chats.
 - **Clear view in the Telegram, Signal, Session and Messenger chats and calls**: above each message who

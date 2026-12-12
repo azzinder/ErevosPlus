@@ -3,6 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import type { AccountTor } from '../lib/account-tor';
+import { checkedKeyChanges, type KeyChange } from '../lib/signal-device';
 import { checkedChatNotify, type ChatNotify } from './chat-notify';
 import { sealedFile } from './sealed-file';
 
@@ -45,20 +46,22 @@ export const MAX_TOR_CHATS = 300;
  * (`messengerTor`, `messengerTorChats`), and Session's (`sessionTor`, `sessionTorChats`);
  * `messengerWay`: 'engine' (Erevos speaks Messenger itself, the default) or 'case' (Messenger's own
  * page in Erevos's closed web view, MessengerCaseActivity; the engine then stays off).
+ * `signalNew`: the Signal chats where someone's safety number changed and it is not taken in yet
+ * (lib/signal-device.ts).
  */
 export type MessengerWay = 'engine' | 'case';
-export type MsgOwnData = { notify: MsgOwn; signalTor: AccountTor; signalTorChats: string[]; messengerTor: AccountTor; messengerTorChats: string[]; sessionTor: AccountTor; sessionTorChats: string[]; messengerWay: MessengerWay };
+export type MsgOwnData = { notify: MsgOwn; signalTor: AccountTor; signalTorChats: string[]; messengerTor: AccountTor; messengerTorChats: string[]; sessionTor: AccountTor; sessionTorChats: string[]; messengerWay: MessengerWay; signalNew: Record<string, KeyChange> };
 
 // As lib/account-tor.ts accountTorOf, without what that file brings with it.
 const torOf = (v: unknown): AccountTor => (v === true ? 'always' : v === 'space' || v === 'always' ? v : 'never');
 
 export function checkedMsgOwnData(value: unknown): MsgOwnData {
-  const v = (value ?? {}) as { signalTor?: unknown; signalTorChats?: unknown; messengerTor?: unknown; messengerTorChats?: unknown; sessionTor?: unknown; sessionTorChats?: unknown; messengerWay?: unknown };
+  const v = (value ?? {}) as { signalTor?: unknown; signalTorChats?: unknown; messengerTor?: unknown; messengerTorChats?: unknown; sessionTor?: unknown; sessionTorChats?: unknown; messengerWay?: unknown; signalNew?: unknown };
   const chatsOf = (list: unknown) => [...new Set((Array.isArray(list) ? list : []).filter((c): c is string => typeof c === 'string' && /^[^\s]{1,200}$/.test(c)))].slice(-MAX_TOR_CHATS);
-  return { notify: checkedMsgOwn(value), signalTor: torOf(v.signalTor), signalTorChats: chatsOf(v.signalTorChats), messengerTor: torOf(v.messengerTor), messengerTorChats: chatsOf(v.messengerTorChats), sessionTor: torOf(v.sessionTor), sessionTorChats: chatsOf(v.sessionTorChats), messengerWay: v.messengerWay === 'case' ? 'case' : 'engine' };
+  return { notify: checkedMsgOwn(value), signalTor: torOf(v.signalTor), signalTorChats: chatsOf(v.signalTorChats), messengerTor: torOf(v.messengerTor), messengerTorChats: chatsOf(v.messengerTorChats), sessionTor: torOf(v.sessionTor), sessionTorChats: chatsOf(v.sessionTorChats), messengerWay: v.messengerWay === 'case' ? 'case' : 'engine', signalNew: checkedKeyChanges(v.signalNew) };
 }
 
-const store = sealedFile({ name: FILE, empty: { notify: {}, signalTor: 'never', signalTorChats: [], messengerTor: 'never', messengerTorChats: [], sessionTor: 'never', sessionTorChats: [], messengerWay: 'engine' } as MsgOwnData, checked: checkedMsgOwnData, block: BLOCK });
+const store = sealedFile({ name: FILE, empty: { notify: {}, signalTor: 'never', signalTorChats: [], messengerTor: 'never', messengerTorChats: [], sessionTor: 'never', sessionTorChats: [], messengerWay: 'engine', signalNew: {} } as MsgOwnData, checked: checkedMsgOwnData, block: BLOCK });
 
 /** What the first space keeps for Messenger, Signal and Session, as its key opens it. */
 export async function loadMsgOwn(key: Uint8Array): Promise<MsgOwnData> {

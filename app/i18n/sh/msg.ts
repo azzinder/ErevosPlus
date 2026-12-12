@@ -104,4 +104,6 @@ export const msgText: Record<string, string> = {
   "Older messages are fetched from Telegram first, the latest {n} at most.": "Starije poruke se prvo preuzimaju s Telegrama, najviše posljednjih {n}.",
   "Of a {network} chat, the messages it shows here are written out: its latest {n} at most.": "Od razgovora na mreži {network} zapisuju se poruke koje ovdje pokazuje: najviše posljednjih {n}.",
   "Only the latest {n} messages were written out: the older ones are still on Telegram.": "Zapisano je samo posljednjih {n} poruka: starije su još na Telegramu.",
+  "{name}: the safety number changed; this phone learned it at {time}. It is usually a new phone or a new install. If you did not expect it, check in person or another way that it is them, before you write something private.": "{name}: sigurnosni broj se promijenio; ovaj telefon je to saznao u {time}. Obično je to novi telefon ili nova instalacija. Ako to nisi očekivao/la, provjeri uživo ili drugim putem da je to ta osoba, prije nego što napišeš nešto privatno.",
+  "Their safety number changed": "Sigurnosni broj se promijenio",
 };
