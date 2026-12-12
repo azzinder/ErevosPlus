@@ -20,6 +20,8 @@ import { hideVideo, newVideoSlots, playsNow, showVideo, takeSlot } from '../lib/
 import { radius, space } from '../theme/colors';
 import { softBubble, textSized } from '../theme/bubbles';
 import { PERSON_EDGE, personInk } from '../lib/person-colour';
+import { InThread } from './chat-thread-lines';
+import { threadOn } from './thread-row';
 import { BubbleInks, useTheme } from '../theme/context';
 
 import { PreviewCard, Quote } from './message-parts';
@@ -475,7 +477,10 @@ function BubbleView({ message, shown, group, writer, read, answered, forwardName
   const [revealed, setRevealed] = useState(false);
   const mine = message.outgoing;
   // Ours at the right, except in Clear view, where every message and its line start at the left (Κ4).
-  const right = mine && !clear;
+  // A Thread (components/thread-row.tsx): the time in the column at the left, who wrote it beside the dot, all from the left.
+  const thread = threadOn(look);
+  const flat = clear || thread;
+  const right = mine && !flat;
   const when = new Date(message.date * 1000).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   // A line about the chat, not a message: a change in it, or a step of the encryption.
   if (message.kind === 'service' || (shown && shown.kind !== 'text' && shown.kind !== 'unreadable')) {
@@ -489,8 +494,8 @@ function BubbleView({ message, shown, group, writer, read, answered, forwardName
       </View>
     );
   }
-  const status = clear
-    ? [message.edited ? t('Edited') : '', message.views ? `👁 ${message.views}` : '', starred ? t('Starred') : '', shown?.kind === 'text' ? t('encrypted') : ''].filter(Boolean).join('  ·  ')
+  const status = flat
+    ? [thread ? telegramWhere(message, group, read) : '', message.edited ? t('Edited') : '', message.views ? `👁 ${message.views}` : '', starred ? t('Starred') : '', shown?.kind === 'text' ? t('encrypted') : ''].filter(Boolean).join('  ·  ')
     : `${message.sending === 'pending' ? t('Sending…') : message.sending === 'failed' ? t('Not sent.') : [`${when}${!group && mine ? ` ${read ? MARKS.read : MARKS.sent}` : ''}`, message.edited ? t('Edited') : '', message.views ? `👁 ${message.views}` : '', starred ? '★' : ''].filter(Boolean).join('  ·  ')}${shown?.kind === 'text' ? ` · ${t('encrypted')}` : ''}`;
   const file = hasFile(message) && !shown ? message : null;
   const sticker = message.kind === 'sticker' && !shown;
@@ -499,7 +504,10 @@ function BubbleView({ message, shown, group, writer, read, answered, forwardName
   const card = message.contact;
 
   return (
-    <View onLayout={onLayout} style={{ alignSelf: right ? 'flex-end' : 'flex-start', maxWidth: '85%', gap: 4 }}>
+    // Its place is measured around the Thread's row, so a jump to it lands on the whole line.
+    <View onLayout={onLayout}>
+    <InThread on={thread} at={message.date * 1000} mine={mine} who={mine ? t('You') : writer || them || ''} whoColor={writer && !mine ? personInk(String(message.sender), colors) : undefined}>
+    <View style={thread ? { gap: 4 } : { alignSelf: right ? 'flex-end' : 'flex-start', maxWidth: '85%', gap: 4 }}>
       {clear ? <ClearWhoLine who={mine ? t('You') : writer || them || ''} when={new Date(message.date * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} where={telegramWhere(message, group, read)} /> : null}
       <Pressable
         onPress={selecting ? onSelect : undefined}
@@ -511,15 +519,15 @@ function BubbleView({ message, shown, group, writer, read, answered, forwardName
         accessibilityHint={onMenu ? t('Hold for more') : undefined}
         style={[
           { alignSelf: right ? 'flex-end' : 'flex-start', padding: space.sm + 2, gap: 2, borderRadius: radius.md },
-          softBubble(look.bubbles, colors, mine),
+          softBubble(look.bubbles, colors, mine, look.chatView),
           // In a group each person has a colour (#184), at the edge of their messages; not in Clear view.
-          writer && !clear && !mine ? { borderLeftWidth: PERSON_EDGE, borderLeftColor: personInk(String(message.sender), colors) } : null,
+          writer && !flat && !mine ? { borderLeftWidth: PERSON_EDGE, borderLeftColor: personInk(String(message.sender), colors) } : null,
           // Last, so the tile's own edge (a pale tile has one) never hides that it is chosen.
           selected ? { borderWidth: 2, borderColor: colors.primary } : null,
         ]}
       >
         <BubbleInks mine={mine}>
-          {writer && !clear ? (
+          {writer && !flat ? (
             <Text variant="caption" color={personInk(String(message.sender), colors)} numberOfLines={1} style={{ fontWeight: '700' }}>
               {writer}
             </Text>
@@ -589,6 +597,8 @@ function BubbleView({ message, shown, group, writer, read, answered, forwardName
           <TextButton title={plural(message.replies, '{n} reply', '{n} replies')} onPress={onThread} />
         </View>
       ) : null}
+    </View>
+    </InThread>
     </View>
   );
 }

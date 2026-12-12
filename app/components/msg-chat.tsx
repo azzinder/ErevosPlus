@@ -12,7 +12,8 @@ import { ProtectionLabel } from './protection-label';
 import { msgProtection } from '../lib/protection-plus';
 import { ipGate } from './ip-warning';
 import { ChatScreen } from './chat-look';
-import { DayMark } from './chat-thread-lines';
+import { DayMark, InThread } from './chat-thread-lines';
+import { threadOn } from './thread-row';
 import { newDayAt } from '../lib/day-mark';
 import { latestOf, useFirstPaint } from '../lib/first-paint';
 import { KeyboardAwareScrollView } from './keyboard';
@@ -587,21 +588,25 @@ function Bubble({ service, message, group, mark, them, quoted, onMenu, onSign }:
   // Clear view (Κ4): who and when above it, in words; under it no time and no ticks (lib/clear-plus.ts).
   const clear = look.clear;
   // Ours at the right, except in Clear view, where every message and its line start at the left (Κ4).
-  const right = mine && !clear;
+  // A Thread (components/thread-row.tsx): the time in the column at the left, who wrote it beside the dot, all from the left.
+  const thread = threadOn(look);
+  const flat = clear || thread;
+  const right = mine && !flat;
   // The engine's own line that a safety number changed: a note in the app's language, not a message of theirs.
   if (isKeyNote(message.id)) {
     return (
-      <Text variant="caption" color={colors.warning} style={{ alignSelf: clear ? 'flex-start' : 'center', textAlign: clear ? 'left' : 'center' }}>
+      <Text variant="caption" color={colors.warning} style={{ alignSelf: flat ? 'flex-start' : 'center', textAlign: flat ? 'left' : 'center' }}>
         {'⛨ ' + keyChangeTold(message.name || them, message.ms)}
       </Text>
     );
   }
   return (
+    <InThread on={thread} at={message.ms} mine={mine} who={mine ? t('You') : (group && message.name) || them} whoColor={group && !mine ? personInk(message.sender, colors) : undefined}>
     <Pressable onLongPress={onMenu} delayLongPress={300} accessibilityRole="text" accessibilityHint={t('Hold for more')}>
       {clear ? <ClearWhoLine who={mine ? t('You') : (group && message.name) || them} when={time} where={msgWhere(mark)} /> : null}
-      <View style={[{ alignSelf: right ? 'flex-end' : 'flex-start', maxWidth: '85%', padding: space.sm + 2, gap: 4 }, softBubble(look.bubbles, colors, mine), group && !mine && !clear ? { borderLeftWidth: PERSON_EDGE, borderLeftColor: personInk(message.sender, colors) } : null]}>
+      <View style={[thread ? { alignSelf: 'flex-start', padding: space.sm + 2, gap: 4 } : { alignSelf: right ? 'flex-end' : 'flex-start', maxWidth: '85%', padding: space.sm + 2, gap: 4 }, softBubble(look.bubbles, colors, mine, look.chatView), group && !mine && !flat ? { borderLeftWidth: PERSON_EDGE, borderLeftColor: personInk(message.sender, colors) } : null]}>
         <BubbleInks mine={mine}>
-          {group && !mine && message.name && !clear ? (
+          {group && !mine && message.name && !flat ? (
             <Text variant="caption" color={personInk(message.sender, colors)} style={{ fontWeight: '700' }}>
               {message.name}
             </Text>
@@ -632,10 +637,10 @@ function Bubble({ service, message, group, mark, them, quoted, onMenu, onSign }:
               <LinkedText text={message.text} />
             </Text>
           ) : null}
-          {clear ? (
-            message.edited ? (
+          {flat ? (
+            message.edited || (thread && msgWhere(mark)) ? (
               <Text variant="caption" tone="faint">
-                {t('Edited')}
+                {[thread ? msgWhere(mark) : '', message.edited ? t('Edited') : ''].filter(Boolean).join('  ·  ')}
               </Text>
             ) : null
           ) : (
@@ -649,5 +654,6 @@ function Bubble({ service, message, group, mark, them, quoted, onMenu, onSign }:
       </View>
       {signs.length ? <Reactions signs={signs} mineSide={right} onSign={onSign} /> : null}
     </Pressable>
+    </InThread>
   );
 }

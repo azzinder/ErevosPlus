@@ -12,6 +12,9 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Thread in the network chats**: with **Thread** chosen for chats, the Telegram, Signal, Session and
+  Messenger chats are lines of it too: the time at the left, who wrote it beside the dot, and where
+  yours is in words.
 - **A colour for each person in the network groups**: in the Telegram groups, and the Signal, Session and
   Messenger groups, each person's name and a thin edge at the left of their messages take a colour of
   their own, always the same, as in Erevos's own groups (#184). Clear view keeps its one clear colour.
