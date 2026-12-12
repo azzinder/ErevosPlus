@@ -116,7 +116,6 @@ export const telegramText: Record<string, string> = {
   "Opens the chat info": "Ανοίγει τα στοιχεία της συνομιλίας",
   "Chat info": "Στοιχεία συνομιλίας",
   "Editing": "Επεξεργασία",
-  "Attach": "Επισύναψη",
   "1 day": "1 ημέρα",
   "1 week": "1 εβδομάδα",
   "1 month": "1 μήνας",

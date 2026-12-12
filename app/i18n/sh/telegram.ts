@@ -116,7 +116,6 @@ export const telegramText: Record<string, string> = {
   "Opens the chat info": "Otvara podatke o razgovoru",
   "Chat info": "Podaci o razgovoru",
   "Editing": "Uređivanje",
-  "Attach": "Priloži",
   "1 day": "1 dan",
   "1 week": "1 tjedan",
   "1 month": "1 mjesec",
