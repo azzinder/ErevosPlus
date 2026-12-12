@@ -40,7 +40,10 @@ if [ "${1:-}" = --smoke ]; then
   test -f "$test/$app/data/erevos-version.json"
   new=$(find "$HOME" -newer "$marker" 2>/dev/null || true)
   if [ -n "$new" ]; then echo "Written in $HOME since it started (the runner's own files too):"; echo "$new" | head -50; fi
-  if echo "$new" | grep -i -E 'erevos|electron|chromium|crashpad|pki|mesa|fontconfig'; then
+  # Not ~/.cache/fontconfig: the system's list of its own fonts, nothing of Erevos in it, which
+  # Chromium's own fontconfig writes as it starts, before Erevos's code runs, on a computer where no
+  # program with the same engine (Chrome, another Electron app) made it yet, as on the runner.
+  if echo "$new" | grep -v '/\.cache/fontconfig\(/\|$\)' | grep -i -E 'erevos|electron|chromium|crashpad|pki|mesa|fontconfig'; then
     echo "::error::The portable app wrote outside its data folder"; exit 1
   fi
   echo "Its data folder:"; ls -A "$test/$app/data"
