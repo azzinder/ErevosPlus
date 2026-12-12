@@ -12,6 +12,9 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Erevos+ portable for Windows too**: `erevos-plus-windows-x64-portable.zip`, unzipped anywhere, runs
+  `Erevos+.exe` in its folder Erevos+ and keeps everything in its folder data, locked with a passphrase
+  of its own; Signal's key there is sealed with that passphrase too, never with Windows' key of the account.
 - **Thread in the network chats**: with **Thread** chosen for chats, the Telegram, Signal, Session and
   Messenger chats are lines of it too: the time at the left, who wrote it beside the dot, and where
   yours is in words.
@@ -27,6 +30,15 @@ and 0.1.15 never came out.
   wrote it and when, and for yours where it is in words («Sent», «Arrived», «Read by them»), with no
   time or ticks under it; a Telegram or Signal call that rings shows «Answer» large and filled and far
   under it «Decline», as in Erevos's own chats and calls.
+- **A truly portable Windows app**: the portable Windows download is now a zip,
+  `erevos-windows-x64-portable.zip`. Unzip it and run `Erevos.exe` in its folder Erevos: it keeps
+  everything in the folder `data` beside it and nothing of yours on the computer, so the whole folder goes
+  from computer to computer on a USB stick. It asks the first time for a passphrase of your own, and
+  for it each time it opens; without it nobody can open your chats, on any computer, and nobody can
+  reset it, so keep a backup. It starts faster too: nothing is unpacked at each start. The portable
+  `.exe` of earlier releases kept its things on the computer, in `%APPDATA%\Erevos`: run the
+  installer instead, which finds them there, or make a backup and restore it in the new one (User
+  guide → Updates).
 - **«Clear view» is now called «Easy-read view»**: the name says what it is for. In Greek it is
   «Ευανάγνωστη προβολή». Nothing else about it changes: it is still first in Appearance, and whoever
   had it on keeps it on.
@@ -477,6 +489,21 @@ and 0.1.15 never came out.
   my phone** says what still works without the phone and what to do. The account's keys are not changed.
 
 ### Under the hood
+
+- **Portable Windows app**: the self-extracting `portable` .exe is gone; release.yml packs the
+  installer's own unpacked app into a folder Erevos with `PORTABLE.txt` and an empty `data` folder.
+  Erevos is portable while either is beside `Erevos.exe` (desktop/main.js PORTABLE; the file stays
+  where a copy drops empty folders, and data is made again): its data, Chromium's storage
+  and caches, crash reports, logs and temporary files are all set there before anything reads them.
+  Its keystore never uses Windows' DPAPI (safeStorage) then: each value of secrets.json is sealed with
+  AES-256-GCM, bound to its name, under a key made with scrypt (N 2^17, r 8, p 1) from a passphrase
+  asked at each start in a lock window of its own (desktop/vault.js, unlock.html); vault.json keeps
+  only the salt, the cost and a sealed check, the key stays in memory. Values another store sealed
+  (a folder moved in from %APPDATA%\Erevos on the same computer) are sealed again only as the
+  passphrase is first chosen; after that a value not sealed by it is refused. Wrong
+  passphrases wait longer after the third. CI starts the portable app and fails if it wrote anything
+  of Erevos or Chromium in %APPDATA%, %LOCALAPPDATA% or the temporary folder. Check for updates names
+  the zip for it. Still unsigned (code signing costs money every year).
 
 - **A smaller Android app, and only one language in memory**: the guide is no longer in the Android app's code but in
   files beside it, which the APK keeps compressed, read the first time the guide (or a **Why?**) is opened; and only

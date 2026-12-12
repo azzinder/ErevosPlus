@@ -41,7 +41,7 @@ build.linux.description = 'End-to-end encrypted chats through servers you choose
 build.mac.artifactName = 'erevos-plus-macos-${arch}.${ext}';
 for (const [key, text] of Object.entries(build.mac.extendInfo)) build.mac.extendInfo[key] = named(text);
 build.nsis.artifactName = 'erevos-plus-windows-${arch}-setup.${ext}';
-build.portable.artifactName = 'erevos-plus-windows-${arch}-portable.${ext}';
+// The portable app is a zip the workflow packs from the unpacked app (erevosgram.yml), not a target of its own.
 
 // Telegram (telegram.js): koffi, which loads TDLib, with only the builds for the systems Erevos+ is
 // made for; TDLib itself, built by the workflow into tdjson/, beside the app; the API id and hash it

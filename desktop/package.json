@@ -16,7 +16,7 @@
     "start": "electron .",
     "dist": "electron-builder --linux --x64 --publish never",
     "dist:mac": "electron-builder --mac dmg --universal --publish never",
-    "dist:win": "electron-builder --win nsis portable --x64 --publish never"
+    "dist:win": "electron-builder --win nsis --x64 --publish never"
   },
   "devDependencies": {
     "electron": "44.10.0",
@@ -39,6 +39,11 @@
       "!node_modules/koffi{,/**}",
       "play.js",
       "stream.js",
+      "vault.js",
+      "unlock-words.js",
+      "unlock.html",
+      "unlock.js",
+      "unlock.css",
       "icon.png",
       "web/**/*"
     ],
@@ -90,8 +95,7 @@
     },
     "win": {
       "target": [
-        "nsis",
-        "portable"
+        "nsis"
       ],
       "icon": "icon.png"
     },
@@ -100,9 +104,6 @@
       "oneClick": true,
       "perMachine": false,
       "deleteAppDataOnUninstall": false
-    },
-    "portable": {
-      "artifactName": "erevos-windows-${arch}-portable.${ext}"
     }
   },
   "dependencies": {

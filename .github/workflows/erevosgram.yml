@@ -675,9 +675,35 @@ jobs:
           node telegram-keys.mjs
           node -e 'const l = require("./session/lib").loadSessionLibrary(require("path").resolve("engines/erevos_session.dll")); if (typeof l.call("hash32", { data: "" }) !== "string") process.exit(1); console.log("Session OK")'
           node -e 'const k = require("koffi"); const td = k.load(require("path").resolve("tdjson/tdjson.dll")); const run = td.func("const char * td_execute(const char *)"); const a = JSON.parse(run(JSON.stringify({ "@type": "getOption", name: "version" }))); if (a["@type"] !== "optionValueString") { console.error(a); process.exit(1); } console.log("TDLib", a.value)'
-      - name: Build the installer and the portable app
+      - name: Build the installer
         working-directory: desktop
-        run: npx electron-builder --win nsis portable --x64 --publish never -c.extraMetadata.version=$EREVOS_VERSION
+        run: npx electron-builder --win nsis --x64 --publish never -c.extraMetadata.version=$EREVOS_VERSION
+      # The portable app, as Erevos's (desktop.yml, release.yml): the same app unpacked, in a folder
+      # Erevos+ with the file PORTABLE.txt and an empty folder data beside Erevos+.exe, which make it
+      # keep everything in data (desktop/main.js PORTABLE), its keystore and Signal's key sealed with a
+      # passphrase, never Windows' key of the account.
+      - name: Pack the portable app
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf portable && mkdir -p "portable/Erevos+/data"
+          cp -r desktop/dist/win-unpacked/. "portable/Erevos+/"
+          cp desktop/PORTABLE.txt "portable/Erevos+/"
+          (cd portable && 7z a -tzip -mx=9 ../desktop/dist/erevos-plus-windows-x64-portable.zip "Erevos+" > /dev/null)
+          7z l desktop/dist/erevos-plus-windows-x64-portable.zip | tr -d '\r' > portable.txt
+          grep -E 'D\.\.\.\. .*Erevos\+.data$' portable.txt
+          grep -q 'Erevos+.Erevos+\.exe$' portable.txt
+          grep -q 'Erevos+.PORTABLE\.txt$' portable.txt
+      # Started from its folder it opens with everything in data, before the installed app's check
+      # below makes %APPDATA%\ErevosPlus.
+      - name: Start the portable app
+        shell: bash
+        run: |
+          set -euo pipefail
+          rmdir "portable/Erevos+/data"
+          "portable/Erevos+/Erevos+.exe" --smoke | tee smoke-portable.log
+          grep -q "SMOKE OK core=true secrets=passphrase" smoke-portable.log
+          test -n "$(ls -A "portable/Erevos+/data")"
       # The app both of them hold, as it is before it is packed.
       - name: Start the app and wait for its first screen
         run: |
@@ -688,7 +714,7 @@ jobs:
       - name: Name the files
         run: |
           mkdir up
-          cp desktop/dist/erevos-plus-windows-x64-setup.exe desktop/dist/erevos-plus-windows-x64-portable.exe up/
+          cp desktop/dist/erevos-plus-windows-x64-setup.exe desktop/dist/erevos-plus-windows-x64-portable.zip up/
           sha256sum up/*
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
@@ -771,7 +797,7 @@ jobs:
           LINUX_NOTE= WINDOWS_NOTE=
           if [ -n "$DESKTOP" ]; then
             LINUX_NOTE='- **Linux** (x86_64): on Arch Linux or CachyOS `sudo pacman -U erevos-plus-linux-x86_64.pacman`; on any other, erevos-plus-linux-x86_64.AppImage (`chmod +x` it, then open it). An app of its own, beside Erevos.'
-            WINDOWS_NOTE='- **Windows** 10 or 11 (64-bit): erevos-plus-windows-x64-setup.exe installs it; erevos-plus-windows-x64-portable.exe runs with no install. Windows may say it does not know the app: More info, then Run anyway.'
+            WINDOWS_NOTE='- **Windows** 10 or 11 (64-bit): erevos-plus-windows-x64-setup.exe installs it; erevos-plus-windows-x64-portable.zip, unpacked anywhere (a USB stick too), runs with no install and keeps everything in its folder data, locked with a passphrase of its own. Windows may say it does not know the app: More info, then Run anyway.'
           fi
           cat > notes.md <<NOTES
           **Erevos+ $EREVOS_VERSION**, $(TZ=Europe/Athens date +%-d/%-m/%Y), from commit ${GITHUB_SHA::7}$( [ -n "$PRE" ] && echo ", a beta: for trying, it may have problems").

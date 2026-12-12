@@ -4814,8 +4814,7 @@ Com o teclado, **Tab** passa de botão em botão e de campo em campo, aqui e no 
    \`sudo pacman -U\`) ou o AppImage. Num Mac: abra a imagem de disco e arraste o Erevos para Aplicativos. Ele não tem
    assinatura paga da Apple, então na primeira vez permita-o em
    **Ajustes do Sistema → Privacidade e Segurança → Abrir Mesmo Assim**. No Windows 10 ou 11: rode
-   \`erevos-windows-x64-setup.exe\`, que instala o Erevos só para você, sem administrador, e o põe no menu Iniciar; ou
-   guarde \`erevos-windows-x64-portable.exe\` onde quiser e rode-o, sem nada instalado. Nenhum dos dois tem assinatura
+   \`erevos-windows-x64-setup.exe\`, que instala o Erevos só para você, sem administrador, e o põe no menu Iniciar; ou, para levá-lo num pendrive, descompacte \`erevos-windows-x64-portable.zip\` e rode \`Erevos.exe\` na pasta Erevos dele, sem nada instalado (veja o app portátil mais abaixo). Nenhum dos dois tem assinatura
    paga, então na primeira vez o Windows diz que protegeu o seu computador: toque em **Mais informações**, depois em
    **Executar assim mesmo**.
 2. Defina o servidor e adicione contatos como no celular, veja [Conversar por um servidor](#relay). **Copiar meu link de
@@ -4830,11 +4829,12 @@ Com o teclado, **Tab** passa de botão em botão e de campo em campo, aqui e no 
   Linux sem chaveiro (KWallet ou GNOME Keyring), ou com um que o Erevos não encontra, o Erevos abre com uma nota e não
   guarda nada: inicie o chaveiro, ou passe ao Erevos \`--password-store=gnome-libsecret\`. Iniciado com
   \`--plain-secrets\`, ele guarda o keystore ali como está, legível pelo seu usuário: então defina um bloqueio com
-  senha. O app portátil do Windows guarda as coisas dele na mesma pasta que o instalado, e desinstalar as deixa ali.
+  senha.
+- **O app portátil do Windows** guarda tudo na pasta \`data\` ao lado de \`Erevos.exe\`, e nada no computador: leve a pasta Erevos inteira num pendrive. Ele não sela o keystore com a chave da sua conta do Windows, que só abre em um computador, mas com uma frase de acesso que você escolhe na primeira vez e digita toda vez que ele abre. Ninguém pode redefini-la, nem quem faz o Erevos: sem ela, só um backup traz suas conversas de volta. Para trazer suas conversas de um Erevos instalado, faça um backup nele e restaure-o no portátil. Deixe o arquivo \`PORTABLE.txt\` ao lado de \`Erevos.exe\`: sem ele e sem a pasta \`data\`, ele funciona como o app instalado. O próprio Windows pode anotar que um programa rodou, como com qualquer programa, e mantém a regra do firewall se você a permitiu; nada das suas conversas ou chaves.
 
 - [+] **O Erevos+ num computador:** por enquanto no Linux e no Windows, não num Mac, que vem com a versão estável. É
   um app próprio, ao lado do Erevos: os arquivos dele são \`erevos-plus-linux-x86_64.pacman\`, o AppImage dele,
-  \`erevos-plus-windows-x64-setup.exe\` e \`erevos-plus-windows-x64-portable.exe\`, e a pasta dele é
+  \`erevos-plus-windows-x64-setup.exe\` e \`erevos-plus-windows-x64-portable.zip\`, e a pasta dele é
   \`~/.config/ErevosPlus\` no Linux e \`%APPDATA%\\ErevosPlus\` no Windows. Tem Matrix, XMPP, Nostr, Telegram, Signal,
   Messenger e Session, como no celular, mas não chamadas do Telegram, do Signal nem do Session. Cada um guarda o
   que escreve criptografado, com uma chave própria selada pelo chaveiro do sistema: sem chaveiro, o Signal, o Messenger e o Session
@@ -5297,7 +5297,7 @@ cada sistema. As cinco mais novas ficam ali.
 | **Linux, AppImage** | Substitua o \`erevos-linux-x86_64.AppImage\` antigo pelo novo e torne-o executável. |
 | **macOS** | Abra \`erevos-macos.dmg\` e arraste o Erevos para Aplicativos, **Substituir**. Depois permita-o de novo em **Ajustes do Sistema → Privacidade e Segurança → Abrir Mesmo Assim**. |
 | **Windows, instalado** | Feche o Erevos e rode o novo \`erevos-windows-x64-setup.exe\`: ele se instala por cima do que você tem. O Windows pode avisar de novo: **Mais informações**, depois **Executar assim mesmo**. |
-| **Windows, portátil** | Feche o Erevos e ponha o novo \`erevos-windows-x64-portable.exe\` no lugar do antigo. |
+| **Windows, portátil** | Feche o Erevos, descompacte o novo \`erevos-windows-x64-portable.zip\` e mova a pasta \`data\` da pasta Erevos antiga para a nova. O \`.exe\` portátil das versões anteriores guardava as coisas dele no computador, em \`%APPDATA%\\Erevos\`: rode em vez disso \`erevos-windows-x64-setup.exe\`, que as encontra ali, ou faça um backup e restaure-o no novo portátil. |
 | **Sailfish OS** | Toque em \`erevos-sailfish-aarch64.rpm\` em **Arquivos**, depois em **Instalar**, ou \`pkcon install-local erevos-sailfish-aarch64.rpm\`. |
 | **iPhone, navegador** | Nada a fazer: o app web pega sozinho uma nova versão assinada quando abre, veja [Num iPhone](#iphone). |
 
