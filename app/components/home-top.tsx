@@ -2,13 +2,14 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
+import { faceCorners, type FaceShape } from '../lib/face-shape';
 import { router, type Href } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Platform, Pressable, ScrollView, View, type TextStyle } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Stop } from 'react-native-svg';
 
 import { press } from '../lib/haptics';
-import { gradientAt, GREETING_SMALLEST, shownReminder, unreadSummary } from '../lib/home-summary';
+import { gradientAt, GREETING_SMALLEST, shownReminder, unreadSummary, webGreetingSize } from '../lib/home-summary';
 import { t, plural } from '../lib/i18n';
 import { rowTime, shownName, type InboxRow } from '../lib/inbox';
 import { live } from '../lib/live-place';
@@ -17,7 +18,7 @@ import { HUES } from '../lib/ways-read';
 import type { Note } from '../lib/myself';
 import { greetingMid, mixHex, radius, space, withAlpha } from '../theme/colors';
 import { useTheme } from '../theme/context';
-import { openRow, RowFace } from './chat-row';
+import { openRow, RowFace, rowShape } from './chat-row';
 import { BellIcon, SmsIcon } from './icons';
 import { MyselfFace } from './myself-face';
 import { fontStyle, Text } from './ui';
@@ -38,7 +39,11 @@ export function GradientWords({ words, size = 40, lines = 1 }: { words: string; 
   const { colors } = useTheme();
   const mid = greetingMid(colors);
   const font = fontStyle('800') ?? {};
-  const look: TextStyle = { fontSize: size, lineHeight: Math.round(size * 1.12), fontWeight: '800', letterSpacing: -size * 0.033 };
+  // The browser has no adjustsFontSizeToFit: there the letters shrink to the room the column has,
+  // so a word never breaks in two («Καλησπέρ / α» on the computer, #183).
+  const [room, setRoom] = useState(0);
+  const shown = Platform.OS === 'web' ? webGreetingSize(words, size, room) : size;
+  const look: TextStyle = { fontSize: shown, lineHeight: Math.round(shown * 1.12), fontWeight: '800', letterSpacing: -shown * 0.033 };
   if (Platform.OS === 'web') {
     const clip = {
       backgroundImage: `linear-gradient(100deg, ${colors.text} 10%, ${mid} 60%, ${colors.accentText})`,
@@ -47,9 +52,11 @@ export function GradientWords({ words, size = 40, lines = 1 }: { words: string; 
       color: 'transparent',
     } as unknown as TextStyle;
     return (
-      <Text accessibilityRole="header" numberOfLines={lines} style={[look, font, clip]}>
-        {words}
-      </Text>
+      <View onLayout={(e) => setRoom(e.nativeEvent.layout.width)} style={{ alignSelf: 'stretch' }}>
+        <Text accessibilityRole="header" numberOfLines={lines} style={[look, font, clip]}>
+          {words}
+        </Text>
+      </View>
     );
   }
   const letters = Array.from(words);
@@ -209,7 +216,9 @@ export function PinnedFaces({ rows, online, myself, onLong }: {
   const clear = look.clear;
   const big = clear ? 64 : 50;
   if (rows.length === 0 && !myself) return null;
-  const face = (key: string, label: string, unread: number, picture: React.ReactNode, onPress: () => void, onLongPress?: () => void) => (
+  // The ring around a face takes the face's own shape (#182, FABLE! φ1), its padding and edge around it.
+  const ringEdge = clear ? 3 : 2.5;
+  const face = (key: string, label: string, unread: number, picture: React.ReactNode, onPress: () => void, onLongPress?: () => void, shape: FaceShape = 'circle') => (
     <Pressable
       key={key}
       onPress={onPress}
@@ -227,7 +236,7 @@ export function PinnedFaces({ rows, online, myself, onLong }: {
     >
       <View
         style={[
-          { padding: 2, borderRadius: big / 2 + 6, borderWidth: clear ? 3 : 2.5, borderColor: unread ? colors.primary : clear ? colors.border : withAlpha(colors.primary, 0.3) },
+          { padding: 2, ...faceCorners(big + 2 * (2 + ringEdge), shape), borderWidth: ringEdge, borderColor: unread ? colors.primary : clear ? colors.border : withAlpha(colors.primary, 0.3) },
           unread && !clear ? { boxShadow: `0px 0px 12px ${withAlpha(colors.primary, 0.6)}` } : null,
         ]}
       >
@@ -241,7 +250,7 @@ export function PinnedFaces({ rows, online, myself, onLong }: {
   const list = (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.sm, paddingVertical: 2 }}>
       {myself ? face('myself', t('Me'), 0, <MyselfFace size={big} />, () => router.push('/myself' as Href)) : null}
-      {rows.map((row) => face(row.identity, shownName(row), row.muted ? 0 : row.unread, <RowFace row={row} size={big} online={online.has(row.identity)} />, () => openRow(row), () => onLong(row)))}
+      {rows.map((row) => face(row.identity, shownName(row), row.muted ? 0 : row.unread, <RowFace row={row} size={big} online={online.has(row.identity)} />, () => openRow(row), () => onLong(row), rowShape(row, look)))}
     </ScrollView>
   );
   if (!clear) return list;

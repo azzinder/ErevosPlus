@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
+import { faceCorners, type FaceShape } from '../lib/face-shape';
+import type { Look } from '../theme/look';
 import { router, type Href } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
@@ -73,10 +75,17 @@ export function openRow(row: InboxRow, hidden = false): void {
 }
 
 /** A row's picture: the phone's contact photo of an SMS number, a Matrix or XMPP one, a sign of the network, or the key's face. */
+/** The shape a row's picture is drawn in (#182): a group's, a Matrix or XMPP picture round, else a person's. */
+export function rowShape(row: InboxRow, look: Pick<Look, 'personShape' | 'groupShape'>): FaceShape {
+  if (row.identity.startsWith('group:')) return look.groupShape;
+  if (row.network === 'matrix' || row.network === 'xmpp') return 'circle';
+  return look.personShape;
+}
+
 export function RowFace({ row, size, online = false, hidden = false }: { row: InboxRow; size: number; online?: boolean; hidden?: boolean }) {
-  const { colors } = useTheme();
+  const { colors, look } = useTheme();
   const [photoFailed, setPhotoFailed] = useState(false);
-  const round = { width: size, height: size, borderRadius: size / 2, alignItems: 'center' as const, justifyContent: 'center' as const, backgroundColor: colors.surfaceAlt, borderWidth: 1, borderColor: withAlpha(colors.border, 0.6) };
+  const round = { width: size, height: size, ...faceCorners(size, rowShape(row, look)), alignItems: 'center' as const, justifyContent: 'center' as const, backgroundColor: colors.surfaceAlt, borderWidth: 1, borderColor: withAlpha(colors.border, 0.6) };
   const dot = Math.round(size * 0.27);
   if (row.sms && row.photo && !photoFailed)
     // The picture the phone's contacts have for the number, read from them as it shows.
@@ -110,7 +119,8 @@ export function RowFace({ row, size, online = false, hidden = false }: { row: In
   }
   return (
     <View>
-      <KeyFace identity={row.identity.startsWith('group:') ? row.identity.slice(6) : row.identity} name={row.name} size={size} avatar={row.avatar} />
+      {/* Groups and people each in the shape chosen for them (#182). */}
+      <KeyFace identity={row.identity.startsWith('group:') ? row.identity.slice(6) : row.identity} name={row.name} size={size} avatar={row.avatar} group={row.identity.startsWith('group:')} />
       {online ? <View style={{ position: 'absolute', right: 0, bottom: 0, width: dot, height: dot, borderRadius: dot / 2, borderWidth: 2, backgroundColor: colors.success, borderColor: colors.background }} /> : null}
     </View>
   );
@@ -158,6 +168,9 @@ export function ChatRow({
       accessibilityLabel={`${name}${online ? t(', online') : ''}${row.unread ? t(', {n} not read', { n: row.unread }) : row.marked ? t(', marked as not read') : ''}`}
       style={({ pressed }) => [styles.row, lit && styles.lit, pane && styles.pane, pane && glass, pane && lit && styles.paneLit, pressed && styles.pressed]}
     >
+      {/* A thin straight bar of the accent at the left of an unread chat (#182): drawn over the row,
+          so it neither bends with its corners nor moves what is in it (FABLE! ν1). */}
+      {lit ? <View pointerEvents="none" style={[styles.litBar, { backgroundColor: colors.primary, ...barEnds(pane ? PANE_RADIUS : radius.lg) }]} /> : null}
       <RowFace row={row} size={52} online={online} hidden={hidden} />
       <View style={styles.rowBody}>
         <View style={styles.rowLine}>
@@ -165,7 +178,7 @@ export function ChatRow({
             {name}
           </Text>
           {row.pinned ? <PinIcon color={colors.textFaint} size={13} /> : null}
-          <Text variant="caption" color={row.unread ? colors.accentText : colors.textFaint}>
+          <Text variant="mono" color={row.unread ? colors.accentText : colors.textFaint} style={styles.time}>
             {rowTime(row.at, now)}
           </Text>
         </View>
@@ -357,6 +370,14 @@ export function MyselfRow({ notes, onOpen }: { notes: Note[]; onOpen?: () => voi
   );
 }
 
+// How thick the accent's bar at an unread chat's left is (#182).
+export const UNREAD_BAR = 3;
+// The corners of a chat on its own pane of glass.
+export const PANE_RADIUS = 24;
+/** Where the unread bar starts and ends: where the row's side is straight, below and above its
+ *  corners of `corner` dp, and 10 dp in at least (FABLE! φ2). */
+export const barEnds = (corner: number) => ({ top: Math.max(10, corner), bottom: Math.max(10, corner) });
+
 const makeStyles = (colors: Colors) =>
   StyleSheet.create({
     row: {
@@ -382,7 +403,7 @@ const makeStyles = (colors: Colors) =>
       marginHorizontal: 0,
       marginVertical: 3,
       paddingHorizontal: space.md,
-      borderRadius: 24,
+      borderRadius: PANE_RADIUS,
       borderWidth: 1,
       borderColor: colors.border,
       backgroundColor: colors.surface,
@@ -416,6 +437,18 @@ const makeStyles = (colors: Colors) =>
     },
     // Not read: its text in the style's heaviest letters (#181); in Nocturne, whose «bold» is
     // medium, that stays its semibold (FABLE! φ1).
+    // The row's time in typewriter letters, spaced (#182).
+    time: {
+      fontSize: 12,
+      letterSpacing: 0.4,
+    },
+    // A chat with something unread: a thin bar of the accent at its left (#182).
+    litBar: {
+      position: 'absolute',
+      left: 0,
+      width: UNREAD_BAR,
+      borderRadius: UNREAD_BAR / 2,
+    },
     previewUnread: {
       ...heaviestFont(),
     },
