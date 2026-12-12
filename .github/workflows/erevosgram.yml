@@ -694,16 +694,27 @@ jobs:
           grep -E 'D\.\.\.\. .*Erevos\+.data$' portable.txt
           grep -q 'Erevos+.Erevos+\.exe$' portable.txt
           grep -q 'Erevos+.PORTABLE\.txt$' portable.txt
-      # Started from its folder it opens with everything in data, before the installed app's check
-      # below makes %APPDATA%\ErevosPlus.
+      # Started from its folder it opens with everything in data and writes nothing of its own
+      # elsewhere, before the installed app's check below makes %APPDATA%\ErevosPlus.
       - name: Start the portable app
         shell: bash
         run: |
           set -euo pipefail
+          touch "$RUNNER_TEMP/before-portable"
+          # As a copy that dropped the empty folder data: PORTABLE.txt alone keeps it portable.
           rmdir "portable/Erevos+/data"
+          grep -q 'Erevos+.exe' "portable/Erevos+/PORTABLE.txt"
           "portable/Erevos+/Erevos+.exe" --smoke | tee smoke-portable.log
           grep -q "SMOKE OK core=true secrets=passphrase" smoke-portable.log
           test -n "$(ls -A "portable/Erevos+/data")"
+          # It wrote nothing of its own outside data: not in %APPDATA%, %LOCALAPPDATA% or the temporary folder.
+          found=""
+          for where in "$APPDATA" "$LOCALAPPDATA" "$TEMP"; do
+            new=$(find "$(cygpath -u "$where")" -newer "$RUNNER_TEMP/before-portable" 2>/dev/null || true)
+            if [ -n "$new" ]; then echo "Written in $where since it started (the runner's own files too):"; echo "$new" | head -50; fi
+            if echo "$new" | grep -i -E 'erevos|electron|crashpad|chromium|tdlib|signal|session'; then found=1; fi
+          done
+          if [ -n "$found" ]; then echo "::error::The portable app wrote outside its data folder"; exit 1; fi
       # The app both of them hold, as it is before it is packed.
       - name: Start the app and wait for its first screen
         run: |

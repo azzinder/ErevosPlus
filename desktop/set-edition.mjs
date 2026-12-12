@@ -62,4 +62,9 @@ build.extraResources.push({ from: 'engines', to: 'engines', filter: ['**/*'] });
 build.files.push('session/*.js', 'session/english.txt', 'session/seed*.pem');
 
 writeFileSync(file, `${JSON.stringify(pkg, null, 2)}\n`);
+
+// The portable app's note (PORTABLE.txt, packed into its zip by erevosgram.yml) names Erevos+, its
+// Erevos+.exe and its folder Erevos+.
+const portable = new URL('./PORTABLE.txt', import.meta.url);
+writeFileSync(portable, named(readFileSync(portable, 'utf8')));
 console.log(`package.json now builds ${NAME} (${build.appId}).`);

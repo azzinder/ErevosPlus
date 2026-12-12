@@ -1244,21 +1244,22 @@ function enginesNow() {
  * with none, Signal does not open.
  */
 const engineKeyring = {
-  seal(bytes) {
+  seal(bytes, name = 'engine-key') {
     const store = secretStore();
     if (store === 'encrypted') return Buffer.concat([Buffer.from('E1:'), safeStorage.encryptString(bytes.toString('utf8'))]);
     if (store === 'plain') return Buffer.concat([Buffer.from('P1:'), bytes]);
-    // The portable app: with its passphrase's key, as its keystore (vault.js), never Windows' key of the account.
-    if (store === 'passphrase') return Buffer.concat([Buffer.from('V1:'), Buffer.from(vault.seal(vaultKey, 'engine-key', bytes.toString('utf8')), 'utf8')]);
+    // The portable app: with its passphrase's key, as its keystore (vault.js), never Windows' key of the
+    // account; bound to the file's own name, so one sealed key put in another's place does not open.
+    if (store === 'passphrase') return Buffer.concat([Buffer.from('V1:'), Buffer.from(vault.seal(vaultKey, name, bytes.toString('utf8')), 'utf8')]);
     throw new Error('No keyring to seal the secrets with.');
   },
-  open(sealed) {
+  open(sealed, name = 'engine-key') {
     const tag = sealed.subarray(0, 3).toString('latin1');
     if (tag === 'E1:') return Buffer.from(safeStorage.decryptString(sealed.subarray(3)), 'utf8');
     if (tag === 'P1:') return Buffer.from(sealed.subarray(3));
     if (tag === 'V1:') {
       if (!vaultKey) throw new Error('The portable app is locked.');
-      return Buffer.from(vault.open(vaultKey, 'engine-key', sealed.subarray(3).toString('utf8')), 'utf8');
+      return Buffer.from(vault.open(vaultKey, name, sealed.subarray(3).toString('utf8')), 'utf8');
     }
     throw new Error('not a sealed key');
   },

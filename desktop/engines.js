@@ -120,7 +120,7 @@ class Engines {
   /**
    * @param {string} root the engines' folder (<userData>/engines)
    * @param {{ signal?: object, messenger?: object }} engines each engine's functions (loadEngine, or the checks' own)
-   * @param {{ seal(bytes: Buffer): Buffer, open(bytes: Buffer): Buffer }} keyring seals Signal's database key
+   * @param {{ seal(bytes: Buffer, name?: string): Buffer, open(bytes: Buffer, name?: string): Buffer }} keyring seals Signal's database key
    */
   constructor(root, engines, keyring) {
     this.root = root;
@@ -167,7 +167,7 @@ class Engines {
     if (fs.existsSync(file)) {
       let key;
       try {
-        key = Buffer.from(this.keyring.open(fs.readFileSync(file)).toString('utf8'), 'hex');
+        key = Buffer.from(this.keyring.open(fs.readFileSync(file), `engine-key:${service}/store.key`).toString('utf8'), 'hex');
       } catch (e) {
         throw new Error(`The key of ${service}'s files does not open (keyring): ${e?.message ?? e}`);
       }
@@ -176,7 +176,7 @@ class Engines {
     }
     const key = crypto.randomBytes(32);
     fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
-    fs.writeFileSync(`${file}.new`, this.keyring.seal(Buffer.from(key.toString('hex'), 'utf8')), { mode: 0o600 });
+    fs.writeFileSync(`${file}.new`, this.keyring.seal(Buffer.from(key.toString('hex'), 'utf8'), `engine-key:${service}/store.key`), { mode: 0o600 });
     fs.renameSync(`${file}.new`, file);
     return key;
   }
@@ -238,14 +238,14 @@ class Engines {
     const file = path.join(this.root, 'signal', 'db.key');
     if (fs.existsSync(file)) {
       try {
-        return this.keyring.open(fs.readFileSync(file)).toString('utf8');
+        return this.keyring.open(fs.readFileSync(file), 'engine-key:signal/db.key').toString('utf8');
       } catch (e) {
         throw new Error(`Signal's key does not open (keyring): ${e?.message ?? e}`);
       }
     }
     const hex = crypto.randomBytes(32).toString('hex');
     fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
-    fs.writeFileSync(`${file}.new`, this.keyring.seal(Buffer.from(hex, 'utf8')), { mode: 0o600 });
+    fs.writeFileSync(`${file}.new`, this.keyring.seal(Buffer.from(hex, 'utf8'), 'engine-key:signal/db.key'), { mode: 0o600 });
     fs.renameSync(`${file}.new`, file);
     return hex;
   }

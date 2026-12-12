@@ -181,8 +181,8 @@ test('in a Thread the Telegram, Signal, Session and Messenger chats are lines of
 test('the portable Windows Erevos+ is a zip, its Signal key sealed with its passphrase', () => {
   const main = read('../desktop/main.js');
   // Never Windows' key of the account: with the passphrase's key, as its keystore.
-  assert.match(main, /if \(store === 'passphrase'\) return Buffer\.concat\(\[Buffer\.from\('V1:'\), Buffer\.from\(vault\.seal\(vaultKey, 'engine-key', bytes\.toString\('utf8'\)\), 'utf8'\)\]\);/);
-  assert.match(main, /if \(tag === 'V1:'\) \{\n      if \(!vaultKey\) throw new Error\('The portable app is locked\.'\);\n      return Buffer\.from\(vault\.open\(vaultKey, 'engine-key', sealed\.subarray\(3\)\.toString\('utf8'\)\), 'utf8'\);/);
+  assert.match(main, /if \(store === 'passphrase'\) return Buffer\.concat\(\[Buffer\.from\('V1:'\), Buffer\.from\(vault\.seal\(vaultKey, name, bytes\.toString\('utf8'\)\), 'utf8'\)\]\);/);
+  assert.match(main, /if \(tag === 'V1:'\) \{\n      if \(!vaultKey\) throw new Error\('The portable app is locked\.'\);\n      return Buffer\.from\(vault\.open\(vaultKey, name, sealed\.subarray\(3\)\.toString\('utf8'\)\), 'utf8'\);/);
   // Its own name and folder, portable or not; the lock's words say Erevos+.
   assert.match(main, /app\.setName\(EDITION\.NAME\);/);
   assert.match(main, /app\.setPath\('userData', path\.join\(app\.getPath\('appData'\), EDITION\.FOLDER\)\);/);
@@ -190,10 +190,20 @@ test('the portable Windows Erevos+ is a zip, its Signal key sealed with its pass
   // Telegram's and the engines' leftovers still go at each start.
   assert.match(main, /vaultKey\?\.fill\(0\);\n  \}\);\n(?:.*\n){2}  dropTelegramLeft\(\);\n  dropEnginesLeft\(\);/);
   assert.doesNotMatch(read('../desktop/set-edition.mjs'), /build\.portable/);
+  // Each sealed key bound to its own file's name: one put in another's place does not open.
+  const engines = read('../desktop/engines.js');
+  assert.match(engines, /this\.keyring\.open\(fs\.readFileSync\(file\), `engine-key:\$\{service\}\/store\.key`\)/);
+  assert.match(engines, /this\.keyring\.seal\(Buffer\.from\(key\.toString\('hex'\), 'utf8'\), `engine-key:\$\{service\}\/store\.key`\)/);
+  assert.match(engines, /this\.keyring\.open\(fs\.readFileSync\(file\), 'engine-key:signal\/db\.key'\)/);
+  assert.match(engines, /this\.keyring\.seal\(Buffer\.from\(hex, 'utf8'\), 'engine-key:signal\/db\.key'\)/);
+  // Its note in the zip names Erevos+ (set-edition.mjs rewrites it as the edition is set).
+  assert.match(read('../desktop/set-edition.mjs'), /writeFileSync\(portable, named\(readFileSync\(portable, 'utf8'\)\)\);/);
   const flow = read('../.github/workflows/erevosgram.yml');
   assert.match(flow, /npx electron-builder --win nsis --x64 --publish never/);
   assert.match(flow, /7z a -tzip -mx=9 \.\.\/desktop\/dist\/erevos-plus-windows-x64-portable\.zip "Erevos\+"/);
   assert.match(flow, /grep -q "SMOKE OK core=true secrets=passphrase" smoke-portable\.log/);
   assert.match(flow, /cp desktop\/dist\/erevos-plus-windows-x64-setup\.exe desktop\/dist\/erevos-plus-windows-x64-portable\.zip up\//);
   assert.doesNotMatch(flow, /portable\.exe/);
+  assert.match(flow, /grep -q 'Erevos\+\.exe' "portable\/Erevos\+\/PORTABLE\.txt"/);
+  assert.match(flow, /::error::The portable app wrote outside its data folder/);
 });
