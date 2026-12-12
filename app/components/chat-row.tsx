@@ -77,7 +77,8 @@ export function openRow(row: InboxRow, hidden = false): void {
 /** A row's picture: the phone's contact photo of an SMS number, a Matrix or XMPP one, a sign of the network, or the key's face. */
 /** The shape a row's picture is drawn in (#182): a group's, a Matrix or XMPP picture round, else a person's. */
 export function rowShape(row: InboxRow, look: Pick<Look, 'personShape' | 'groupShape'>): FaceShape {
-  if (row.identity.startsWith('group:')) return look.groupShape;
+  // Erevos+: a Telegram, Messenger, Signal or Session group takes the groups' shape too.
+  if (row.identity.startsWith('group:') || row.netGroup) return look.groupShape;
   if (row.network === 'matrix' || row.network === 'xmpp') return 'circle';
   return look.personShape;
 }

@@ -104,3 +104,10 @@ test('in Clear view the network chats say who and when above each message, and w
   assert.match(read('components/clear-plus.tsx'), /alignSelf: 'flex-start'/);
   assert.doesNotMatch(read('components/clear-plus.tsx'), /flex-end/);
 });
+
+test('Telegram groups and channels and Messenger, Signal and Session groups take the groups\' face shape (#182)', () => {
+  const inbox = read('lib/inbox.ts');
+  assert.match(inbox, /\.\.\.\(chat\.type === 'group' \|\| chat\.type === 'channel' \? \{ netGroup: true as const \} : \{\}\),/);
+  assert.match(inbox, /\.\.\.\(chat\.group \? \{ netGroup: true as const \} : \{\}\),/);
+  assert.match(read('components/chat-row.tsx'), /if \(row\.identity\.startsWith\('group:'\) \|\| row\.netGroup\) return look\.groupShape;/);
+});

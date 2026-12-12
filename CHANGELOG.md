@@ -12,6 +12,8 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Network groups in the groups' face shape**: Telegram groups and channels, and Messenger, Signal and
+  Session groups, take the shape chosen for **Faces of groups** in the list of chats.
 - **Clear view in the Telegram, Signal, Session and Messenger chats and calls**: above each message who
   wrote it and when, and for yours where it is in words («Sent», «Arrived», «Read by them»), with no
   time or ticks under it; a Telegram or Signal call that rings shows «Answer» large and filled and far

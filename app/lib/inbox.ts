@@ -99,6 +99,8 @@ export type InboxRow = {
   network?: 'matrix' | 'xmpp' | 'nostr' | 'telegram' | MsgService;
   /** A Telegram chat's folders among those chosen to show on home (their ids). */
   tgFolders?: number[];
+  /** A Telegram group or channel, or a Messenger, Signal or Session group: its face takes the groups' shape (#182). */
+  netGroup?: true;
   /** A Telegram chat that is in a chosen folder but not in Telegram's main list: it shows only in its folders. */
   tgFolderOnly?: true;
   /** A chat of the space's own Telegram kept in these hidden chats (telegramHideChat): it opens as the space's. */
@@ -425,6 +427,7 @@ function telegramRow(chat: TgChat, shown: (m: TgMessage) => Shown | null, folder
     sms: '',
     lastSms: false,
     network: 'telegram',
+    ...(chat.type === 'group' || chat.type === 'channel' ? { netGroup: true as const } : {}),
     ...(chat.muted ? { muted: true } : {}),
     ...(inFolders.length ? { tgFolders: inFolders } : {}),
     ...(chat.main === undefined ? { tgFolderOnly: true as const } : {}),
@@ -453,6 +456,7 @@ export function msgInboxRows(service: MsgService, state: MsgState, locked: Reado
       sms: '',
       lastSms: false,
       network: service,
+      ...(chat.group ? { netGroup: true as const } : {}),
       ...(locked.has(chat.key) ? { last: '', mine: false, locked: true } : {}),
     };
   });
