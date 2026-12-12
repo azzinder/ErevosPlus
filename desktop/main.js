@@ -1674,14 +1674,14 @@ function smokeDone(text, code) {
 
 /**
  * Waits for the app's first screen (the chats, the password screen, or the first start's welcome,
- * with Get started), says what it shows, and quits.
+ * with Start from the beginning since #135, Get started before), says what it shows, and quits.
  */
 function smoke(win) {
   const started = Date.now();
   const look = async () => {
     const text = await win.webContents.executeJavaScript('document.body ? document.body.innerText : ""').catch(() => '');
     const core = await win.webContents.executeJavaScript('!!globalThis.erevosCore').catch(() => false);
-    if (/Erevos/.test(text) && /server|password|setting up erevos|get started/i.test(text)) {
+    if (/Erevos/.test(text) && /server|password|setting up erevos|get started|start from the beginning/i.test(text)) {
       // Erevos+ also says whether TDLib and the Telegram keys are in the package (telegram.js).
       const extra = EDITION.PLUS ? ` telegram=${!!telegramNow()} engines=${enginesNow()?.services().join('+') || 'none'}` : '';
       smokeDone(`SMOKE OK core=${core} secrets=${secretStore()}${extra}\n${text.slice(0, 400)}`, core ? 0 : 2);
