@@ -192,7 +192,7 @@ test('only a newer build of a release is offered, never to a build from a comput
 
 test('a computer is told the file of its own package, as the release names it', () => {
   assert.equal(packageFile('electron', 'windows', 'erevos'), 'erevos-windows-x64-setup.exe');
-  assert.equal(packageFile('electron', 'windows-portable', 'erevos'), 'erevos-windows-x64-portable.zip');
+  assert.equal(packageFile('electron', 'portable', 'erevos'), 'erevos-portable-x64.zip');
   assert.equal(packageFile('electron', 'linux-appimage', 'erevos'), 'erevos-linux-x86_64.AppImage');
   assert.equal(packageFile('sailfish', '', 'erevos'), 'erevos-sailfish-aarch64.rpm');
   // A shell that does not say, or says something else, gets the general note.
@@ -238,7 +238,7 @@ test('Erevos+ on a computer reads its own channels through the shell, never Erev
   const workflow = readFileSync(join(import.meta.dirname, '../../.github/workflows/erevosgram.yml'), 'utf8');
   assert.ok(workflow.includes('RELEASES_REPO: azzinder/erevos-releases'));
   assert.ok(workflow.includes('gh release create "v$EREVOS_VERSION" files/* --repo "$RELEASES_REPO"'));
-  assert.ok(workflow.includes('if [ -d desktop-files ]; then mv desktop-files/* files/; DESKTOP=1; fi'));
+  assert.ok(workflow.includes('if [ -d desktop-files ]; then rm -f desktop-files/part-portable-*.zip; mv desktop-files/* files/; DESKTOP=1; fi'));
 });
 
 test('a download whose connection stalls or breaks is tried again; one that cannot work is not', () => {

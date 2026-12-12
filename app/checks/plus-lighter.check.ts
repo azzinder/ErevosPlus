@@ -200,10 +200,35 @@ test('the portable Windows Erevos+ is a zip, its Signal key sealed with its pass
   assert.match(read('../desktop/set-edition.mjs'), /writeFileSync\(portable, named\(readFileSync\(portable, 'utf8'\)\)\);/);
   const flow = read('../.github/workflows/erevosgram.yml');
   assert.match(flow, /npx electron-builder --win nsis --x64 --publish never/);
-  assert.match(flow, /7z a -tzip -mx=9 \.\.\/desktop\/dist\/erevos-plus-windows-x64-portable\.zip "Erevos\+"/);
+  assert.match(flow, /7z a -tzip -mx=9 \.\.\/desktop\/dist\/part-portable-windows\.zip "Erevos\+"/);
   assert.match(flow, /grep -q "SMOKE OK core=true secrets=passphrase" smoke-portable\.log/);
-  assert.match(flow, /cp desktop\/dist\/erevos-plus-windows-x64-setup\.exe desktop\/dist\/erevos-plus-windows-x64-portable\.zip up\//);
+  assert.match(flow, /test -f "portable\/Erevos\+\/data\/erevos-version\.json"/);
+  assert.match(flow, /cp desktop\/dist\/erevos-plus-windows-x64-setup\.exe desktop\/dist\/part-portable-windows\.zip desktop\/dist\/part-portable-data\.zip up\//);
+  assert.doesNotMatch(flow, /windows-x64-portable\.zip/);
   assert.doesNotMatch(flow, /portable\.exe/);
   assert.match(flow, /grep -q 'Erevos\+\.exe' "portable\/Erevos\+\/PORTABLE\.txt"/);
   assert.match(flow, /::error::The portable app wrote outside its data folder/);
+});
+
+test('the portable Erevos+ is one stick for Windows and Linux, and updates itself as Erevos+', () => {
+  // The stick's zip: the Windows part with the AppImage beside it, named Erevos+ (scripts/portable-zip.sh).
+  const flow = read('../.github/workflows/erevosgram.yml');
+  assert.match(flow, /  desktop-portable:\n    needs: \[desktop-linux, desktop-windows\]/);
+  assert.match(flow, /      EREVOS_APP: Erevos\+\n/);
+  assert.match(flow, /scripts\/portable-zip\.sh parts\/part-portable-windows\.zip parts\/erevos-plus-linux-x86_64\.AppImage erevos-plus-portable-x64\.zip/);
+  assert.match(flow, /scripts\/portable-zip\.sh --smoke erevos-plus-portable-x64\.zip parts\/part-portable-data\.zip/);
+  assert.match(flow, /needs: \[apk, web, tdjson, engines, session-engine, desktop-linux, desktop-windows, desktop-portable\]/);
+  assert.match(flow, /needs\.desktop-portable\.result == 'success'/);
+  assert.match(flow, /name: erevosplus-portable\n          path: desktop-files/);
+  const zip = read('../scripts/portable-zip.sh');
+  assert.match(zip, /app=\$\{EREVOS_APP:-Erevos\}/);
+  assert.doesNotMatch(zip.replace(/^#.*$/gm, ''), /Erevos\.(exe|AppImage)/);
+  // The update asks Erevos+'s web app's server for the signed list, and takes Erevos+'s zip, folder and files.
+  const update = read('../desktop/portable-update.js');
+  assert.match(update, /const WEB = EDITION\.PLUS \? 'https:\/\/erevosplus-web\.lphl\.nekten\.eu' : 'https:\/\/erevos-web\.lphl\.nekten\.eu';/);
+  assert.match(update, /const FILE = EDITION\.PLUS \? 'erevos-plus-portable-x64\.zip' : 'erevos-portable-x64\.zip';/);
+  assert.match(update, /const APP = EDITION\.NAME;/);
+  assert.doesNotMatch(update.replace(/^\s*(\/\/|\*|\/\*\*).*$/gm, ''), /'Erevos|Erevos\.(exe|AppImage)/);
+  // The lock's words of a newer data folder say Erevos+ too.
+  assert.match(read('../desktop/main.js'), /version: newer \?\? app\.getVersion\(\), words: editionWords\(unlockWords\(unlockLang\(\)\)\)/);
 });
