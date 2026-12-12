@@ -109,5 +109,10 @@ test('Telegram groups and channels and Messenger, Signal and Session groups take
   const inbox = read('lib/inbox.ts');
   assert.match(inbox, /\.\.\.\(chat\.type === 'group' \|\| chat\.type === 'channel' \? \{ netGroup: true as const \} : \{\}\),/);
   assert.match(inbox, /\.\.\.\(chat\.group \? \{ netGroup: true as const \} : \{\}\),/);
-  assert.match(read('components/chat-row.tsx'), /if \(row\.identity\.startsWith\('group:'\) \|\| row\.netGroup\) return look\.groupShape;/);
+  const row = read('components/chat-row.tsx');
+  assert.match(row, /return row\.identity\.startsWith\('group:'\) \|\| row\.netGroup \? look\.groupShape : look\.personShape;/);
+  // Their faces drawn from the name in that shape, with the network's short sign at the corner (#200).
+  assert.match(row, /<KeyFace identity=\{faceKey\(row\.identity\)\} name=\{faceName\(row\.name\)\} size=\{size\} group=\{!!row\.netGroup\} \/>/);
+  assert.match(row, /PLUS_SIGNS: Partial<Record<NonNullable<InboxRow\['network'\]>, string>> = \{ telegram: 'TG', signal: 'SIG', session: 'SES', messenger: 'MSG' \};/);
+  assert.match(row, /row\.network \? \(PLUS_SIGNS\[row\.network\] \?\? null\) : null;/);
 });

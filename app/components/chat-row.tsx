@@ -3,6 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { faceCorners, type FaceShape } from '../lib/face-shape';
+import { faceKey, faceName } from '../lib/net-face';
 import type { Look } from '../theme/look';
 import { router, type Href } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -23,14 +24,12 @@ import { useStyles, useTheme } from '../theme/context';
 import { BellIcon, LockIcon, PinIcon, QuietIcon, TimerIcon } from './icons';
 import { KeyFace } from './key-face';
 import { MyselfFace } from './myself-face';
+import { SignedFace } from './net-face';
 import { NetworkPicture } from './network-picture';
 import { font, heaviestFont, Text } from './ui';
 import { useGlassPane } from './glass-blur';
 
 const MARKS = ['✓', '✓✓', '✓✓✓'];
-
-// A name's first letter or digit, in capitals; empty for a name with none (only symbols, say).
-const initial = (name: string) => (name.match(/[\p{L}\p{N}]/u)?.[0] ?? '').toLocaleUpperCase();
 
 /** A chat's row in a list of chats, as home has it (app/index.tsx) and hidden chats too
  *  (app/chat.tsx): tapped, it opens its chat, or does `onOpen` where one is given. In hidden chats
@@ -74,48 +73,55 @@ export function openRow(row: InboxRow, hidden = false): void {
   router.push(rowHref(row, hidden) as Href);
 }
 
-/** A row's picture: the phone's contact photo of an SMS number, a Matrix or XMPP one, a sign of the network, or the key's face. */
-/** The shape a row's picture is drawn in (#182): a group's, a Matrix or XMPP picture round, else a person's. */
+/** The shape a row's picture is drawn in (#182, #200): a group's or a person's, on every network. */
 export function rowShape(row: InboxRow, look: Pick<Look, 'personShape' | 'groupShape'>): FaceShape {
   // Erevos+: a Telegram, Messenger, Signal or Session group takes the groups' shape too.
-  if (row.identity.startsWith('group:') || row.netGroup) return look.groupShape;
-  if (row.network === 'matrix' || row.network === 'xmpp') return 'circle';
-  return look.personShape;
+  return row.identity.startsWith('group:') || row.netGroup ? look.groupShape : look.personShape;
 }
 
+/** Erevos+: the signs of the networks it adds, short, so they leave the face its room. */
+export const PLUS_SIGNS: Partial<Record<NonNullable<InboxRow['network']>, string>> = { telegram: 'TG', signal: 'SIG', session: 'SES', messenger: 'MSG' };
+
+/** The small sign at the corner of a row's picture (#200): the network of a chat that is not Erevos's own. */
+export function rowSign(row: Pick<InboxRow, 'sms' | 'network'>): string | null {
+  if (row.sms) return 'SMS';
+  // Erevos+: Telegram, Signal, Session and Messenger carry their own short sign too.
+  return row.network === 'matrix' ? '[m]' : row.network === 'xmpp' ? 'xmpp' : row.network === 'nostr' ? 'nostr' : row.network ? (PLUS_SIGNS[row.network] ?? null) : null;
+}
+
+/**
+ * A row's picture: the phone's contact photo of an SMS number, a Matrix or XMPP one, or the face
+ * drawn from what names the chat. A chat on another network has the same face as an Erevos one, in
+ * the look's shape, with the network's sign at its corner (#200).
+ */
 export function RowFace({ row, size, online = false, hidden = false }: { row: InboxRow; size: number; online?: boolean; hidden?: boolean }) {
   const { colors, look } = useTheme();
   const [photoFailed, setPhotoFailed] = useState(false);
-  const round = { width: size, height: size, ...faceCorners(size, rowShape(row, look)), alignItems: 'center' as const, justifyContent: 'center' as const, backgroundColor: colors.surfaceAlt, borderWidth: 1, borderColor: withAlpha(colors.border, 0.6) };
+  const corner = faceCorners(size, rowShape(row, look));
   const dot = Math.round(size * 0.27);
-  if (row.sms && row.photo && !photoFailed)
-    // The picture the phone's contacts have for the number, read from them as it shows.
-    return <Image source={{ uri: row.photo }} style={round} onError={() => setPhotoFailed(true)} accessibilityIgnoresInvertColors />;
-  if (row.network === 'matrix' || row.network === 'xmpp')
+  const sign = rowSign(row);
+  if (sign) {
+    // Drawn from the whole of what names the chat (lib/net-face.ts faceKey): these are no hex keys.
+    const drawn = <KeyFace identity={faceKey(row.identity)} name={faceName(row.name)} size={size} group={!!row.netGroup} />;
     return (
-      <NetworkPicture
-        network={row.network}
-        of={row.network === 'matrix' ? row.picture : row.identity.slice('xmpp:'.length)}
-        size={size}
-        fallback={row.network === 'xmpp' ? 'xmpp' : '[m]'}
-        where={hidden ? 'place' : 'space'}
-      />
-    );
-  if (row.sms || row.network) {
-    const name = shownName(row);
-    return (
-      <View style={round}>
-        {(row.network === 'telegram' || row.network === 'messenger' || row.network === 'signal' || row.network === 'session') && initial(name) ? (
-          // A Telegram, Messenger, Signal or Session chat's face is its name's first letter, so its rows tell apart at a glance.
-          <Text variant="title" tone="muted">
-            {initial(name)}
-          </Text>
+      <SignedFace sign={sign} size={size}>
+        {row.sms && row.photo && !photoFailed ? (
+          // The picture the phone's contacts have for the number, read from them as it shows.
+          <Image source={{ uri: row.photo }} style={{ width: size, height: size, ...corner }} onError={() => setPhotoFailed(true)} accessibilityIgnoresInvertColors />
+        ) : row.network === 'matrix' || row.network === 'xmpp' ? (
+          <NetworkPicture
+            network={row.network}
+            of={row.network === 'matrix' ? row.picture : row.identity.slice('xmpp:'.length)}
+            size={size}
+            fallback={sign}
+            where={hidden ? 'place' : 'space'}
+            corner={corner}
+            empty={drawn}
+          />
         ) : (
-          <Text variant="label" tone="muted">
-            {row.sms ? 'SMS' : row.network === 'nostr' ? 'nostr' : row.network === 'telegram' ? 'TG' : '[m]'}
-          </Text>
+          drawn
         )}
-      </View>
+      </SignedFace>
     );
   }
   return (
