@@ -2,8 +2,24 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
-import { messengerNative } from '../modules/erevos-messenger';
 import type { CaseLook } from './messenger-case-look';
+
+// The engines' module is asked for as it is first needed, as lib/modules.ts asks for it: where
+// React Native is not there (the checks), there is none and nothing happens.
+type Native = typeof import('../modules/erevos-messenger').messengerNative;
+let asked = false;
+let found: Native = null;
+function native(): Native {
+  if (!asked) {
+    asked = true;
+    try {
+      found = (require('../modules/erevos-messenger') as typeof import('../modules/erevos-messenger')).messengerNative;
+    } catch {
+      found = null;
+    }
+  }
+  return found;
+}
 
 // The web pages Erevos+ shows on screens of their own (Messenger in its case, Facebook, a
 // service's sign-in page: WebPages.kt in modules/erevos-messenger) follow Erevos's own screen.
@@ -11,12 +27,12 @@ import type { CaseLook } from './messenger-case-look';
 
 /** Closes them: the space locked or closed, or the panic button. */
 export function closeWebPages(): void {
-  messengerNative?.closeWebPages?.();
+  native()?.closeWebPages?.();
 }
 
 /** Keeps them out of screenshots and the recent apps preview while Erevos's own screen is. */
 export function webPagesSecure(on: boolean): void {
-  messengerNative?.setWebPagesSecure?.(on);
+  native()?.setWebPagesSecure?.(on);
 }
 
 /**
@@ -24,7 +40,7 @@ export function webPagesSecure(on: boolean): void {
  * pages themselves (lib/messenger-case-look.ts): set as the look changes.
  */
 export function webPagesLook(look: { bar: string; text: string; accent: string; dark: boolean; page?: CaseLook }): void {
-  messengerNative?.setWebPagesLook?.(JSON.stringify(look));
+  native()?.setWebPagesLook?.(JSON.stringify(look));
 }
 
 /**
@@ -33,7 +49,7 @@ export function webPagesLook(look: { bar: string; text: string; accent: string; 
  */
 export function webPageInFront(): boolean {
   try {
-    return messengerNative?.webPageInFront?.() === true;
+    return native()?.webPageInFront?.() === true;
   } catch {
     return false;
   }
@@ -42,7 +58,7 @@ export function webPageInFront(): boolean {
 /** When one of them last left the screen, on the clock lib/curtain.ts awayClock reads; null when none has, or elsewhere. */
 export function webPagesLeftAt(): number | null {
   try {
-    const at = messengerNative?.webPagesLeftAt?.();
+    const at = native()?.webPagesLeftAt?.();
     return typeof at === 'number' && Number.isFinite(at) && at >= 0 ? at : null;
   } catch {
     return null;
