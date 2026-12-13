@@ -79,6 +79,9 @@ and 0.1.15 never came out.
 
 ### Under the hood
 
+- **Erevos+: a Telegram call no longer closes the app** (#217): Telegram calls keep their own WebRTC apart
+  from Erevos's own calls, and one class of it, the way its Java reaches its native side, still came from the
+  other one; so the call ran the wrong WebRTC and the app restarted at once. Now all of it comes from its own.
 - **The computer app of 3.0.0-rc.13**: Linux, Windows and the portable app were not in the release at first, as
   the check that they start still waited for «Get started», which the first start had become «Start from the
   beginning»; they were added to it afterwards, built from a later commit. The portable app on Linux now keeps

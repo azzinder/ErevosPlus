@@ -31,8 +31,12 @@ internal object Calls {
   private const val ASSET = "tgcalls.jar"
   private const val ENGINE = "expo.modules.erevostelegram.calls.Engine"
 
-  /** Names that come from tgcalls.jar, never from the app. */
-  private val OWN = listOf("org.webrtc.", "io.github.pytgcalls.", "org.jni_zero.", "expo.modules.erevostelegram.calls.")
+  /**
+   * Names that come from tgcalls.jar, never from the app. "J." is the package of J.N, through which
+   * WebRTC's Java reaches its native side: the app's WebRTC has a J.N of its own, with the same
+   * method names, and taking that one ran the app's WebRTC under NTgCalls's classes (#217).
+   */
+  private val OWN = listOf("org.webrtc.", "io.github.pytgcalls.", "org.jni_zero.", "expo.modules.erevostelegram.calls.", "J.")
 
   private val thread = Executors.newSingleThreadExecutor { Thread(it, "erevos-telegram-calls").apply { isDaemon = true } }
   private var loader: ClassLoader? = null
@@ -44,7 +48,7 @@ internal object Calls {
   /** A class loader that takes the names above from its own jar first, all else from the app. */
   private class Own(jar: String, opt: File, libs: String, parent: ClassLoader) : DexClassLoader(jar, opt.absolutePath, libs, parent) {
     override fun loadClass(name: String, resolve: Boolean): Class<*> {
-      if (name == "J" || name.startsWith("J$") || name == "N" || OWN.any { name.startsWith(it) }) {
+      if (OWN.any { name.startsWith(it) }) {
         synchronized(this) {
           return findLoadedClass(name) ?: findClass(name)
         }
