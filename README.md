@@ -116,7 +116,7 @@ its files.
 
 Erevos+ has every feature of Erevos, plus the other networks (Erevos+ is not yet on macOS and Sailfish OS). Open a group to see it line by line, beside Erevos and Erevos Lite.
 
-Of 183 features: Erevos Lite 134, Erevos 167, Erevos+ 181.
+Of 184 features: Erevos Lite 135, Erevos 168, Erevos+ 182.
 
 <details><summary><b>Getting started and contacts</b></summary>
 
@@ -243,6 +243,7 @@ Of 183 features: Erevos Lite 134, Erevos 167, Erevos+ 181.
 | «My network is watched» and «Check my connection» | ✓ | ✓ | ✓ |
 | In SPEED, «typing…» goes straight from phone to phone <sub>The server never sees when you write</sub> | ✓ | ✓ | ✓ |
 | One chat through Tor only | ✓ | ✓ | ✓ |
+| A VPN for Erevos alone: WireGuard from your provider's .conf or QR code, or a SOCKS5 or HTTPS proxy, with «Never without the VPN» <sub>Leaves the phone's own VPN free; calls stay off while it is on; on a computer the proxy; Erevos+: Erevos's own chats; not in the web app</sub> | ✓ | ✓ | ✓ |
 | A warning before your address shows | ✓ | ✓ | ✓ |
 | INVISIBLE for Telegram, Signal, Messenger, Session, Matrix, XMPP too |  |  | ✓ |
 

@@ -16,6 +16,11 @@ and 0.1.15 never came out.
   the VPN yet; they reach their own servers straight, even with Never without the VPN on. The VPN page says so while
   one of them is on, and the guide too. Session, and the pictures Messenger fetches, go through the VPN's door like
   Erevos's own, not yet tried on a phone.
+- **From one browser to another**: the web app's first screen now has **I am moving from another browser or phone**
+  → **Move it here**, so a backup is restored before anything new is made, with no empty Erevos first. The guide has a
+  new part, **In another browser**, for both cases: a browser linked to your phone, and a web app that is your Erevos
+  itself. The iPhone steps in the guide no longer hold a paragraph about linked computers; it is under **Linked
+  devices**, where it belongs.
 - **VPN of the app** (#218): under Settings → Server and networks, Erevos alone goes out through your own VPN
   provider, and the rest of the phone goes on as it was: a WireGuard file or QR code from your provider (Proton VPN,
   Mullvad, your own server), or a SOCKS5 or HTTPS proxy. The servers then see the address of the VPN, not yours.
@@ -99,6 +104,8 @@ and 0.1.15 never came out.
 - **Erevos+: a Telegram call no longer closes the app** (#217): Telegram calls keep their own WebRTC apart
   from Erevos's own calls, and one class of it, the way its Java reaches its native side, still came from the
   other one; so the call ran the wrong WebRTC and the app restarted at once. Now all of it comes from its own.
+- The VPN's door on the phone speaks SOCKS5 too, with its password, on the port it speaks HTTP: for what opens its
+  own connections and knows no HTTP proxy. Nothing in Erevos uses it yet; Erevos+ will, for its other networks.
 - **The computer app of 3.0.0-rc.13**: Linux, Windows and the portable app were not in the release at first, as
   the check that they start still waited for «Get started», which the first start had become «Start from the
   beginning»; they were added to it afterwards, built from a later commit. The portable app on Linux now keeps
