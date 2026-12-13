@@ -13,7 +13,7 @@ import { refreshWidget } from '../modules/erevos-widget';
 
 import { buildColors, resolveScheme, setSystemTones, type Colors, type SystemTones } from './colors';
 import { applyLookShape, clearFonts, ensureClearFonts, ensureStyleFonts, chosenFontsMissing, ensureChosenFonts } from './fonts';
-import { oursInks, theirsInks } from './bubbles';
+import { oursInks, theirsInks, withOwnBubbles } from './bubbles';
 import { clearColors, clearLook } from './clear';
 import { withLook } from './glass';
 import { changeLook, type Look } from './look';
@@ -82,7 +82,7 @@ export function ThemeProvider({ look: kept, onChange, children, phone = false }:
     return {
       look,
       scheme,
-      colors: look.clear ? clearColors(scheme, look.clearStrong) : withLook(buildColors(look.style, scheme, look.palette, look), {
+      colors: look.clear ? clearColors(scheme, look.clearStrong) : withOwnBubbles(withLook(buildColors(look.style, scheme, look.palette, look), {
         look: look.look,
         glassKind: look.glassKind,
         style: look.style,
@@ -90,7 +90,7 @@ export function ThemeProvider({ look: kept, onChange, children, phone = false }:
         palette: look.palette,
         customAccent: look.customAccent,
         wallpaper: shownWallpaper(look),
-      }),
+      }), look),
       setLook: async (patch) => {
         if (patch.style) {
           const n = ++asked.current;
@@ -164,6 +164,14 @@ export function useStyles<T>(make: (colors: Colors) => T): T {
  * A bubble's inks on other networks (theme/bubbles.ts oursInks, theirsInks): every part drawn inside
  * takes the inks that read on that side's tile.
  */
+/**
+ * Their bubble in an Erevos chat in a colour chosen for it (#178): what is drawn inside takes the inks
+ * stepped on that tile (theirsInks), as on other networks; otherwise as it is.
+ */
+export function TheirsChosenInks({ on, children }: { on: boolean; children: ReactNode }) {
+  return on ? <BubbleInks mine={false}>{children}</BubbleInks> : <>{children}</>;
+}
+
 export function BubbleInks({ mine, children }: { mine: boolean; children: ReactNode }) {
   const theme = useTheme();
   // In a Thread (12-12) there is no tile: the words lie on the page, in its own inks.

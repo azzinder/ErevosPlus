@@ -6,14 +6,17 @@
 // or as the People map (lib/people-map.ts), and the chats in Bubbles or as a Thread
 // (components/thread-row.tsx). Each is a pair of cards with a small picture of it; one line under
 // each pair says what the other one is. Not shown in Clear view, which keeps its own list and thread.
+// In a chat's own Appearance, ChatViewHere: Bubbles or Thread for that chat alone, or as the whole
+// app (#209: one chat as a Thread, the rest in Bubbles).
 
-import { Pressable, View } from 'react-native';
+import { Platform, Pressable, View } from 'react-native';
 
+import { wordLines } from '../lib/clear-word';
 import { tap } from '../lib/haptics';
 import { t } from '../lib/i18n';
 import { radius, space, withAlpha, type Colors } from '../theme/colors';
 import { useTheme } from '../theme/context';
-import { type ChatView, type HomeView, type Look } from '../theme/look';
+import { type ChatView, type ChatViewHere as Here, type HomeView, type Look } from '../theme/look';
 import { SectionTitle, Text } from './ui';
 
 type Mini = 'list' | 'map' | 'bubbles' | 'thread';
@@ -80,6 +83,12 @@ function MiniPicture({ kind, colors }: { kind: Mini; colors: Colors }) {
   );
 }
 
+// The web has no adjustsFontSizeToFit (react-native-web cuts the line with «…»): there the card's
+// words are drawn smaller from the start, so the widest line of any language fits a 360 px phone's
+// third of a row (FABLE! φ2, #209). Each line is at most CARD_LINE_MOST letters (checks).
+const WEB = Platform.OS === 'web';
+export const CARD_LINE_MOST = 11;
+
 function ViewCard({ kind, label, on, onPress }: { kind: Mini; label: string; on: boolean; onPress: () => void }) {
   const { colors } = useTheme();
   return (
@@ -107,11 +116,18 @@ function ViewCard({ kind, label, on, onPress }: { kind: Mini; label: string; on:
       <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
         <MiniPicture kind={kind} colors={colors} />
       </View>
-      <Text variant="bodyStrong" style={{ textAlign: 'center' }}>
-        {label}
-      </Text>
+      {/* Three cards to a row on a 360 dp phone leave about 80 px for the words (FABLE! φ2, #209):
+          each line is drawn on its own, split between words, and made smaller until it fits, so
+          «Όπως όλη η εφαρμογή» or «✓ Επιλεγμένο» is never cut in the middle of a word. */}
+      <View>
+        {wordLines(label).map((line, at) => (
+          <Text key={at} variant="bodyStrong" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={WEB ? { textAlign: 'center', fontSize: 13 } : { textAlign: 'center' }}>
+            {line}
+          </Text>
+        ))}
+      </View>
       {on ? (
-        <Text variant="caption" color={colors.accentText} style={{ textAlign: 'center' }}>
+        <Text variant="caption" color={colors.accentText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={WEB ? { textAlign: 'center', fontSize: 11 } : { textAlign: 'center' }}>
           {`✓ ${t('Chosen')}`}
         </Text>
       ) : null}
@@ -147,6 +163,28 @@ export function ViewChoices({ look, setLook }: { look: Look; setLook: (patch: Pa
       </View>
       <Text variant="caption" tone="faint">
         {t('The Thread puts the messages on a line of time: the time at the left, a full dot for yours, an empty one for theirs.')}
+      </Text>
+    </>
+  );
+}
+
+/** In a chat's Appearance: how this chat alone reads (#209), or as the whole app reads its chats (`app`). */
+export function ChatViewHere({ here, app, setHere }: { here: Here; app: ChatView; setHere: (here: Here) => void }) {
+  const choices: { key: Here; kind: ChatView; label: string }[] = [
+    { key: 'app', kind: app, label: t('As the whole app') },
+    { key: 'bubbles', kind: 'bubbles', label: t('Bubbles') },
+    { key: 'thread', kind: 'thread', label: t('Thread') },
+  ];
+  return (
+    <>
+      <SectionTitle title={t('This chat')} />
+      <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', gap: space.sm }}>
+        {choices.map((one) => (
+          <ViewCard key={one.key} kind={one.kind} label={one.label} on={here === one.key} onPress={() => setHere(one.key)} />
+        ))}
+      </View>
+      <Text variant="caption" tone="faint">
+        {t('Bubbles or a Thread for this chat alone; the other chats read as the whole app does.')}
       </Text>
     </>
   );

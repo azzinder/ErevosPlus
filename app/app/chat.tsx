@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
-import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { callChatChanged, lastLines, setCallChat } from '../lib/call-chat';
 import type { SlashCommand } from '../lib/slash-commands';
 import { AppState, BackHandler, Linking, Modal, Platform, Pressable, ScrollView, Share, StyleSheet, View, useWindowDimensions, type ScrollViewInstance } from 'react-native';
@@ -248,7 +248,7 @@ import { onPiece } from '../lib/nostr-pieces';
 import { useNfcShare } from '../lib/nfc-share';
 import { answerInvites, answerTextInvite, contactCard, expireTextInvites, linkInviter, refreshSmsLink, spaceSmsLink, takeInviteAnswer } from '../lib/sms-relay';
 import { inviteId, onTextInviteOffered, parseTextInvite, type TextInvite } from '../lib/text-invite';
-import { carriedFor, markOf, relayFor, ringOffer, sealedTarget, sendSealed, sentMark, setLastSeen, setTellOpen, spaceChats, type SpaceChats } from '../lib/space-chats';
+import { carriedFor, markOf, relayFor, ringOffer, sealedTarget, sendSealed, sentMark, setLastSeen, setTellOpen, spaceChats, spaceChatsNow, type SpaceChats } from '../lib/space-chats';
 import { placeChats, setPlaceLastSeen, setPlaceTellOpen } from '../lib/place-chats';
 import { myNameAt, setMyNameAt } from '../lib/my-name';
 import { answerPlaceGroupCalls, placeGroupsAt } from '../lib/place-groups';
@@ -1145,8 +1145,11 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   const fromHistory = useRef<Set<number>>(new Set());
   const showWhole = (whole: Message[]) => {
     const was = fromHistory.current;
-    fromHistory.current = new Set(whole.map((m) => m.id));
-    setMessages((list) => shownAnew(whole, list, was));
+    setMessages((list) => {
+      const shown = shownAnew(whole, list, was);
+      fromHistory.current = new Set(shown.slice(0, whole.length).map((m) => m.id));
+      return shown;
+    });
   };
   // A message held while the chat opens only to read: its menu opens once the chats are in hand.
   const menuWaiting = useRef<Pick<Message, 'peer' | 'tag' | 'at' | 'mine'> | null>(null);
@@ -1993,6 +1996,28 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   // only its own. The space's own chat takes its messages itself while it is open, so the
   // receiver beside the other screens (lib/receiver.ts) waits meanwhile, and shares its chats;
   // hidden chats that receive while closed do the same with theirs (lib/place-receiver.ts).
+  // The space's chats, when the home screen has them open already (spaceChatsNow): their contacts and
+  // this chat's messages show with the chat's first picture, before its settings are read, as the
+  // held opening below would show them a moment later (#211, rc.13: a moment of «contact e3676a68»
+  // over an empty chat, then the name and the messages, a flicker on every opening). Hidden chats
+  // read their place first, as before.
+  const seeded = useRef<{ open: SpaceChats; kept: Kept[]; ids: Set<number> } | null>(null);
+  useLayoutEffect(() => {
+    if (hiddenKey) return;
+    const open = spaceChatsNow();
+    if (!open) return;
+    const kept = open.history.messages();
+    const firsts = kept.filter((m) => !m.until || m.until > Date.now()).map((m): Message => ({ ...m, until: m.until ?? 0, lasts: m.lasts ?? 0, mark: m.mark ?? 0, id: nextId.current++ }));
+    seeded.current = { open, kept, ids: new Set(firsts.map((m) => m.id)) };
+    fromHistory.current = seeded.current.ids;
+    openingChats.current = open;
+    setEarlyE2E(open.e2e);
+    // The contacts first, so a chat locked with its PIN is never marked read before it asks.
+    setContacts(open.e2e.contacts());
+    setMessages((list) => [...firsts, ...list]);
+    // Once, as the chat opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   useEffect(() => {
     let active = true;
     const { space, key } = currentSpace();
@@ -2071,7 +2096,10 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
         // under way ends (held); what it brought is in them after. So do hidden chats', while a look
         // of the place's receiver ends (placeHeld): it may be sending through Tor, which can take long.
         let early: { kept: Kept[]; ids: Set<number> } | null = null;
-        if (held || placeHeld) {
+        if (seeded.current) {
+          // Shown already as the chat opened (#211).
+          early = { kept: seeded.current.kept, ids: seeded.current.ids };
+        } else if (held || placeHeld) {
           const open = await (hiddenKey ? placeChats(space, pocket, hiddenKey) : spaceChats()).catch(() => null);
           if (!active) return;
           if (open) {

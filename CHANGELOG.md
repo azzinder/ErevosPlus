@@ -10,6 +10,38 @@ and 0.1.15 never came out.
 
 ## Unreleased
 
+### For you
+
+- **A chat's own view**: a chat's Appearance now has **This chat**, with **As the whole app**, **Bubbles** or
+  **Thread**, for that chat alone: one chat can read as a Thread while the others keep their bubbles, and its
+  colours go on following the app's unless something else is changed in its Appearance. The choices
+  that changed the whole app from inside a chat (Easy-read view, the home and chat views, Motion) are back only in
+  the app's own Appearance.
+
+- **Fingerprint or face that the phone refused** (#208): a key for unlocking with a fingerprint or face made before
+  2026-12-11 also asked that the phone be counted as unlocked by a strong way, so after Smart Lock, say, the phone
+  refused it. When that happens, after your password Erevos offers **Renew the key**: one tap, the
+  phone asks for your fingerprint or face once or twice, and the new key works every time; what it opens stays the
+  same. If no new key is made, as when its prompt is closed, the screen says that unlocking this way is off now
+  and where to turn it on again, before Erevos opens.
+  The log for testing says which kind of key was used.
+- **LoRa with no radio near** (#208): a message waiting to go over LoRa is no longer tried, and noted, every minute
+  while no radio is linked; the log says once that it waits for the radio. A radio that has not linked for an hour
+  is then looked for every ten minutes, in the background too, and at once each time Erevos comes to the front or
+  its LoRa screen opens.
+
+- **The colour of your messages and of theirs** (#178): Appearance → Messages has **Colour of your messages** and
+  **Colour of their messages**: Automatic, as the look makes them, or a colour of your own, made lighter or darker
+  only as far as the words need to read on it. A chat with its own look keeps its own.
+
+- **How many are new, on a pinned face** (#210): a face in the row of pinned chats with something new shows how
+  many on its corner, as the Trash does, besides its ring; a muted chat shows none.
+
+- **No flicker as a chat opens** (#211): a chat of yours showed for a moment as «contact» and a number over an
+  empty screen, then its name and messages, and then all its messages blinked at once as a look at the server ended.
+  Now they show with its first picture, from the chats the home screen already has open, and stay in place when
+  that look ends.
+
 ### Under the hood
 
 - **The computer app of 3.0.0-rc.13**: Linux, Windows and the portable app were not in the release at first, as

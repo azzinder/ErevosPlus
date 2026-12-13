@@ -71,6 +71,9 @@ export interface Look {
   barWords: BarWords;
   /** Clear view was offered once on the home screen, for the phone's large letters (components/clear-offer.tsx). */
   clearOffered: boolean;
+  /** The colour of our bubbles and of theirs, chosen in Appearance (#178); '' is as the look makes them. */
+  mineColour: string;
+  theirsColour: string;
   /** Motion effects (#139, lib/motion.ts): cards that rise, sheets that slide, the wallpaper that moves; off
    *  all the same while the phone asks for reduced motion. */
   motion: boolean;
@@ -82,12 +85,21 @@ export interface Look {
   /** A chat's messages in Bubbles, or as a Thread: the time at the left, a line down with a dot for
    *  each message (his card 12-12). Clear view keeps its own thread. */
   chatView: ChatView;
+  /** In a chat's own look: Bubbles or Thread for that chat alone, or 'app' to read as the whole app
+   *  does (#209). The app's own look keeps 'app'. */
+  chatViewHere: ChatViewHere;
+  /** A chat's own look that holds only its Bubbles or Thread (chatViewHere): the rest is the app's as
+   *  it is now, not a copy kept from when it was chosen (#209, FABLE! φ1). Any other change in the
+   *  chat's Appearance makes it a whole look of its own. */
+  viewOnly: boolean;
 }
 
 export type HomeView = 'list' | 'map';
 export const HOME_VIEWS: HomeView[] = ['list', 'map'];
 export type ChatView = 'bubbles' | 'thread';
 export const CHAT_VIEWS: ChatView[] = ['bubbles', 'thread'];
+export type ChatViewHere = 'app' | ChatView;
+export const CHAT_VIEWS_HERE: ChatViewHere[] = ['app', 'bubbles', 'thread'];
 
 export type Wallpaper = 'auto' | 'plain' | 'dots' | 'grid' | 'stripes' | 'stars' | 'bokeh' | 'gradient' | 'photo';
 export const WALLPAPERS: Wallpaper[] = ['auto', 'plain', 'dots', 'grid', 'stripes', 'stars', 'bokeh', 'gradient', 'photo'];
@@ -138,6 +150,8 @@ export const DEFAULT_LOOK: Look = {
   liveWhere: true,
   homeView: 'list',
   chatView: 'bubbles',
+  chatViewHere: 'app',
+  viewOnly: false,
   clear: false,
   clearSize: 'large',
   clearStrong: false,
@@ -149,6 +163,8 @@ export const DEFAULT_LOOK: Look = {
   barColours: 'accent',
   barDesign: 'pill',
   barWords: 'all',
+  mineColour: '',
+  theirsColour: '',
   clearOffered: false,
 };
 
@@ -239,6 +255,8 @@ export function checkedLook(value: unknown): Look {
     liveWhere: o.liveWhere !== false,
     homeView: pick(HOME_VIEWS, o.homeView, 'list'),
     chatView: pick(CHAT_VIEWS, o.chatView, 'bubbles'),
+    chatViewHere: pick(CHAT_VIEWS_HERE, o.chatViewHere, 'app'),
+    viewOnly: o.viewOnly === true,
     clear: o.clear === true,
     clearSize: pick(CLEAR_SIZES, o.clearSize, 'large'),
     clearStrong: o.clearStrong === true,
@@ -251,6 +269,8 @@ export function checkedLook(value: unknown): Look {
     barDesign: pick(BAR_DESIGN_IDS, o.barDesign, 'pill'),
     barWords: pick(BAR_WORD_IDS, o.barWords, 'all'),
     clearOffered: o.clearOffered === true,
+    mineColour: hex(o.mineColour, ''),
+    theirsColour: hex(o.theirsColour, ''),
   };
 }
 
