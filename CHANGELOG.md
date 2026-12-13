@@ -12,6 +12,22 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **The green shield means verified**: in Contacts a green shield now shows only beside a contact you verified in
+  person by the safety number; a contact with just an Erevos chat shows a small chat sign. The contact's card and
+  the chat's header say the same, and the card says how to verify someone not verified yet.
+- **Every chat beside the list on a computer** (#215): an SMS conversation, a group, a Matrix room, an XMPP
+  or a Nostr chat now opens in the pane beside the list, as a contact's chat did, instead of covering the bar
+  at the left; its back arrow closes it.
+- **Calendar files with a day that does not exist**: an event in a .ics file on 30 February, in month 00 or on
+  29 February of a year that is not a leap year is now left out, not moved silently to another day.
+- **The map holds still on a computer** (#214): on a computer the People map could flicker for ever, its faces
+  drawn anew again and again, as the list's scroll bar came and went with the map's size. It now grows only
+  when its room grows by more than a scroll bar.
+- **Panes as wide as you want them**: on a computer, drag the edge between the list and the chat, or between the
+  chat and the details, to make either wider or narrower; the computer keeps it, the arrow keys move a focused
+  edge, and a double click puts it back. The chat between them always keeps its room. The button at the top of
+  the bar at the left makes it icons only, then hides it but for a thin edge, then shows it whole again; the one
+  at the top of the details beside a chat hides them the same way, and a tap on the name brings them back.
 - **More room at the top of home**: a moment after home shows, as the map or as the list, Unread and Ways and the
   pinned faces move up out of sight by themselves, so more of the map or of the chats fits. A pull down brings
   them back; touched before that, or already scrolled past them, home stays as it is. Not in Clear view, nor

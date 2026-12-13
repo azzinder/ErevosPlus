@@ -160,7 +160,7 @@ messages rise in, one you send comes up from the bar, the dots of typing… hop,
 a slow light goes round the microphone, and sheets spring up from below.
 {~On a computer, or a browser window at least 1000 points wide, the bar stands at the left with **Settings** at its foot,
 and a contact's chat opens beside the list instead of over it; from 1280 points wide, the contact's
-**Details** stand beside the chat.}
+**Details** stand beside the chat. Drag the edge between the list and the chat, or between the chat and the details, to make either wider or narrower; the computer keeps it, and a double click on the edge puts it back. The button at the top of the bar makes it icons only, then hides it but for a thin edge, then shows it whole again. The button at the top of the details hides them too, but for a thin edge whose button brings them back; a tap on the name brings them back as well.}{~ Every chat opens there, groups too, and SMS conversations}{+, and the Matrix, XMPP and Nostr chats}{~; its back arrow closes it.}
 
 **The look:** the greeting is large and fades into the accent; once you have given your name, it greets you by your first name. Under it, two tiles side by side: **Unread** with a small lit ring, and **Ways**, a dot for each way out, lit while it works (tap it for the Ways). While you share where you are, a dark pill at the very top says so; tap it to see with whom. Under glass the cards are deep glass, their edges lit from the top left; your messages shine in the accent and theirs are glass. A contact's picture in its details and in a call has a halo of light, which breathes slowly during a call while **Motion effects** are on. On a phone with Android 12 or later the glass is real glass too: what lies behind the bottom bar, the message bar, a chat’s top bar, the home’s cards and a sheet is blurred, as in a browser.
 
@@ -3514,8 +3514,8 @@ password, once you type it.
   it: by a number linked to them in Erevos, by their {=Erevos} ID, or with **Choose from my Erevos chats** on its card, a
   link sealed in the space, never in Android's contacts (**Not this Erevos contact** undoes it). The card then has
   **Message**, **Call** and **Video**, end-to-end encrypted through Erevos instead of the phone company. A chats' contact that no contact is
-  has a card of its own, with the shield, where **Add to contacts** makes one and **Connect to one of my contacts**
-  links it to one you have, whose card then shows it; the **Erevos contacts** chip lists them all. An Erevos contact without a name of its own takes the name of the contact linked to it, as they are linked or
+  has a card of its own, where **Add to contacts** makes one and **Connect to one of my contacts**
+  links it to one you have, whose card then shows it; the **Erevos contacts** chip lists them all. In the list, a green shield beside a contact means you verified them in person by the [safety number](#safety), so it is surely them; a contact with only an Erevos chat shows a small chat sign instead, and its card says how to verify them. An Erevos contact without a name of its own takes the name of the contact linked to it, as they are linked or
   as that contact's card opens; a name you gave it in Erevos stays, and one you emptied comes back from the contact
   then. In hidden chats, these are the hidden chats' own contacts, and their chat opens there.
 - **History:** a contact's card lists {~its latest calls in the phone's call log, its SMS and |}its messages in Erevos,

@@ -166,7 +166,7 @@ salgono, quello che invii arriva dalla barra, i puntini di «sta scrivendo…» 
 si muovono mentre suona, una luce lenta gira intorno al microfono e i pannelli salgono dal basso.
 {~Su un computer, o in una finestra del browser larga almeno 1000 punti, la barra sta a sinistra con **Impostazioni** in
 fondo, e la chat di un contatto si apre accanto alla lista invece che sopra; da 1280 punti di larghezza, i **Dettagli** del contatto
-stanno accanto alla chat.}
+stanno accanto alla chat. Trascina il bordo tra la lista e la chat, o tra la chat e i dettagli, per allargarne o restringerne uno; il computer lo tiene, e un doppio clic sul bordo lo rimette. Il pulsante in cima alla barra la lascia con le sole icone, poi la nasconde tranne un bordo sottile, poi la mostra di nuovo intera. Il pulsante in cima ai dettagli nasconde anche loro tranne un bordo sottile, il cui pulsante li riporta; anche toccare il nome li riporta.}{~ Lì si apre ogni chat, anche gruppi, e SMS}{+, e le chat Matrix, XMPP e Nostr}{~; la sua freccia indietro la chiude.}
 
 **L’aspetto:** il saluto è grande e sfuma nel colore d’accento; se hai dato il tuo nome, ti saluta per nome. Sotto, due riquadri affiancati: **Non letti** con un piccolo anello luminoso e **Vie**, un punto per ogni via verso l’esterno, acceso finché funziona (toccalo per le Vie). Finché condividi dove sei, una pillola scura in cima lo dice; toccala per vedere con chi. Con il vetro, le schede sono vetro profondo, con i bordi illuminati dall’alto a sinistra; i tuoi messaggi brillano nell’accento e quelli degli altri sono di vetro. La foto di un contatto nei suoi dettagli e in una chiamata ha un alone di luce, che respira piano durante la chiamata finché gli **Effetti di movimento** sono attivi. Su un telefono con Android 12 o successivo il vetro è vetro vero: ciò che sta dietro la barra in basso, la barra del messaggio, la barra in alto di una chat, le schede della schermata principale e un foglio si sfoca, come in un browser.
 
@@ -3793,8 +3793,8 @@ blocco di Erevos: con una password, appena l’hai inserita.
   Erevos** sulla sua scheda, un collegamento sigillato nello spazio, mai nei contatti di Android (**Non è questo
   contatto Erevos** lo annulla). La scheda ha allora **Messaggio**, **Chiama** e **Video**, crittografati end-to-end
   tramite Erevos invece che tramite l’operatore telefonico. Un contatto delle chat che non è nessun contatto
-  ha una sua scheda, con lo scudo, dove **Aggiungi ai contatti** ne crea uno e **Collega a uno dei miei contatti** lo
-  collega a uno che hai, la cui scheda allora lo mostra; l’etichetta **Contatti Erevos** li elenca tutti. Un contatto
+  ha una sua scheda, dove **Aggiungi ai contatti** ne crea uno e **Collega a uno dei miei contatti** lo
+  collega a uno che hai, la cui scheda allora lo mostra; l’etichetta **Contatti Erevos** li elenca tutti. Nell’elenco, uno scudo verde accanto a un contatto vuol dire che l’hai verificato di persona con il [codice di sicurezza](#safety), quindi è sicuramente quella persona; un contatto con solo una chat Erevos mostra invece un piccolo segno di chat, e la sua scheda dice come verificarlo. Un contatto
   Erevos senza un nome suo prende il nome del contatto collegato a lui, quando vengono collegati o
   quando si apre la scheda di quel contatto; un nome che gli hai dato in Erevos resta, e uno che hai svuotato torna dal
   contatto in quel momento. Nelle chat nascoste, questi sono i contatti delle chat nascoste stesse, e la loro chat si

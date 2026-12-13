@@ -16,7 +16,7 @@ import { FolderChips, FolderEdit } from '../components/chat-folders';
 import { canNotifyChats } from '../components/chat-notify-sheet';
 import { Rise } from '../components/rise';
 import { shutSwipedRow, SwipeRow } from '../components/swipe-row';
-import { ChatRow, MyselfRow, openRow } from '../components/chat-row';
+import { ChatRow, MyselfRow, openRow, rowHref } from '../components/chat-row';
 import { OutingRows, useOutingsShown } from '../components/outing-row';
 import { NewSmsSheet } from '../components/new-sms-sheet';
 import { FirstHome, NoPlaceCard } from '../components/first-home';
@@ -31,11 +31,19 @@ import { usePublicFeed } from '../components/public-feed';
 import { useBackdropSpec } from '../components/backdrop';
 import { BottomBar, useBarRoom, SideRail } from '../components/bottom-bar';
 import { ChatView } from './chat';
+import GroupScreen from './group';
+import MatrixChatScreen from './matrix-chat';
+import NostrChatScreen from './nostr-chat';
+import SmsScreen from './sms';
+import XmppChatScreen from './xmpp-chat';
+import { paneChatOf, paneRouteOf, PaneRouteProvider, type PaneRoute } from '../lib/pane-route';
 import { ClearHomeTop, ClearProblemCard, ClearRowButton } from '../components/clear-home';
 import { clearProblem, inTimeBands, type TimeBand } from '../lib/clear-home';
 import { GradientWords, LiveIsland, PinnedFaces, SummaryCards, type FacesEnd } from '../components/home-top';
 import { LockSign, ShortcutTile } from '../components/shortcut-tile';
-import { FABS_NAMED_WIDTH, SIDE_FAB_ICON, SPLIT_WIDTH, listWidth } from '../lib/bottom-bar';
+import { FABS_NAMED_WIDTH, PANEL_WIDTH, SIDE_FAB_ICON, SPLIT_WIDTH, listWidth } from '../lib/bottom-bar';
+import { detailsRoomOf, paneWidth, RAIL_WIDTHS, setPaneWidth, useDetailsHidden, usePaneWidth, useRailShape } from '../lib/pane-widths';
+import { PaneEdge } from '../components/pane-edge';
 import { greeting, splitPinned } from '../lib/home-summary';
 import { ListSection, Services, type Service } from '../components/services';
 import { SmsActions, type SmsTarget } from '../components/sms-actions';
@@ -367,11 +375,46 @@ function Home() {
   // A wide screen, the computer's or a browser's (#139 Δ3): the bar stands at the left, the list
   // beside it, and a chat opens in the pane beside the list instead of a screen of its own.
   const split = Platform.OS === 'web' && windowWidth >= SPLIT_WIDTH;
-  const [paneContact, setPaneContact] = useState<string | null>(null);
-  /** On a wide screen, a contact's chat opens in the pane; anything else as its own screen. */
+  // The list's width beside the chat, moved by its edge and kept on this computer (lib/pane-widths.ts).
+  const keptList = usePaneWidth('list');
+  const keptDetails = usePaneWidth('details');
+  const detailsHidden = useDetailsHidden();
+  const detailsRoom = windowWidth >= PANEL_WIDTH ? detailsRoomOf(detailsHidden, keptDetails) : 0;
+  const railRoom = RAIL_WIDTHS[useRailShape()];
+  const shownListWidth = paneWidth(keptList ?? listWidth(windowWidth), windowWidth, detailsRoom, railRoom);
+  // A contact's chat in the pane, with a number to link to them when one opened it so (app/sms.tsx).
+  const [paneContact, setPaneContact] = useState<{ contact: string; phone?: string } | null>(null);
+  // Any other chat in the pane (#215): an SMS conversation, a group, a Matrix room, an XMPP or Nostr chat.
+  const [paneRoute, setPaneRoute] = useState<PaneRoute | null>(null);
+  /** On a wide screen, a chat of any kind opens in the pane; an invitation, or anything else, as its own screen. */
   const openOf = (row: InboxRow): (() => void) | undefined => {
-    if (!split || row.sms || row.network || row.identity.startsWith('group:') || !/^[0-9a-f]{64}$/.test(row.identity)) return undefined;
-    return () => setPaneContact(row.identity);
+    if (!split || row.invited) return undefined;
+    if (!row.sms && !row.network && /^[0-9a-f]{64}$/.test(row.identity)) {
+      return () => {
+        setPaneRoute(null);
+        setPaneContact({ contact: row.identity });
+      };
+    }
+    const route = paneRouteOf(rowHref(row));
+    if (!route) return undefined;
+    return () => {
+      setPaneContact(null);
+      setPaneRoute(route);
+    };
+  };
+  /** From a chat in the pane, another in its place (FABLE! φ1 on #215): a contact's, or any for the pane; false for one that is not. */
+  const openInPane = (href: string): boolean => {
+    const chat = paneChatOf(href);
+    if (chat) {
+      setPaneRoute(null);
+      setPaneContact(chat);
+      return true;
+    }
+    const route = paneRouteOf(href);
+    if (!route) return false;
+    setPaneContact(null);
+    setPaneRoute(route);
+    return true;
   };
   // A row marked not read by hand (#145) loses its mark as it is opened from the list.
   const openMarked = (row: InboxRow): (() => void) | undefined => {
@@ -1382,6 +1425,7 @@ function Home() {
             rows={faces}
             online={allOnline}
             myself={erevosOn && notes !== null}
+            onOpen={openMarked}
             onLong={(row) => (row.sms ? setTarget({ address: row.sms, name: shownName(row), at: row.at, folder: 'list' }) : setChatTarget(row))}
             ends={clear ? [] : folderEnds}
           />
@@ -1424,7 +1468,7 @@ function Home() {
   return (
     <View style={styles.split}>
     {split ? <SideRail current="messages" unread={tabUnread(allRows ?? [], 'all')} /> : null}
-    <View style={split ? [styles.splitList, { width: listWidth(windowWidth) }] : styles.splitWhole}>
+    <View style={split ? [styles.splitList, { width: shownListWidth }] : styles.splitWhole}>
     <KeyboardPaddedView inset={insets.bottom} style={styles.container}>
       {walled && moving ? <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: colors.background, opacity: veil }]} /> : null}
       {/* A swipe to the side goes to the chip beside (All messages, SMS, Erevos, Matrix, XMPP, Public, Nostr), on the rows too:
@@ -1505,7 +1549,7 @@ function Home() {
             ) : isPublicItem(item) ? (
               feed.render(item)
             ) : item.sms ? (
-              <ChatRow row={item} now={now} onLong={() => setTarget({ address: item.sms, name: shownName(item), at: item.at, folder: archiveOn ? 'archived' : 'list' })} />
+              <ChatRow row={item} now={now} onOpen={openOf(item)} onLong={() => setTarget({ address: item.sms, name: shownName(item), at: item.at, folder: archiveOn ? 'archived' : 'list' })} />
             ) : item.invited || item.locked || !listPlace ? (
               // An invitation is answered on its own screen.
               <ChatRow row={item} now={now} online={allOnline.has(item.identity)} onLong={item.invited ? undefined : () => setChatTarget(item)} onOpen={item.invited ? undefined : openOf(item)} />
@@ -1884,11 +1928,16 @@ function Home() {
         </Pressable>
       </Sheet>
     </KeyboardPaddedView>
+    {split ? <PaneEdge side="left" width={shownListWidth} onWidth={(width) => setPaneWidth('list', paneWidth(width, windowWidth, detailsRoom, railRoom))} onReset={() => setPaneWidth('list', null)} /> : null}
     </View>
     {split ? (
       <View style={styles.pane}>
         {paneContact ? (
-          <ChatView key={paneContact} params={{ contact: paneContact }} onClose={() => setPaneContact(null)} />
+          <ChatView key={paneContact.contact} params={paneContact} onClose={() => setPaneContact(null)} />
+        ) : paneRoute ? (
+          <PaneRouteProvider key={`${paneRoute.path}?${new URLSearchParams(paneRoute.params).toString()}`} value={{ params: paneRoute.params, close: () => setPaneRoute(null), open: openInPane }}>
+            <PaneScreen path={paneRoute.path} />
+          </PaneRouteProvider>
         ) : (
           <View style={styles.paneEmpty}>
             <ChatsIcon color={colors.textFaint} size={40} />
@@ -1899,6 +1948,16 @@ function Home() {
     ) : null}
     </View>
   );
+}
+
+/** The screen of a chat that is not a contact's, in the pane (#215). */
+function PaneScreen({ path }: { path: string }) {
+  if (path === '/sms') return <SmsScreen />;
+  if (path === '/group') return <GroupScreen />;
+  if (path === '/matrix-chat') return <MatrixChatScreen />;
+  if (path === '/xmpp-chat') return <XmppChatScreen />;
+  if (path === '/nostr-chat') return <NostrChatScreen />;
+  return null;
 }
 
 function IconButton({ label, onPress, children }: { label: string; onPress: () => void; children: React.ReactNode }) {

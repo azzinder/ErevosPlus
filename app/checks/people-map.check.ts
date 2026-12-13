@@ -229,3 +229,118 @@ test('home: Unread, the Ways and the pinned faces move up out of sight a moment 
   assert.match(home, /paddingBottom: insets\.bottom \+ barRoom \+ 120 \}, topRoom\]/);
   assert.match(home, /onLayout=\{\(event\) => setTopEnds\(Math\.round\(event\.nativeEvent\.layout\.y \+ event\.nativeEvent\.layout\.height\)\)\}/);
 });
+
+test('#214: a scroll bar coming and going on a computer does not make the map flicker', async () => {
+  const { mapSide, mapHeight, GROW_AFTER } = await import('../lib/people-map');
+  // The loop of his video: the list is too tall with the map at full width, so a bar of 15 comes;
+  // without the bar it is short enough, so the bar goes. The map must settle, not swing.
+  const pane = 400;
+  const bar = 15;
+  const view = 900;
+  const above = 380;
+  let side = 0;
+  let width = pane;
+  const sides: number[] = [];
+  for (let i = 0; i < 12; i++) {
+    side = mapSide(side, width);
+    sides.push(side);
+    const tall = above + mapHeight(side) + 120 > view + 8; // taller than the pane by a little, at full width only
+    width = tall ? pane - bar : pane;
+  }
+  assert.equal(new Set(sides.slice(4)).size, 1, sides.join(' '));
+  assert.ok(sides.includes(pane - bar), 'the bar did come once'); // else the case above would prove nothing
+  // A real change of the window still reaches it, both ways.
+  assert.equal(mapSide(380, 380 + GROW_AFTER + 1), 380 + GROW_AFTER + 1);
+  assert.equal(mapSide(380, 300), 300);
+  assert.match(read('components/people-map.tsx'), /setSide\(\(was\) => mapSide\(was, width\)\)/);
+});
+
+test('panes on a computer: their edges make them wider or narrower, the chat keeps its room (his word 12-13)', async () => {
+  const { paneWidth, PANE_LEAST, CHAT_LEAST, RAIL_ROOM, DETAILS_MOST } = await import('../lib/pane-widths');
+  for (const window of [1000, 1280, 1440, 1920, 3840]) {
+    for (const wanted of [0, 200, 320, 500, 900, 5000]) {
+      const list = paneWidth(wanted, window, 0, RAIL_ROOM);
+      assert.ok(list >= PANE_LEAST);
+      if (window - RAIL_ROOM - CHAT_LEAST >= PANE_LEAST) assert.ok(window - RAIL_ROOM - list >= CHAT_LEAST, `${window} ${wanted}`);
+      const details = paneWidth(wanted, window, list, RAIL_ROOM, DETAILS_MOST);
+      assert.ok(details <= Math.max(PANE_LEAST, DETAILS_MOST));
+    }
+  }
+  // Not moved: as before.
+  assert.equal(paneWidth(320, 1000, 0, RAIL_ROOM), 320);
+  assert.equal(paneWidth(340, 1440, 400, RAIL_ROOM, DETAILS_MOST), 340);
+  const home = read('app/index.tsx');
+  assert.match(home, /<PaneEdge side="left" width=\{shownListWidth\}/);
+  assert.match(read('app/chat.tsx'), /<PaneEdge side="right" width=\{shownDetailsWidth\}/);
+  // Only on a computer or a browser; kept as a width alone, never a name.
+  const edge = read('components/pane-edge.tsx');
+  assert.match(edge, /if \(Platform\.OS !== 'web'\) return null;/);
+  assert.match(read('lib/pane-widths.ts'), /localStorage\?\.setItem\(KEY\[key\], String\(Math\.round\(width\)\)\)/);
+});
+
+test('the bar at the left on a computer: whole, icons only, hidden, whole again (his card 12-13)', async () => {
+  const { nextRail, RAIL_WIDTHS } = await import('../lib/pane-widths');
+  assert.equal(nextRail('whole'), 'signs');
+  assert.equal(nextRail('signs'), 'hidden');
+  assert.equal(nextRail('hidden'), 'whole');
+  assert.ok(RAIL_WIDTHS.whole > RAIL_WIDTHS.signs && RAIL_WIDTHS.signs > RAIL_WIDTHS.hidden && RAIL_WIDTHS.hidden >= 12);
+  const rail = read('components/bottom-bar.tsx');
+  // Hidden, its button stays, to bring it back; with icons only, the names stay for a screen reader.
+  assert.match(rail, /if \(shape === 'hidden'\) \{\s*return \(\s*<View[^>]*>\s*\{turn\}/);
+  assert.match(rail, /\{signsOnly \? null : \(/);
+  assert.match(rail, /accessibilityLabel=\{badge > 0 \? `\$\{label\}, \$\{badge\}` : label\}/);
+  // The panes leave the rail's room as it is now.
+  assert.match(read('app/index.tsx'), /const railRoom = RAIL_WIDTHS\[useRailShape\(\)\];/);
+  assert.match(read('app/chat.tsx'), /const railRoom = RAIL_WIDTHS\[useRailShape\(\)\];/);
+});
+
+test('the details beside a chat on a computer hide too, but for a thin edge that brings them back (his word 12-13)', async () => {
+  const { detailsRoomOf, DETAILS_HIDDEN_WIDTH, DETAILS_WIDTH, RAIL_WIDTHS } = await import('../lib/pane-widths');
+  assert.equal(DETAILS_HIDDEN_WIDTH, RAIL_WIDTHS.hidden);
+  assert.equal(detailsRoomOf(true, 500), DETAILS_HIDDEN_WIDTH);
+  assert.equal(detailsRoomOf(false, 500), 500);
+  assert.equal(detailsRoomOf(false, undefined), DETAILS_WIDTH);
+  const chat = read('app/chat.tsx');
+  assert.match(chat, /\{panel && detailsHidden \? \(/);
+  assert.match(chat, /onPress=\{\(\) => setDetailsHidden\(false\)\} accessibilityRole="button" accessibilityLabel=\{t\('Show the details'\)\}/);
+  assert.match(chat, /onPress=\{\(\) => setDetailsHidden\(true\)\} accessibilityRole="button" accessibilityLabel=\{t\('Hide the details'\)\}/);
+  // A tap on the name or on Details brings them back, never the sheet over the chat.
+  assert.match(chat, /setDetails\(false\);\s*if \(detailsHidden\) setDetailsHidden\(false\);/);
+  // The list leaves only the thin edge for them while hidden.
+  assert.match(read('app/index.tsx'), /detailsRoomOf\(detailsHidden, keptDetails\)/);
+  assert.match(read('lib/pane-widths.ts'), /const DETAILS_KEY = 'erevos\.pane\.detailsHidden';/);
+});
+
+test('#215: on a computer every chat opens in the pane beside the list, and back closes it there', async () => {
+  const { paneRouteOf } = await import('../lib/pane-paths');
+  assert.deepEqual(paneRouteOf('/matrix-chat?room=%21a%3Ab.c&hidden=1'), { path: '/matrix-chat', params: { room: '!a:b.c', hidden: '1' } });
+  assert.deepEqual(paneRouteOf('/sms?to=%2B30690'), { path: '/sms', params: { to: '+30690' } });
+  assert.deepEqual(paneRouteOf('/group?id=abc'), { path: '/group', params: { id: 'abc' } });
+  assert.equal(paneRouteOf('/matrix'), null); // an invitation keeps its own screen
+  const home = read('app/index.tsx');
+  assert.match(home, /if \(!split \|\| row\.invited\) return undefined;/);
+  assert.match(home, /const route = paneRouteOf\(rowHref\(row\)\);/);
+  assert.match(home, /onOpen=\{openOf\(item\)\} onLong=\{\(\) => setTarget/); // the SMS rows too
+  assert.match(home, /onOpen=\{openMarked\}/); // the pinned faces too
+  // Each screen reads what it shows from the pane, and its back closes the pane.
+  for (const file of ['app/sms.tsx', 'app/matrix-chat.tsx', 'app/xmpp-chat.tsx', 'app/nostr-chat.tsx', 'app/group.tsx']) {
+    const screen = read(file);
+    assert.match(screen, /useScreenParams</, file);
+    assert.doesNotMatch(screen, /router\.back\(\)|useLocalSearchParams/, file);
+  }
+  // No bare way out of the home either (FABLE! φ1): neither these screens nor what they are drawn
+  // with replace the screen or go back by the router; a contact's chat opens in the pane instead.
+  for (const file of ['app/sms.tsx', 'app/matrix-chat.tsx', 'app/xmpp-chat.tsx', 'app/nostr-chat.tsx', 'app/group.tsx', 'components/sms-own.tsx', 'components/chat-look.tsx']) {
+    assert.doesNotMatch(read(file), /router\.(back|replace|canGoBack|dismiss)\(/, file);
+  }
+  const { paneChatOf } = await import('../lib/pane-paths');
+  const id = 'a'.repeat(64);
+  assert.deepEqual(paneChatOf(`/chat?contact=${id}`), { contact: id });
+  assert.deepEqual(paneChatOf(`/chat?contact=${id}&phone=%2B30690`), { contact: id, phone: '+30690' });
+  assert.equal(paneChatOf('/chat?contact=nothex'), null);
+  assert.equal(paneChatOf(`/sms?contact=${id}`), null);
+  assert.match(home, /value=\{\{ params: paneRoute\.params, close: \(\) => setPaneRoute\(null\), open: openInPane \}\}/);
+  assert.match(home, /<ChatView key=\{paneContact\.contact\} params=\{paneContact\}/);
+  assert.match(read('lib/pane-route.ts'), /if \(!pane\) router\.replace\(href[^\n]*\n\s+else if \(!pane\.open\(href\)\) router\.push\(href/);
+  assert.match(read('components/chat-look.tsx'), /\{header && !paneClose \? <HeaderInLook \/> : null\}/);
+});

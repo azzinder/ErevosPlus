@@ -168,7 +168,7 @@ suben, el que envías llega desde la barra, los puntos de «escribiendo…» sal
 mueven mientras suena, una luz lenta gira alrededor del micrófono y las hojas suben desde abajo.
 {~En un ordenador, o en una ventana del navegador de al menos 1000 puntos de ancho, la barra queda a la izquierda con
 **Ajustes** al pie, y el chat de un contacto se abre junto a la lista en lugar de encima; desde 1280 puntos de ancho, los **Detalles** del
-contacto quedan junto al chat.}
+contacto quedan junto al chat. Arrastra el borde entre la lista y el chat, o entre el chat y los detalles, para hacer uno más ancho o más estrecho; el ordenador lo guarda, y un doble clic en el borde lo devuelve. El botón arriba de la barra la deja solo con iconos, luego la oculta salvo un borde fino, y luego la muestra entera otra vez. El botón arriba de los detalles también los oculta salvo un borde fino, cuyo botón los devuelve; tocar el nombre también los devuelve.}{~ Ahí se abre cada chat, también grupos, y SMS}{+, y los chats de Matrix, XMPP y Nostr}{~; su flecha atrás lo cierra.}
 
 **El aspecto:** el saludo es grande y se funde con el color de acento; si has dado tu nombre, te saluda por tu nombre de pila. Debajo, dos mosaicos lado a lado: **Sin leer** con un pequeño anillo iluminado y **Caminos**, un punto por cada camino de salida, iluminado mientras funciona (tócalo para ver los Caminos). Mientras compartes dónde estás, una píldora oscura arriba del todo lo dice; tócala para ver con quién. Con cristal, las tarjetas son cristal profundo, con los bordes iluminados desde arriba a la izquierda; tus mensajes brillan en el acento y los de los demás son de cristal. La foto de un contacto en sus detalles y en una llamada tiene un halo de luz, que respira despacio durante la llamada mientras los **Efectos de movimiento** están activados. En un teléfono con Android 12 o posterior el cristal es cristal de verdad: lo que hay detrás de la barra inferior, la barra de mensaje, la barra superior de un chat, las tarjetas del inicio y una hoja se desenfoca, como en un navegador.
 
@@ -3782,8 +3782,8 @@ los abre tras el bloqueo de Erevos: con contraseña, en cuanto la escribes.
   de Erevos** en su ficha, un vínculo sellado en el espacio, nunca en los contactos de Android (**No es este contacto de
   Erevos** lo deshace). La ficha tiene entonces **Mensaje**, **Llamar** y **Vídeo**, cifrados de extremo a extremo por
   Erevos en lugar de por la compañía telefónica. Un contacto de los chats que no es ningún contacto tiene una ficha
-  propia, con el escudo, donde **Añadir a contactos** crea uno y **Vincular a uno de mis contactos** lo vincula a uno
-  que tienes, cuya ficha lo muestra entonces; el chip **Contactos de Erevos** los lista todos. Un contacto de Erevos sin
+  propia, donde **Añadir a contactos** crea uno y **Vincular a uno de mis contactos** lo vincula a uno
+  que tienes, cuya ficha lo muestra entonces; el chip **Contactos de Erevos** los lista todos. En la lista, un escudo verde junto a un contacto significa que lo verificaste en persona con el [número de seguridad](#safety), así que seguro que es esa persona; un contacto con solo un chat de Erevos muestra en su lugar un pequeño signo de chat, y su ficha dice cómo verificarlo. Un contacto de Erevos sin
   nombre propio toma el nombre del contacto vinculado a él, al vincularse o al abrirse la ficha de ese contacto; un
   nombre que le diste en Erevos se queda, y uno que vaciaste vuelve del contacto entonces. En los chats ocultos, estos
   son los propios contactos de los chats ocultos, y su chat se abre ahí.
