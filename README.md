@@ -60,7 +60,7 @@ the move, the other brings it in at its first start ([Moving between them](docs/
 
 | | |
 |---|---|
-| **Erevos, all of it** | A private digital safe and a private way to talk: chats and calls with no phone number, email or account, SPEED, ANONYMOUS or INVISIBLE, nearby with no internet, hidden spaces, a panic button, your own server, the encrypted Collection with its camera and Cards, your own Immich, and the phone, SMS and contacts apps. |
+| **Erevos, all of it** | A private digital safe and a private way to talk: chats and calls with no phone number, email or account, contacts added by touching two phones (NFC), SPEED, ANONYMOUS or INVISIBLE, nearby with no internet and over LoRa radios, outings with offline maps, hidden spaces, a panic button, your own server, the encrypted Collection with its camera and Cards, your own Immich, My devices, ready-made looks and Easy-read view, and the phone, SMS and contacts apps. |
 | **Telegram** | Your own account, through TDLib, Telegram's own library. |
 | **Messenger** | Your Facebook Messenger chats. |
 | **Signal** | Your Signal account, linked to your phone's Signal or registered in Erevos+, with calls. |
@@ -116,7 +116,7 @@ its files.
 
 Erevos+ has every feature of Erevos, plus the other networks (Erevos+ is not yet on macOS and Sailfish OS). Open a group to see it line by line, beside Erevos and Erevos Lite.
 
-Of 177 features: Erevos Lite 129, Erevos 161, Erevos+ 175.
+Of 183 features: Erevos Lite 134, Erevos 167, Erevos+ 181.
 
 <details><summary><b>Getting started and contacts</b></summary>
 
@@ -136,6 +136,8 @@ Of 177 features: Erevos Lite 129, Erevos 161, Erevos+ 175.
 | Safety number and «Checked in person» | ✓ | ✓ | ✓ |
 | Introduce two contacts to each other | ✓ | ✓ | ✓ |
 | The name others see, per space | ✓ | ✓ | ✓ |
+| Touch two phones to add each other, verified at once (NFC) <sub>Android; a QR code on iPhone and computers</sub> | ✓ | ✓ | ✓ |
+| A green shield only for contacts verified in person | ✓ | ✓ | ✓ |
 
 </details>
 
@@ -178,6 +180,8 @@ Of 177 features: Erevos Lite 129, Erevos 161, Erevos+ 175.
 | Share from other apps into Erevos | ✓ | ✓ | ✓ |
 | Import chats from WhatsApp, Telegram, Viber | ✓ | ✓ | ✓ |
 | Stuck chats start again by themselves | ✓ | ✓ | ✓ |
+| Each chat its own view: bubbles or a thread, with its own colours | ✓ | ✓ | ✓ |
+| The colour of your messages and of theirs: automatic or your own | ✓ | ✓ | ✓ |
 
 </details>
 
@@ -383,6 +387,8 @@ Of 177 features: Erevos Lite 129, Erevos 161, Erevos+ 175.
 | Easy-read view: large letters, strong colours, no motion | ✓ | ✓ | ✓ |
 | Widget and unread count on the icon | ✓ | ✓ | ✓ |
 | Starts as soon as the phone does, with battery options | ✓ | ✓ | ✓ |
+| My devices: this phone and each linked device on its own card, with what goes to it | ✓ | ✓ | ✓ |
+| On a computer: every chat beside the list, panes as wide as you want |  | ✓ | ✓ |
 
 </details>
 
