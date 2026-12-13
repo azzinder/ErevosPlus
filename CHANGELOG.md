@@ -12,6 +12,9 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Erevos+: photos in Telegram, Signal, Session and Messenger chats no longer flash as a chat opens** (#222):
+  while one comes it is a quiet box of its own size, with no name, buttons or «Through Tor…» that went by, and
+  the bubble no longer jumps to the photo's height.
 - **Erevos+ and the VPN of the app** (#218): Telegram, Signal, Session and Messenger, Facebook with it, go through
   the VPN too, by its door on the phone, and an account of theirs set to go through Tor goes by Tor, which itself
   goes through the VPN; with Never without the VPN they wait while it is down. Calls on Signal go through it too, by Signal's own call servers alone, each reached

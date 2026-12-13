@@ -6,6 +6,7 @@
 // among those on, its chats draw the latest messages first, and its engines are noted without a
 // word of what they hold. R8 keeps its engines whole, and lyrebird stays compressed in its APK.
 // Its network chats draw their bubbles as tiles, with the tiles' inks.
+// Their photos come as a quiet box of their size, without words, until drawn (#222).
 // Run with: npm run check
 /// <reference types="node" />
 import assert from 'node:assert/strict';
@@ -261,4 +262,15 @@ test('#215 the Telegram, Signal, Session and Messenger chats open in the compute
   // A person tapped in a Telegram group opens over the group on a phone, so back comes back to it;
   // only in the pane does it take the group's place.
   assert.match(read('app/telegram-chat.tsx'), /if \(inPane\) go\(`\/telegram-chat\?\$\{new URLSearchParams\(params\)\.toString\(\)\}`\);\n\s+else router\.push\(\{ pathname: '\/telegram-chat', params \}\);/);
+});
+
+test('#222 a photo in a network chat comes as a quiet box of its size, with no words that flash by', () => {
+  const file = read('components/network-file.tsx');
+  // Telegram's (and Matrix's, XMPP's) photo fetched by itself: no name, buttons or «Fetching…» while it comes.
+  assert.match(file, /if \(auto && image && !bytes && !note\) return <View style=\{\{ width: 240, height: 240 \/ ratio, borderRadius: radius\.sm, backgroundColor: quiet \}\} accessibilityLabel=\{t\('Photo'\)\} \/>;/);
+  const msg = read('components/msg-chat.tsx');
+  // Signal's, Session's and Messenger's: no «Through Tor…», and the box behind the photo until it is drawn.
+  assert.doesNotMatch(msg, /t\('Through Tor…'\)/);
+  assert.match(msg, /if \(!uri\) return <View style=\{\{ width: 220, height, borderRadius: 8, backgroundColor: quiet \}\} accessibilityLabel=\{label\} \/>;/);
+  assert.match(msg, /style=\{\{ width: 220, height, borderRadius: 8, backgroundColor: quiet \}\} resizeMode="cover"/);
 });

@@ -14,7 +14,8 @@ import { CAN_OPEN_FILE, openFileWith } from '../lib/open-with';
 import { saveBytes } from '../lib/save-file';
 import { voiceDuration } from '../lib/voice';
 import { soundLength } from '../lib/xmpp-voice';
-import { radius, space } from '../theme/colors';
+import { radius, space, withAlpha } from '../theme/colors';
+import { useColors } from '../theme/context';
 import { OpenPhoto } from './attachment';
 import { ContactFile } from './network-carry';
 import { Button, Row, Text } from './ui';
@@ -65,6 +66,7 @@ function FileShown({ name, type, size, dim, duration, fetch, onMenu, onDuration,
   const stop = useRef<(() => void) | null>(null);
   const here = useRef(true);
   const image = type.startsWith('image/');
+  const colors = useColors();
   const sound = type.startsWith('audio/');
   useEffect(
     () => () => {
@@ -152,6 +154,11 @@ function FileShown({ name, type, size, dim, duration, fetch, onMenu, onDuration,
   const [w, h] = (dim ?? '').split('x').map(Number);
   const ratio = w && h ? w / h : 4 / 3;
   const uri = useMemo(() => (image && bytes ? `data:${type};base64,${toBase64(bytes)}` : null), [image, type, bytes]);
+  // A photo fetched by itself shows, while it comes, as a quiet box of its own size, with no name,
+  // buttons or words: they flashed by, and the bubble jumped to the photo's height, as a chat
+  // opened (#222). If it cannot be fetched, the name, the buttons and why come back.
+  const quiet = withAlpha(colors.text, 0.08);
+  if (auto && image && !bytes && !note) return <View style={{ width: 240, height: 240 / ratio, borderRadius: radius.sm, backgroundColor: quiet }} accessibilityLabel={t('Photo')} />;
   return (
     <View style={{ gap: space.xs }}>
       {uri && bytes ? (

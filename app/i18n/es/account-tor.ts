@@ -17,7 +17,6 @@ export const accountTorText: Record<string, string> = {
   "This phone cannot show Signal’s captcha through Tor, and with Tor on it is never shown straight. Turn Tor for this Signal account off to register, or link to Signal on another phone.": "Este teléfono no puede mostrar el captcha de Signal por Tor, y con Tor activado nunca se muestra directo. Desactiva Tor para esta cuenta de Signal para registrarte, o vincúlala con Signal en otro teléfono.",
   "This phone cannot show Messenger’s sign-in page through Tor, and with Tor on it is never shown straight. Turn Tor for Messenger off to sign in, and on again after.": "Este teléfono no puede mostrar la página de inicio de sesión de Messenger por Tor, y con Tor activado nunca se muestra directa. Desactiva Tor para Messenger para iniciar sesión, y actívalo de nuevo después.",
   "Meta may ask to confirm, or lock for a while, an account that signs in through Tor.": "Meta puede pedir confirmación, o bloquear un tiempo, una cuenta que inicia sesión por Tor.",
-  "Through Tor…": "Por Tor…",
   "Account through Tor": "Cuenta por Tor",
   "The whole Messenger account then goes through Tor, not only this chat. Meta may ask to confirm, or lock for a while, an account that comes through Tor.": "Entonces toda la cuenta de Messenger va por Tor, no solo este chat. Meta puede pedir confirmación, o bloquear un tiempo, una cuenta que llega por Tor.",
   "Not through Tor.": "No por Tor.",

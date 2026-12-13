@@ -54,7 +54,7 @@ import { voiceNamed } from '../lib/group-media';
 import { CAN_TAKE_PHOTOS, pickPhoto } from '../lib/pick-photo';
 import { currentSpace } from '../lock/keys';
 import { openOwnSticker, type OwnSticker, type StickerPlace } from '../lock/sticker-data';
-import { space } from '../theme/colors';
+import { space, withAlpha } from '../theme/colors';
 import { msgWhere } from '../lib/clear-plus';
 import { PERSON_EDGE, personInk } from '../lib/person-colour';
 import { devicesWhen } from '../lib/protection';
@@ -520,6 +520,7 @@ const mediaViaEngine = (service: MsgService) => service === 'messenger' && (MEDI
  * its engine the same way (lib/messenger-store.ts messengerMedia), never by the app straight.
  */
 function MsgImage({ service, url, label, height }: { service: MsgService; url: string; label: string; height: number }) {
+  const { colors } = useTheme();
   const viaEngine = mediaViaEngine(service);
   const [uri, setUri] = useState<string | null>(viaEngine ? null : msgShown(url));
   useEffect(() => {
@@ -537,16 +538,11 @@ function MsgImage({ service, url, label, height }: { service: MsgService; url: s
       on = false;
     };
   }, [url, viaEngine]);
-  if (!uri) {
-    return (
-      <View style={{ width: 220, height, borderRadius: 8, justifyContent: 'center', alignItems: 'center' }}>
-        <Text variant="caption" tone="muted">
-          {t('Through Tor…')}
-        </Text>
-      </View>
-    );
-  }
-  return <Image source={{ uri }} accessibilityLabel={label} style={{ width: 220, height, borderRadius: 8 }} resizeMode="cover" />;
+  // While it comes, and until it is drawn, a quiet box of its size, with no words: «Through Tor…»
+  // flashed by, even when it came through the VPN or straight (#222).
+  const quiet = withAlpha(colors.text, 0.08);
+  if (!uri) return <View style={{ width: 220, height, borderRadius: 8, backgroundColor: quiet }} accessibilityLabel={label} />;
+  return <Image source={{ uri }} accessibilityLabel={label} style={{ width: 220, height, borderRadius: 8, backgroundColor: quiet }} resizeMode="cover" />;
 }
 
 // A file of a chat: a link someone shared opens as it is; a file is handed to the app the phone
