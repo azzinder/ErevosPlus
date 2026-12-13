@@ -55,6 +55,9 @@ export function NetworkFile(props: FileProps) {
   return isCardFile(props.name, props.type) ? <ContactFile name={props.name} fetch={props.fetch} /> : <FileShown {...props} />;
 }
 
+/** How long a photo fetched by itself stays a quiet box before its words come back (#222). */
+export const QUIET_MS = 3000;
+
 function FileShown({ name, type, size, dim, duration, fetch, onMenu, onDuration, auto }: FileProps) {
   const [bytes, setBytes] = useState<Uint8Array | null>(null);
   const [busy, setBusy] = useState(false);
@@ -77,6 +80,14 @@ function FileShown({ name, type, size, dim, duration, fetch, onMenu, onDuration,
   );
   useEffect(() => {
     if (auto && image) void get();
+  }, []);
+  // After a few seconds without it (a slow or cut network, the VPN down with Never without it), its
+  // name, buttons and «Fetching…» come back, so the box does not look broken.
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    if (!(auto && image)) return;
+    const timer = setTimeout(() => setSlow(true), QUIET_MS);
+    return () => clearTimeout(timer);
   }, []);
 
   async function get(): Promise<Uint8Array | null> {
@@ -156,9 +167,9 @@ function FileShown({ name, type, size, dim, duration, fetch, onMenu, onDuration,
   const uri = useMemo(() => (image && bytes ? `data:${type};base64,${toBase64(bytes)}` : null), [image, type, bytes]);
   // A photo fetched by itself shows, while it comes, as a quiet box of its own size, with no name,
   // buttons or words: they flashed by, and the bubble jumped to the photo's height, as a chat
-  // opened (#222). If it cannot be fetched, the name, the buttons and why come back.
+  // opened (#222). If it cannot be fetched, or is slow to come, the name, the buttons and why come back.
   const quiet = withAlpha(colors.text, 0.08);
-  if (auto && image && !bytes && !note) return <View style={{ width: 240, height: 240 / ratio, borderRadius: radius.sm, backgroundColor: quiet }} accessibilityLabel={t('Photo')} />;
+  if (auto && image && !bytes && !note && !slow) return <View style={{ width: 240, height: 240 / ratio, borderRadius: radius.sm, backgroundColor: quiet }} accessibilityLabel={t('Photo')} />;
   return (
     <View style={{ gap: space.xs }}>
       {uri && bytes ? (

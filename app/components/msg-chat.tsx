@@ -18,6 +18,7 @@ import { threadOn } from './thread-row';
 import { newDayAt } from '../lib/day-mark';
 import { latestOf, useFirstPaint } from '../lib/first-paint';
 import { KeyboardAwareScrollView } from './keyboard';
+import { QUIET_MS } from './network-file';
 import { LinkedText } from './linked-text';
 import { NetworkChatNotify, useNetworkChatShown } from './network-chat-notify';
 import { MessageMenu, type MenuAction } from './message-menu';
@@ -538,10 +539,26 @@ function MsgImage({ service, url, label, height }: { service: MsgService; url: s
       on = false;
     };
   }, [url, viaEngine]);
+  // A word only after a few seconds without it (a slow network, the VPN down): not one that flashes by.
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    if (uri) return;
+    const timer = setTimeout(() => setSlow(true), QUIET_MS);
+    return () => clearTimeout(timer);
+  }, [uri]);
   // While it comes, and until it is drawn, a quiet box of its size, with no words: «Through Tor…»
   // flashed by, even when it came through the VPN or straight (#222).
   const quiet = withAlpha(colors.text, 0.08);
-  if (!uri) return <View style={{ width: 220, height, borderRadius: 8, backgroundColor: quiet }} accessibilityLabel={label} />;
+  if (!uri)
+    return (
+      <View style={{ width: 220, height, borderRadius: 8, backgroundColor: quiet, alignItems: 'center', justifyContent: 'center' }} accessibilityLabel={label}>
+        {slow ? (
+          <Text variant="caption" tone="muted">
+            {t('Fetching…')}
+          </Text>
+        ) : null}
+      </View>
+    );
   return <Image source={{ uri }} accessibilityLabel={label} style={{ width: 220, height, borderRadius: 8, backgroundColor: quiet }} resizeMode="cover" />;
 }
 

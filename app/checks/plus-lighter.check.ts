@@ -267,10 +267,15 @@ test('#215 the Telegram, Signal, Session and Messenger chats open in the compute
 test('#222 a photo in a network chat comes as a quiet box of its size, with no words that flash by', () => {
   const file = read('components/network-file.tsx');
   // Telegram's (and Matrix's, XMPP's) photo fetched by itself: no name, buttons or «Fetching…» while it comes.
-  assert.match(file, /if \(auto && image && !bytes && !note\) return <View style=\{\{ width: 240, height: 240 \/ ratio, borderRadius: radius\.sm, backgroundColor: quiet \}\} accessibilityLabel=\{t\('Photo'\)\} \/>;/);
+  assert.match(file, /if \(auto && image && !bytes && !note && !slow\) return <View style=\{\{ width: 240, height: 240 \/ ratio, borderRadius: radius\.sm, backgroundColor: quiet \}\} accessibilityLabel=\{t\('Photo'\)\} \/>;/);
   const msg = read('components/msg-chat.tsx');
   // Signal's, Session's and Messenger's: no «Through Tor…», and the box behind the photo until it is drawn.
   assert.doesNotMatch(msg, /t\('Through Tor…'\)/);
-  assert.match(msg, /if \(!uri\) return <View style=\{\{ width: 220, height, borderRadius: 8, backgroundColor: quiet \}\} accessibilityLabel=\{label\} \/>;/);
+  assert.match(msg, /if \(!uri\)\n\s+return \(\n\s+<View style=\{\{ width: 220, height, borderRadius: 8, backgroundColor: quiet, alignItems: 'center', justifyContent: 'center' \}\} accessibilityLabel=\{label\}>/);
   assert.match(msg, /style=\{\{ width: 220, height, borderRadius: 8, backgroundColor: quiet \}\} resizeMode="cover"/);
+  // A slow one (the VPN down, a cut network) gets its words back after a few seconds, not a grey box for ever.
+  assert.match(file, /export const QUIET_MS = 3000;/);
+  assert.match(file, /const timer = setTimeout\(\(\) => setSlow\(true\), QUIET_MS\);/);
+  assert.match(msg, /const timer = setTimeout\(\(\) => setSlow\(true\), QUIET_MS\);/);
+  assert.match(msg, /\{slow \? \(\n\s+<Text variant="caption" tone="muted">\n\s+\{t\('Fetching…'\)\}/);
 });
