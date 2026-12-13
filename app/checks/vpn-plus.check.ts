@@ -3,7 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 // Erevos+ and the app's VPN (#218, step B): Telegram, Signal, Session and Messenger (Facebook with
-// it) go through the VPN's SOCKS5 door (lib/vpn.ts vpnSocks) unless an account goes through Tor;
+// it) go through the VPN's SOCKS5 door (lib/vpn.ts vpnSocks), or by Tor, which itself goes through the VPN;
 // a door wanted but not had is shut, never straight; the VPN page and the guide say so.
 // Run with: npm run check
 /// <reference types="node" />
@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 const read = (f: string) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
-const KEY = 'Telegram, Signal, Session and Messenger, Facebook with it, go through the VPN too, unless an account of theirs goes through Tor. Calls on Signal go through it as well, by the call servers of Signal alone; those on Telegram and Session stay off while it is on.';
+const KEY = 'Telegram, Signal, Session and Messenger, Facebook with it, go through the VPN too; an account of theirs set to go through Tor goes by Tor, and Tor itself goes through the VPN. Calls on Signal go through it as well, by the call servers of Signal alone; those on Telegram and Session stay off while it is on.';
 const DESK = 'On a computer, Session waits while the VPN is on: it cannot go through it yet.';
 const LANGS = ['de', 'el', 'es', 'fr', 'it', 'pt', 'sh'];
 const MORE = [
