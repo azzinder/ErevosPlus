@@ -240,3 +240,25 @@ test('#207 in the network chats: in a Thread the whole line is held for the mess
     for (const tag of tags) assert.match(tag, /onLongPress=/, `${file}: ${tag}`);
   }
 });
+
+test('#215 the Telegram, Signal, Session and Messenger chats open in the computer\'s pane beside the list', async () => {
+  const { paneRouteOf } = await import('../lib/pane-paths');
+  for (const path of ['/telegram-chat', '/signal-chat', '/session-chat', '/messenger-chat']) {
+    assert.deepEqual(paneRouteOf(`${path}?key=abc`), { path, params: { key: 'abc' } });
+  }
+  const index = read('app/index.tsx');
+  assert.match(index, /if \(path === '\/telegram-chat'\) return <TelegramChatScreen \/>;/);
+  for (const service of ['signal', 'session', 'messenger']) assert.match(index, new RegExp(`if \\(path === '/${service}-chat'\\) return <MsgChatScreen service="${service}" />;`));
+  // Messenger in its case opens there, never in the pane.
+  assert.match(index, /if \(row\.network === 'messenger' && msgCaseOnly\('messenger'\)\) return undefined;/);
+  // The screens read what they show from the pane, and back closes it.
+  for (const file of ['app/telegram-chat.tsx', 'components/msg-chat.tsx']) {
+    const code = read(file);
+    assert.doesNotMatch(code, /useLocalSearchParams|router\.back\(\)/, file);
+    assert.match(code, /useScreenParams</, file);
+    assert.match(code, /useScreenBack\(\)/, file);
+  }
+  // A person tapped in a Telegram group opens over the group on a phone, so back comes back to it;
+  // only in the pane does it take the group's place.
+  assert.match(read('app/telegram-chat.tsx'), /if \(inPane\) go\(`\/telegram-chat\?\$\{new URLSearchParams\(params\)\.toString\(\)\}`\);\n\s+else router\.push\(\{ pathname: '\/telegram-chat', params \}\);/);
+});

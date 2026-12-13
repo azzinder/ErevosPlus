@@ -7,7 +7,8 @@
 export type PaneRoute = { path: string; params: Record<string, string> };
 
 /** The paths whose screens can stand in the pane. */
-export const PANE_PATHS = ['/sms', '/group', '/matrix-chat', '/xmpp-chat', '/nostr-chat'] as const;
+// Erevos+: its Telegram, Signal, Session and Messenger chats stand there too.
+export const PANE_PATHS = ['/sms', '/group', '/matrix-chat', '/xmpp-chat', '/nostr-chat', '/telegram-chat', '/signal-chat', '/session-chat', '/messenger-chat'] as const;
 
 /** A row's address as a pane's: its path and parameters, or null for one that keeps a screen of its own. */
 export function paneRouteOf(href: string): PaneRoute | null {

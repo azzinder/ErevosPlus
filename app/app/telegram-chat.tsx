@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
+import { useInPane, useScreenBack, useScreenGo, useScreenParams } from '../lib/pane-route';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { AppState, Linking, Pressable, ScrollView, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -193,11 +194,15 @@ export default function TelegramChatScreen() {
 function TelegramChat() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  const { id, hidden, kept: keptParam, at } = useLocalSearchParams<{ id?: string; hidden?: string; kept?: string; at?: string }>();
+  // In the computer's pane beside the list too (#215): what it shows comes from the pane there.
+  const { id, hidden, kept: keptParam, at } = useScreenParams<{ id?: string; hidden?: string; kept?: string; at?: string }>();
   // A chat of the space's account kept in the hidden chats (telegramHideChat) opens from there with `kept`.
   const keptHere = keptParam === '1';
   const where = useNetworkWhere(hidden === '1', keptHere);
   const router = useRouter();
+  const back = useScreenBack();
+  const go = useScreenGo();
+  const inPane = useInPane();
   const chatId = Number(id);
   const [now, setNow] = useState(telegramNow(where));
   const [tick, setTick] = useState(0);
@@ -708,7 +713,11 @@ function TelegramChat() {
   async function openPerson(userId: number) {
     try {
       const target = await telegramChatWith(userId);
-      router.push({ pathname: '/telegram-chat', params: { id: String(target), ...whereParams(where) } });
+      // In the pane, the pane shows that chat in this one's place (#215); on a screen of its own it
+      // opens over this one, so back comes back to it (FABLE! φ1).
+      const params = { id: String(target), ...whereParams(where) };
+      if (inPane) go(`/telegram-chat?${new URLSearchParams(params).toString()}`);
+      else router.push({ pathname: '/telegram-chat', params });
     } catch (error) {
       fail(error);
     }
@@ -916,7 +925,7 @@ function TelegramChat() {
                 }
               : undefined
           }
-          onBack={() => router.back()}
+          onBack={back}
         />
       </View>
     );

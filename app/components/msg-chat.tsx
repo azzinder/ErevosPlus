@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
+import { useScreenBack, useScreenParams } from '../lib/pane-route';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { Image, Linking, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -100,7 +101,9 @@ function MsgChat({ service }: { service: MsgService }) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
-  const { key: given } = useLocalSearchParams<{ key?: string }>();
+  // In the computer's pane beside the list too (#215): what it shows comes from the pane there.
+  const { key: given } = useScreenParams<{ key?: string }>();
+  const back = useScreenBack();
   const key = typeof given === 'string' ? given : '';
   const [, setTick] = useState(0);
   useEffect(() => onMessengerChange(() => setTick((n) => n + 1)), []);
@@ -345,7 +348,7 @@ function MsgChat({ service }: { service: MsgService }) {
           </Text>
           {service === 'session' && chat ? (
             chat.group ? (
-              <SessionGroupButton chatKey={key} title={chat.name || SERVICE_NAMES.session} onLeft={() => router.back()} />
+              <SessionGroupButton chatKey={key} title={chat.name || SERVICE_NAMES.session} onLeft={back} />
             ) : (
               <SessionCallButtons chatKey={key} name={chat.name} onError={fail} />
             )

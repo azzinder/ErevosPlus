@@ -34,6 +34,8 @@ import { ChatView } from './chat';
 import GroupScreen from './group';
 import MatrixChatScreen from './matrix-chat';
 import NostrChatScreen from './nostr-chat';
+import TelegramChatScreen from './telegram-chat';
+import { MsgChatScreen } from '../components/msg-chat';
 import SmsScreen from './sms';
 import XmppChatScreen from './xmpp-chat';
 import { paneChatOf, paneRouteOf, PaneRouteProvider, type PaneRoute } from '../lib/pane-route';
@@ -388,7 +390,9 @@ function Home() {
   const [paneRoute, setPaneRoute] = useState<PaneRoute | null>(null);
   /** On a wide screen, a chat of any kind opens in the pane; an invitation, or anything else, as its own screen. */
   const openOf = (row: InboxRow): (() => void) | undefined => {
+    // Messenger in its case opens there, never in the pane (components/chat-row.tsx openRow).
     if (!split || row.invited) return undefined;
+    if (row.network === 'messenger' && msgCaseOnly('messenger')) return undefined;
     if (!row.sms && !row.network && /^[0-9a-f]{64}$/.test(row.identity)) {
       return () => {
         setPaneRoute(null);
@@ -1957,6 +1961,11 @@ function PaneScreen({ path }: { path: string }) {
   if (path === '/matrix-chat') return <MatrixChatScreen />;
   if (path === '/xmpp-chat') return <XmppChatScreen />;
   if (path === '/nostr-chat') return <NostrChatScreen />;
+  // Erevos+: its own networks' chats.
+  if (path === '/telegram-chat') return <TelegramChatScreen />;
+  if (path === '/signal-chat') return <MsgChatScreen service="signal" />;
+  if (path === '/session-chat') return <MsgChatScreen service="session" />;
+  if (path === '/messenger-chat') return <MsgChatScreen service="messenger" />;
   return null;
 }
 
