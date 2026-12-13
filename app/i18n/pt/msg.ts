@@ -106,4 +106,5 @@ export const msgText: Record<string, string> = {
   "Only the latest {n} messages were written out: the older ones are still on Telegram.": "Só as {n} últimas mensagens foram escritas: as mais antigas ainda estão no Telegram.",
   "{name}: the safety number changed; this phone learned it at {time}. It is usually a new phone or a new install. If you did not expect it, check in person or another way that it is them, before you write something private.": "{name}: o número de segurança mudou; este telemóvel soube-o às {time}. Costuma ser um telemóvel novo ou uma instalação nova. Se não o esperavas, confirma em pessoa ou por outra via que é essa pessoa, antes de escreveres algo privado.",
   "Their safety number changed": "O número de segurança mudou",
+  "Telegram, Signal and Messenger, Facebook with it, do not go through the VPN yet: they reach their own servers straight, even with Never without the VPN on, and those servers see your internet address.": "Telegram, Signal e Messenger, e com ele o Facebook, ainda não passam pela VPN: chegam aos próprios servidores direto, mesmo com «Nunca sem a VPN» ligado, e esses servidores veem seu endereço de internet.",
 };

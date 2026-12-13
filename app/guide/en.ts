@@ -2152,7 +2152,7 @@ whole app: every space, and its hidden chats, go the same way. It is off unless 
 - **Calls do not go through it yet.** So that a call never shows your internet address, there are no calls while
   the VPN is on: a call that comes is told as missed, with the reason. To call, turn the VPN off first.
 - **Tor does not go through it yet:** in a space where [Tor](#tor) is on, Tor reaches its own network straight, as
-  before. Phones nearby, your own devices on the same Wi-Fi and LoRa do not use the internet at all.
+  before. Phones nearby, your own devices on the same Wi-Fi and LoRa do not use the internet at all.{+ Telegram, Signal and Messenger, Facebook with it, do not go through it yet either: they reach their own servers straight, even with **Never without the VPN** on, on a phone and on a computer, and those servers see your internet address.}
 - **Home devices outside the VPN**, off unless you turn it on, reaches the addresses of your home network
   straight: a server or a disk at home, which a VPN usually cannot reach.
 - **On a computer** the desktop app takes a SOCKS5 or HTTPS proxy, not a WireGuard file yet, and there nothing ever

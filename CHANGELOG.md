@@ -12,6 +12,10 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Erevos+ and the VPN of the app** (#218): Telegram, Signal and Messenger, Facebook with it, do not go through
+  the VPN yet; they reach their own servers straight, even with Never without the VPN on. The VPN page says so while
+  one of them is on, and the guide too. Session, and the pictures Messenger fetches, go through the VPN's door like
+  Erevos's own, not yet tried on a phone.
 - **VPN of the app** (#218): under Settings → Server and networks, Erevos alone goes out through your own VPN
   provider, and the rest of the phone goes on as it was: a WireGuard file or QR code from your provider (Proton VPN,
   Mullvad, your own server), or a SOCKS5 or HTTPS proxy. The servers then see the address of the VPN, not yours.

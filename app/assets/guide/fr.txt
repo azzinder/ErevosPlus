@@ -2431,7 +2431,7 @@ chemin. Il est désactivé tant que tu ne le règles pas.
   désactive d’abord le VPN.
 - **Tor ne passe pas encore par lui :** dans un espace où [Tor](#tor) est activé, Tor joint son propre réseau
   directement, comme avant. Les téléphones à proximité, tes propres appareils sur le même Wi-Fi et LoRa
-  n’utilisent pas du tout internet.
+  n’utilisent pas du tout internet.{+ Telegram, Signal et Messenger, et Facebook avec lui, n’y passent pas encore non plus : ils joignent leurs propres serveurs directement, même avec **Jamais sans le VPN** activé, sur le téléphone et sur l’ordinateur, et ces serveurs voient ton adresse internet.}
 - **Appareils de la maison hors du VPN**, désactivé tant que tu ne l’actives pas, joint directement les adresses de ton
   réseau domestique : un serveur ou un disque à la maison, qu’un VPN ne peut en général pas joindre.
 - **Sur un ordinateur**, l’application de bureau prend un proxy SOCKS5 ou HTTPS, pas encore de fichier WireGuard, et

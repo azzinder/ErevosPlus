@@ -2304,7 +2304,7 @@ enquanto você não a definir.
   desligue a VPN primeiro.
 - **O Tor ainda não passa por ela:** num espaço em que o [Tor](#tor) está ligado, o Tor alcança a própria rede
   direto, como antes. Celulares por perto, seus próprios aparelhos na mesma rede Wi-Fi e LoRa não usam a
-  internet de jeito nenhum.
+  internet de jeito nenhum.{+ Telegram, Signal e Messenger, e com ele o Facebook, também ainda não passam por ela: chegam aos próprios servidores direto, mesmo com **Nunca sem a VPN** ligado, no celular e no computador, e esses servidores veem seu endereço de internet.}
 - **Aparelhos de casa fora da VPN**, desligado enquanto você não ligar, alcança direto os endereços da sua rede de
   casa: um servidor ou um disco em casa, que uma VPN normalmente não consegue alcançar.
 - **Num computador** o app aceita um proxy SOCKS5 ou HTTPS, ainda não um arquivo WireGuard, e ali nada passa por

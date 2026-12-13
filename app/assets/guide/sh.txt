@@ -2207,7 +2207,7 @@ svaki prostor, i njegovi skriveni razgovori, idu istim putem. Isključen je dok 
 - **Pozivi još ne idu kroz njega.** Da poziv nikad ne pokaže vašu internet adresu, nema poziva dok je VPN uključen:
   poziv koji stigne bilježi se kao propušten, s razlogom. Da biste zvali, prvo isključite VPN.
 - **Tor još ne ide kroz njega:** u prostoru gdje je [Tor](#tor) uključen, Tor do svoje mreže dolazi direktno, kao i
-  prije. Telefoni u blizini, vaši vlastiti uređaji na istoj Wi-Fi mreži i LoRa uopće ne koriste internet.
+  prije. Telefoni u blizini, vaši vlastiti uređaji na istoj Wi-Fi mreži i LoRa uopće ne koriste internet.{+ Ni Telegram, Signal i Messenger, a s njim i Facebook, još ne idu kroz njega: svojim serverima pristupaju izravno, čak i uz uključeno **Nikad bez VPN-a**, na telefonu i na računalu, i ti serveri vide vašu internetsku adresu.}
 - **Kućni uređaji izvan VPN-a**, isključeno dok ga ne uključite, direktno dolazi do adresa vaše kućne mreže:
   servera ili diska kod kuće, do kojih VPN obično ne može doći.
 - **Na računaru** aplikacija prima SOCKS5 ili HTTPS proxy, još ne WireGuard datoteku, i tamo ništa nikad ne

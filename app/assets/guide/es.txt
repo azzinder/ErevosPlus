@@ -2314,7 +2314,7 @@ la configures.
   apaga primero la VPN.
 - **Tor aún no pasa por ella:** en un espacio donde [Tor](#tor) está activado, Tor llega a su propia red
   directamente, como antes. Los teléfonos cercanos, tus propios dispositivos en la misma Wi-Fi y LoRa no
-  usan internet en absoluto.
+  usan internet en absoluto.{+ Telegram, Signal y Messenger, y Facebook con él, tampoco pasan aún por ella: llegan a sus propios servidores directamente, incluso con **Nunca sin la VPN** activado, en el teléfono y en el ordenador, y esos servidores ven tu dirección de internet.}
 - **Dispositivos de casa fuera de la VPN**, apagado mientras no lo enciendas, llega directamente a las direcciones de tu
   red de casa: un servidor o un disco en casa, a los que una VPN normalmente no puede llegar.
 - **En un ordenador** la aplicación de escritorio acepta un proxy SOCKS5 o HTTPS, todavía no un archivo WireGuard, y

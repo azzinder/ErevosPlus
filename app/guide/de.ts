@@ -2461,7 +2461,7 @@ ist aus, solange du es nicht einrichtest.
   zuerst das VPN aus.
 - **Tor geht noch nicht hindurch:** In einem Bereich, in dem [Tor](#tor) an ist, erreicht Tor sein eigenes Netz
   direkt, wie bisher. Telefone in der Nähe, deine eigenen Geräte im selben WLAN und LoRa nutzen das Internet
-  gar nicht.
+  gar nicht.{+ Telegram, Signal und Messenger, mit ihm Facebook, gehen auch noch nicht hindurch: Sie erreichen ihre eigenen Server direkt, auch mit **Nie ohne VPN**, auf dem Telefon und am Computer, und diese Server sehen deine Internetadresse.}
 - **Geräte zu Hause außerhalb des VPN**, aus, solange du es nicht einschaltest, erreicht die Adressen deines Heimnetzes
   direkt: einen Server oder eine Festplatte zu Hause, die ein VPN meist nicht erreichen kann.
 - **Auf einem Computer** nimmt die Desktop-App einen SOCKS5- oder HTTPS-Proxy, noch keine WireGuard-Datei, und dort

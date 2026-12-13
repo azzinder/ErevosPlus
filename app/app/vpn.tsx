@@ -9,6 +9,7 @@ import { Button, Card, Chip, Field, Input, Page, Row, SectionTitle, Text, Toggle
 import { confirm } from '../lib/alert';
 import { canTor } from '../lib/core';
 import { mark, t } from '../lib/i18n';
+import { VpnPlusNote } from '../components/vpn-plus-note';
 import { pickFile, TooLargeError } from '../lib/pick-file';
 import { readQrPhoto } from '../lib/read-qr';
 import { callRelay, onTorWay, torOff } from '../lib/relay';
@@ -446,6 +447,7 @@ export default function VpnScreen() {
               {t('Tor does not go through the VPN yet either: in a space where Tor is on, Tor reaches its own network straight, as before, and the server still sees neither address.')}
             </Text>
           ) : null}
+          <VpnPlusNote />
           <Text variant="caption" tone="muted">
             {t('Phones nearby, your own devices on the same Wi-Fi, LoRa and SMS do not use the internet, so the VPN has nothing to do with them.')}
           </Text>
