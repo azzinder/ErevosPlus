@@ -18,6 +18,13 @@ and 0.1.15 never came out.
   through the VPN, with the phone's address hidden behind them; those on Telegram and Session stay off while it is
   on. On a computer they take the proxy if it is SOCKS5 (Messenger only one on the computer itself) and wait with an
   HTTPS one; Session waits there while the VPN is on, and there are no calls. Not yet tried on a phone.
+- **Tor through the VPN of the app**: on a phone, in a space where Tor is on, Tor now reaches its own network and
+  its bridges through the VPN too, so the VPN's server sees only that you use Tor; with Never without the VPN on,
+  Tor waits while the VPN is down, as everything else does. Snowflake bridges need UDP, which the VPN does not
+  carry, so they are not used while it is on, and the automatic bridges try the other ways.
+- **Fingerprint and face open Erevos sooner** (#220): once the fingerprint or face is taken, the space opens without
+  first waiting for a small note to be cleared, and a face no longer asks for a further tap to confirm it. The log
+  for testing now says how long each step of opening took, should it still feel slow.
 - **Calls through the VPN of the app**: on a phone, with the VPN on, a call now goes through it too, where before
   there were no calls at all: only through the call server, reached through the VPN, and never straight between
   the two phones, so the other side and the call server see the address of the VPN. A call may take a moment
@@ -37,8 +44,7 @@ and 0.1.15 never came out.
   provider, and the rest of the phone goes on as it was: a WireGuard file or QR code from your provider (Proton VPN,
   Mullvad, your own server), or a SOCKS5 or HTTPS proxy. The servers then see the address of the VPN, not yours.
   **Never without the VPN** is on unless you turn it off: when the VPN is down nothing goes out, what you send
-  waits, and a banner says so. Tor does not go
-  through it yet, and in a space where Tor is on it reaches its own network straight even while the VPN is down. The desktop app takes a proxy, not a WireGuard file yet; in a browser, use your VPN
+  waits, and a banner says so. The desktop app takes a proxy, not a WireGuard file yet; in a browser, use your VPN
   provider's extension.
 - **Home's top lines go up after unlocking too** (#219): just after the app was unlocked, Unread, the Ways and the
   pinned faces stayed in view until the home was switched between List and Map. They now move up a moment after
@@ -116,6 +122,10 @@ and 0.1.15 never came out.
 - **Erevos+: a Telegram call no longer closes the app** (#217): Telegram calls keep their own WebRTC apart
   from Erevos's own calls, and one class of it, the way its Java reaches its native side, still came from the
   other one; so the call ran the wrong WebRTC and the app restarted at once. Now all of it comes from its own.
+- Tor through the VPN: Arti takes the VPN's door as its outbound SOCKS5 proxy, and the transports inside the app
+  (obfs4, WebTunnel, meek) dial their bridges through the same door; Snowflake refuses while the VPN runs. Tor
+  starts anew each time the VPN is turned on, off or set anew, as Arti takes its proxy only when it starts. While
+  everything is held back the door is one where nothing listens, so Tor never goes around it.
 - The VPN of the app lends a call a port on the phone itself that leads to its call server alone, by the same
   rules as everything else it carries; to a call server reached over TLS the VPN speaks the TLS itself, checking
   the server's certificate. Erevos+ can use the same for its other networks' calls.

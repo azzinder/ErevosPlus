@@ -2297,7 +2297,7 @@ enquanto você não a definir.
 
 - **Nunca sem a VPN** fica ligado enquanto você não desligar: quando a VPN cai nada sai, o que você envia
   espera no celular, criptografado, e um aviso diz isso, com **Conectar de novo**. Desligado, o Erevos vai direto
-  enquanto a VPN está caída, e os servidores veem seu endereço de internet. Duas coisas ele não segura: num espaço em que o [Tor](#tor) está ligado, o Tor alcança a própria rede direto mesmo assim, e com um arquivo WireGuard que manda só alguns endereços pela VPN, os outros vão direto, como o arquivo pede.
+  enquanto a VPN está caída, e os servidores veem seu endereço de internet. Uma coisa ele não segura: com um arquivo WireGuard que manda só alguns endereços pela VPN, os outros vão direto, como o arquivo pede.
 - **Proxy reserva:** em WireGuard você pode adicionar, ao lado do arquivo, um proxy SOCKS5 ou HTTPS. Quando o
   servidor WireGuard não responde, o Erevos passa por esse proxy, e volta sozinho ao WireGuard assim que ele
   responder; enquanto isso a tela diz. Com **Nunca sem a VPN** ligado, nada sai direto mesmo que os dois caiam.
@@ -2311,8 +2311,7 @@ enquanto você não a definir.
   feita, e uma que chega é anotada como perdida, com o motivo. Num computador não há chamadas enquanto a VPN está
   ligada. {+Nas conversas Matrix só a chamada mais antiga passa por ela; o Element Call não, por isso não é
   oferecido então.}
-- **O Tor ainda não passa por ela:** num espaço em que o [Tor](#tor) está ligado, o Tor alcança a própria rede
-  direto, como antes. Celulares por perto, seus próprios aparelhos na mesma rede Wi-Fi e LoRa não usam a
+- **O Tor também passa por ela,** no celular: num espaço em que o [Tor](#tor) está ligado, o Tor alcança a própria rede e as suas pontes pela VPN, então o servidor da VPN só vê que você usa o Tor. As pontes Snowflake alcançam as delas por UDP, que esta VPN não leva, por isso não são usadas enquanto ela está ligada, e as pontes automáticas tentam os outros caminhos. Com **Nunca sem a VPN** ligado, o Tor também espera enquanto a VPN está caída. Celulares por perto, seus próprios aparelhos na mesma rede Wi-Fi e LoRa não usam a
   internet de jeito nenhum.{+ Pela VPN passam também o Telegram, o Signal, o Session e o Messenger, e com ele o Facebook, a menos que uma conta deles esteja definida para passar pelo Tor. As chamadas do Signal também passam por ela, só pelos próprios servidores de chamadas do Signal; as do Telegram e do Session ficam desligadas enquanto a VPN está ligada. Num computador só aceitam um proxy SOCKS5, o Messenger só um no próprio computador, e o Session espera: caso contrário esperam em vez de sair diretamente, e não há chamadas.}
 - **Aparelhos de casa fora da VPN**, desligado enquanto você não ligar, alcança direto os endereços da sua rede de
   casa: um servidor ou um disco em casa, que uma VPN normalmente não consegue alcançar.

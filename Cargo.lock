@@ -2051,6 +2051,7 @@ dependencies = [
  "tokio",
  "tokio-rustls",
  "tokio-tungstenite",
+ "tor-chanmgr",
  "tor-config",
  "tor-rtcompat",
  "webpki-roots 1.0.12",
