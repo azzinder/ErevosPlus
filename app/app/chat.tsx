@@ -757,6 +757,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   doorNow.current = door;
   // You are connected, where the doors end: who was just added.
   const [joined, setJoined] = useState<string | null>(null);
+  // The contact just added by touch got theirs, but theirs never said it took this one's (#216).
+  const [joinedOneWay, setJoinedOneWay] = useState(false);
   // Near me's own QR code: the contact link's, once an invite could not be made (with no internet, say).
   const [nearPlain, setNearPlain] = useState(false);
   // Under For advanced users: which way in shows what it needs, for a phone with no relay yet, and
@@ -1452,6 +1454,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     const page = doorNow.current;
     if (!here && page !== 'root' && page !== 'touch' && page !== 'near' && page !== 'far' && page !== 'code') return false;
     setJoined(identity);
+    setJoinedOneWay(false);
     setDoor('done');
     return true;
   }
@@ -1462,8 +1465,9 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   // Adds the contact of a link. `mine`: the relay, token and queue this phone has just taken for
   // itself, not in this render's state yet (takeWelcome). `hi`: the secret of their invite, said
   // back so they take this phone as a contact at once (lib/welcome.ts). Returns who was added, or null.
-  // `seen`: added beside this phone by the same pictures (#134), so the note asks for no comparing.
-  async function acceptContact(code: ContactCode, offered?: Offer, asked = false, mine?: { url: string; token: string; queue: Queue }, hi = '', seen = false): Promise<string | null> {
+  // `seen`: added beside this phone by the same pictures (#134), or 'touch' by touching phones (#216),
+  // so the note asks for no comparing, and says which.
+  async function acceptContact(code: ContactCode, offered?: Offer, asked = false, mine?: { url: string; token: string; queue: Queue }, hi = '', seen: boolean | 'touch' = false): Promise<string | null> {
     if (!e2e) {
       setNote(notOpen());
       return null;
@@ -1552,7 +1556,9 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       if (nearbyOff) setNearbyShown(true);
       const turnOn = nearbyOff ? ` ${t('Phones nearby are off on this phone: turn on Look for phones nearby, on Add a contact, under For advanced users.')}` : '';
       setNote(
-        (added && seen
+        (added && seen === 'touch'
+          ? t('Contact added and verified by touching the phones. Messages to it are end-to-end encrypted.')
+          : added && seen
           ? t('Contact added and verified: you both saw the same pictures. Messages to it are end-to-end encrypted.')
           : added
           ? nearbyOnly
@@ -6429,16 +6435,23 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
 
   // By Near me's pictures (#134): the same six on both screens say no phone sat between the two as
   // the link came, so the contact is checked in person from the start (E2E.markVerified).
-  function addNear(link: string, said = '') {
+  // `by` 'touch': the phones touched (#216), marked so; `oneWay`: theirs came, but their phone never
+  // said it took this one's, so it may not have this phone as a contact: said, with what to do.
+  function addNear(link: string, said = '', by?: 'touch', oneWay = false) {
     const code = parseContact(link.trim());
     if (!code) {
       setNote(t('That is not an Erevos contact link.'));
       return;
     }
-    void acceptContact(code, said ? { place: contactsPlace, name: said } : undefined, true, undefined, '', true).then(async (identity) => {
+    void acceptContact(code, said ? { place: contactsPlace, name: said } : undefined, true, undefined, '', by ?? true).then(async (identity) => {
       if (!identity || !e2e) return;
-      await e2e.markVerified(identity).catch(() => undefined);
+      await e2e.markVerified(identity, Date.now(), by).catch(() => undefined);
       setContacts(e2e.contacts());
+      // Said on You are connected, with what to do (FABLE! φ1), and in the note where that page is not shown.
+      if (oneWay) {
+        setJoinedOneWay(true);
+        setNote(t('Added on this phone, but the other phone may not have taken yours. Touch the phones again, or let it scan your QR code.'));
+      }
     });
   }
 
@@ -8067,7 +8080,9 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
               title={t('Safety number')}
               value={
                 (safety?.peer === selectedContact ? safety.verified : (e2e?.verifiedAt(selectedContact.slice(CONTACT_PREFIX.length)) ?? 0))
-                  ? t('Verified')
+                  ? e2e?.verifiedBy(selectedContact.slice(CONTACT_PREFIX.length)) === 'touch'
+                    ? t('Verified by touch')
+                    : t('Verified')
                   : e2e?.onLinkedDevice()
                     ? // A check made on the phone is not told to its devices (FABLE! υ1): here, no word of it either way.
                       t('End-to-end encrypted')
@@ -8763,11 +8778,11 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
               </>
             ) : door === 'touch' ? (
               // Touch phones (#216): each gives the other its contact link, and each adds the other,
-              // checked in person from the start, as by Near me's pictures.
+              // checked by touch from the start (Contact.verifiedBy); one way only is said so.
               <TouchFlow
                 text={shown && ownLink ? touchText('c', ownLink, linkE2E?.invitedAs() ?? '') : null}
                 want={['c']}
-                onDone={(touched) => addNear(touched.what, touched.name)}
+                onDone={(touched, both) => addNear(touched.what, touched.name, 'touch', !both)}
                 other={t('On the other phone: Erevos → Add a contact → Touch phones. Hold them together for 2-3 seconds.')}
                 mine={(name) => (name ? t('The link of {name} came', { name }) : t('Their link came'))}
                 theirs={() => t('The other phone is taking yours…')}
@@ -8867,6 +8882,16 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                   name={contacts.find((c) => c.identity === joined)?.name ?? ''}
                   onName={(name) => void nameJoined(joined, name)}
                   verified={!!e2e?.verifiedAt(joined)}
+                  by={e2e?.verifiedBy(joined) || undefined}
+                  oneWay={joinedOneWay}
+                  onTouchAgain={() => {
+                    setJoinedOneWay(false);
+                    openDoor('touch');
+                  }}
+                  onShowQr={() => {
+                    setJoinedOneWay(false);
+                    openDoor('link');
+                  }}
                   onWrite={() => setSelected(`${CONTACT_PREFIX}${joined}`)}
                   onAnother={leaveDoor}
                 />
