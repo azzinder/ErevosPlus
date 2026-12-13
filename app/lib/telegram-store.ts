@@ -14,7 +14,8 @@ import { secureDelete, secureGet, secureSet } from './secure';
 import { t } from './i18n';
 import { addNetwork, hearing, placeNetworkRang } from './network-notices';
 import { canTor, canTorSocks } from './core';
-import { accountNeverStraight, accountTorDoor, AccountTorError, accountTorOf, canAccountTor, effectiveTor, type AccountTor } from './account-tor';
+import { accountDoor, vpnDoor, vpnRefusedText } from './account-door';
+import { accountNeverStraight, AccountTorError, accountTorOf, canAccountTor, effectiveTor, type AccountTor } from './account-tor';
 import { onTorReady, onTorWay } from './relay';
 import { callsOff, callsOffNote } from './modes';
 import { actingWhere, type NetworkWhere } from './network-place';
@@ -23,6 +24,7 @@ import { addHistory, applyUpdate, freshCounts, freshLeft, freshMessage, heardUnr
 import { entitiesOf } from './telegram-marks';
 import { TelegramCalls, type CallsNativeLike, type TgCall } from './telegram-calls';
 import { HeldError, isWire, TelegramSeal, type SealInfo, type Shown } from './telegram-seal';
+import { onVpnNow } from './vpn-now';
 
 // The open space's Telegram as the screens use it (the ErevosGram build: app/telegram.tsx,
 // app/telegram-chat.tsx, docs/erevosgram.md): TDLib runs for the space while it is open, once the
@@ -1625,15 +1627,23 @@ function torOf(it: Live): AccountTor {
 
 /**
  * The SOCKS5 proxy TDLib should go through, as an addProxy request, or null for straight: the core's
- * door into Tor (lib/account-tor.ts accountTorDoor), its circuits named for this account; NOWHERE
+ * door into Tor (lib/account-tor.ts accountTorDoor), its circuits named for this account, or the
+ * app's VPN's door while the VPN is on and Tor is not chosen (lib/account-door.ts); NOWHERE
  * when the account must not go straight and Tor cannot be had. TDLib has one connection for all of
  * the account, so with the space's way Messages all of it goes through Tor while Tor is ready.
  */
+// The accounts whose last door was the VPN's, refused (lib/account-door.ts): they wait, and say why.
+const refusedByVpn = new WeakMap<Live, boolean>();
+const REFUSED = () => vpnRefusedText('Telegram');
+
 async function proxyOf(it: Live): Promise<Record<string, unknown> | null> {
   const choice = torOf(it);
-  let door: { host: string; port: number; user: string; password: string } | null;
-  if (!telegramCanTor()) door = accountNeverStraight(choice) ? NOWHERE : null;
-  else door = await accountTorDoor(choice, `telegram-${it.slot.slice(0, 20).toLowerCase()}`).catch(() => NOWHERE);
+  let door: { host: string; port: number; user: string; password: string; refused?: boolean } | null;
+  if (!telegramCanTor()) door = accountNeverStraight(choice) ? NOWHERE : await vpnDoor(`telegram-${it.slot.slice(0, 20).toLowerCase()}`);
+  // Tor's door when the account goes through Tor, else the app's VPN's while it is on (lib/account-door.ts).
+  else door = await accountDoor(choice, `telegram-${it.slot.slice(0, 20).toLowerCase()}`).catch(() => NOWHERE);
+  // A door of the VPN that TDLib cannot take here (a computer's HTTPS proxy): shut, and said (torWay).
+  refusedByVpn.set(it, door?.refused === true);
   if (!door) return null;
   return {
     '@type': 'addProxy',
@@ -1662,6 +1672,7 @@ async function torWay(it: Live, proxy?: Record<string, unknown> | null): Promise
   for (const p of ours) if (Number(p.id) !== Number(added.id)) await request(it, { '@type': 'removeProxy', proxy_id: Number(p.id) });
   const door = (want.proxy as { port?: number }).port;
   if (door === NOWHERE.port) throw new AccountTorError();
+  if (refusedByVpn.get(it)) throw new Error(REFUSED());
 }
 
 // Each running account follows the space's Tor way, and Tor once it is ready, as they change.
@@ -1678,7 +1689,7 @@ function followTor(): void {
       if (!it.running || it.stopped || (torOf(it) === 'never' && !wayChanged)) continue;
       void torWay(it)
         .then(() => {
-          if (it.problem === t('Tor is not ready.')) it.problem = '';
+          if (it.problem === t('Tor is not ready.') || it.problem === REFUSED()) it.problem = '';
         })
         .catch((error: unknown) => {
           it.problem = reason(error);
@@ -1688,6 +1699,8 @@ function followTor(): void {
   };
   onTorWay(() => again(true));
   onTorReady(() => again(false));
+  // The app's VPN on, up, down or off: its door (a new port and password with each start) or none.
+  onVpnNow(() => again(true));
 }
 
 /** The account's Tor as it counts now (a chat «Through Tor» makes it Always), for the warning before sending (components/telegram-ip.ts). */
@@ -1712,7 +1725,7 @@ async function keepTor(it: Live): Promise<void> {
   if (it.running) {
     try {
       await torWay(it);
-      if (it.problem === t('Tor is not ready.')) it.problem = '';
+      if (it.problem === t('Tor is not ready.') || it.problem === REFUSED()) it.problem = '';
     } catch (error) {
       it.problem = reason(error);
     }

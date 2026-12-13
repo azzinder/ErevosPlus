@@ -12,7 +12,10 @@ import type { MessengerNative } from '../modules/erevos-messenger';
 import { answerOf, applyEvent, countsAsNew, emptyMsgState, keepRead, MSG_SERVICES, readJson, SERVICE_NAMES, type MsgService, type MsgState } from './messenger';
 import { keyChangeOf, withKeyChange, type KeyChange } from './signal-device';
 import { loadMsgOwn, saveMsgOwn, type MessengerWay, type MsgOwn } from '../lock/msg-own-data';
-import { accountNeverStraight, accountThroughTor, accountTorDoor, effectiveTor, type AccountTor } from './account-tor';
+import { accountNeverStraight, accountThroughTor, effectiveTor, type AccountTor } from './account-tor';
+import { accountDoor, vpnRefusedText, type AccountDoor } from './account-door';
+import { onVpnNow, vpnNow } from './vpn-now';
+import { SHELL } from './shell';
 import { onTorReady, onTorWay } from './relay';
 import { t } from './i18n';
 import { callsOff, callsOffNote } from './modes';
@@ -424,14 +427,18 @@ export function messengerInFront(front: boolean): void {
  * account goes: through Tor when it does (lib/account-tor.ts), and then never straight; refused
  * where this phone's web view cannot go through Tor.
  */
+// A web view that cannot go through a door, when the door is the VPN's: never straight either.
+const noWebThroughVpn = () => new Error(t('This phone cannot show this page through the VPN, and with the VPN on it is never shown straight. Turn the VPN off to open it.'));
+
 async function webPage(kind: 'messenger' | 'signalCaptcha', cannot: () => Error): Promise<string | null> {
   if (!native) return null;
   await open();
-  const door = await accountTorDoor(msgTorNow(kind === 'messenger' ? 'messenger' : 'signal'), kind === 'messenger' ? 'messenger' : 'signal');
+  const door = await accountDoor(msgTorNow(kind === 'messenger' ? 'messenger' : 'signal'), kind === 'messenger' ? 'messenger' : 'signal');
   if (!door) return native.webSignIn(kind);
-  if (!native.webSignInTor) throw cannot();
+  const no = () => (door.vpn ? noWebThroughVpn() : cannot());
+  if (!native.webSignInTor) throw no();
   return native.webSignInTor(kind, JSON.stringify({ host: door.host, port: door.port, user: door.user, password: door.password })).catch((e: unknown) => {
-    throw (e as { code?: unknown } | null)?.code === 'NO_TOR_WEB' ? cannot() : e;
+    throw (e as { code?: unknown } | null)?.code === 'NO_TOR_WEB' ? no() : e;
   });
 }
 
@@ -526,8 +533,8 @@ async function showCase(thread: string): Promise<void> {
     set('messenger', { ...states.messenger, signInAgain: true });
     throw new Error(t('Messenger asks you to sign in again.'));
   }
-  const door = await accountTorDoor(msgTorNow('messenger'), 'messenger');
-  const cannot = () => new Error(t('This phone cannot show Messenger through Tor, and with Tor on it is never shown straight. Turn Tor for Messenger off to open it.'));
+  const door = await accountDoor(msgTorNow('messenger'), 'messenger');
+  const cannot = () => (door?.vpn ? noWebThroughVpn() : new Error(t('This phone cannot show Messenger through Tor, and with Tor on it is never shown straight. Turn Tor for Messenger off to open it.')));
   const answer = await native.messengerCase(door ? JSON.stringify({ host: door.host, port: door.port, user: door.user, password: door.password }) : '', thread).catch((e: unknown) => {
     throw (e as { code?: unknown } | null)?.code === 'NO_TOR_WEB' ? cannot() : e;
   });
@@ -561,8 +568,8 @@ export async function facebookWay(): Promise<'facebook' | 'messenger' | 'none'> 
 export async function openFacebook(): Promise<string | null> {
   if (!native?.facebook) return null;
   await open();
-  const door = await accountTorDoor(msgTorNow('messenger'), 'messenger');
-  const cannot = () => new Error(t('This phone cannot show Facebook through Tor, and with Tor on it is never shown straight. Turn Tor for Messenger off to open it.'));
+  const door = await accountDoor(msgTorNow('messenger'), 'messenger');
+  const cannot = () => (door?.vpn ? noWebThroughVpn() : new Error(t('This phone cannot show Facebook through Tor, and with Tor on it is never shown straight. Turn Tor for Messenger off to open it.')));
   if (door && !native.webSignInTor) throw cannot();
   const answer = await native.facebook(door ? JSON.stringify({ host: door.host, port: door.port, user: door.user, password: door.password }) : '').catch((e: unknown) => {
     throw (e as { code?: unknown } | null)?.code === 'NO_TOR_WEB' ? cannot() : e;
@@ -911,18 +918,29 @@ async function msgWay(service: TorService): Promise<void> {
   }
   const choice = msgTorNow(service);
   const torOnly = accountNeverStraight(choice);
-  let door: Awaited<ReturnType<typeof accountTorDoor>>;
+  let door: AccountDoor | null;
   try {
-    door = await accountTorDoor(choice, service, true);
+    // Tor's door as its choice says, else the app's VPN's while it is on (lib/account-door.ts).
+    door = await accountDoor(choice, service, true, service === 'messenger');
   } catch (e) {
     await nowhere(service);
     throw e;
   }
   // Session sends everything (onion requests, files) from one place (SessionNet.setProxy); with
   // `required` nothing goes while it has no door.
-  if (service === 'session') await msgCall('session', 'setProxy', { url: door?.url ?? '', required: torOnly });
-  else if (service === 'messenger') await msgCall('messenger', 'setProxy', { url: door ? door.url.replace(/^socks5h:/, 'socks5:') : '', torOnly });
+  // Through the VPN with «Never without the VPN»: like Tor only, nothing goes straight if the door goes.
+  const closed = torOnly || (door?.vpn === true && vpnNow().never);
+  if (service === 'session' && door?.vpn && SHELL === 'electron') {
+    // Session on a computer has no way through a proxy yet (desktop/session/net.js): it waits.
+    await msgCall('session', 'setProxy', { url: '', required: true });
+    throw new Error(t('On a computer, Session waits while the VPN is on: it cannot go through it yet.'));
+  }
+  if (service === 'session') await msgCall('session', 'setProxy', { url: door?.url ?? '', required: closed });
+  // Messenger's engine takes only a door on this device (accountDoor localOnly): one elsewhere is shut for it.
+  else if (service === 'messenger') await msgCall('messenger', 'setProxy', { url: door ? door.url.replace(/^socks5h:/, 'socks5:') : '', torOnly: closed });
   else await msgCall('signal', 'setProxy', { url: door?.url ?? '' });
+  // The VPN runs, but its door is not one this engine can take (a computer's proxy): it waits, and says so.
+  if (door?.refused) throw new Error(vpnRefusedText(SERVICE_NAMES[service], service === 'messenger'));
 }
 
 /** An engine that must not go straight and has no door: it sends nothing. */
@@ -955,11 +973,18 @@ function followTor(): void {
         continue;
       }
       if (!states[service].signedIn || !started.has(service)) continue;
-      msgWay(service).catch((e) => set(service, { ...states[service], status: e instanceof Error ? e.message : String(e) }));
+      msgWay(service)
+        .then(() => {
+          // The VPN's door was refused before and is not now (the VPN off, or another proxy): the word goes.
+          if (states[service].status === vpnRefusedText(SERVICE_NAMES[service], service === 'messenger')) set(service, { ...states[service], status: '' });
+        })
+        .catch((e) => set(service, { ...states[service], status: e instanceof Error ? e.message : String(e) }));
     }
   };
   onTorWay(again);
   onTorReady(again);
+  // The app's VPN on, up, down or off: its door (a new port and password with each start) or none.
+  onVpnNow(again);
 }
 
 async function saveTor(service: TorService, choice: AccountTor, chats: string[]): Promise<void> {

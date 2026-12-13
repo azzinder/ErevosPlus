@@ -5,19 +5,24 @@
 import { Text } from './ui';
 import { t } from '../lib/i18n';
 import { moduleOn, type Module } from '../lib/modules';
+import { SHELL } from '../lib/shell';
 
 /**
  * Erevos+: the networks whose own engines reach their servers by themselves (TDLib, Signal's,
- * Messenger's in Go, Facebook's page), not through the app's VPN (app/vpn.tsx):
- * said plainly while one of them is on, so the VPN page never promises more than it does.
+ * Session's, Messenger's in Go, Facebook's page) go through the VPN's door too (lib/account-door.ts),
+ * as Erevos's own do, unless an account goes through Tor: said on the VPN page (app/vpn.tsx) while
+ * one of them is on, with their calls, which stay off as Erevos's own do. On a computer the proxy
+ * carries them only if it is SOCKS5 (Messenger's only on the computer itself), and Session waits.
  */
-export const VPN_STRAIGHT: readonly Module[] = ['telegram', 'signal', 'messenger'];
+export const VPN_NETWORKS: readonly Module[] = ['telegram', 'signal', 'session', 'messenger'];
 
 export function VpnPlusNote() {
-  if (!VPN_STRAIGHT.some((m) => moduleOn(m))) return null;
+  if (!VPN_NETWORKS.some((m) => moduleOn(m))) return null;
   return (
     <Text variant="caption" tone="muted">
-      {t('Telegram, Signal and Messenger, Facebook with it, do not go through the VPN yet: they reach their own servers straight, even with Never without the VPN on, and those servers see your internet address.')}
+      {SHELL === 'electron'
+        ? t('On this computer, Telegram, Signal and Messenger go through the proxy only if it is SOCKS5, Messenger only if it is on this computer, and Session waits while it is on: otherwise they wait and say why. Their calls stay off.')
+        : t('Telegram, Signal, Session and Messenger, Facebook with it, go through the VPN too, unless an account of theirs goes through Tor, and their calls stay off while it is on.')}
     </Text>
   );
 }

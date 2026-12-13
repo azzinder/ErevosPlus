@@ -12,10 +12,11 @@ and 0.1.15 never came out.
 
 ### For you
 
-- **Erevos+ and the VPN of the app** (#218): Telegram, Signal and Messenger, Facebook with it, do not go through
-  the VPN yet; they reach their own servers straight, even with Never without the VPN on. The VPN page says so while
-  one of them is on, and the guide too. Session, and the pictures Messenger fetches, go through the VPN's door like
-  Erevos's own, not yet tried on a phone.
+- **Erevos+ and the VPN of the app** (#218): Telegram, Signal, Session and Messenger, Facebook with it, go through
+  the VPN too, by its door on the phone, unless an account of theirs goes through Tor; with Never without the VPN
+  they wait while it is down, and their calls stay off while it is on, as Erevos's own. On a computer they take the
+  proxy if it is SOCKS5 (Messenger only one on the computer itself) and wait with an HTTPS one; Session waits there
+  while the VPN is on. Not yet tried on a phone.
 - **From one browser to another**: the web app's first screen now has **I am moving from another browser or phone**
   → **Move it here**, so a backup is restored before anything new is made, with no empty Erevos first. The guide has a
   new part, **In another browser**, for both cases: a browser linked to your phone, and a web app that is your Erevos
