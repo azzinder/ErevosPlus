@@ -8,7 +8,8 @@ import { Animated, FlatList, Image, Keyboard, PermissionsAndroid, Platform, Pres
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ClearOffer } from '../components/clear-offer';
-import { PeopleMap, PickedCard } from '../components/people-map';
+import { PeopleMap, PickedCard, useScreenReader } from '../components/people-map';
+import { TOP_HIDES_AFTER, topHidesRoom } from '../lib/home-top-hides';
 import { Segments } from '../components/segments';
 import { archiveSwiped, ChatActions, muteRow, useArrangedChats, useChatList } from '../components/chat-actions';
 import { FolderChips, FolderEdit } from '../components/chat-folders';
@@ -1132,6 +1133,33 @@ function Home() {
 
   // Archived, Spam and Trash at the end of the faces' strip (#205), where the faces show; else in their own row.
   const facesShown = facesOn && (everyRow?.length ?? 0) > 0;
+  // A moment after home shows, as the map or as the list, the lines at its top (Unread and Ways, the
+  // pinned faces) move up out of sight by themselves, so more of the map or the chats fits (his word
+  // 12-13): as a scroll of the list, so a pull down brings them back. Once each time home shows them,
+  // and not if the list was touched first, nor when it is already past them. Not in Clear view, nor
+  // with a screen reader on (the screen would move under its finger).
+  const listRef = useRef<FlatList<InboxRow | PublicItem | Section>>(null);
+  const [topEnds, setTopEnds] = useState(0);
+  const [listHigh, setListHigh] = useState(0);
+  const listAt = useRef(0);
+  const listTouched = useRef(false);
+  const reader = useScreenReader();
+  const topHides = !clear && !reader && (tilesOn || facesShown);
+  const mapHasPeople = mapShown && mapPeople.length > 0;
+  useEffect(() => {
+    if (!topHides) return;
+    listTouched.current = false;
+    const settle = setTimeout(() => {
+      if (listTouched.current || topEnds <= 0 || listAt.current >= topEnds - 1) return;
+      listRef.current?.scrollToOffset({ offset: topEnds, animated: moving });
+    }, TOP_HIDES_AFTER);
+    return () => clearTimeout(settle);
+    // topEnds is read when the time comes, not waited on: a card growing does not start it again.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- topEnds is read when the time comes
+  }, [topHides, mapHasPeople, show, moving]);
+  // The list always has room to go up that far, however few its chats (topHidesRoom): else it would
+  // stop short, with the faces cut in half.
+  const topRoom = topHides && topEnds > 0 && listHigh > 0 ? topHidesRoom(listHigh, topEnds) : null;
   // The folder's name is its line «Trash · {n}» without the number: one text, said the same way in every language.
   const folderEnd = (kind: FacesEnd['kind'], label: (n: number) => string, count: number, onPress: () => void): FacesEnd => ({
     kind,
@@ -1334,6 +1362,9 @@ function Home() {
       {clear ? null : summaryLine}
       {/* What is not read and the Ways, then the pinned chats as faces (#139, #159). */}
       {/* Not before the first chat: the first home says what to do then. */}
+      {tilesOn || facesShown ? (
+        // Where these end is where the list goes up to a moment after home shows (TOP_HIDES_AFTER).
+        <View style={styles.headerBlockTop} onLayout={(event) => setTopEnds(Math.round(event.nativeEvent.layout.y + event.nativeEvent.layout.height))}>
       {tilesOn ? (
         <Rise index={0} on={rise}>
           <SummaryCards
@@ -1355,6 +1386,8 @@ function Home() {
             ends={clear ? [] : folderEnds}
           />
         </Rise>
+      ) : null}
+        </View>
       ) : null}
       {/* A free place LPHL's server let go and cannot give again now: why, above the chats (the first home says it with none). */}
       {erevosOn && listed.length > 0 && (server.kind === 'refused' || server.kind === 'failed') ? <NoPlaceCard server={server} /> : null}
@@ -1428,6 +1461,7 @@ function Home() {
       </View>
       <SwipeTabs tabs={mixed ? tabs : []} current={show} onChange={setShow}>
         <FlatList<InboxRow | PublicItem | Section>
+          ref={listRef}
           // The Public tab's posts are rows of the same list, so the search above them stays as it is.
           data={feedShown ? feed.items : mapShown && mapPeople.length > 0 ? [] : listed}
           // Android's clipping of rows off the screen closed Erevos on Fabric (a row added twice).
@@ -1444,9 +1478,16 @@ function Home() {
             )
           }
           keyboardShouldPersistTaps="handled"
-          contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + barRoom + 120 }]}
-          onScrollBeginDrag={shutSwipedRow}
-          onScroll={moving && walled ? onListScroll : undefined}
+          contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + barRoom + 120 }, topRoom]}
+          onScrollBeginDrag={() => {
+            listTouched.current = true;
+            shutSwipedRow();
+          }}
+          onScroll={(event) => {
+            listAt.current = event.nativeEvent.contentOffset.y;
+            if (moving && walled) onListScroll(event);
+          }}
+          onLayout={(event) => setListHigh(Math.round(event.nativeEvent.layout.height))}
           scrollEventThrottle={32}
           renderItem={({ item, index }) =>
             isSection(item) ? (
@@ -1957,6 +1998,9 @@ const makeStyles = (colors: Colors) =>
       maxWidth: 760,
       alignSelf: 'center',
       paddingHorizontal: space.lg,
+    },
+    headerBlockTop: {
+      gap: space.md,
     },
     headerBlock: {
       gap: space.md,

@@ -12,6 +12,10 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **More room at the top of home**: a moment after home shows, as the map or as the list, Unread and Ways and the
+  pinned faces move up out of sight by themselves, so more of the map or of the chats fits. A pull down brings
+  them back; touched before that, or already scrolled past them, home stays as it is. Not in Clear view, nor
+  with a screen reader on.
 - **A chat's own view**: a chat's Appearance now has **This chat**, with **As the whole app**, **Bubbles** or
   **Thread**, for that chat alone: one chat can read as a Thread while the others keep their bubbles, and its
   colours go on following the app's unless something else is changed in its Appearance. The choices
@@ -29,6 +33,10 @@ and 0.1.15 never came out.
   while no radio is linked; the log says once that it waits for the radio. A radio that has not linked for an hour
   is then looked for every ten minutes, in the background too, and at once each time Erevos comes to the front or
   its LoRa screen opens.
+
+- **Hidden and visible, one chat** (#213): Move to hidden chats now says that the chat stays the one you have with
+  them, with the same key: added again among your chats, they write only there. Moving a chat between the hidden
+  chats and yours while the other side has a chat with them already asks first, as the two become one.
 
 - **The colour of your messages and of theirs** (#178): Appearance → Messages has **Colour of your messages** and
   **Colour of their messages**: Automatic, as the look makes them, or a colour of your own, made lighter or darker
