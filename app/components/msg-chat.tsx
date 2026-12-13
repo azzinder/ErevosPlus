@@ -36,12 +36,12 @@ import { ClearWhoLine } from './clear-plus';
 import { ask, confirm } from '../lib/alert';
 import { CAN_COPY, copyText } from '../lib/clipboard';
 import { t } from '../lib/i18n';
-import { callsOff, callsOffNote } from '../lib/modes';
+import { callsOffNote } from '../lib/modes';
 import { RECONNECTING, SERVICE_NAMES, markOf, marksText, type MsgMessage, type MsgService } from '../lib/messenger';
 import { msgHistory } from '../lib/chat-history-plus';
 import { exportNetworkChat } from '../lib/network-export';
 import { accountThroughTor } from '../lib/account-tor';
-import { messengerMediaThroughTor, messengerNow, msgTorNow, msgDelete, msgNotifyOf, msgOpenChat, msgReact, msgReadChat, msgSetNotify, msgSend, msgSendFile, onMessengerChange, msgChatTor, msgSetChatTor, msgTryAgain, signalCallStart, signalNewOf, signalNewSeen } from '../lib/messenger-store';
+import { messengerMediaThroughTor, messengerNow, msgTorNow, msgDelete, msgNotifyOf, msgOpenChat, msgReact, msgReadChat, msgSetNotify, msgSend, msgSendFile, onMessengerChange, msgChatTor, msgSetChatTor, msgTryAgain, signalCallStart, signalCallsOff, signalNewOf, signalNewSeen } from '../lib/messenger-store';
 import { callPermissions } from '../lib/call-permissions';
 import { SignalVideoView } from '../modules/erevos-messenger';
 import { mimeOfName } from '../lib/matrix-media';
@@ -179,7 +179,7 @@ function MsgChat({ service }: { service: MsgService }) {
     setNote('');
     void (async () => {
       // INVISIBLE (lib/modes.ts): no calls, and it is said before anything is asked.
-      if (callsOff()) throw new Error(callsOffNote());
+      if (signalCallsOff()) throw new Error(callsOffNote());
       if (!(await ipGate({ network: 'Signal', act: 'call', of: `signal:${key}` }))) return;
       if (!(await callPermissions(video))) throw new Error(video ? t('Allow the microphone and the camera for a video call.') : t('Allow the microphone to call.'));
       await signalCallStart(key, video);

@@ -2337,7 +2337,7 @@ imposti.
   Call no, quindi allora non viene offerta.}
 - **Tor non ci passa ancora:** in uno spazio dove [Tor](#tor) è acceso, Tor raggiunge la propria rete direttamente,
   come prima. I telefoni vicini, i tuoi dispositivi sulla stessa rete Wi-Fi e LoRa non usano affatto
-  internet.{+ Dalla VPN passano anche Telegram, Signal, Session e Messenger, e con lui Facebook, a meno che un loro account sia impostato per passare da Tor, e le loro chiamate restano spente mentre la VPN è attiva. Su un computer accettano solo un proxy SOCKS5, Messenger solo uno sul computer stesso, e Session aspetta: altrimenti aspettano invece di uscire diretti.}
+  internet.{+ Dalla VPN passano anche Telegram, Signal, Session e Messenger, e con lui Facebook, a meno che un loro account sia impostato per passare da Tor. Ci passano anche le chiamate di Signal, solo tramite i server di chiamata di Signal; quelle di Telegram e Session restano spente mentre la VPN è attiva. Su un computer accettano solo un proxy SOCKS5, Messenger solo uno sul computer stesso, e Session aspetta: altrimenti aspettano invece di uscire diretti, e non ci sono chiamate.}
 - **Dispositivi di casa fuori dalla VPN**, spento finché non lo accendi, raggiunge direttamente gli indirizzi della tua
   rete di casa: un server o un disco a casa, che una VPN di solito non riesce a raggiungere.
 - **Su un computer** l’app accetta un proxy SOCKS5 o HTTPS, non ancora un file WireGuard, e lì nulla aggira mai un

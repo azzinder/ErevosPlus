@@ -2465,7 +2465,7 @@ ist aus, solange du es nicht einrichtest.
   Element Call nicht, deshalb wird es dann nicht angeboten.}
 - **Tor geht noch nicht hindurch:** In einem Bereich, in dem [Tor](#tor) an ist, erreicht Tor sein eigenes Netz
   direkt, wie bisher. Telefone in der Nähe, deine eigenen Geräte im selben WLAN und LoRa nutzen das Internet
-  gar nicht.{+ Durch das VPN gehen auch Telegram, Signal, Session und Messenger, mit ihm Facebook, außer ein Konto davon ist auf Tor gestellt, und ihre Anrufe bleiben aus, solange das VPN an ist. Auf einem Computer nehmen sie nur einen SOCKS5-Proxy, Messenger nur einen auf dem Computer selbst, und Session wartet: sonst warten sie, statt direkt hinauszugehen.}
+  gar nicht.{+ Durch das VPN gehen auch Telegram, Signal, Session und Messenger, mit ihm Facebook, außer ein Konto davon ist auf Tor gestellt. Auch die Anrufe von Signal gehen hindurch, allein über die eigenen Anrufserver von Signal; die von Telegram und Session bleiben aus, solange das VPN an ist. Auf einem Computer nehmen sie nur einen SOCKS5-Proxy, Messenger nur einen auf dem Computer selbst, und Session wartet: sonst warten sie, statt direkt hinauszugehen, und es gibt keine Anrufe.}
 - **Geräte zu Hause außerhalb des VPN**, aus, solange du es nicht einschaltest, erreicht die Adressen deines Heimnetzes
   direkt: einen Server oder eine Festplatte zu Hause, die ein VPN meist nicht erreichen kann.
 - **Auf einem Computer** nimmt die Desktop-App einen SOCKS5- oder HTTPS-Proxy, noch keine WireGuard-Datei, und dort

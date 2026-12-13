@@ -100,6 +100,13 @@ export type MessengerNative = {
   signalCamera(on: boolean): Promise<void>;
   /** The front camera or the back one. */
   signalFlip(): Promise<void>;
+  /**
+   * With the app's VPN on (lib/messenger-store.ts): Signal's calls go on only with the relays the
+   * app gives (signalProceed), each a door on this phone into the VPN; they are not off then.
+   */
+  setSignalCallsVpn?(on: boolean): void;
+  /** The relays for a call that waits for them (a signalCallRelays event), as RingRTC takes them; '[]' drops the call. */
+  signalProceed?(callId: string, relays: string): Promise<void>;
   /** Stops Messenger's engine (the app is locked, or the module turned off). */
   close(): Promise<void>;
   /** Each event of an engine, as JSON with its `type` (messenger/docs/api.md). */

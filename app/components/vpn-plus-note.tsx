@@ -22,7 +22,7 @@ export function VpnPlusNote() {
     <Text variant="caption" tone="muted">
       {SHELL === 'electron'
         ? t('On this computer, Telegram, Signal and Messenger go through the proxy only if it is SOCKS5, Messenger only if it is on this computer, and Session waits while it is on: otherwise they wait and say why. Their calls stay off.')
-        : t('Telegram, Signal, Session and Messenger, Facebook with it, go through the VPN too, unless an account of theirs goes through Tor, and their calls stay off while it is on.')}
+        : t('Telegram, Signal, Session and Messenger, Facebook with it, go through the VPN too, unless an account of theirs goes through Tor. Calls on Signal go through it as well, by the call servers of Signal alone; those on Telegram and Session stay off while it is on.')}
     </Text>
   );
 }

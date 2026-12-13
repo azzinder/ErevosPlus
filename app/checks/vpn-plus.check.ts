@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 const read = (f: string) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
-const KEY = 'Telegram, Signal, Session and Messenger, Facebook with it, go through the VPN too, unless an account of theirs goes through Tor, and their calls stay off while it is on.';
+const KEY = 'Telegram, Signal, Session and Messenger, Facebook with it, go through the VPN too, unless an account of theirs goes through Tor. Calls on Signal go through it as well, by the call servers of Signal alone; those on Telegram and Session stay off while it is on.';
 const DESK = 'On a computer, Session waits while the VPN is on: it cannot go through it yet.';
 const LANGS = ['de', 'el', 'es', 'fr', 'it', 'pt', 'sh'];
 const MORE = [
@@ -87,4 +87,40 @@ test('#218 the guide says it in every language, for Erevos+ alone', () => {
     const vpn = guide.slice(guide.indexOf('{#vpn}'), guide.indexOf('{#tor}'));
     assert.match(vpn, /\{\+ [^{}]*Telegram, [^{}]*Signal, [^{}]*Session [^{}]*Messenger[^{}]*Facebook[^{}]*Tor[^{}]*SOCKS5[^{}]*\}/, lang);
   }
+});
+
+test('#218 Signal calls through the VPN: only relays lent through it, RingRTC hiding the address, never straight', () => {
+  const kt = read('modules/erevos-messenger/android/src/full/java/expo/modules/erevosmessenger/SignalCalls.kt');
+  // With the VPN on, RingRTC waits for the app's relays; none, or none in 15 s, drops the call.
+  assert.match(kt, /if \(!relaysByApp\) \{\n\s*later\("proceed", id, relays, true\)/);
+  assert.match(kt, /if \(!told\) proceedWith\(id, "\[\]"\)\n\s*else waiter\.schedule\(\{ proceedWith\(id, "\[\]"\) \}, RELAYS_WAIT_MS/);
+  assert.match(kt, /if \(none\) later\("drop", id\) else later\("proceed", id, relays, true\)/);
+  assert.match(kt, /if \(!synchronized\(asked\) \{ asked\.remove\(id\) \}\) return/);
+  // hideIp (the last true) makes RingRTC gather relay candidates alone (Engine.java proceed).
+  assert.match(read('modules/erevos-messenger/android/src/ringrtc/java/expo/modules/erevosmessenger/ringrtc/Engine.java'), /public void proceed\(String id, String relays, boolean hideIp\)/);
+  const msg = read('lib/messenger-store.ts');
+  assert.match(msg, /return callsOffHere\(signalVpnCan\(\)\);/);
+  assert.match(msg, /const relays = signalCallsOff\(\) \? \[\] : await signalRelaysThroughVpn\(event\.relays\)\.catch\(\(\) => \[\]\);/);
+  // Only relays the VPN lent (lib/vpn.ts callRelayThroughVpn: ports on this phone).
+  assert.match(msg, /if \(lent\?\.vpn\) out\.push/);
+  assert.match(msg, /engines\.setCallsOff\?\.\(callsOff\(\)\);\n\s*engines\.setSignalCallsVpn\?\.\(vpnOn\(\) && !signalCallsOff\(\)\);/);
+  // A call on ends when the VPN starts, stops or starts anew.
+  assert.match(msg, /if \(\(off \|\| vpnAnew\) && signalCall && signalCall\.stage !== 'ended'\)/);
+  assert.doesNotMatch(read('components/msg-chat.tsx'), /\bcallsOff\(\)/);
+  // Telegram and Session stay off with the VPN.
+  assert.match(read('lib/telegram-store.ts'), /\(\) => \(callsOff\(\) \? callsOffNote\(\) : null\)/);
+  assert.match(msg, /export async function sessionCall[\s\S]{0,200}if \(callsOff\(\)\) throw/);
+});
+
+test('#218 Signal relays over TLS are named by their host, so the VPN checks the right certificate', async () => {
+  const { turnPlace } = await import('../lib/vpn');
+  const at = turnPlace('turns:1.2.3.4:443?transport=tcp');
+  assert.ok(at?.secure);
+  const named = (url: string, hostname: string) => {
+    const a = turnPlace(url);
+    return a && a.secure && hostname && /^[\d.]+$|:/.test(a.host) ? `turns:${hostname}:${a.port}?transport=tcp` : url;
+  };
+  assert.equal(named('turns:1.2.3.4:443?transport=tcp', 'turn.signal.org'), 'turns:turn.signal.org:443?transport=tcp');
+  assert.equal(named('turn:1.2.3.4:3478?transport=tcp', 'turn.signal.org'), 'turn:1.2.3.4:3478?transport=tcp');
+  assert.match(read('lib/messenger-store.ts'), /return at && at\.secure && hostname && \/\^\[\\d\.\]\+\$\|:\/\.test\(at\.host\) \? `turns:\$\{hostname\}:\$\{at\.port\}\?transport=tcp` : url;/);
 });

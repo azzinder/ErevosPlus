@@ -167,6 +167,27 @@ internal object SignalCalls {
     }
   }
 
+  /**
+   * The app's VPN is on and calls go through it: RingRTC goes on only with the relays the app
+   * gives (proceedWith), each a door on this phone into the VPN.
+   */
+  @Volatile var relaysByApp = false
+  private const val RELAYS_WAIT_MS = 15_000L
+  private val waiter = Executors.newSingleThreadScheduledExecutor { Thread(it, "erevos-signal-call-wait").apply { isDaemon = true } }
+  // The calls whose relays the app was asked for and has not given yet.
+  private val asked = HashSet<String>()
+
+  /**
+   * The app's answer for a call that waits (relaysByApp): its relays as RingRTC takes them, each on
+   * this phone, or "[]" when there is none, and then the call is dropped. Once per call: a late or
+   * second answer does nothing.
+   */
+  fun proceedWith(id: String, relays: String) {
+    if (!synchronized(asked) { asked.remove(id) }) return
+    val none = runCatching { org.json.JSONArray(relays).length() == 0 }.getOrDefault(true)
+    if (none) later("drop", id) else later("proceed", id, relays, true)
+  }
+
   // ---- what RingRTC says ----
 
   private fun fromEngine(kind: String, data: String) {
@@ -183,8 +204,21 @@ internal object SignalCalls {
       // behind them, as Signal's "Always relay calls" does: the other side never learns our IP.
       "start" -> network.execute {
         val s = runCatching { JSONObject(data) }.getOrNull() ?: return@execute
+        val id = s.optString("callId")
         val relays = runCatching { Signal.call("callRelays").optJSONArray("ok")?.toString() }.getOrNull() ?: "[]"
-        later("proceed", s.optString("callId"), relays, true)
+        if (!relaysByApp) {
+          later("proceed", id, relays, true)
+          return@execute
+        }
+        // The app's VPN is on: the app turns each relay into a door on this phone that leads to it
+        // through the VPN (proceedWith). Until it answers nothing goes on, and with no answer the
+        // call is dropped: never with Signal's own addresses, which RingRTC would reach straight.
+        val told = runCatching {
+          synchronized(asked) { asked.add(id) }
+          onEvent?.invoke(JSONObject().put("type", "signalCallRelays").put("network", "signal").put("callId", id).put("relays", org.json.JSONArray(relays)))
+        }.isSuccess && onEvent != null
+        if (!told) proceedWith(id, "[]")
+        else waiter.schedule({ proceedWith(id, "[]") }, RELAYS_WAIT_MS, java.util.concurrent.TimeUnit.MILLISECONDS)
       }
       "state" -> {
         val s = runCatching { JSONObject(data) }.getOrNull() ?: return

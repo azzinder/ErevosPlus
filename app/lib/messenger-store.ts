@@ -14,11 +14,12 @@ import { keyChangeOf, withKeyChange, type KeyChange } from './signal-device';
 import { loadMsgOwn, saveMsgOwn, type MessengerWay, type MsgOwn } from '../lock/msg-own-data';
 import { accountNeverStraight, accountThroughTor, effectiveTor, type AccountTor } from './account-tor';
 import { accountDoor, vpnRefusedText, type AccountDoor } from './account-door';
-import { onVpnNow, vpnNow } from './vpn-now';
+import { onVpnNow, vpnNow, vpnOn, vpnRun } from './vpn-now';
+import { callRelayThroughVpn, turnPlace } from './vpn';
 import { SHELL } from './shell';
 import { onTorReady, onTorWay } from './relay';
 import { t } from './i18n';
-import { callsOff, callsOffNote } from './modes';
+import { callsOff, callsOffHere, callsOffNote } from './modes';
 import { currentSpace } from '../lock/keys';
 import { loadNetworksBackup } from '../lock/networks-backup-data';
 import { messengerAccountOf } from './backup-networks-data';
@@ -289,7 +290,7 @@ function open(): Promise<void> {
       .open()
       .then(() => {
         engines.setCallTexts(JSON.stringify(sessionCallTexts()));
-        engines.setCallsOff?.(callsOff());
+        tellCallsOff(engines);
       })
       .catch((e: unknown) => {
         opened = null;
@@ -788,15 +789,69 @@ export async function msgStartChat(service: MsgService, person: string, name?: s
 
 let signalCall: SignalCall | null = null;
 
+/** Whether this build lets Signal's calls go through the app's VPN (SignalCalls.kt relaysByApp). */
+const signalVpnCan = (): boolean => !!native?.setSignalCallsVpn && !!native?.signalProceed;
+
+/**
+ * Whether Signal's calls are off now: INVISIBLE; or the app's VPN is on and they cannot go through
+ * it here. Through it, a call goes only through Signal's relays, each reached through the VPN
+ * (signalRelaysThroughVpn), never straight: RingRTC hides this phone's address behind them.
+ */
+export function signalCallsOff(): boolean {
+  return callsOffHere(signalVpnCan());
+}
+
+/** Tells the module whether calls are off (Session's, and Signal's) and whether Signal's go through the VPN. */
+function tellCallsOff(engines: MessengerNative): void {
+  engines.setCallsOff?.(callsOff());
+  engines.setSignalCallsVpn?.(vpnOn() && !signalCallsOff());
+}
+
+/**
+ * Signal's relays for a call (from its engine: {urls, username, password, hostname}), each reached
+ * through the app's VPN (lib/vpn.ts callRelayThroughVpn), as RingRTC takes them; [] when none can
+ * be, and the call is then dropped. An address over TLS is named by its host name, so the VPN checks
+ * the right certificate; those for UDP alone are left out.
+ */
+export async function signalRelaysThroughVpn(relays: unknown): Promise<{ urls: string[]; username: string; password: string }[]> {
+  const out: { urls: string[]; username: string; password: string }[] = [];
+  for (const one of Array.isArray(relays) ? relays : []) {
+    const r = (one ?? {}) as Record<string, unknown>;
+    const username = typeof r.username === 'string' ? r.username : '';
+    const password = typeof r.password === 'string' ? r.password : '';
+    const hostname = typeof r.hostname === 'string' ? r.hostname : '';
+    const urls = (Array.isArray(r.urls) ? r.urls : []).filter((u): u is string => typeof u === 'string');
+    const named = urls.map((url) => {
+      const at = turnPlace(url);
+      return at && at.secure && hostname && /^[\d.]+$|:/.test(at.host) ? `turns:${hostname}:${at.port}?transport=tcp` : url;
+    });
+    const lent = await callRelayThroughVpn({ urls: [...new Set(named)], username, credential: password }).catch(() => null);
+    if (lent?.vpn) out.push({ urls: lent.urls, username: lent.username, password: lent.credential });
+  }
+  return out;
+}
+
+// A Signal call that waits for its relays through the VPN (SignalCalls.kt): given, or [] to drop it.
+async function giveSignalRelays(event: Record<string, unknown>): Promise<void> {
+  const id = typeof event.callId === 'string' ? event.callId : '';
+  if (!id || !native?.signalProceed) return;
+  const relays = signalCallsOff() ? [] : await signalRelaysThroughVpn(event.relays).catch(() => []);
+  await native.signalProceed(id, JSON.stringify(relays)).catch(() => undefined);
+}
+
 /** A signalCallState event (or a missed call's) taken; false when the event is not about calls. */
 function takeSignalCall(event: unknown): boolean {
   const type = ((event ?? {}) as Record<string, unknown>).type;
   if (type === 'signalCallMissed') return true;
+  if (type === 'signalCallRelays') {
+    void giveSignalRelays(event as Record<string, unknown>);
+    return true;
+  }
   if (type !== 'signalCallState') return false;
   const next = readSignalCall(event, signalCall, Date.now());
   // Calls off (INVISIBLE, lib/modes.ts): one that rings all the same (a build from before
   // setCallsOff, or an offer read just before INVISIBLE) is declined at once and never shows.
-  if (next && next.stage === 'ringing' && !next.outgoing && callsOff()) {
+  if (next && next.stage === 'ringing' && !next.outgoing && signalCallsOff()) {
     void native?.signalHangUp().catch(() => undefined);
     return true;
   }
@@ -823,7 +878,7 @@ export function signalForgetCall(id: string): void {
 /** Calls a Signal person (their chat key), with this phone's camera on when `video`. */
 export async function signalCallStart(person: string, video: boolean): Promise<void> {
   if (!native) throw new Error('not here');
-  if (callsOff()) throw new Error(callsOffNote());
+  if (signalCallsOff()) throw new Error(callsOffNote());
   if (signalCall && signalCall.stage !== 'ended') throw new Error('busy');
   await open();
   await native.signalCall(person, video);
@@ -1029,8 +1084,13 @@ export async function messengerMedia(url: string, path: string): Promise<string>
 // INVISIBLE chosen or left (lib/modes.ts): the engines are told whether calls are off, so a Signal or
 // Session call that comes does not ring then; and a Signal call going on ends, as none goes through
 // Tor (a Session one ends in the module itself).
+// The app's VPN started, stopped or started anew (it tells onTorWay too): a Signal call on ends, as
+// the doors it went through end with it (lib/vpn-now.ts vpnRun).
+let signalVpnRun = vpnRun();
 onTorWay(() => {
-  const off = callsOff();
-  native?.setCallsOff?.(off);
-  if (off && signalCall && signalCall.stage !== 'ended') void native?.signalHangUp().catch(() => undefined);
+  const off = signalCallsOff();
+  if (native) tellCallsOff(native);
+  const vpnAnew = signalVpnRun !== vpnRun();
+  signalVpnRun = vpnRun();
+  if ((off || vpnAnew) && signalCall && signalCall.stage !== 'ended') void native?.signalHangUp().catch(() => undefined);
 });

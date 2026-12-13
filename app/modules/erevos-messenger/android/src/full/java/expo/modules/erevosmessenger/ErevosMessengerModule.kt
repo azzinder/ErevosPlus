@@ -188,6 +188,13 @@ class ErevosMessengerModule : Module() {
     AsyncFunction("signalMute") { on: Boolean -> SignalCalls.mute(context(), on); null }
     AsyncFunction("signalCamera") { on: Boolean -> SignalCalls.camera(context(), on); null }
     AsyncFunction("signalFlip") { SignalCalls.flip(context()); null }
+    // With the app's VPN on, Signal's calls go on only with relays the app gives, each a door on
+    // this phone into the VPN (lib/messenger-store.ts): `on` says so, and calls are then not off.
+    Function("setSignalCallsVpn") { on: Boolean ->
+      SignalCalls.relaysByApp = on
+      if (on) SignalCalls.callsOff = false
+    }
+    AsyncFunction("signalProceed") { id: String, relays: String -> SignalCalls.proceedWith(id, relays); null }
 
     AsyncFunction("close") {
       if (started) worker.submit { runCatching { Engines.messenger("stop") } }.get()

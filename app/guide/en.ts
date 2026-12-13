@@ -2161,7 +2161,7 @@ whole app: every space, and its hidden chats, go the same way. It is off unless 
   is told as missed, with the reason. On a computer there are no calls while the VPN is on. {+In Matrix chats only
   the older call goes through it; Element Call does not, so it is not offered then.}
 - **Tor does not go through it yet:** in a space where [Tor](#tor) is on, Tor reaches its own network straight, as
-  before. Phones nearby, your own devices on the same Wi-Fi and LoRa do not use the internet at all.{+ Telegram, Signal, Session and Messenger, Facebook with it, go through the VPN too, unless an account of theirs is set to go through Tor, and their calls stay off while the VPN is on. On a computer they take only a SOCKS5 proxy, Messenger only one on the computer itself, and Session waits: otherwise they wait rather than go straight.}
+  before. Phones nearby, your own devices on the same Wi-Fi and LoRa do not use the internet at all.{+ Telegram, Signal, Session and Messenger, Facebook with it, go through the VPN too, unless an account of theirs is set to go through Tor. Signal's calls go through it as well, by Signal's own call servers alone; Telegram's and Session's stay off while the VPN is on. On a computer they take only a SOCKS5 proxy, Messenger only one on the computer itself, and Session waits: otherwise they wait rather than go straight, and there are no calls.}
 - **Home devices outside the VPN**, off unless you turn it on, reaches the addresses of your home network
   straight: a server or a disk at home, which a VPN usually cannot reach.
 - **On a computer** the desktop app takes a SOCKS5 or HTTPS proxy, not a WireGuard file yet, and there nothing ever

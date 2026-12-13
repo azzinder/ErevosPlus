@@ -2444,7 +2444,7 @@ chemin. Il est désactivé tant que tu ne le règles pas.
   Element Call non, il n’est donc pas proposé alors.}
 - **Tor ne passe pas encore par lui :** dans un espace où [Tor](#tor) est activé, Tor joint son propre réseau
   directement, comme avant. Les téléphones à proximité, tes propres appareils sur le même Wi-Fi et LoRa
-  n’utilisent pas du tout internet.{+ Par le VPN passent aussi Telegram, Signal, Session et Messenger, et Facebook avec lui, sauf si un de leurs comptes est réglé pour passer par Tor, et leurs appels restent coupés tant que le VPN est activé. Sur un ordinateur ils ne prennent qu’un proxy SOCKS5, Messenger seulement un sur l’ordinateur même, et Session attend : sinon ils attendent au lieu de sortir directement.}
+  n’utilisent pas du tout internet.{+ Par le VPN passent aussi Telegram, Signal, Session et Messenger, et Facebook avec lui, sauf si un de leurs comptes est réglé pour passer par Tor. Les appels de Signal y passent aussi, par les seuls serveurs d’appels de Signal ; ceux de Telegram et de Session restent coupés tant que le VPN est activé. Sur un ordinateur ils ne prennent qu’un proxy SOCKS5, Messenger seulement un sur l’ordinateur même, et Session attend : sinon ils attendent au lieu de sortir directement, et il n’y a pas d’appels.}
 - **Appareils de la maison hors du VPN**, désactivé tant que tu ne l’actives pas, joint directement les adresses de ton
   réseau domestique : un serveur ou un disque à la maison, qu’un VPN ne peut en général pas joindre.
 - **Sur un ordinateur**, l’application de bureau prend un proxy SOCKS5 ou HTTPS, pas encore de fichier WireGuard, et

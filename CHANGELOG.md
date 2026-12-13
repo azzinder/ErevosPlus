@@ -14,9 +14,10 @@ and 0.1.15 never came out.
 
 - **Erevos+ and the VPN of the app** (#218): Telegram, Signal, Session and Messenger, Facebook with it, go through
   the VPN too, by its door on the phone, unless an account of theirs goes through Tor; with Never without the VPN
-  they wait while it is down, and their calls stay off while it is on, as Erevos's own. On a computer they take the
-  proxy if it is SOCKS5 (Messenger only one on the computer itself) and wait with an HTTPS one; Session waits there
-  while the VPN is on. Not yet tried on a phone.
+  they wait while it is down. Calls on Signal go through it too, by Signal's own call servers alone, each reached
+  through the VPN, with the phone's address hidden behind them; those on Telegram and Session stay off while it is
+  on. On a computer they take the proxy if it is SOCKS5 (Messenger only one on the computer itself) and wait with an
+  HTTPS one; Session waits there while the VPN is on, and there are no calls. Not yet tried on a phone.
 - **Calls through the VPN of the app**: on a phone, with the VPN on, a call now goes through it too, where before
   there were no calls at all: only through the call server, reached through the VPN, and never straight between
   the two phones, so the other side and the call server see the address of the VPN. A call may take a moment
