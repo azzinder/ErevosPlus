@@ -41,6 +41,7 @@ import './space-typing';
 import './telegram-out';
 import './telegram-store';
 import './tor';
+import './vpn';
 import './web-push';
 import './xmpp-calls';
 import './xmpp-store';
