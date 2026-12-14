@@ -2333,8 +2333,9 @@ imposti.
   la VPN, e mai dirette tra i due telefoni, quindi l’altra parte e il server delle chiamate vedono l’indirizzo
   della VPN. Una chiamata può metterci un momento in più a collegarsi. Se il server delle chiamate non si
   raggiunge così, la chiamata non parte, e una che arriva viene segnata come persa, con il motivo. Su un computer
-  non ci sono chiamate finché la VPN è accesa. {+Nelle chat Matrix ci passa solo la chiamata più vecchia; Element
-  Call no, quindi allora non viene offerta.}
+  non ci sono chiamate finché la VPN è accesa. {+Nelle chat Matrix la chiamata più vecchia ci passa. Element Call no: finché la VPN è accesa, chiede prima, ogni
+  volta, se chiamare o rispondere senza la VPN, perché allora l’altra persona e il server della chiamata vedono il tuo
+  vero indirizzo; i messaggi restano nella VPN. In INVISIBLE non c’è nessuna chiamata.}
 - **Anche Tor ci passa,** su un telefono: in uno spazio dove [Tor](#tor) è acceso, Tor raggiunge la propria rete e i propri ponti attraverso la VPN, così il server della VPN vede solo che usi Tor. I ponti Snowflake raggiungono i loro via UDP, che questa VPN non trasporta, quindi non vengono usati mentre è accesa, e i ponti automatici provano le altre vie. Con **Mai senza la VPN** acceso, anche Tor aspetta finché la VPN è caduta. I telefoni vicini, i tuoi dispositivi sulla stessa rete Wi-Fi e LoRa non usano affatto
   internet.{+ Dalla VPN passano anche Telegram, Signal, Session e Messenger, e con lui Facebook; un loro account impostato per passare da Tor va tramite Tor, e Tor stesso passa dalla VPN. Ci passano anche le chiamate di Signal, solo tramite i server di chiamata di Signal; quelle di Telegram e Session restano spente mentre la VPN è attiva. Su un computer accettano solo un proxy SOCKS5, Messenger solo uno sul computer stesso, e Session aspetta: altrimenti aspettano invece di uscire diretti, e non ci sono chiamate.}
 - **Dispositivi di casa fuori dalla VPN**, spento finché non lo accendi, raggiunge direttamente gli indirizzi della tua

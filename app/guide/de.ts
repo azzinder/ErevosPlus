@@ -2466,8 +2466,9 @@ ist aus, solange du es nicht einrichtest.
   nie direkt zwischen den beiden Telefonen, also sehen die andere Seite und der Anrufserver die Adresse des VPN.
   Ein Anruf braucht vielleicht einen Moment länger, bis er verbunden ist. Ist der Anrufserver so nicht erreichbar,
   kommt der Anruf nicht zustande, und ein eingehender wird als verpasst vermerkt, mit dem Grund. Auf einem
-  Computer gibt es keine Anrufe, solange das VPN an ist. {+In Matrix-Chats geht nur der ältere Anruf hindurch;
-  Element Call nicht, deshalb wird es dann nicht angeboten.}
+  Computer gibt es keine Anrufe, solange das VPN an ist. {+In Matrix-Chats geht der ältere Anruf hindurch. Element Call nicht: Solange das VPN an ist, fragt es jedes Mal
+  zuerst, ob du ohne VPN anrufen oder annehmen willst, da die andere Person und der Anrufserver dann deine echte
+  Adresse sehen; Nachrichten bleiben im VPN. In INVISIBLE gibt es gar keinen Anruf.}
 - **Auch Tor geht hindurch,** auf einem Telefon: In einem Bereich, in dem [Tor](#tor) an ist, erreicht Tor sein eigenes Netz und seine Brücken durch das VPN, sodass der Server des VPN nur sieht, dass du Tor nutzt. Snowflake-Brücken erreichen ihre über UDP, das dieses VPN nicht trägt, daher werden sie nicht genutzt, solange es an ist, und die automatischen Brücken versuchen die anderen Wege. Mit **Nie ohne VPN** an wartet auch Tor, solange das VPN ausgefallen ist. Telefone in der Nähe, deine eigenen Geräte im selben WLAN und LoRa nutzen das Internet
   gar nicht.{+ Durch das VPN gehen auch Telegram, Signal, Session und Messenger, mit ihm Facebook; ein Konto davon, das auf Tor gestellt ist, geht über Tor, und Tor selbst geht durch das VPN. Auch die Anrufe von Signal gehen hindurch, allein über die eigenen Anrufserver von Signal; die von Telegram und Session bleiben aus, solange das VPN an ist. Auf einem Computer nehmen sie nur einen SOCKS5-Proxy, Messenger nur einen auf dem Computer selbst, und Session wartet: sonst warten sie, statt direkt hinauszugehen, und es gibt keine Anrufe.}
 - **Geräte zu Hause außerhalb des VPN**, aus, solange du es nicht einschaltest, erreicht die Adressen deines Heimnetzes

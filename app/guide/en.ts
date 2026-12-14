@@ -2158,8 +2158,9 @@ whole app: every space, and its hidden chats, go the same way. It is off unless 
 - **Calls go through it too,** on a phone: only through the call server, reached through the VPN, and never straight
   between the two phones, so the other side and the call server see the address of the VPN. A call may take a
   moment longer to connect. If the call server cannot be reached that way the call is not made, and one that comes
-  is told as missed, with the reason. On a computer there are no calls while the VPN is on. {+In Matrix chats only
-  the older call goes through it; Element Call does not, so it is not offered then.}
+  is told as missed, with the reason. On a computer there are no calls while the VPN is on. {+In Matrix chats the older call goes through it. Element Call does not: while the VPN is on, it asks first, each
+  time, whether to call or answer without the VPN, as the other person and the call server then see your real
+  address; messages stay in the VPN. In INVISIBLE there is no call at all.}
 - **Tor goes through it too,** on a phone: in a space where [Tor](#tor) is on, Tor reaches its own network and its bridges through the VPN, so the VPN's server sees only that you use Tor. Snowflake bridges reach theirs over UDP, which this VPN does not carry, so they are not used while it is on, and the automatic bridges try the other ways. With **Never without the VPN** on, Tor too waits while the VPN is down. Phones nearby, your own devices on the same Wi-Fi and LoRa do not use the internet at all.{+ Telegram, Signal, Session and Messenger, Facebook with it, go through the VPN too; an account of theirs set to go through Tor goes by Tor, and Tor itself goes through the VPN. Signal's calls go through it as well, by Signal's own call servers alone; Telegram's and Session's stay off while the VPN is on. On a computer they take only a SOCKS5 proxy, Messenger only one on the computer itself, and Session waits: otherwise they wait rather than go straight, and there are no calls.}
 - **Home devices outside the VPN**, off unless you turn it on, reaches the addresses of your home network
   straight: a server or a disk at home, which a VPN usually cannot reach.
