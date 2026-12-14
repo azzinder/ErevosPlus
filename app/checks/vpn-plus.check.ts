@@ -159,6 +159,11 @@ test('VPN on: Telegram, Signal (where not through it) and Session calls are aske
     assert.match(read('../messenger/android/app/src/main/java/eu/erevos/messenger/calls/SessionCalls.kt'), new RegExp(`"${k}" to "`), k);
     assert.match(words, new RegExp(`\\b${k}: `), k);
   }
+  // The question closes with the screen (a call can end under it).
+  assert.match(act, /override fun onDestroy\(\) \{\n\s*aroundAsk\?\.dismiss\(\)/);
+  // The words come without lib/call-around-vpn.ts, which brings in the alert (React Native): the engines' store stays plain.
+  assert.doesNotMatch(words, /from '\.\/call-around-vpn'/);
+  assert.doesNotMatch(read('lib/messenger-store.ts'), /from '\.\/call-around-vpn'/);
   assert.match(read('modules/erevos-messenger/android/src/full/java/expo/modules/erevosmessenger/ErevosMessengerModule.kt'), /Function\("setSessionAroundVpn"\) \{ on: Boolean -> SessionCalls\.aroundVpn = on \}/);
 });
 

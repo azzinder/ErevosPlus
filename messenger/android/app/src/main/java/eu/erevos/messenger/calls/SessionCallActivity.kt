@@ -103,6 +103,9 @@ class SessionCallActivity : Activity() {
         }
     }
 
+    // The question while it is open: closed with the screen, as a call can end under it.
+    private var aroundAsk: android.app.AlertDialog? = null
+
     /**
      * Answers the call that rings; with the app's VPN on, once asked, as the call goes around it.
      * Cancel leaves it ringing, to decline or answer.
@@ -112,7 +115,8 @@ class SessionCallActivity : Activity() {
             if (askFor(false)) SessionCalls.accept()
             return
         }
-        android.app.AlertDialog.Builder(this)
+        aroundAsk?.dismiss()
+        aroundAsk = android.app.AlertDialog.Builder(this)
             .setTitle(SessionCalls.text("aroundTitle"))
             .setMessage(SessionCalls.text("aroundNote"))
             .setNegativeButton(SessionCalls.text("cancel"), null)
@@ -164,6 +168,8 @@ class SessionCallActivity : Activity() {
     }
 
     override fun onDestroy() {
+        aroundAsk?.dismiss()
+        aroundAsk = null
         SessionCalls.localView.target = null
         SessionCalls.remoteView.target = null
         if (renderersReady) { runCatching { local.release() }; runCatching { remote.release() } }
