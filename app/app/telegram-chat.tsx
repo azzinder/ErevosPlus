@@ -11,7 +11,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ChatScreen } from '../components/chat-look';
 import { DayMark } from '../components/chat-thread-lines';
 import { newDayAt } from '../lib/day-mark';
-import { THREAD_PAGE } from '../lib/chat-screen';
+import { THREAD_PAGE } from '../lib/thread-plus';
 import { latestOf, useFirstPaint } from '../lib/first-paint';
 import { Arrive, useListRise } from '../components/rise';
 import { CardSheet } from '../components/card-share';

@@ -1,0 +1,251 @@
+// SPDX-FileCopyrightText: 2026 azzinder
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
+
+// The one list of a chat's messages (components/message-list.tsx, lib/message-list.ts,
+// lib/thread-rows.ts): only what is near the screen is drawn, from the newest up; what is read keeps
+// its place as messages come; the staircase, where it was left and the jumps to a message, to the
+// first and to the last are its own. Run with: npm run check
+/// <reference types="node" />
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+
+import { FIRST_LINES } from '../lib/first-paint';
+import { AFTER_ROWS, afterRows, AT_END, awayOf, drawnIndex, drawnMore, drawnTo, FIRST_ROWS, guessOffset, heldOffset, isNear, jumpRows, keepsPlace, KEPT_MOST, KEPT_PAST, keptRows, KEY_LINE, KEY_PAGE, keyStep, MORE_ROWS, NEAR_ROWS, nearRows, ROW_LEAST, wantsMore } from '../lib/message-list';
+import type { ChatLine } from '../lib/sms-chat';
+import { lineKey, messageKey, rowKeyOf, threadRows } from '../lib/thread-rows';
+
+const read = (file: string) => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
+
+test('the list counts its scrolling from its end: the arrows show away from an end', () => {
+  // At its end (0): not away from it; a long list is away from its start.
+  assert.deepEqual(awayOf(0, 600, 6000), { start: true, end: false });
+  // Half a screen up: not yet away from the end; more: away.
+  assert.deepEqual(awayOf(300, 600, 6000), { start: true, end: false });
+  assert.deepEqual(awayOf(301, 600, 6000), { start: true, end: true });
+  // At its start (the oldest at the top).
+  assert.deepEqual(awayOf(5400, 600, 6000), { start: false, end: true });
+  // A short chat is away from neither.
+  assert.deepEqual(awayOf(0, 600, 400), { start: false, end: false });
+});
+
+test('a row is drawn by its place from the newest', () => {
+  assert.equal(drawnIndex(99, 100), 0);
+  assert.equal(drawnIndex(0, 100), 99);
+  // Drawn short of its end (up to row 40): the last drawn is the list's first.
+  assert.equal(drawnIndex(39, 40), 0);
+  assert.equal(drawnIndex(40, 40), -1);
+});
+
+test('the staircase has all its rows laid out as the chat opens', () => {
+  assert.ok(FIRST_ROWS >= FIRST_LINES);
+});
+
+test('a jump near what shows scrolls there; a far one draws the list around the row', () => {
+  assert.equal(isNear(50, 45, 52), true);
+  assert.equal(isNear(45 - NEAR_ROWS, 45, 52), true);
+  assert.equal(isNear(45 - NEAR_ROWS - 1, 45, 52), false);
+  assert.equal(isNear(52 + NEAR_ROWS + 1, 45, 52), false);
+  // Nothing in sight yet: nothing is near.
+  assert.equal(isNear(3, 0, -1), false);
+  // Far: drawn up to a few rows after it, so it is among the first rows the list lays out.
+  assert.equal(drawnTo(100, 5000), 100 + 1 + AFTER_ROWS);
+  assert.ok(AFTER_ROWS + 1 < FIRST_ROWS);
+  // The first message of the chat.
+  assert.equal(drawnTo(0, 5000), 1 + AFTER_ROWS);
+  // Near the end anyway: all of it.
+  assert.equal(drawnTo(4995, 5000), 5000);
+  // In a tall window more rows after it, so it can go where it is to at once: as many as fill what
+  // shows under it, were each one line. On a phone, to the middle: as few as ever.
+  assert.equal(afterRows(700, 0.5), AFTER_ROWS);
+  assert.equal(afterRows(1400, 0.5), Math.ceil(700 / ROW_LEAST));
+  assert.equal(afterRows(1400, 1), Math.ceil(1400 / ROW_LEAST));
+  assert.equal(afterRows(0, 1), AFTER_ROWS);
+  assert.equal(drawnTo(100, 5000, 39), 140);
+  assert.equal(drawnTo(4995, 5000, 39), 5000);
+  // The row is among those the list lays out at once then too, with a few before it.
+  assert.equal(jumpRows(AFTER_ROWS), FIRST_ROWS);
+  assert.equal(jumpRows(39), 39 + 1 + AFTER_ROWS);
+  assert.match(read('components/message-list.tsx'), /const after = afterRows\(at\.current\.seen, place\);\n\s+drawTo\(drawnTo\(row, n, after\), jumpRows\(after\)\);/);
+  // Scrolled towards the rows after it: more of them, to the end at most.
+  assert.equal(drawnMore(113, 5000), 113 + MORE_ROWS);
+  assert.equal(drawnMore(4990, 5000), 5000);
+});
+
+test('drawn short of its end, the rows after the last come by themselves while those drawn are few', () => {
+  // How much of the list shows is not known yet: none.
+  assert.equal(wantsMore(0, 0), false);
+  // Those drawn do not fill what shows, so nothing can be scrolled (it is at 0): more.
+  assert.equal(wantsMore(0, 600), true);
+  // Read within a screen and a half of the last drawn: more. Farther: none.
+  assert.equal(wantsMore(899, 600), true);
+  assert.equal(wantsMore(900, 600), false);
+  // The list is held to its length as it grows shorter than where it was read.
+  assert.equal(heldOffset(500, 600, 800), 200);
+  assert.equal(heldOffset(500, 600, 400), 0);
+  assert.equal(heldOffset(100, 600, 2000), 100);
+  // Gone to the first message of 500 one-line ones in a tall window (22 px each, 1400 px showing):
+  // 13 rows are drawn, 286 px of them. More come until a screen and a half lies after what shows,
+  // not all of the chat.
+  const far = (count: number) => {
+    const seen = 1400;
+    const row = 22;
+    let to = drawnTo(0, count);
+    while (to < count && wantsMore(Math.max(0, to * row - seen), seen)) to = drawnMore(to, count);
+    return { to, after: to * row - seen, seen };
+  };
+  const long = far(500);
+  assert.ok(long.to < 500);
+  assert.ok(long.after >= long.seen * 1.5);
+  assert.ok(long.after < long.seen * 1.5 + MORE_ROWS * 22);
+  // Fewer than fill it: all of them.
+  assert.equal(far(60).to, 60);
+  const list = read('components/message-list.tsx');
+  assert.match(list, /\|\| !wantsMore\(at\.current\.offset, at\.current\.seen\) \|\|/);
+  // How much shows comes from the list's own layout, not only from its scrolling; and where it is
+  // is looked at as it is laid out, as a jump ends, and a frame after more rows are drawn (rows that
+  // do not fill what shows change neither its size nor its scrolling).
+  assert.match(list, /onLayout=\{\(event\) => \{\n\s+at\.current = \{ \.\.\.at\.current, seen: event\.nativeEvent\.layout\.height \};\n\s+placed\(\);/);
+  assert.match(list, /jump\.current = null;\n\s+placedNow\.current\(\);\n\s+return;/);
+  assert.match(list, /useEffect\(\(\) => \{\n\s+const frame = requestAnimationFrame\(\(\) => placedNow\.current\(\)\);\n\s+return \(\) => cancelAnimationFrame\(frame\);\n\s+\}, \[end\]\);/);
+  // The arrows go by where it is then too.
+  assert.match(list, /const placed = \(\) => \{\n[^}]*const \{ offset, seen, height \} = at\.current;\n\s+const next = awayOf\(offset, seen, height\);/);
+});
+
+test('on the web the rows in sight stay laid out as more are drawn after the last', () => {
+  // From the last drawn back to the first in sight, and a few past it.
+  assert.equal(keptRows(53, 0), 53 + KEPT_PAST);
+  assert.equal(keptRows(213, 16), 213 - 16 + KEPT_PAST);
+  // Never fewer than the list opens with, nor more than it may lay out at once.
+  assert.equal(keptRows(540, 530), FIRST_ROWS);
+  assert.equal(keptRows(5000, 0), KEPT_MOST);
+  // What is in sight is not known: as it opens.
+  assert.equal(keptRows(53, -1), FIRST_ROWS);
+  // A screen and a half after what shows, what shows, and the rows that come: within what it may lay out.
+  assert.ok(KEPT_MOST >= 2.5 * 60 + MORE_ROWS + KEPT_PAST);
+  const list = read('components/message-list.tsx');
+  assert.match(list, /drawTo\(more, Platform\.OS === 'web' \? keptRows\(more, seen\.to < seen\.from \? -1 : seen\.from\) : FIRST_ROWS\);/);
+  assert.match(list, /initialNumToRender=\{firstRows\}/);
+  // A jump, and going to the end, lay out as few as it opens with.
+  assert.match(list, /const drawTo = useCallback\(\(to: number, kept = FIRST_ROWS\) => \{/);
+  assert.match(list, /setFirstRows\(FIRST_ROWS\);\n\s+setLastKey\(null\);/);
+  // Which rows show is read from the page there, each time the list looks where it is: the list
+  // itself knows a row's place only as it was when the row was drawn.
+  assert.match(list, /const page = scrollerOf\(list\.current\);\n\s+if \(page\) saw\(shownKeys\(page, cells\)\);/);
+  assert.match(list, /onViewableItemsChanged=\{Platform\.OS === 'web' \? undefined : viewable\}/);
+  assert.match(list, /if \(part > 0 && \(part >= \(at\.bottom - at\.top\) \* 0\.1 \|\| part >= bottom - top\)\) keys\.push\(key\);/);
+  // Back where it was read only once the row is there: not while the list is too short for it.
+  assert.match(list, /return Math\.abs\(aboveBottom\(node, cell\) - before\.above\) < 1;/);
+  // And it stops trying once nothing in the list moves any more (shorter than what shows, it cannot be scrolled there).
+  assert.match(list, /if \(!jump\.current && frames < KEEP_FRAMES && settled < 3 && still < KEEP_STILL\) requestAnimationFrame\(again\);/);
+  // Rows read earlier that come at the chat's start move every row's place among them: said again, though the same rows show.
+  assert.match(list, /\} else if \(seenRows\.current\.from === from && seenRows\.current\.to === to\) return;/);
+});
+
+test('a row not laid out yet is looked for where rows of the average height would put it', () => {
+  assert.equal(guessOffset(10, 80), 800);
+  assert.equal(guessOffset(10, 0), 800);
+  assert.equal(guessOffset(-1, 80), 0);
+});
+
+test('on the web the list keeps what is read in place itself, but shows a new message at its end', () => {
+  assert.equal(keepsPlace(0, true), false);
+  assert.equal(keepsPlace(AT_END, true), false);
+  assert.equal(keepsPlace(AT_END + 1, true), true);
+  // Drawn short of its end: what is read stays even at the last row drawn.
+  assert.equal(keepsPlace(0, false), true);
+});
+
+test('on the web the keys scroll the list the way they say, though it is drawn turned over', () => {
+  // Up is towards the earlier messages: over 0.
+  assert.equal(keyStep('ArrowUp', false, 600), KEY_LINE);
+  assert.equal(keyStep('ArrowDown', false, 600), -KEY_LINE);
+  assert.equal(keyStep('PageUp', false, 600), 600 * KEY_PAGE);
+  assert.equal(keyStep('PageDown', false, 600), -600 * KEY_PAGE);
+  // Space goes down a page, with Shift up.
+  assert.equal(keyStep(' ', false, 600), -600 * KEY_PAGE);
+  assert.equal(keyStep(' ', true, 600), 600 * KEY_PAGE);
+  // Home is the first message, End the last.
+  assert.equal(keyStep('Home', false, 600), 'start');
+  assert.equal(keyStep('End', false, 600), 'end');
+  assert.equal(keyStep('a', false, 600), null);
+  assert.equal(keyStep('Enter', false, 600), null);
+  // With Shift the arrows, Page Up and Down, Home and End choose text: the browser's.
+  for (const key of ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End']) assert.equal(keyStep(key, true, 600), null);
+  const list = read('components/message-list.tsx');
+  assert.match(list, /const step = keyStep\(event\.key, event\.shiftKey, node\.clientHeight\);/);
+  // Not while writing, and Space on a button stays the button's.
+  assert.match(list, /if \(on && \(on\.isContentEditable \|\| \/\^\(INPUT\|TEXTAREA\|SELECT\)\$\/\.test\(on\.tagName \?\? ''\)\)\) return;/);
+  assert.match(list, /if \(event\.key === ' ' && on && on !== page\.body && \(on\.tabIndex \?\? -1\) >= 0\) return;/);
+  // Only while the list is what shows there (a menu or another screen over it takes the keys away
+  // until it is clicked again), with the focus on nothing or inside it.
+  assert.match(list, /const top = page\.elementFromPoint\(\(box\.left \+ box\.right\) \/ 2, \(box\.top \+ box\.bottom\) \/ 2\);/);
+  assert.match(list, /if \(!top \|\| !inside\.call\(node, top\) \|\| \(focus && focus !== page\.body && !inside\.call\(node, focus\)\)\) \{\n\s+here = false;\n\s+return;/);
+});
+
+test('the rows near those in sight, the nearest first', () => {
+  assert.deepEqual(nearRows(4, 5, 10, 2), [4, 5, 3, 6, 2, 7]);
+  assert.deepEqual(nearRows(0, 1, 3, 5), [0, 1, 2]);
+  assert.deepEqual(nearRows(0, -1, 10, 5), []);
+  assert.deepEqual(nearRows(0, 0, 0, 5), []);
+});
+
+type M = { id: number; at: number; mine: boolean };
+const chat = (id: number): ChatLine<M> => ({ kind: 'chat', at: id, mine: false, message: { id, at: id, mine: false } });
+const sms = (id: number): ChatLine<M> => ({ kind: 'sms', at: id, mine: false, sms: { id, at: id, mine: false } as never });
+
+test('the rows of a contact\'s chat: what was imported first, then its messages and SMS, each with its own key', () => {
+  const rows = threadRows(['a', 'b'], [chat(1), sms(7), chat(2)]);
+  assert.deepEqual(
+    rows.map((row) => row.key),
+    ['imported-head', 'imported:0', 'imported:1', 'continued', 'm:1', 'sms:7', 'm:2'],
+  );
+  assert.equal(new Set(rows.map((row) => row.key)).size, rows.length);
+  // Nothing imported: no lines about it.
+  assert.deepEqual(threadRows([], [chat(1)]).map((row) => row.key), ['m:1']);
+  assert.deepEqual(threadRows([], []), []);
+  // A row keeps its place among its own kind, for the day marks and the bubbles' tails.
+  const last = rows[rows.length - 1];
+  assert.ok(last.kind === 'line' && last.index === 2);
+  assert.equal(lineKey(chat(5)), messageKey(5));
+});
+
+test('what goes to a message finds its row: a message by its id, an SMS or an imported one by its tag', () => {
+  assert.equal(rowKeyOf('abc', 12), 'm:12');
+  assert.equal(rowKeyOf('abc', undefined), null);
+  assert.equal(rowKeyOf('sms:7', undefined), 'sms:7');
+  assert.equal(rowKeyOf('mms:9', undefined), 'mms:9');
+  assert.equal(rowKeyOf('imported:3', undefined), 'imported:3');
+});
+
+test('the list keeps place, rises as a staircase, and has the arrows and the jumps in it', () => {
+  const list = read('components/message-list.tsx');
+  // Read at its end a new message shows; read higher, what is read stays.
+  assert.match(list, /follows \? \{ minIndexForVisible: 0, autoscrollToTopThreshold: AT_END \} : \{ minIndexForVisible: 0 \}/);
+  assert.match(list, /maintainVisibleContentPosition=\{keeps\}/);
+  // No line says where it is: the list finds its rows.
+  assert.match(list, /<Unplaced>\n\s+<Arrive order=\{index\} rise=\{rise\}/);
+  // To the start, to where it was left, to the end with how many came: none over a thread not shown
+  // yet, and where it was left is out of sight only once the list has said what is in sight.
+  assert.match(list, /\{shown \? <ThreadArrows start=\{away\.start\} end=\{awayEnd\} seen=\{seenAway\} onSeen=\{onLeft\} fresh=\{fresh\} onStart=\{toOldest\} onEnd=\{\(\) => toNewest\(true\)\} \/> : null\}/);
+  // And it stays as it was in the moment a far jump leaves nothing in sight.
+  assert.match(list, /if \(inSight\.size > 0 \|\| !leftKey \|\| !leftRow\) seenWas\.current = !!leftKey && leftRow && inSight\.size > 0 && !inSight\.has\(leftKey\);\n\s+const seenAway = seenWas\.current;/);
+  // Android's clipping of rows off the screen is off, as in every list of the app (Fabric).
+  assert.match(list, /removeClippedSubviews=\{false\}/);
+  // The screen hears of its size only as rows at its end are laid out, not of each batch above them.
+  assert.match(list, /if \(sizedFor\.current === newestKey\) return;\n\s+sizedFor\.current = newestKey;\n\s+onSizeChange\?\.\(\);/);
+  // The person's own scrolling ends a jump under way.
+  assert.match(list, /onScrollBeginDrag=\{\(\) => \{\n\s+jump\.current = null;\n\s+endUntil\.current = 0;/);
+  const chat = read('app/chat.tsx');
+  // The chat's thread is that list, a new one each time it opens; no paging of its own any more.
+  assert.match(chat, /<MessageList\n[^\n]*\n\s+key=\{openKey\}\n\s+ref=\{thread\}\n\s+rows=\{rows\}\n\s+keyOf=\{keyOfRow\}\n\s+renderRow=\{drawRow\}/);
+  assert.doesNotMatch(chat, /threadShown|setStretch|holdScroll|toEndBySelf|showEarlier/);
+  // A quote tapped, one found, a pinned or starred one, a day: all through the list.
+  assert.match(chat, /const key = rowKeyOf\(tag, id\);\n\s+if \(key === null \|\| !thread\.current\?\.toKey\(key\)\) \{/);
+  // What is written here shows: the thread goes to its end.
+  assert.match(chat, /if \(newestMine !== null\) thread\.current\?\.toNewest\(true\);/);
+  // Few messages stay at the top, as they were.
+  assert.match(chat, /const FROM_TOP = \{ flexGrow: 1, justifyContent: 'flex-end' \} as const;/);
+  assert.match(chat, /contentStyle=\{\[styles\.threadContent, FROM_TOP\]\}/);
+});

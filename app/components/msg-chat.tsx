@@ -16,7 +16,7 @@ import { ChatScreen } from './chat-look';
 import { DayMark, InThread } from './chat-thread-lines';
 import { threadOn } from './thread-row';
 import { newDayAt } from '../lib/day-mark';
-import { THREAD_PAGE } from '../lib/chat-screen';
+import { THREAD_PAGE } from '../lib/thread-plus';
 import { latestOf, useFirstPaint } from '../lib/first-paint';
 import { Arrive, useListRise } from './rise';
 import { KeyboardAwareScrollView } from './keyboard';

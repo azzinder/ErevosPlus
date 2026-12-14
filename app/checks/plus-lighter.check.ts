@@ -40,6 +40,8 @@ test('their chats draw the latest messages first', () => {
 test('their chats draw a page of the thread, more as it is scrolled up, and redraw only what changed (his 12-14)', () => {
   for (const file of ['app/telegram-chat.tsx', 'components/msg-chat.tsx']) {
     const s = read(file);
+    // Their page is Erevos+'s own (lib/thread-plus.ts): Erevos's chat has one list and no pages (lib/chat-screen holds none).
+    assert.match(s, /import \{ THREAD_PAGE \} from '\.\.\/lib\/thread-plus';/, file);
     // From a first message (not a count), the latest THREAD_PAGE at first.
     assert.match(s, /const fromAt = from\?\.chat === \w+ \? messages\.findIndex\(\(m\) => m\.id === from\.id\) : -1;/, file);
     assert.match(s, /const windowed = start > 0 \? messages\.slice\(start\) : messages;/, file);
