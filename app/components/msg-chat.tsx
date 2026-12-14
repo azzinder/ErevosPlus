@@ -4,8 +4,8 @@
 
 import { useRouter } from 'expo-router';
 import { useScreenBack, useScreenParams } from '../lib/pane-route';
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
-import { Image, Linking, Pressable, View } from 'react-native';
+import { Fragment, memo, useEffect, useMemo, useRef, useState } from 'react';
+import { Image, Linking, Pressable, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ChatTorSwitch } from './account-tor';
@@ -16,6 +16,7 @@ import { ChatScreen } from './chat-look';
 import { DayMark, InThread } from './chat-thread-lines';
 import { threadOn } from './thread-row';
 import { newDayAt } from '../lib/day-mark';
+import { THREAD_PAGE } from '../lib/chat-screen';
 import { latestOf, useFirstPaint } from '../lib/first-paint';
 import { Arrive, useListRise } from './rise';
 import { KeyboardAwareScrollView } from './keyboard';
@@ -128,8 +129,38 @@ function MsgChat({ service }: { service: MsgService }) {
   const messages = state.messages[key] ?? [];
   // Signal only: someone's safety number changed here and it is not taken in yet.
   const keyChange = service === 'signal' && key ? signalNewOf(key) : null;
+  // What of the thread is drawn: from the message `from` to its end, so a long chat does not draw all
+  // it has each time anything of the engines changes (his 12-14: scrolling). At first the latest
+  // THREAD_PAGE; THREAD_PAGE more each time it is scrolled up to its start. Fixed by its first
+  // message, not a count: what comes at the end does not push one out at the top.
+  const here = `${service}:${key}`;
+  const [from, setFrom] = useState<{ chat: string; id: string } | null>(null);
+  const fromAt = from?.chat === here ? messages.findIndex((m) => m.id === from.id) : -1;
+  // Never fewer than the latest page, whatever came above the first drawn.
+  const latest = Math.max(0, messages.length - THREAD_PAGE);
+  const start = fromAt >= 0 ? Math.min(fromAt, latest) : latest;
+  const windowed = start > 0 ? messages.slice(start) : messages;
+  const windowFirst = windowed[0]?.id;
+  useEffect(() => {
+    if (windowFirst !== undefined && (from?.chat !== here || fromAt < 0)) setFrom({ chat: here, id: windowFirst });
+  }, [here, windowFirst, from?.chat, fromAt]);
+  // Drawn more above: what was in view stays in its place, moved down by what came above it.
+  const view = useRef({ y: 0, tall: 0, lastY: null as number | null });
+  const keep = useRef<{ y: number; tall: number } | null>(null);
+  function drawMore() {
+    if (start <= 0 || keep.current) return;
+    const kept = { y: view.current.y, tall: view.current.tall };
+    keep.current = kept;
+    setFrom({ chat: here, id: messages[Math.max(0, start - THREAD_PAGE)].id });
+    // Let go if the height did not change, so a message coming at the end later does not move the thread.
+    setTimeout(() => {
+      if (keep.current === kept) keep.current = null;
+    }, 1000);
+  }
   // Drawn first: the latest few, at once, then all of them two frames later (lib/first-paint.ts).
-  const drawn = latestOf(messages, useFirstPaint(`${service}:${key}`));
+  const drawn = latestOf(windowed, useFirstPaint(here));
+  // Each message's quote, found once for all of them, not by a search of the chat for each.
+  const byId = useMemo(() => new Map(messages.map((m) => [m.id, m])), [messages]);
   // As the chat opens, what shows rises as a staircase, as in every chat (#222).
   const rise = useListRise(`${service}:${key}`, drawn.length > 0);
   const [draft, setDraft] = useState('');
@@ -387,12 +418,31 @@ function MsgChat({ service }: { service: MsgService }) {
         contentContainerStyle={{ flexGrow: 1, width: '100%', maxWidth: 760, alignSelf: 'center', padding: space.xl - 4, paddingBottom: insets.bottom + space.xl, gap: space.md }}
         keyboardShouldPersistTaps="handled"
         bottomOffset={space.xl}
+        scrollEventThrottle={100}
+        onScroll={(event: NativeSyntheticEvent<NativeScrollEvent>) => {
+          // Near its start while going up (not as the chat opens, at its top until it goes to its end): more drawn.
+          const y = event.nativeEvent.contentOffset.y;
+          const up = view.current.lastY !== null && y < view.current.lastY;
+          view.current.y = y;
+          view.current.lastY = y;
+          if (y < 40 && up) drawMore();
+        }}
+        onContentSizeChange={(_width: number, height: number) => {
+          const before = keep.current;
+          view.current.tall = height;
+          if (!before || height === before.tall) return;
+          keep.current = null;
+          view.current.y = Math.max(0, before.y + height - before.tall);
+          (scroll.current as unknown as { scrollTo?(o: { y: number; animated?: boolean }): void } | null)?.scrollTo?.({ y: view.current.y, animated: false });
+        }}
       >
         {messages.length === 0 ? (
           <Text variant="caption" tone="faint">
             {opening ? t('Loading…') : t('No messages here yet.')}
           </Text>
         ) : null}
+        {/* What is above what is drawn, also without a scroll (a keyboard, a screen reader). */}
+        {start > 0 && drawn.length === windowed.length ? <TextButton title={t('Older messages')} onPress={drawMore} /> : null}
         <View style={{ gap: space.md }}>
           {drawn.map((m, i) => (
             <Fragment key={m.id}>
@@ -403,7 +453,7 @@ function MsgChat({ service }: { service: MsgService }) {
                 </Arrive>
               ) : null}
               <Arrive order={drawn.length - 1 - i} rise={rise}>
-                <Bubble service={service} message={m} group={!!chat?.group} mark={markOf(m, chat)} them={chat?.name ?? ''} quoted={m.replyTo ? (messages.find((x) => x.id === m.replyTo!.id) ?? null) : null} onMenu={() => setMenuFor(m.id)} onSign={(sign) => void msgReact(service, m.id, sign).catch(fail)} />
+                <Bubble service={service} message={m} group={!!chat?.group} mark={markOf(m, chat)} them={chat?.name ?? ''} quoted={m.replyTo ? (byId.get(m.replyTo.id) ?? null) : null} onMenu={() => setMenuFor(m.id)} onSign={(sign) => void msgReact(service, m.id, sign).catch(fail)} />
               </Arrive>
             </Fragment>
           ))}
@@ -609,7 +659,15 @@ export function keyChangeTold(name: string, at: number, now = Date.now()): strin
   return t('{name}: the safety number changed; this phone learned it at {time}. It is usually a new phone or a new install. If you did not expect it, check in person or another way that it is them, before you write something private.', { name: name || t('This contact'), time: devicesWhen(at, now) });
 }
 
-function Bubble({ service, message, group, mark, them, quoted, onMenu, onSign }: { service: MsgService; message: MsgMessage; group: boolean; mark: ReturnType<typeof markOf>; them: string; quoted: MsgMessage | null; onMenu: () => void; onSign: (sign: string) => void }) {
+// A message is drawn again only when what it shows changed, not each time anything of the engines
+// changes or a letter is typed below it: what it does when held or a sign tapped stays the same for
+// the same message, so those are not compared (as Telegram's, components/telegram-bubble.tsx).
+const Bubble = memo(
+  BubbleView,
+  (a, b) => a.service === b.service && a.message === b.message && a.group === b.group && a.mark === b.mark && a.them === b.them && a.quoted === b.quoted,
+);
+
+function BubbleView({ service, message, group, mark, them, quoted, onMenu, onSign }: { service: MsgService; message: MsgMessage; group: boolean; mark: ReturnType<typeof markOf>; them: string; quoted: MsgMessage | null; onMenu: () => void; onSign: (sign: string) => void }) {
   const { colors, look } = useTheme();
   const mine = message.mine;
   const signs = Object.values(message.reactions);

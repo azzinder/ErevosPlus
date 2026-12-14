@@ -11,6 +11,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ChatScreen } from '../components/chat-look';
 import { DayMark } from '../components/chat-thread-lines';
 import { newDayAt } from '../lib/day-mark';
+import { THREAD_PAGE } from '../lib/chat-screen';
 import { latestOf, useFirstPaint } from '../lib/first-paint';
 import { Arrive, useListRise } from '../components/rise';
 import { CardSheet } from '../components/card-share';
@@ -272,6 +273,8 @@ function TelegramChat() {
   // The kind of message Search shows (its Media, links and files), or words only.
   const [kind, setKind] = useState<TgMediaKind | null>(null);
   const older = useRef({ loading: false, done: false });
+  // Where the thread was scrolled to last, to know it goes up.
+  const lastY = useRef<number | null>(null);
 
   useEffect(() => {
     runTelegram();
@@ -286,8 +289,30 @@ function TelegramChat() {
   const ready = state?.auth.kind === 'ready';
   const chat = state?.chats[chatId];
   const messages = state?.messages[chatId] ?? [];
+  // What of the thread is drawn: from the message `from` to its end (its newest), so a long chat or
+  // one read far back does not draw all it has each time anything changes (his 12-14: scrolling).
+  // At first the latest THREAD_PAGE, and those not read with some before them; more as the thread
+  // is scrolled to its start, or older ones come, or a message further back is gone to. Fixed by its
+  // first message, not a count: what comes at the end does not push one out at the top.
+  const [from, setFrom] = useState<{ chat: number; id: number } | null>(null);
+  const fromAt = from?.chat === chatId ? messages.findIndex((m) => m.id === from.id) : -1;
+  // Never fewer than the latest page: older ones the chat's own opening asked for, come after the
+  // first were drawn, are drawn too while the thread is short.
+  const latest = Math.max(0, messages.length - Math.max(THREAD_PAGE, (chat?.unread ?? 0) + 10));
+  const start = fromAt >= 0 ? Math.min(fromAt, latest) : latest;
+  const windowed = start > 0 ? messages.slice(start) : messages;
+  const windowFirst = windowed[0]?.id;
+  useEffect(() => {
+    if (windowFirst !== undefined && (from?.chat !== chatId || fromAt < 0)) setFrom({ chat: chatId, id: windowFirst });
+  }, [chatId, windowFirst, from?.chat, fromAt]);
+  // THREAD_PAGE more of those already here, above what is drawn; false when all are drawn.
+  function drawMore(): boolean {
+    if (start <= 0) return false;
+    setFrom({ chat: chatId, id: messages[Math.max(0, start - THREAD_PAGE)].id });
+    return true;
+  }
   // Drawn first: the latest few, at once, then all of them two frames later (lib/first-paint.ts).
-  const drawn = latestOf(messages, useFirstPaint(id ?? ''));
+  const drawn = latestOf(windowed, useFirstPaint(id ?? ''));
   // As the chat opens, what shows rises as a staircase, as in every chat (#222).
   const rise = useListRise(id, drawn.length > 0);
   const waiting = state?.later?.[chatId] ?? [];
@@ -454,19 +479,24 @@ function TelegramChat() {
   }, [writing.length, tick]);
 
   const { scroll, scrollProps, threadProps, endProps, place, goTo, withArrows } = useNetworkThread({
-    list: messages,
+    // What is drawn: more drawn above keeps what is in view in its place, as older ones coming do.
+    list: windowed,
     idOf: (m) => String(m.id),
     mine: (m) => m.outgoing,
     unread: chat?.unread ?? 0,
     held: () => older.current.loading,
   });
 
-  // Older messages, as the thread is scrolled to its start (or asked for).
+  // Older messages, as the thread is scrolled to its start (or asked for): first those here and not
+  // drawn yet, then Telegram's, which are drawn as they come.
   async function loadOlder() {
+    if (drawMore()) return;
     if (!ready || older.current.loading || older.current.done) return;
     older.current.loading = true;
     try {
       if ((await telegramOlder(chatId)) === 0) older.current.done = true;
+      const first = telegramNow(where).state?.messages[chatId]?.[0];
+      if (first) setFrom({ chat: chatId, id: first.id });
     } catch (error) {
       fail(error);
     } finally {
@@ -632,6 +662,15 @@ function TelegramChat() {
     if (!here()) {
       setNote(t('That message is too far back to show here.'));
       return;
+    }
+    // Drawn from a little before it, if it is further back than what is drawn.
+    const all = telegramNow(where).state?.messages[chatId] ?? [];
+    const at = all.findIndex((x) => x.id === m.id);
+    if (at >= 0) {
+      setFrom((now) => {
+        const drawnFrom = now?.chat === chatId ? all.findIndex((x) => x.id === now.id) : -1;
+        return drawnFrom >= 0 && drawnFrom <= at ? now : { chat: chatId, id: all[Math.max(0, at - THREAD_PAGE / 2)].id };
+      });
     }
     // Once it is drawn and placed.
     setTimeout(() => goTo(String(m.id)), 300);
@@ -1040,7 +1079,11 @@ function TelegramChat() {
         {...scrollProps}
         onScroll={(event: NativeSyntheticEvent<NativeScrollEvent>) => {
           scrollProps.onScroll(event);
-          if (event.nativeEvent.contentOffset.y < 40) void loadOlder();
+          // Near its start while going up: not as the chat opens, at its top until it goes to its end.
+          const y = event.nativeEvent.contentOffset.y;
+          const up = lastY.current !== null && y < lastY.current;
+          lastY.current = y;
+          if (y < 40 && up) void loadOlder();
         }}
       >
         {ad ? (
@@ -1081,7 +1124,7 @@ function TelegramChat() {
             {channel ? t('Telegram channel · Telegram can read it') : t('Telegram group · Telegram can read it')}
           </Text>
         ) : null}
-        {messages.length > 0 && drawn.length === messages.length && !older.current.done ? <TextButton title={t('Older messages')} onPress={() => void loadOlder()} /> : null}
+        {messages.length > 0 && drawn.length === windowed.length && (start > 0 || !older.current.done) ? <TextButton title={t('Older messages')} onPress={() => void loadOlder()} /> : null}
 
         <View style={{ gap: space.md }} {...threadProps}>
           {drawn.map((m, i) => (

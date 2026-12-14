@@ -12,6 +12,10 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Smoother scrolling in Telegram, Signal, Session and Messenger chats** (Erevos+): a chat draws its latest
+  100 messages (and those not read), and 100 more each time it is scrolled up to its start, rather than all it
+  has, each time anything changed; what is in view stays in its place as more are drawn above. A Signal, Session
+  or Messenger message is drawn again only when it changed. Not yet tried on a phone.
 - **Calls of other networks with the VPN on** (Erevos+): a Matrix call by Element Call, which cannot go through the
   app's VPN, is no longer simply off while it is on. In SPEED and ANONYMOUS it rings, and calling or answering asks
   first, each time, «Call without the VPN?»: the other person and the call server then see your real address, while

@@ -27,12 +27,45 @@ test('Telegram, Messenger, Signal and Session start after what is on before them
 test('their chats draw the latest messages first', () => {
   for (const file of ['app/telegram-chat.tsx', 'components/msg-chat.tsx']) {
     const source = read(file);
-    assert.match(source, /const drawn = latestOf\(messages, useFirstPaint\(/, file);
+    assert.match(source, /const drawn = latestOf\(windowed, useFirstPaint\(/, file);
     assert.match(source, /\{drawn\.map\(\(m, i\) => \(/, file);
     assert.doesNotMatch(source, /\{messages\.map\(\(m, i\) => \(/, file);
   }
   // «Older messages» only once all of them are drawn.
-  assert.match(read('app/telegram-chat.tsx'), /messages\.length > 0 && drawn\.length === messages\.length && !older\.current\.done \?/);
+  // «Older messages» while some are not drawn, or Telegram may have more: always a way up without a scroll.
+  assert.match(read('app/telegram-chat.tsx'), /messages\.length > 0 && drawn\.length === windowed\.length && \(start > 0 \|\| !older\.current\.done\) \?/);
+  assert.match(read('components/msg-chat.tsx'), /\{start > 0 && drawn\.length === windowed\.length \? <TextButton title=\{t\('Older messages'\)\} onPress=\{drawMore\} \/> : null\}/);
+});
+
+test('their chats draw a page of the thread, more as it is scrolled up, and redraw only what changed (his 12-14)', () => {
+  for (const file of ['app/telegram-chat.tsx', 'components/msg-chat.tsx']) {
+    const s = read(file);
+    // From a first message (not a count), the latest THREAD_PAGE at first.
+    assert.match(s, /const fromAt = from\?\.chat === \w+ \? messages\.findIndex\(\(m\) => m\.id === from\.id\) : -1;/, file);
+    assert.match(s, /const windowed = start > 0 \? messages\.slice\(start\) : messages;/, file);
+    // Never fewer than the latest page: older ones come after the first were drawn (the chat's own opening) are drawn too.
+    assert.match(s, /const start = fromAt >= 0 \? Math\.min\(fromAt, latest\) : latest;/, file);
+    assert.match(s, /setFrom\(\{ chat: \w+, id: messages\[Math\.max\(0, start - THREAD_PAGE\)\]\.id \}\);/, file);
+    // More only while going up near the start: not as the chat opens at its top.
+    assert.match(s, /const up = [\w.]+ !== null && y < [\w.]+;/, file);
+    assert.match(s, /if \(y < 40 && up\) /, file);
+  }
+  const tg = read('app/telegram-chat.tsx');
+  // Telegram: those not read are drawn at first; what is in view keeps its place (useNetworkThread on what is drawn).
+  assert.match(tg, /Math\.max\(THREAD_PAGE, \(chat\?\.unread \?\? 0\) \+ 10\)/);
+  assert.match(tg, /useNetworkThread\(\{\n\s+\/\/[^\n]*\n\s+list: windowed,/);
+  // All drawn: Telegram's older ones, then drawn from the first.
+  assert.match(tg, /async function loadOlder\(\) \{\n\s+if \(drawMore\(\)\) return;/);
+  assert.match(tg, /const first = telegramNow\(where\)\.state\?\.messages\[chatId\]\?\.\[0\];\n\s+if \(first\) setFrom\(\{ chat: chatId, id: first\.id \}\);/);
+  // A message gone to further back is drawn, never fewer than before.
+  assert.match(tg, /return drawnFrom >= 0 && drawnFrom <= at \? now : \{ chat: chatId, id: all\[Math\.max\(0, at - THREAD_PAGE \/ 2\)\]\.id \};/);
+  const msg = read('components/msg-chat.tsx');
+  // Signal, Session, Messenger: what was in view stays, moved by what came above; the quote looked up once; lines memo.
+  assert.match(msg, /view\.current\.y = Math\.max\(0, before\.y \+ height - before\.tall\);/);
+  assert.match(msg, /setTimeout\(\(\) => \{\n\s+if \(keep\.current === kept\) keep\.current = null;\n\s+\}, 1000\);/);
+  assert.match(msg, /quoted=\{m\.replyTo \? \(byId\.get\(m\.replyTo\.id\) \?\? null\) : null\}/);
+  assert.doesNotMatch(msg, /messages\.find\(\(x\) => x\.id === m\.replyTo/);
+  assert.match(msg, /const Bubble = memo\(\n\s+BubbleView,\n\s+\(a, b\) => a\.service === b\.service && a\.message === b\.message && a\.group === b\.group && a\.mark === b\.mark && a\.them === b\.them && a\.quoted === b\.quoted,\n\);/);
 });
 
 test('the log notes their engines in states only', () => {
