@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
+import { aroundVpnNote } from './call-around-vpn';
 import { t } from './i18n';
 
 // Session's calls in Erevos+ (messenger/.../calls/SessionCalls.kt, its own screen and
@@ -31,5 +32,10 @@ export function sessionCallTexts(): Record<string, string> {
     cameraOff: t('Camera off'),
     hangUp: t('Hang up'),
     quietChannel: t('Session calls of muted chats'),
+    // Asked on the call screen before a call is answered around the app's VPN (lib/call-around-vpn.ts).
+    aroundTitle: t('Call without the VPN?'),
+    aroundNote: aroundVpnNote(),
+    cancel: t('Cancel'),
+    answerAround: t('Answer without the VPN'),
   };
 }

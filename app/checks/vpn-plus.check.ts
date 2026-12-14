@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 const read = (f: string) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
-const KEY = 'Telegram, Signal, Session and Messenger, Facebook with it, go through the VPN too; an account of theirs set to go through Tor goes by Tor, and Tor itself goes through the VPN. Calls on Signal go through it as well, by the call servers of Signal alone; those on Telegram and Session stay off while it is on.';
+const KEY = 'Telegram, Signal, Session and Messenger, Facebook with it, go through the VPN too; an account of theirs set to go through Tor goes by Tor, and Tor itself goes through the VPN. Calls on Signal go through it as well, by the call servers of Signal alone; those on Telegram and Session do not, and ask first, each time, whether to call or answer without the VPN.';
 const DESK = 'On a computer, Session waits while the VPN is on: it cannot go through it yet.';
 const LANGS = ['de', 'el', 'es', 'fr', 'it', 'pt', 'sh'];
 const MORE = [
@@ -57,8 +57,8 @@ test('#218 Telegram, Signal, Session, Messenger and Facebook take the door, and 
   assert.match(msg, /if \(service === 'session' && door\?\.vpn && SHELL === 'electron'\) \{\n[^\n]*\n    await msgCall\('session', 'setProxy', \{ url: '', required: true \}\);/);
   assert.ok(msg.includes(`t('${DESK}')`));
   assert.match(msg, /onVpnNow\(again\);/);
-  // Their calls stay off while the VPN is on: callsOff counts it (lib/modes.ts).
-  assert.match(read('lib/modes.ts'), /vpnOn\(\)/);
+  // Their calls are asked each time while the VPN is on (callsAroundVpn), none in INVISIBLE (callsNone, lib/modes.ts).
+  assert.match(read('lib/modes.ts'), /export function callsAroundVpn\(\): boolean \{\n  return vpnOn\(\) && !throughTor\(\);/);
 });
 
 test('#218 the VPN page says so while one of them is on', () => {
@@ -103,13 +103,63 @@ test('#218 Signal calls through the VPN: only relays lent through it, RingRTC hi
   assert.match(msg, /const relays = signalCallsOff\(\) \? \[\] : await signalRelaysThroughVpn\(event\.relays\)\.catch\(\(\) => \[\]\);/);
   // Only relays the VPN lent (lib/vpn.ts callRelayThroughVpn: ports on this phone).
   assert.match(msg, /if \(lent\?\.vpn\) out\.push/);
-  assert.match(msg, /engines\.setCallsOff\?\.\(callsOff\(\)\);\n\s*engines\.setSignalCallsVpn\?\.\(vpnOn\(\) && !signalCallsOff\(\)\);/);
-  // A call on ends when the VPN starts, stops or starts anew.
-  assert.match(msg, /if \(\(off \|\| vpnAnew\) && signalCall && signalCall\.stage !== 'ended'\)/);
-  assert.doesNotMatch(read('components/msg-chat.tsx'), /\bcallsOff\(\)/);
-  // Telegram and Session stay off with the VPN.
-  assert.match(read('lib/telegram-store.ts'), /\(\) => \(callsOff\(\) \? callsOffNote\(\) : null\)/);
-  assert.match(msg, /export async function sessionCall[\s\S]{0,200}if \(callsOff\(\)\) throw/);
+  assert.match(msg, /engines\.setCallsOff\?\.\(callsNone\(\)\);\n\s*engines\.setSessionAroundVpn\?\.\(callsAroundVpn\(\)\);\n\s*signalWasVia = signalViaVpn\(\);\n\s*engines\.setSignalCallsVpn\?\.\(signalWasVia\);/);
+  assert.match(msg, /const signalViaVpn = \(\): boolean => vpnOn\(\) && !signalCallsOff\(\);/);
+  // A call that went through the VPN ends when it stops or starts anew; one around it goes on.
+  assert.match(msg, /const via = signalWasVia;\n\s*if \(native\) tellCallsOff\(native\);/);
+  assert.match(msg, /if \(\(callsNone\(\) \|\| \(vpnAnew && via\)\) && signalCall && signalCall\.stage !== 'ended'\)/);
+  assert.doesNotMatch(read('components/msg-chat.tsx'), /\bcallsOff\(\)|signalCallsOff\(\)/);
+});
+
+test('VPN on: Telegram, Signal (where not through it) and Session calls are asked each time, made and answered around it only so', () => {
+  const ask = /const around = (callsAroundVpn|signalAroundVpn)\(\);\n\s*if \(around && !\(await askAroundVpn\((true)?\)\)\) return;/;
+  // Called: asked after the address gate and the permissions, and the lib told it was asked.
+  for (const f of ['app/telegram-chat.tsx', 'app/telegram-info.tsx']) {
+    const s = read(f);
+    assert.match(s, /if \(callsNone\(\)\) throw new Error\(callsOffNote\(\)\);/, f);
+    assert.match(s, ask, f);
+    assert.match(s, /await telegramCall\(userId, where, video, around\);/, f);
+    assert.doesNotMatch(s, /\bcallsOff\(\)/, f);
+  }
+  const chat = read('components/msg-chat.tsx');
+  assert.match(chat, /if \(callsNone\(\)\) throw new Error\(callsOffNote\(\)\);/);
+  assert.match(chat, ask);
+  assert.match(chat, /await signalCallStart\(key, video, around\);/);
+  const session = read('components/session-more.tsx');
+  assert.match(session, /if \(callsNone\(\)\) throw new Error\(callsOffNote\(\)\);/);
+  assert.match(session, ask);
+  assert.match(session, /sessionCall\(chatKey, name, video, around\)/);
+  // Answered: it rings, and is asked on answer; Cancel leaves it ringing.
+  const tgAnswer = read('components/telegram-call.tsx');
+  assert.match(tgAnswer, /const around = callsAroundVpn\(\);\n\s*if \(around && !\(await askAroundVpn\(true\)\)\) return;\n\s*await telegramAnswer\(call\.id, where, camera, around\);/);
+  const sgAnswer = read('components/signal-call.tsx');
+  assert.match(sgAnswer, /const around = signalAroundVpn\(\);\n\s*if \(around && !\(await askAroundVpn\(true\)\)\) return;\n\s*return signalAnswer\(camera, around\);/);
+  // The libs refuse a call around the VPN not asked; INVISIBLE refuses all, and only it ends a call on.
+  const store = read('lib/telegram-store.ts');
+  assert.match(store, /\(around\) => \(callsNone\(\) \|\| \(callsAroundVpn\(\) && !around\) \? callsOffNote\(\) : null\)/);
+  assert.match(store, /if \(wayChanged && callsNone\(\) && !it\.stopped\) void it\.calls\.endAll\(\)/);
+  const calls = read('lib/telegram-calls.ts');
+  assert.match(calls, /call\.stage === 'ringing' && this\.off\(true\) !== null/);
+  assert.match(calls, /async call\(userId: number, video = false, around = false\): Promise<void> \{\n\s*const off = this\.off\(around\);/);
+  assert.match(calls, /async answer\(id: number, camera = false, around = false\): Promise<void> \{\n\s*const off = this\.off\(around\);/);
+  const msg = read('lib/messenger-store.ts');
+  assert.match(msg, /export function signalAroundVpn\(\): boolean \{\n\s*return callsAroundVpn\(\) && signalCallsOff\(\);/);
+  assert.equal(msg.match(/if \(callsNone\(\) \|\| \(signalAroundVpn\(\) && !around\)\) throw new Error\(callsOffNote\(\)\);/g)?.length, 2);
+  assert.match(msg, /if \(callsNone\(\) \|\| \(callsAroundVpn\(\) && !around\)\) throw new Error\(callsOffNote\(\)\);\n\s*await open\(\);\n\s*native\.setCallTexts/);
+  assert.match(msg, /next\.stage === 'ringing' && !next\.outgoing && callsNone\(\)\)/);
+  assert.doesNotMatch(msg, /\bcallsOff\(\)/);
+  // Session's own screen asks before answering (its words from the app), and only INVISIBLE ends a call there.
+  const act = read('../messenger/android/app/src/main/java/eu/erevos/messenger/calls/SessionCallActivity.kt');
+  assert.match(act, /button\(SessionCalls\.text\("answer"\), Color\.rgb\(40, 160, 80\)\) \{ answerAsked\(\) \}/);
+  assert.match(act, /if \(!SessionCalls\.aroundVpn\) \{\n\s*if \(askFor\(false\)\) SessionCalls\.accept\(\)\n\s*return\n\s*\}/);
+  assert.match(act, /setNegativeButton\(SessionCalls\.text\("cancel"\), null\)/);
+  assert.match(act, /setPositiveButton\(SessionCalls\.text\("answerAround"\)\) \{ _, _ ->\n\s*if \(SessionCalls\.state == SessionCalls\.State\.INCOMING && askFor\(false\)\) SessionCalls\.accept\(\)/);
+  const words = read('lib/session-calls.ts');
+  for (const k of ['aroundTitle', 'aroundNote', 'cancel', 'answerAround']) {
+    assert.match(read('../messenger/android/app/src/main/java/eu/erevos/messenger/calls/SessionCalls.kt'), new RegExp(`"${k}" to "`), k);
+    assert.match(words, new RegExp(`\\b${k}: `), k);
+  }
+  assert.match(read('modules/erevos-messenger/android/src/full/java/expo/modules/erevosmessenger/ErevosMessengerModule.kt'), /Function\("setSessionAroundVpn"\) \{ on: Boolean -> SessionCalls\.aroundVpn = on \}/);
 });
 
 test('#218 Signal relays over TLS are named by their host, so the VPN checks the right certificate', async () => {

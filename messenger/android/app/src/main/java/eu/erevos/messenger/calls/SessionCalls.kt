@@ -80,6 +80,10 @@ object SessionCalls {
         "cameraOff" to "Χωρίς κάμερα",
         "hangUp" to "Κλείσιμο",
         "quietChannel" to "Κλήσεις Session από συνομιλίες σε σίγαση",
+        "aroundTitle" to "Κλήση χωρίς VPN;",
+        "aroundNote" to "Αυτή η κλήση δεν περνά από το VPN. Ο άλλος και ο server της κλήσης θα δουν την πραγματική διεύθυνση internet σου. Τα μηνύματα και όλα τα άλλα μένουν στο VPN.",
+        "cancel" to "Άκυρο",
+        "answerAround" to "Απάντηση χωρίς VPN",
     )
 
     fun text(key: String): String = synchronized(texts) { texts[key].orEmpty() }
@@ -141,6 +145,11 @@ object SessionCalls {
 
     /** Calls off (INVISIBLE, set by the app): a call that comes does not ring. */
     @Volatile var callsOff = false
+    /**
+     * The app's VPN is on (set by the app): a call goes around it, showing this phone's address, so
+     * the screen asks before it is answered (the app asks before it calls).
+     */
+    @Volatile var aroundVpn = false
     /** The last call missed so, said once for its preOffer and offer both. */
     private var missedOff = ""
     private var acceptWhenOffer = false

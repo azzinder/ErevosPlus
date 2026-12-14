@@ -6,12 +6,14 @@ import { useEffect, useRef, useState } from 'react';
 import { AppState, Modal, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { askAroundVpn } from '../lib/call-around-vpn';
 import { callPermissions } from '../lib/call-permissions';
 import { callClock } from '../lib/calls';
 import { t } from '../lib/i18n';
 import {
   onMessengerChange,
   signalAnswer,
+  signalAroundVpn,
   signalCallNow,
   signalCamera,
   signalFlip,
@@ -157,7 +159,13 @@ function SignalCallScreen({ call, now }: { call: SignalCall; now: number }) {
   function answer(camera: boolean) {
     setNote('');
     void callPermissions(camera)
-      .then((granted) => (granted ? signalAnswer(camera) : signalHangUp()))
+      .then(async (granted) => {
+        if (!granted) return signalHangUp();
+        // Where Signal's call cannot go through the app's VPN, it goes around it: asked first; Cancel leaves it ringing (lib/call-around-vpn.ts).
+        const around = signalAroundVpn();
+        if (around && !(await askAroundVpn(true))) return;
+        return signalAnswer(camera, around);
+      })
       .catch(fail);
   }
 

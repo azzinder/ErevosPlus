@@ -75,6 +75,11 @@ export type MessengerNative = {
    */
   setCallsOff?(off: boolean): void;
   /**
+   * The app's VPN is on outside INVISIBLE (lib/modes.ts callsAroundVpn): a Session call goes around
+   * it, so Session's call screen asks before it is answered. Missing in a build from before it.
+   */
+  setSessionAroundVpn?(on: boolean): void;
+  /**
    * Calls the person of a one-to-one Session chat (its key) on a screen of its own, which asks for
    * the microphone, and the camera for video. False when another Session call is on.
    */

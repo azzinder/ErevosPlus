@@ -17,7 +17,7 @@ import { canTor, canTorSocks } from './core';
 import { accountDoor, vpnDoor, vpnRefusedText } from './account-door';
 import { accountNeverStraight, AccountTorError, accountTorOf, canAccountTor, effectiveTor, type AccountTor } from './account-tor';
 import { onTorReady, onTorWay } from './relay';
-import { callsOff, callsOffNote } from './modes';
+import { callsAroundVpn, callsNone, callsOffNote } from './modes';
 import { actingWhere, type NetworkWhere } from './network-place';
 import { PlaceLives, type PlaceKey } from './place-lives';
 import { addHistory, applyUpdate, freshCounts, freshLeft, freshMessage, heardUnread, readLocally, newTgState, phoneRequest, readMessage, saidError, setLater, tdError, telegramKeys, textRequest, type TgList, type TgMessage, type TgState } from './telegram';
@@ -282,7 +282,7 @@ function start(holder: Holder, space: number, key: Uint8Array, pocket?: number):
     },
     () => t('I use ErevosGram for end-to-end encryption and invited you to an encrypted chat. To accept, get it here: https://lphl.nekten.eu/erevos'),
   );
-  const calls = new TelegramCalls((body) => request(it, body), callSound, told, Date.now, () => (callsOff() ? callsOffNote() : null));
+  const calls = new TelegramCalls((body) => request(it, body), callSound, told, Date.now, (around) => (callsNone() || (callsAroundVpn() && !around) ? callsOffNote() : null));
   // A hidden place's tell only of its place, with no name (hearing).
   const heard = hearing(pocket === undefined ? undefined : { space, pocket }, (where) => chatNotify(it, where));
   Object.assign(it, { holder, space, key: key.slice(), slot, dbKey, data: null, state: newTgState(), seal, calls, pocket, heard, hushUntil: 0, startedAt: Date.now(), lastHeard: null, fresh: new Map(), shown: new Map(), loaded: false, running: false, stopped: false, problem: '', saving: Promise.resolve() });
@@ -1392,8 +1392,8 @@ function calling(where?: NetworkWhere): TelegramCalls {
   return it.calls;
 }
 
-export const telegramCall = (userId: number, where?: NetworkWhere, video = false) => calling(where).call(userId, video);
-export const telegramAnswer = (callId: number, where?: NetworkWhere, camera = false) => calling(where).answer(callId, camera);
+export const telegramCall = (userId: number, where?: NetworkWhere, video = false, around = false) => calling(where).call(userId, video, around);
+export const telegramAnswer = (callId: number, where?: NetworkWhere, camera = false, around = false) => calling(where).answer(callId, camera, around);
 export const telegramCamera = (on: boolean, where?: NetworkWhere) => calling(where).camera(on);
 export const telegramSwitchCamera = (where?: NetworkWhere) => calling(where).switchCamera();
 export const telegramHangUp = (callId: number, where?: NetworkWhere) => calling(where).hangUp(callId);
@@ -1682,8 +1682,9 @@ function followTor(): void {
   torFollowing = true;
   const again = (wayChanged: boolean) => {
     for (const it of every()) {
-      // INVISIBLE chosen (lib/modes.ts): no call goes on.
-      if (wayChanged && callsOff() && !it.stopped) void it.calls.endAll().catch(() => undefined);
+      // INVISIBLE chosen (lib/modes.ts): no call goes on. A call with the VPN turned on goes on:
+      // it went, or now goes, around it (lib/call-around-vpn.ts), as asked before it was made.
+      if (wayChanged && callsNone() && !it.stopped) void it.calls.endAll().catch(() => undefined);
       // As the space, or Always (waiting for Tor); and, as the way changes, Off too, which goes
       // through Tor while the space is INVISIBLE (lib/account-tor.ts).
       if (!it.running || it.stopped || (torOf(it) === 'never' && !wayChanged)) continue;

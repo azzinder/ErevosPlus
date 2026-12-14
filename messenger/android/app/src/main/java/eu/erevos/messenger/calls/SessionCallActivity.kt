@@ -76,7 +76,7 @@ class SessionCallActivity : Activity() {
         root.addView(top, FrameLayout.LayoutParams(-1, -2, Gravity.TOP))
         incoming = row(
             button(SessionCalls.text("decline"), Color.rgb(200, 50, 50)) { SessionCalls.decline() },
-            button(SessionCalls.text("answer"), Color.rgb(40, 160, 80)) { if (askFor(false)) SessionCalls.accept() },
+            button(SessionCalls.text("answer"), Color.rgb(40, 160, 80)) { answerAsked() },
         )
         muteB = button(SessionCalls.text("mute"), Color.rgb(60, 64, 76)) { SessionCalls.toggleMute() }
         speakerB = button(SessionCalls.text("speaker"), Color.rgb(60, 64, 76)) { SessionCalls.toggleSpeaker() }
@@ -101,6 +101,25 @@ class SessionCallActivity : Activity() {
                 SessionCalls.call(thread, intent.getStringExtra("name").orEmpty(), video)
             }
         }
+    }
+
+    /**
+     * Answers the call that rings; with the app's VPN on, once asked, as the call goes around it.
+     * Cancel leaves it ringing, to decline or answer.
+     */
+    private fun answerAsked() {
+        if (!SessionCalls.aroundVpn) {
+            if (askFor(false)) SessionCalls.accept()
+            return
+        }
+        android.app.AlertDialog.Builder(this)
+            .setTitle(SessionCalls.text("aroundTitle"))
+            .setMessage(SessionCalls.text("aroundNote"))
+            .setNegativeButton(SessionCalls.text("cancel"), null)
+            .setPositiveButton(SessionCalls.text("answerAround")) { _, _ ->
+                if (SessionCalls.state == SessionCalls.State.INCOMING && askFor(false)) SessionCalls.accept()
+            }
+            .show()
     }
 
     private var pendingStart: Triple<Long, String, Boolean>? = null

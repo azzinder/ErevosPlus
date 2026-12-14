@@ -131,11 +131,16 @@ export class TelegramCalls {
   /** The camera asked for by the call we start, until its first update says its id. */
   private cameraOut = false;
   /** Whether calls are off now (INVISIBLE, lib/modes.ts callsOff), and what a call tried then says. */
-  private readonly off: () => string | null;
+  /**
+   * Why a call cannot be made or answered now, or null. `around`: it was asked and chosen to go
+   * around the app's VPN (lib/call-around-vpn.ts), so the VPN alone does not stop it; a call that
+   * comes in is asked with `true`, as it rings and is asked on answer.
+   */
+  private readonly off: (around: boolean) => string | null;
   /** Calls that came while calls were off: they never ring here, nor show, to their end. */
   private unrung = new Set<number>();
 
-  constructor(request: (body: Raw) => Promise<Raw>, native: () => CallsNativeLike | null, changed: () => void, now: () => number = Date.now, off: () => string | null = () => null) {
+  constructor(request: (body: Raw) => Promise<Raw>, native: () => CallsNativeLike | null, changed: () => void, now: () => number = Date.now, off: (around: boolean) => string | null = () => null) {
     this.request = request;
     this.native = native;
     this.changed = changed;
@@ -173,7 +178,7 @@ export class TelegramCalls {
         if (call.stage === 'ended') this.unrung.delete(id);
         return true;
       }
-      if (!before && !call.outgoing && call.stage === 'ringing' && this.off() !== null) {
+      if (!before && !call.outgoing && call.stage === 'ringing' && this.off(true) !== null) {
         this.unrung.add(id);
         return true;
       }
@@ -234,9 +239,9 @@ export class TelegramCalls {
     }
   }
 
-  /** Calls someone, with this phone's camera on when `video` (the camera permission given). */
-  async call(userId: number, video = false): Promise<void> {
-    const off = this.off();
+  /** Calls someone, with this phone's camera on when `video` (the camera permission given); `around` as for off. */
+  async call(userId: number, video = false, around = false): Promise<void> {
+    const off = this.off(around);
     if (off !== null) throw new Error(off);
     if ([...this.calls.values()].some((c) => c.stage !== 'ended')) throw new Error('busy');
     this.cameraOut = video;
@@ -245,9 +250,9 @@ export class TelegramCalls {
     void answer;
   }
 
-  /** Answers a call that rings, with this phone's camera on when `camera` (the camera permission given). */
-  async answer(id: number, camera = false): Promise<void> {
-    const off = this.off();
+  /** Answers a call that rings, with this phone's camera on when `camera` (the camera permission given); `around` as for off. */
+  async answer(id: number, camera = false, around = false): Promise<void> {
+    const off = this.off(around);
     if (off !== null) throw new Error(off);
     const call = this.calls.get(id);
     if (call) call.camera = camera;

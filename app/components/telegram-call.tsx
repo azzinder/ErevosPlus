@@ -6,9 +6,11 @@ import { useEffect, useState } from 'react';
 import { Modal, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { askAroundVpn } from '../lib/call-around-vpn';
 import { callPermissions } from '../lib/call-permissions';
 import { callClock } from '../lib/calls';
 import { t } from '../lib/i18n';
+import { callsAroundVpn } from '../lib/modes';
 import { actingWhere, onActingWhere, type NetworkWhere } from '../lib/network-place';
 import { nameOf } from '../lib/telegram';
 import type { TgCall } from '../lib/telegram-calls';
@@ -131,8 +133,11 @@ function TelegramCallScreen({ call, where, now }: { call: TgCall; where: Network
     void telegramCallGate(call.userId, where)
       .then(async (go) => {
         if (!go) return;
-        if (await callPermissions(camera)) await telegramAnswer(call.id, where, camera);
-        else await telegramHangUp(call.id, where);
+        if (!(await callPermissions(camera))) return void (await telegramHangUp(call.id, where));
+        // With the app's VPN on, the call goes around it: asked first; Cancel leaves it ringing (lib/call-around-vpn.ts).
+        const around = callsAroundVpn();
+        if (around && !(await askAroundVpn(true))) return;
+        await telegramAnswer(call.id, where, camera, around);
       })
       .catch(fail);
   }

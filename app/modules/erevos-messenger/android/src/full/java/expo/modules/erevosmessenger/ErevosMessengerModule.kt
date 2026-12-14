@@ -152,9 +152,13 @@ class ErevosMessengerModule : Module() {
     Function("setCallsOff") { off: Boolean ->
       SessionCalls.callsOff = off
       SignalCalls.callsOff = off
-      // A Session call going on or ringing ends, as none goes through Tor (Signal's: lib/messenger-store.ts).
+      // INVISIBLE (the app sets this only for it): a Session call going on or ringing ends, as none
+      // goes through Tor (Signal's: lib/messenger-store.ts).
       if (off) android.os.Handler(android.os.Looper.getMainLooper()).post { if (SessionCalls.state != SessionCalls.State.IDLE) SessionCalls.hangUp() }
     }
+
+    // The app's VPN on (outside INVISIBLE): a Session call goes around it, asked on its screen before it is answered.
+    Function("setSessionAroundVpn") { on: Boolean -> SessionCalls.aroundVpn = on }
 
     // Each Session chat's notification choice (muted until, own ringtone), which its calls follow.
     Function("setSessionMuted") { choices: String -> SessionCalls.setChoices(JSONObject(choices)) }

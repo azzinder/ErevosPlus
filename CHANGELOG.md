@@ -17,6 +17,11 @@ and 0.1.15 never came out.
   first, each time, «Call without the VPN?»: the other person and the call server then see your real address, while
   messages and everything else stay in the VPN. In INVISIBLE there is still no call at all. Erevos's own calls go
   through the VPN as before.
+- **Telegram, Session and Signal calls with the VPN on** (Erevos+): the same for them. A Telegram or Session call
+  rings while the app's VPN is on, and calling or answering asks first, each time, «Call without the VPN?»;
+  Session asks on its own call screen. Signal's calls still go through the VPN, by Signal's own call servers;
+  only a build that cannot take them through it asks instead. A call around the VPN goes on when the VPN is
+  turned on or off; one through it ends, as before. In INVISIBLE there is still no call. Not yet tried on a phone.
 - **Chats open without a jump** (#222): a chat no longer flashes as it opens, first from its start, then at its
   end half drawn, then again as the rest is read: its thread shows only once it has found its end, a moment
   later, and then all the messages it shows rise in, one after another from the newest up, none before those
@@ -32,7 +37,7 @@ and 0.1.15 never came out.
   the VPN too, by its door on the phone, and an account of theirs set to go through Tor goes by Tor, which itself
   goes through the VPN; with Never without the VPN they wait while it is down. Calls on Signal go through it
   too, by Signal's own call servers alone, each reached through the VPN, with the phone's address hidden behind
-  them; those on Telegram and Session stay off while it is on. On a computer they take the proxy if it is SOCKS5 (Messenger only one on the computer itself) and wait with an
+  them; those on Telegram and Session ask first, each time (below). On a computer they take the proxy if it is SOCKS5 (Messenger only one on the computer itself) and wait with an
   HTTPS one; Session waits there while the VPN is on, and there are no calls. Not yet tried on a phone.
 - **Tor through the VPN of the app**: on a phone, in a space where Tor is on, Tor now reaches its own network and
   its bridges through the VPN too, so the VPN's server sees only that you use Tor; with Never without the VPN on,
