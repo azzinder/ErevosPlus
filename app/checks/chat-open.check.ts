@@ -27,3 +27,28 @@ test('a chat of the space shows its name and messages with its first picture, fr
   // Not shown twice: the held opening takes what was seeded.
   assert.match(chat, /if \(seeded\.current\) \{\n\s+\/\/ Shown already as the chat opened \(#211\)\.\n\s+early = \{ kept: seeded\.current\.kept, ids: seeded\.current\.ids \};\n\s+\} else if \(held \|\| placeHeld\) \{/);
 });
+
+test('#222: as a chat opens its thread goes to its end at once, and a photo being read is a quiet box', () => {
+  const chat = read('app/chat.tsx');
+  // What is read in the opening's second step comes above: no slide back down while it opens.
+  assert.match(chat, /toEndBySelf\(endShown\.current && !threadOpening && grew < readAt\.current\.seen\);/);
+  const attachment = read('components/attachment.tsx');
+  // Marked as read before the screen is drawn, unmarked once read or failed.
+  assert.match(attachment, /useLayoutEffect\(\(\) => \{\n\s+const wanted = new Set/);
+  assert.match(attachment, /loading\.current\.add\(ref\.id\);\n\s+markReading\(ref\.id, true\);/);
+  assert.match(attachment, /\.finally\(\(\) => \{\n\s+loading\.current\.delete\(ref\.id\);\n\s+markReading\(ref\.id, false\);/);
+  // No words while it is read, and the same box behind the picture until it is drawn.
+  assert.match(attachment, /if \(!uri && beingRead && !status\) return <View style=\{\{ width, height, borderRadius: radius\.md, backgroundColor: quiet \}\}/);
+  assert.match(attachment, /<Image source=\{\{ uri \}\} style=\{\{ width, height, borderRadius: radius\.md, backgroundColor: quiet \}\}/);
+});
+
+test('#222: a sticker of a chat being read and a link preview\'s picture are quiet boxes too', () => {
+  const stickers = read('components/stickers.tsx');
+  assert.match(stickers, /const beingRead = usePhotoReading\(!uri \? id : undefined\);/);
+  assert.match(stickers, /if \(beingRead && !status\) return <View accessibilityLabel=\{t\('Sticker'\)\} style=\{\{ width: size, height: size, borderRadius: size \/ 8, backgroundColor: withAlpha\(colors\.text, 0\.06\) \}\} \/>;/);
+  const lines = read('components/chat-thread-lines.tsx');
+  assert.match(lines, /<PhotoSticker uri=\{photo\} status=\{comingText\(message\.file, taking\)\} id=\{message\.file\.id\} \/>/);
+  assert.match(lines, /<PhotoSticker uri=\{photos\[file\.id\]\} id=\{file\.id\} \/>/);
+  assert.match(read('components/group-media.tsx'), /<PhotoSticker uri=\{photos\[file\.id\]\} status=\{coming\} id=\{file\.id\} \/>/);
+  assert.match(read('components/message-parts.tsx'), /style=\{\{ width: 56, height: 56, borderRadius: radius\.sm, backgroundColor: withAlpha\(colors\.text, 0\.08\) \}\}/);
+});

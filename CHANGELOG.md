@@ -12,22 +12,30 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Chats open without a jump** (#222): a chat with a photo near its end no longer jumps down and slides back as
+  it opens: the rest of what was read comes above and it stays at its end at once. A photo being opened shows a
+  quiet box of its size, rather than «Photo · tap to see it» and then the bubble's colour, until it shows; so do a
+  sticker made from a photo and a link preview's picture. The last messages still rise in as the chat opens.
+- **Open after an update opens Erevos** (#221): when Android's installer said the new Erevos was installed, its
+  **Open** only closed the window. The installer now runs on its own, outside Erevos, so Open opens the new version.
 - **Erevos+: photos in Telegram, Signal, Session and Messenger chats no longer flash as a chat opens** (#222):
   while one comes it is a quiet box of its own size, with no name, buttons or «Through Tor…» that went by, and
   the bubble no longer jumps to the photo's height.
 - **Erevos+ and the VPN of the app** (#218): Telegram, Signal, Session and Messenger, Facebook with it, go through
   the VPN too, by its door on the phone, and an account of theirs set to go through Tor goes by Tor, which itself
-  goes through the VPN; with Never without the VPN they wait while it is down. Calls on Signal go through it too, by Signal's own call servers alone, each reached
-  through the VPN, with the phone's address hidden behind them; those on Telegram and Session stay off while it is
-  on. On a computer they take the proxy if it is SOCKS5 (Messenger only one on the computer itself) and wait with an
+  goes through the VPN; with Never without the VPN they wait while it is down. Calls on Signal go through it
+  too, by Signal's own call servers alone, each reached through the VPN, with the phone's address hidden behind
+  them; those on Telegram and Session stay off while it is on. On a computer they take the proxy if it is SOCKS5 (Messenger only one on the computer itself) and wait with an
   HTTPS one; Session waits there while the VPN is on, and there are no calls. Not yet tried on a phone.
 - **Tor through the VPN of the app**: on a phone, in a space where Tor is on, Tor now reaches its own network and
   its bridges through the VPN too, so the VPN's server sees only that you use Tor; with Never without the VPN on,
   Tor waits while the VPN is down, as everything else does. Snowflake bridges need UDP, which the VPN does not
   carry, so they are not used while it is on, and the automatic bridges try the other ways.
 - **Fingerprint and face open Erevos sooner** (#220): once the fingerprint or face is taken, the space opens without
-  first waiting for a small note to be cleared, and a face no longer asks for a further tap to confirm it. The log
-  for testing now says how long each step of opening took, should it still feel slow.
+  first waiting for a small note to be cleared, and a face no longer asks for a further tap to confirm it. The home
+  screen now waits behind the password screen, unseen and out of reach, rather than being made again each time:
+  once the password or fingerprint opens it, it shows at once, where before it took about a second and a half.
+  The log for testing now says how long each step of opening took, should it still feel slow.
 - **Calls through the VPN of the app**: on a phone, with the VPN on, a call now goes through it too, where before
   there were no calls at all: only through the call server, reached through the VPN, and never straight between
   the two phones, so the other side and the call server see the address of the VPN. A call may take a moment
