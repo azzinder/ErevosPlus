@@ -8,7 +8,7 @@
 // Run with: npm run check
 /// <reference types="node" />
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
@@ -600,7 +600,7 @@ test('the space\'s screens stay behind the password screen, unseen, and show aga
   assert.equal(shell.match(/<Stack\n/g)?.length, 1);
   assert.match(shell, /<Stack\n\s+key=\{`\$\{space\}-\$\{lang\}`\}/);
   // Not drawn, nor reached by touch, the screen reader or the keyboard while locked.
-  assert.match(shell, /style=\{\{ flex: 1, display: locked \? 'none' : 'flex' \}\}\n\s+pointerEvents=\{locked \? 'none' : 'auto'\}\n\s+importantForAccessibility=\{locked \? 'no-hide-descendants' : 'auto'\}\n\s+accessibilityElementsHidden=\{!!locked\}/);
+  assert.match(shell, /style=\{\{ flex: 1, display: locked && Platform\.OS === 'web' \? 'none' : 'flex' \}\}\n\s+pointerEvents=\{locked \? 'none' : 'auto'\}\n\s+importantForAccessibility=\{locked \? 'no-hide-descendants' : 'auto'\}\n\s+accessibilityElementsHidden=\{!!locked\}/);
   // Links, notices and the receiver only while open; calls over all, the hidden ring set aside only while locked.
   assert.match(shell, /\) : \(\n\s+<>\n\s+<OpenLink key=\{`link-\$\{space\}-\$\{lang\}`\} \/>\n\s+<Receiver space=\{space\} \/>\n\s+<InAppNoticeHost \/>\n\s+<\/>\n\s+\)\}/);
   assert.match(shell, /<CallHost key=\{`call-\$\{space\}`\} \/>\n\s+<HiddenRingHost key=\{`ring-\$\{space\}`\} locked=\{!!locked\} \/>/);
@@ -634,4 +634,41 @@ test('the screens behind the password screen go, stopped, before their space clo
   // On a computer the chat in the home screen's pane closes as it locks.
   const home = readFileSync(join(import.meta.dirname, '../app/index.tsx'), 'utf8');
   assert.match(home, /onSpaceGatedChange\(\(\) => \{\n\s+if \(!spaceGated\(\)\) return;\n\s+setPaneContact\(null\);\n\s+setPaneRoute\(null\);/);
+});
+
+test('on a phone the screens stay drawn under the password screen, and each step of a fast unlock is timed (#220)', () => {
+  const layout = readFileSync(join(import.meta.dirname, '../app/_layout.tsx'), 'utf8');
+  // Covered whole, in the look's ground colour.
+  assert.match(layout, /\{locked \? \(\n\s+<View style=\{\{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: colors\.ground \}\}>\n\s+<ScreenBackdrop>\n\s+<Locked /);
+  assert.match(layout, /note\('lock', 'unlock-steps', \{ gate: gateMs, most: told\.most, heard: told\.n, rest: Date\.now\(\) - began - gateMs \}\);/);
+  assert.match(layout, /requestAnimationFrame\(\(\) => requestAnimationFrame\(\(\) => note\('lock', 'unlock-drawn', \{ ms: Date\.now\(\) - began \}\)\)\);/);
+  const running = readFileSync(join(import.meta.dirname, '../lib/space-running.ts'), 'utf8');
+  assert.match(running, /told = \{ ms: Date\.now\(\) - began, most, n: gateListeners\.size \};/);
+});
+
+test('a chat\'s thread shows only once it has found its end, and its last messages rise then (#222)', () => {
+  const chat = readFileSync(join(import.meta.dirname, '../app/chat.tsx'), 'utf8');
+  assert.match(chat, /useLayoutEffect\(\(\) => \{\n\s+setSettled\(false\);\n\s+settleSoon\(\);\n\s+const most = setTimeout\(\(\) => setSettled\(true\), SETTLE_MOST_MS\);/);
+  assert.match(chat, /\/\/ Not shown yet: it shows once it stays this size a moment \(#222\)\.\n\s+if \(!settled\) settleSoon\(\);/);
+  assert.match(chat, /style=\{settled \? styles\.thread : \[styles\.thread, \{ opacity: 0 \}\]\}/);
+  assert.match(chat, /<Arrive key=\{message\.id\} order=\{lastLine - 1 - i\} opening=\{threadOpening\} held=\{!settled\}/);
+  const rise = readFileSync(join(import.meta.dirname, '../components/rise.tsx'), 'utf8');
+  assert.match(rise, /if \(!kind \|\| held\) return;/);
+  assert.match(rise, /\}, \[held\]\);/);
+});
+
+test('no window of the space\'s screens shows over the password screen (#220)', () => {
+  const root = join(import.meta.dirname, '..');
+  const behind = readFileSync(join(root, 'components/behind-lock.tsx'), 'utf8');
+  assert.match(behind, /export const BehindLock = createContext\(false\);/);
+  assert.match(behind, /return <Modal visible=\{!!visible && !behind\} \{\.\.\.rest\} \/>;/);
+  const layout = readFileSync(join(root, 'app/_layout.tsx'), 'utf8');
+  assert.match(layout, /<BehindLock\.Provider value=\{!!locked\}>\n\s+<Stack/);
+  // Every Modal of a screen goes through ScreenModal; only the call screen, over all at the root, is a Modal itself.
+  for (const dir of ['app', 'components']) {
+    for (const name of readdirSync(join(root, dir))) {
+      if (!name.endsWith('.tsx') || name === 'behind-lock.tsx' || name === 'call-host.tsx') continue;
+      assert.doesNotMatch(readFileSync(join(root, dir, name), 'utf8'), /<Modal\b/, `${dir}/${name}`);
+    }
+  }
 });
