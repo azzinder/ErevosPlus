@@ -279,3 +279,16 @@ test('#222 a photo in a network chat comes as a quiet box of its size, with no w
   assert.match(msg, /const timer = setTimeout\(\(\) => setSlow\(true\), QUIET_MS\);/);
   assert.match(msg, /\{slow \? \(\n\s+<Text variant="caption" tone="muted">\n\s+\{t\('Fetching…'\)\}/);
 });
+
+test('#222 Telegram, Signal, Session and Messenger chats open with the same staircase as every chat', () => {
+  const tg = read('app/telegram-chat.tsx');
+  assert.match(tg, /const rise = useListRise\(id, drawn\.length > 0\);/);
+  // The day and the message rise at their step; the message's place in the thread comes from its Arrive (useLifted).
+  assert.match(tg, /<Arrive order=\{drawn\.length - 1 - i\} rise=\{rise\}>\n\s+<DayMark at=\{m\.date \* 1000\} \/>/);
+  assert.match(tg, /<Arrive order=\{drawn\.length - 1 - i\} rise=\{rise\} onLayout=\{place\(String\(m\.id\)\)\}>\n\s+<Bubble/);
+  assert.doesNotMatch(tg, /^\s+onLayout=\{place\(String\(m\.id\)\)\}\n\s+\/>/m);
+  const msg = read('components/msg-chat.tsx');
+  assert.match(msg, /const rise = useListRise\(`\$\{service\}:\$\{key\}`, drawn\.length > 0\);/);
+  assert.match(msg, /<Arrive order=\{drawn\.length - 1 - i\} rise=\{rise\}>\n\s+<DayMark at=\{m\.ms\} \/>/);
+  assert.match(msg, /<Arrive order=\{drawn\.length - 1 - i\} rise=\{rise\}>\n\s+<Bubble service=\{service\}/);
+});

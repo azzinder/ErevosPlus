@@ -70,6 +70,7 @@ test('the network chats put the day over their messages', () => {
   // Erevos+: Telegram, and Signal, Messenger and Session (components/msg-chat.tsx).
   for (const file of ['../app/telegram-chat.tsx', '../components/msg-chat.tsx']) {
     const source = readFileSync(new URL(file, import.meta.url), 'utf8');
-    assert.match(source, /newDayAt\(.*\) \? <DayMark at=\{m\.(ms|date \* 1000)\} \/> : null/, file);
+    // In its own Arrive too, rising with its message (#222).
+    assert.match(source, /newDayAt\(.*\) \? \(\n\s+<Arrive order=\{drawn\.length - 1 - i\} rise=\{rise\}>\n\s+<DayMark at=\{m\.(ms|date \* 1000)\} \/>\n\s+<\/Arrive>\n\s+\) : null/, file);
   }
 });

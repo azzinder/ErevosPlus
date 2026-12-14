@@ -12,6 +12,7 @@ import { ChatScreen } from '../components/chat-look';
 import { DayMark } from '../components/chat-thread-lines';
 import { newDayAt } from '../lib/day-mark';
 import { latestOf, useFirstPaint } from '../lib/first-paint';
+import { Arrive, useListRise } from '../components/rise';
 import { CardSheet } from '../components/card-share';
 import { ChatPinGate } from '../components/chat-pin-gate';
 import { openTelegramLink } from '../components/telegram-link-open';
@@ -287,6 +288,8 @@ function TelegramChat() {
   const messages = state?.messages[chatId] ?? [];
   // Drawn first: the latest few, at once, then all of them two frames later (lib/first-paint.ts).
   const drawn = latestOf(messages, useFirstPaint(id ?? ''));
+  // As the chat opens, what shows rises as a staircase, as in every chat (#222).
+  const rise = useListRise(id, drawn.length > 0);
   const waiting = state?.later?.[chatId] ?? [];
   // Which messages here are pinned: the pinned bar is asked for again when this changes.
   const pinKey = messages.filter((m) => m.pinned).map((m) => m.id).join();
@@ -1084,7 +1087,12 @@ function TelegramChat() {
           {drawn.map((m, i) => (
             <Fragment key={m.id}>
               {/* The day over the first message of each day, as in Erevos's own chats (#110). */}
-              {newDayAt(i > 0 ? drawn[i - 1].date * 1000 : undefined, m.date * 1000) ? <DayMark at={m.date * 1000} /> : null}
+              {newDayAt(i > 0 ? drawn[i - 1].date * 1000 : undefined, m.date * 1000) ? (
+                <Arrive order={drawn.length - 1 - i} rise={rise}>
+                  <DayMark at={m.date * 1000} />
+                </Arrive>
+              ) : null}
+              <Arrive order={drawn.length - 1 - i} rise={rise} onLayout={place(String(m.id))}>
               <Bubble
               message={m}
               starred={stars.has(m.id)}
@@ -1106,8 +1114,8 @@ function TelegramChat() {
               onThread={() => openThread(m.id)}
               onPerson={(userId) => void openPerson(userId)}
               onLink={(url) => void openTelegramLink(url, { router, where, here: chatId, goTo: (id) => void goFound({ id } as TgMessage), say: setNote })}
-              onLayout={place(String(m.id))}
             />
+              </Arrive>
             </Fragment>
           ))}
         </View>

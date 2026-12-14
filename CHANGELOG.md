@@ -36,6 +36,8 @@ and 0.1.15 never came out.
   «contact 27cb…» and key face before the name is known. A chat locked with its own PIN rises too once its PIN is
   typed, and so does a thread of answers shown alone. Groups, Matrix, XMPP, Nostr, SMS and your notes open the
   same way. Tapping a quote again goes to the message it quotes (it went to the top for the last messages).
+- **The staircase in Telegram, Signal, Session and Messenger chats too** (Erevos+, #222): their messages rise as
+  they open, as in every chat, once the first ones are there (at most a moment).
 - **Open after an update opens Erevos** (#221): when Android's installer said the new Erevos was installed, its
   **Open** only closed the window. The installer now runs on its own, outside Erevos, so Open opens the new version.
 - **Erevos+: photos in Telegram, Signal, Session and Messenger chats no longer flash as a chat opens** (#222):

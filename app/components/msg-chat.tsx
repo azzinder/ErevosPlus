@@ -17,6 +17,7 @@ import { DayMark, InThread } from './chat-thread-lines';
 import { threadOn } from './thread-row';
 import { newDayAt } from '../lib/day-mark';
 import { latestOf, useFirstPaint } from '../lib/first-paint';
+import { Arrive, useListRise } from './rise';
 import { KeyboardAwareScrollView } from './keyboard';
 import { QUIET_MS } from './network-file';
 import { LinkedText } from './linked-text';
@@ -129,6 +130,8 @@ function MsgChat({ service }: { service: MsgService }) {
   const keyChange = service === 'signal' && key ? signalNewOf(key) : null;
   // Drawn first: the latest few, at once, then all of them two frames later (lib/first-paint.ts).
   const drawn = latestOf(messages, useFirstPaint(`${service}:${key}`));
+  // As the chat opens, what shows rises as a staircase, as in every chat (#222).
+  const rise = useListRise(`${service}:${key}`, drawn.length > 0);
   const [draft, setDraft] = useState('');
   const [replyId, setReplyId] = useState<string | null>(null);
   const [menuFor, setMenuFor] = useState<string | null>(null);
@@ -394,8 +397,14 @@ function MsgChat({ service }: { service: MsgService }) {
           {drawn.map((m, i) => (
             <Fragment key={m.id}>
               {/* The day over the first message of each day, as in Erevos's own chats (#110). */}
-              {newDayAt(drawn[i - 1]?.ms, m.ms) ? <DayMark at={m.ms} /> : null}
-              <Bubble service={service} message={m} group={!!chat?.group} mark={markOf(m, chat)} them={chat?.name ?? ''} quoted={m.replyTo ? (messages.find((x) => x.id === m.replyTo!.id) ?? null) : null} onMenu={() => setMenuFor(m.id)} onSign={(sign) => void msgReact(service, m.id, sign).catch(fail)} />
+              {newDayAt(drawn[i - 1]?.ms, m.ms) ? (
+                <Arrive order={drawn.length - 1 - i} rise={rise}>
+                  <DayMark at={m.ms} />
+                </Arrive>
+              ) : null}
+              <Arrive order={drawn.length - 1 - i} rise={rise}>
+                <Bubble service={service} message={m} group={!!chat?.group} mark={markOf(m, chat)} them={chat?.name ?? ''} quoted={m.replyTo ? (messages.find((x) => x.id === m.replyTo!.id) ?? null) : null} onMenu={() => setMenuFor(m.id)} onSign={(sign) => void msgReact(service, m.id, sign).catch(fail)} />
+              </Arrive>
             </Fragment>
           ))}
         </View>
