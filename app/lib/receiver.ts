@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
-import { noteError } from './debug-log';
+import { note, noteError } from './debug-log';
 import { loraLaterSend, sendLoraLater } from './lora-later';
 import { newTag, type Message, type Route } from '../lock/history';
 import type { QueueKind, QueuesData } from '../lock/queues-data';
@@ -739,6 +739,8 @@ async function lookOnce(state: State, stop: () => boolean): Promise<boolean> {
   }
   // Phones beside this one are told whether it reads for them: it does while it reaches its relay.
   nearby.setOnline(!failed, place.own.url);
+  // What came to the own queue is in: a contact's word that theirs went unheard counts after this (lib/e2e.ts unheardBy).
+  if (!failed) chats.e2e.looked();
   state.failures = failed ? state.failures + 1 : 0;
   // What came to the backup queue, whether or not our relay answered.
   await lookAtSpare(chats.e2e, (bytes) => take(bytes).then(() => undefined), stop).catch(() => undefined);
@@ -763,6 +765,16 @@ async function lookOnce(state: State, stop: () => boolean): Promise<boolean> {
       if (place.keyAsked) lastPlace = place;
     }
     if (moved) mover.hold(moved.notes);
+    // A contact said its messages went unheard: a new own queue, which contacts are told quietly.
+    if (chats.e2e.ownRenewDue() && !stop()) {
+      const renewed = await mover.renew(place.own).catch(() => null);
+      if (renewed) {
+        place = { ...place, queue: renewed };
+        state.place = place;
+        if (place.keyAsked) lastPlace = place;
+        note('server', 'unheard-renewed', { queue: 'own' });
+      }
+    }
   }
   // The queue the contact link names as the look left it: a move in it never names the new own queue.
   const after = await mover.queues().catch(() => null);

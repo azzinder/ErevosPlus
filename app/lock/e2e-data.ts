@@ -138,6 +138,13 @@ export type Contact = {
    *  none of their conversations (ms, lib/e2e.ts startAgainBroken): another starts only RESTART_AGAIN
    *  later. Missing while none was. */
   restartedAt?: number;
+  /** When the server took the oldest of this chat's messages to them (ms) of those it took since they
+   *  last said one came or was read (lib/e2e.ts serverTook): while it is UNHEARD_AFTER old, what goes to them says so (`un`,
+   *  lib/e2e.ts), so a phone that no longer reads where they write learns it. Missing while none waits. */
+  unheard?: number;
+  /** When their word that this chat's messages do not reach them (`un`) last made it read somewhere
+   *  new for them (ms, lib/e2e.ts unheardBy): once in RENEW_UNHEARD at most. Missing while it never did. */
+  renewedUnheard?: number;
   /** When a backup was put back (ms) that could not start a new conversation with them yet: a chat
    *  moved into hidden chats from their space, whose account it starts as, while the space's chats
    *  were not open (lib/e2e.ts startDue). Missing once it started, or they started one. */
@@ -694,6 +701,12 @@ export type E2EData = {
    *  conversation, or were marked due one (lib/e2e.ts putBack, dueMoved): an Erevos from before
    *  they could start one left it out, so each is due one, once. Missing in what was kept before it. */
   anewFor?: string;
+  /** When a contact's word that this chat's messages do not reach them (`un`), with no queue of
+   *  their own here, asked for a new own queue (ms, lib/e2e.ts unheardBy): the next look makes one
+   *  (lib/receiver.ts, QueueMove.renew). Missing while none is due. */
+  ownRenewDue?: number;
+  /** When a contact's word last asked for a new own queue (ownRenewDue): once in RENEW_UNHEARD at most, for all of them. */
+  ownRenewAt?: number;
   /** The account's newer prekeys (lib/e2e.ts PREKEYS_EVERY), newest first, each its secret and
    *  bundle (base64) and when it was made (ms): contacts start their next conversations with the
    *  newest, and a first packet opens with any kept. Missing in what was kept before them. */
@@ -855,6 +868,8 @@ function checkedContact(value: unknown): Contact | null {
     ...(isTime(v.bundleSent) ? { bundleSent: v.bundleSent } : {}),
     ...(isBase64(v.renew) && v.renew ? { renew: v.renew } : {}),
     ...(isTime(v.restartedAt) && v.restartedAt > 0 ? { restartedAt: v.restartedAt } : {}),
+    ...(isTime(v.unheard) && v.unheard > 0 ? { unheard: v.unheard } : {}),
+    ...(isTime(v.renewedUnheard) && v.renewedUnheard > 0 ? { renewedUnheard: v.renewedUnheard } : {}),
     ...(isTime(v.anewDue) && v.anewDue > 0 ? { anewDue: v.anewDue } : {}),
     ...(isTime(v.offer) && v.offer > 0 ? { offer: v.offer } : {}),
     ...(isTime(v.offeredAt) && v.offeredAt > 0 ? { offeredAt: v.offeredAt } : {}),
@@ -1103,6 +1118,8 @@ function checked(value: unknown): E2EData {
     seen: Array.isArray(v.seen) ? v.seen.filter(isHex) : [],
     restore: isHex(v.restore) && v.restore.length === 32 ? v.restore : '',
     ...(isHex(v.anewFor) && v.anewFor.length === 32 ? { anewFor: v.anewFor } : {}),
+    ...(isTime(v.ownRenewDue) && v.ownRenewDue > 0 ? { ownRenewDue: v.ownRenewDue } : {}),
+    ...(isTime(v.ownRenewAt) && v.ownRenewAt > 0 ? { ownRenewAt: v.ownRenewAt } : {}),
     ...(Array.isArray(v.prekeys) ? { prekeys: v.prekeys.map(checkedPrekeys).filter((p): p is Prekeys => p !== null).slice(0, MAX_PREKEYS) } : {}),
     ...(isBase64(v.endpoint) && v.endpoint ? { endpoint: v.endpoint } : {}),
     ...(own ? { own } : {}),

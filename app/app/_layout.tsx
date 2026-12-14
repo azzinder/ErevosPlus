@@ -29,7 +29,8 @@ import { note } from '../lib/debug-log';
 import { currentCall } from '../lib/call';
 import { endCall, onCallChange } from '../lib/calls';
 import { forgetOffered } from '../lib/contact-code';
-import { armCurtain, awayClock, awayLong, CURTAIN_END, curtainBack, curtainDown, liftCurtain, lowerCurtain, type CurtainBack } from '../lib/curtain';
+import { armCurtain, awayClock, awayLong, CURTAIN_END, curtainBack, curtainDown, hasCurtain, liftCurtain, lowerCurtain, type CurtainBack } from '../lib/curtain';
+import { isPicking } from '../lib/picking';
 import { cryptoReady, setupCrypto } from '../lib/crypto-setup';
 import { forgetLinks } from '../lib/devices';
 import { directOf, setDirect } from '../lib/direct';
@@ -140,6 +141,7 @@ import { immichOpened, stopImmich } from '../lib/collection-immich';
 import { galleryOpened } from '../lib/camera-copies';
 import { collectionServerOpened, stopCollectionServers } from '../lib/collection-webdav';
 import { sweepPendingChunks } from '../lib/pending-chunks';
+import { loadRelockAfter, RELOCK_DEFAULT, relockAfter } from '../lib/relock-after';
 import { PhoneView } from './phone';
 
 setupCrypto();
@@ -147,8 +149,23 @@ setupCrypto();
 // would close Erevos with at each update of it, in the background too (modules/erevos-call, NoCookies).
 callAudio?.noCookies?.();
 
-// Lock again after the app has been in the background this long.
-const RELOCK_AFTER_MS = 30_000;
+// Lock again after the app has been in the background this long: as chosen in Settings → Privacy and security
+// (lib/relock-after.ts), 30 seconds until then. Read as it is each time.
+void loadRelockAfter();
+// The time as it counts now: «At once» waits as 30 seconds did while Erevos itself opened the
+// phone's photos, camera or files (lib/picking.ts), or left for them, so attaching never asks the password.
+// Whether Erevos went to the background while it picked: a pick may end (its promise settled, as
+// with one cancelled) before Erevos is in front again, so the return goes by how it left too.
+let leftPicking = false;
+AppState.addEventListener('change', (state) => {
+  if (state === 'background') leftPicking = isPicking();
+});
+const lockAfterNow = () => (relockAfter() === 0 && (isPicking() || leftPicking) ? RELOCK_DEFAULT : relockAfter());
+// «At once» on Android counts only once Erevos is out of sight, as the phone's cover says
+// (lib/curtain.ts): a dialog over it, as a permission's, leaves it in sight and locks nothing.
+const onlyOutOfSight = () => lockAfterNow() === 0 && Platform.OS === 'android' && hasCurtain();
+// While a dialog may be over Erevos, how often the lock looks again whether it went out of sight.
+const OUT_OF_SIGHT_EVERY_MS = 1_000;
 // How often Erevos+ looks whether one of its own web pages is still in front, while it is out of sight.
 const PAGE_LOOK_MS = 1_000;
 // A password screen asked for (gate) that has not come after this long: Erevos starts again from
@@ -575,7 +592,7 @@ export default function RootLayout() {
   const goOn = useCallback(
     async (was: NonNullable<typeof left>) => {
       await show(was.look);
-      if (was.passwordLock && awayClock() - was.at > RELOCK_AFTER_MS) relockAfterCall.current = true;
+      if (was.passwordLock && awayClock() - was.at > lockAfterNow()) relockAfterCall.current = true;
       else if (was.passwordLock) {
         forgetKnownNamesAfter(-1);
         collectionLockAfter(-1);
@@ -595,7 +612,7 @@ export default function RootLayout() {
       // No space is open.
     }
     if (was === null || was.space !== open) start().catch(fail);
-    else if (!was.gated && (!was.passwordLock || awayClock() - was.at <= RELOCK_AFTER_MS || currentCall() !== null || hiddenRingHoldsLock()))
+    else if (!was.gated && (!was.passwordLock || awayClock() - was.at <= lockAfterNow() || currentCall() !== null || hiddenRingHoldsLock()))
       // Only the SMS or the Contacts showed, and another icon or a notice brings Erevos back: the
       // password first, as when it is locked, which then opens what that one names. The part
       // showed a moment before otherwise.
@@ -698,9 +715,12 @@ export default function RootLayout() {
       const now = awayClock();
       const left = Math.min(webPagesLeftAt() ?? now, now);
       backgroundAt.current = left;
-      const rest = Math.max(0, RELOCK_AFTER_MS - (now - left));
-      forgetKnownNamesAfter(rest);
-      collectionLockAfter(rest);
+      // As the time chosen (lib/relock-after.ts); with «At once» where a dialog may be over Erevos, the
+      // names and open files go in 30 seconds at the latest, as when it goes (below).
+      const rest = Math.max(0, lockAfterNow() - (now - left));
+      const restNames = onlyOutOfSight() ? Math.max(0, RELOCK_DEFAULT - (now - left)) : rest;
+      forgetKnownNamesAfter(restNames);
+      collectionLockAfter(restNames);
       lockTimer = setTimeout(lockAway, rest);
     };
     // The lock's time has passed with Erevos still out of sight, where the app goes on running
@@ -716,6 +736,16 @@ export default function RootLayout() {
       }
       backTaken.current ??= curtainBack();
       if (backTaken.current) return;
+      // «At once» with a dialog over Erevos: nothing yet, until it goes out of sight; then the names
+      // and the Collection's open files go at once too.
+      if (onlyOutOfSight()) {
+        if (!curtainDown()) {
+          lockTimer = setTimeout(lockAway, OUT_OF_SIGHT_EVERY_MS);
+          return;
+        }
+        forgetKnownNamesAfter(0);
+        collectionLockAfter(0);
+      }
       if (currentCall() || hiddenRingHoldsLock()) relockAfterCall.current = true;
       else gate(current.space).catch(fail);
     };
@@ -731,10 +761,13 @@ export default function RootLayout() {
         // The names of the space's contacts go when it would lock, even if the app does not run
         // then; so does what the Collection has open, in Android.
         if (current.kind === 'open' && current.passwordLock) {
-          forgetKnownNamesAfter(RELOCK_AFTER_MS);
-          collectionLockAfter(RELOCK_AFTER_MS);
+          // With «At once», where a dialog may be over Erevos, they go once it is out of sight (lockAway),
+          // and in 30 seconds at the latest, as before there was a choice.
+          const after = onlyOutOfSight() ? RELOCK_DEFAULT : lockAfterNow();
+          forgetKnownNamesAfter(after);
+          collectionLockAfter(after);
           if (lockTimer) clearTimeout(lockTimer);
-          lockTimer = setTimeout(lockAway, RELOCK_AFTER_MS);
+          lockTimer = setTimeout(lockAway, lockAfterNow());
           // A page of Erevos+'s own may be coming to the front as Erevos's screen goes: looked at
           // now and in a moment, as Android puts it there just after.
           inPage = false;
@@ -772,7 +805,7 @@ export default function RootLayout() {
         if (now.passwordLock) gate(now.space).catch(fail);
         else liftCurtain(false);
       }, COVER_LEFT_MS);
-      if (!awayLong(back, since === null ? null : awayClock() - since, RELOCK_AFTER_MS)) {
+      if (!awayLong(back, since === null ? null : awayClock() - since, lockAfterNow()) || (onlyOutOfSight() && back === null)) {
         forgetKnownNamesAfter(-1);
         collectionLockAfter(-1);
         liftCurtain(false);
@@ -1002,7 +1035,7 @@ function Shell({ lang, phase, error, lockState, onUnlock, onGone, onRetry, onMov
       if (timer) clearTimeout(timer);
       timer = null;
       const holds = !!currentCall() || hiddenRingHoldsLock();
-      armCurtain(holds ? null : RELOCK_AFTER_MS, ground);
+      armCurtain(holds ? null : relockAfter(), ground);
       // A hidden call its PIN answered stops holding the lock by itself, with nothing said (lib/hidden-ring.ts).
       const ends = hiddenAnswerEndsAt();
       if (holds && ends !== null) timer = setTimeout(arm, Math.max(0, ends - Date.now()) + 50);
@@ -1276,7 +1309,7 @@ function Locked({ lang, config, onUnlock }: { lang: Lang; config: LockConfig; on
       const left = awayAt.current;
       awayAt.current = null;
       const now = Date.now();
-      if (now - left > RELOCK_AFTER_MS && left - calledAt.current > CALL_LEAVES_MS && now - linkAt.current > RELOCK_MS) setPhone(null);
+      if (now - left > lockAfterNow() && left - calledAt.current > CALL_LEAVES_MS && now - linkAt.current > RELOCK_MS) setPhone(null);
     });
     return () => {
       active = false;
