@@ -4,7 +4,7 @@
 
 import { File } from 'expo-file-system';
 import { memo, useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { Image, Linking, Modal, Pressable, View, type LayoutChangeEvent } from 'react-native';
+import { Image, Linking, Pressable, View, type LayoutChangeEvent } from 'react-native';
 
 import { t, plural } from '../lib/i18n';
 import { mimeOfName } from '../lib/matrix-media';
@@ -20,6 +20,7 @@ import { hideVideo, newVideoSlots, playsNow, showVideo, takeSlot } from '../lib/
 import { radius, space } from '../theme/colors';
 import { softBubble, textSized } from '../theme/bubbles';
 import { PERSON_EDGE, personInk } from '../lib/person-colour';
+import { ScreenModal } from './behind-lock';
 import { InThread } from './chat-thread-lines';
 import { threadOn } from './thread-row';
 import { BubbleInks, useTheme } from '../theme/context';
@@ -281,7 +282,7 @@ function MovingMedia({ message, path, fetch, onMenu }: { message: TgMessage; pat
         </Text>
       ) : null}
       {open && uri && TelegramMediaView ? (
-        <Modal visible animationType="fade" onRequestClose={() => setOpen(false)} supportedOrientations={['portrait', 'landscape']}>
+        <ScreenModal visible animationType="fade" onRequestClose={() => setOpen(false)} supportedOrientations={['portrait', 'landscape']}>
           <View style={{ flex: 1, backgroundColor: '#000000' }}>
             <TelegramMediaView path={uri} controls style={{ flex: 1 }} />
             <View style={{ position: 'absolute', top: space.xl, left: space.md }}>
@@ -290,7 +291,7 @@ function MovingMedia({ message, path, fetch, onMenu }: { message: TgMessage; pat
               </Pressable>
             </View>
           </View>
-        </Modal>
+        </ScreenModal>
       ) : null}
     </View>
   );

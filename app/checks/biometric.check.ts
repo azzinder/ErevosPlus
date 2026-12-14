@@ -664,10 +664,15 @@ test('no window of the space\'s screens shows over the password screen (#220)', 
   assert.match(behind, /return <Modal visible=\{!!visible && !behind\} \{\.\.\.rest\} \/>;/);
   const layout = readFileSync(join(root, 'app/_layout.tsx'), 'utf8');
   assert.match(layout, /<BehindLock\.Provider value=\{!!locked\}>\n\s+<Stack/);
-  // Every Modal of a screen goes through ScreenModal; only the call screen, over all at the root, is a Modal itself.
+  // Every Modal of a screen goes through ScreenModal; only the call screens, over all at the root, are a Modal
+  // themselves: Erevos's, and in Erevos+ Telegram's and Signal's (their hosts sit beside CallHost, outside the screens).
+  const ROOT_CALLS = new Set(['behind-lock.tsx', 'call-host.tsx', 'telegram-call.tsx', 'signal-call.tsx']);
+  for (const host of ['TelegramCallHost', 'SignalCallHost']) {
+    if (layout.includes(`<${host}`)) assert.doesNotMatch(layout.split('<BehindLock.Provider')[1].split('</BehindLock.Provider>')[0], new RegExp(`<${host}\\b`), host);
+  }
   for (const dir of ['app', 'components']) {
     for (const name of readdirSync(join(root, dir))) {
-      if (!name.endsWith('.tsx') || name === 'behind-lock.tsx' || name === 'call-host.tsx') continue;
+      if (!name.endsWith('.tsx') || ROOT_CALLS.has(name)) continue;
       assert.doesNotMatch(readFileSync(join(root, dir, name), 'utf8'), /<Modal\b/, `${dir}/${name}`);
     }
   }
