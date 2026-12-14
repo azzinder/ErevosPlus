@@ -15,13 +15,15 @@ and 0.1.15 never came out.
 - **Calls of other networks with the VPN on** (Erevos+): a Matrix call by Element Call, which cannot go through the
   app's VPN, is no longer simply off while it is on. In SPEED and ANONYMOUS it rings, and calling or answering asks
   first, each time, «Call without the VPN?»: the other person and the call server then see your real address, while
-  messages and everything else stay in the VPN. In INVISIBLE there is still no call at all. Erevos's own calls go
+  messages and everything else stay in the VPN. In INVISIBLE, or with **Never without the VPN** on, there is still
+  no such call at all. Erevos's own calls go
   through the VPN as before.
 - **Telegram, Session and Signal calls with the VPN on** (Erevos+): the same for them. A Telegram or Session call
   rings while the app's VPN is on, and calling or answering asks first, each time, «Call without the VPN?»;
   Session asks on its own call screen. Signal's calls still go through the VPN, by Signal's own call servers;
   only a build that cannot take them through it asks instead. A call around the VPN goes on when the VPN is
-  turned on or off; one through it ends, as before. In INVISIBLE there is still no call. Not yet tried on a phone.
+  turned on or off; one through it ends, as before. In INVISIBLE there is still no call; with **Never without the
+  VPN** on there is no Telegram or Session call, while Signal's through the VPN go on. Not yet tried on a phone.
 - **Chats open without a jump** (#222): a chat no longer flashes as it opens, first from its start, then at its
   end half drawn, then again as the rest is read: its thread shows only once it has found its end, a moment
   later, and then all the messages it shows rise in, one after another from the newest up, none before those

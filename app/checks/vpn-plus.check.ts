@@ -58,7 +58,7 @@ test('#218 Telegram, Signal, Session, Messenger and Facebook take the door, and 
   assert.ok(msg.includes(`t('${DESK}')`));
   assert.match(msg, /onVpnNow\(again\);/);
   // Their calls are asked each time while the VPN is on (callsAroundVpn), none in INVISIBLE (callsNone, lib/modes.ts).
-  assert.match(read('lib/modes.ts'), /export function callsAroundVpn\(\): boolean \{\n  return vpnOn\(\) && !throughTor\(\);/);
+  assert.match(read('lib/modes.ts'), /export function callsAroundVpn\(\): boolean \{\n  return vpnOn\(\) && !vpnNow\(\)\.never && !throughTor\(\);/);
 });
 
 test('#218 the VPN page says so while one of them is on', () => {
@@ -103,11 +103,16 @@ test('#218 Signal calls through the VPN: only relays lent through it, RingRTC hi
   assert.match(msg, /const relays = signalCallsOff\(\) \? \[\] : await signalRelaysThroughVpn\(event\.relays\)\.catch\(\(\) => \[\]\);/);
   // Only relays the VPN lent (lib/vpn.ts callRelayThroughVpn: ports on this phone).
   assert.match(msg, /if \(lent\?\.vpn\) out\.push/);
-  assert.match(msg, /engines\.setCallsOff\?\.\(callsNone\(\)\);\n\s*engines\.setSessionAroundVpn\?\.\(callsAroundVpn\(\)\);\n\s*signalWasVia = signalViaVpn\(\);\n\s*engines\.setSignalCallsVpn\?\.\(signalWasVia\);/);
+  assert.match(msg, /engines\.setCallsOff\?\.\(callsNone\(\)\);\n\s*engines\.setSessionAroundVpn\?\.\(callsAroundVpn\(\)\);\n\s*const via = signalViaVpn\(\);\n\s*if \(remember\) signalWasVia = via;\n\s*engines\.setSignalCallsVpn\?\.\(via\);/);
+  // «Never without the VPN»: none around it, while Signal's through it go on (his 12-14).
+  assert.match(msg, /export function signalCallsNone\(\): boolean \{\n\s*return callsNone\(\) && signalCallsOff\(\);/);
+  assert.match(msg, /onVpnNow\(\(\) => \{\n\s*if \(native\) tellCallsOff\(native, false\);\n\s*if \(signalCallsNone\(\) && signalCall && signalCall\.stage !== 'ended'\)/);
+  // The module turns Signal's on again after setCallsOff where they go through the VPN.
+  assert.match(read('modules/erevos-messenger/android/src/full/java/expo/modules/erevosmessenger/ErevosMessengerModule.kt'), /SignalCalls\.relaysByApp = on\n\s*if \(on\) SignalCalls\.callsOff = false/);
   assert.match(msg, /const signalViaVpn = \(\): boolean => vpnOn\(\) && !signalCallsOff\(\);/);
   // A call that went through the VPN ends when it stops or starts anew; one around it goes on.
   assert.match(msg, /const via = signalWasVia;\n\s*if \(native\) tellCallsOff\(native\);/);
-  assert.match(msg, /if \(\(callsNone\(\) \|\| \(vpnAnew && via\)\) && signalCall && signalCall\.stage !== 'ended'\)/);
+  assert.match(msg, /if \(\(signalCallsNone\(\) \|\| \(vpnAnew && via\)\) && signalCall && signalCall\.stage !== 'ended'\)/);
   assert.doesNotMatch(read('components/msg-chat.tsx'), /\bcallsOff\(\)|signalCallsOff\(\)/);
 });
 
@@ -122,7 +127,7 @@ test('VPN on: Telegram, Signal (where not through it) and Session calls are aske
     assert.doesNotMatch(s, /\bcallsOff\(\)/, f);
   }
   const chat = read('components/msg-chat.tsx');
-  assert.match(chat, /if \(callsNone\(\)\) throw new Error\(callsOffNote\(\)\);/);
+  assert.match(chat, /if \(signalCallsNone\(\)\) throw new Error\(callsOffNote\(\)\);/);
   assert.match(chat, ask);
   assert.match(chat, /await signalCallStart\(key, video, around\);/);
   const session = read('components/session-more.tsx');
@@ -144,9 +149,9 @@ test('VPN on: Telegram, Signal (where not through it) and Session calls are aske
   assert.match(calls, /async answer\(id: number, camera = false, around = false\): Promise<void> \{\n\s*const off = this\.off\(around\);/);
   const msg = read('lib/messenger-store.ts');
   assert.match(msg, /export function signalAroundVpn\(\): boolean \{\n\s*return callsAroundVpn\(\) && signalCallsOff\(\);/);
-  assert.equal(msg.match(/if \(callsNone\(\) \|\| \(signalAroundVpn\(\) && !around\)\) throw new Error\(callsOffNote\(\)\);/g)?.length, 2);
+  assert.equal(msg.match(/if \(signalCallsNone\(\) \|\| \(signalAroundVpn\(\) && !around\)\) throw new Error\(callsOffNote\(\)\);/g)?.length, 2);
   assert.match(msg, /if \(callsNone\(\) \|\| \(callsAroundVpn\(\) && !around\)\) throw new Error\(callsOffNote\(\)\);\n\s*await open\(\);\n\s*native\.setCallTexts/);
-  assert.match(msg, /next\.stage === 'ringing' && !next\.outgoing && callsNone\(\)\)/);
+  assert.match(msg, /next\.stage === 'ringing' && !next\.outgoing && signalCallsNone\(\)\)/);
   assert.doesNotMatch(msg, /\bcallsOff\(\)/);
   // Session's own screen asks before answering (its words from the app), and only INVISIBLE ends a call there.
   const act = read('../messenger/android/app/src/main/java/eu/erevos/messenger/calls/SessionCallActivity.kt');

@@ -812,6 +812,15 @@ export function signalAroundVpn(): boolean {
   return callsAroundVpn() && signalCallsOff();
 }
 
+/**
+ * Whether there is no Signal call at all now, not even asked: INVISIBLE; or «Never without the VPN»
+ * (lib/modes.ts callsNone) where Signal's calls cannot go through the VPN. Those through it go on
+ * with «Never», as nothing of them goes around it (his 12-14).
+ */
+export function signalCallsNone(): boolean {
+  return callsNone() && signalCallsOff();
+}
+
 /** Whether Signal's calls go through the app's VPN now (its relays, each through it). */
 const signalViaVpn = (): boolean => vpnOn() && !signalCallsOff();
 // Whether they went through it as last told: a call on then ends when the VPN ends or starts anew.
@@ -821,11 +830,14 @@ let signalWasVia = false;
  * Tells the module whether calls are off (INVISIBLE: Session's and Signal's), whether Session's go
  * around the VPN (asked on its screen before answering), and whether Signal's go through the VPN.
  */
-function tellCallsOff(engines: MessengerNative): void {
+function tellCallsOff(engines: MessengerNative, remember = true): void {
+  // Sets Signal's off too; setSignalCallsVpn(true) after it turns Signal's on again where they go
+  // through the VPN (ErevosMessengerModule.kt), so «Never without the VPN» leaves those.
   engines.setCallsOff?.(callsNone());
   engines.setSessionAroundVpn?.(callsAroundVpn());
-  signalWasVia = signalViaVpn();
-  engines.setSignalCallsVpn?.(signalWasVia);
+  const via = signalViaVpn();
+  if (remember) signalWasVia = via;
+  engines.setSignalCallsVpn?.(via);
 }
 
 /**
@@ -873,7 +885,7 @@ function takeSignalCall(event: unknown): boolean {
   // Calls off (INVISIBLE, lib/modes.ts): one that rings all the same (a build from before
   // setCallsOff, or an offer read just before INVISIBLE) is declined at once and never shows. With
   // the app's VPN on it rings, through the VPN or, where it cannot be, asked on answer (signalAroundVpn).
-  if (next && next.stage === 'ringing' && !next.outgoing && callsNone()) {
+  if (next && next.stage === 'ringing' && !next.outgoing && signalCallsNone()) {
     void native?.signalHangUp().catch(() => undefined);
     return true;
   }
@@ -903,7 +915,7 @@ export function signalForgetCall(id: string): void {
  */
 export async function signalCallStart(person: string, video: boolean, around = false): Promise<void> {
   if (!native) throw new Error('not here');
-  if (callsNone() || (signalAroundVpn() && !around)) throw new Error(callsOffNote());
+  if (signalCallsNone() || (signalAroundVpn() && !around)) throw new Error(callsOffNote());
   if (signalCall && signalCall.stage !== 'ended') throw new Error('busy');
   await open();
   await native.signalCall(person, video);
@@ -911,7 +923,7 @@ export async function signalCallStart(person: string, video: boolean, around = f
 
 /** Answers the Signal call that rings; around the app's VPN only once asked (`around`, signalAroundVpn). */
 export async function signalAnswer(camera: boolean, around = false): Promise<void> {
-  if (callsNone() || (signalAroundVpn() && !around)) throw new Error(callsOffNote());
+  if (signalCallsNone() || (signalAroundVpn() && !around)) throw new Error(callsOffNote());
   await native?.signalAnswer(camera);
 }
 
@@ -1120,5 +1132,12 @@ onTorWay(() => {
   if (native) tellCallsOff(native);
   const vpnAnew = signalVpnRun !== vpnRun();
   signalVpnRun = vpnRun();
-  if ((callsNone() || (vpnAnew && via)) && signalCall && signalCall.stage !== 'ended') void native?.signalHangUp().catch(() => undefined);
+  if ((signalCallsNone() || (vpnAnew && via)) && signalCall && signalCall.stage !== 'ended') void native?.signalHangUp().catch(() => undefined);
+});
+// «Never without the VPN» turned on or off, which does not change the way out (onTorWay): told all
+// the same, and a Signal call around the VPN ends with it (a Session one ends in the module). Not
+// remembered as the way, so onTorWay still knows how a call on went.
+onVpnNow(() => {
+  if (native) tellCallsOff(native, false);
+  if (signalCallsNone() && signalCall && signalCall.stage !== 'ended') void native?.signalHangUp().catch(() => undefined);
 });
