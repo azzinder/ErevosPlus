@@ -12,6 +12,12 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Post-quantum groups** (#228): a new group of up to 15 members is post-quantum, so not even a quantum
+  computer built later will open what was written in it, and says so in the chat. A group you are already in
+  becomes post-quantum on its own once every member's app can, within a week, and says so too; meanwhile it
+  works as before. A public group, or one made with more than 15 members, stays as groups were. A post-quantum group has 15 members at most, and takes no one more. A group that stays classic says so once in its chat, and tapping its name says why. Someone whose app
+  is older cannot join a post-quantum group: the admin is told so, and adds them again once they update. Not
+  tried on a phone yet.
 - **Smoother scrolling in Telegram, Signal, Session and Messenger chats** (Erevos+): a chat draws its latest
   100 messages (and those not read), and 100 more each time it is scrolled up to its start, rather than all it
   has, each time anything changed; what is in view stays in its place as more are drawn above. A Signal, Session
@@ -229,6 +235,23 @@ and 0.1.15 never came out.
 
 ### Under the hood
 
+- Post-quantum groups (#228, crates/erevos-group, lib/groups.ts, docs/protocol.md §8): MLS ciphersuite
+  `MLS_128_MLKEM768X25519_AES128GCM_SHA256_Ed25519` (X-Wing) through OpenMLS's draft post-quantum suites,
+  turned on in openmls_traits and openmls_rust_crypto only. New private groups take it up to 15 members, so
+  commits and welcomes fit in one packet; the 1:1 ask and answer say `pq`. A classic private group moves: the
+  admin asks the members for post-quantum key packages each week, makes a new MLS group with the same members at
+  the same order once all gave one signed with their key in the group, and sends each the welcome as a renewal's
+  goes; a welcome that does not fit yet waits for the commit it needs, and a member left behind is put in the new
+  group when it next asks for new keys. The app keeps the group's id, and the classic group opens what was
+  written there for 14 days more. Key
+  packages and groups say their capabilities explicitly, the same as before for classic ones.
+- The log for testing notes what is slow, and only that: a step that takes 300 ms or more, as `<step>-slow`
+  with how long it took (lib/debug-log.ts slowStep, timedStep): a chat opening (with only its kind: contact,
+  other, sms, matrix, xmpp, nostr; lib/slow-open.ts), drawing Home and making its rows (with how many), sending
+  a message, a group message or an SMS (with how it went), taking in what a Matrix sync brought, connecting to
+  XMPP, loading Nostr. Opening Erevos and unlocking were noted already. Nothing is noted of a step begun while
+  hidden chats were open, nor ever of a hidden place's accounts or groups. The same step slow again within a
+  minute is counted, not noted (`again`), and a chat opening the app went away during is not timed.
 - **Erevos+: a Telegram call no longer closes the app** (#217): Telegram calls keep their own WebRTC apart
   from Erevos's own calls, and one class of it, the way its Java reaches its native side, still came from the
   other one; so the call ran the wrong WebRTC and the app restarted at once. Now all of it comes from its own.

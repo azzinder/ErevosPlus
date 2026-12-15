@@ -9,6 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ClearOffer } from '../components/clear-offer';
 import { PeopleMap, PickedCard, useScreenReader } from '../components/people-map';
+import { slowStep } from '../lib/debug-log';
 import { TOP_HIDES_AFTER, topHidesRoom } from '../lib/home-top-hides';
 import { Segments } from '../components/segments';
 import { archiveSwiped, ChatActions, muteRow, useArrangedChats, useChatList } from '../components/chat-actions';
@@ -218,6 +219,9 @@ function Home() {
   // for the log for testing (lib/unlock-drawn.ts, #220): none is the aim.
   const drawBegan = Date.now();
   useLayoutEffect(() => homeDrew(Date.now() - drawBegan));
+  // Any drawing of it that is slow is noted (lib/debug-log.ts slowStep).
+  const drawing = slowStep('list', 'home-draw');
+  useLayoutEffect(() => void drawing());
   // The bar's room at the foot: taller in Clear view (Κ2).
   const barRoom = useBarRoom();
   const styles = useStyles(makeStyles);
@@ -881,6 +885,8 @@ function Home() {
   const nostr = modules.has('nostr') ? nostrAccount.state : null;
   const mergedRows = useMemo(() => {
     if (!rows) return rows;
+    // Made slowly, it is noted with how many rows (lib/debug-log.ts slowStep).
+    const making = slowStep('list', 'rows');
     // The copy kept from last time may still have a module's rows that is off now.
     let all = rows.filter((row) => rowOn(row, modules));
     if (matrix) all = mergeRows(all, matrixInboxRows(matrix));
@@ -891,6 +897,7 @@ function Home() {
     if (msgHere)
       for (const service of MSG_SERVICES)
         if (modules.has(service)) all = mergeRows(all, msgInboxRows(service, messengerNow(service)).filter((row) => !msgCaseOnly(service) || row.unread > 0));
+    making({ rows: all.length });
     return all;
   }, [rows, modules, matrix, matrixTick, xmpp, xmppTick, nostr, nostrTick, telegram, telegramTick, msgHere, msgTick]);
   // The space's order of its chats (lib/chat-list.ts): pinned ones at the top of the list, archived
