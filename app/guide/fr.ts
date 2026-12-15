@@ -151,8 +151,8 @@ Chaque discussion s’ouvre sur son dernier message, avec la barre de message en
 contacts{~, les groupes et les conversations SMS| et les groupes}{+, comme les discussions Matrix, XMPP et Nostr}. Quand tu as un peu remonté,
 des flèches rondes apparaissent en bas à droite, dans chacune : celle du haut va au début de la discussion, celle du bas
 revient à sa fin. Entre les deux, si des messages étaient nouveaux à l’ouverture, une double coche va au premier d’entre
-eux, là où tu en étais, tant que ce message n’est pas à l’écran. Depuis le début, **Afficher les messages suivants**, sous
-ce qui s’affiche, en amène d’autres ; écrire un message, ou la flèche du bas, ramène à la fin.
+eux, là où tu en étais, tant que ce message n’est pas à l’écran. Depuis le début, les messages suivants arrivent tout seuls quand tu
+fais défiler vers le bas ; écrire un message, ou la flèche du bas, ramène à la fin.
 
 **Pourquoi :** une longue discussion s’ouvre sur ses derniers messages pour s’ouvrir tout de suite : tout afficher d’un
 coup serait lent, surtout sur les téléphones anciens. Les discussions masquées sont exclues de la recherche de l’écran
@@ -216,7 +216,7 @@ masquées le demandent aussi depuis la liste. Une discussion verrouillée par un
   vérification de la clé ; le [numéro de sécurité](#relay) en est une.
 - **La ligne du serveur**, sous la barre du haut, dit si un serveur est configuré et si ta file d’attente est prête. Appuie dessus pour en
   configurer un.
-- **La loupe** est en haut{~, à côté du bouton des services,|} et reste pendant que la liste défile. Elle ouvre la recherche dans un cadre avec ses filtres ; **✕** ou Retour la ferme et efface ce que tu as tapé.
+- **La loupe** est en haut{~, à côté du bouton des services,|} et reste pendant que la liste défile. Elle ouvre la recherche dans un cadre avec ses filtres ; **✕** ou Retour la ferme et efface ce que tu as tapé. Elle se ferme aussi toute seule : quand une discussion trouvée ou un autre écran s’ouvre par-dessus l’écran d’accueil, quand tu quittes son champ vide, et quand Erevos se verrouille.
 - **Discussion avec moi-même**, toujours la première des discussions, avec une épingle, contient tes notes pour
   toi-même : voir Discussion avec moi-même et rappels ci-dessous.
 - [+] **Les discussions Matrix**, une fois que tu t’es connecté à Matrix, sont dans la liste avec les autres, les plus
@@ -2426,7 +2426,7 @@ chemin. Il est désactivé tant que tu ne le règles pas.
 3. Active l’interrupteur en haut. Il indique **Connecté** dès que le VPN répond.
 4. Touche **Vérifier maintenant** pour voir quelle adresse voit le serveur d’appel : il ne le dit qu’après l’avoir demandé. Dans un espace où Tor est activé, il ne demande pas : là, le serveur ne voit aucune des deux adresses.
 
-- **Jamais sans le VPN** est activé tant que tu ne le désactives pas : quand le VPN tombe, rien ne sort, ce que
+- **Jamais sans le VPN** est activé tant que tu ne le désactives pas (tant qu’aucun VPN n’est ajouté, il s’affiche désactivé et ne peut pas être changé) : quand le VPN tombe, rien ne sort, ce que
   tu envoies attend sur le téléphone, chiffré, et une bannière le dit, avec **Reconnecter**. Désactivé, Erevos
   passe directement tant que le VPN est tombé, et les serveurs voient ton adresse internet. Une chose qu’il ne retient pas : avec un fichier WireGuard qui n’envoie que certaines adresses par le VPN, les autres passent directement, comme le fichier le demande.
 - **Proxy de secours :** sous WireGuard, tu peux ajouter, à côté du fichier, un proxy SOCKS5 ou HTTPS. Quand le

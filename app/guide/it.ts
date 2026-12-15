@@ -145,7 +145,7 @@ Ogni chat si apre sul suo ultimo messaggio, con la barra dei messaggi sotto: le 
 conversazioni SMS| e i gruppi}{+, come le chat Matrix, XMPP e Nostr}. Se scorri un po’ verso l’alto, in basso a destra compaiono frecce
 rotonde, in ognuna: quella in alto va all’inizio della chat, quella in basso torna alla fine. In mezzo, se all’apertura
 c’erano messaggi nuovi, una doppia spunta va al primo di essi, dove avevi lasciato, finché quel messaggio non si vede.
-Dall’inizio, **Mostra i messaggi successivi**, sotto quello che si vede, ne porta altri; scrivere un messaggio, o la
+Dall’inizio, i messaggi successivi arrivano da soli mentre scorri verso il basso; scrivere un messaggio, o la
 freccia in basso, riporta alla fine.
 
 **Perché:** una chat lunga si apre ai suoi ultimi messaggi così si apre subito: disegnarla tutta in una volta sarebbe
@@ -208,7 +208,7 @@ Una chat bloccata con un PIN lo mostra solo quando è aperta.
   (nei verdi con Matrix)}, così riconosci una chat a colpo d’occhio senza nessuna foto. Non è una verifica della chiave;
   il [codice di sicurezza](#relay) lo è.
 - **La riga del server**, sotto la barra in alto, dice se è impostato un server e se la tua coda è pronta. Toccala per impostarne uno.
-- **La lente** sta in alto{~, accanto al pulsante dei servizi,|} e resta mentre la lista scorre. Apre la ricerca in una cornice con i suoi filtri; **✕** o Indietro la chiude e cancella ciò che hai scritto.
+- **La lente** sta in alto{~, accanto al pulsante dei servizi,|} e resta mentre la lista scorre. Apre la ricerca in una cornice con i suoi filtri; **✕** o Indietro la chiude e cancella ciò che hai scritto. Si chiude anche da sola: quando una chat trovata o un’altra schermata si apre sopra la schermata principale, quando lasci il suo campo vuoto, e quando Erevos si blocca.
 - **Chat con me stesso**, sempre prima tra le chat, con una puntina, contiene le tue note per te stesso: vedi Chat con
   me stesso e promemoria più sotto.
 - [+] **Le chat Matrix**, una volta che hai fatto l’accesso a Matrix, sono nell’elenco con le altre, le più recenti
@@ -2319,7 +2319,7 @@ imposti.
 3. Accendi l’interruttore in alto. Dice **Connessa** appena la VPN risponde.
 4. Tocca **Controlla ora** per vedere quale indirizzo vede il server delle chiamate: lo dice solo dopo averlo chiesto. In uno spazio dove Tor è acceso non lo chiede: lì il server non vede nessuno dei due indirizzi.
 
-- **Mai senza la VPN** è acceso finché non lo spegni: quando la VPN cade non esce nulla, ciò che invii aspetta
+- **Mai senza la VPN** è acceso finché non lo spegni (finché non aggiungi una VPN appare spento e non si può cambiare): quando la VPN cade non esce nulla, ciò che invii aspetta
   sul telefono, cifrato, e un avviso lo dice, con **Riconnetti**. Spento, Erevos va diretto finché la VPN è
   caduta, e i server vedono il tuo indirizzo internet. Una cosa non la trattiene: con un file WireGuard che manda nella VPN solo alcuni indirizzi, gli altri vanno diretti, come chiede il file.
 - **Proxy di riserva:** sotto WireGuard puoi aggiungere, accanto al file, un proxy SOCKS5 o HTTPS. Quando il server
