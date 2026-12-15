@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
-// The app's words (lib/i18n.ts) whose «Erevos» Erevos+ keeps as written (lib/edition.ts namesEditions):
+// The app's words (lib/i18n.ts) whose «Erevos» Erevos+ and Erevos Lite keep as written (lib/edition.ts namesEditions):
 // they speak of the other person's app, which may be the plain Erevos (their Erevos, a phone with or
 // without Erevos, a member whose Erevos is older), of Erevos as what both editions share (Erevos phones
 // nearby, an Erevos ID or invite), or of the plain Erevos alone (on a computer, an iPhone or Sailfish OS).
@@ -88,11 +88,30 @@ export const KEEPS_EREVOS: ReadonlySet<string> = new Set([
   "It last took one with Erevos closed {when}.",
   "It has not been seen taking a message with Erevos closed yet.",
   "Usually it is one of these: the phone is off or has no internet, Android stopped Erevos in the background, or they chose to appear offline, and then their phone does not say that messages came. They arrive as soon as it connects.",
+  "Their Erevos did not take the files; only the messages went",
+  "{n} message, {size} in all, goes to {name} alone, end-to-end encrypted. Their Erevos keeps it at once in your chat, ahead of the new messages, only to read.",
+  "{n} messages, {size} in all, with their photos and files, go to {name} alone, end-to-end encrypted. Their Erevos keeps them at once in your chat, ahead of the new messages, only to read.",
+  "A group for one event: when its time is up, every member’s Erevos deletes it, with its messages, photos and files, and its link stops working. Each member is in it under a name and a key made for it alone.",
+  "A burner group: it ends on {day} at {time}, and then every member’s Erevos deletes it, with its messages, photos and files.",
+  "It goes as a calendar file. It reminds them only if they add it, in Erevos or in their calendar.",
+  "Chats that went on after the backup start a new encrypted conversation by themselves. A contact whose Erevos is older may have to send you their contact link again.",
+  "The pieces wait in your chats with them and go as soon as they can. Each friend needs an Erevos from this version on to keep theirs.",
+  "Phones with an Erevos from before this rule do not follow it: photos and videos they send anyway are not shown on the others.",
+  "For one phone, until {when}. Let their phone scan it with its camera and open the link in Erevos: it then uses this server with a token of its own, typing nothing. Whoever takes it first has it, so show it to them only.",
+  "Scan it with the other phone's camera and open the link in Erevos. If the camera only shows the text, copy it and paste it under Add a contact, on New chat, on that phone.",
+  "On the other phone: Erevos → Add a contact → Touch phones. Hold them together for 2-3 seconds.",
+  "Contacts on this version of Erevos still write to you here, and you to them.",
+  "Last heard from {last}. Contacts on this version of Erevos still write to you here, and you to them. Contacts on older versions, public groups and linking a new device wait until it is on.",
+  "Erevos phones near this one find each other and talk with no internet, over Bluetooth and the ways below.",
+  "No phone with Erevos is near now.",
+  "Ready for {names}. Their phone needs Erevos as its SMS app too.",
+  "Ready for {names}. Their phones need Erevos as their SMS app too.",
+  "Erevos is not the SMS app on the phone of {names}, so SMS does not reach them yet.",
 ]);
 
 // The app's words that speak both of this app and of the other person's or of what both editions
 // share: for each «Erevos» in the English, in order, whether it stays as written (true) or says
-// Erevos+ (false). A translation with as many «Erevos» follows the same order; one with another
+// the edition's name (false). A translation with as many «Erevos» follows the same order; one with another
 // count keeps each as written (lib/edition.ts namedFor).
 export const KEEPS_SOME: ReadonlyMap<string, readonly boolean[]> = new Map<string, readonly boolean[]>([
   ["**Automatic backups to Google Drive**: on Android they can now go to your Google Drive too, encrypted, into a folder named Erevos, or only there. Erevos first says what Google then knows: your account, when a backup comes and how big it is. Sign in with Google under **Backups** or at the first start; **Restore from Google Drive** brings one back. See [Backups](#backup).", [true, false]],
@@ -106,4 +125,7 @@ export const KEEPS_SOME: ReadonlyMap<string, readonly boolean[]> = new Map<strin
   ["The contact link their Erevos shows, under Copy my contact link or as their QR code. Once saved, they join your Erevos chats, and the contact shows their chat and calls.", [true, false]],
   ["The contact link their Erevos shows, under Copy my contact link or as their QR code. Added here, they join your Erevos chats, and this card shows their chat and calls, end-to-end encrypted.", [true, false]],
   ["Erevos asks GitHub for updates only when you tap the button: a regular check would tell GitHub that this device has Erevos. GitHub then sees this device's internet address, nothing else, and on Android so does the web app's server, which holds the release computer's signature of the update.", [false, true]],
+  ["That code is from a newer Erevos. Update Erevos, then take the photo again.", [true, false]],
+  ["That code is from a newer Erevos. Update Erevos, then touch again.", [true, false]],
+  ["**Your number for your Erevos contacts**: under **Settings** → **Phone and SMS** → **SMS** → **SMS when nothing else works**, type your number with its country code and tap **Give my number to my Erevos contacts**. With that yes of yours, Erevos gives it, encrypted, to your Erevos contacts, with whether Erevos is your SMS app. Each of them sees it in your chat and links it with one tap, so SMS when nothing else works reaches you. The SMS card of **Ways** also says whose phone does not have Erevos as its SMS app. See [SMS](#sms).", [false, false, false, false, false, true]],
 ]);

@@ -113,7 +113,7 @@ koja se nikad ne čuva: upišete je ponovo. Otvoren s pozivnicom, Erevos je prik
 
 - **Ime:** nije korisničko ime: nitko ga ne traži i ne mora biti jedinstveno. Ide, šifrirano, samo onima koje dodate, a
   mijenja ga **Moje ime** pod Postavke → Privatnost i sigurnost.
-- **Prelazak s drugog telefona:** na Androidu **Prenesite ovdje**, pored **Već imam Erevos na drugom telefonu** na prvom
+- **Prelazak s drugog telefona:** na Androidu **Prenesite ovdje**, pored **Već imam {=Erevos} na drugom telefonu** na prvom
   ekranu, preskače ime{~ i module}, koje donosi rezervna kopija. Prostor se otvara, **Otvori rezervne kopije** je vraća
   (vidi [Prelazak na novi telefon](#new-phone)), a koraci idu dalje bez **Koliko ste vidljivi?**, što rezervna kopija
   također donosi: dozvole, zatim otisak prsta i kamo idu automatske rezervne kopije, koji ostaju uz svaki telefon;
@@ -329,7 +329,7 @@ bilješke, fotografije, datoteke i glasovne poruke, kao i kod razgovora.
   Kalendarska datoteka se čita samo na telefonu i nikamo se ne šalje. Vrijeme u drugoj vremenskoj zoni prikazuje se u
   vašoj; ako telefon ne poznaje zonu, događaj to kaže, da provjerite vrijeme, i dodaje se samo vlastitim dodirom. U
   razgovoru, **+** → **Podsjetnik** šalje kontaktu podsjetnik kao kalendarsku datoteku: napišite šta, izaberite kada i
-  dodirnite **Pošalji**; podsjeća samo ako je kontakt doda, u Erevos ili u svoj kalendar.
+  dodirnite **Pošalji**; podsjeća samo ako je kontakt doda, u {=Erevos} ili u svoj kalendar.
 - **U zadano vrijeme**, na Androidu, telefon prikazuje obavijest, **Reminder** (ili **3 reminders**) – „Open Chat with
   myself to read it“, nikad ono što podsjetnik kaže, i kad je Erevos zatvoren i zaključan; kad je dodirnete, otvara
   Razgovor sa sobom, nakon lozinke. Dok ne otvorite razgovor, podsjetnik se prikazuje u njegovom redu na vrhu
@@ -581,7 +581,7 @@ postavite radio, i samo na Androidu.
   brisanja, i to samo kad to ništa drugo ne može. Glasovne poruke, fotografije i datoteke čekaju u razgovoru, označene
   s **Na čekanju**, i odlaze same čim ih server ili telefon u blizini mogu preuzeti; i za pozive je potrebno jedno od
   toga. Prva poruka kontaktu traje duže, jer sadrži ključeve.
-- **Oznake:** kad mu je vaša poruka stigla preko LoRa veze, njegov Erevos to javlja takođe preko LoRa veze, pa se
+- **Oznake:** kad mu je vaša poruka stigla preko LoRa veze, njegov {=Erevos} to javlja takođe preko LoRa veze, pa se
   pojavi **✓✓**; **Pročitano** dolazi s njegovom sljedećom porukom.
 - **Šta je s njom bilo:** držite pritisnutu poruku koja je otišla preko LoRa veze: njen meni kaže šta je javio vaš
   radio: čeka na radiju, poslana je, drugi radio ju je proslijedio, nijedan radio je nije proslijedio nakon tri
@@ -594,8 +594,8 @@ postavite radio, i samo na Androidu.
   preko servera i preko LoRa. Telefon kontakta ga prikazuje jednom, kojim god putem prvo stigne.
 - **Kad se radio ponovo pokrene** s novim postavkama, ono što čeka ode samo čim se ponovo poveže.
 - **Rezervni dijelovi, i dugi tekstovi sažeti:** poruka od dva dijela ili više ide s rezervnim dijelovima iza sebe,
-  jednim na svaka četiri, pa Erevos vašeg kontakta nadoknadi dijelove izgubljene usput, bez ponovnog slanja; traže
-  malo više vremena u eteru. Dug tekst ide sažet, manji i bez ikakvog gubitka, kontaktu čiji Erevos čita sažete
+  jednim na svaka četiri, pa {=Erevos} vašeg kontakta nadoknadi dijelove izgubljene usput, bez ponovnog slanja; traže
+  malo više vremena u eteru. Dug tekst ide sažet, manji i bez ikakvog gubitka, kontaktu čiji {=Erevos} čita sažete
   poruke, pa traži manje dijelova, ili uopšte stane; kratak ide kakav jeste.
 - **Svakom radiju u dometu:** svaku poruku čuje svaki radio u okolini, a Meshtastic radiji je prosljeđuju dalje, kao
   što to Meshtastic radi. Svaki Erevos je isproba; otvara je samo radio vašeg kontakta. Preko LoRa veze ništa se ne
@@ -807,7 +807,7 @@ e-mail da bi vas dosegao: ko god ima vaš link za kontakt može pisati u vaš re
    skrivenim razgovorima i u web-aplikaciji ništa ne traži. Pod **Ako se ne pronađe** stranica ima ostale načine za
    nekoga ko je pored vas: QR kod za njegovu kameru, koji je pozivnica tamo gdje vaš server dopušta ovom telefonu da
    poziva, a inače vaš link za kontakt; **Pokaži kod od 8 cifara**, koji druga osoba ukuca kao u koraku 6; **Skeniraj
-   njegov** i **Ukucaj njegov kod**, za njen; i, na Androidu, **Nema Erevos na svom telefonu?**, koje joj daje samu
+   njegov** i **Ukucaj njegov kod**, za njen; i, na Androidu, **Nema {=Erevos} na svom telefonu?**, koje joj daje samu
    aplikaciju. QR kod se tamo prikazuje malen; dodir ga prikazuje velikim.
    Svaki telefon umjesto **Pronađen je telefon** prikazuje ime koje je druga osoba sebi dala, a kad je više telefona
    uz vas, **Ko je pored tebe?** ih prvo navede: telefon kaže svoje ime, šifrirano, samo telefonima uz njega na kojima
@@ -845,7 +845,7 @@ e-mail da bi vas dosegao: ko god ima vaš link za kontakt može pisati u vaš re
    otvori i vrijedi jednom: ko ga prvi skenira, odmah postaje kontakt; ko ga skenira poslije, ili uzme link koji
    podijelite, prvo piše zahtjev za poruku. **Veliki QR kod, bez interneta** umjesto toga prikazuje cijeli kod, koji
    radi u blizini bez interneta, a **Mali QR kod** vraća nazad. **Podijeli**, ispod njega, šalje kratak link koji
-   svaka aplikacija dopušta dodirnuti; na Androidu otvara Erevos, koji pita prije nego ga preuzme. Da biste nekoga
+   svaka aplikacija dopušta dodirnuti; na Androidu otvara {=Erevos}, koji pita prije nego ga preuzme. Da biste nekoga
    dodali njegovim QR kodom za kontakt, vašem telefonu prvo treba server. Ovaj QR kod radi samo ako oba telefona imaju
    server, kao što stranica kaže: inače koristite **Uz mene je**, ili pozivnicu iz **Daleko je**. **Skeniraj njegov** i
    **Iz fotografije njegovog QR koda**, ispod, čitaju odavde kod drugog telefona. Isto vrijedi za dodir: dok se
@@ -940,11 +940,11 @@ ikakvog upisivanja, a vi ste odmah kontakti jedno drugom, bez zahtjeva za razgov
   link, u Erevosu ako je instaliran, a inače na web stranici Erevosa, koja nudi {=Erevos}. Ako je NFC isključen, na
   stranici piše da ga uključite u postavkama Androida.
 - **Da se pridružite:** dodirnite link koji vam je ta osoba poslala, ili skenirajte pozivnicu kamerom i otvorite link
-  u Erevosu: otvara **Pozivnica u Erevos**, a **Prihvati i započni razgovor** dodirnite samo ako je stigao od te osobe. Unutar
+  u Erevosu: otvara **Pozivnica u {=Erevos}**, a **Prihvati i započni razgovor** dodirnite samo ako je stigao od te osobe. Unutar
   Erevosa, i **Imam njegov kod** u **Novom razgovoru** prima pozivnicu: dodirnite **Skeniraj njegov QR kod** i snimite
   pozivnicu na njenom ekranu, ili **Iz fotografije njegovog QR koda**, ili zalijepite link u tamošnje polje i
   dodirnite **Dodaj**. Erevos uzima vlastiti pristup njenom serveru i red na njemu, dodaje je i kaže **Dobro došli u
-  {=Erevos}**. Njegova prva poruka javlja to njenom telefonu, koji odmah dodaje ovaj kao kontakt, pod imenom koje je ta
+  Erevos**. Njegova prva poruka javlja to njenom telefonu, koji odmah dodaje ovaj kao kontakt, pod imenom koje je ta
   osoba upisala.
 - **Ostali načini ulaska:** u **Novom razgovoru**, **Za napredne korisnike** otvara ostale, za one koji ih traže:
   **Prijava preko LPHL** prijavljuje ovaj telefon na LPHL-ov server s LPHL nalogom, u pregledniku (pogledajte Prijava
@@ -1049,12 +1049,12 @@ token, bez ikakvog upisivanja u Erevosu.
 
 - **Da se prijavite:** upišite adresu servera pod **Server**. Kad server to nudi, ispod polja **Token** prikazuje se
   **Prijava preko LPHL**. Dodirnite to: preglednik otvara stranicu za prijavu, gdje upisujete svoje ime i lozinku,
-  koje {=Erevos} nikad ne vidi. Stranica servera zatim prikazuje šest cifara. Na Androidu tamo dodirnite **Otvorite
-  {=Erevos}** i {=Erevos} sam završava prijavu; inače ih upišite kako je opisano niže. Natrag u Erevosu, koji vas odmah
+  koje Erevos nikad ne vidi. Stranica servera zatim prikazuje šest cifara. Na Androidu tamo dodirnite **Otvorite
+  {=Erevos}** i Erevos sam završava prijavu; inače ih upišite kako je opisano niže. Natrag u Erevosu, koji vas odmah
   stavlja u **Kôd sa stranice**, upišite ih tamo i dodirnite **Završi prijavu**: telefon čuva svoj token s adresom
-  servera samo u ovom prostoru i pravi vaš red na serveru. Kôd upisujte samo u {=Erevos} na vlastitom telefonu i nikome ga
+  servera samo u ovom prostoru i pravi vaš red na serveru. Kôd upisujte samo u Erevos na vlastitom telefonu i nikome ga
   ne dajte, čak ni ako vas pitaju: ko god ga upiše, koristi server kao vi. Nakon 5 pogrešnih kodova prijava je gotova:
-  prijavite se ponovo. {=Erevos} otvara samo stranicu za prijavu na vlastitoj adresi servera, preko https-a.
+  prijavite se ponovo. Erevos otvara samo stranicu za prijavu na vlastitoj adresi servera, preko https-a.
 - **Ponovna prijava** na istom telefonu zamjenjuje njegov red na serveru, ako je njegov token onaj koji je dobio od tog
   servera. Svaki telefon dobija vlastiti red, najviše 10 za jedan nalog.
 - **Šta vide server i LPHL:** server red telefona imenuje po vašem korisničkom imenu (`lphl:nekten`), a svakog sata pita
@@ -1104,7 +1104,7 @@ se ne šalje. Ako kaže da se ne podudara, možda je neko između: ne vjerujte t
 njihovog koda** umjesto toga provjerava fotografiju njihovog koda koju već imate. Oznaka **Provjereno uživo**, s
 datumom, ostaje dok ne dodirnete **Uklonite oznaku**. Ostaje na ovom telefonu, ide s razgovorom kad ulazi u skrivene
 razgovore ili izlazi iz njih, i ne prenosi se na vaše povezane uređaje. Kod iz novijeg Erevosa to kaže: ažurirajte
-{=Erevos}, pa fotografirajte ponovo.
+Erevos, pa fotografirajte ponovo.
 
 Na Androidu s NFC-om možete dodirnuti umjesto fotografisanja: ispod broja dodirnite **Dodirni telefone** na oba telefona i držite ih leđima uz leđa. Svaki telefon provjerava kod drugog prema ključevima koje drži, kao s fotografijom, i piše **Provjereno uživo** kad se podudara; ako se ne podudara, kaže to, i neko je možda između. **Ili skeniraj QR kod** vraća na kodove.
 
@@ -1238,7 +1238,7 @@ tačkom, a početni ekran prikazuje tačku na njenoj slici. Pisanje nekome tako�
 mreži dvije minute. Sve to ide unutar šifriranja, samo između vas i tog kontakta: server s vremena na vrijeme vidi
 poruku, kao i kod svakog razgovora.
 
-Kad kontakt nije na mreži, njegov razgovor kaže kad je posljednji put imao otvoren Erevos, na minut tačno:
+Kad kontakt nije na mreži, njegov razgovor kaže kad je posljednji put imao otvoren {=Erevos}, na minut tačno:
 **posljednji put viđen danas u 14:32**. Vaš telefon vaše vrijeme javlja vašim kontaktima na isti način, unutar onoga
 što im ionako ide (poruka, ili da je jedna stigla), i jednom kad neko otvori vaš razgovor dok je Erevos na vašem
 telefonu zatvoren, samo ako je bio otvoren otkako im je posljednji put javljeno. Isključeno je u novom prostoru dok ga
@@ -1328,7 +1328,7 @@ Da obrišete jednu poruku, zadržite prst na njoj i dodirnite **Obriši**. Da ob
 njegovo ime, a zatim **Obriši poruke**. U oba slučaja Erevos pita gdje:
 
 - **Ovaj telefon:** samo ovdje. Drugi telefon zadržava svoje.
-- **Oba telefona:** i telefon te osobe ih briše, sljedeći put kad pogleda server. Njen Erevos to radi, ali izmijenjena
+- **Oba telefona:** i telefon te osobe ih briše, sljedeći put kad pogleda server. Njen {=Erevos} to radi, ali izmijenjena
   aplikacija, snimak ekrana ili kopija ih ipak mogu zadržati.
 
 ### Brisanje i blokiranje kontakta
@@ -1348,7 +1348,7 @@ unutar vaših šifriranih poruka; red vašeg linka za kontakt tada služi samo z
 poruke idu ne može saznati da dva kontakta pišu na isti telefon, a brisanje ili blokiranje nekoga briše samo njegov
 red: vaš vlastiti se premješta samo ako ga je i ta osoba znala, kao što ga znaju kontakti od prije ovoga, i neko ko je
 došao preko vašeg linka za kontakt prije njegovog prvog premještanja. Kontakti od ranije redom dobijaju vlastiti red,
-nekoliko njih odjednom, tiho, a njihov Erevos od ranije ga također prihvata. Ovi redovi čitaju se bez tokena, pa ih
+nekoliko njih odjednom, tiho, a njihov {=Erevos} od ranije ga također prihvata. Ovi redovi čitaju se bez tokena, pa ih
 token, koji imenuje vaš telefon, ne povezuje; preko Tora, po osam odjednom, svakih osam na vlastitim krugovima. I
 dalje se prave i brišu s tokenom, pa ih server koji vodi zapisnike tada može povezati. Skriveni razgovori i povezani
 računari za sada zadržavaju jedan red za sve. Web-aplikacija nema Tor, pa dok je otvorena čeka na redovima svih vaših
@@ -1454,7 +1454,7 @@ u citatu (tamo kao ▒▒▒).
 - **Fotografija za jedno gledanje:** pod **+**, **Fotografija za jedno gledanje** šalje fotografiju koja se nikad ne
   prikazuje u razgovoru, s kontaktima i u grupama. **Kamera, za jedno gledanje** na isti način šalje jednu koju upravo
   snimaš. Ko je primi, dodirne je i vidi jednom, samu, bez snimaka ekrana gdje telefon to dopušta; kad se zatvori,
-  Erevos je briše s njegovog telefona, a razgovor kaže **Fotografija viđena jednom**. Ne može se proslijediti{~,
+  {=Erevos} je briše s njegovog telefona, a razgovor kaže **Fotografija viđena jednom**. Ne može se proslijediti{~,
   sačuvati ni staviti u Zbirku| ni sačuvati}, a tvoj telefon je briše čim stigne. Ništa ne sprječava kameru uperenu u ekran, a
   stariji Erevos je prikazuje kao skrivenu fotografiju.
 
@@ -1635,7 +1635,7 @@ Pod **+** ima više za slanje od fotografija i datoteka (smajli na kraju polja z
   nekoliko sekundi kad stignu i kad ih dodirnete, a zatim miruju; s uključenom postavkom telefona za smanjenje pokreta
   ostaju mirne. Riječi se prikazuju na jeziku aplikacije.
 - **Bocni:** šalje stiker zvona kao bocanje, šifrovano s kraja na kraj kao svaka poruka. Ispod razgovor kaže
-  **Bocnuo si IME** ili **IME te bocnuo**, a njegov telefon dvaput zavibrira kad stigne dok se Erevos vidi, osim ako je
+  **Bocnuo si IME** ili **IME te bocnuo**, a njegov telefon dvaput zavibrira kad stigne dok se {=Erevos} vidi, osim ako je
   razgovor utišan. Najviše jedno svakih 10 sekundi. Erevos od prije prikazuje zvono.
 - **Kao slika:** u razgovoru na drugoj mreži koja prima samo slike, ugrađena naljepnica ide umjesto toga kao njena
   slika: 512 sa 512 s prozirnom pozadinom, iscrtana na vašem telefonu ili računaru iz istih oblika, mirna, s riječima na
@@ -1959,7 +1959,7 @@ redu: svaki telefon ih preuzima od tog jednog. Zato član izlazi tako što zamol
   Pozivi i dalje zvone. Samo na ovom telefonu.
 - **Grupni pozivi:** zelena slušalica na vrhu grupe pokreće glasovni poziv u njoj, a plava kamera pored nje
   videopoziv (i **Videopoziv** pod **⋯**). Dok jedan traje, prikazuje se samo njegovo dugme, da mu se pridružite.
-  Zvoni na telefonima članova na kojima je Erevos otvoren, a ko se javi, u pozivu je. Poziv koji traje prikazuje se na
+  Zvoni na telefonima članova na kojima je {=Erevos} otvoren, a ko se javi, u pozivu je. Poziv koji traje prikazuje se na
   vrhu grupe, da mu se pridružite kasnije. Do osam osoba: svaki telefon se povezuje sa svakim drugim, preko servera za
   pozive, pa nijedan telefon ne vidi IP adresu drugog; bez servera za pozive, samo na istoj Wi-Fi mreži. Šifrirano s
   kraja na kraj između svaka dva telefona, a njihovi ključevi šalju se u šifriranju grupe. U videopozivu svaki telefon
@@ -1981,7 +1981,7 @@ redu: svaki telefon ih preuzima od tog jednog. Zato član izlazi tako što zamol
   zvjezdicom**, **Prikvači**, **Kopiraj**, **Uredi** i **Obriši**. Svaki član ima jednu reakciju na poruci, a anketa
   pokazuje ko je šta izabrao. Prikvačena poruka je za sve, i svaki član je može otkvačiti dugmetom **Otkvači**.
   **Uredi** vašim riječima daje nove za svakog člana, do jednog dana nakon što su otišle, označene s **Uređeno**.
-  **Obriši** pita **Ovaj telefon** ili, za vašu vlastitu poruku, **Za sve**: Erevos članova je također briše, a vaša
+  **Obriši** pita **Ovaj telefon** ili, za vašu vlastitu poruku, **Za sve**: {=Erevos} članova je također briše, a vaša
   fotografija, datoteka ili glasovna poruka napušta vaš server odmah umjesto za 14 dana. **+** i ovdje ima
   **Naljepnica**, **Lokacija** i **Anketa**. Linkovi su podvučeni i pitaju prije otvaranja, a **Pregledi linkova**, kad
   su uključeni, idu s vašim linkovima. Na popisu članova, ili na vlastitom ekranu javne grupe, **Traži u ovom
@@ -2050,7 +2050,7 @@ promijenite telefon.
 - **Svaki član vidi svakog člana:** izabrano ime, ključ napravljen samo za ovu grupu, adresu njegovog servera i
   identifikator pošiljaoca njegovog reda. Ključ ne govori ništa o tome ko je u svojim razgovorima, niti u kojim je
   drugim grupama. Red je onaj na kojem čitaju samo njegove javne grupe, a ne onaj iz njegovog linka za kontakt, isti u
-  svakoj njegovoj javnoj grupi (Erevos prije verzije 2.0.0 navodi onaj iz svog linka za kontakt).
+  svakoj njegovoj javnoj grupi ({=Erevos} prije verzije 2.0.0 navodi onaj iz svog linka za kontakt).
 - **Imena su izabrana, a ne dokazana:** svako se može nazvati kako god hoće. Početak ključa svakog člana prikazuje se
   pored imena, a vlasnik i admini su označeni.
 - **Sve što se kaže može kopirati** svako u grupi: šifriranje s kraja na kraj drži vani servere, a ne članove.
@@ -2184,7 +2184,7 @@ kuće, na Raspberry Piju ili starom računaru, ili bilo koji drugi server kojem 
   prostora: jedan server koji vidi oba reda povezao bi ih.
 
 **Više od jednog:** **Dodajte još jedan kućni server** daje do još dva, svaki s vlastitim redom, na primjer jedan kod
-kuće i jedan kod prijatelja. Kontakti ih probaju prikazanim redom, a {=Erevos} preuzima ono što stigne na svaki. Vaš link
+kuće i jedan kod prijatelja. Kontakti ih probaju prikazanim redom, a Erevos preuzima ono što stigne na svaki. Vaš link
 za kontakt navodi ostale samo dok ostaje dovoljno kratak za jedan QR kod; ostali stižu do kontakata s vašom sljedećom
 porukom. Kontakt sa starijim Erevosom koristi samo prvi.
 
@@ -3184,7 +3184,7 @@ na jednom popisu.
   gore desno → **Dozvoli ograničene postavke** i dozvolite SMS pod **Dozvole**. Razgovori poslani kao RCS („chat“ u
   Google Messages) ostaju u toj aplikaciji i ne prikazuju se. **Erevos kao SMS aplikacija** kaže koliko SMS razgovora
   Erevos čita, ili zašto ih nije mogao pročitati.
-- **Pisanje nekome ko ima Erevos:** ide preko Erevosa, šifrirano s kraja na kraj, čim je njegov broj povezan s
+- **Pisanje nekome ko ima {=Erevos}:** ide preko Erevosa, šifrirano s kraja na kraj, čim je njegov broj povezan s
   njegovim kontaktom. Povežite ga ručno u SMS razgovoru, ili neka ga pronađe skrivena pozivnica. Od tada njegov SMS
   razgovor otvara njegov razgovor.
 - **Njegove SMS poruke u razgovoru:** SMS i MMS poruke s njegovim brojem, one od ranije i one koje stižu, prikazuju se
@@ -3207,7 +3207,7 @@ na jednom popisu.
   SMS-a može biti lažan. Svaki broj se pita najviše jednom mjesečno, a **Isključi pozivnice**, pod **Postavke** →
   **Telefon i SMS** → **SMS** → **Pronađi Erevos na broju**, ih zaustavlja.
 
-**Zašto:** kako bi se dva Erevos telefona pronašla samo na osnovu broja telefona, bez servera koji zna brojeve.
+**Zašto:** kako bi se dva {=Erevos} telefona pronašla samo na osnovu broja telefona, bez servera koji zna brojeve.
 Pozivnica je podatkovni SMS, koji aplikacije za poruke ne prikazuju, pa telefon bez Erevosa ne prikazuje ništa.
 
 - **Svi ostali:** običan SMS, označen kao SMS. Telefonska kompanija ga može pročitati, kao što čita svaki SMS.
@@ -3609,7 +3609,7 @@ upišete.
   kontakt za dodavanje: njegovo ime, brojeve, e-mail adrese, adrese i bilješku, bez fotografije (duga bilješka ili
   mnogo adresa izostavljaju se da stane). Svako ko ga vidi može ga pročitati. **Pročitaj QR kod kontakta** u meniju
   čita kod s fotografije koju snimite ili izaberete, ovdje na telefonu, i s njim započinje novi kontakt, koji se čuva
-  tek kad ga sačuvate. Nečiji Erevos QR kod započinje kontakt s njegovim {=Erevos} ID-om.
+  tek kad ga sačuvate. Nečiji {=Erevos} QR kod započinje kontakt s njegovim {=Erevos} ID-om.
 - **Duplikati:** **Pronađi duplikate** u meniju navodi kontakte koji izgledaju kao ista osoba sačuvana dvaput: isto
   ime (njegove riječi bilo kojim redom), broj ili e-mail. **Spoji** zadržava najpotpuniji od njih, sa svim brojevima,
   e-mail adresama i adresama ostalih, njihovim bilješkama, i njihovom fotografijom, melodijom, zvjezdicom i grupama
@@ -3638,20 +3638,20 @@ upišete.
   **Sačuvaj kao .vcf datoteku** čuva prikazane, ili jedan na njegovoj kartici, u folderu koji izaberete (izvan
   Erevosa i nešifrirano); **Pročitaj QR kod kontakta** započinje jedan od njihovih kontakata. {=Erevos} ID upisan ili
   pročitan tamo dodaje osobu u skrivene razgovore, nikad u razgovore prostora. Poziv nekom od njih preko aplikacije
-  za telefon zatvara skrivene razgovore kad je {=Erevos} van ekrana više od 30 sekundi, i prikazuje se u njenom zapisniku
+  za telefon zatvara skrivene razgovore kad je Erevos van ekrana više od 30 sekundi, i prikazuje se u njenom zapisniku
   poziva.
 - **{=Erevos} ID:** {=Erevos} ID kontakta je link za kontakt koji prikazuje njegov {=Erevos}, pod **Kopiraj moj link za
   kontakt** ili kao njegov QR kod. Na kartici kontakta, ili pod **{=Erevos} ID** kad ga pišete, zalijepite ga ili ga
   pročitajte sa **Snimi QR kod** ili **Izaberi fotografiju QR koda**: **Dodaj u Erevos** (ili **Sačuvaj**) dodaje
   osobu u vaše Erevos razgovore, koji se otvaraju s njom, i povezuje kontakt s njom, a razgovor preuzima ime kontakta
   ako nema vlastito. Kontakt koji je Erevos kontakt prikazuje početak njegovog ključa kao **{=Erevos} ID**.
-- **{=Erevos} kontakti:** kontakt koji je ista osoba kao jedan od {=Erevos} kontakata vaših razgovora prikazuje se s njim
+- **Erevos kontakti:** kontakt koji je ista osoba kao jedan od Erevos kontakata vaših razgovora prikazuje se s njim
   kao jedna kartica: preko broja povezanog s njim u Erevosu, preko njegovog {=Erevos} ID-a, ili sa **Izaberi iz mojih
-  {=Erevos} razgovora** na njegovoj kartici, veza zapečaćena u prostoru, nikad u Androidovim kontaktima (**Nije ovaj
-  {=Erevos} kontakt** to poništava). Kartica tada ima **Poruka**, **Pozovi** i **Video**, šifrirano s kraja na kraj
+  Erevos razgovora** na njegovoj kartici, veza zapečaćena u prostoru, nikad u Androidovim kontaktima (**Nije ovaj
+  Erevos kontakt** to poništava). Kartica tada ima **Poruka**, **Pozovi** i **Video**, šifrirano s kraja na kraj
   preko Erevosa umjesto preko telefonske kompanije. Kontakt iz razgovora koji nije nijedan kontakt ima vlastitu
   karticu, gdje **Dodaj u kontakte** pravi kontakt, a **Poveži s jednim od mojih kontakata** ga povezuje s
-  onim koji imate, čija ga kartica tada prikazuje; dugme **{=Erevos} kontakti** navodi ih sve. Na popisu, zeleni štit pored kontakta znači da ste ga proverili uživo [sigurnosnim brojem](#safety), pa je to sigurno ta osoba; kontakt samo s Erevos razgovorom umesto toga pokazuje mali znak razgovora, a njegova kartica kaže kako da ga proverite. {=Erevos} kontakt bez
+  onim koji imate, čija ga kartica tada prikazuje; dugme **Erevos kontakti** navodi ih sve. Na popisu, zeleni štit pored kontakta znači da ste ga proverili uživo [sigurnosnim brojem](#safety), pa je to sigurno ta osoba; kontakt samo s Erevos razgovorom umesto toga pokazuje mali znak razgovora, a njegova kartica kaže kako da ga proverite. Erevos kontakt bez
   vlastitog imena preuzima ime kontakta povezanog s njim, kad se povežu ili kad se otvori kartica tog kontakta; ime
   koje ste mu dali u Erevosu ostaje, a ono koje ste ispraznili tada se vraća iz kontakta. U skrivenim razgovorima to
   su vlastiti kontakti skrivenih razgovora, a njihov razgovor se otvara tamo.
@@ -3920,7 +3920,7 @@ sadrže uklonjena mjesta.
   razgovore, s Erevosom u pozadini ili na ekranu, za svaku poruku jednom, i kad je Erevos bio zatvoren i ponovo
   pokrenut; ono što je stiglo dok je mjesto bilo otvoreno ne daje nijednu kad se zatvori. To što je vaša poruka
   stigla ili pročitana, kucanje i novi ključevi ne daju nijednu, kao ni poziv koji je zvonio (pogledajte **Zvonjava
-  poziva kad su zatvoreni**); poziv koji nije zvonio računa se kao poruka. Poruka ili brisanje koje su drugi Erevos
+  poziva kad su zatvoreni**); poziv koji nije zvonio računa se kao poruka. Poruka ili brisanje koje su drugi {=Erevos}
   telefoni prenijeli do servera (pogledajte **Prenose ih drugi telefoni** u [Razgovor s telefonom u blizini](#nearby))
   ne može reći šta nosi, jer telefoni koji ga prenose to ne smiju znati: računa se kao poruka, pa i brisanje
   prikazuje „New message“, a prva poruka razgovora može se računati kao dvije; a poruka poslana bez zvuka oglašava se
@@ -4015,7 +4015,7 @@ Zbirka je šifrirano mjesto za vaše fotografije, datoteke i foldere, u svakom p
 - **Kamera prije lozinke:** dok je Erevos zaključan, ikona kamere i **Kamera** na ikoni Erevosa odmah otvaraju kameru, bez lozinke. Ono što snimi, fotografije i video snimci, šifrira se dok se snima, za prostor otvoren posljednji put, i vidi se tek nakon lozinke tog prostora, u njegovoj Zbirci; kamera kaže koliko je snimila. Ništa se drugo odande ne otvara, čak ni ono što je upravo snimila: zaključana kamera ne drži nijedan ključ koji išta otvara, pa ko drži telefon može dodati onome što čeka, a ništa od toga ne vidjeti. Ono što je snimljeno za jedan prostor nikad se ne vidi u drugom, a ono što čeka nije ni u jednoj rezervnoj kopiji: vraćanje rezervne kopije ga briše. **Otvori kameru bez lozinke**, u postavkama Zbirke, uključeno je dok ga ne isključite, i važi za ovaj telefon, isto u svakom prostoru; isključeno, ikona kamere čeka lozinku. Uključeno, može pokazati da neki prostor postoji: dok nešto čeka neki prostor, leži na telefonu kao datoteke koje drugi prostor, kad se otvori, ostavlja tamo, pa ko vidi taj drugi prostor i pročita telefon forenzičkim alatom nalazi ih. Gdje druga lozinka mora ostati neprimijećena, isključite ga. Ono što još čeka druge prostore briše se kad prostor prve lozinke ukloni svoju drugu lozinku ili isključi svoje zaključavanje. Radi kad se na telefonu jednom otvori prostor s lozinkom. Samo na Androidu.
 - **Kopije izvan Erevosa:** na Androidu postavke Zbirke imaju još prekidača za ono što snimi Erevosova kamera, svaki isključen dok ga ne uključiš. **Fotografije i video s kamere idu i u galeriju** stavlja kopiju svake fotografije i videa u galeriju telefona, u mapu Erevos (Android 10 i noviji); kopija koja još nije zapisana, kao kad se Erevos u međuvremenu zatvorio, zapisuje se kad se prostor ili skriveno mjesto ponovo otvori. **Fotografije i video s kamere idu i na Immich** šalje svaki, takav kakav je, na tvoj vlastiti Immich server (immich.app): upiši njegovu adresu i API ključ napravljen u Immichu samo za Erevos, pa dodirni **Poveži**. **Unesene fotografije i video idu i na Immich** čini isto za svaku fotografiju i video koji uđu u Zbirku iz galerije, datoteka telefona ili druge aplikacije. Idu jedan po jedan dok je prostor ili skriveno mjesto otvoreno, i ponovo kasnije kad server nije dostupan; u postavkama piše koliko ih čeka. Čekaju Wi-Fi, jer video može potrošiti velik dio paketa podataka, osim ako uključiš **I preko mobilnih podataka**; **Pošalji sada** ih šalje odmah. S uključenim njegovim **Preko Tora**, ili s prostorom na **INVISIBLE**, sve za Immich ide samo preko Tora, osim stranice za prijavu u pregledniku za **Zaključane** (niže), a datoteka veća od 64 MB ne ide. **Prikaži Immich u Zbirci** dodaje karticu **Immich** s fotografijama i videom s tog servera, najnovije prvo: dohvaćaju se dok se prikazuju i drže samo u memoriji, a video se reproducira sa servera. Iznad, **Sve**, **Albumi** i **Folderi** biraju šta se prikazuje: vaši albumi na serveru, uključujući one podijeljene s vama, ili folderi u kojima su njegove datoteke, kao u **Folderima** samog Immicha; **Nazad** ponovo izlazi. API ključu za to trebaju **album.read** i **folder.read**, ili sve dozvole. **Zaključane**, na Androidu, prikazuju fotografije i videozapise koje ste zaključali u Immichu: prijavite se e-poštom i lozinkom svog Immich računa (**Prijava e-poštom i lozinkom**), ili s **Prijava u pregledniku** na Immichovoj stranici (preko Authentika, ili kako vas već prijavljuje vaš server), a zatim unesite svoj Immich PIN. Prijavljujete se jednom: prijava se čuva za prostor, šifrovana njegovim ključem, i od tada se traži samo PIN. E-pošta, lozinka i PIN idu samo na vaš server, preko Tora gdje sve za Immich ide preko Tora; preglednik nikad ne ide preko Tora, pa tu Erevos prvo pita. Za preglednik, vaša usluga prijave mora dopustiti adresu app.erevos:/immich-callback (app.erevos.plus:/immich-callback u Erevosu+). PIN se ne čuva; kad napustite **Zaključane**, ili kad se prostor zaključa, odmah se ponovo zaključavaju, a Immich to čini i nakon 15 minuta. **Odjava iz Immicha** završava prijavu, ovdje i na serveru, kao i dugme za paniku; vidi se među uređajima u postavkama Immich računa, gdje je možete i ukloniti. Ne u Zbirci skrivenog mjesta. Ono što je kamera snimila prije lozinke ide čim uđe u Zbirku. Ove kopije nisu šifrirane: u galeriji ih vidi svaka aplikacija koja smije vidjeti tvoje fotografije, kao i sve kamo ih galerija kopira, npr. Google Fotografije; na Immichu ih vide server i tko god ga vodi. U Zbirci ostaju šifrirane, a brisanje jedne ostavlja drugu. Na skrivenom mjestu kopije izvan Erevosa mogu pokazati da ono postoji.
 - **U aplikaciji za računar:** na Linuxu, macOS-u i Windowsu Zbirka radi i tamo, s datotekama šifriranim u Erevosovom vlastitom folderu na računaru. **+** donosi datoteku s računara, šifriranu dio po dio; kamere nema. Fotografije, tekstovi, PDF-ovi (u ugrađenom pregledniku PDF-a), muzika i video otvaraju se samo u memoriji Erevosa, nikad kao nešifrirana kopija na disku, do 1 GB svaki, a muzika i video bilo koje veličine, čitani dio po dio iz svojih šifriranih dijelova dok se puštaju; datoteka se zatvara, a muzika ili video staje, kad se prostor zaključa ili dugmetom za paniku. **Spremi na računar** prvo pita, kao na telefonu; **Otvori drugom aplikacijom** tu nema.
-- **U pregledniku i na Sailfish OS-u:** web aplikacija, i na početnom ekranu iPhonea, i {=Erevos} na Sailfish OS-u takođe imaju Zbirku. **+** donosi datoteku biračem datoteka samog preglednika, čitanu i šifriranu dio po dio, pa velika nikad nije cijela u memoriji; njeni dijelovi čuvaju se u prostoru preglednika, ili na Sailfish OS-u u Erevosovom vlastitom folderu. Preglednik daje stranici samo ograničen prostor: kad ga nestane, ništa od datoteke se ne čuva, i {=Erevos} to kaže. Fotografije, tekstovi, muzika i video otvaraju se samo u memoriji, do 256 MB svaki, i zatvaraju se kad se prostor zaključa; PDF se tu ne prikazuje: spremite ga da ga čitate drugom aplikacijom. **Spremi na ovaj uređaj** (na Sailfish OS-u **Spremi na telefon**) prvo pita; u pregledniku prima do 256 MB, dok Sailfish OS u Preuzimanja upisuje datoteku bilo koje veličine dio po dio. U pregledniku WebDAV server mora pustiti web aplikaciju, kao za rezervne kopije; Sailfish OS nema kopiju na WebDAV-u.
+- **U pregledniku i na Sailfish OS-u:** web aplikacija, i na početnom ekranu iPhonea, i {=Erevos} na Sailfish OS-u takođe imaju Zbirku. **+** donosi datoteku biračem datoteka samog preglednika, čitanu i šifriranu dio po dio, pa velika nikad nije cijela u memoriji; njeni dijelovi čuvaju se u prostoru preglednika, ili na Sailfish OS-u u Erevosovom vlastitom folderu. Preglednik daje stranici samo ograničen prostor: kad ga nestane, ništa od datoteke se ne čuva, i Erevos to kaže. Fotografije, tekstovi, muzika i video otvaraju se samo u memoriji, do 256 MB svaki, i zatvaraju se kad se prostor zaključa; PDF se tu ne prikazuje: spremite ga da ga čitate drugom aplikacijom. **Spremi na ovaj uređaj** (na Sailfish OS-u **Spremi na telefon**) prvo pita; u pregledniku prima do 256 MB, dok Sailfish OS u Preuzimanja upisuje datoteku bilo koje veličine dio po dio. U pregledniku WebDAV server mora pustiti web aplikaciju, kao za rezervne kopije; Sailfish OS nema kopiju na WebDAV-u.
 - **Formati:** na Androidu se puštaju MP3, AAC i M4A, FLAC, Ogg i Opus, WAV, AMR, MP4, MKV, WebM i 3GP, i datoteka koja je stigla bez tipa, prepoznata po nastavku imena, kako datoteke iz drugih aplikacija često stižu. U aplikaciji za računar i u pregledniku, ono što preglednik od toga pušta: ni 3GP ni AMR.
 - **Ekran plejera:** dodirni traku muzike koja svira na dnu Zbirke, ili **Sada svira** ispod muzičke datoteke, za omot, naslov, izvođača i album kako ih datoteka navodi (inače njeno ime), traku koju dodirneš ili povučeš na drugo mjesto, prethodnu, pusti ili pauziraj i sljedeću, **Nasumično**, **Ponavljaj** (listu, ili samo tu datoteku) i brzinu, od 0.5× do 2×, i listu, s označenom onom koja svira: dodirni drugu da je pustiš. Video, ili muzika od 10 minuta i duže, počinje gdje si stao: mjesto se čuva u katalogu Zbirke, šifrirano s njim, nigdje drugdje na telefonu, i samo za ovaj uređaj. Obavještenje i zaključani ekran pokazuju naslov, izvođača i omot samo kad je **Prikaži naslov u obavještenju** uključeno; inače samo **Reprodukcija**.
 - **Titlovi:** datoteka .srt ili .vtt u istom folderu kao video, s njegovim imenom (film.mkv i film.srt, ili film.en.srt), prikazuje se kao njegovi titlovi, čitana iz šifriranih dijelova kao i video; **Titlovi uključeni** na vrhu ih isključuje, i ponovo uključuje.
@@ -4280,12 +4280,12 @@ pokretanju. Ručno napravljena rezervna kopija ga takođe završava.
   telefona kasni za satom izgubljenog, taj popis nestaje čim mu oni pišu, a detalji njihovog razgovora mogu reći da se
   promijenio dan nakon što ste vratili kopiju. Vlastita rezervna kopija povezanog računara sadrži razgovore telefona
   kakvi su bili, ali
-  ne i vezu za pisanje u njima: kad se vrate, mogu se tamo čitati, ali ne i pisati u njima, a {=Erevos} to jednom kaže. Da
+  ne i vezu za pisanje u njima: kad se vrate, mogu se tamo čitati, ali ne i pisati u njima, a Erevos to jednom kaže. Da
   biste pisali u njima, ponovo povežite taj računar s telefonom: razgovori koje telefon još ima ostaju, s onim što je
   stiglo u međuvremenu, a ostali nestaju. Na telefonu odvojite uređaj koji je to bio prije. Rezervne kopije pravite na
   telefonu.
 - **Verzije:** rezervna kopija se otvara samo u Erevosu jednako novom kao onaj koji ju je napravio, ili novijem. Kopija
-  novijeg Erevosa se odbija, a ništa se ne mijenja: prvo ažurirajte {=Erevos} na najnoviju verziju. {=Erevos} prije 6.0.0 za
+  novijeg Erevosa se odbija, a ništa se ne mijenja: prvo ažurirajte Erevos na najnoviju verziju. Erevos prije 6.0.0 za
   kopiju od 6.0.0 nadalje kaže da nije rezervna kopija Erevosa: ažurirajte i njega.
 
 ## Dijelovi rezervne kopije kod prijatelja {#backup-pieces}
@@ -4539,7 +4539,7 @@ Zatim:
 3. Sami obrišite izvezenu datoteku s telefona: Erevos čuva vlastitu zapečaćenu kopiju, ali datoteka koju ste
    sačuvali nije zapečaćena.
 
-Da biste nastavili razgovor u Erevosu, i drugoj osobi treba Erevos:
+Da biste nastavili razgovor u Erevosu, i drugoj osobi treba {=Erevos}:
 
 1. S **Dodaj kontakt** dodajte je kao kontakt preko servera, kao u [Razgovor preko servera](#relay).
 2. Otvorite uvezeni razgovor, dodirnite **Nastavi u Erevosu** i izaberite tu osobu.
@@ -4607,10 +4607,10 @@ kraja na kraj preko vašeg servera, a razgovor kaže da ste ga podijelili.
 - **Dokle je stiglo** vidi se ispod vašeg reda u razgovoru, **Dijeljenje, 40%**. Dodirnite ga za **Prekini dijeljenje**:
   ono što čeka na serveru se uklanja, a njen {=Erevos} briše ono što je stiglo. Ako ona obriše razgovore, zaustavlja se na
   isti način.
-- **Sa servera s kojeg njihov Erevos ne uzima sam**, razgovori čekaju kod njih dodir na njihov red; onda piše dokle su
+- **Sa servera s kojeg njihov {=Erevos} ne uzima sam**, razgovori čekaju kod njih dodir na njihov red; onda piše dokle su
   stigli, **Stiže, 40%**, a vaš red kaže **Dijeljenje · njihov telefon ga preuzima**. Ako nisu mogli doći, kažu to oba
   telefona, a njihov dvaput zavibrira: dodirnu ga da pokušaju ponovo. Uzimanje odande bez Tora pokazuje tom serveru
-  njihovu internet adresu, i Erevos to prvo kaže.
+  njihovu internet adresu, i {=Erevos} to prvo kaže.
 - **Stariji Erevos** umjesto toga dobija datoteku, **Razgovor (Telegram).json**, s porukama unutra kao tekst, i nijednu
   fotografiju ni datoteku.
 
@@ -4980,18 +4980,18 @@ to naređeno, mogao poslati izmijenjen kôd. Erevos tom kodu ne vjeruje na rije�
   ste dotakli Erevos otkad se otvorio, i ne kad je iPhone na nečujnom. Dok je Erevos zatvoren, poziv ne zvoni: prikazuje
   se samo obavijest „Poziv“, ako su obavijesti uključene. Apple web-aplikaciji ne dopušta ništa više; da zvoni kao
   telefon, trebala bi aplikacija iz App Storea.
-- **Obavijesti** dok je {=Erevos} zatvoren isključene su dok ih ne uključite: u Erevosu, **Postavke** → **Obavijesti** →
-  **Obavijesti dok je {=Erevos} zatvoren** → **Uključi** (iOS 16.4 ili noviji, s početnog ekrana). Kad stignu poruke, ili
-  zazvoni poziv, vaš server šalje push preko Applea, a {=Erevos} prikazuje koliko je poruka stiglo otkako ste ga
+- **Obavijesti** dok je Erevos zatvoren isključene su dok ih ne uključite: u Erevosu, **Postavke** → **Obavijesti** →
+  **Obavijesti dok je Erevos zatvoren** → **Uključi** (iOS 16.4 ili noviji, s početnog ekrana). Kad stignu poruke, ili
+  zazvoni poziv, vaš server šalje push preko Applea, a Erevos prikazuje koliko je poruka stiglo otkako ste ga
   posljednji put otvorili (**3 nove poruke**), ili **Poziv** kad je samo zazvonio poziv, na jeziku aplikacije, ništa
   više. Broj je šifriran za vaš iPhone: Apple vidi kada nešto stigne za vaš iPhone i da on koristi {=Erevos}, ali nikad
   šta ni od koga. Sa serverom ili Erevosom pošiljaoca starijim od 2.0.0, ili s porukom koju su drugi telefoni prenijeli
-  do servera, nema broja: {=Erevos} prikazuje **Nova poruka**, ili **Nove poruke** kad ih je stiglo više, dok ga ne
+  do servera, nema broja: Erevos prikazuje **Nova poruka**, ili **Nove poruke** kad ih je stiglo više, dok ga ne
   otvorite. Obavijesti su po prostoru, nikad za skrivene razgovore, a vaš server mora biti podešen da ih šalje. Stižu i
   za vlastiti red svakog kontakta: vaš server tada ima jednu push adresu za redove svih vaših kontakata, a Apple dobija
   po jedan push za svaki kontakt koji je pisao, u razmaku od 15 sekundi, pa iz takvog niza može pretpostaviti koliko
   ih je pisalo odjednom, ali nikad ko. Ikona Erevosa na početnom ekranu tada pokazuje i broj: nepročitane poruke u
-  prostoru koji je bio otvoren, koje ostaju u broju i kad se {=Erevos} zatvori, i one koje su stigle poslije (ono što je
+  prostoru koji je bio otvoren, koje ostaju u broju i kad se Erevos zatvori, i one koje su stigle poslije (ono što je
   stiglo bez broja broji se kao jedna), nikad iz skrivenog razgovora. **Postavke** → **Obavijesti** → **Broj na
   ikoni** to isključuje. Obavijesti rade preko push servisa Applea, Googlea (Chrome, kao i Edge na Androidu, Brave i
   Opera), Mozille (Firefox) i Microsofta (Edge na Windowsu): preglednik koji koristi neki drugi ne može ih uključiti,
@@ -4999,12 +4999,12 @@ to naređeno, mogao poslati izmijenjen kôd. Erevos tom kodu ne vjeruje na rije�
   nijedan server nikad ne dobija adresu drugog prostora, i adresa ne povezuje vaše prostore. Za to svaki takav prostor
   ima svoj service worker u pregledniku: ko može vidjeti postavke preglednika može ih prebrojati, a time i koliko
   prostora ima uključene obavijesti. Zahtjev za razgovor od nekoga novog, preko vašeg linka za kontakt, možda će se
-  prikazati tek kad se {=Erevos} otvori. Broj na ikoni prikazuje se i na Macu uz Safarijevo „Dodaj u Dock“, i u
+  prikazati tek kad se Erevos otvori. Broj na ikoni prikazuje se i na Macu uz Safarijevo „Dodaj u Dock“, i u
   web-aplikaciji instaliranoj iz Chromea ili Edgea na Windowsu, macOS-u ili ChromeOS-u. Nikakav natpis **Nova poruka**
-  ne prikazuje se preko Erevosa dok je otvoren na ekranu. Ekran **Obavijesti dok je {=Erevos} zatvoren** kaže kad
+  ne prikazuje se preko Erevosa dok je otvoren na ekranu. Ekran **Obavijesti dok je Erevos zatvoren** kaže kad
   preglednik ili telefon ne dopuštaju obavijesti i, nakon što ih isključite, kad vaš server još nije mogao biti
-  obaviješten i možda još šalje poneku: {=Erevos} mu to kaže čim ga može dohvatiti. Kad preglednik promijeni svoju push
-  adresu, ili je push servis odbaci, {=Erevos} sam daje vašem serveru novu kad se vrati na ekran.
+  obaviješten i možda još šalje poneku: Erevos mu to kaže čim ga može dohvatiti. Kad preglednik promijeni svoju push
+  adresu, ili je push servis odbaci, Erevos sam daje vašem serveru novu kad se vrati na ekran.
 - **Dozvole:** u Erevosu, **Postavke** → **Općenito** → **Dozvole** prikazuje šta preglednik dozvoljava Erevosu: radi
   li s početnog ekrana, obavijesti dok je zatvoren (potrebne kad ih je ovaj prostor uključio), mikrofon za pozive,
   kameru za videopozive i čuva li preglednik Erevosove podatke trajno. Bez toga Safari može obrisati podatke kad na
@@ -5203,18 +5203,18 @@ svakog iznenađenja.
 ## Erevos obližnjem telefonu {#give-app}
 
 Bez interneta, Android telefon s Erevosom može ga dati telefonu pored sebe, pod **Postavke** → **Općenito** → **Daj
-{=Erevos} obližnjem telefonu** (i u **Ažuriranja**). Oba telefona moraju biti na istoj Wi-Fi mreži, ili drugi na
+Erevos obližnjem telefonu** (i u **Ažuriranja**). Oba telefona moraju biti na istoj Wi-Fi mreži, ili drugi na
 hotspotu ovoga: prvo uključite hotspot u postavkama Androida.
 
 1. **Na telefonu koji daje:** dodirnite **Pokreni**. Pojavljuje se QR kod, s veličinom paketa, a ispod adrese koje
    umjesto toga možete upisati u preglednik.
 2. **Na telefonu bez Erevosa:** skenirajte kod njegovom kamerom. Njegov preglednik otvara stranicu, s telefona koji
-   daje, s **Preuzmi {=Erevos}**: preuzmite ga i otvorite datoteku, i Android ga instalira. Prvi put Android traži da
+   daje, s **Preuzmi Erevos**: preuzmite ga i otvorite datoteku, i Android ga instalira. Prvi put Android traži da
    dopustite instaliranje aplikacija iz tog preglednika. Stranica prikazuje SHA-256 paketa i njegova certifikata:
    moraju biti oni koje telefon koji daje prikazuje pod **Za usporedbu**.
 3. **Na telefonu sa starijim Erevosom:** radije otvorite **Postavke** → **Općenito** → **Ažuriranja** → **S
-   obližnjeg telefona** i fotografirajte kod. {=Erevos} preuzima paket i otvara Androidov instalacijski program samo ako
-   je njegov SHA-256 onaj iz koda, ako je to {=Erevos}, potpisan istim certifikatom kao {=Erevos} ondje, i noviji.
+   obližnjeg telefona** i fotografirajte kod. Erevos preuzima paket i otvara Androidov instalacijski program samo ako
+   je njegov SHA-256 onaj iz koda, ako je to Erevos, potpisan istim certifikatom kao Erevos ondje, i noviji.
 
 - **Koliko dugo:** telefon koji daje poslužuje ga dok se vidi njegov zaslon, najviše deset minuta, a ranije staje sa
   **Zaustavi**. Odgovara samo na nasumičnoj adresi koju nitko ne pogađa, samo telefonima na svojoj mreži, i ničim
@@ -5224,8 +5224,8 @@ hotspotu ovoga: prvo uključite hotspot u postavkama Androida.
   Erevos, u **Ažuriranja**, odbija paket potpisan drukčije.
 - **Ne iz trgovine:** {=Erevos} instaliran u dijelovima, kako neke trgovine instaliraju, ne može se dati u cijelosti i to
   kaže. {=Erevos} iz F-Droida, potpisan istim ključem, daje se kao svaki drugi, ali to kaže na svom ekranu i na stranici:
-  i na drugom telefonu ažurirat će ga onda samo F-Droid, a {=Erevos} tamo koji nije iz F-Droida pita prije nego što ga
-  instalira. F-Droidov {=Erevos} ne prima ništa u **Ažuriranja**: ažurira ga F-Droid.
+  i na drugom telefonu ažurirat će ga onda samo F-Droid, a Erevos tamo koji nije iz F-Droida pita prije nego što ga
+  instalira. F-Droidov Erevos ne prima ništa u **Ažuriranja**: ažurira ga F-Droid.
 - Samo na Androidu. Svatko na istoj mreži tko vidi kod može također preuzeti Erevos; ondje nema ničeg drugog za uzeti.
 
 **Zašto:** gdje je internet prekinut, ili nadziran, ili telefon uopće ne dolazi do web stranice, Erevos i dalje može ići
@@ -5273,7 +5273,7 @@ Erevos jasno kaže šta štiti, a šta još ne štiti.
 | **Kontakti koji se čuvaju samo u Erevosu** | Zapečaćeni ključem prostora, ili ključem skrivenih razgovora za njihove, u jednoj datoteci za svaki prostor čija veličina otprilike pokazuje koliko ih ukupno ima, ali ne i čiji su; njihove fotografije svaka u vlastitoj datoteci. Nikad u Androidovim kontaktima. .vcf datoteka sačuvana od njih, i od onih iz skrivenih razgovora, je izvan Erevosa, nešifrirana. Pozivi{~ i SMS poruke} prema njima idu preko telefona i prikazuju se u njegovom zapisniku poziva{~ i SMS porukama}. | |
 [~] | **Telefonski pozivi** | Obični telefonski pozivi: prenosi ih telefonska kompanija i može ih prisluškivati, kao i kod svake aplikacije za telefon. Android čuva historiju poziva, a Erevos je ne zapečaćuje, kao i za svaku aplikaciju za telefon; Erevos je čita, kao i favorite, da bi ih prikazao, iz nje briše samo pozive koje vi obrišete, i ne čuva nikakvu kopiju. SIM kartica izabrana za svaki broj zapečaćena je u prostoru; brzi odgovori i ono što je blokirano (samo prefiksi, identifikatori grupa i vremena, isto za svaki prostor) čuvaju se na telefonu, nezapečaćeni. | |
 | **Uvezeni razgovori** | Zapečaćeni u prostoru u koji su uneseni, kao i njihove fotografije i datoteke, svaka u svojim dijelovima kao i datoteka razgovora. Veličina datoteke, i broj dijelova, otprilike govore koliko je uvezeno, ali ne i gdje. | Viberove fotografije i datoteke, i datoteke veće od 4 GB. |
-| **Historija poruka** | Čuva se na telefonu, zapečaćena u svom prostoru, bez ograničenja, u stranicama iste veličine pomiješanim za sve prostore. Vidi se samo koliko sve zajedno zauzima, a ne kojem prostoru pripada. Brisanje na oba telefona i poruke koje nestaju oslanjaju se na Erevos drugog telefona. | |
+| **Historija poruka** | Čuva se na telefonu, zapečaćena u svom prostoru, bez ograničenja, u stranicama iste veličine pomiješanim za sve prostore. Vidi se samo koliko sve zajedno zauzima, a ne kojem prostoru pripada. Brisanje na oba telefona i poruke koje nestaju oslanjaju se na {=Erevos} drugog telefona. | |
 | **Poruke u blizini** | Otvaraju se samo u prostoru koji ima taj kontakt. Poruka za drugi prostor čeka u memoriji, najviše šest sati, dok se taj prostor ne otvori. Poruka za skrivene razgovore otvara se samo dok su otvoreni, ili primaju i zatvoreni, a prostor nikad ne sazna da je neki njihov kontakt u blizini. | |
 | **Glasovne poruke** | Šifrirane s kraja na kraj preko servera ili u blizini, u dijelovima: server, ili onaj ko prisluškuje u blizini, može otprilike saznati koliko je svaka duga. Svaki zvuk zapečaćen je u vlastitoj datoteci; broj datoteka i njihove veličine otprilike pokazuju koliko ih se čuva, ali ne i u kojem prostoru. Otpečaćen u kešu samo dok se pušta. | Zvučne datoteke sve iste veličine. |
 | **Fotografije i datoteke** | Šifrirane s kraja na kraj, preko pohrane datoteka servera, u dijelovima iste veličine: server vidi koliko ih je i kada, dakle otprilike koliko su velike. Vaš server vidi vašu adresu, kao i kod poruka; kontakt ih preuzima preko vlastitog servera. Fotografije gube lokaciju, telefon i vrijeme, osim ako su poslane kao datoteka; datoteka zadržava ono što govori u sebi. Zapečaćene na telefonu u svojim dijelovima, prikazane iz memorije. Sačuvane kopije su izvan Erevosa. Rezervne kopije ih sadrže, zapečaćene lozinkom kopije, u zasebnim datotekama. | |
@@ -5364,7 +5364,7 @@ za pisanje koda i tekstova, uvijek prema uputama i zamisli osobe koja ga održav
 
 Dijelovi koje su napravili drugi zadržavaju svoje autore i licence, pogledajte
 [Napravljeno uz otvoreni kod drugih](#about). Potpuni tekstovi dolaze s izvornim kodom Erevosa: `AUTHORS.md`,
-`CREDITS.md` i folder `LICENSES`. Svaka kopija Erevosa nosi i datoteku `NOTICES.txt`, s licencom Erevosa, `AUTHORS.md` i svakim paketom od kojeg je {=Erevos} napravljen, svaki s tekstom svoje licence: unutar Android aplikacije, u folderu aplikacija za računalo i Sailfish, i u web aplikaciji na `/NOTICES.txt`. Sama licenca je na [gnu.org](https://www.gnu.org/licenses/agpl-3.0.html).
+`CREDITS.md` i folder `LICENSES`. Svaka kopija Erevosa nosi i datoteku `NOTICES.txt`, s licencom Erevosa, `AUTHORS.md` i svakim paketom od kojeg je Erevos napravljen, svaki s tekstom svoje licence: unutar Android aplikacije, u folderu aplikacija za računalo i Sailfish, i u web aplikaciji na `/NOTICES.txt`. Sama licenca je na [gnu.org](https://www.gnu.org/licenses/agpl-3.0.html).
 
 **Zašto:** slobodna licenca štiti vas samo ako je možete pročitati. Ona kaže šta smijete raditi s Erevosom i šta vam
 duguje svako ko ga mijenja.

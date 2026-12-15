@@ -117,7 +117,7 @@ invito, Erevos lo mostra a passi finiti.
 
 - **Il nome:** non è un nome utente: nessuno lo cerca, e non deve essere unico. Va, cifrato, solo a chi aggiungi, e **Il
   mio nome** sotto Impostazioni → Privacy e sicurezza lo cambia.
-- **Passare da un altro telefono:** su Android, **Portalo qui**, accanto a **Ho già Erevos su un altro telefono** nella
+- **Passare da un altro telefono:** su Android, **Portalo qui**, accanto a **Ho già {=Erevos} su un altro telefono** nella
   prima schermata, salta il nome{~ e i moduli}, che il backup porta. Lo spazio si apre, **Apri Backup** lo ripristina
   (vedi [Passare a un nuovo telefono](#new-phone)), e i passi proseguono senza **Quanto sei visibile?**, che il backup
   porta anch’esso: le autorizzazioni, poi l’impronta e dove vanno i backup automatici, che restano con ogni telefono; un
@@ -339,7 +339,7 @@ foto, file e messaggi vocali, come per le chat.
   calendario è letto solo sul telefono, mai inviato altrove. Un orario in un altro fuso orario è mostrato nel tuo; se il
   telefono non conosce il fuso, l’evento lo dice, per controllare l’orario, e si aggiunge solo col suo tocco. In una
   chat, **+** → **Promemoria** invia al contatto un promemoria come file di calendario: scrivi cosa, scegli quando e
-  tocca **Invia**; ricorda solo se il contatto lo aggiunge, in Erevos o nel suo calendario.
+  tocca **Invia**; ricorda solo se il contatto lo aggiunge, in {=Erevos} o nel suo calendario.
 - **All’ora stabilita**, su Android, il telefono mostra una notifica, **Reminder** (o **3 reminders**) – «Open Chat
   with myself to read it», mai quello che dice, anche con Erevos chiuso e bloccato; se la tocchi, apre la Chat con me
   stesso, dopo la password. Finché non apri la chat, il promemoria appare sulla sua riga in cima alle chat, con un
@@ -599,7 +599,7 @@ mezzo. È disattivato finché non imposti una radio, e solo su Android.
   testi ed eliminazioni, e solo quando nient’altro lo fa. I messaggi vocali, le foto e i file aspettano nella chat,
   segnati **In attesa**, e partono da soli appena il server o un telefono vicino può riceverli; anche le chiamate hanno
   bisogno di uno dei due. Il primo messaggio a un contatto ci mette di più, perché contiene le chiavi.
-- **Segni:** quando il tuo messaggio gli è arrivato via LoRa, il suo Erevos lo dice anche via LoRa, quindi appare
+- **Segni:** quando il tuo messaggio gli è arrivato via LoRa, il suo {=Erevos} lo dice anche via LoRa, quindi appare
   **✓✓**; **Letto** arriva con il suo messaggio successivo.
 - **Che fine ha fatto:** tieni premuto un messaggio andato via LoRa: il suo menu dice cosa ha riferito la tua radio:
   attende sulla radio, è stato inviato, un’altra radio l’ha passato avanti, nessuna radio l’ha passato dopo tre
@@ -614,9 +614,9 @@ mezzo. È disattivato finché non imposti una radio, e solo su Android.
   via arrivata prima.
 - **Quando la radio si riavvia** con nuove impostazioni, ciò che attende parte da solo appena è di nuovo collegata.
 - **Pezzi di scorta, e testi lunghi compressi:** un messaggio di due pezzi o più parte con pezzi di scorta dopo,
-  uno ogni quattro, così l’Erevos del tuo contatto ricostruisce i pezzi persi per strada, senza rimandare nulla;
+  uno ogni quattro, così l’{=Erevos} del tuo contatto ricostruisce i pezzi persi per strada, senza rimandare nulla;
   occupano un po’ più di tempo in onda. Un testo lungo parte compresso, più piccolo e senza perdere nulla, verso un
-  contatto il cui Erevos legge i messaggi compressi, così prende meno pezzi, o ci sta proprio; uno corto parte com’è.
+  contatto il cui {=Erevos} legge i messaggi compressi, così prende meno pezzi, o ci sta proprio; uno corto parte com’è.
 - **A tutte le radio a portata:** ogni messaggio viene sentito da tutte le radio intorno, e ritrasmesso dalle radio
   Meshtastic, come fa Meshtastic. Ogni Erevos lo prova; solo quello del tuo contatto lo apre. Via LoRa non si trasporta
   niente per altri, tranne in un’uscita, vedi [Uscite](#outing).
@@ -840,7 +840,7 @@ solo tu la leggi.
    nella web app non cerca nulla. Sotto **Se non viene trovato** la pagina ha gli altri modi per qualcuno che ti sta
    vicino: un codice QR per la sua fotocamera, che è un invito dove il tuo server lascia invitare questo telefono, e
    altrimenti il tuo link di contatto; **Mostra un codice di 8 cifre**, che l’altra persona digita come in 6;
-   **Scansiona il suo** e **Digita il suo codice**, per il suo; e, su Android, **Niente Erevos sul suo telefono?**,
+   **Scansiona il suo** e **Digita il suo codice**, per il suo; e, su Android, **Niente {=Erevos} sul suo telefono?**,
    che le dà l’app stessa. Il codice QR lì appare piccolo; un tocco lo mostra grande.
    Ogni telefono mostra, al posto di **È stato trovato un telefono**, il nome che l’altra persona si è data, e con più
    telefoni accanto a te **Chi è accanto a te?** li elenca prima: un telefono dice il suo nome, cifrato, solo ai
@@ -853,12 +853,12 @@ solo tu la leggi.
 5. **È lontano**, per qualcuno che non è con te: la pagina crea un invito, un link per una persona, dentro un messaggio
    pronto da inviare. Tocca **Invia l’invito** e scegli l’app con cui parte (in un browser e su un computer, **Copia
    l’invito**), oppure **Il codice QR dell’invito** per mostrarlo come codice. L’altra persona tocca il link: con
-   Erevos sul suo telefono si apre lì, e senza il link le mostra prima dove prenderlo. Il suo telefono entra poi nel
+   {=Erevos} sul suo telefono si apre lì, e senza il link le mostra prima dove prenderlo. Il suo telefono entra poi nel
    tuo server con un accesso tutto suo, senza digitare nulla, e siete contatti. La pagina dice a che punto si è,
    **L’invito è pronto**, **In attesa che lo apra**, **Siete collegati**, e intanto puoi lasciarla: appena il suo
    telefono è entrato, compare nelle tue chat. Altro sugli inviti in Invitare qualcuno di nuovo, più sotto. Dove
    questo telefono non può creare un invito, ancora senza server, nelle chat nascoste o su un computer collegato, la
-   pagina dà invece il tuo link di contatto da inviare: l’altra persona lo apre in Erevos, o lo incolla in **Ho il suo
+   pagina dà invece il tuo link di contatto da inviare: l’altra persona lo apre in {=Erevos}, o lo incolla in **Ho il suo
    codice**. Sulla pagina il link nel messaggio appare accorciato, senza la parte centrale; ciò che viene inviato,
    copiato o mostrato come codice QR è sempre il link intero.
 6. **Ho il suo codice**, per ciò che l’altra persona ti ha dato. Digita le 8 cifre che il suo telefono mostra in
@@ -872,7 +872,7 @@ solo tu la leggi.
    computer, su Sailfish OS e nella web app **Scansiona il suo codice QR** chiede una foto; su iPhone offre anche la
    fotocamera. Anche le chat nascoste hanno questa pagina.
 7. **Il mio link**, sotto le tre, è il codice QR e il link di contatto di questo telefono. Fai scansionare il codice
-   all’altro telefono con la fotocamera, poi apri il link in Erevos. La schermata **Aggiungi un contatto** mostra cosa
+   all’altro telefono con la fotocamera, poi apri il link in {=Erevos}. La schermata **Aggiungi un contatto** mostra cosa
    contiene: tocca **Aggiungi alla chat** solo se l’hai scansionato tu stesso. **Aggiungi e collega a uno dei miei
    contatti** aggiunge anche lui, collegato al contatto che scegli, di cui la chat prende il nome. Il codice è corto,
    così qualsiasi fotocamera lo legge. Chi lo scansiona risponde con il proprio link di contatto, e poi questo
@@ -880,7 +880,7 @@ solo tu la leggi.
    lo scansiona diventa subito un contatto; chi lo scansiona dopo, o prende il link che condividi, scrive prima una
    richiesta di messaggio. **Codice QR grande, senza internet** mostra invece il codice intero, che funziona vicino
    senza internet, e **Codice QR piccolo** torna indietro. **Condividi**, sotto, invia un link corto che qualsiasi app
-   lascia toccare; su Android apre Erevos, che chiede prima di accettarlo. Per aggiungere qualcuno con il suo codice
+   lascia toccare; su Android apre {=Erevos}, che chiede prima di accettarlo. Per aggiungere qualcuno con il suo codice
    QR di contatto, il tuo telefono ha prima bisogno di un server. Questo codice QR funziona solo se entrambi i telefoni
    hanno un server, come dice la pagina: altrimenti usa **È accanto a me**, o un invito da **È lontano**. **Scansiona il
    suo** e **Da una foto del suo codice QR**, sotto, leggono da qui il codice dell’altro telefono. Lo stesso vale per
@@ -976,13 +976,13 @@ tutto suo, senza scrivere nulla, e siete subito l’uno contatto dell’altro, s
   per 7 giorni, o meno se l’invito al server finisce prima. Chi lo prende per primo lo ha, quindi dallo solo a quella
   persona. Per qualcuno che ti sta vicino, anche **È accanto a me** mostra un invito così come codice QR. Su un telefono
   Android con l’NFC attivo puoi anche darlo per contatto: appoggia il retro del suo telefono al retro del tuo mentre
-  il codice è mostrato, e il suo telefono apre il link da solo, in Erevos se è installato, altrimenti sulla pagina web
-  di Erevos, che offre {=Erevos}. Se l’NFC è spento, la pagina ti dice di attivarlo nelle impostazioni di Android.
+  il codice è mostrato, e il suo telefono apre il link da solo, in {=Erevos} se è installato, altrimenti sulla pagina web
+  di {=Erevos}, che offre {=Erevos}. Se l’NFC è spento, la pagina ti dice di attivarlo nelle impostazioni di Android.
 - **Per entrare:** tocca il link che ti ha mandato, oppure scansiona l’invito con la fotocamera e apri il link in
   Erevos: apre **Un invito su {=Erevos}**, e tocchi **Accetta e inizia la conversazione** solo se è arrivato da quella persona. Dentro Erevos,
   anche **Ho il suo codice** in **Aggiungi un contatto** accetta un invito: tocca **Scansiona il suo codice QR** e fotografa
   l’invito sul suo schermo, o **Da una foto del suo codice QR**, o incolla il link nel campo lì e tocca **Aggiungi**.
-  Erevos prende un accesso tutto suo al suo server e una coda lì, la aggiunge e dice **Benvenuto su {=Erevos}**. Il suo
+  Erevos prende un accesso tutto suo al suo server e una coda lì, la aggiunge e dice **Benvenuto su Erevos**. Il suo
   primo messaggio lo dice al suo telefono, che aggiunge subito questo come contatto, con il nome che ha scritto.
 - **Gli altri modi per entrare:** in **Aggiungi un contatto**, **Per utenti esperti** apre gli altri, per chi li cerca: **Accedi
   con LPHL** fa accedere questo telefono al server di LPHL con un account LPHL, nel browser (vedi Accedere al server più
@@ -1288,7 +1288,7 @@ principale mostra il punto sulla sua immagine. Anche scrivere a qualcuno ti most
 passa dentro la crittografia, solo tra te e quel contatto: il server vede un messaggio ogni tanto, come con qualsiasi
 chat.
 
-Quando un contatto non è online, la sua chat dice quando ha avuto Erevos aperto l’ultima volta, al minuto: **ultimo
+Quando un contatto non è online, la sua chat dice quando ha avuto {=Erevos} aperto l’ultima volta, al minuto: **ultimo
 accesso oggi alle 14:32**. Il tuo telefono dice il tuo ai tuoi contatti nello stesso modo, dentro quello che va
 comunque a loro (un messaggio, o che ne è arrivato uno), e una volta quando uno apre la tua chat mentre Erevos è
 chiuso sul tuo telefono, solo se è stato aperto da quando gli è stato detto l’ultima volta. È disattivato in un nuovo
@@ -1380,7 +1380,7 @@ suo nome e poi **Elimina messaggi**.
 In entrambi i casi Erevos chiede dove:
 
 - **Questo telefono:** solo qui. L’altro telefono tiene i suoi.
-- **Entrambi i telefoni:** anche il suo telefono li elimina, la prossima volta che controlla il server. Il suo Erevos lo
+- **Entrambi i telefoni:** anche il suo telefono li elimina, la prossima volta che controlla il server. Il suo {=Erevos} lo
   fa, ma un’app modificata, uno screenshot o una copia possono comunque conservarli.
 
 ### Eliminare e bloccare un contatto
@@ -1402,7 +1402,7 @@ per i primi messaggi. Così il server non può capire da dove vanno i messaggi c
 telefono, ed eliminare o bloccare qualcuno elimina solo la sua coda: la tua si sposta solo se la conosceva anche lui,
 come la conoscono i contatti di prima di questa funzione, e chi è arrivato tramite il tuo link di contatto prima del
 suo primo spostamento. Anche i contatti di prima ne ricevono una tutta loro a turno, pochi alla volta, in silenzio, e
-anche un loro Erevos di prima la prende. Queste code si leggono senza token, così il token, che nomina il tuo telefono,
+anche un loro {=Erevos} di prima la prende. Queste code si leggono senza token, così il token, che nomina il tuo telefono,
 non le collega tra loro; tramite Tor, otto alla volta, ogni gruppo di otto su circuiti tutti suoi. Vengono comunque
 create ed eliminate con il token, quindi un server che tiene dei log può collegarle in quel momento. Le chat nascoste e
 i computer collegati tengono per ora una coda per tutti. La web app non ha Tor, quindi mentre è aperta aspetta su tutte
@@ -1513,7 +1513,7 @@ nella riga della schermata principale e in una citazione (lì come ▒▒▒).
 - **Foto da vedere una volta:** sotto **+**, **Foto da vedere una volta** invia una foto che non appare mai in chat,
   nelle chat con i contatti e nei gruppi. **Fotocamera, da vedere una volta** ne invia allo stesso modo una che scatti
   sul momento. Chi la riceve la tocca e la vede una volta, da sola, senza screenshot dove il telefono lo consente;
-  quando si chiude, Erevos la elimina dal suo telefono, e la chat dice **Foto vista una volta**. Non si può inoltrare{~,
+  quando si chiude, {=Erevos} la elimina dal suo telefono, e la chat dice **Foto vista una volta**. Non si può inoltrare{~,
   salvare o mettere nella Raccolta| o salvare}, e il tuo telefono la elimina appena è arrivata. Nulla ferma una fotocamera puntata
   sullo schermo, e un Erevos precedente la mostra come foto nascosta.
 
@@ -1708,7 +1708,7 @@ sticker):
   telefono che riduce le animazioni attiva, restano fermi. Le parole appaiono nella lingua dell’app.
 - **Colpetto:** invia lo sticker della campanella come colpetto, cifrato end-to-end come ogni messaggio. Sotto, la chat
   dice **Hai dato un colpetto a NOME** o **NOME ti ha dato un colpetto**, e il suo telefono vibra due volte all’arrivo
-  mentre Erevos è in vista, a meno che la chat sia silenziata. Al massimo uno ogni 10 secondi. Un Erevos di prima mostra
+  mentre {=Erevos} è in vista, a meno che la chat sia silenziata. Al massimo uno ogni 10 secondi. Un Erevos di prima mostra
   la campanella.
 - **Come immagine:** in una chat di un’altra rete che accetta solo immagini, uno sticker integrato parte invece come la
   sua immagine: 512 per 512 con sfondo trasparente, disegnata sul tuo telefono o computer dalle stesse forme, ferma, con
@@ -2049,13 +2049,13 @@ solo l’admin aggiunge o rimuove membri.
 - **I membri a colpo d’occhio:** un membro che è tuo contatto, e condivide quando era aperto l’ultima volta, mostra un
   punto pieno e **Online**, o uno vuoto e quando c’era l’ultima volta.
 - **Chi invia foto e video:** l’admin sceglie **Tutti i membri** o **Solo l’amministratore** nell’elenco dei membri.
-  I telefoni con un Erevos di prima non lo seguono: le foto e i video che inviano comunque non vengono mostrati agli
+  I telefoni con un {=Erevos} di prima non lo seguono: le foto e i video che inviano comunque non vengono mostrati agli
   altri. **Chi aggiunge membri** è sempre l’admin, per il motivo sotto **Un solo admin**.
 - **Notifiche:** **Tutto**, **Solo quando mi menzionano** (un messaggio che ti menziona con @) o **Silenzia** (niente,
   nemmeno quello). Le chiamate squillano comunque. Solo su questo telefono.
 - **Chiamate di gruppo:** la cornetta verde in cima al gruppo avvia una chiamata vocale al suo interno, e la
   videocamera blu accanto una videochiamata (anche **Videochiamata** sotto **⋯**). Mentre ne è in corso una, appare solo
-  il suo pulsante, per unirsi. Squilla sui telefoni dei membri dove Erevos è aperto, e chi risponde ne fa parte. Una
+  il suo pulsante, per unirsi. Squilla sui telefoni dei membri dove {=Erevos} è aperto, e chi risponde ne fa parte. Una
   chiamata in corso appare in cima al gruppo, per unirsi più tardi. Fino a otto persone: ogni telefono si collega a
   ciascuno degli altri, tramite il server per le chiamate, così nessun telefono vede l’indirizzo IP di un altro; senza
   un server per le chiamate, solo sulla stessa rete Wi-Fi. Crittografata end-to-end tra ogni coppia di telefoni, con le
@@ -2080,7 +2080,7 @@ solo l’admin aggiunge o rimuove membri.
   messaggio, e un sondaggio mostra chi ha scelto cosa. Un messaggio fissato lo è per tutti, e qualsiasi membro può usare
   **Non fissare più**. **Modifica** dà alle tue parole parole nuove per ogni membro, fino a un giorno dopo l’invio,
   segnate **Modificato**. **Elimina** chiede **Questo telefono** o, per un tuo messaggio, **Per tutti**:
-  anche l’Erevos dei membri lo elimina, e una tua foto, un tuo file o un tuo messaggio vocale lascia subito il tuo server
+  anche l’{=Erevos} dei membri lo elimina, e una tua foto, un tuo file o un tuo messaggio vocale lascia subito il tuo server
   invece che dopo 14 giorni. Anche qui **+** ha **Sticker**, **Posizione** e **Sondaggio**. I link sono sottolineati e
   prima di aprirli viene chiesto, e le **Anteprime dei link**, se attive, partono con i tuoi. Nel pannello dei membri, o
   nella schermata di un gruppo pubblico, **Cerca in questa chat** cerca tra i messaggi del gruppo ed **Esporta chat**
@@ -2134,7 +2134,7 @@ come in qualsiasi gruppo, e nessun server sa chi ne fa parte.
   potrà più far entrare nessuno, anche se il gruppo continua per chi ne fa parte.
 - **Chiudi il gruppo** rimuove tutti i membri. **Lascia il gruppo** di un membro chiede al tuo telefono di rimuoverlo.
 - **Un gruppo usa e getta,** per un’occasione: prima di crearlo, in **Finisce**, scegli **Dopo un giorno**, **Dopo 3
-  giorni** o **Dopo 7 giorni**. Quando il suo tempo finisce, l’Erevos di ogni membro lo elimina, ciascuno secondo
+  giorni** o **Dopo 7 giorni**. Quando il suo tempo finisce, l’{=Erevos} di ogni membro lo elimina, ciascuno secondo
   l’orologio del proprio telefono, con i suoi messaggi, foto e file, la prossima volta che è aperto, e il suo link
   smette di funzionare. Quando finisce si decide alla creazione del gruppo e non cambia mai. La schermata del gruppo
   stesso dice quando finisce. Un membro con un {=Erevos} più vecchio lo tiene, e fino ad allora chiunque può averne
@@ -2156,7 +2156,7 @@ nessuno di nuovo: cedilo prima di cambiare telefono.
 - **Ogni membro vede di ogni membro** il nome scelto, una chiave creata solo per questo gruppo, l’indirizzo del suo
   server e l’ID mittente della sua coda. La chiave non dice niente di chi è nelle sue chat, né di quali altri gruppi fa
   parte. La coda è una su cui leggono solo i suoi gruppi pubblici, non quella del suo link di contatto, la stessa in
-  ciascuno dei suoi gruppi pubblici (un Erevos precedente alla 2.0.0 indica quella del suo link di contatto).
+  ciascuno dei suoi gruppi pubblici (un {=Erevos} precedente alla 2.0.0 indica quella del suo link di contatto).
 - **I nomi sono scelti, non verificati:** chiunque può chiamarsi come vuole. L’inizio della chiave di ogni membro
   appare accanto al nome, e il proprietario e gli admin sono segnalati.
 - **Qualsiasi cosa venga detta può essere copiata** da chiunque nel gruppo: la crittografia end-to-end tiene fuori i
@@ -3402,7 +3402,7 @@ nulla.
   telefono apre. Un indirizzo geo:, o un link di OpenStreetMap, Google Maps, Apple Maps o Waze, in un SMS che arriva si
   vede come un luogo, da aprire nell’app delle mappe; un link breve resta un link, perché andrebbe scaricato per
   conoscere il luogo.
-- **Reazioni da un iPhone o da Google Messages:** quando qualcuno senza Erevos reagisce a un tuo SMS, il suo
+- **Reazioni da un iPhone o da Google Messages:** quando qualcuno senza {=Erevos} reagisce a un tuo SMS, il suo
   telefono la invia come parole, Liked “Ci vediamo alle 8” o Reacted 😂 to “Ci vediamo alle 8”: la conversazione la
   mostra come 👍 o 😂 sotto il messaggio nominato, l’ultimo con quelle parole, e non come un messaggio a parte; una
   ritirata (Removed a like from …) scompare. Per ora si leggono solo quelle scritte in inglese; una il cui messaggio
@@ -3797,7 +3797,7 @@ blocco di Erevos: con una password, appena l’hai inserita.
   telefono legge come contatto da aggiungere: il suo nome, i numeri, le email, gli indirizzi e la nota, senza la foto
   (una nota lunga o molti indirizzi vengono esclusi per farlo stare). Chiunque lo veda può leggerlo. **Leggi il codice
   QR di un contatto** nel menu ne legge uno da una foto che scatti o scegli, qui sul telefono, e inizia con esso un
-  nuovo contatto, salvato solo quando lo salvi. Il codice QR Erevos di qualcuno ne inizia uno con il suo ID {=Erevos}.
+  nuovo contatto, salvato solo quando lo salvi. Il codice QR {=Erevos} di qualcuno ne inizia uno con il suo ID {=Erevos}.
 - **Duplicati:** **Trova duplicati** nel menu elenca i contatti che sembrano la stessa persona salvata due volte: lo
   stesso nome (le sue parole in qualsiasi ordine), numero o email. **Unisci** tiene il più completo, con ogni numero,
   email e indirizzo degli altri, le loro note, e la loro foto, suoneria, stella e gruppi quando non li ha, ed elimina
@@ -4412,7 +4412,7 @@ all’avvio successivo. Anche un backup fatto a mano lo chiude.
   {=Erevos} è più vecchio, chiedigli di nuovo il suo link
   di contatto. Prima che una chat ripristinata scriva di nuovo, le sue conversazioni saltano oltre le chiavi che
   potrebbero aver usato dopo il backup, così nessuna chiave sigilla mai due messaggi: una usata due volte permetterebbe
-  a chi ha conservato entrambi i pacchetti di leggerli insieme. In un gruppo, un membro ripristinato chiede all’Erevos
+  a chi ha conservato entrambi i pacchetti di leggerli insieme. In un gruppo, un membro ripristinato chiede all’{=Erevos}
   dell’amministratore di rimetterlo dentro, cosa che funziona finché il gruppo è andato avanti solo di poco; altrimenti
   chiedi di essere aggiunto di nuovo.
 - [+] **Matrix, XMPP e Nostr:** gli account di ogni spazio e delle sue chat nascoste sono nel backup. Una chiave **Nostr**
@@ -4761,7 +4761,7 @@ Poi:
 3. Elimina tu stesso il file esportato dal telefono: Erevos conserva una sua copia sigillata, ma il file che hai
    salvato non è sigillato.
 
-Per continuare la conversazione in Erevos, anche l’altra persona ha bisogno di Erevos:
+Per continuare la conversazione in Erevos, anche l’altra persona ha bisogno di {=Erevos}:
 
 1. Con **Aggiungi un contatto**, aggiungila come contatto tramite il server, come in [Chat tramite un server](#relay).
 2. Apri la chat importata, tocca **Continua in Erevos** e sceglila.
@@ -4832,9 +4832,9 @@ a lei, crittografati end-to-end tramite il tuo server, e la chat dice che l’ha
 - **A che punto è** si vede sotto la tua riga nella chat, **Condivisione, 40%**. Toccala per **Interrompi la
   condivisione**: quello che aspetta sul server viene tolto, e il suo {=Erevos} elimina quello che è arrivato. Se quella
   persona elimina le chat, si ferma allo stesso modo.
-- **Da un server da cui il loro Erevos non prende da solo**, le chat aspettano dalla loro parte un tocco sulla loro riga;
+- **Da un server da cui il loro {=Erevos} non prende da solo**, le chat aspettano dalla loro parte un tocco sulla loro riga;
   poi dice a che punto sono, **In arrivo, 40%**, e la tua riga dice **Condivisione · il suo telefono lo sta ricevendo**. Se non è stato possibile prenderle, lo dicono entrambi i telefoni e il loro vibra due volte: lo toccano
-  per riprovare. Prenderle da lì senza Tor mostra a quel server il loro indirizzo internet, ed Erevos lo dice prima.
+  per riprovare. Prenderle da lì senza Tor mostra a quel server il loro indirizzo internet, ed {=Erevos} lo dice prima.
 - **Un Erevos precedente** riceve invece un file, **Chat da Telegram.json**, con dentro i messaggi come testo, e nessuna
   delle foto e dei file.
 
@@ -5000,13 +5000,13 @@ collegato ha chiavi sue, che il telefono firma in un elenco dei dispositivi dell
 contatti con questa versione scrivono allora anche a ogni dispositivo, crittografato end-to-end, così riceve i loro
 messaggi anche a telefono spento; per quelli con versioni più vecchie il telefono passa al computer quello che arriva,
 e sigilla per loro quello che scrive il computer. I contatti vedono lo stesso account e lo stesso codice di sicurezza,
-qualunque versione di Erevos abbiano.
+qualunque versione di {=Erevos} abbiano.
 
 **Perché:** ogni dispositivo ha chiavi sue, mai una copia di quelle dell’account: Erevos non ha un server che possa
 escludere un dispositivo perso, quindi un dispositivo non è mai più di una voce in un elenco che il telefono firma, e
 scollegarlo basta. L’elenco ha sempre quattro posti, e quelli che nessun dispositivo occupa contengono chiavi create per
 niente, così i contatti non possono capire quanti dispositivi hai. E con il telefono come account, i contatti con
-qualsiasi Erevos più vecchio ti raggiungono come prima.
+qualsiasi {=Erevos} più vecchio ti raggiungono come prima.
 
 Per collegare un computer:
 
@@ -5472,7 +5472,7 @@ l’altro sull’hotspot di questo: attiva prima l’hotspot nelle impostazioni 
 1. **Sul telefono che lo dà:** tocca **Avvia**. Compare un codice QR, con la dimensione del pacchetto, e sotto gli
    indirizzi da scrivere invece in un browser.
 2. **Su un telefono senza {=Erevos}:** inquadra il codice con la sua fotocamera. Il suo browser apre una pagina, servita
-   dal telefono che lo dà, con **Scarica {=Erevos}**: scaricalo e apri il file, e Android lo installa. La prima volta,
+   dal telefono che lo dà, con **Scarica Erevos**: scaricalo e apri il file, e Android lo installa. La prima volta,
    Android chiede di consentire l’installazione di app da quel browser. La pagina mostra lo SHA-256 del pacchetto e
    quello del suo certificato: devono essere quelli che il telefono che lo dà mostra in **Da confrontare**.
 3. **Su un telefono con un {=Erevos} più vecchio:** apri invece **Impostazioni** → **Generali** → **Aggiornamenti** →
@@ -5537,7 +5537,7 @@ Erevos dice chiaramente che cosa protegge e che cosa non protegge, ancora.
 | **Contatti salvati solo in Erevos** | Sigillati con la chiave dello spazio, o con quella delle chat nascoste per i loro, in un unico file per tutti gli spazi la cui dimensione mostra più o meno quanti sono in tutto, non di chi sono; le loro foto ognuna in un file a sé. Mai nei contatti di Android. Un file .vcf salvato da questi, anche quelli delle chat nascoste, è fuori da Erevos, non crittografato. Le chiamate{~ e gli SMS} verso di loro passano dal telefono, e appaiono nel suo registro chiamate{~ e nei suoi SMS}. | |
 [~] | **Chiamate telefoniche** | Normali chiamate telefoniche: le trasporta l’operatore telefonico, che può ascoltarle, come con ogni app Telefono. Android conserva la cronologia delle chiamate, non sigillata da Erevos, come per ogni app Telefono; Erevos la legge, insieme ai preferiti, per mostrarli, ne elimina solo le chiamate che elimini tu, e non ne conserva una copia. La SIM scelta per ogni numero è sigillata nello spazio; le risposte rapide, e quello che è bloccato (solo prefissi, id dei gruppi e orari, uguali per ogni spazio), sono conservati sul telefono, non sigillati. | |
 | **Chat importate** | Sigillate nello spazio in cui sono state portate, anche le loro foto e i loro file, ognuno nei suoi pezzi come il file di una chat. La dimensione del file, e quanti pezzi ci sono, dicono più o meno quanto è stato importato, non dove. | Foto e file di Viber, e file oltre 4 GB. |
-| **Cronologia dei messaggi** | Conservata sul telefono, sigillata nel suo spazio, senza limiti, in pagine della stessa dimensione mescolate per tutti gli spazi. Si vede solo quanto occupa tutto insieme, non a quale spazio appartiene. L’eliminazione su entrambi i telefoni, e i messaggi effimeri, dipendono dall’Erevos dell’altro telefono. | |
+| **Cronologia dei messaggi** | Conservata sul telefono, sigillata nel suo spazio, senza limiti, in pagine della stessa dimensione mescolate per tutti gli spazi. Si vede solo quanto occupa tutto insieme, non a quale spazio appartiene. L’eliminazione su entrambi i telefoni, e i messaggi effimeri, dipendono dall’{=Erevos} dell’altro telefono. | |
 | **Messaggi da vicino** | Si aprono solo nello spazio che ha il contatto. Uno per un altro spazio aspetta in memoria, al massimo sei ore, finché quello spazio non si apre. Uno per le chat nascoste si apre solo mentre sono aperte, o ricevono da chiuse, e lo spazio non sa mai che uno dei loro contatti è vicino. | |
 | **Messaggi vocali** | Crittografati end-to-end tramite il server o da vicino, in pezzi: il server, o chi ascolta da vicino, può capire più o meno quanto dura ognuno. Ogni suono è sigillato in un file a sé; quanti file ci sono, e le loro dimensioni, mostrano più o meno quanti ne sono conservati, non in quale spazio. Dissigillati nella cache solo durante la riproduzione. | File audio tutti della stessa dimensione. |
 | **Foto e file** | Crittografati end-to-end, tramite l’archivio di file del server, in pezzi della stessa dimensione: il server vede quanti e quando, quindi più o meno quanto sono grandi. Il tuo server vede il tuo indirizzo, come per i messaggi; il contatto li prende tramite il suo server. Le foto perdono luogo, telefono e ora, a meno che non vengano inviate come file; un file conserva quello che dice al suo interno. Sigillati sul telefono nei loro pezzi, mostrati dalla memoria. Le copie salvate sono fuori da Erevos. I backup li contengono, sigillati con la password del backup, in file a parte. | |
