@@ -116,6 +116,7 @@ import { loadE2EData } from '../lock/e2e-data';
 import { Logo } from '../lock/gate';
 import { searchHidden, searchOpens } from '../lock/hidden';
 import { filtersClosed, focusInside, searchEmpty, searchKept, SEARCH_CLOSES_AFTER_MS } from '../lib/home-search';
+import { whenOwnPageCovers } from '../lib/home-search-plus';
 import { History, type Message } from '../lock/history';
 import { loadInboxCache, saveInboxCache } from '../lock/inbox-cache';
 import { currentSpace } from '../lock/keys';
@@ -276,6 +277,18 @@ function Home() {
         }, SEARCH_CLOSES_AFTER_MS);
       };
     }, []),
+  );
+  // Erevos+: Messenger in its case and Facebook open on a page of their own, no screen of these, so
+  // the home screen keeps the focus under it: its search closes the same way once such a page
+  // covers it (lib/home-search-plus.ts); with no search open nothing changes.
+  useEffect(
+    () =>
+      whenOwnPageCovers(() => {
+        setQuery('');
+        setFindFilter((was) => filtersClosed(was, filtered(was)));
+        setSearchOpen(false);
+      }),
+    [],
   );
   // Whether its field has the keyboard now, and what is in it, for when it loses it.
   const searchField = useRef(false);

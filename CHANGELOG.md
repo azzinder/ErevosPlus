@@ -37,6 +37,11 @@ and 0.1.15 never came out.
   not while you choose from its own filters. On a computer, with the chat beside the list, it stays, as the list
   is still in view. As Erevos locks it closes too, and what was typed in it is let go, so nothing typed there
   shows again after the password; the PIN asked by **New chat** held down goes the same way.
+- **The search on home closes after Messenger in its case too** (Erevos+, #225): a chat of Messenger in its
+  case, and Facebook, open on a page of their own, which is not one of the home screen's own screens, so the
+  search stayed open behind it. Now it closes once such a page covers Erevos+, the same way; where Android stops
+  the app under the page (receiving in the background turned off), it closes as you come back from it. Not tried
+  on a phone yet.
 - **«Never without the VPN» waits for a VPN** (#226): on the VPN screen, with no VPN added, **Never without the
   VPN** and **Home devices outside the VPN** now show off, paler, and say that they are yours once a VPN is added.
   Before, **Never without the VPN** showed on with no VPN at all, and turning it off then was forgotten as soon as
