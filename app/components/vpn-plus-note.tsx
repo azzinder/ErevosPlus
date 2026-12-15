@@ -27,3 +27,20 @@ export function VpnPlusNote() {
     </Text>
   );
 }
+
+/** Erevos+'s networks besides its own chats: the VPN carries them too, and none is post-quantum as they are. */
+export const QUANTUM_NETWORKS: readonly Module[] = ['telegram', 'signal', 'session', 'messenger', 'matrix', 'xmpp', 'nostr'];
+
+/**
+ * Erevos+: said under the VPN page's line on post-quantum (app/vpn.tsx, #228), while one of the other
+ * networks is on, as «in chats» there would read as all of them. Only Erevos's own chats and small groups
+ * are; on Signal its chats with one person (PQXDH and SPQR, libsignal v0.108.2), not its groups or calls.
+ */
+export function VpnPlusQuantum() {
+  if (!QUANTUM_NETWORKS.some((m) => moduleOn(m))) return null;
+  return (
+    <Text variant="caption" tone="muted">
+      {t('Only Erevos\'s own chats and small groups are post-quantum. Telegram, Session, Messenger, Matrix, XMPP and Nostr encrypt in their own way, which is not post-quantum; on Signal, only chats with one person are.')}
+    </Text>
+  );
+}

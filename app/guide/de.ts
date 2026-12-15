@@ -2482,6 +2482,7 @@ ist aus, solange du es nicht einrichtest.
   später gebauten Quantencomputer öffnen, bis zu dem, was Erevos darin sendet; das ist eigens verschlüsselt, in Chats
   und kleinen Gruppen Post-Quanten-sicher. Eine Datei mit **PresharedKey** mischt diesen Schlüssel mit ein, und der
   Bildschirm sagt, was du hast.
+- [+] **In Erevos+** sind nur seine eigenen Chats und kleinen Gruppen Post-Quanten-sicher. Telegram, Session, Messenger, Matrix, XMPP und Nostr verschlüsseln auf ihre eigene Weise, die nicht Post-Quanten-sicher ist; bei Signal sind es nur Chats mit einer Person.
 - **Auf einem Computer** nimmt die Desktop-App einen SOCKS5- oder HTTPS-Proxy, noch keine WireGuard-Datei, und dort
   geht nie etwas an einem Proxy vorbei, der nicht antwortet. **In einem Browser** kann Erevos kein VPN für sich
   einrichten: Nutze die Browser-Erweiterung deines VPN-Anbieters, die dasselbe nur für den Browser tut.

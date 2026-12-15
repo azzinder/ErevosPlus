@@ -9,7 +9,7 @@ import { Button, Card, Chip, Field, Input, Page, Row, SectionTitle, Text, Toggle
 import { confirm } from '../lib/alert';
 import { canTor } from '../lib/core';
 import { mark, t } from '../lib/i18n';
-import { VpnPlusNote } from '../components/vpn-plus-note';
+import { VpnPlusNote, VpnPlusQuantum } from '../components/vpn-plus-note';
 import { pickFile, TooLargeError } from '../lib/pick-file';
 import { readQrPhoto } from '../lib/read-qr';
 import { callRelay, onTorWay, torOff } from '../lib/relay';
@@ -512,6 +512,7 @@ export default function VpnScreen() {
                 : t('The tunnel to your provider is not post-quantum: someone who records it now could open it with a quantum computer built later, down to what Erevos sends inside, which is encrypted on its own, post-quantum in chats and small groups.')}
             </Text>
           ) : null}
+          {read && typeof read === 'object' ? <VpnPlusQuantum /> : null}
         </Card>
       ) : null}
 

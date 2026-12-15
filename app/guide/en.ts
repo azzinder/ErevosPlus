@@ -2172,6 +2172,7 @@ whole app: every space, and its hidden chats, go the same way. It is off unless 
 - **Post-quantum:** WireGuard's own keys are not: someone who records the tunnel now could open it with a quantum
   computer built later, down to what Erevos sends inside, which is encrypted on its own, post-quantum in chats and
   small groups. A file with a **PresharedKey** mixes that key in too, and the screen says which you have.
+- [+] **In Erevos+** only its own chats and small groups are post-quantum. Telegram, Session, Messenger, Matrix, XMPP and Nostr encrypt in their own way, which is not post-quantum; on Signal, only chats with one person are.
 - **On a computer** the desktop app takes a SOCKS5 or HTTPS proxy, not a WireGuard file yet, and there nothing ever
   goes around a proxy that does not answer. **In a browser** Erevos cannot set a VPN for itself: use your VPN
   provider's browser extension, which does the same for the browser alone.

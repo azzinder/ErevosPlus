@@ -69,7 +69,7 @@ test('#218 the VPN page says so while one of them is on', () => {
   // On a computer it says what a proxy there carries.
   assert.ok(note.includes(`SHELL === 'electron'\n        ? t('${MORE[3]}')`));
   const page = read('app/vpn.tsx');
-  assert.match(page, /import \{ VpnPlusNote \} from '\.\.\/components\/vpn-plus-note';/);
+  assert.match(page, /import \{ VpnPlusNote, VpnPlusQuantum \} from '\.\.\/components\/vpn-plus-note';/);
   const card = page.slice(page.indexOf("t('What goes through the VPN')"), page.indexOf("t('Phones nearby, your own devices"));
   assert.match(card, /<VpnPlusNote \/>/);
   for (const lang of LANGS) {

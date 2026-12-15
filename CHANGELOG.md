@@ -14,6 +14,10 @@ and 0.1.15 never came out.
 
 - **VPN of the app** (#228): the screen says whether the WireGuard tunnel is post-quantum: WireGuard's own keys
   are not, and a file with a PresharedKey mixes that key in too. What Erevos sends inside stays encrypted on its own.
+- **What is post-quantum in Erevos+** (Erevos+, #228): the VPN screen, while one of the other networks is on,
+  and the guide say that only Erevos+'s own chats and small groups are post-quantum: Telegram, Session, Messenger,
+  Matrix, XMPP and Nostr encrypt in their own way, which is not, and on Signal only chats with one person are.
+  Before, the VPN screen's «post-quantum in chats» could be read as all of them. Not yet tried on a phone.
 - **Post-quantum groups** (#228): a new group of up to 15 members is post-quantum, so not even a quantum
   computer built later will open what was written in it, and says so in the chat. A group you are already in
   becomes post-quantum on its own once every member's app can, within a week, and says so too; meanwhile it

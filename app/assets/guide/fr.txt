@@ -2451,6 +2451,7 @@ chemin. Il est désactivé tant que tu ne le règles pas.
   l’ouvrir avec un ordinateur quantique construit plus tard, jusqu’à ce qu’Erevos envoie dedans, chiffré à part, de
   façon post-quantique dans les discussions et les petits groupes. Un fichier avec une **PresharedKey** y mêle aussi
   cette clé, et l’écran dit ce que tu as.
+- [+] **Dans Erevos+**, seules ses propres discussions et ses petits groupes sont post-quantiques. Telegram, Session, Messenger, Matrix, XMPP et Nostr chiffrent à leur manière, qui n’est pas post-quantique ; sur Signal, seules les discussions avec une personne le sont.
 - **Sur un ordinateur**, l’application de bureau prend un proxy SOCKS5 ou HTTPS, pas encore de fichier WireGuard, et
   là rien ne contourne jamais un proxy qui ne répond pas. **Dans un navigateur**, Erevos ne peut pas se donner un
   VPN : utilise l’extension de navigateur de ton fournisseur de VPN, qui fait la même chose pour le navigateur seul.

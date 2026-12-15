@@ -2340,6 +2340,7 @@ la configures.
   ordenador cuántico construido más adelante, hasta lo que Erevos envía dentro, que va cifrado por su cuenta, de forma
   poscuántica en chats y grupos pequeños. Un archivo con **PresharedKey** mezcla también esa clave, y la pantalla dice
   cuál tienes.
+- [+] **En Erevos+** solo sus propios chats y grupos pequeños son poscuánticos. Telegram, Session, Messenger, Matrix, XMPP y Nostr cifran a su manera, que no es poscuántica; en Signal, solo lo son los chats con una persona.
 - **En un ordenador** la aplicación de escritorio acepta un proxy SOCKS5 o HTTPS, todavía no un archivo WireGuard, y
   ahí nada rodea nunca un proxy que no responde. **En un navegador** Erevos no puede ponerse una VPN a sí mismo: usa
   la extensión de navegador de tu proveedor de VPN, que hace lo mismo solo para el navegador.

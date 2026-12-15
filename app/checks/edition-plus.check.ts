@@ -12,6 +12,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { guideNamed } from '../lib/edition';
+import { editionSource } from '../lib/guide';
 import { KEEPS_EREVOS } from '../lib/edition-keeps';
 import { setLang, tFor } from '../lib/i18n';
 
@@ -62,5 +63,45 @@ test('the guide says the same of their Erevos, in every language (#227)', () => 
     const said = guideNamed(line, 'plus');
     assert.doesNotMatch(said, /Erevos\+|\{=/, lang);
     assert.equal(said.match(/Erevos/g)?.length, 3, lang);
+  }
+});
+
+// The VPN page and the guide say what is post-quantum in Erevos+ (#228): Erevos's own line there
+// says «in chats», which in Erevos+ would read as the other networks' chats too.
+const QUANTUM = "Only Erevos's own chats and small groups are post-quantum. Telegram, Session, Messenger, Matrix, XMPP and Nostr encrypt in their own way, which is not post-quantum; on Signal, only chats with one person are.";
+
+test('the VPN page says only its own chats are post-quantum, in Erevos+\'s name (#228)', async () => {
+  const note = read('components/vpn-plus-note.tsx');
+  assert.ok(note.includes(QUANTUM.replace(/'/g, "\\'")));
+  assert.match(read('app/vpn.tsx'), /<VpnPlusQuantum \/>/);
+  const flags = globalThis as { __EREVOS_PLAIN_NAMES__?: boolean };
+  const was = flags.__EREVOS_PLAIN_NAMES__;
+  try {
+    flags.__EREVOS_PLAIN_NAMES__ = false;
+    for (const lang of ['en', 'de', 'el', 'es', 'fr', 'it', 'pt', 'sh'] as const) {
+      await setLang(lang);
+      const said = tFor('plus', QUANTUM);
+      if (lang !== 'en') assert.notEqual(said, QUANTUM, `${lang}: not translated`);
+      assert.match(said, /Erevos\+/, lang);
+      assert.ok(said.includes('Telegram, Session, Messenger, Matrix, XMPP') && said.includes('Signal'), lang);
+    }
+  } finally {
+    flags.__EREVOS_PLAIN_NAMES__ = was;
+    await setLang('en');
+  }
+});
+
+test('the guide says it too, in Erevos+ only, in every language (#228)', () => {
+  for (const lang of ['de', 'el', 'en', 'es', 'fr', 'it', 'pt', 'sh'] as const) {
+    const source = read(`guide/${lang}.ts`);
+    const lines = source.split('\n').filter((line) => line.startsWith('- [+] ') && line.includes('Telegram, Session, Messenger, Matrix, XMPP'));
+    assert.equal(lines.length, 1, lang);
+    // Right after Erevos's own line on post-quantum, which ends with the PresharedKey.
+    const all = source.split('\n');
+    const at = all.indexOf(lines[0]);
+    assert.ok(all.slice(Math.max(0, at - 3), at).some((line) => line.includes('PresharedKey')), lang);
+    assert.ok(editionSource(source, 'plus').includes(lines[0].slice('- [+] '.length)), lang);
+    assert.ok(!editionSource(source, 'erevos').includes('Telegram, Session, Messenger, Matrix, XMPP'), lang);
+    assert.ok(!editionSource(source, 'lite').includes('Telegram, Session, Messenger, Matrix, XMPP'), lang);
   }
 });

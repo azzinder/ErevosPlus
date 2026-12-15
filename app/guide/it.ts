@@ -2349,6 +2349,7 @@ imposti.
   computer quantistico costruito in futuro, fino a ciò che Erevos invia dentro, cifrato a parte, in modo
   post-quantistico nelle chat e nei gruppi piccoli. Un file con una **PresharedKey** mescola anche quella chiave, e lo
   schermo dice quale hai.
+- [+] **In Erevos+** sono post-quantistici solo le sue chat e i suoi gruppi piccoli. Telegram, Session, Messenger, Matrix, XMPP e Nostr cifrano a modo loro, in modo non post-quantistico; su Signal lo sono solo le chat con una persona.
 - **Su un computer** l’app accetta un proxy SOCKS5 o HTTPS, non ancora un file WireGuard, e lì nulla aggira mai un
   proxy che non risponde. **In un browser** Erevos non può impostare una VPN per sé: usa l’estensione per browser
   del tuo fornitore di VPN, che fa lo stesso solo per il browser.

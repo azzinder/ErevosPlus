@@ -2325,6 +2325,7 @@ enquanto você não a definir.
   computador quântico construído depois, até o que o Erevos envia lá dentro, que é criptografado à parte, de forma
   pós-quântica nas conversas e nos grupos pequenos. Um arquivo com **PresharedKey** mistura também essa chave, e a
   tela diz qual você tem.
+- [+] **No Erevos+** só as suas próprias conversas e grupos pequenos são pós-quânticos. Telegram, Session, Messenger, Matrix, XMPP e Nostr criptografam do seu próprio jeito, que não é pós-quântico; no Signal, só as conversas com uma pessoa são.
 - **Num computador** o app aceita um proxy SOCKS5 ou HTTPS, ainda não um arquivo WireGuard, e ali nada passa por
   fora de um proxy que não responde. **Num navegador** o Erevos não consegue definir uma VPN para si: use a extensão
   de navegador do seu provedor de VPN, que faz o mesmo só para o navegador.
