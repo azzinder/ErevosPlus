@@ -83,6 +83,11 @@ export const KEEPS_EREVOS: ReadonlySet<string> = new Set([
   "One link, for one person: their phone joins Erevos with it, typing nothing, and you are each other’s contacts at once. With no Erevos yet, it shows them where to get it.",
   "One link, for one person: their phone joins Erevos with it, typing nothing, and you are each other’s contacts at once. It opens only on a phone that has Erevos already.",
   "They scan it with their phone’s camera, with Erevos on it already: it gets ready by itself, with no server or codes to type, and you are each other’s contacts.",
+  "Yes · took a message {when} with Erevos closed",
+  "Their Erevos was last open {when}.",
+  "It last took one with Erevos closed {when}.",
+  "It has not been seen taking a message with Erevos closed yet.",
+  "Usually it is one of these: the phone is off or has no internet, Android stopped Erevos in the background, or they chose to appear offline, and then their phone does not say that messages came. They arrive as soon as it connects.",
 ]);
 
 // The app's words that speak both of this app and of the other person's or of what both editions
