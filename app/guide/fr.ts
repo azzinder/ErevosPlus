@@ -2452,6 +2452,10 @@ chemin. Il est désactivé tant que tu ne le règles pas.
   n’utilisent pas du tout internet.{+ Par le VPN passent aussi Telegram, Signal, Session et Messenger, et Facebook avec lui ; un de leurs comptes réglé pour passer par Tor passe par Tor, et Tor lui-même passe par le VPN. Les appels de Signal y passent aussi, par les seuls serveurs d’appels de Signal ; ceux de Telegram et de Session non : tant que le VPN est activé, ils demandent d’abord, chaque fois, s’il faut appeler ou répondre sans le VPN, car l’autre personne et le serveur d’appel voient alors ta vraie adresse. Avec **Jamais sans le VPN** activé il n’y a pas de tels appels, tandis que ceux de Signal par le VPN continuent ; et un appel déjà en cours quand le VPN s’active continue en dehors de lui. Sur un ordinateur ils ne prennent qu’un proxy SOCKS5, Messenger seulement un sur l’ordinateur même, et Session attend : sinon ils attendent au lieu de sortir directement, et il n’y a pas d’appels.}
 - **Appareils de la maison hors du VPN**, désactivé tant que tu ne l’actives pas, joint directement les adresses de ton
   réseau domestique : un serveur ou un disque à la maison, qu’un VPN ne peut en général pas joindre.
+- **Post-quantique :** les clés propres de WireGuard ne le sont pas : qui enregistre le tunnel maintenant pourrait
+  l’ouvrir avec un ordinateur quantique construit plus tard, jusqu’à ce qu’Erevos envoie dedans, chiffré à part, de
+  façon post-quantique dans les discussions et les petits groupes. Un fichier avec une **PresharedKey** y mêle aussi
+  cette clé, et l’écran dit ce que tu as.
 - **Sur un ordinateur**, l’application de bureau prend un proxy SOCKS5 ou HTTPS, pas encore de fichier WireGuard, et
   là rien ne contourne jamais un proxy qui ne répond pas. **Dans un navigateur**, Erevos ne peut pas se donner un
   VPN : utilise l’extension de navigateur de ton fournisseur de VPN, qui fait la même chose pour le navigateur seul.

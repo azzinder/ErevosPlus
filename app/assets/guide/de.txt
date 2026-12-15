@@ -2473,6 +2473,10 @@ ist aus, solange du es nicht einrichtest.
   gar nicht.{+ Durch das VPN gehen auch Telegram, Signal, Session und Messenger, mit ihm Facebook; ein Konto davon, das auf Tor gestellt ist, geht über Tor, und Tor selbst geht durch das VPN. Auch die Anrufe von Signal gehen hindurch, allein über die eigenen Anrufserver von Signal; die von Telegram und Session nicht: Solange das VPN an ist, fragen sie jedes Mal zuerst, ob du ohne das VPN anrufen oder annehmen willst, da die andere Person und der Anrufserver dann deine echte Adresse sehen. Mit **Nie ohne VPN** gibt es solche Anrufe nicht, während die von Signal durch das VPN weitergehen; und ein Anruf, der schon läuft, wenn das VPN angeht, geht außen herum weiter. Auf einem Computer nehmen sie nur einen SOCKS5-Proxy, Messenger nur einen auf dem Computer selbst, und Session wartet: sonst warten sie, statt direkt hinauszugehen, und es gibt keine Anrufe.}
 - **Geräte zu Hause außerhalb des VPN**, aus, solange du es nicht einschaltest, erreicht die Adressen deines Heimnetzes
   direkt: einen Server oder eine Festplatte zu Hause, die ein VPN meist nicht erreichen kann.
+- **Post-Quanten:** WireGuards eigene Schlüssel sind es nicht: Wer den Tunnel jetzt aufzeichnet, könnte ihn mit einem
+  später gebauten Quantencomputer öffnen, bis zu dem, was Erevos darin sendet; das ist eigens verschlüsselt, in Chats
+  und kleinen Gruppen Post-Quanten-sicher. Eine Datei mit **PresharedKey** mischt diesen Schlüssel mit ein, und der
+  Bildschirm sagt, was du hast.
 - **Auf einem Computer** nimmt die Desktop-App einen SOCKS5- oder HTTPS-Proxy, noch keine WireGuard-Datei, und dort
   geht nie etwas an einem Proxy vorbei, der nicht antwortet. **In einem Browser** kann Erevos kein VPN für sich
   einrichten: Nutze die Browser-Erweiterung deines VPN-Anbieters, die dasselbe nur für den Browser tut.
