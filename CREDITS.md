@@ -1478,7 +1478,7 @@ The Android app's Tor bridges are lyrebird, built from these modules (`transport
 
 ### Android libraries
 
-Libraries that Erevos's own Android code declares (`group:name`). React Native and Expo also bring Google's AndroidX libraries (Apache-2.0) when the Android app is built. React Native WebRTC brings the WebRTC library (BSD-3-Clause, built by Jitsi), and Expo Blur brings Dimezis BlurView (Apache-2.0). Nordic's DFU library brings Google's Gson (Apache-2.0). 18 libraries.
+Libraries that Erevos's own Android code declares (`group:name`). React Native and Expo also bring Google's AndroidX libraries (Apache-2.0) when the Android app is built. React Native WebRTC brings the WebRTC library (BSD-3-Clause, built by Jitsi), and Expo Blur brings Dimezis BlurView (Apache-2.0). Nordic's DFU library brings Google's Gson (Apache-2.0). 19 libraries.
 
 | Library | Version | Licence |
 | --- | --- | --- |
@@ -1498,7 +1498,8 @@ Libraries that Erevos's own Android code declares (`group:name`). React Native a
 | [com.googlecode.libphonenumber:libphonenumber](https://github.com/google/libphonenumber) | 9.0.43 | Apache-2.0 |
 | [no.nordicsemi.android:dfu](https://github.com/NordicSemiconductor/Android-DFU-Library) | 2.11.0 | BSD-3-Clause |
 | org.jetbrains.kotlinx:kotlinx-coroutines-android | 1.9.0 | see its source |
-| org.jitsi:webrtc | 155.+ | see its source |
+| [org.jitsi:webrtc](https://github.com/jitsi/webrtc) | 155.+ | BSD-3-Clause |
+| [org.jitsi:webrtc](https://github.com/jitsi/webrtc) | 155.0.1 | BSD-3-Clause |
 | org.sessionfoundation:libsession-util-android | 1.1.0-58-gc5c6c89 | see its source |
 
 <!-- generated:end -->

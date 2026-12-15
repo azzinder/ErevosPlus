@@ -7085,7 +7085,7 @@ golang.org/x/tools v0.49.0
 
 
 ==============================================================================
-Android libraries (18)
+Android libraries (19)
 ==============================================================================
 
 androidx.camera:camera-camera2 1.6.0
@@ -7167,8 +7167,14 @@ org.jetbrains.kotlinx:kotlinx-coroutines-android 1.9.0
   Text: see its source
 
 org.jitsi:webrtc 155.+
-  Licence: see its source
-  Text: see its source
+  Licence: BSD-3-Clause
+  Source: https://github.com/jitsi/webrtc
+  Text: BSD-3-Clause, standard text [33]
+
+org.jitsi:webrtc 155.0.1
+  Licence: BSD-3-Clause
+  Source: https://github.com/jitsi/webrtc
+  Text: BSD-3-Clause, standard text [33]
 
 org.sessionfoundation:libsession-util-android 1.1.0-58-gc5c6c89
   Licence: see its source
