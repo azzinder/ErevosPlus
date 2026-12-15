@@ -63,8 +63,9 @@ and 0.1.15 never came out.
   what you read stays where it is as earlier messages are read or new ones come. A quote tapped, a message found,
   a starred or pinned one, a day: you are taken straight to it, even far back. The arrows at the lower right go to
   the first message, to where you left off and to the last one, and the messages still rise as a staircase as the
-  chat opens. «Show earlier messages» is gone: nothing has to be asked for. The other chats (groups, SMS,
-  Matrix, XMPP, Nostr, notes) follow one by one.
+  chat opens. «Show earlier messages» is gone: nothing has to be asked for. A group's chat does all this too,
+  and a thread of it shown alone: what you write there takes you back to its end, as in a contact's chat. The
+  other chats (SMS, Matrix, XMPP, Nostr, notes) follow one by one.
 - **Smoother home list with all the services**: a chat's row is drawn again only when what it shows changes, and
   rows are made in small batches as the list moves. Before, every row on the list was drawn again each time any
   service changed something, and the list stuttered as it scrolled.
@@ -120,12 +121,18 @@ and 0.1.15 never came out.
   carry, so they are not used while it is on, and the automatic bridges try the other ways.
 - **Fingerprint and face open Erevos sooner** (#220): once the fingerprint or face is taken, the space opens without
   first waiting for a small note to be cleared, and a face no longer asks for a further tap to confirm it. The home
-  screen now waits behind the password screen, unseen and out of reach, rather than being made again each time:
-  once the password or fingerprint opens it, it shows at once; on a phone it stays drawn under the password
-  screen. Locking and opening no longer have it drawn again by themselves either: before, the whole home screen
-  with all its chats was drawn twice more for nothing, the second time right after the fingerprint. Not measured
-  on a phone yet: the log for testing now says how long each step of opening and of a fingerprint unlock took,
-  when the phone's prompt was asked for, and how many times the home screen was drawn after it.
+  screen now waits behind the password screen, unseen and out of reach, rather than being made again each time; on
+  a phone it stays drawn under the password screen. Locking and opening no longer have it drawn again by
+  themselves either. Measured on a phone since, in a test build: that took the wait after the finger from about
+  2.5 seconds to about 2.1, and the home screen's own drawing is not where the rest of it goes. So the password
+  screen now goes first, and what the space does as it shows again (it counts as shown, its names come back, what
+  the camera took comes in) starts once its screens are drawn. And the password field lets go of the keyboard
+  while the phone asks for the finger: the keyboard came up again as the phone's prompt closed, over a password
+  screen that asked for nothing more. Whether the home screen now shows at once is not measured yet. The log for
+  testing says how long each step of opening and of a fingerprint unlock took, when the phone's prompt was asked
+  for, when the password screen was gone, when Erevos could run nothing else and for how long, how many times the
+  home screen, its rows and the space's screens were drawn, and which of the space's own kept values were read
+  and how long that kept Erevos busy: numbers, and those values' fixed file names, never a hidden chat's.
 - **Calls through the VPN of the app**: on a phone, with the VPN on, a call now goes through it too, where before
   there were no calls at all: only through the call server, reached through the VPN, and never straight between
   the two phones, so the other side and the call server see the address of the VPN. A call may take a moment
@@ -229,6 +236,11 @@ and 0.1.15 never came out.
   was, and does the arrow, page, Space, Home and End keys itself: react-native-web turns over only the wheel). Jumps: near what shows, scrollToIndex; far, the list is drawn only up to a few rows after the target, so it
   is among the first rows laid out, and the rows after it are drawn as they are scrolled to. app/chat.tsx lost its
   own paging (threadShown, stretch, holdScroll, toEndBySelf, the places of each line); lib/thread-follow.ts is gone.
+  A group's chat (components/group-chat.tsx) uses it with lib/group-rows.ts (a message keyed by its tag, a note by
+  its time); components/group-messages.tsx goes to a message through the list's toKey, and lost its own places
+  (placedAt, yOf), following (follows, stay) and ScrollView. Rows asked for after the last drawn stay counted
+  while a scroll said before they came has the list's old height (lib/message-list.ts stillComes, FABLE! ν8):
+  before, such a scroll cleared them, and the rows after those were asked for at once.
 - Unheard queue: Contact.unheard is set when the relay took a message they read (sendSealed `took` →
   E2E.serverTook), cleared by their got/read, and said as `un` once UNHEARD_AFTER (30 min) old. The receiver acts
   only on one that came from a phone nearby (`near`), never through a server queue it reads, and only when its own
