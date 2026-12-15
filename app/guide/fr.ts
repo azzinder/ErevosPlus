@@ -1380,10 +1380,12 @@ Avec **Dire quand j’ouvre et ferme Erevos** activé (sous **Vu pour la derniè
 aussitôt à tes contacts, sans attendre un message : seulement ceux avec qui tu as parlé ces 30 derniers jours et qui
 montrent aussi leur propre heure, chacun après une attente aléatoire d’au plus une minute, au plus toutes les 15
 minutes, jamais une discussion qui apparaît hors ligne ni une demande de message. Quand Erevos se ferme, ou ses
-discussions cachées, ceux qui ont été prévenus pendant qu’il était ouvert apprennent aussitôt quand il s’est fermé, donc
+discussions cachées, ceux qui ont été prévenus pendant qu’il était ouvert, et ceux dont l’attente n’était pas finie, apprennent aussitôt quand il s’est fermé, donc
 leur **Vu pour la dernière fois** est cette heure-là. Le serveur voit alors quelque chose partir vers eux quand tu ouvres et
 fermes Erevos, il peut donc savoir quand tu le fais : éteins-le, et ton heure ne part qu’avec
 ce qui leur part de toute façon.
+
+Quand des messages à toi attendent sur le serveur depuis dix minutes sans ✓✓, la discussion le dit au-dessus de l’endroit où tu écris : **Son téléphone ne semble pas encore les avoir pris**, avec le moment de son dernier signe ; ✕ retire la ligne jusqu’à ce qu’un message plus récent de toi attende. Touche-la pour voir ce que sait ton téléphone : depuis quand le serveur les garde, quand son téléphone a dit pour la dernière fois qu’un message était arrivé ou a eu Erevos ouvert, et les raisons habituelles : le téléphone est éteint ou sans internet, Android a arrêté Erevos en arrière-plan, ou ce contact apparaît hors ligne, et alors son téléphone prend les messages sans le dire. Les détails de la discussion le disent aussi, sous **Son téléphone** : **Reçoit en arrière-plan** dit **Oui** dès qu’un de tes messages a reçu son ✓✓ alors que son Erevos était fermé, et **Non · dernier signe…** tant que les tiens attendent. Ton téléphone le déduit tout seul, à partir des ✓✓ qui arrivent de toute façon : rien de nouveau ne part vers ton contact ni vers le serveur. Avec **Vu pour la dernière fois** désactivé chez l’un de vous deux, la ligne dit seulement que tes messages attendent, sans aucune heure de son téléphone, et les détails disent que cela ne s’affiche pas. Une discussion qui apparaît hors ligne ne montre rien de tout cela. Seul le téléphone le sait : un appareil associé n’en montre rien.
 
 Pendant que tu écris à un contact qui apparaît en ligne, sa discussion montre **écrit…** sous ton nom pendant quelques
 secondes, et la tienne sous le sien quand il écrit. C’est dit toutes les quelques secondes au plus, seulement tant qu’il

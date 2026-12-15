@@ -1304,10 +1304,12 @@ Com **Avisar quando eu abrir e fechar o Erevos** ligado (em **Visto por último*
 também avisa seus contatos na hora, sem esperar uma mensagem: só aqueles com quem você conversou nos últimos 30 dias e
 que também mostram o próprio horário, cada um depois de uma espera aleatória de até um minuto, no máximo a cada 15
 minutos, nunca uma conversa que aparece offline nem uma solicitação de mensagem. Quando o Erevos fecha, ou as
-conversas ocultas dele, quem foi avisado enquanto estava aberto fica sabendo na hora quando fechou, então o **Visto por
+conversas ocultas dele, quem foi avisado enquanto estava aberto, e quem ainda esperava o aviso, fica sabendo na hora quando fechou, então o **Visto por
 último** dele é esse horário. O servidor então vê algo ir para eles quando você abre e fecha o Erevos, então pode saber
 quando você faz isso: desligue, e seu horário vai só com o que já vai para
 eles de qualquer forma.
+
+Quando mensagens suas esperam no servidor há dez minutos sem ✓✓, a conversa diz isso acima de onde você escreve: **O celular do contato parece ainda não ter recebido**, com quando ele deu o último sinal; ✕ tira a linha até que uma mensagem sua mais nova espere. Toque nela para ver o que o seu celular sabe: desde quando o servidor as guarda, quando o celular dele disse pela última vez que uma mensagem chegou ou esteve com o Erevos aberto, e os motivos de sempre: o celular está desligado ou sem internet, o Android parou o Erevos em segundo plano, ou este contato aparece offline, e então o celular dele busca as mensagens sem avisar. Os detalhes da conversa também dizem, em **O celular do contato**: **Recebe em segundo plano** diz **Sim** assim que uma mensagem sua recebe o ✓✓ com o Erevos dele fechado, e **Não · último sinal…** enquanto as suas esperam. Seu celular descobre isso sozinho, pelos ✓✓ que vêm de qualquer forma: nada de novo vai para o contato nem para o servidor. Com **Visto por último** desativado em um de vocês, a linha diz apenas que suas mensagens esperam, sem nenhum horário do celular do contato, e os detalhes dizem que não aparece. Uma conversa que aparece offline não mostra nada disso. Só o celular sabe disso: um dispositivo conectado não mostra nada disso.
 
 Enquanto você digita para um contato que aparece online, a conversa dele mostra **digitando…** abaixo do seu nome por
 alguns segundos, e a sua abaixo do nome dele quando ele digita. Isso é dito no máximo a cada poucos segundos, só

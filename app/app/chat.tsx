@@ -109,6 +109,7 @@ import { PlaceSheet } from '../components/place-sheet';
 import { CardSheet, saveCard } from '../components/card-share';
 import { ProtectionLabel } from '../components/protection-label';
 import { ClearOffline } from '../components/clear-offline';
+import { TakesDetails, TakesLine, TakesSheet } from '../components/phone-takes';
 import { SelectBar, selectAction, useSelection } from '../components/select-bar';
 import { PollSheet } from '../components/poll';
 import { SketchSheet } from '../components/sketch-sheet';
@@ -732,6 +733,11 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   const [pinAsk, setPinAsk] = useState<'on' | 'off' | null>(null);
   // Whether the chat's own notifications show (Chat details → Notifications).
   const [notifying, setNotifying] = useState(false);
+  // What the line «Their phone does not seem to have taken them yet» opens (#227, components/phone-takes.tsx).
+  const [takesOpen, setTakesOpen] = useState(false);
+  // The wait each contact's line was put away for (✕, components/phone-takes.tsx TakesLine): kept while this screen is.
+  const takesPut = useRef(new Map<string, number>());
+  const [, takesPutAgain] = useState(0);
   const lock = useLock();
   const [messages, setMessages] = useState<Message[]>([]);
   // A message passed on from an SMS conversation (lib/forward.ts) starts in the field.
@@ -2819,14 +2825,15 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   // hidden chats too, which have no relay then either.
   // As the space or these hidden chats stop showing, those told meanwhile that they were open hear
   // when they closed, at once, while the chats are still open (E2E.closeDue, lib/last-seen.ts).
-  const tellClosed = useRef<(since: number, at: number) => void>(() => undefined);
-  tellClosed.current = (since, at) => {
-    const due = e2e?.closeDue(since, at) ?? [];
+  // The log notes nothing of it: hidden chats opening over the space close it too (lib/receiver.ts tellOpenLater).
+  const tellClosed = useRef<(key: string, since: number, at: number) => void>(() => undefined);
+  tellClosed.current = (key, since, at) => {
+    const due = e2e?.closeDue(since, at, key) ?? [];
     if (due.length === 0) return;
     for (const identity of due) answers.current.add(`${CONTACT_PREFIX}${identity}`);
     void sendReceipts(relayTarget()).catch(() => undefined);
   };
-  useEffect(() => onShownEnded((_key, since, at) => tellClosed.current(since, at)), []);
+  useEffect(() => onShownEnded((key, since, at) => tellClosed.current(key, since, at)), []);
   const nostrLook = useRef(() => Promise.resolve());
   nostrLook.current = async () => {
     if (!e2e || !nostrReady()) return;
@@ -7058,6 +7065,9 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   const selectedTyping = !!selected && !selectedHidden && (typing[selected] ?? 0) > Date.now();
   // When they were last open, as they said, while they do not show online (lib/last-seen.ts).
   const selectedSeen = !!selectedIdentity && !!e2e && !selectedOnline ? e2e.lastSeen(selectedIdentity) : 0;
+  // What this phone knows of whether their phone takes this chat's messages (#227, lib/phone-takes.ts):
+  // none of a chat that appears offline, or of a message request.
+  const selectedTakes = selectedIdentity && e2e ? e2e.takesOf(selectedIdentity) : null;
   const subtitle = selectedContact
     ? selectedTyping
       ? t('typing…')
@@ -7587,6 +7597,16 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
               </Row>
             </View>
           ) : null}
+          {selectedTakes ? (
+            <>
+              <Text variant="overline" tone="muted" style={styles.groupTitle}>
+                {t('Their phone')}
+              </Text>
+              <View style={styles.group}>
+                <TakesDetails facts={selectedTakes} rule={<View style={styles.rule} />} online={selectedOnline} />
+              </View>
+            </>
+          ) : null}
           <Text variant="overline" tone="muted" style={styles.groupTitle}>
             {t('Chat')}
           </Text>
@@ -7735,7 +7755,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                 <DetailRow title={t('Say when I open and close Erevos')} checked={tellOpenOn} onPress={() => changeTellOpen(!tellOpenOn)} />
                 <Text variant="caption" tone="muted" style={styles.rowMore}>
                   {tellOpenOn
-                    ? t('As Erevos opens, the contacts you talked with in the last 30 days, who show their own time too, are told so at once, each after a random wait of up to a minute, at most every 15 minutes. As it closes, those told while it was open are told when it closed. The server sees that something goes to them then, so it can tell when you open and close Erevos.')
+                    ? t('As Erevos opens, the contacts you talked with in the last 30 days, who show their own time too, are told so at once, each after a random wait of up to a minute, at most every 15 minutes. As it closes, those told while it was open, and those whose wait had not ended yet, are told when it closed. The server sees that something goes to them then, so it can tell when you open and close Erevos.')
                     : t('Your time goes only with what goes to your contacts anyway: a message, a mark that theirs came or was read, or an answer while they have your chat open. The server learns nothing new.')}
                 </Text>
               </>
@@ -9279,6 +9299,18 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
         ) : null}
         {selectedContact && look.clear ? <ClearOffline /> : null}
         {selectedContact ? (
+          <TakesLine
+            facts={selectedTakes}
+            put={takesPut.current.get(selectedIdentity) ?? 0}
+            onPress={() => setTakesOpen(true)}
+            onClose={() => {
+              if (!selectedTakes) return;
+              takesPut.current.set(selectedIdentity, selectedTakes.unheard);
+              takesPutAgain((n) => n + 1);
+            }}
+          />
+        ) : null}
+        {selectedContact ? (
           <View style={styles.dock}>
             <DraftComposer
               draft={draft}
@@ -9534,6 +9566,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
           }}
           onClose={() => setDayPicking(false)}
         />
+        <TakesSheet visible={takesOpen && shown && !!selectedContact} onClose={() => setTakesOpen(false)} facts={selectedTakes} />
         <ChatNotifySheet
           visible={notifying && shown && !!selectedContact}
           onClose={() => setNotifying(false)}

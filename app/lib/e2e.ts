@@ -35,6 +35,7 @@ import { NOSTR_AGAIN_MS, NOSTR_AGAIN_MOST, NOSTR_BACKUP_MS, NOSTR_KEEP_MOST, nos
 import { t } from './i18n';
 import { lookNow } from './look-now';
 import { note } from './debug-log';
+import type { TakesFacts } from './phone-takes';
 import { checkVerifyCode, verifyCode, type VerifyResult } from './verify-code';
 import type { VoiceKind } from './voice-change';
 
@@ -388,6 +389,18 @@ export const OPEN_RECENT = 30 * 24 * 60 * 60_000;
 const OPEN_SHOWN = 60_000;
 /** A contact told this lately that the app was open is not told again that it closed (E2E.closeDue). */
 export const CLOSE_QUIET = 60_000;
+
+/**
+ * Whether a contact told nothing while the app showed, from `since` until it closed at `at` (ms),
+ * hears instead when it closed (E2E.closeDue). One found due to hear that it opened while it showed
+ * (`found`, when openDue last found them, 0 for never), whose wait had not ended; and, as it may
+ * close before any look found them (open for a moment), one openDue would have found: who said
+ * their own time (`seenAt`) within OPEN_RECENT, and was not found within OPEN_EVERY.
+ */
+export function closedUntold(found: number, since: number, at: number, seenAt = 0): boolean {
+  if (found > 0 && found >= since && found <= at) return true;
+  return seenAt > 0 && seenAt >= at - OPEN_RECENT && at - found >= OPEN_EVERY;
+}
 
 // A conversation whose other side said its Erevos reads post-quantum messages (Message.pq), with the
 // post-quantum ratchet on (lib/core.ts canPq, docs/spqr.md). One passed on with no conversation of
@@ -1013,11 +1026,18 @@ function readsAs(m: Message): boolean {
 }
 
 // Their word that one of this chat's messages came or was read: none waits unheard by them any more
-// (Contact.unheard).
-function heardBack(contact: Contact, message: Pick<Message, 'got' | 'read'>): Contact {
-  if (contact.unheard === undefined || message.got.length + message.read.length === 0) return contact;
+// (Contact.unheard). When it came is kept, and whether their Erevos showed then, as it said (`on`):
+// word that came while it did not show is their phone taking messages in the background (#227,
+// Contact.gotAt, gotAway). Only word their account gave this phone in the conversation of the two
+// (`phone`), where what goes says whether their Erevos shows: not a copy to a linked device, which
+// says nothing of being open whatever their account is told (SAYS_NOTHING), so its `on` 0 is not a
+// closed Erevos; not what the phone passed on to a device; and not word from a device of theirs,
+// which is not their phone. Nor of a chat that appears offline, which is shown nothing of them.
+function heardBack(contact: Contact, message: Pick<Message, 'got' | 'read' | 'on'>, phone: boolean, now = Date.now()): Contact {
+  if (message.got.length + message.read.length === 0) return contact;
   const { unheard: _unheard, ...rest } = contact;
-  return rest;
+  if (contact.hide || !phone) return contact.unheard === undefined ? contact : rest;
+  return { ...rest, gotAt: now, ...(message.on > 0 ? {} : { gotAway: now }) };
 }
 
 // What a copy says of a message that goes to an endpoint only for what came from it (`got`) and
@@ -1159,7 +1179,7 @@ export class E2E {
   // Whether this chat says when its space was last open, and is shown its contacts' (lib/last-seen.ts):
   // null, as for hidden chats, says nothing and shows nothing. And the time last said to each
   // contact, only in memory, so one who asks while the app is away is answered only with a newer one.
-  private seenWay: { on: boolean; at: () => number; tells?: boolean } | null = null;
+  private seenWay: { on: boolean; at: () => number; tells?: boolean; key?: string } | null = null;
   // When each contact was last told, unasked, that the app opened (openDue).
   private readonly openTold = new Map<string, number>();
   private readonly seenTold = new Map<string, number>();
@@ -2261,10 +2281,11 @@ export class E2E {
 
   /**
    * Says whether this chat tells its contacts when its space was last open (`on`), with when that was
-   * (`at`), and is shown theirs: the space's own chat only (lib/last-seen.ts). Null, as hidden chats
-   * keep it, says nothing and shows nothing.
+   * (`at`), and is shown theirs: the space's own chat only (lib/last-seen.ts). `key`: which space or
+   * hidden place it is the chat of (spaceSeenKey, placeSeenKey), so it knows its own closing from
+   * another's (closeDue). Null, as hidden chats keep it, says nothing and shows nothing.
    */
-  setLastSeen(way: { on: boolean; at: () => number; tells?: boolean } | null): void {
+  setLastSeen(way: { on: boolean; at: () => number; tells?: boolean; key?: string } | null): void {
     this.seenWay = way;
   }
 
@@ -2289,18 +2310,34 @@ export class E2E {
    * The contacts to tell, unasked, that this chat's space or hidden place closed at `at` (Say when I
    * open Erevos), having shown since `since` (lib/last-seen.ts onShownEnded): those told while it
    * showed that it was open, unless they heard it in the last CLOSE_QUIET, so their "last seen" is
-   * when it closed. None when it is another's that closed, or "last seen" or telling is off; never
-   * a chat that appears offline, nor a request. Each is taken as told at `at`.
+   * when it closed; and those due to hear that it opened (openDue) whom nothing reached before it
+   * closed, as their wait had not ended (lib/receiver.ts tellOpenLater) or no look had found them
+   * yet (closedUntold), so an Erevos open only for a moment was open for them too. None when it is
+   * another's that closed, or "last seen" or telling is off; never a chat that appears offline, nor
+   * a request. Another's: by the key of what closed (`key`) where it is given and this chat knows
+   * its own, as the one that shows next was last open at the same `at` (hidden chats closing over
+   * their space); and by its time, which is `at` only for the one that closed then and has not
+   * shown again. Each is taken as told at `at`.
    */
-  closeDue(since: number, at: number): string[] {
+  closeDue(since: number, at: number, key?: string): string[] {
     const way = this.seenWay;
-    if (!way?.on || way.tells === false || way.at() !== at) return [];
-    const due = this.data.contacts
-      .filter((c) => {
-        const told = this.seenTold.get(c.identity) ?? 0;
-        return !c.hide && !c.request && told >= since && told < at - CLOSE_QUIET;
-      })
-      .map((c) => c.identity);
+    if (!way?.on || way.tells === false) return [];
+    if (key !== undefined && way.key !== undefined && way.key !== key) return [];
+    if (way.at() !== at) return [];
+    const due: string[] = [];
+    for (const c of this.data.contacts) {
+      if (c.hide || c.request) continue;
+      const told = this.seenTold.get(c.identity) ?? 0;
+      if (told >= since) {
+        if (told < at - CLOSE_QUIET) due.push(c.identity);
+        continue;
+      }
+      // Told nothing while it showed: the closing says it instead, and counts as their turn (OPEN_EVERY).
+      const found = this.openTold.get(c.identity) ?? 0;
+      if (!closedUntold(found, since, at, c.seenAt ?? 0)) continue;
+      if (found < since) this.openTold.set(c.identity, at);
+      due.push(c.identity);
+    }
     for (const identity of due) this.seenTold.set(identity, at);
     return due;
   }
@@ -2332,6 +2369,25 @@ export class E2E {
     if (!this.seenWay?.on) return 0;
     const contact = this.find(identity);
     return contact && !contact.hide && !contact.request ? (contact.seenAt ?? 0) : 0;
+  }
+
+  /**
+   * What this phone knows of whether a contact's phone takes this chat's messages (#227,
+   * lib/phone-takes.ts): since when the server holds one with no word of having come, whether such
+   * word ever came (`heard`, with no time), and, only where "last seen" shows between them, when it
+   * last came, when it last came while their Erevos did not show and when their Erevos was last
+   * open: with "last seen" off either way, no time of their phone. Null for no such contact, a chat that
+   * appears offline or a request: of those nothing is shown. Null on a linked device too: it is the
+   * phone that knows what waits at the server (serverTook) and hears whether their Erevos shows
+   * (heardBack), so a device would say what it does not know.
+   */
+  takesOf(identity: string): TakesFacts | null {
+    const contact = this.find(identity);
+    if (!contact || contact.hide || contact.request || this.link?.through) return null;
+    const seenAt = this.seenWay?.on ? (contact.seenAt ?? 0) : 0;
+    const shows = seenAt > 0;
+    const gotAt = contact.gotAt ?? 0;
+    return { shows, unheard: contact.unheard ?? 0, heard: gotAt > 0, gotAt: shows ? gotAt : 0, gotAway: shows ? (contact.gotAway ?? 0) : 0, seenAt };
   }
 
   /** Whether a contact who asks while the app is away is told when its space was last open: it was open since they were last told. */
@@ -4556,6 +4612,9 @@ export class E2E {
       // What of this chat's waits unheard by them, unless this one says something came or was read.
       ...(known?.unheard && message.got.length + message.read.length === 0 ? { unheard: known.unheard } : {}),
       ...(known?.renewedUnheard ? { renewedUnheard: known.renewedUnheard } : {}),
+      // When word last came that this chat's reached them, and while their Erevos did not show (#227), stays.
+      ...(known?.gotAt ? { gotAt: known.gotAt } : {}),
+      ...(known?.gotAway ? { gotAway: known.gotAway } : {}),
       // A new conversation they start is the one a backup put back could not start yet here
       // (startDue): none starts. A late copy of an old one is not.
       ...(stale && known.anewDue !== undefined ? { anewDue: known.anewDue } : {}),
@@ -4987,7 +5046,7 @@ export class E2E {
     const renewed = account && !way ? await this.startedAgain(updated, message) : null;
     const learned = account && this.partOf(updated) ? await this.heardOf(updated, message) : null;
     const { contact: took, twice } = tookIn(this.seenIn(this.phonedIn(smallIn(namedIn({ ...updated, ...renewed, ...learned }, message), message), message), message), message, this.link?.through === true);
-    const next = heardBack(withShots(cameThrough(took, message), timing.shots), message);
+    const next = heardBack(withShots(cameThrough(took, message), timing.shots), message, !given && !way && !this.link?.through);
     await this.save(this.withContact(next));
     if (next.list && next.list.n !== contact.list?.n) await this.retryUnverified(contact.identity);
     if (!given) this.link?.opened(contact.identity, opened.plaintext);

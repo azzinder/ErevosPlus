@@ -1217,10 +1217,12 @@ These times are exact: when you go from your space to its hidden chats, or from 
 With **Say when I open and close Erevos** on (under **Last seen**, on unless you turn it off), opening Erevos also tells your
 contacts at once, without waiting for a message: only those you talked with in the last 30 days who show their own time
 too, each after a random wait of up to a minute, at most every 15 minutes, never a chat that appears offline or a
-message request. As Erevos closes, or its hidden chats do, those told while it was open are told at once when it
+message request. As Erevos closes, or its hidden chats do, those told while it was open, and those whose wait had not ended yet, are told at once when it
 closed, so their **last seen** is that time. The server then sees something go to them as you open and close Erevos, so it
 can tell when you do: turn it off
 and your time goes only with what goes to them anyway.
+
+When messages of yours have waited on the server for ten minutes with no ✓✓, the chat says so over where you write: **Their phone does not seem to have taken them yet**, with when it last gave a sign; ✕ puts the line away until a newer message of yours waits. Tap it to see what your phone knows: since when the server holds them, when their phone last said a message came or had Erevos open, and the usual reasons: the phone is off or has no internet, Android stopped Erevos in the background, or they appear offline, and then their phone takes messages without saying so. A chat's details say it too, under **Their phone**: **Takes messages in the background** says **Yes** once a message of yours got its ✓✓ while their Erevos was closed, and **Not since…** while yours wait. Your phone works this out by itself, from the ✓✓ that come anyway: nothing new goes to them or to the server. With **Last seen** off on either side, the line says only that your messages wait, with no time of their phone, and the details say it does not show. A chat that appears offline shows none of this. Only the phone knows it: a linked device shows none of it.
 
 While you type to a contact who shows online, their chat shows **typing…** under your name for a few seconds, and
 yours under theirs when they type. It is said every few seconds at most, only while they show online, never to a
