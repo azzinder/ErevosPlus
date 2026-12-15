@@ -126,6 +126,7 @@ export function NetworkListScreen<M>({
   tail,
   foot,
   footRoom,
+  onOlder,
   parts,
   renderRow,
   rise,
@@ -143,6 +144,8 @@ export function NetworkListScreen<M>({
   foot: ReactNode;
   /** The room under the foot: none while the panel "+" opens ends the screen. */
   footRoom: number;
+  /** Near the first message: earlier ones the network has are asked for (Erevos+ Telegram). */
+  onOlder?: () => void;
   parts: {
     list: RefObject<MessageListHandle | null>;
     rows: readonly NetworkRow<M>[];
@@ -178,6 +181,7 @@ export function NetworkListScreen<M>({
           chat={opening}
           head={head}
           tail={tail}
+          onOlder={onOlder}
           style={{ flex: 1 }}
           contentStyle={LIST}
         />

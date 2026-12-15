@@ -143,7 +143,7 @@ discussion s’ouvre sur ses derniers messages et ne dessine que ceux proches de
 sont là quand tu remontes ; aller
 à un message plus ancien (depuis la recherche, un message avec étoile ou celui auquel un message répond) t’y amène directement.
 Chaque discussion s’ouvre sur son dernier message, avec la barre de message en dessous : les discussions avec des
-contacts{~, les groupes et les conversations SMS| et les groupes}{+, comme les discussions Matrix, XMPP et Nostr}. Quand tu as un peu remonté,
+contacts{~, les groupes et les conversations SMS| et les groupes}{+, comme les discussions Matrix, XMPP, Nostr, Telegram, Signal, Session et Messenger}. Quand tu as un peu remonté,
 des flèches rondes apparaissent en bas à droite, dans chacune : celle du haut va au début de la discussion, celle du bas
 revient à sa fin. Entre les deux, si des messages étaient nouveaux à l’ouverture, une double coche va au premier d’entre
 eux, là où tu en étais, tant que ce message n’est pas à l’écran. Depuis le début, les messages suivants arrivent tout seuls quand tu

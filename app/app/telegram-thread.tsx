@@ -4,10 +4,12 @@
 
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { KeyboardAwareScrollView } from '../components/keyboard';
+import { KeyboardPaddedView } from '../components/keyboard';
+import { NetworkListScreen, THREAD_FOOT, useNetworkList } from '../components/network-list';
+import { useListRise } from '../components/rise';
 import { MicButton, RecordingLine } from '../components/matrix-voice';
 import { MessageMenu, type MenuAction } from '../components/message-menu';
 import { Quote } from '../components/message-parts';
@@ -23,6 +25,7 @@ import { openTelegramLink } from '../components/telegram-link-open';
 import { telegramSendGate } from '../components/telegram-ip';
 import { TooLargeError } from '../lib/pick-file';
 import { nameOf, type TgMessage } from '../lib/telegram';
+import type { NetworkRow } from '../lib/network-rows';
 import {
   onTelegramChange,
   runTelegram,
@@ -58,6 +61,10 @@ import { useColors } from '../theme/context';
 // have no ErevosGram encryption, so nothing here asks about it. Opened from a hidden place's hidden
 // chats (`hidden=1`) it is that place's own account's thread (lib/network-place.ts).
 
+const replyKey = (m: TgMessage) => String(m.id);
+const isOurs = (m: TgMessage) => m.outgoing;
+const sentAt = (m: TgMessage) => m.date * 1000;
+
 export default function TelegramThreadScreen() {
   const router = useRouter();
   const { id, message, hidden, kept: keptParam } = useLocalSearchParams<{ id?: string; message?: string; hidden?: string; kept?: string }>();
@@ -77,7 +84,6 @@ export default function TelegramThreadScreen() {
   const [erevosStickers, setErevosStickers] = useState(false);
   const [reacting, setReacting] = useState<{ id: number; emoji: string[] } | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const scroll = useRef<{ scrollToEnd: (options?: { animated?: boolean }) => void } | null>(null);
   const colors = useColors();
   const insets = useSafeAreaInsets();
 
@@ -112,16 +118,13 @@ export default function TelegramThreadScreen() {
     timer.current = setTimeout(load, 500);
   }, [changeKey, !!thread]);
 
-  // The newest replies show, as in a chat: at the end when the thread opens and after we send. A new
-  // reply moves to it only when the end is in sight already, so older replies being read stay.
-  const toEnd = useRef(true);
-  const nearEnd = useRef(true);
-  const count = thread?.messages.length ?? 0;
-  useEffect(() => {
-    if (!count || !(toEnd.current || nearEnd.current)) return;
-    toEnd.current = false;
-    setTimeout(() => scroll.current?.scrollToEnd({ animated: false }), 50);
-  }, [count]);
+  // The replies are the one message list (components/network-list.tsx), as every chat: it opens at
+  // the newest, goes there after we send, and a new reply moves to it only when the end is in sight
+  // already, so older replies being read stay.
+  const list = thread?.messages ?? [];
+  const opening = `${chatId}:${messageId}`;
+  const rise = useListRise(opening, list.length > 0);
+  const parts = useNetworkList({ opening, messages: list, idOf: replyKey, mine: isOurs, atOf: sentAt, unread: 0 });
 
   useEffect(() => {
     if (!ready || !Number.isFinite(chatId) || !Number.isFinite(messageId)) return;
@@ -137,7 +140,6 @@ export default function TelegramThreadScreen() {
       if (!thread || !(await telegramSendGate(thread.chatId, where))) return;
       const to = replyId ?? undefined;
       setReplyId(null);
-      toEnd.current = true;
       await telegramSendVoice(thread.chatId, recorded, to, thread.threadId);
       load();
     },
@@ -154,7 +156,6 @@ export default function TelegramThreadScreen() {
 
   const at = thread?.chatId ?? chatId;
   const chat = state.chats[at];
-  const list = thread?.messages ?? [];
   const byId = new Map(list.map((m) => [m.id, m]));
   const writerOf = (m: TgMessage) => (m.outgoing ? t('You') : nameOf(state, m.sender) || chat?.title || '');
   const shownOf = (m: TgMessage) => telegramShown(at, m, where);
@@ -170,7 +171,6 @@ export default function TelegramThreadScreen() {
     setNote('');
     const to = answered?.id;
     setReplyId(null);
-    toEnd.current = true;
     const { chatId: inChat, threadId } = thread;
     // Said once before what this chat sends goes without Tor (components/telegram-ip.ts); not going on keeps the words.
     telegramSendGate(inChat, where)
@@ -195,7 +195,6 @@ export default function TelegramThreadScreen() {
       setDraft('');
       const to = answered?.id;
       setReplyId(null);
-      toEnd.current = true;
       await telegramSendFile(thread.chatId, picked.path, picked.kind, caption, to, thread.threadId).catch((error: unknown) => {
         if (caption) setDraft(caption);
         throw error;
@@ -212,7 +211,6 @@ export default function TelegramThreadScreen() {
     if (!thread || !(await telegramSendGate(thread.chatId, where).catch(() => false))) return;
     const to = answered?.id;
     setReplyId(null);
-    toEnd.current = true;
     await telegramSendSticker(thread.chatId, s.file, s.emoji, to, thread.threadId).then(load, fail);
   }
 
@@ -224,7 +222,6 @@ export default function TelegramThreadScreen() {
       const made = await telegramErevosSticker(name);
       const to = answered?.id;
       setReplyId(null);
-      toEnd.current = true;
       await telegramSendStickerFile(thread.chatId, made.path, made.emoji, to, thread.threadId);
       load();
     } catch (error) {
@@ -287,80 +284,83 @@ export default function TelegramThreadScreen() {
     return (f.user !== undefined ? nameOf(state!, f.user) : '') || (f.chat !== undefined ? state!.chats[f.chat]?.title : '') || f.name || '';
   };
 
+  const drawRow = (row: NetworkRow<TgMessage>) => {
+    const m = row.message;
+    return (
+      <Bubble
+        message={m}
+        shown={shownOf(m)}
+        group
+        writer={m.outgoing ? '' : writerOf(m)}
+        read={false}
+        answered={m.replyTo && m.replyTo !== thread?.threadId ? (byId.has(m.replyTo) ? { name: writerOf(byId.get(m.replyTo)!), line: lineOf(byId.get(m.replyTo)!) } : null) : undefined}
+        forwardName={forwardNameOf(m)}
+        fetch={(fileId) => fetchFile(fileId, where)}
+        path={(fileId) => fetchPath(fileId, where)}
+        onMenu={menuable(m) ? () => setMenuFor(m.id) : undefined}
+        onReact={(emoji, mine, custom) => react(m.id, emoji, mine, custom)}
+        onVote={(options) => telegramVote(at, m.id, options).then(load, fail)}
+        onPerson={(userId) => void openPerson(userId)}
+        onLink={(url) => void openTelegramLink(url, { router, where, say: setNote })}
+      />
+    );
+  };
+
   return (
-    <KeyboardAwareScrollView
-      ref={scroll as never}
-      style={{ flex: 1, backgroundColor: colors.ground }}
-      // As Page (components/ui.tsx) has it.
-      contentContainerStyle={{ width: '100%', maxWidth: 760, alignSelf: 'center', padding: space.xl - 4, paddingBottom: insets.bottom + space.xl, gap: space.md }}
-      keyboardShouldPersistTaps="handled"
-      bottomOffset={space.xl}
-      onScroll={(event: NativeSyntheticEvent<NativeScrollEvent>) => {
-        const { contentOffset, layoutMeasurement, contentSize } = event.nativeEvent;
-        nearEnd.current = contentOffset.y + layoutMeasurement.height >= contentSize.height - 160;
-      }}
-      scrollEventThrottle={100}
-    >
-      <Text variant="title" numberOfLines={2}>
-        {chat?.title ?? 'Telegram'}
-      </Text>
-      <View style={{ gap: space.md }}>
-        {list.map((m) => (
-          <Bubble
-            key={m.id}
-            message={m}
-            shown={shownOf(m)}
-            group
-            writer={m.outgoing ? '' : writerOf(m)}
-            read={false}
-            answered={m.replyTo && m.replyTo !== thread?.threadId ? (byId.has(m.replyTo) ? { name: writerOf(byId.get(m.replyTo)!), line: lineOf(byId.get(m.replyTo)!) } : null) : undefined}
-            forwardName={forwardNameOf(m)}
-            fetch={(fileId) => fetchFile(fileId, where)}
-            path={(fileId) => fetchPath(fileId, where)}
-            onMenu={menuable(m) ? () => setMenuFor(m.id) : undefined}
-            onReact={(emoji, mine, custom) => react(m.id, emoji, mine, custom)}
-            onVote={(options) => telegramVote(at, m.id, options).then(load, fail)}
-            onPerson={(userId) => void openPerson(userId)}
-            onLink={(url) => void openTelegramLink(url, { router, where, say: setNote })}
-          />
-        ))}
-      </View>
-      {answered ? <Quote name={writerOf(answered)} line={lineOf(answered)} onClose={() => setReplyId(null)} /> : null}
-      {attach ? (
-        <Row wrap>
-          <Button title={t('Photo')} kind="secondary" compact onPress={() => void sendPicked('photos')} />
-          <Button title={t('Camera')} kind="secondary" compact onPress={() => void sendPicked('camera')} />
-          <Button title={t('File')} kind="secondary" compact onPress={() => void sendPicked('file')} />
-          <Button
-            title={t('Sticker')}
-            kind="secondary"
-            compact
-            onPress={() => {
-              setAttach(false);
-              setStickers(true);
-            }}
-          />
-          <Button
-            title={t('Erevos sticker')}
-            kind="secondary"
-            compact
-            onPress={() => {
-              setAttach(false);
-              setErevosStickers(true);
-            }}
-          />
-        </Row>
-      ) : null}
-      <Row>
-        {voice.recording ? (
-          <RecordingLine />
-        ) : (
-          <Input style={{ flex: 1 }} value={draft} onChangeText={setDraft} multiline placeholder={t('Message')} accessibilityLabel={t('Message')} />
-        )}
-        {!voice.recording ? <TextButton title={t('Attach')} onPress={() => setAttach((on) => !on)} /> : null}
-        {!draft.trim() ? <MicButton voice={voice} /> : <Button title={t('Send')} compact disabled={!thread} onPress={send} />}
-      </Row>
-      {note ? <Text tone="muted">{note}</Text> : null}
+    <KeyboardPaddedView bottom={insets.bottom} style={{ flex: 1 }}>
+      <NetworkListScreen
+        opening={opening}
+        ground={colors.ground}
+        parts={parts}
+        renderRow={drawRow}
+        rise={rise}
+        footRoom={THREAD_FOOT}
+        top={
+          <Text variant="title" numberOfLines={2}>
+            {chat?.title ?? 'Telegram'}
+          </Text>
+        }
+        foot={
+          <>
+            {answered ? <Quote name={writerOf(answered)} line={lineOf(answered)} onClose={() => setReplyId(null)} /> : null}
+            {attach ? (
+              <Row wrap>
+                <Button title={t('Photo')} kind="secondary" compact onPress={() => void sendPicked('photos')} />
+                <Button title={t('Camera')} kind="secondary" compact onPress={() => void sendPicked('camera')} />
+                <Button title={t('File')} kind="secondary" compact onPress={() => void sendPicked('file')} />
+                <Button
+                  title={t('Sticker')}
+                  kind="secondary"
+                  compact
+                  onPress={() => {
+                    setAttach(false);
+                    setStickers(true);
+                  }}
+                />
+                <Button
+                  title={t('Erevos sticker')}
+                  kind="secondary"
+                  compact
+                  onPress={() => {
+                    setAttach(false);
+                    setErevosStickers(true);
+                  }}
+                />
+              </Row>
+            ) : null}
+            <Row>
+              {voice.recording ? (
+                <RecordingLine />
+              ) : (
+                <Input style={{ flex: 1 }} value={draft} onChangeText={setDraft} multiline placeholder={t('Message')} accessibilityLabel={t('Message')} />
+              )}
+              {!voice.recording ? <TextButton title={t('Attach')} onPress={() => setAttach((on) => !on)} /> : null}
+              {!draft.trim() ? <MicButton voice={voice} /> : <Button title={t('Send')} compact disabled={!thread} onPress={send} />}
+            </Row>
+            {note ? <Text tone="muted">{note}</Text> : null}
+          </>
+        }
+      />
       <MessageMenu visible={!!menuMessage && menuable(menuMessage)} onClose={() => setMenuFor(null)} line={menuMessage ? lineOf(menuMessage) : ''} mine={!!menuMessage?.outgoing} actions={menuMessage ? actionsOf(menuMessage) : []} />
       <ReactSheet
         visible={reacting !== null}
@@ -375,6 +375,6 @@ export default function TelegramThreadScreen() {
       />
       <ErevosStickerSheet visible={erevosStickers} onClose={() => setErevosStickers(false)} onPick={(name) => void sendErevosSticker(name)} />
       <StickerSheet visible={stickers} onClose={() => setStickers(false)} path={(fileId) => fetchPath(fileId, where)} onPick={(sticker) => void sendSticker(sticker)} />
-    </KeyboardAwareScrollView>
+    </KeyboardPaddedView>
   );
 }

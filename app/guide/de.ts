@@ -150,7 +150,7 @@ frühere, darunter die aus Telegram oder WhatsApp importierten, sind da, währen
 wenn du zu einer früheren springst (aus der Suche, einer
 markierten Nachricht oder der, auf die eine Nachricht antwortet), bist du gleich bei ihr.
 Jeder Chat öffnet sich bei seiner letzten Nachricht, mit der Nachrichtenleiste darunter: Chats mit Kontakten{~, Gruppen und
-SMS-Unterhaltungen| und Gruppen}{+ ebenso wie die Chats mit Matrix, XMPP und Nostr}. Ein wenig nach oben gescrollt, erscheinen unten rechts
+SMS-Unterhaltungen| und Gruppen}{+ ebenso wie die Chats mit Matrix, XMPP, Nostr, Telegram, Signal, Session und Messenger}. Ein wenig nach oben gescrollt, erscheinen unten rechts
 runde Pfeile, in jedem von ihnen: Der obere geht zum Anfang des Chats, der untere zurück zu seinem Ende. Dazwischen geht,
 wenn beim Öffnen des Chats einige Nachrichten neu waren, ein Doppelhaken zur ersten davon, dorthin, wo du aufgehört hast,
 solange diese Nachricht nicht im Bild ist. Vom Anfang aus kommen spätere Nachrichten von selbst, während du nach unten scrollst;

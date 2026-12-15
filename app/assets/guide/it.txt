@@ -137,7 +137,7 @@ o WhatsApp, sono lì man mano che scorri verso l’alto;
 andare a uno precedente (dalla ricerca, da un messaggio importante o da quello a cui risponde un messaggio)
 ti porta direttamente lì.
 Ogni chat si apre sul suo ultimo messaggio, con la barra dei messaggi sotto: le chat con i contatti{~, i gruppi e le
-conversazioni SMS| e i gruppi}{+, come le chat Matrix, XMPP e Nostr}. Se scorri un po’ verso l’alto, in basso a destra compaiono frecce
+conversazioni SMS| e i gruppi}{+, come le chat Matrix, XMPP, Nostr, Telegram, Signal, Session e Messenger}. Se scorri un po’ verso l’alto, in basso a destra compaiono frecce
 rotonde, in ognuna: quella in alto va all’inizio della chat, quella in basso torna alla fine. In mezzo, se all’apertura
 c’erano messaggi nuovi, una doppia spunta va al primo di essi, dove avevi lasciato, finché quel messaggio non si vede.
 Dall’inizio, i messaggi successivi arrivano da soli mentre scorri verso il basso; scrivere un messaggio, o la

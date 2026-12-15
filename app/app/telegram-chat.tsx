@@ -4,20 +4,18 @@
 
 import { useRouter } from 'expo-router';
 import { useInPane, useScreenBack, useScreenGo, useScreenParams } from '../lib/pane-route';
-import { Fragment, useEffect, useRef, useState } from 'react';
-import { AppState, Linking, Pressable, ScrollView, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { AppState, Linking, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ChatScreen } from '../components/chat-look';
 import { DayMark } from '../components/chat-thread-lines';
 import { newDayAt } from '../lib/day-mark';
-import { THREAD_PAGE } from '../lib/thread-plus';
-import { latestOf, useFirstPaint } from '../lib/first-paint';
-import { Arrive, useListRise } from '../components/rise';
+import { useListRise } from '../components/rise';
 import { CardSheet } from '../components/card-share';
 import { ChatPinGate } from '../components/chat-pin-gate';
 import { openTelegramLink } from '../components/telegram-link-open';
-import { KeyboardAwareScrollView } from '../components/keyboard';
+import { KeyboardPaddedView } from '../components/keyboard';
 import { PlaceSheet } from '../components/place-sheet';
 import { MessageMenu, type MenuAction } from '../components/message-menu';
 import { Quote } from '../components/message-parts';
@@ -29,7 +27,8 @@ import { ErevosStickerSheet, PollSheet, ReactSheet, StickerSheet } from '../comp
 import { useTelegramVoice } from '../components/telegram-voice';
 import { hiddenOnScreen, useNetworkChatShown } from '../components/network-chat-notify';
 import { MicButton, RecordingLine } from '../components/matrix-voice';
-import { useNetworkThread } from '../components/network-thread';
+import { NetworkListScreen, THREAD_FOOT, useNetworkList } from '../components/network-list';
+import type { NetworkRow } from '../lib/network-rows';
 import { ComposerPanel, IconButton } from '../components/composer';
 import { beforePanel, usePanelBack } from '../components/panel-close';
 import { CloseIcon, OptionsIcon, PhoneIcon, PlusIcon, SearchIcon, VideoIcon } from '../components/icons';
@@ -163,6 +162,10 @@ import { currentSpace } from '../lock/keys';
 // bubble are its reactions, to tap for ours; a poll is voted in; a place opens the phone's map, and a
 // contact card can be written to. Messages are drawn by components/telegram-bubble.tsx.
 
+const messageId = (m: TgMessage) => String(m.id);
+const isMine = (m: TgMessage) => m.outgoing;
+const sentAt = (m: TgMessage) => m.date * 1000;
+
 // How many pages of older messages (50 each) a found message is looked for in, before it is too far back.
 const FOUND_PAGES = 20;
 
@@ -274,7 +277,6 @@ function TelegramChat() {
   const [kind, setKind] = useState<TgMediaKind | null>(null);
   const older = useRef({ loading: false, done: false });
   // Where the thread was scrolled to last, to know it goes up.
-  const lastY = useRef<number | null>(null);
 
   useEffect(() => {
     runTelegram();
@@ -289,32 +291,8 @@ function TelegramChat() {
   const ready = state?.auth.kind === 'ready';
   const chat = state?.chats[chatId];
   const messages = state?.messages[chatId] ?? [];
-  // What of the thread is drawn: from the message `from` to its end (its newest), so a long chat or
-  // one read far back does not draw all it has each time anything changes (his 12-14: scrolling).
-  // At first the latest THREAD_PAGE, and those not read with some before them; more as the thread
-  // is scrolled to its start, or older ones come, or a message further back is gone to. Fixed by its
-  // first message, not a count: what comes at the end does not push one out at the top.
-  const [from, setFrom] = useState<{ chat: number; id: number } | null>(null);
-  const fromAt = from?.chat === chatId ? messages.findIndex((m) => m.id === from.id) : -1;
-  // Never fewer than the latest page: older ones the chat's own opening asked for, come after the
-  // first were drawn, are drawn too while the thread is short.
-  const latest = Math.max(0, messages.length - Math.max(THREAD_PAGE, (chat?.unread ?? 0) + 10));
-  const start = fromAt >= 0 ? Math.min(fromAt, latest) : latest;
-  const windowed = start > 0 ? messages.slice(start) : messages;
-  const windowFirst = windowed[0]?.id;
-  useEffect(() => {
-    if (windowFirst !== undefined && (from?.chat !== chatId || fromAt < 0)) setFrom({ chat: chatId, id: windowFirst });
-  }, [chatId, windowFirst, from?.chat, fromAt]);
-  // THREAD_PAGE more of those already here, above what is drawn; false when all are drawn.
-  function drawMore(): boolean {
-    if (start <= 0) return false;
-    setFrom({ chat: chatId, id: messages[Math.max(0, start - THREAD_PAGE)].id });
-    return true;
-  }
-  // Drawn first: the latest few, at once, then all of them two frames later (lib/first-paint.ts).
-  const drawn = latestOf(windowed, useFirstPaint(id ?? ''));
   // As the chat opens, what shows rises as a staircase, as in every chat (#222).
-  const rise = useListRise(id, drawn.length > 0);
+  const rise = useListRise(id, messages.length > 0);
   const waiting = state?.later?.[chatId] ?? [];
   // Which messages here are pinned: the pinned bar is asked for again when this changes.
   const pinKey = messages.filter((m) => m.pinned).map((m) => m.id).join();
@@ -478,25 +456,25 @@ function TelegramChat() {
     return () => clearTimeout(timer);
   }, [writing.length, tick]);
 
-  const { scroll, scrollProps, threadProps, endProps, place, goTo, withArrows } = useNetworkThread({
-    // What is drawn: more drawn above keeps what is in view in its place, as older ones coming do.
-    list: windowed,
-    idOf: (m) => String(m.id),
-    mine: (m) => m.outgoing,
+  // The thread is the one message list (components/network-list.tsx), as in every chat: it opens at
+  // its last message, with the arrows to its start, to where it was left and to its end; older ones
+  // come from Telegram as it is scrolled near its start, and go above what is read without moving it.
+  const parts = useNetworkList({
+    opening: id ?? '',
+    messages,
+    idOf: messageId,
+    mine: isMine,
+    atOf: sentAt,
     unread: chat?.unread ?? 0,
-    held: () => older.current.loading,
   });
+  const { goTo } = parts;
 
-  // Older messages, as the thread is scrolled to its start (or asked for): first those here and not
-  // drawn yet, then Telegram's, which are drawn as they come.
+  // Older messages from Telegram, as the thread is scrolled near its start (or asked for).
   async function loadOlder() {
-    if (drawMore()) return;
     if (!ready || older.current.loading || older.current.done) return;
     older.current.loading = true;
     try {
       if ((await telegramOlder(chatId)) === 0) older.current.done = true;
-      const first = telegramNow(where).state?.messages[chatId]?.[0];
-      if (first) setFrom({ chat: chatId, id: first.id });
     } catch (error) {
       fail(error);
     } finally {
@@ -611,7 +589,7 @@ function TelegramChat() {
   function openAttach(open: boolean) {
     if (open) beforePanel();
     setAttach(open);
-    if (open) setTimeout(() => scroll.current?.scrollToEnd({ animated: true }), 50);
+    if (open) setTimeout(parts.toEnd, 50);
   }
 
   // A tile that opens a sheet of its own closes the panel first.
@@ -663,16 +641,7 @@ function TelegramChat() {
       setNote(t('That message is too far back to show here.'));
       return;
     }
-    // Drawn from a little before it, if it is further back than what is drawn.
-    const all = telegramNow(where).state?.messages[chatId] ?? [];
-    const at = all.findIndex((x) => x.id === m.id);
-    if (at >= 0) {
-      setFrom((now) => {
-        const drawnFrom = now?.chat === chatId ? all.findIndex((x) => x.id === now.id) : -1;
-        return drawnFrom >= 0 && drawnFrom <= at ? now : { chat: chatId, id: all[Math.max(0, at - THREAD_PAGE / 2)].id };
-      });
-    }
-    // Once it is drawn and placed.
+    // Once it is among the list's rows: the list draws it there.
     setTimeout(() => goTo(String(m.id)), 300);
   }
 
@@ -977,419 +946,412 @@ function TelegramChat() {
     );
   }
 
-  return withArrows(
-    <View style={{ flex: 1, backgroundColor: colors.ground }}>
-      {/* The name, last seen and buttons stay at the top while the messages scroll under them. */}
-      <View style={{ width: '100%', maxWidth: 760, alignSelf: 'center', paddingHorizontal: space.xl - 4, paddingVertical: space.sm, gap: space.sm }}>
-        <Row>
-          <Pressable
-            style={{ flex: 1 }}
-            onPress={() => router.push({ pathname: '/telegram-info', params: { id: String(chatId), ...whereParams(where, keptHere) } })}
-            accessibilityRole="button"
-            accessibilityLabel={chat.title}
-            accessibilityHint={t('Opens the chat info')}
-          >
-            <Text variant="title" numberOfLines={2}>
-              {chat.title}
-            </Text>
-            {status ? (
-              <Text variant="caption" tone="muted">
-                {status}
-              </Text>
-            ) : null}
-          </Pressable>
-          {/* Signs, each named for those who cannot see it, so the name and last seen keep their room on a small phone. */}
-          <IconButton label={t('Search')} state={{ expanded: searching }} onPress={() => (searching ? closeSearch() : setSearching(true))}>
-            <SearchIcon color={colors.text} size={22} />
-          </IconButton>
-          {callTo !== undefined ? (
-            <IconButton label={t('Call')} disabled={busy} onPress={() => run(() => startCall(callTo))}>
-              <PhoneIcon color={colors.primary} size={22} />
-            </IconButton>
-          ) : null}
-          {callTo !== undefined && TelegramVideoView ? (
-            <IconButton label={t('Video call')} disabled={busy} onPress={() => run(() => startCall(callTo, true))}>
-              <VideoIcon color={colors.primary} size={22} />
-            </IconButton>
-          ) : null}
-        </Row>
-        {/* How it is protected, as every chat says it (#136): Telegram reads its cloud chats; a secret chat and
-            ErevosGram encryption are end to end, with keys that came through Telegram until the safety number
-            is compared and marked. */}
-        <ProtectionLabel level={tgProtection(chat.type, isPrivate ? seal : null)} name={chat.title} />
-        {searching ? (
-          <Card>
-            <Input
-              value={query}
-              onChangeText={setQuery}
-              onSubmitEditing={() => void search()}
-              returnKeyType="search"
-              autoFocus
-              autoCorrect={false}
-              placeholder={t('Search')}
-              accessibilityLabel={t('Search')}
-            />
-            <TextButton title={t('Go to a day')} onPress={() => setDayPicking(true)} />
-            <Text variant="caption" tone="muted">
-              {t('Media, links and files')}
-            </Text>
-            <Row wrap>
-              {(
-                [
-                  ['photo', t('Photos')],
-                  ['video', t('Videos')],
-                  ['voice', t('Voice messages')],
-                  ['document', t('Files')],
-                  ['link', t('Links')],
-                ] as const
-              ).map(([k, label]) => (
-                <Chip key={k} label={label} selected={kind === k} onPress={() => chooseKind(kind === k ? null : k)} />
-              ))}
-            </Row>
-            {found && found.length === 0 ? <Text tone="muted">{t('Nothing found.')}</Text> : null}
-            {kind === 'photo' || kind === 'video' ? (
-              <ScrollView style={{ maxHeight: 320 }} contentContainerStyle={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4 }}>
-                {(found ?? []).map((m) => (
-                  <Pressable key={m.id} onPress={() => void goFound(m)} accessibilityRole="button" accessibilityLabel={telegramLine(m, shownOf(m))}>
-                    <TelegramPicture fileId={kind === 'video' ? m.thumb : m.thumb ?? m.file} path={(fileId) => fetchPath(fileId, where)} size={96} fallback={kind === 'video' ? '▶' : '🖼'} />
-                  </Pressable>
-                ))}
-              </ScrollView>
-            ) : null}
-            <ScrollView style={{ maxHeight: 280, display: kind === 'photo' || kind === 'video' ? 'none' : 'flex' }} keyboardShouldPersistTaps="handled">
-              {(found ?? []).map((m) => (
-                <Pressable key={m.id} onPress={() => void goFound(m)} accessibilityRole="button" style={{ gap: 2, paddingVertical: space.xs }}>
-                  <Text variant="caption" tone="faint">
-                    {new Date(m.date * 1000).toLocaleString([], { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
-                  </Text>
-                  <Text numberOfLines={2}>{telegramLine(m, shownOf(m))}</Text>
-                </Pressable>
-              ))}
-            </ScrollView>
-          </Card>
-        ) : null}
+  const drawRow = (row: NetworkRow<TgMessage>, i: number) => {
+    const m = row.message;
+    return (
+      <View>
+        {/* The day over the first message of each day, as in Erevos's own chats (#110). */}
+        {newDayAt(i > 0 ? messages[i - 1].date * 1000 : undefined, m.date * 1000) ? <DayMark at={m.date * 1000} /> : null}
+        <Bubble
+          message={m}
+          starred={stars.has(m.id)}
+          shown={shownOf(m)}
+          group={group}
+          writer={group && !m.outgoing ? writerOf(m) : ''}
+          them={chat.title}
+          read={m.outgoing && m.id <= chat.readOutbox}
+          answered={m.replyTo ? (byId.has(m.replyTo) ? { name: writerOf(byId.get(m.replyTo)!), line: lineOf(byId.get(m.replyTo)!) } : null) : undefined}
+          forwardName={forwardNameOf(m)}
+          selecting={selecting !== null}
+          selected={!!selecting?.includes(m.id)}
+          fetch={(fileId) => fetchFile(fileId, where)}
+          path={(fileId) => fetchPath(fileId, where)}
+          onMenu={menuable(m) ? () => setMenuFor(m.id) : undefined}
+          onSelect={() => setSelecting((now) => (now === null ? now : now.includes(m.id) ? now.filter((x) => x !== m.id) : [...now, m.id]))}
+          onReact={(emoji, mine, custom) => void react(m.id, emoji, mine, custom)}
+          onVote={(options) => telegramVote(chatId, m.id, options).catch(fail)}
+          onThread={() => openThread(m.id)}
+          onPerson={(userId) => void openPerson(userId)}
+          onLink={(url) => void openTelegramLink(url, { router, where, here: chatId, goTo: (id) => void goFound({ id } as TgMessage), say: setNote })}
+        />
       </View>
-      <KeyboardAwareScrollView
-        ref={scroll}
-        style={{ flex: 1, backgroundColor: colors.ground }}
-        // As Page (components/ui.tsx) has it.
-        contentContainerStyle={{ flexGrow: 1, width: '100%', maxWidth: 760, alignSelf: 'center', padding: space.xl - 4, paddingTop: space.xs, paddingBottom: insets.bottom + space.xl, gap: space.md }}
-        keyboardShouldPersistTaps="handled"
-        bottomOffset={space.xl}
-        {...scrollProps}
-        onScroll={(event: NativeSyntheticEvent<NativeScrollEvent>) => {
-          scrollProps.onScroll(event);
-          // Near its start while going up: not as the chat opens, at its top until it goes to its end.
-          const y = event.nativeEvent.contentOffset.y;
-          const up = lastY.current !== null && y < lastY.current;
-          lastY.current = y;
-          if (y < 40 && up) void loadOlder();
-        }}
-      >
-        {ad ? (
-          <Card>
+    );
+  };
+
+  return (
+    <KeyboardPaddedView bottom={insets.bottom} style={{ flex: 1 }}>
+      {/* The one message list (components/network-list.tsx): the name, last seen and buttons stay at
+          the top while the messages scroll under them, and the message field is under the list. */}
+      <NetworkListScreen
+        opening={id ?? ''}
+        ground={colors.ground}
+        parts={parts}
+        renderRow={drawRow}
+        rise={rise}
+        footRoom={THREAD_FOOT}
+        onOlder={() => void loadOlder()}
+        top={
+          <View style={{ gap: space.sm }}>
             <Row>
-              <Text variant="caption" tone="faint" style={{ flex: 1 }}>
-                {t('Ad')}
-              </Text>
-              <TextButton title="✕" onPress={() => setAd(null)} />
+              <Pressable
+                style={{ flex: 1 }}
+                onPress={() => router.push({ pathname: '/telegram-info', params: { id: String(chatId), ...whereParams(where, keptHere) } })}
+                accessibilityRole="button"
+                accessibilityLabel={chat.title}
+                accessibilityHint={t('Opens the chat info')}
+              >
+                <Text variant="title" numberOfLines={2}>
+                  {chat.title}
+                </Text>
+                {status ? (
+                  <Text variant="caption" tone="muted">
+                    {status}
+                  </Text>
+                ) : null}
+              </Pressable>
+              {/* Signs, each named for those who cannot see it, so the name and last seen keep their room on a small phone. */}
+              <IconButton label={t('Search')} state={{ expanded: searching }} onPress={() => (searching ? closeSearch() : setSearching(true))}>
+                <SearchIcon color={colors.text} size={22} />
+              </IconButton>
+              {callTo !== undefined ? (
+                <IconButton label={t('Call')} disabled={busy} onPress={() => run(() => startCall(callTo))}>
+                  <PhoneIcon color={colors.primary} size={22} />
+                </IconButton>
+              ) : null}
+              {callTo !== undefined && TelegramVideoView ? (
+                <IconButton label={t('Video call')} disabled={busy} onPress={() => run(() => startCall(callTo, true))}>
+                  <VideoIcon color={colors.primary} size={22} />
+                </IconButton>
+              ) : null}
             </Row>
-            <Text variant="bodyStrong">{ad.title}</Text>
-            <Text tone="muted" numberOfLines={4}>
-              {ad.text}
-            </Text>
-            {ad.url ? (
-              <Button
-                title={ad.button || ad.url}
-                kind="secondary"
-                compact
-                onPress={() => {
-                  void telegramSponsorClicked(chatId, ad.id);
-                  void Linking.openURL(ad.url).catch(() => undefined);
-                }}
+            {/* How it is protected, as every chat says it (#136): Telegram reads its cloud chats; a secret chat and
+                ErevosGram encryption are end to end, with keys that came through Telegram until the safety number
+                is compared and marked. */}
+            <ProtectionLabel level={tgProtection(chat.type, isPrivate ? seal : null)} name={chat.title} />
+            {searching ? (
+              <Card>
+                <Input
+                  value={query}
+                  onChangeText={setQuery}
+                  onSubmitEditing={() => void search()}
+                  returnKeyType="search"
+                  autoFocus
+                  autoCorrect={false}
+                  placeholder={t('Search')}
+                  accessibilityLabel={t('Search')}
+                />
+                <TextButton title={t('Go to a day')} onPress={() => setDayPicking(true)} />
+                <Text variant="caption" tone="muted">
+                  {t('Media, links and files')}
+                </Text>
+                <Row wrap>
+                  {(
+                    [
+                      ['photo', t('Photos')],
+                      ['video', t('Videos')],
+                      ['voice', t('Voice messages')],
+                      ['document', t('Files')],
+                      ['link', t('Links')],
+                    ] as const
+                  ).map(([k, label]) => (
+                    <Chip key={k} label={label} selected={kind === k} onPress={() => chooseKind(kind === k ? null : k)} />
+                  ))}
+                </Row>
+                {found && found.length === 0 ? <Text tone="muted">{t('Nothing found.')}</Text> : null}
+                {kind === 'photo' || kind === 'video' ? (
+                  <ScrollView style={{ maxHeight: 320 }} contentContainerStyle={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4 }}>
+                    {(found ?? []).map((m) => (
+                      <Pressable key={m.id} onPress={() => void goFound(m)} accessibilityRole="button" accessibilityLabel={telegramLine(m, shownOf(m))}>
+                        <TelegramPicture fileId={kind === 'video' ? m.thumb : m.thumb ?? m.file} path={(fileId) => fetchPath(fileId, where)} size={96} fallback={kind === 'video' ? '▶' : '🖼'} />
+                      </Pressable>
+                    ))}
+                  </ScrollView>
+                ) : null}
+                <ScrollView style={{ maxHeight: 280, display: kind === 'photo' || kind === 'video' ? 'none' : 'flex' }} keyboardShouldPersistTaps="handled">
+                  {(found ?? []).map((m) => (
+                    <Pressable key={m.id} onPress={() => void goFound(m)} accessibilityRole="button" style={{ gap: 2, paddingVertical: space.xs }}>
+                      <Text variant="caption" tone="faint">
+                        {new Date(m.date * 1000).toLocaleString([], { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                      </Text>
+                      <Text numberOfLines={2}>{telegramLine(m, shownOf(m))}</Text>
+                    </Pressable>
+                  ))}
+                </ScrollView>
+              </Card>
+            ) : null}
+          </View>
+        }
+        head={
+          <View style={{ gap: space.md }}>
+            {ad ? (
+              <Card>
+                <Row>
+                  <Text variant="caption" tone="faint" style={{ flex: 1 }}>
+                    {t('Ad')}
+                  </Text>
+                  <TextButton title="✕" onPress={() => setAd(null)} />
+                </Row>
+                <Text variant="bodyStrong">{ad.title}</Text>
+                <Text tone="muted" numberOfLines={4}>
+                  {ad.text}
+                </Text>
+                {ad.url ? (
+                  <Button
+                    title={ad.button || ad.url}
+                    kind="secondary"
+                    compact
+                    onPress={() => {
+                      void telegramSponsorClicked(chatId, ad.id);
+                      void Linking.openURL(ad.url).catch(() => undefined);
+                    }}
+                  />
+                ) : null}
+              </Card>
+            ) : null}
+            {pill}
+            {pinned ? (
+              <Pressable onPress={goPinned} accessibilityRole="button" accessibilityHint={t('Goes to the pinned message')}>
+                <Card>
+                  <Text numberOfLines={1}>{`📌 ${pinnedList.length > 1 ? `${(pinAt % pinnedList.length) + 1}/${pinnedList.length} ` : ''}${lineOf(pinned)}`}</Text>
+                </Card>
+              </Pressable>
+            ) : null}
+            {group ? (
+              <Text variant="caption" tone="muted">
+                {channel ? t('Telegram channel · Telegram can read it') : t('Telegram group · Telegram can read it')}
+              </Text>
+            ) : null}
+            {/* What is above what is here, also without a scroll (a keyboard, a screen reader). */}
+            {messages.length > 0 && !older.current.done ? <TextButton title={t('Older messages')} onPress={() => void loadOlder()} /> : null}
+          </View>
+        }
+        foot={
+          <>
+            {typing.length ? (
+              <Text variant="caption" tone="muted">
+                {typing.join(', ')} · {t('typing…')}
+              </Text>
+            ) : null}
+            {answered ? <Quote name={writerOf(answered)} line={lineOf(answered)} onClose={() => setReplyId(null)} /> : null}
+            {editId !== null ? (
+              <Row>
+                <Text variant="caption" tone="muted" style={{ flex: 1 }}>
+                  {t('Editing')}
+                </Text>
+                <TextButton
+                  title="✕"
+                  onPress={() => {
+                    setEditId(null);
+                    setDraft('');
+                  }}
+                />
+              </Row>
+            ) : null}
+            {waiting.length > 0 && selecting === null ? (
+              <TextButton title={plural(waiting.length, '{n} message goes later', '{n} messages go later')} onPress={() => setLaterOpen(true)} />
+            ) : null}
+            {selecting !== null ? (
+              <SelectBar
+                count={selecting.length}
+                onCancel={() => setSelecting(null)}
+                onAll={() => setSelecting(messages.filter(menuable).map((m) => m.id))}
+                onCopy={CAN_COPY && chosen.some((m) => m.kind === 'text' && shownOf(m) === null) ? copyChosen : undefined}
+                onForward={chosen.length ? forwardChosen : undefined}
+                onDelete={chosen.length ? () => remove(chosen) : undefined}
+              />
+            ) : (
+              <Row>
+                {editId === null && !voice.recording ? (
+                  <IconButton label={attach ? t('Close') : t('Attach and more')} onPress={() => openAttach(!attach)} state={{ expanded: attach }}>
+                    {attach ? <CloseIcon color={colors.text} size={20} /> : <PlusIcon color={colors.text} size={20} />}
+                  </IconButton>
+                ) : null}
+                {voice.recording ? (
+                  <RecordingLine />
+                ) : (
+                  <Input
+                    style={{ flex: 1 }}
+                    value={draft}
+                    onFocus={() => setAttach(false)}
+                    onChangeText={setDraft}
+                    multiline
+                    placeholder={seal?.sealed ? t('Encrypted message') : t('Message')}
+                    accessibilityLabel={t('Message')}
+                  />
+                )}
+                {/* The chat's options, beside the field, where a long chat keeps them in reach (#54, as #44). */}
+                <IconButton label={t('Chat options')} onPress={() => setMore(true)}>
+                  <OptionsIcon color={colors.text} size={22} />
+                </IconButton>
+                {!draft.trim() && editId === null ? <MicButton voice={voice} /> : <Button title={editId !== null ? t('Save') : t('Send')} compact disabled={!draft.trim()} onPress={submit} />}
+              </Row>
+            )}
+            {/* What "+" opens under the field, as in Erevos's own chats (#59): tiles of what to send, then how it goes. */}
+            {attach && selecting === null && editId === null ? (
+              <ComposerPanel
+                encrypted={chat.type === 'secret'}
+                tiles={[
+                  { key: 'photo', title: t('Photo'), icon: 'photo', onPress: () => void sendPicked('photos') },
+                  { key: 'camera', title: t('Camera'), icon: 'camera', onPress: () => void sendPicked('camera') },
+                  { key: 'hidden', title: t('Hidden photo'), icon: 'photo', onPress: () => void sendPicked('photos', true) },
+                  { key: 'file', title: t('File'), icon: 'file', onPress: () => void sendPicked('file') },
+                  { key: 'sticker', title: t('Sticker'), icon: 'sticker', onPress: () => attachThen(setStickers) },
+                  { key: 'erevos-sticker', title: t('Erevos sticker'), icon: 'sticker', onPress: () => attachThen(setErevosStickers) },
+                  ...(CAN_PLACE ? [{ key: 'place', title: t('Location'), icon: 'place' as const, onPress: () => attachThen(setPlacing) }] : []),
+                  { key: 'contact', title: t('Contact card'), icon: 'contact', onPress: () => attachThen(setCarding) },
+                  ...(chat.type !== 'private' && chat.type !== 'secret' ? [{ key: 'poll', title: t('Poll'), icon: 'poll' as const, onPress: () => attachThen(setPollForm) }] : []),
+                ]}
+                ways={
+                  !seal?.sealed
+                    ? [
+                        {
+                          key: 'later',
+                          title: t('Send later'),
+                          // Always in view, so it is found; with nothing typed yet it says so (#59).
+                          description: draft.trim() ? t('Goes at the time you choose') : t('Write the message first, then choose when it goes.'),
+                          icon: 'later',
+                          onPress: () => {
+                            if (!draft.trim()) return;
+                            setAttach(false);
+                            setChoosingLater(true);
+                          },
+                        },
+                      ]
+                    : []
+                }
               />
             ) : null}
-          </Card>
-        ) : null}
-        {pill}
-        {pinned ? (
-          <Pressable onPress={goPinned} accessibilityRole="button" accessibilityHint={t('Goes to the pinned message')}>
-            <Card>
-              <Text numberOfLines={1}>{`📌 ${pinnedList.length > 1 ? `${(pinAt % pinnedList.length) + 1}/${pinnedList.length} ` : ''}${lineOf(pinned)}`}</Text>
-            </Card>
-          </Pressable>
-        ) : null}
-        {group ? (
-          <Text variant="caption" tone="muted">
-            {channel ? t('Telegram channel · Telegram can read it') : t('Telegram group · Telegram can read it')}
-          </Text>
-        ) : null}
-        {messages.length > 0 && drawn.length === windowed.length && (start > 0 || !older.current.done) ? <TextButton title={t('Older messages')} onPress={() => void loadOlder()} /> : null}
-
-        <View style={{ gap: space.md }} {...threadProps}>
-          {drawn.map((m, i) => (
-            <Fragment key={m.id}>
-              {/* The day over the first message of each day, as in Erevos's own chats (#110). */}
-              {newDayAt(i > 0 ? drawn[i - 1].date * 1000 : undefined, m.date * 1000) ? (
-                <Arrive order={drawn.length - 1 - i} rise={rise}>
-                  <DayMark at={m.date * 1000} />
-                </Arrive>
-              ) : null}
-              <Arrive order={drawn.length - 1 - i} rise={rise} onLayout={place(String(m.id))}>
-              <Bubble
-              message={m}
-              starred={stars.has(m.id)}
-              shown={shownOf(m)}
-              group={group}
-              writer={group && !m.outgoing ? writerOf(m) : ''}
-              them={chat.title}
-              read={m.outgoing && m.id <= chat.readOutbox}
-              answered={m.replyTo ? (byId.has(m.replyTo) ? { name: writerOf(byId.get(m.replyTo)!), line: lineOf(byId.get(m.replyTo)!) } : null) : undefined}
-              forwardName={forwardNameOf(m)}
-              selecting={selecting !== null}
-              selected={!!selecting?.includes(m.id)}
-              fetch={(fileId) => fetchFile(fileId, where)}
-              path={(fileId) => fetchPath(fileId, where)}
-              onMenu={menuable(m) ? () => setMenuFor(m.id) : undefined}
-              onSelect={() => setSelecting((now) => (now === null ? now : now.includes(m.id) ? now.filter((x) => x !== m.id) : [...now, m.id]))}
-              onReact={(emoji, mine, custom) => void react(m.id, emoji, mine, custom)}
-              onVote={(options) => telegramVote(chatId, m.id, options).catch(fail)}
-              onThread={() => openThread(m.id)}
-              onPerson={(userId) => void openPerson(userId)}
-              onLink={(url) => void openTelegramLink(url, { router, where, here: chatId, goTo: (id) => void goFound({ id } as TgMessage), say: setNote })}
-            />
-              </Arrive>
-            </Fragment>
-          ))}
-        </View>
-        {typing.length ? (
-          <Text variant="caption" tone="muted">
-            {typing.join(', ')} · {t('typing…')}
-          </Text>
-        ) : null}
-
-        {/* A short chat keeps the field at the bottom of the screen, not under its last message (#61). */}
-        <View style={{ flexGrow: 1, marginTop: -space.md }} />
-        {answered ? <Quote name={writerOf(answered)} line={lineOf(answered)} onClose={() => setReplyId(null)} /> : null}
-        {editId !== null ? (
-          <Row>
-            <Text variant="caption" tone="muted" style={{ flex: 1 }}>
-              {t('Editing')}
-            </Text>
-            <TextButton
-              title="✕"
+            {where === 'space' ? (
+              <NetworkTrouble network="Telegram" problem={now.problem} needsYou={now.needsYou} tryAgain={telegramTryAgain} settings={{ pathname: '/telegram', params: whereParams(where) }} />
+            ) : now.problem ? (
+              <Text tone="muted">{now.problem}</Text>
+            ) : null}
+            {note ? <Text tone="muted">{note}</Text> : null}
+          </>
+        }
+      />
+      <MessageMenu
+        visible={!!menuMessage && menuable(menuMessage) && shown && menuCan?.id === menuMessage.id}
+        onClose={() => {
+          setMenuFor(null);
+          setMenuCan(null);
+        }}
+        line={menuMessage ? lineOf(menuMessage) : ''}
+        mine={!!menuMessage?.outgoing}
+        actions={menuMessage ? actionsOf(menuMessage) : []}
+      />
+      <ReactSheet
+        visible={reacting !== null}
+        onClose={() => setReacting(null)}
+        emoji={reacting?.emoji ?? []}
+        ours={(reacting ? byId.get(reacting.id)?.reactions ?? [] : []).filter((r) => r.mine).map((r) => r.emoji)}
+        onPick={(emoji, mine) => {
+          const target = reacting?.id;
+          setReacting(null);
+          if (target !== undefined) void react(target, emoji, mine);
+        }}
+      />
+      <Sheet visible={more} onClose={() => setMore(false)} title={t('Chat options')}>
+        <View style={{ gap: space.md }}>
+          <OptionList title={t('This chat')}>
+            <NetworkChatNotify notify={telegramChatNotify(chatId, where)} hidden={where !== 'space' || keptHere} calls={isPrivate} onChange={(next) => telegramSetChatNotify(chatId, next, where)} />
+            <Button
+              title={t('Chat info')}
+              kind="secondary"
+              compact
               onPress={() => {
-                setEditId(null);
-                setDraft('');
+                setMore(false);
+                router.push({ pathname: '/telegram-info', params: { id: String(chatId), ...whereParams(where, keptHere) } });
               }}
             />
-          </Row>
-        ) : null}
-        {waiting.length > 0 && selecting === null ? (
-          <TextButton title={plural(waiting.length, '{n} message goes later', '{n} messages go later')} onPress={() => setLaterOpen(true)} />
-        ) : null}
-        {selecting !== null ? (
-          <View {...endProps}>
-            <SelectBar
-              count={selecting.length}
-              onCancel={() => setSelecting(null)}
-              onAll={() => setSelecting(messages.filter(menuable).map((m) => m.id))}
-              onCopy={CAN_COPY && chosen.some((m) => m.kind === 'text' && shownOf(m) === null) ? copyChosen : undefined}
-              onForward={chosen.length ? forwardChosen : undefined}
-              onDelete={chosen.length ? () => remove(chosen) : undefined}
+            {/* Export chat, as every other chat has it (lib/network-export.ts): its older messages are fetched first, and a hidden one's warning comes first. */}
+            <Button
+              title={t('Export chat')}
+              kind="secondary"
+              compact
+              onPress={() => {
+                setMore(false);
+                void exportNetworkChat({
+                  network: 'Telegram',
+                  name: chat.title,
+                  hidden: where !== 'space' || keptHere,
+                  read: async () => {
+                    const all = await telegramWritten(chatId, TELEGRAM_MOST);
+                    return { messages: telegramHistory(all.messages, all.shown, (sender) => nameOf(state, sender), group), whole: all.whole };
+                  },
+                  say: setNote,
+                });
+              }}
             />
-          </View>
-        ) : (
-          <Row {...endProps}>
-            {editId === null && !voice.recording ? (
-              <IconButton label={attach ? t('Close') : t('Attach and more')} onPress={() => openAttach(!attach)} state={{ expanded: attach }}>
-                {attach ? <CloseIcon color={colors.text} size={20} /> : <PlusIcon color={colors.text} size={20} />}
-              </IconButton>
-            ) : null}
-            {voice.recording ? (
-              <RecordingLine />
-            ) : (
-              <Input
-                style={{ flex: 1 }}
-                value={draft}
-                onFocus={() => setAttach(false)}
-                onChangeText={setDraft}
-                multiline
-                placeholder={seal?.sealed ? t('Encrypted message') : t('Message')}
-                accessibilityLabel={t('Message')}
-              />
-            )}
-            {/* The chat's options, beside the field, where a long chat keeps them in reach (#54, as #44). */}
-            <IconButton label={t('Chat options')} onPress={() => setMore(true)}>
-              <OptionsIcon color={colors.text} size={22} />
-            </IconButton>
-            {!draft.trim() && editId === null ? <MicButton voice={voice} /> : <Button title={editId !== null ? t('Save') : t('Send')} compact disabled={!draft.trim()} onPress={submit} />}
-          </Row>
-        )}
-        {/* What "+" opens under the field, as in Erevos's own chats (#59): tiles of what to send, then how it goes. */}
-        {attach && selecting === null && editId === null ? (
-          <ComposerPanel
-            encrypted={chat.type === 'secret'}
-            tiles={[
-              { key: 'photo', title: t('Photo'), icon: 'photo', onPress: () => void sendPicked('photos') },
-              { key: 'camera', title: t('Camera'), icon: 'camera', onPress: () => void sendPicked('camera') },
-              { key: 'hidden', title: t('Hidden photo'), icon: 'photo', onPress: () => void sendPicked('photos', true) },
-              { key: 'file', title: t('File'), icon: 'file', onPress: () => void sendPicked('file') },
-              { key: 'sticker', title: t('Sticker'), icon: 'sticker', onPress: () => attachThen(setStickers) },
-              { key: 'erevos-sticker', title: t('Erevos sticker'), icon: 'sticker', onPress: () => attachThen(setErevosStickers) },
-              ...(CAN_PLACE ? [{ key: 'place', title: t('Location'), icon: 'place' as const, onPress: () => attachThen(setPlacing) }] : []),
-              { key: 'contact', title: t('Contact card'), icon: 'contact', onPress: () => attachThen(setCarding) },
-              ...(chat.type !== 'private' && chat.type !== 'secret' ? [{ key: 'poll', title: t('Poll'), icon: 'poll' as const, onPress: () => attachThen(setPollForm) }] : []),
-            ]}
-            ways={
-              !seal?.sealed
-                ? [
-                    {
-                      key: 'later',
-                      title: t('Send later'),
-                      // Always in view, so it is found; with nothing typed yet it says so (#59).
-                      description: draft.trim() ? t('Goes at the time you choose') : t('Write the message first, then choose when it goes.'),
-                      icon: 'later',
-                      onPress: () => {
-                        if (!draft.trim()) return;
-                        setAttach(false);
-                        setChoosingLater(true);
-                      },
-                    },
-                  ]
-                : []
-            }
-          />
-        ) : null}
-        {where === 'space' ? (
-          <NetworkTrouble network="Telegram" problem={now.problem} needsYou={now.needsYou} tryAgain={telegramTryAgain} settings={{ pathname: '/telegram', params: whereParams(where) }} />
-        ) : now.problem ? (
-          <Text tone="muted">{now.problem}</Text>
-        ) : null}
-        {note ? <Text tone="muted">{note}</Text> : null}
-        <MessageMenu
-          visible={!!menuMessage && menuable(menuMessage) && shown && menuCan?.id === menuMessage.id}
-          onClose={() => {
-            setMenuFor(null);
-            setMenuCan(null);
-          }}
-          line={menuMessage ? lineOf(menuMessage) : ''}
-          mine={!!menuMessage?.outgoing}
-          actions={menuMessage ? actionsOf(menuMessage) : []}
-        />
-        <ReactSheet
-          visible={reacting !== null}
-          onClose={() => setReacting(null)}
-          emoji={reacting?.emoji ?? []}
-          ours={(reacting ? byId.get(reacting.id)?.reactions ?? [] : []).filter((r) => r.mine).map((r) => r.emoji)}
-          onPick={(emoji, mine) => {
-            const target = reacting?.id;
-            setReacting(null);
-            if (target !== undefined) void react(target, emoji, mine);
-          }}
-        />
-        <Sheet visible={more} onClose={() => setMore(false)} title={t('Chat options')}>
-          <View style={{ gap: space.md }}>
-            <OptionList title={t('This chat')}>
-              <NetworkChatNotify notify={telegramChatNotify(chatId, where)} hidden={where !== 'space' || keptHere} calls={isPrivate} onChange={(next) => telegramSetChatNotify(chatId, next, where)} />
-              <Button
-                title={t('Chat info')}
-                kind="secondary"
-                compact
-                onPress={() => {
-                  setMore(false);
-                  router.push({ pathname: '/telegram-info', params: { id: String(chatId), ...whereParams(where, keptHere) } });
-                }}
-              />
-              {/* Export chat, as every other chat has it (lib/network-export.ts): its older messages are fetched first, and a hidden one's warning comes first. */}
-              <Button
-                title={t('Export chat')}
-                kind="secondary"
-                compact
-                onPress={() => {
-                  setMore(false);
-                  void exportNetworkChat({
-                    network: 'Telegram',
-                    name: chat.title,
-                    hidden: where !== 'space' || keptHere,
-                    read: async () => {
-                      const all = await telegramWritten(chatId, TELEGRAM_MOST);
-                      return { messages: telegramHistory(all.messages, all.shown, (sender) => nameOf(state, sender), group), whole: all.whole };
-                    },
-                    say: setNote,
-                  });
-                }}
-              />
-            </OptionList>
-            <OptionList title={t('Find')}>
-              <Button
-                title={t('Search')}
-                kind="secondary"
-                compact
-                onPress={() => {
-                  setMore(false);
-                  setSearching(true);
-                }}
-              />
-              <Button
-                title={t('Go to a day')}
-                kind="secondary"
-                compact
-                onPress={() => {
-                  setMore(false);
-                  setDayPicking(true);
-                }}
-              />
-            </OptionList>
-          </View>
-        </Sheet>
-        <PollSheet visible={pollForm} onClose={() => setPollForm(false)} onSend={sendPoll} />
-        <DayCalendar visible={dayPicking} days={dayPicking ? daysToToday() : EMPTY_DAYS} start={messages[messages.length - 1]?.date ? messages[messages.length - 1].date * 1000 : Date.now()} onPick={(day) => void goToDay(day)} onClose={() => setDayPicking(false)} />
-        <Sheet visible={choosingLater} onClose={() => setChoosingLater(false)} title={t('Send later')}>
-          <LaterPicker onPick={(at) => void sendLater(at)} />
-          <Text variant="caption" tone="muted">
-            {t('Telegram keeps it and sends it at that time, even if this phone is off then.')}
-          </Text>
-        </Sheet>
-        <Sheet visible={laterOpen && waiting.length > 0} onClose={() => setLaterOpen(false)} title={t('Send later')}>
-          <ScrollView style={{ maxHeight: 420 }} contentContainerStyle={{ gap: space.md }}>
-            {waiting.map((m) => (
-              <Card key={m.id}>
-                <Text variant="caption" tone="muted">
-                  {t('Goes on {when}.', { when: laterLabel((m.later ?? 0) * 1000) })}
-                </Text>
-                <Text numberOfLines={3}>{telegramLine(m)}</Text>
-                <Row>
-                  <TextButton title={t('Send now')} onPress={() => void telegramSendGate(chatId, where).then((go) => (go ? telegramSendNow(chatId, m.id) : undefined)).catch(fail)} />
-                  <TextButton title={t('Delete')} onPress={() => void telegramDelete(chatId, [m.id], true).catch(fail)} />
-                </Row>
-              </Card>
+          </OptionList>
+          <OptionList title={t('Find')}>
+            <Button
+              title={t('Search')}
+              kind="secondary"
+              compact
+              onPress={() => {
+                setMore(false);
+                setSearching(true);
+              }}
+            />
+            <Button
+              title={t('Go to a day')}
+              kind="secondary"
+              compact
+              onPress={() => {
+                setMore(false);
+                setDayPicking(true);
+              }}
+            />
+          </OptionList>
+        </View>
+      </Sheet>
+      <PollSheet visible={pollForm} onClose={() => setPollForm(false)} onSend={sendPoll} />
+      <DayCalendar visible={dayPicking} days={dayPicking ? daysToToday() : EMPTY_DAYS} start={messages[messages.length - 1]?.date ? messages[messages.length - 1].date * 1000 : Date.now()} onPick={(day) => void goToDay(day)} onClose={() => setDayPicking(false)} />
+      <Sheet visible={choosingLater} onClose={() => setChoosingLater(false)} title={t('Send later')}>
+        <LaterPicker onPick={(at) => void sendLater(at)} />
+        <Text variant="caption" tone="muted">
+          {t('Telegram keeps it and sends it at that time, even if this phone is off then.')}
+        </Text>
+      </Sheet>
+      <Sheet visible={laterOpen && waiting.length > 0} onClose={() => setLaterOpen(false)} title={t('Send later')}>
+        <ScrollView style={{ maxHeight: 420 }} contentContainerStyle={{ gap: space.md }}>
+          {waiting.map((m) => (
+            <Card key={m.id}>
+              <Text variant="caption" tone="muted">
+                {t('Goes on {when}.', { when: laterLabel((m.later ?? 0) * 1000) })}
+              </Text>
+              <Text numberOfLines={3}>{telegramLine(m)}</Text>
+              <Row>
+                <TextButton title={t('Send now')} onPress={() => void telegramSendGate(chatId, where).then((go) => (go ? telegramSendNow(chatId, m.id) : undefined)).catch(fail)} />
+                <TextButton title={t('Delete')} onPress={() => void telegramDelete(chatId, [m.id], true).catch(fail)} />
+              </Row>
+            </Card>
+          ))}
+        </ScrollView>
+      </Sheet>
+      <PlaceSheet visible={placing} onClose={() => setPlacing(false)} onSend={sendPlace} said={t('{name} gets this place through Telegram, which can read it. Erevos does not follow where you go after.', { name: chat.title })} />
+      <CardSheet
+        visible={carding}
+        onClose={() => setCarding(false)}
+        onSend={sendCard}
+        among={where === 'space' ? 'space' : hiddenOpen}
+        foot={t('Its name and phone number go through Telegram, which can read them.')}
+      />
+      <ErevosStickerSheet visible={erevosStickers} onClose={() => setErevosStickers(false)} onPick={(name) => void sendErevosSticker(name)} />
+      <StickerSheet visible={stickers} onClose={() => setStickers(false)} path={(fileId) => fetchPath(fileId, where)} onPick={(sticker) => void sendSticker(sticker)} />
+      <Sheet visible={forwardIds !== null} onClose={() => setForwardIds(null)} title={t('Forward to')}>
+        <ScrollView style={{ maxHeight: 360 }}>
+          {chatList(state, 'main')
+            .filter((c) => c.id !== chatId)
+            .map((c) => (
+              <Pressable key={c.id} onPress={() => forwardTo(c.id)} accessibilityRole="button" style={{ paddingVertical: space.sm }}>
+                <Text numberOfLines={1}>{c.title || t('Chat')}</Text>
+              </Pressable>
             ))}
-          </ScrollView>
-        </Sheet>
-        <PlaceSheet visible={placing} onClose={() => setPlacing(false)} onSend={sendPlace} said={t('{name} gets this place through Telegram, which can read it. Erevos does not follow where you go after.', { name: chat.title })} />
-        <CardSheet
-          visible={carding}
-          onClose={() => setCarding(false)}
-          onSend={sendCard}
-          among={where === 'space' ? 'space' : hiddenOpen}
-          foot={t('Its name and phone number go through Telegram, which can read them.')}
-        />
-        <ErevosStickerSheet visible={erevosStickers} onClose={() => setErevosStickers(false)} onPick={(name) => void sendErevosSticker(name)} />
-        <StickerSheet visible={stickers} onClose={() => setStickers(false)} path={(fileId) => fetchPath(fileId, where)} onPick={(sticker) => void sendSticker(sticker)} />
-        <Sheet visible={forwardIds !== null} onClose={() => setForwardIds(null)} title={t('Forward to')}>
-          <ScrollView style={{ maxHeight: 360 }}>
-            {chatList(state, 'main')
-              .filter((c) => c.id !== chatId)
-              .map((c) => (
-                <Pressable key={c.id} onPress={() => forwardTo(c.id)} accessibilityRole="button" style={{ paddingVertical: space.sm }}>
-                  <Text numberOfLines={1}>{c.title || t('Chat')}</Text>
-                </Pressable>
-              ))}
-          </ScrollView>
-        </Sheet>
-      </KeyboardAwareScrollView>
-    </View>,
+        </ScrollView>
+      </Sheet>
+    </KeyboardPaddedView>
   );
 }
 

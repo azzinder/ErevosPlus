@@ -137,7 +137,7 @@ delas. Uma conversa longa abre nas últimas mensagens dela e desenha só as que 
 do WhatsApp, estão lá conforme você rola para cima;
 ir para uma anterior (pela busca, por uma mensagem favorita ou pela mensagem que uma outra responde) leva você direto a ela.
 Cada conversa abre na sua última mensagem, com a barra de mensagem embaixo: as conversas com contatos{~, os grupos e as
-conversas de SMS| e os grupos}{+, e também as conversas de Matrix, XMPP e Nostr}. Com a tela rolada um pouco para cima, setas redondas
+conversas de SMS| e os grupos}{+, e também as conversas de Matrix, XMPP, Nostr, Telegram, Signal, Session e Messenger}. Com a tela rolada um pouco para cima, setas redondas
 aparecem no canto inferior direito, em todas elas: a de cima vai para o início da conversa, a de baixo de volta para o
 fim. Entre elas, se havia mensagens novas ao abrir a conversa, um tique duplo vai para a primeira delas, onde você
 parou, enquanto essa mensagem não estiver à vista. A partir do início, as mensagens posteriores chegam sozinhas conforme você

@@ -138,7 +138,7 @@ WhatsAppa, tu su dok listate prema gore; odlazak na neku
 raniju poruku (iz pretrage, s poruke sa zvjezdicom ili na poruku na koju neka poruka odgovara) vodi vas pravo do nje.
 Svaki razgovor se otvara na svojoj posljednjoj poruci, s trakom za poruke ispod nje: razgovori s kontaktima{~, grupe i SMS
 razgovori|
-i grupe}{+, kao i razgovori preko Matrixa, XMPP-a i Nostra}. Kad malo listate prema gore, dolje desno pojavljuju se
+i grupe}{+, kao i razgovori preko Matrixa, XMPP-a, Nostra, Telegrama, Signala, Sessiona i Messengera}. Kad malo listate prema gore, dolje desno pojavljuju se
 okrugle strelice, u svakom od njih: gornja vodi na početak razgovora, a donja nazad na njegov kraj. Između njih, ako je
 pri otvaranju razgovora bilo novih poruka, dvostruka kvačica vodi na prvu od njih, tamo gdje je stalo, dok ta poruka nije
 na ekranu. Od početka, kasnije poruke dolaze same dok listate prema dolje; pisanje poruke ili donja

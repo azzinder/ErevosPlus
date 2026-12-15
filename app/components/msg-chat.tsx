@@ -4,8 +4,8 @@
 
 import { useRouter } from 'expo-router';
 import { useScreenBack, useScreenParams } from '../lib/pane-route';
-import { Fragment, memo, useEffect, useMemo, useRef, useState } from 'react';
-import { Image, Linking, Pressable, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { memo, useEffect, useMemo, useState } from 'react';
+import { Image, Linking, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ChatTorSwitch } from './account-tor';
@@ -16,10 +16,10 @@ import { ChatScreen } from './chat-look';
 import { DayMark, InThread } from './chat-thread-lines';
 import { threadOn } from './thread-row';
 import { newDayAt } from '../lib/day-mark';
-import { THREAD_PAGE } from '../lib/thread-plus';
-import { latestOf, useFirstPaint } from '../lib/first-paint';
-import { Arrive, useListRise } from './rise';
-import { KeyboardAwareScrollView } from './keyboard';
+import type { NetworkRow } from '../lib/network-rows';
+import { useListRise } from './rise';
+import { KeyboardPaddedView } from './keyboard';
+import { NetworkListScreen, THREAD_FOOT, useNetworkList } from './network-list';
 import { QUIET_MS } from './network-file';
 import { LinkedText } from './linked-text';
 import { NetworkChatNotify, useNetworkChatShown } from './network-chat-notify';
@@ -93,6 +93,17 @@ function lineOf(m: Pick<MsgMessage, 'text' | 'attachments'>): string {
   return a.name || a.title || t('File');
 }
 
+const messageId = (m: MsgMessage) => m.id;
+const isMine = (m: MsgMessage) => m.mine;
+const sentAt = (m: MsgMessage) => m.ms;
+
+/** How many of theirs end the chat, after the last of ours: those not read, in a chat said to be unread. */
+export function theirsAtEnd(messages: readonly Pick<MsgMessage, 'mine'>[]): number {
+  let n = 0;
+  for (let i = messages.length - 1; i >= 0 && !messages[i].mine; i--) n++;
+  return n;
+}
+
 export function MsgChatScreen({ service }: { service: MsgService }) {
   return (
     <ChatScreen chat={null} header>
@@ -129,40 +140,22 @@ function MsgChat({ service }: { service: MsgService }) {
   const messages = state.messages[key] ?? [];
   // Signal only: someone's safety number changed here and it is not taken in yet.
   const keyChange = service === 'signal' && key ? signalNewOf(key) : null;
-  // What of the thread is drawn: from the message `from` to its end, so a long chat does not draw all
-  // it has each time anything of the engines changes (his 12-14: scrolling). At first the latest
-  // THREAD_PAGE; THREAD_PAGE more each time it is scrolled up to its start. Fixed by its first
-  // message, not a count: what comes at the end does not push one out at the top.
-  const here = `${service}:${key}`;
-  const [from, setFrom] = useState<{ chat: string; id: string } | null>(null);
-  const fromAt = from?.chat === here ? messages.findIndex((m) => m.id === from.id) : -1;
-  // Never fewer than the latest page, whatever came above the first drawn.
-  const latest = Math.max(0, messages.length - THREAD_PAGE);
-  const start = fromAt >= 0 ? Math.min(fromAt, latest) : latest;
-  const windowed = start > 0 ? messages.slice(start) : messages;
-  const windowFirst = windowed[0]?.id;
-  useEffect(() => {
-    if (windowFirst !== undefined && (from?.chat !== here || fromAt < 0)) setFrom({ chat: here, id: windowFirst });
-  }, [here, windowFirst, from?.chat, fromAt]);
-  // Drawn more above: what was in view stays in its place, moved down by what came above it.
-  const view = useRef({ y: 0, tall: 0, lastY: null as number | null });
-  const keep = useRef<{ y: number; tall: number } | null>(null);
-  function drawMore() {
-    if (start <= 0 || keep.current) return;
-    const kept = { y: view.current.y, tall: view.current.tall };
-    keep.current = kept;
-    setFrom({ chat: here, id: messages[Math.max(0, start - THREAD_PAGE)].id });
-    // Let go if the height did not change, so a message coming at the end later does not move the thread.
-    setTimeout(() => {
-      if (keep.current === kept) keep.current = null;
-    }, 1000);
-  }
-  // Drawn first: the latest few, at once, then all of them two frames later (lib/first-paint.ts).
-  const drawn = latestOf(windowed, useFirstPaint(here));
   // Each message's quote, found once for all of them, not by a search of the chat for each.
   const byId = useMemo(() => new Map(messages.map((m) => [m.id, m])), [messages]);
   // As the chat opens, what shows rises as a staircase, as in every chat (#222).
-  const rise = useListRise(`${service}:${key}`, drawn.length > 0);
+  const here = `${service}:${key}`;
+  const rise = useListRise(here, messages.length > 0);
+  // The thread is the one message list (components/network-list.tsx), as in every chat: it opens at
+  // its last message, with the arrows to its start, to where it was left and to its end. The service
+  // says only whether the chat is unread: where it was left is then after the last of ours.
+  const parts = useNetworkList({
+    opening: here,
+    messages,
+    idOf: messageId,
+    mine: isMine,
+    atOf: sentAt,
+    unread: chat?.unread ? theirsAtEnd(messages) : 0,
+  });
   const [draft, setDraft] = useState('');
   const [replyId, setReplyId] = useState<string | null>(null);
   const [menuFor, setMenuFor] = useState<string | null>(null);
@@ -180,12 +173,6 @@ function MsgChat({ service }: { service: MsgService }) {
     }
   }, []);
   const [note, setNote] = useState('');
-  const scroll = useRef<{ scrollToEnd(o?: { animated?: boolean }): void } | null>(null);
-  const count = messages.length;
-  useEffect(() => {
-    scroll.current?.scrollToEnd({ animated: false });
-  }, [count]);
-
   const fail = (e: unknown) => setNote(e instanceof Error ? e.message : String(e));
   const photos = usePhotoQuality();
   const voice = useVoiceCapture({ send: (audio) => sendVoice(audio), say: setNote });
@@ -276,7 +263,7 @@ function MsgChat({ service }: { service: MsgService }) {
   function openAdding(open: boolean) {
     if (open) beforePanel();
     setAdding(open);
-    if (open) setTimeout(() => scroll.current?.scrollToEnd({ animated: true }), 50);
+    if (open) setTimeout(parts.toEnd, 50);
   }
 
   async function sendPhoto(from: 'photos' | 'camera') {
@@ -353,180 +340,160 @@ function MsgChat({ service }: { service: MsgService }) {
     );
   }
 
-  return (
-    <View style={{ flex: 1 }}>
-      {/* The bar at the top stays while the chat scrolls, as in Erevos's own chats and Telegram's. */}
-      <View style={{ backgroundColor: colors.ground }}>
-        <View style={{ width: '100%', maxWidth: 760, alignSelf: 'center', paddingHorizontal: space.xl - 4, paddingTop: space.sm, paddingBottom: space.xs, gap: space.xs }}>
-          <Row>
-            <Text variant="title" numberOfLines={2} style={{ flex: 1 }}>
-              {chat?.name || SERVICE_NAMES[service]}
-            </Text>
-            {/* Signal's 1:1 calls (components/signal-call.tsx), where this build has them. */}
-            {service === 'signal' && chat && !chat.group && SignalVideoView ? (
-              <>
-                <ShortcutTile label={t('Video call')} tint="blue" onPress={() => startCall(true)}>
-                  <VideoSign />
-                </ShortcutTile>
-                <ShortcutTile label={t('Voice call')} tint="green" onPress={() => startCall(false)}>
-                  <PhoneSign />
-                </ShortcutTile>
-              </>
-            ) : null}
-            {/* The chat's options (notifications, «Through Tor»), also beside the field (#54). */}
-            {key ? (
-              <IconButton label={t('Chat options')} onPress={() => setMore(true)}>
-                <MoreIcon color={colors.text} />
-              </IconButton>
-            ) : null}
-          </Row>
-          {/* How it is protected, as every chat says it (#136, lib/protection-plus.ts). */}
-          <ProtectionLabel level={msgProtection(service, chat?.encrypted ?? service !== 'messenger')} name={chat?.name || SERVICE_NAMES[service]} />
-          <Text variant="caption" tone="muted">
-            {aboutOf(service, chat?.encrypted ?? service !== 'messenger')}
-          </Text>
-          {service === 'session' && chat ? (
-            chat.group ? (
-              <SessionGroupButton chatKey={key} title={chat.name || SERVICE_NAMES.session} onLeft={back} />
-            ) : (
-              <SessionCallButtons chatKey={key} name={chat.name} onError={fail} />
-            )
-          ) : null}
-        </View>
+  const drawRow = (row: NetworkRow<MsgMessage>, i: number) => {
+    const m = row.message;
+    return (
+      <View>
+        {/* The day over the first message of each day, as in Erevos's own chats (#110). */}
+        {newDayAt(messages[i - 1]?.ms, m.ms) ? <DayMark at={m.ms} /> : null}
+        <Bubble service={service} message={m} group={!!chat?.group} mark={markOf(m, chat)} them={chat?.name ?? ''} quoted={m.replyTo ? (byId.get(m.replyTo.id) ?? null) : null} onMenu={() => setMenuFor(m.id)} onSign={(sign) => void msgReact(service, m.id, sign).catch(fail)} />
       </View>
-      {/* Someone's safety number changed (Wire #187, lib/signal-device.ts): said over the messages until taken in. */}
-      {keyChange ? (
-        <View style={{ backgroundColor: colors.ground }}>
-          <View style={{ width: '100%', maxWidth: 760, alignSelf: 'center', paddingHorizontal: space.xl - 4, paddingBottom: space.sm }}>
-            <View style={{ gap: space.xs, padding: space.md, borderRadius: 14, backgroundColor: colors.surface, borderLeftWidth: 4, borderLeftColor: colors.warning }}>
-              <Text style={{ fontWeight: '700' }} color={colors.warning}>
-                {'⛨ ' + t('New device')}
-              </Text>
-              <Text variant="caption" tone="muted">
-                {keyChangeTold(keyChange.name || (chat?.group ? '' : (chat?.name ?? '')), keyChange.at)}
-              </Text>
-              <Row wrap>
-                <TextButton title={t('It was them')} onPress={() => void signalNewSeen(key).catch(fail)} />
-              </Row>
-            </View>
-          </View>
-        </View>
-      ) : null}
-      <KeyboardAwareScrollView
-        ref={scroll as never}
-        style={{ flex: 1, backgroundColor: colors.ground }}
-        contentContainerStyle={{ flexGrow: 1, width: '100%', maxWidth: 760, alignSelf: 'center', padding: space.xl - 4, paddingBottom: insets.bottom + space.xl, gap: space.md }}
-        keyboardShouldPersistTaps="handled"
-        bottomOffset={space.xl}
-        scrollEventThrottle={100}
-        onScroll={(event: NativeSyntheticEvent<NativeScrollEvent>) => {
-          // Near its start while going up (not as the chat opens, at its top until it goes to its end): more drawn.
-          const y = event.nativeEvent.contentOffset.y;
-          const up = view.current.lastY !== null && y < view.current.lastY;
-          view.current.y = y;
-          view.current.lastY = y;
-          if (y < 40 && up) drawMore();
-        }}
-        onContentSizeChange={(_width: number, height: number) => {
-          const before = keep.current;
-          view.current.tall = height;
-          if (!before || height === before.tall) return;
-          keep.current = null;
-          view.current.y = Math.max(0, before.y + height - before.tall);
-          (scroll.current as unknown as { scrollTo?(o: { y: number; animated?: boolean }): void } | null)?.scrollTo?.({ y: view.current.y, animated: false });
-        }}
-      >
-        {messages.length === 0 ? (
-          <Text variant="caption" tone="faint">
-            {opening ? t('Loading…') : t('No messages here yet.')}
-          </Text>
-        ) : null}
-        {/* What is above what is drawn, also without a scroll (a keyboard, a screen reader). */}
-        {start > 0 && drawn.length === windowed.length ? <TextButton title={t('Older messages')} onPress={drawMore} /> : null}
-        <View style={{ gap: space.md }}>
-          {drawn.map((m, i) => (
-            <Fragment key={m.id}>
-              {/* The day over the first message of each day, as in Erevos's own chats (#110). */}
-              {newDayAt(drawn[i - 1]?.ms, m.ms) ? (
-                <Arrive order={drawn.length - 1 - i} rise={rise}>
-                  <DayMark at={m.ms} />
-                </Arrive>
-              ) : null}
-              <Arrive order={drawn.length - 1 - i} rise={rise}>
-                <Bubble service={service} message={m} group={!!chat?.group} mark={markOf(m, chat)} them={chat?.name ?? ''} quoted={m.replyTo ? (byId.get(m.replyTo.id) ?? null) : null} onMenu={() => setMenuFor(m.id)} onSign={(sign) => void msgReact(service, m.id, sign).catch(fail)} />
-              </Arrive>
-            </Fragment>
-          ))}
-        </View>
-        {/* A short chat keeps the field at the bottom of the screen, not under its last message (#61). */}
-        <View style={{ flexGrow: 1, marginTop: -space.md }} />
-        {answered ? <Quote name={answered.mine ? t('You') : answered.name} line={lineOf(answered)} onClose={() => setReplyId(null)} /> : null}
-        <NetworkTrouble network={SERVICE_NAMES[service]} problem={state.status === RECONNECTING ? t('Reconnecting…') : state.status} tryAgain={() => msgTryAgain(service)} settings={`/${service}`} />
-        {note ? (
-          <Text variant="caption" color={colors.danger}>
-            {note}
-          </Text>
-        ) : null}
-        {/* Signal: a chat a backup brought back that Signal no longer has is only to read (#68). */}
-        {chat?.readOnly ? (
-          <Text variant="caption" tone="muted">
-            {t('This chat came back from a backup, and Signal no longer has it: it is only to read.')}
-          </Text>
-        ) : (
-          <>
+    );
+  };
+
+  return (
+    <KeyboardPaddedView bottom={insets.bottom} style={{ flex: 1 }}>
+      {/* The one message list (components/network-list.tsx): the bar at the top stays while the chat
+          scrolls, as in Erevos's own chats and Telegram's, and the message field is under the list. */}
+      <NetworkListScreen
+        opening={here}
+        ground={colors.ground}
+        parts={parts}
+        renderRow={drawRow}
+        rise={rise}
+        footRoom={THREAD_FOOT}
+        top={
+          <View style={{ gap: space.xs }}>
             <Row>
-              {voice.recording ? (
-                <View style={{ flex: 1 }}>
-                  <RecordingLine />
-                </View>
-              ) : (
+              <Text variant="title" numberOfLines={2} style={{ flex: 1 }}>
+                {chat?.name || SERVICE_NAMES[service]}
+              </Text>
+              {/* Signal's 1:1 calls (components/signal-call.tsx), where this build has them. */}
+              {service === 'signal' && chat && !chat.group && SignalVideoView ? (
                 <>
-                  <IconButton label={adding ? t('Close') : t('Attach and more')} onPress={() => openAdding(!adding)} state={{ expanded: adding }} disabled={busy}>
-                    {adding ? <CloseIcon color={colors.text} size={20} /> : <PlusIcon color={colors.text} size={20} />}
-                  </IconButton>
-                  <Input style={{ flex: 1 }} value={draft} onChangeText={setDraft} onFocus={() => setAdding(false)} placeholder={t('Message')} multiline />
+                  <ShortcutTile label={t('Video call')} tint="blue" onPress={() => startCall(true)}>
+                    <VideoSign />
+                  </ShortcutTile>
+                  <ShortcutTile label={t('Voice call')} tint="green" onPress={() => startCall(false)}>
+                    <PhoneSign />
+                  </ShortcutTile>
                 </>
-              )}
-              {/* The chat's options, beside the field, where a long chat keeps them in reach (#54, as #44). */}
+              ) : null}
+              {/* The chat's options (notifications, «Through Tor»), also beside the field (#54). */}
               {key ? (
                 <IconButton label={t('Chat options')} onPress={() => setMore(true)}>
-                  <OptionsIcon color={colors.text} size={22} />
+                  <MoreIcon color={colors.text} />
                 </IconButton>
               ) : null}
-              {draft.trim() && !voice.recording ? (
-                <Button title={t('Send')} compact disabled={busy} loading={busy} onPress={() => void send()} />
-              ) : (
-                <MicButton voice={voice} disabled={busy} />
-              )}
             </Row>
-            {/* What "+" opens under the field, as in Erevos's own chats (#59). */}
-            {adding && !voice.recording ? (
-              <ComposerPanel
-                encrypted={chat?.encrypted ?? service !== 'messenger'}
-                quality={{ value: photos.quality, onChange: photos.choose }}
-                tiles={[
-                  { key: 'photo', title: t('Photo'), icon: 'photo', onPress: () => void sendPhoto('photos') },
-                  ...(CAN_TAKE_PHOTOS ? [{ key: 'camera', title: t('Camera'), icon: 'camera' as const, onPress: () => void sendPhoto('camera') }] : []),
-                  { key: 'file', title: t('File'), icon: 'file', onPress: () => void sendFile() },
-                  ...(stickerPlace
-                    ? [
-                        {
-                          key: 'sticker',
-                          title: t('Sticker'),
-                          icon: 'sticker' as const,
-                          onPress: () => {
-                            setAdding(false);
-                            setStickering(true);
-                          },
-                        },
-                      ]
-                    : []),
-                ]}
-              />
+            {/* How it is protected, as every chat says it (#136, lib/protection-plus.ts). */}
+            <ProtectionLabel level={msgProtection(service, chat?.encrypted ?? service !== 'messenger')} name={chat?.name || SERVICE_NAMES[service]} />
+            <Text variant="caption" tone="muted">
+              {aboutOf(service, chat?.encrypted ?? service !== 'messenger')}
+            </Text>
+            {service === 'session' && chat ? (
+              chat.group ? (
+                <SessionGroupButton chatKey={key} title={chat.name || SERVICE_NAMES.session} onLeft={back} />
+              ) : (
+                <SessionCallButtons chatKey={key} name={chat.name} onError={fail} />
+              )
             ) : null}
+            {/* Someone's safety number changed (Wire #187, lib/signal-device.ts): said over the messages until taken in. */}
+            {keyChange ? (
+              <View style={{ paddingBottom: space.xs }}>
+                <View style={{ gap: space.xs, padding: space.md, borderRadius: 14, backgroundColor: colors.surface, borderLeftWidth: 4, borderLeftColor: colors.warning }}>
+                  <Text style={{ fontWeight: '700' }} color={colors.warning}>
+                    {'⛨ ' + t('New device')}
+                  </Text>
+                  <Text variant="caption" tone="muted">
+                    {keyChangeTold(keyChange.name || (chat?.group ? '' : (chat?.name ?? '')), keyChange.at)}
+                  </Text>
+                  <Row wrap>
+                    <TextButton title={t('It was them')} onPress={() => void signalNewSeen(key).catch(fail)} />
+                  </Row>
+                </View>
+              </View>
+            ) : null}
+          </View>
+        }
+        head={
+          messages.length === 0 ? (
+            <Text variant="caption" tone="faint">
+              {opening ? t('Loading…') : t('No messages here yet.')}
+            </Text>
+          ) : null
+        }
+        foot={
+          <>
+            {answered ? <Quote name={answered.mine ? t('You') : answered.name} line={lineOf(answered)} onClose={() => setReplyId(null)} /> : null}
+            <NetworkTrouble network={SERVICE_NAMES[service]} problem={state.status === RECONNECTING ? t('Reconnecting…') : state.status} tryAgain={() => msgTryAgain(service)} settings={`/${service}`} />
+            {note ? (
+              <Text variant="caption" color={colors.danger}>
+                {note}
+              </Text>
+            ) : null}
+            {/* Signal: a chat a backup brought back that Signal no longer has is only to read (#68). */}
+            {chat?.readOnly ? (
+              <Text variant="caption" tone="muted">
+                {t('This chat came back from a backup, and Signal no longer has it: it is only to read.')}
+              </Text>
+            ) : (
+              <>
+                <Row>
+                  {voice.recording ? (
+                    <View style={{ flex: 1 }}>
+                      <RecordingLine />
+                    </View>
+                  ) : (
+                    <>
+                      <IconButton label={adding ? t('Close') : t('Attach and more')} onPress={() => openAdding(!adding)} state={{ expanded: adding }} disabled={busy}>
+                        {adding ? <CloseIcon color={colors.text} size={20} /> : <PlusIcon color={colors.text} size={20} />}
+                      </IconButton>
+                      <Input style={{ flex: 1 }} value={draft} onChangeText={setDraft} onFocus={() => setAdding(false)} placeholder={t('Message')} multiline />
+                    </>
+                  )}
+                  {/* The chat's options, beside the field, where a long chat keeps them in reach (#54, as #44). */}
+                  {key ? (
+                    <IconButton label={t('Chat options')} onPress={() => setMore(true)}>
+                      <OptionsIcon color={colors.text} size={22} />
+                    </IconButton>
+                  ) : null}
+                  {draft.trim() && !voice.recording ? (
+                    <Button title={t('Send')} compact disabled={busy} loading={busy} onPress={() => void send()} />
+                  ) : (
+                    <MicButton voice={voice} disabled={busy} />
+                  )}
+                </Row>
+                {/* What "+" opens under the field, as in Erevos's own chats (#59). */}
+                {adding && !voice.recording ? (
+                  <ComposerPanel
+                    encrypted={chat?.encrypted ?? service !== 'messenger'}
+                    quality={{ value: photos.quality, onChange: photos.choose }}
+                    tiles={[
+                      { key: 'photo', title: t('Photo'), icon: 'photo', onPress: () => void sendPhoto('photos') },
+                      ...(CAN_TAKE_PHOTOS ? [{ key: 'camera', title: t('Camera'), icon: 'camera' as const, onPress: () => void sendPhoto('camera') }] : []),
+                      { key: 'file', title: t('File'), icon: 'file', onPress: () => void sendFile() },
+                      ...(stickerPlace
+                        ? [
+                            {
+                              key: 'sticker',
+                              title: t('Sticker'),
+                              icon: 'sticker' as const,
+                              onPress: () => {
+                                setAdding(false);
+                                setStickering(true);
+                              },
+                            },
+                          ]
+                        : []),
+                    ]}
+                  />
+                ) : null}
+              </>
+            )}
           </>
-        )}
-      </KeyboardAwareScrollView>
+        }
+      />
       <Sheet visible={more} onClose={() => setMore(false)} title={t('Chat options')}>
         <View style={{ gap: space.md }}>
           {/* Its own notifications, muted or with a sound of its own (lock/msg-own-data.ts). */}
@@ -571,7 +538,7 @@ function MsgChat({ service }: { service: MsgService }) {
         onReact={menuMessage ? (emoji) => void msgReact(service, menuMessage.id, emoji).catch(fail) : undefined}
         actions={menuMessage ? actions(menuMessage) : []}
       />
-    </View>
+    </KeyboardPaddedView>
   );
 }
 

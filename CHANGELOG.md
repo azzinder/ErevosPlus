@@ -104,6 +104,10 @@ and 0.1.15 never came out.
   Matrix messages fetched come above what you read without moving it. Your notes (**Chat with myself**) too, each
   folder a list of its own. The lists of chats on the Matrix, XMPP and Nostr pages are drawn only near
   the screen too, so a page with many chats opens and scrolls lightly.
+  In Erevos+, so do the Telegram, Signal, Session and Messenger chats, and a Telegram thread: they open at their
+  end at once, earlier Telegram messages come above what you read without moving it as you scroll up to them,
+  a message found, a day or a pin is gone to straight, and the arrows go to the first message, to where you left
+  off and to the last one. Before, they drew their latest 100 and 100 more each time you reached the top.
 - **Smoother home list with all the services**: a chat's row is drawn again only when what it shows changes, and
   rows are made in small batches as the list moves. Before, every row on the list was drawn again each time any
   service changed something, and the list stuttered as it scrolled.
@@ -351,6 +355,12 @@ and 0.1.15 never came out.
   The pages of the Matrix, XMPP and Nostr accounts (app/matrix.tsx, app/xmpp.tsx, app/nostr-chats.tsx) are a
   ListPage (components/ui.tsx): a FlatList through KeyboardAwareScrollView (renderScrollComponent) with what is
   before the chats as its header and what is after as its footer, the chats (and XMPP's contacts) as its rows.
+  Erevos+: the Telegram chat (app/telegram-chat.tsx), its threads (app/telegram-thread.tsx) and the Messenger,
+  Signal and Session chats (components/msg-chat.tsx) use it through components/network-list.tsx too, which gains
+  `onOlder` for Telegram's earlier messages; they lost their pages (lib/thread-plus.ts THREAD_PAGE, from, drawMore),
+  useFirstPaint, Arrive and their KeyboardAwareScrollView. Messenger, Signal and Session say only whether a chat
+  is unread: where it was left is after the last of ours (theirsAtEnd). components/network-thread.tsx is gone
+  here too.
 - Unheard queue: Contact.unheard is set when the relay took a message they read (sendSealed `took` →
   E2E.serverTook), cleared by their got/read, and said as `un` once UNHEARD_AFTER (30 min) old. The receiver acts
   only on one that came from a phone nearby (`near`), never through a server queue it reads, and only when its own

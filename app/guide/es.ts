@@ -144,7 +144,7 @@ ir a uno anterior (desde la búsqueda, un mensaje destacado o
 el mensaje al que responde otro) te lleva directamente a él.
 Cada chat se abre en su último mensaje, con la barra de mensajes debajo: los chats con contactos{~, los grupos y las
 conversaciones SMS|
-y los grupos}{+, y también los chats de Matrix, XMPP y Nostr}. Al desplazarte un poco hacia arriba, aparecen flechas
+y los grupos}{+, y también los chats de Matrix, XMPP, Nostr, Telegram, Signal, Session y Messenger}. Al desplazarte un poco hacia arriba, aparecen flechas
 redondas abajo a la derecha, en todos ellos: la de arriba va al principio del chat, la de abajo vuelve a su final. Entre
 ellas, si al abrir el chat había mensajes nuevos, una doble marca va al primero de ellos, donde lo dejaste, mientras ese
 mensaje no se vea. Desde el principio, los mensajes posteriores llegan solos al desplazarte hacia abajo; escribir un mensaje,

@@ -137,7 +137,7 @@ lightly however long it is: earlier ones, those imported from Telegram or WhatsA
 to an earlier one (from the search, a starred message or the one a message answers) takes you straight to it.
 Every chat opens at its latest message, with the message bar under it: chats with contacts{~, groups and SMS
 conversations|
-and groups}{+, and the Matrix, XMPP and Nostr chats} alike. Scrolled up a little, round arrows show at the lower right in
+and groups}{+, and the Matrix, XMPP, Nostr, Telegram, Signal, Session and Messenger chats} alike. Scrolled up a little, round arrows show at the lower right in
 each of them: the upper one goes to the chat's start, the lower one back to its end. Between them, when some messages
 were new as you opened the chat, a double tick goes to the first of those, where you left off, for as long as that
 message is out of sight. From the start, later messages come by themselves as you scroll down; writing a message, or

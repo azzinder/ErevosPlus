@@ -10,8 +10,9 @@
 // Run with: npm run check
 /// <reference types="node" />
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { join } from 'node:path';
 import { test } from 'node:test';
 
 const read = (f: string) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
@@ -24,47 +25,29 @@ test('Telegram, Messenger, Signal and Session start after what is on before them
   assert.doesNotMatch(layout, /Promise\.all\(\[[^\]]*start(Telegram|MsgServices)/);
 });
 
-test('their chats draw the latest messages first', () => {
-  for (const file of ['app/telegram-chat.tsx', 'components/msg-chat.tsx']) {
-    const source = read(file);
-    assert.match(source, /const drawn = latestOf\(windowed, useFirstPaint\(/, file);
-    assert.match(source, /\{drawn\.map\(\(m, i\) => \(/, file);
-    assert.doesNotMatch(source, /\{messages\.map\(\(m, i\) => \(/, file);
-  }
-  // «Older messages» only once all of them are drawn.
-  // «Older messages» while some are not drawn, or Telegram may have more: always a way up without a scroll.
-  assert.match(read('app/telegram-chat.tsx'), /messages\.length > 0 && drawn\.length === windowed\.length && \(start > 0 \|\| !older\.current\.done\) \?/);
-  assert.match(read('components/msg-chat.tsx'), /\{start > 0 && drawn\.length === windowed\.length \? <TextButton title=\{t\('Older messages'\)\} onPress=\{drawMore\} \/> : null\}/);
-});
-
-test('their chats draw a page of the thread, more as it is scrolled up, and redraw only what changed (his 12-14)', () => {
-  for (const file of ['app/telegram-chat.tsx', 'components/msg-chat.tsx']) {
+test('their chats and a Telegram thread are the one message list (his 12-14): only what is near the screen is drawn', () => {
+  for (const file of ['app/telegram-chat.tsx', 'components/msg-chat.tsx', 'app/telegram-thread.tsx']) {
     const s = read(file);
-    // Their page is Erevos+'s own (lib/thread-plus.ts): Erevos's chat has one list and no pages (lib/chat-screen holds none).
-    assert.match(s, /import \{ THREAD_PAGE \} from '\.\.\/lib\/thread-plus';/, file);
-    // From a first message (not a count), the latest THREAD_PAGE at first.
-    assert.match(s, /const fromAt = from\?\.chat === \w+ \? messages\.findIndex\(\(m\) => m\.id === from\.id\) : -1;/, file);
-    assert.match(s, /const windowed = start > 0 \? messages\.slice\(start\) : messages;/, file);
-    // Never fewer than the latest page: older ones come after the first were drawn (the chat's own opening) are drawn too.
-    assert.match(s, /const start = fromAt >= 0 \? Math\.min\(fromAt, latest\) : latest;/, file);
-    assert.match(s, /setFrom\(\{ chat: \w+, id: messages\[Math\.max\(0, start - THREAD_PAGE\)\]\.id \}\);/, file);
-    // More only while going up near the start: not as the chat opens at its top.
-    assert.match(s, /const up = [\w.]+ !== null && y < [\w.]+;/, file);
-    assert.match(s, /if \(y < 40 && up\) /, file);
+    // The list of every chat (components/network-list.tsx), not pages of their own: lib/thread-plus.ts is gone.
+    assert.match(s, /const parts = useNetworkList\(\{/, file);
+    assert.match(s, /<NetworkListScreen\n\s+opening=\{/, file);
+    assert.match(s, /<KeyboardPaddedView bottom=\{insets\.bottom\} style=\{\{ flex: 1 \}\}>/, file);
+    assert.doesNotMatch(s, /THREAD_PAGE|latestOf|useFirstPaint|useNetworkThread|KeyboardAwareScrollView|scrollToEnd|setFrom|<Arrive/, file);
   }
+  assert.equal(existsSync(join(import.meta.dirname, '../lib/thread-plus.ts')), false);
+  assert.equal(existsSync(join(import.meta.dirname, '../components/network-thread.tsx')), false);
   const tg = read('app/telegram-chat.tsx');
-  // Telegram: those not read are drawn at first; what is in view keeps its place (useNetworkThread on what is drawn).
-  assert.match(tg, /Math\.max\(THREAD_PAGE, \(chat\?\.unread \?\? 0\) \+ 10\)/);
-  assert.match(tg, /useNetworkThread\(\{\n\s+\/\/[^\n]*\n\s+list: windowed,/);
-  // All drawn: Telegram's older ones, then drawn from the first.
-  assert.match(tg, /async function loadOlder\(\) \{\n\s+if \(drawMore\(\)\) return;/);
-  assert.match(tg, /const first = telegramNow\(where\)\.state\?\.messages\[chatId\]\?\.\[0\];\n\s+if \(first\) setFrom\(\{ chat: chatId, id: first\.id \}\);/);
-  // A message gone to further back is drawn, never fewer than before.
-  assert.match(tg, /return drawnFrom >= 0 && drawnFrom <= at \? now : \{ chat: chatId, id: all\[Math\.max\(0, at - THREAD_PAGE \/ 2\)\]\.id \};/);
+  // Telegram: older ones asked for near the first message (the list's onOlder), and «Older messages» while Telegram may have more.
+  assert.match(tg, /onOlder=\{\(\) => void loadOlder\(\)\}/);
+  assert.match(tg, /\{messages\.length > 0 && !older\.current\.done \? <TextButton title=\{t\('Older messages'\)\} onPress=\{\(\) => void loadOlder\(\)\} \/> : null\}/);
+  // Where it was left: Telegram counts those not read; a message found further back is gone to by the list.
+  assert.match(tg, /unread: chat\?\.unread \?\? 0,/);
+  assert.match(tg, /setTimeout\(\(\) => goTo\(String\(m\.id\)\), 300\);/);
+  assert.match(read('components/network-list.tsx'), /onOlder=\{onOlder\}/);
   const msg = read('components/msg-chat.tsx');
-  // Signal, Session, Messenger: what was in view stays, moved by what came above; the quote looked up once; lines memo.
-  assert.match(msg, /view\.current\.y = Math\.max\(0, before\.y \+ height - before\.tall\);/);
-  assert.match(msg, /setTimeout\(\(\) => \{\n\s+if \(keep\.current === kept\) keep\.current = null;\n\s+\}, 1000\);/);
+  // Signal, Session, Messenger: they say only whether a chat is unread: where it was left is after the last of ours.
+  assert.match(msg, /unread: chat\?\.unread \? theirsAtEnd\(messages\) : 0,/);
+  // The quote looked up once; lines memo.
   assert.match(msg, /quoted=\{m\.replyTo \? \(byId\.get\(m\.replyTo\.id\) \?\? null\) : null\}/);
   assert.doesNotMatch(msg, /messages\.find\(\(x\) => x\.id === m\.replyTo/);
   assert.match(msg, /const Bubble = memo\(\n\s+BubbleView,\n\s+\(a, b\) => a\.service === b\.service && a\.message === b\.message && a\.group === b\.group && a\.mark === b\.mark && a\.them === b\.them && a\.quoted === b\.quoted,\n\);/);
@@ -317,13 +300,13 @@ test('#222 a photo in a network chat comes as a quiet box of its size, with no w
 
 test('#222 Telegram, Signal, Session and Messenger chats open with the same staircase as every chat', () => {
   const tg = read('app/telegram-chat.tsx');
-  assert.match(tg, /const rise = useListRise\(id, drawn\.length > 0\);/);
-  // The day and the message rise at their step; the message's place in the thread comes from its Arrive (useLifted).
-  assert.match(tg, /<Arrive order=\{drawn\.length - 1 - i\} rise=\{rise\}>\n\s+<DayMark at=\{m\.date \* 1000\} \/>/);
-  assert.match(tg, /<Arrive order=\{drawn\.length - 1 - i\} rise=\{rise\} onLayout=\{place\(String\(m\.id\)\)\}>\n\s+<Bubble/);
-  assert.doesNotMatch(tg, /^\s+onLayout=\{place\(String\(m\.id\)\)\}\n\s+\/>/m);
+  assert.match(tg, /const rise = useListRise\(id, messages\.length > 0\);/);
+  // The day and the message are one row of the list, which makes them rise at their step (components/message-list.tsx).
+  assert.match(tg, /<View>\n[^\n]*\n\s+\{newDayAt\(i > 0 \? messages\[i - 1\]\.date \* 1000 : undefined, m\.date \* 1000\) \? <DayMark at=\{m\.date \* 1000\} \/> : null\}\n\s+<Bubble/);
+  assert.match(tg, /rise=\{rise\}/);
   const msg = read('components/msg-chat.tsx');
-  assert.match(msg, /const rise = useListRise\(`\$\{service\}:\$\{key\}`, drawn\.length > 0\);/);
-  assert.match(msg, /<Arrive order=\{drawn\.length - 1 - i\} rise=\{rise\}>\n\s+<DayMark at=\{m\.ms\} \/>/);
-  assert.match(msg, /<Arrive order=\{drawn\.length - 1 - i\} rise=\{rise\}>\n\s+<Bubble service=\{service\}/);
+  assert.match(msg, /const rise = useListRise\(here, messages\.length > 0\);/);
+  assert.match(msg, /\{newDayAt\(messages\[i - 1\]\?\.ms, m\.ms\) \? <DayMark at=\{m\.ms\} \/> : null\}\n\s+<Bubble service=\{service\}/);
+  assert.match(msg, /rise=\{rise\}/);
+  assert.match(read('app/telegram-thread.tsx'), /const rise = useListRise\(opening, list\.length > 0\);/);
 });
