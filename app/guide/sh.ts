@@ -4510,12 +4510,44 @@ paniku.
   čeka do 15 sekundi da prvo ode, i preko servera; ono što dotad nije otišlo ide pri sljedećem otključavanju.
 - **Kad vam stigne SOS:** na Androidu zvoni kao alarm, čak i s utišanim zvonom, i pokazuje se preko drugih aplikacija;
   zaključan, ekran kaže samo da ste nekome potrebni. Da se čuje i uz Ne ometaj, propustite ga jednom: Android
-  **Postavke** → **Aplikacije** → **Erevos** → **Obavijesti** → **Erevos: nekome si potreban** → **Zanemari Ne ometaj**.
-  Onaj od kontakta skrivenog razgovora ne zvoni kao alarm. Tako zvoni samo s {=Erevos} novim kao ovaj, i najviše
-  jednom u minuti za isti kontakt.
+  **Postavke** → **Aplikacije** → **Erevos** → **Obavijesti** → **Erevos: nekome si potreban** → **Zanemari Ne
+  ometaj**. Onaj od kontakta skrivenog razgovora ne zvoni kao alarm. Vaš SOS tako zvoni na njihovom telefonu samo ako
+  je njihov {=Erevos} dovoljno nov, i najviše jednom u minuti za isti kontakt.
+- **Od lozinke za paniku:** [lozinka za paniku](#panic) postavljena dok je ovaj prostor otvoren šalje i ovaj SOS, tiho,
+  prije nego što se Erevos obriše.
 
 **Zašto:** u hitnom slučaju nema vremena otvarati svaki razgovor i pisati. Kontakti se biraju mirno unaprijed, a jedan
 dodir radi ostalo.
+
+## Prekidač mrtvaca {#dead-switch}
+
+Vaše riječi same idu kontaktima koje odaberete ako ne otvorite Erevos koliko odaberete. **Postavke** → **Privatnost i
+sigurnost** → **Prekidač mrtvaca**.
+
+1. **Ko ga dobija:** dodirnite kontakte, do 10. Vide se samo kontakti ovog prostora, nikad kontakti skrivenog
+   razgovora.
+2. **Šta kaže:** vaše riječi, ili uobičajene koje kažu da niste mogli otvoriti Erevos; **S tim gdje sam sada** dodaje
+   gdje je telefon kad ga postavljate.
+3. **Ako ne otvorim Erevos:** 6 ili 12 sati, 1, 2 ili 3 dana, ili sedmicu. Zatim **Postavi**.
+
+- **Kako ide:** svako od njih dobija sigurnosnu poruku u svom razgovoru (vidi Pošalji kasnije), šifrovanu s kraja na
+  kraj i čuvanu na serveru, koji je sam šalje u njeno vrijeme, čak i ako je ovaj telefon izgubljen, slomljen ili
+  ugašen. Svaki put kad otvorite Erevos nakon lozinke, odgađa se za isto toliko. Dok je server ne čuva, ne može otići
+  bez ovog telefona: ekran to kaže.
+- **Zaustavite ga:** obrišite ga u razgovoru ili dodirnite **Zaustavi sve** na ovom ekranu.
+- **Obriši i ovaj telefon:** isključeno, osim ako nakon upozorenja odaberete 24, 48 ili 72 sata ili sedmicu. Tada, ako
+  se Erevos toliko ne otvori nakon lozinke, u bilo kojem prostoru, briše se na ovom telefonu pri sljedećem pokretanju,
+  prije lozinke: svaki prostor, svaki razgovor{~, Zbirku} i ključeve. Samo rezervna kopija vraća nešto, a ugašen telefon,
+  putovanje bez otvaranja Erevosa ili zaboravljena lozinka također ga brišu. Nije u rezervnim kopijama ni na telefonu
+  na koji pređete. Ko čita memoriju ovog telefona mogao bi znati da je takvo vrijeme postavljeno, ne iz kojeg
+  prostora.
+- **Šta se računa kao otvaranje:** Erevos otvoren posle lozinke i dodirnut njegov ekran, i bez interneta, u bilo
+  kom prostoru. Proverava se i kada se ekran lozinke ponovo pojavi. Telefon sa pogrešnim satom, unapred, može se
+  obrisati ranije.
+- **Zaustavi sve** zaustavlja svaku sigurnosnu poruku koja čeka u ovom prostoru, i one podešene u četu.
+
+**Zašto:** ako vam se nešto desi, ili vam uzmu telefon, ljudi koje ste odabrali saznaju to bez da iko mora išta
+uraditi.
 
 ## Gumb za paniku {#panic}
 
@@ -4535,8 +4567,9 @@ početnog ekrana odmah ga otvara. Dodir na lokot i dalje zaključava; samo dugo 
 - **I na njihovim telefonima:** ondje izaberite razgovore čije se poruke brišu i na drugoj strani. Kad **Obriši sve
   sada** briše, Erevos prvo traži od telefona tih kontakata da obrišu poruke svog razgovora s vama, kao što radi
   **Obriši poruke** → **Oba telefona**, i na to čeka najviše nekoliko sekundi. Isključen telefon ih briše kad njegov
-  {=Erevos} sljedeći put provjeri server. Bez puta do servera u tom trenutku, zahtjev ne ide i ne pokušava se ponovo. To
-  radi samo dugme, ne aplikacija za paniku ni lozinka za paniku, a skriveni razgovori se ne mogu izabrati.
+  {=Erevos} sljedeći put provjeri server. Bez puta do servera u tom trenutku, zahtjev ne ide i ne pokušava se ponovo.
+  Traži to i lozinka za paniku, s onim što joj je pripremljeno (vidi Lozinka za paniku niže); aplikacija za paniku ne.
+  Skriveni razgovori se ne mogu izabrati.
 
 1. **Iz aplikacije za paniku:** na Androidu aplikacija za paniku poput Ripplea jednim pokretom briše aplikacije koje
    odaberete. Instalirajte jednu i u njoj odaberite Erevos: Erevos otvara ovaj zaslon, nakon svoje lozinke, i pita.
@@ -4586,6 +4619,13 @@ i na Sailfish OS-u.
 - **Samo na zaslonu za zaključavanje:** upisana bilo gdje drugdje gdje Erevos traži lozinku, samo je pogrešna lozinka.
   Rezervne kopije je čuvaju onakvu kakva je bila kad su napravljene. Dok pogrešni pokušaji tjeraju zaslon za
   zaključavanje da čeka (pogledajte [Zaključavanje lozinkom](#lock)), čeka i ona.
+- **Šta prvo šalje:** prije brisanja tiho šalje, najviše nekoliko sekundi, ono što joj je prostor otvoren kad ste je
+  postavili pripremio dok ste ga koristili: vaš [SOS](#sos), s mjestom gdje vas je Erevos zadnji put našao u zadnjih 6
+  sati, ako jeste, i zahtjeve da se obrišu razgovori izabrani pod **I na njihovim telefonima**. Zaključan prostor ne
+  može ništa poslati, pa ih šifrira unaprijed, svakih 12 sati dok ga koristite i ponovo kad ih promijenite, trošeći
+  svaki put po jedan ključ poruke svakog od tih razgovora. Svaki prostor radi isto, bila lozinka za paniku njegova ili
+  ne, pa ni to ništa ne pokazuje. Dok je Erevos zaključan Tor ne radi, pa u prostoru koji ide preko Tora i za
+  razgovore s **Preko Tora** ne šalje ništa. SOS kaže kada je telefon bio tamo gdje kaže.
 
 **Zašto:** netko vas može natjerati da otvorite Erevos. S lozinkom za paniku možete izgledati kao da dajete svoju, a
 ono što bi vidio nestalo je prije nego što se zaslon promijeni.

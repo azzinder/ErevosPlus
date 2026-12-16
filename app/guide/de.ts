@@ -4990,15 +4990,48 @@ unter dem Panikknopf.
   in den Hintergrund oder sperrt sich, geht das SOS sofort, mit deinem Ort, wenn das Telefon ihn bis dahin gefunden
   hat. Das Sperren wartet bis zu 15 Sekunden, damit es zuerst geht, auch über den Server; was bis dahin nicht ging,
   geht beim nächsten Entsperren.
-- **Wenn dir ein SOS kommt:** Unter Android klingelt es wie ein Wecker, auch bei stummem Klingelton, und zeigt sich über
-  anderen Apps; gesperrt sagt der Bildschirm nur, dass dich jemand braucht. Damit es auch bei „Bitte nicht stören“ zu
-  hören ist, lass es einmal durch: Android-**Einstellungen** → **Apps** → **Erevos** → **Benachrichtigungen** →
-  **Erevos: Jemand braucht dich** → **„Bitte nicht stören“ ignorieren**. Eines vom Kontakt eines versteckten Chats löst
-  keinen Wecker aus. So klingelt es nur mit einem {=Erevos}, das so neu ist wie dieses, und höchstens einmal pro
-  Minute für denselben Kontakt.
+- **Wenn dir ein SOS kommt:** Unter Android klingelt es wie ein Wecker, auch bei stummem Klingelton, und zeigt sich
+  über anderen Apps; gesperrt sagt der Bildschirm nur, dass dich jemand braucht. Damit es auch bei „Bitte nicht
+  stören“ zu hören ist, lass es einmal durch: Android-**Einstellungen** → **Apps** → **Erevos** →
+  **Benachrichtigungen** → **Erevos: Jemand braucht dich** → **„Bitte nicht stören“ ignorieren**. Eines vom Kontakt
+  eines versteckten Chats löst keinen Wecker aus. Dein SOS klingelt so auf ihrem Telefon nur, wenn ihr {=Erevos} neu
+  genug ist, und höchstens einmal pro Minute für denselben Kontakt.
+- **Vom Panik-Passwort:** Ein [Panik-Passwort](#panic), das bei offenem Bereich gesetzt wurde, sendet dieses SOS auch,
+  still, bevor Erevos sich löscht.
 
 **Warum:** im Notfall bleibt keine Zeit, jeden Chat zu öffnen und zu tippen. Die Kontakte werden in Ruhe vorher
 gewählt, und ein Tippen erledigt den Rest.
+
+## Totmannschalter {#dead-switch}
+
+Worte von dir gehen von selbst an die gewählten Kontakte, wenn du Erevos für eine gewählte Zeit nicht öffnest.
+**Einstellungen** → **Datenschutz und Sicherheit** → **Totmannschalter**.
+
+1. **Wer es bekommt:** tippe auf die Kontakte, bis zu 10. Nur Kontakte dieses Bereichs erscheinen, nie die eines
+   versteckten Chats.
+2. **Was es sagt:** deine Worte oder die üblichen, die sagen, dass du Erevos nicht öffnen konntest; **Mit meinem
+   Standort jetzt** fügt hinzu, wo das Telefon beim Einstellen ist.
+3. **Wenn ich Erevos nicht öffne für:** 6 oder 12 Stunden, 1, 2 oder 3 Tage oder eine Woche. Dann **Einstellen**.
+
+- **Wie es geht:** jeder von ihnen bekommt eine Sicherheitsnachricht in seinem Chat (siehe Später senden),
+  Ende-zu-Ende-verschlüsselt und vom Server gehalten, der sie zu ihrer Zeit von selbst sendet, auch wenn dieses
+  Telefon verloren, kaputt oder aus ist. Jedes Mal, wenn du Erevos über das Passwort hinaus öffnest, wird sie um so
+  viel verschoben. Solange der Server sie nicht hält, kann sie ohne dieses Telefon nicht gehen: der Bildschirm sagt
+  es.
+- **Stoppen:** lösche sie in einem Chat oder tippe auf diesem Bildschirm auf **Alle stoppen**.
+- **Auch dieses Telefon löschen:** aus, außer du wählst nach einer Warnung 24, 48 oder 72 Stunden oder eine Woche.
+  Wird Erevos dann so lange nicht über das Passwort hinaus geöffnet, egal in welchem Bereich, löscht es sich auf
+  diesem Telefon beim nächsten Start, vor dem Passwort: jeden Bereich, jeden Chat{~, die Sammlung} und die Schlüssel. Nur
+  ein Backup bringt etwas zurück, und ein ausgeschaltetes Telefon, eine Reise ohne Erevos zu öffnen oder ein
+  vergessenes Passwort löschen es auch. Es ist nicht in Backups und nicht auf einem Telefon, zu dem du umziehst. Wer
+  den Speicher dieses Telefons liest, kann sehen, dass eine solche Zeit eingestellt ist, nicht von welchem Bereich.
+- **Was als Öffnen zählt:** Erevos über das Passwort hinaus geöffnet und sein Bildschirm berührt, auch ohne
+  Internet, in welchem Bereich auch immer. Geprüft wird auch, wenn der Passwortbildschirm wieder erscheint. Ein
+  Telefon, dessen Uhr falsch vorgeht, kann früher löschen.
+- **Alle stoppen** stoppt jede wartende Sicherheitsnachricht in diesem Bereich, auch die in einem Chat eingestellten.
+
+**Warum:** wenn dir etwas zustößt oder dir das Telefon abgenommen wird, erfahren es die gewählten Menschen, ohne dass
+jemand etwas tun muss.
 
 ## Panikknopf {#panic}
 
@@ -5021,8 +5054,9 @@ nur Gedrückthalten öffnet den Panikknopf, und dort fragt **Jetzt alles lösche
   **Jetzt alles löschen** löscht, bittet Erevos zuerst die Telefone dieser Kontakte, die Nachrichten ihres Chats mit dir
   zu löschen, wie es **Nachrichten löschen** → **Beide Telefone** tut, und wartet darauf höchstens ein paar Sekunden.
   Ein ausgeschaltetes Telefon löscht sie, wenn sein {=Erevos} das nächste Mal beim Server nachsieht. Ohne Weg zum Server
-  in dem Moment geht die Bitte nicht, und sie wird nicht erneut versucht. Nur der Knopf tut das, keine Panik-App und
-  nicht das Panik-Passwort, und versteckte Chats können nicht gewählt werden.
+  in dem Moment geht die Bitte nicht, und sie wird nicht erneut versucht. Das Panik-Passwort bittet auch darum, mit dem,
+  was dafür vorbereitet wurde (siehe Panik-Passwort unten); eine Panik-App nicht. Versteckte Chats können nicht gewählt
+  werden.
 
 1. **Aus einer Panik-App:** Auf Android löscht eine Panik-App wie Ripple die Apps, die du wählst, mit einer Geste.
    Installiere eine und wähle darin Erevos: Erevos öffnet diese Seite, nach seinem Passwort, und fragt. Tippe auf
@@ -5074,6 +5108,14 @@ Computer und auf Sailfish OS.
 - **Nur auf dem Sperrbildschirm:** Überall sonst, wo Erevos nach einem Passwort fragt, ist es nur ein falsches. Backups
   behalten es so, wie es war, als sie gemacht wurden. Solange falsche Versuche den
   Sperrbildschirm warten lassen (siehe [Passwortsperre](#lock)), wartet es auch.
+- **Was es zuerst sendet:** Bevor es löscht, sendet es still und höchstens ein paar Sekunden lang, was der Bereich,
+  der beim Setzen offen war, dafür vorbereitet hat, während du ihn genutzt hast: dein [SOS](#sos), mit dem Ort, an dem
+  Erevos dich in den letzten 6 Stunden zuletzt gefunden hat, falls es das tat, und die Bitten, die unter **Auch auf
+  ihren Telefonen** gewählten Chats zu löschen. Ein gesperrter Bereich kann nichts senden, darum verschlüsselt er das
+  vorher, alle 12 Stunden, während du ihn nutzt, und erneut, wenn du es änderst, und verbraucht dabei jedes Mal einen
+  Nachrichtenschlüssel jedes dieser Chats. Jeder Bereich tut dasselbe, ob das Panik-Passwort seines ist oder nicht,
+  also zeigt auch das nichts. Bei gesperrtem Erevos läuft Tor nicht, daher sendet es in einem Bereich, der über Tor
+  geht, und für Chats mit **Über Tor** nichts. Das SOS sagt, wann das Telefon dort war, wo es angibt.
 
 **Warum:** Jemand kann dich zwingen, Erevos zu öffnen. Mit einem Panik-Passwort kannst du ihm scheinbar deines geben,
 und was er sehen würde, ist weg, bevor sich der Bildschirm ändert.

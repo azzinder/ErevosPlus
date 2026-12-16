@@ -13,6 +13,7 @@ import './camera-copies';
 import './collection-immich';
 import './collection-webdav';
 import './contact-queues';
+import './dead-switch';
 import './devices';
 import './direct';
 import './group-calls';
@@ -50,3 +51,4 @@ import '../components/keyboard';
 // The browser's and the computer's: the offer to install (permissions.web.ts) and the ring's sound
 // readied by the first touch (page-ring.web.ts) are only there if listened for from the start.
 import '../modules/erevos-call/page-ring';
+import './panic-seal';

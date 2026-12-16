@@ -4722,11 +4722,42 @@ del botón de pánico.
 - **Cuando te llega un SOS:** en Android suena como una alarma, incluso con el timbre en silencio, y se ve sobre otras
   apps; bloqueada, la pantalla solo dice que alguien te necesita. Para oírlo también con No molestar, déjalo pasar una
   vez: **Ajustes** de Android → **Aplicaciones** → **Erevos** → **Notificaciones** → **Erevos: alguien te necesita** →
-  **Ignorar No molestar**. Uno del contacto de un chat oculto no hace sonar la alarma. Suena así solo con un {=Erevos}
-  tan nuevo como este, y como mucho una vez por minuto para el mismo contacto.
+  **Ignorar No molestar**. Uno del contacto de un chat oculto no hace sonar la alarma. Tu SOS suena así en su teléfono
+  solo si su {=Erevos} es lo bastante nuevo, y como mucho una vez por minuto para el mismo contacto.
+- **Desde la contraseña de pánico:** una [contraseña de pánico](#panic) puesta con este espacio abierto también envía
+  este SOS, en silencio, antes de que Erevos se borre.
 
 **Por qué:** en una emergencia no hay tiempo para abrir cada chat y escribir. Los contactos se eligen con calma antes,
 y un toque hace el resto.
+
+## Interruptor de hombre muerto {#dead-switch}
+
+Palabras tuyas van solas a los contactos que elijas si no abres Erevos durante el tiempo que elijas. **Ajustes** →
+**Privacidad y seguridad** → **Interruptor de hombre muerto**.
+
+1. **Quién lo recibe:** toca los contactos, hasta 10. Solo aparecen los contactos de este espacio, nunca los de un
+   chat oculto.
+2. **Qué dice:** tus palabras, o las habituales que dicen que no pudiste abrir Erevos; **Con dónde estoy ahora** añade
+   dónde está el teléfono al configurarlo.
+3. **Si no abro Erevos durante:** 6 o 12 horas, 1, 2 o 3 días, o una semana. Luego **Configurar**.
+
+- **Cómo sale:** cada uno recibe un mensaje de seguridad en su chat (ver Enviar más tarde), cifrado de extremo a
+  extremo y guardado por el servidor, que lo envía solo a su hora, aunque este teléfono se pierda, se rompa o esté
+  apagado. Cada vez que abres Erevos más allá de su contraseña, se aplaza otro tanto. Mientras el servidor no lo
+  tenga, no puede salir sin este teléfono: la pantalla lo dice.
+- **Detenerlo:** bórralo en un chat, o toca **Detener todo** en esta pantalla.
+- **Borrar también este teléfono:** desactivado salvo que elijas 24, 48 o 72 horas o una semana, tras un aviso.
+  Entonces, si Erevos no se abre más allá de su contraseña durante ese tiempo, en cualquier espacio, se borra a sí
+  mismo en este teléfono al arrancar de nuevo, antes de su contraseña: cada espacio, cada chat{~, la Colección} y las claves. Solo una copia de seguridad recupera algo, y un teléfono apagado, un viaje sin abrir Erevos o una contraseña
+  olvidada también lo borran. No va en las copias de seguridad ni a un teléfono al que te pases. Quien lea el
+  almacenamiento de este teléfono podría saber que hay un tiempo así, no de qué espacio.
+- **Qué cuenta como abrirlo:** Erevos abierto tras su contraseña y su pantalla tocada, también sin internet, en
+  cualquier espacio. También se mira cuando vuelve a mostrarse la pantalla de la contraseña. Un teléfono con el reloj
+  mal puesto, adelantado, puede borrarse antes.
+- **Detener todo** detiene cada mensaje de seguridad que espera en este espacio, también los puestos en un chat.
+
+**Por qué:** si te pasa algo, o te quitan el teléfono, las personas que elegiste se enteran sin que nadie tenga que
+hacer nada.
 
 ## Botón de pánico {#panic}
 
@@ -4747,8 +4778,8 @@ bloqueando; solo mantenerlo pulsado abre el botón de pánico, y allí **Borrarl
   **Borrarlo todo ahora** borra, Erevos pide primero a los teléfonos de esos contactos que eliminen los mensajes de su
   chat contigo, como hace **Eliminar mensajes** → **Los dos teléfonos**, y espera eso unos segundos como mucho. Un
   teléfono apagado los elimina la próxima vez que su {=Erevos} consulte el servidor. Sin camino al servidor en ese
-  momento, la petición no sale y no se vuelve a intentar. Solo lo hace el botón, no una app de pánico ni la contraseña
-  de pánico, y los chats ocultos no se pueden elegir.
+  momento, la petición no sale y no se vuelve a intentar. La contraseña de pánico también lo pide, con lo que se le
+  preparó (ver Contraseña de pánico más abajo); una app de pánico no. Los chats ocultos no se pueden elegir.
 
 1. **Desde una app de pánico:** en Android, una app de pánico como Ripple borra las apps que elijas con un solo gesto.
    Instala una y elige Erevos en ella: Erevos abre esta pantalla, tras su contraseña, y pregunta. Toca **Decir que
@@ -4799,6 +4830,14 @@ en un ordenador y en Sailfish OS.
 - **Solo en la pantalla de bloqueo:** escrita en cualquier otro sitio donde Erevos pide una contraseña, es solo una
   contraseña incorrecta. Las copias de seguridad la conservan como estaba cuando se hicieron. Mientras los intentos
   fallidos hacen esperar a la pantalla de bloqueo (ver [Bloqueo con contraseña](#lock)), ella también espera.
+- **Qué envía primero:** antes de borrar, envía en silencio, unos segundos como mucho, lo que el espacio abierto
+  cuando la pusiste le preparó mientras lo usabas: tu [SOS](#sos), con dónde te encontró Erevos por última vez en las
+  últimas 6 horas, si lo hizo, y las peticiones de eliminar los chats elegidos en **También en sus teléfonos**. Un
+  espacio bloqueado no puede enviar nada, así que los cifra de antemano, cada 12 horas mientras lo usas y de nuevo
+  cuando los cambias, gastando cada vez una clave de mensaje de cada uno de esos chats. Todos los espacios hacen lo
+  mismo, sea suya la contraseña de pánico o no, así que esto tampoco muestra nada. Con Erevos bloqueado Tor no
+  funciona, así que en un espacio que va por Tor, y en los chats con **Por Tor**, no envía nada. El SOS dice cuándo
+  estaba el teléfono donde dice.
 
 **Por qué:** alguien puede obligarte a abrir Erevos. Con una contraseña de pánico puedes parecer darle la tuya, y lo
 que vería ya no está antes de que cambie la pantalla.

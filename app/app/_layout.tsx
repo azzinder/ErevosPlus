@@ -9,8 +9,10 @@ import { StatusBar } from 'expo-status-bar';
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AppState, Linking, Platform, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { prepareSosAlarm } from '../lib/sos-alarm';
+import { forgetSosAlarms, prepareSosAlarm } from '../lib/sos-alarm';
 import { sosBeforeClose, sosClosed, setSosWays } from '../lib/sos-count';
+import { deadWipeDue } from '../lib/dead-switch';
+import { wipeNow } from '../lib/panic';
 import { CAN_PLACE, findPlace, stopPlace } from '../lib/place';
 
 import { AlertHost } from '../components/alert-host';
@@ -397,6 +399,12 @@ export default function RootLayout() {
     // A link Erevos came back with opens after the password (lib/open-link.ts).
     lockingKeepsLink();
     setPhase({ kind: 'loading' });
+    // The dead man's switch's wipe, when Erevos was not opened for the hours set (lib/dead-switch.ts):
+    // before any password, so whoever has the phone then finds nothing.
+    // Where it could not wipe, Erevos starts as ever, sooner than stay on this screen (FABLE! 2 σ2).
+    if (await deadWipeDue().catch(() => false)) {
+      if (await wipeNow().then(() => true, () => false)) return;
+    }
     // The keystore holds the same entries whatever is in use: made once per start, beside the
     // rest, since the password screen need not wait for them.
     if (!hiddenPrepared) {
@@ -536,6 +544,11 @@ export default function RootLayout() {
         if (gating.current && gateRun.current === run) start().catch(fail);
       }, GATE_STUCK_MS);
       setSpaceGated(true);
+      // The password screen shows again, Erevos having stayed in the phone's memory: the dead man's
+      // switch's wipe is looked at here too, not only as Erevos starts (lib/dead-switch.ts).
+      void deadWipeDue()
+        .then((due) => (due ? wipeNow() : undefined))
+        .catch(() => undefined);
       // Its screens stay behind the password screen, unseen, so that it opens again at once (#220):
       // only the home screen, as the password then opens it, with no chat, camera or recording left
       // going on under it. Back to the first screen, then to the home screen from it: kept when that
@@ -1683,6 +1696,7 @@ function closeSpace(): void {
   // An SOS still counting goes now, with what it took as it was pressed, and how it went is not
   // kept to show (lib/sos-count.ts). Those that close it wait for it first (sosBeforeClose).
   sosClosed();
+  forgetSosAlarms();
   forgetSealedPhotos();
   collectionLocked();
   closeWebPages();

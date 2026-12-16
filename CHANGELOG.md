@@ -12,6 +12,9 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **No more closing during a phone call**: as the space went behind the lock under the phone's own call screen,
+  the home screen and the SMS list, coming back into view before the lock screen, stopped Erevos, and the call
+  with it. They now read nothing until the space is open again. Not tried on a phone yet.
 - **Erevos+ no longer closes as it opens with the app's VPN on and Messenger signed in**: Messenger's
   engine was given the VPN's door, or Tor's, with no way to reach it, and its first connection ended the
   whole app a few seconds after it opened, at every start (APK 148). It now reaches the door as the
@@ -30,12 +33,32 @@ and 0.1.15 never came out.
   alarm, once a minute at most for the same contact, even with the ringer silent, and through Do Not Disturb once the
   owner lets the channel **Erevos: someone needs you** through in Android's settings; not for a hidden chat's
   contact. Not tried on a phone yet.
+- **Dead man's switch** (Settings → Privacy and security → **Dead man's switch**): your words, or the usual ones,
+  go by themselves to up to 10 contacts you choose if you do not open Erevos for 6 or 12 hours, 1, 2 or 3 days or a
+  week, with where the phone was as you set it if you want. Each gets a safety message in their chat, end-to-end
+  encrypted and held by the server, which sends it at its time even with the phone off; each time you open Erevos past
+  its password it moves on as long again. **Stop all** takes them all back. If you want, after a warning, the phone
+  also wipes itself as Erevos next starts, before its password, when it was not opened for 24, 48 or 72 hours or a
+  week, whichever space: what says when is kept outside the spaces, not in backups nor on a phone you move to, and
+  every space puts it off alike. Opening Erevos and touching its screen counts, with no internet too; it is looked at
+  as the password screen shows again too; a clock set wrong, ahead, can wipe early. **Stop all** stops every safety
+  message waiting in the space, those set in a chat too. Only this space's contacts can be chosen. Not tried on a phone yet.
+- **The panic password sends your SOS first** (Settings → Privacy and security → Panic button → Panic password): typed
+  on the lock screen, before Erevos wipes itself, it quietly sends, for a few seconds at most, what the space open as it
+  was set made ready for it: the SOS to its contacts, with where Erevos last found you in the last 6 hours, and the
+  asks to delete the chats chosen under **Also on their phones**. A locked space cannot seal anything, so each space
+  seals these beforehand, every 12 hours as it is used and again after a change, to a key only the panic password's
+  entry opens; every space does so alike, so nothing shows whether a panic password is set, or where. The SOS rings
+  as one and shows on a map, and says when the phone was where it says. With Erevos locked Tor does not run: a space
+  set to go through Tor, and chats set to **Through Tor**, send nothing then. Once the space or a chat chosen is set to go
+  otherwise through Tor, what was sealed is emptied at once and sealed again at the next look. A chat's keys spent on this are counted,
+  and it is not sealed again past 800 of them before a message of yours to them goes. Not tried on a phone yet.
 - **Panic button deletes chosen chats on the other side too**: under **Also on their phones** on the panic screen,
   choose chats; as **Wipe everything now** wipes, Erevos first asks those contacts' phones to delete the messages of
   their chat with you, as **Delete messages** → **Both phones** does, and waits a few seconds at most. A phone that is
   off deletes them when it next looks at the server; with no way to the server then, the ask does not go and is not
-  tried again. Only from the button, not from a panic app or the panic password; hidden chats cannot be chosen. Not
-  tried on a phone yet.
+  tried again. The panic password asks too, with what was made ready for it; a panic app does not. Hidden chats cannot
+  be chosen. Not tried on a phone yet.
 - **Voice message to hear once**: under **+**, **Voice to hear once** sends your next voice message, in a contact's
   chat or a group, to be heard once: it shows no length and no wave, plays once on their phone and is deleted there as
   it ends, stops or the chat closes; the chat then says **Voice message heard once**. It cannot be forwarded, saved or

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
+import { deadWipeLooked } from './dead-switch';
 import type { Spare, Undropped } from '../lock/e2e-data';
 import { newTag, WAITING, type History, type Message, type Parts, type Resend } from '../lock/history';
 import { loadClip, saveClip } from '../lock/voice-clips';
@@ -20,6 +21,7 @@ import { nostrReady } from './nostr';
 import { carriedFor, contactTarget, sealedTarget, sendSealed, sentMark, type SpaceChats } from './space-chats';
 import { t } from './i18n';
 import { inTurn, needsRearm, ownerLooks, safetyDue, safetyStopped } from './safety';
+import { sealPanicSends } from './panic-seal';
 
 type Chats = Pick<SpaceChats, 'e2e' | 'history'>;
 
@@ -204,8 +206,10 @@ async function sendAll({ e2e, history }: Chats, place: SendPlace, now: number): 
     if (ownerLooks()) went.push(...(await rearmSafety({ e2e, history }, place, now)));
     await dropHeld(e2e, place.sends, now);
   }
-  // Safety messages no relay holds yet are put off too, as the owner looks (lib/safety.ts).
+  // Safety messages no relay holds yet are put off too, as the owner looks (lib/safety.ts), and
+  // the dead man's switch's wipe of this phone (lib/dead-switch.ts).
   if (ownerLooks()) {
+    await deadWipeLooked(now).catch(() => undefined);
     for (const message of history.waiting()) {
       if (message.safety && needsRearm(Math.max(message.at, now + 1), message.safety, now)) await history.putOff(message.peer, message.tag, safetyDue(message.safety, now)).catch(() => false);
     }
@@ -245,6 +249,9 @@ async function sendAll({ e2e, history }: Chats, place: SendPlace, now: number): 
       if (canWait(error)) stuck.add(peer);
     }
   }
+  // What the panic password sends, sealed again when due (lib/panic-seal.ts), as the owner looks:
+  // after what waited went, so it holds none of it back.
+  if (place.relayUp && place.sends && !place.hidden && ownerLooks()) await sealPanicSends(e2e, history, place, now).catch(() => undefined);
   return went;
 }
 

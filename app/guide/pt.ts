@@ -4695,12 +4695,44 @@ botão de pânico.
   até 15 segundos para que ele saia antes, também pelo servidor; o que não saiu até lá sai no próximo desbloqueio.
 - **Quando um SOS chega para você:** no Android ele toca como um alarme, mesmo com o toque no silencioso, e aparece
   sobre outros apps; bloqueada, a tela diz só que alguém precisa de você. Para ouvi-lo também no Não perturbe, deixe-o
-  passar uma vez: **Configurações** do Android → **Apps** → **Erevos** → **Notificações** → **Erevos: alguém precisa de
-  você** → **Ignorar Não perturbe**. Um vindo do contato de uma conversa oculta não toca alarme. Só toca assim com um
-  {=Erevos} tão novo quanto este, e no máximo uma vez por minuto para o mesmo contato.
+  passar uma vez: **Configurações** do Android → **Apps** → **Erevos** → **Notificações** → **Erevos: alguém precisa
+  de você** → **Ignorar Não perturbe**. Um vindo do contato de uma conversa oculta não toca alarme. O seu SOS só toca
+  assim no celular da outra pessoa se o {=Erevos} dela for novo o bastante, e no máximo uma vez por minuto para o
+  mesmo contato.
+- **Pela senha de pânico:** uma [senha de pânico](#panic) definida com este espaço aberto também envia este SOS, em
+  silêncio, antes de o Erevos se apagar.
 
 **Por quê:** numa emergência não há tempo para abrir cada conversa e escrever. Os contatos são escolhidos com calma
 antes, e um toque faz o resto.
+
+## Interruptor de homem morto {#dead-switch}
+
+Palavras suas vão sozinhas para os contatos que você escolher se você não abrir o Erevos pelo tempo que escolher.
+**Configurações** → **Privacidade e segurança** → **Interruptor de homem morto**.
+
+1. **Quem recebe:** toque nos contatos, até 10. Só aparecem os contatos deste espaço, nunca os de uma conversa oculta.
+2. **O que diz:** as suas palavras, ou as de costume, que dizem que você não pôde abrir o Erevos; **Com onde estou
+   agora** acrescenta onde o celular está quando você configura.
+3. **Se eu não abrir o Erevos por:** 6 ou 12 horas, 1, 2 ou 3 dias, ou uma semana. Depois **Configurar**.
+
+- **Como vai:** cada um recebe uma mensagem de segurança na conversa (veja Enviar mais tarde), criptografada de ponta
+  a ponta e guardada pelo servidor, que a envia sozinho na hora dela, mesmo com este celular perdido, quebrado ou
+  desligado. Cada vez que você abre o Erevos além da senha, ela é adiada outro tanto. Enquanto o servidor não a
+  guardar, ela não pode sair sem este celular: a tela diz isso.
+- **Parar:** apague-a numa conversa, ou toque em **Parar tudo** nesta tela.
+- **Apagar também este celular:** desligado, a menos que você escolha 24, 48 ou 72 horas ou uma semana, depois de um
+  aviso. Então, se o Erevos não for aberto além da senha por esse tempo, em qualquer espaço, ele se apaga neste
+  celular na próxima vez que iniciar, antes da senha: cada espaço, cada conversa{~, a Coleção} e as chaves. Só um backup
+  traz algo de volta, e um celular desligado, uma viagem sem abrir o Erevos ou uma senha esquecida também o apagam.
+  Não vai para os backups nem para um celular para o qual você mudar. Quem ler o armazenamento deste celular poderia
+  saber que esse tempo está configurado, não por qual espaço.
+- **O que conta como abri-lo:** o Erevos aberto depois da senha e a tela dele tocada, também sem internet, em
+  qualquer espaço. Também é verificado quando a tela da senha volta a aparecer. Um telefone com o relógio errado,
+  adiantado, pode apagar-se mais cedo.
+- **Parar tudo** para cada mensagem de segurança à espera neste espaço, também as definidas numa conversa.
+
+**Por quê:** se algo acontecer com você, ou tomarem o seu celular, as pessoas que você escolheu ficam sabendo sem que
+ninguém precise fazer nada.
 
 ## Botão de pânico {#panic}
 
@@ -4723,8 +4755,8 @@ abre o botão de pânico, e ali **Apagar tudo agora** ainda pergunta mais uma ve
   **Apagar tudo agora** apaga, o Erevos primeiro pede aos celulares desses contatos que apaguem as mensagens da conversa
   deles com você, como faz **Apagar mensagens** → **Os dois celulares**, e espera por isso no máximo alguns segundos. Um
   celular desligado as apaga na próxima vez que o {=Erevos} dele consultar o servidor. Sem caminho até o servidor nesse
-  momento, o pedido não vai e não é tentado de novo. Só o botão faz isso, não um app de pânico nem a senha de pânico, e
-  conversas ocultas não podem ser escolhidas.
+  momento, o pedido não vai e não é tentado de novo. A senha de pânico também pede, com o que foi preparado para ela
+  (veja Senha de pânico abaixo); um app de pânico não. Conversas ocultas não podem ser escolhidas.
 
 1. **Por um app de pânico:** no Android, um app de pânico como o Ripple apaga os apps que você escolher com um só
    gesto. Instale um e escolha o Erevos nele: o Erevos abre esta tela, depois da senha dele, e pergunta. Toque em
@@ -4774,6 +4806,14 @@ tela de bloqueio, apaga o Erevos como **Apagar tudo agora**. No Android, no app 
 - **Só na tela de bloqueio:** digitada em qualquer outro lugar onde o Erevos pede uma senha, ela é só uma senha
   errada. Os backups a guardam como estava quando foram feitos. Enquanto tentativas erradas fazem a tela
   de bloqueio esperar (veja [Bloqueio com senha](#lock)), ela também espera.
+- **O que ela envia primeiro:** antes de apagar, envia em silêncio, no máximo por alguns segundos, o que o espaço
+  aberto quando você a definiu preparou para ela enquanto você o usava: seu [SOS](#sos), com onde o Erevos encontrou
+  você pela última vez nas últimas 6 horas, se encontrou, e os pedidos para apagar as conversas escolhidas em **Também
+  nos celulares deles**. Um espaço bloqueado não pode enviar nada, então os criptografa antes, a cada 12 horas
+  enquanto você o usa e de novo quando você os muda, gastando a cada vez uma chave de mensagem de cada uma dessas
+  conversas. Todo espaço faz o mesmo, seja dele a senha de pânico ou não, então isso também não mostra nada. Com o
+  Erevos bloqueado o Tor não roda, então num espaço que passa pelo Tor, e em conversas com **Pelo Tor**, não envia
+  nada. O SOS diz quando o celular estava onde diz.
 
 **Por quê:** alguém pode obrigar você a abrir o Erevos. Com uma senha de pânico você pode parecer dar a sua, e o que a
 pessoa veria já sumiu antes de a tela mudar.
