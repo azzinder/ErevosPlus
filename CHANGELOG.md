@@ -314,6 +314,11 @@ and 0.1.15 never came out.
 
 ### Under the hood
 
+- **Erevos+'s test APK build gives Gradle 6 GB and says where it hangs**: build 148 stopped twice at
+  `:app:packageRelease` with no error, after all the code had built. Gradle now runs with 6 GB rather than
+  the 2 GB of Expo's `gradle.properties`, with `--stacktrace`, and at 40 minutes the threads of every Gradle
+  process still running go to the log; the step stops at 60 minutes, not 90 (`erevosgram.yml`).
+
 - **The LPHL Panel sees the post-quantum side of each server**: whether its program speaks post-quantum and
   its `relay.key.pq` is there and in the newest backup, whether its TLS takes X25519MLKEM768, and which of the
   programs kept for **Go back** do; going back to one without it would make phones that connected post-quantum

@@ -228,10 +228,31 @@ jobs:
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
           EREVOS_TG_API_ID: ${{ secrets.EREVOS_TG_API_ID }}
           EREVOS_TG_API_HASH: ${{ secrets.EREVOS_TG_API_HASH }}
-        # A whole Erevos+ build takes about an hour. A Gradle build that hangs (as the F-Droid APK
-        # of Erevos 7.2.0-beta.2 did, in packageRelease) stops here instead of at the job's 180 minutes.
-        timeout-minutes: 90
-        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a
+        # A whole Erevos+ build takes about an hour, this step about 25 minutes. A Gradle build that
+        # hangs (as the F-Droid APK of Erevos 7.2.0-beta.2 did, and build 148 twice, in packageRelease,
+        # with no error) stops here instead of at the job's 180 minutes. Gradle gets 6 GB rather than
+        # the 2 GB of Expo's gradle.properties, as the APK grew; --stacktrace names the cause of a
+        # failure, and at 40 minutes the threads of every Gradle process still running go to the log,
+        # so a hang shows where it waits.
+        timeout-minutes: 60
+        run: |
+          (
+            trap 'kill "$nap" 2>/dev/null; exit 0' TERM
+            sleep 2400 & nap=$!
+            wait "$nap"
+            for p in $(pgrep -f 'GradleDaemon|GradleWorkerMain|GradleMain'); do
+              echo "::group::Threads of Gradle process $p"
+              jstack "$p" || true
+              echo "::endgroup::"
+            done
+          ) & watch=$!
+          status=0
+          ./gradlew assembleRelease --no-daemon --stacktrace \
+            '-Dorg.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g -XX:+HeapDumpOnOutOfMemoryError' \
+            -PreactNativeArchitectures=arm64-v8a || status=$?
+          kill "$watch" 2>/dev/null || true
+          wait "$watch" 2>/dev/null || true
+          exit "$status"
 
       - name: Check the APK
         run: |
