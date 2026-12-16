@@ -1465,6 +1465,11 @@ quote (there as ▒▒▒).
   ends or stops, or the chat closes, {=Erevos} deletes it from their phone, and the chat says **Voice message heard
   once**. It cannot be forwarded{~, saved or put in the Collection| or saved}, and your own phone lets go of it once it
   reached them. Nothing stops another phone held to the speaker, and an Erevos from before shows it as a sound file.
+- **Message on paper:** under **+**, **On paper** makes your words to a contact into one QR code, end-to-end
+  encrypted as any message of the chat, to print, keep as a picture or show on a screen, and carry by hand where
+  there is no internet. Only their {=Erevos} opens it, from a photo of it, under **Contacts** → **⋯** → **Read a paper
+  message**, and it shows in their chat; that it came reaches you once their phone can reach a server. Whoever finds
+  the paper cannot read it. A few hundred letters at most; not from hidden chats.
 
 **Why:** a mark typed in the words travels in them, inside the encryption, with nothing beside them to tell apart.
 
@@ -1716,6 +1721,7 @@ a missed call.
 - **Turn your camera on later:** **Camera on**, on the call screen, works when the other side's app can change a call
   while it goes on; a group call stays as you joined it.
 - **Post-quantum calls:** between two {=Erevos} new enough, the sound and picture of a call are also encrypted a second time, frame by frame, with a key agreed in your chat, which is post-quantum: someone who records the call now cannot open it later, not even with a quantum computer. The call screen says **End-to-end encrypted, post-quantum**; with an older {=Erevos} on the other side it says **not post-quantum**, and the call goes as before. A call in a post-quantum group (up to 15 members) is post-quantum too. The picture then goes as VP8.
+- **Screen recorded:** on Android 15 and later, while the screen of a call is being recorded, Erevos tells the other side, and the call shows it in red on both screens, in a group too. Only an {=Erevos} as new as this one is told. An older Android, a computer, a browser or a camera pointed at the screen tell nothing: no notice does not mean that nothing records.
 - **Add video to a voice call:** in an Erevos voice call, **Add video** turns your camera on once the other person says
   yes; if they say no, the call stays voice.
 - **Your own picture:** in a video call your camera fills the screen until their picture comes; then it moves to a
@@ -2206,6 +2212,13 @@ whole app: every space, and its hidden chats, go the same way. It is off unless 
   does not answer, Erevos goes through that proxy instead, and back to WireGuard by itself once it answers; the
   screen says so meanwhile. With **Never without the VPN** on, nothing goes straight even when both are down. It is
   not tried before it is needed. On a phone only.
+- **DNS road,** on a phone, for a network that lets nothing out but name lookups: under **DNS road** type the zone
+  and the key that whoever runs a Soar server gives you, and tap **Test and save**. What Erevos sends then goes
+  inside DNS questions and answers, through the name servers of the network you are on and public ones, to that
+  server, which opens it from there. The name servers see only that a name of its zone is asked; the road is
+  encrypted up to the server, known by its key, and what Erevos sends stays end-to-end encrypted inside it. It is
+  slow, for messages rather than files, and calls may not go through it. With **Never without the VPN** on, nothing
+  goes straight while the road does not reach its server. There is no Soar server of Erevos's own yet.
 - **What goes through it:** messages, photos and files, maps, backups to a server and updates. Notifications while
   Erevos is closed, where a UnifiedPush app brings them, are that app's own: it connects to its server by itself,
   outside this VPN.
@@ -3773,6 +3786,23 @@ exist.
   the space you open may hint at another (**Number on the icon** turns it off).{~ On Android, what the camera took
   with Erevos locked can hint at another space too while it waits for its own: see **Camera before the password** in
   [Collection](#collection).}
+
+## Fill the second space {#second-fill}
+
+A space opened with the second password that holds nothing can look as if it is there only to be shown. A few
+minutes make it look used:
+
+1. **People:** add a few real contacts you would not mind being seen with, and write with them now and then: a chat
+   with no messages, or with all of them from one day, stands out.
+2. **The look:** change a little of it, as anyone does: the wallpaper, the colours, your name.
+3. **A server:** give it one of its own, as you gave the first space{~, and put a few photos in its Collection}.
+4. **Use it:** open it now and then, so its newest messages are not all old.
+
+- **Nothing that points to the other:** not the same contacts, no chat that speaks of another space, no password
+  written in it.
+- **Moving a chat there** (see [Second password](#second)) fills it at once, with what that tells a forensic tool.
+
+**Why:** someone who makes you open Erevos and finds it empty may not believe it; one that looks lived in, they do.
 
 ## Hidden chats {#hidden}
 

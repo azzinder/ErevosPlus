@@ -33,6 +33,23 @@ and 0.1.15 never came out.
   alarm, once a minute at most for the same contact, even with the ringer silent, and through Do Not Disturb once the
   owner lets the channel **Erevos: someone needs you** through in Android's settings; not for a hidden chat's
   contact. Not tried on a phone yet.
+- **Message on paper**: under **+** in a contact's chat, **On paper** makes your words into one QR code, end-to-end
+  encrypted as any message of the chat, to print, keep as a picture or show on a screen, and carry by hand where there
+  is no internet. Only their Erevos opens it, from a photo, under Contacts → ⋯ → **Read a paper message**, and it
+  shows in their chat; that it came reaches you once their phone reaches a server. A few hundred letters at most; not
+  from hidden chats. Not tried on a phone yet.
+- **Fill the second space**: a new part of the guide says how to make the space of a second password look used,
+  so whoever makes you open it does not find it suspiciously empty. **How to make it look used** in the card
+  **Second password** opens it.
+- **DNS road**: for a network that lets nothing out but name lookups, the VPN of the app has a third choice beside
+  WireGuard and a proxy: type the zone and key of a Soar server and what Erevos sends goes inside DNS questions and
+  answers, through the network's name servers and public ones, to that server. Encrypted up to the server, and
+  end-to-end inside as always; slow, for messages rather than files, and calls may not go through it. On a phone
+  only. There is no Soar server of Erevos's own yet, and it is not tried on a phone yet.
+- **Screen recorded during a call**: on Android 15 and later, while Erevos's screen is being recorded during a call,
+  with a contact or in a group, Erevos tells the other side, and the call shows it in red on both screens; yours also
+  says whether they are told, as only an Erevos as new as this one is. Older Android, a computer, a browser or a camera
+  pointed at the screen tell nothing: no notice does not mean nothing records. Not tried on a phone yet.
 - **Dead man's switch** (Settings → Privacy and security → **Dead man's switch**): your words, or the usual ones,
   go by themselves to up to 10 contacts you choose if you do not open Erevos for 6 or 12 hours, 1, 2 or 3 days or a
   week, with where the phone was as you set it if you want. Each gets a safety message in their chat, end-to-end

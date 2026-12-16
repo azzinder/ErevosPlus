@@ -1686,6 +1686,12 @@ Startbildschirms und in einem Zitat (dort als ▒▒▒).
   schließt, löscht {=Erevos} sie von seinem Telefon, und der Chat sagt **Sprachnachricht einmal angehört**. Sie lässt
   sich nicht weiterleiten{~, speichern oder in die Sammlung legen| oder speichern}, und dein eigenes Telefon löscht sie, sobald
   sie angekommen ist. Nichts hält ein anderes Telefon am Lautsprecher ab, und ein älteres Erevos zeigt sie als Audiodatei.
+- **Nachricht auf Papier:** unter **+** macht **Auf Papier** deine Worte an einen Kontakt zu einem QR-Code,
+  Ende-zu-Ende-verschlüsselt wie jede Nachricht des Chats, zum Ausdrucken, als Bild Aufbewahren oder auf einem
+  Bildschirm Zeigen, und von Hand dorthin zu bringen, wo es kein Internet gibt. Nur ihr {=Erevos} öffnet ihn, von einem
+  Foto davon, unter **Kontakte** → **⋯** → **Papiernachricht lesen**, und sie erscheint in ihrem Chat; dass sie ankam,
+  erfährst du, sobald ihr Telefon einen Server erreicht. Wer das Papier findet, kann es nicht lesen.
+  Höchstens einige hundert Zeichen; nicht aus versteckten Chats.
 
 **Warum:** Ein in die Worte getipptes Zeichen reist in ihnen, innerhalb der Verschlüsselung, ohne dass daneben etwas
 mitgeschickt wird, das sich unterscheiden ließe.
@@ -1975,6 +1981,7 @@ und **Auflegen**. Jeder Anruf hinterlässt eine Zeile im Chat, etwa wie lange er
 - **Die Kamera später einschalten:** **Kamera an** auf dem Anrufbildschirm geht, wenn die App der anderen Seite einen
   Anruf während des Gesprächs ändern kann; ein Gruppenanruf bleibt, wie du beigetreten bist.
 - **Post-Quanten-sichere Anrufe:** Zwischen zwei ausreichend neuen {=Erevos} werden Ton und Bild eines Anrufs ein zweites Mal verschlüsselt, Bild für Bild, mit einem Schlüssel, der in eurem Chat vereinbart wird, und der ist Post-Quanten-sicher: Wer den Anruf heute aufzeichnet, kann ihn später nicht öffnen, nicht einmal mit einem Quantencomputer. Der Anrufbildschirm zeigt **Ende-zu-Ende-verschlüsselt, Post-Quanten-sicher**; mit einem älteren {=Erevos} auf der anderen Seite zeigt er **nicht Post-Quanten-sicher**, und der Anruf läuft wie bisher. Ein Anruf in einer Post-Quanten-Gruppe (bis 15 Mitglieder) ist ebenfalls Post-Quanten-sicher. Das Bild geht dann als VP8.
+- **Bildschirm aufgezeichnet:** Unter Android 15 und neuer sagt Erevos der anderen Seite, solange der Bildschirm eines Anrufs aufgezeichnet wird, und der Anruf zeigt es auf beiden Bildschirmen rot, auch in einer Gruppe. Nur ein {=Erevos}, das so neu ist wie dieses, erfährt es. Ein älteres Android, ein Computer, ein Browser oder eine auf den Bildschirm gerichtete Kamera sagen nichts: Kein Hinweis heißt nicht, dass nichts aufzeichnet.
 - **Video zu einem Sprachanruf hinzufügen:** In einem Erevos-Sprachanruf schaltet **Video dazu** deine Kamera ein,
   sobald die andere Person Ja sagt; sagt sie Nein, bleibt der Anruf ein Sprachanruf.
 - **Dein eigenes Bild:** In einem Videoanruf füllt deine Kamera den Bildschirm, bis das Bild der anderen Seite kommt;
@@ -2527,6 +2534,14 @@ ist aus, solange du es nicht einrichtest.
   WireGuard-Server nicht, geht Erevos stattdessen über diesen Proxy und von selbst zurück zu WireGuard, sobald es
   antwortet; der Bildschirm sagt es solange. Ist **Nie ohne VPN** an, geht nichts direkt, auch wenn beide
   ausfallen. Er wird nicht ausprobiert, bevor er gebraucht wird. Nur auf dem Telefon.
+- **DNS-Weg,** auf dem Telefon, für ein Netz, das nichts hinauslässt außer Namensabfragen: Gib unter **DNS-Weg**
+  die Zone und den Schlüssel ein, die dir gibt, wer einen Soar-Server betreibt, und tippe **Testen und speichern**.
+  Was Erevos sendet, geht dann in DNS-Fragen und -Antworten, über die Nameserver des Netzes, in dem du bist, und
+  öffentliche, zu diesem Server, der es von dort öffnet. Die Nameserver sehen nur, dass ein Name seiner Zone
+  abgefragt wird; der Weg ist bis zum Server verschlüsselt, den sein Schlüssel ausweist, und was Erevos sendet,
+  bleibt darin Ende-zu-Ende-verschlüsselt. Er ist langsam, für Nachrichten statt Dateien, und Anrufe gehen
+  vielleicht nicht durch. Ist **Nie ohne VPN** an, geht nichts direkt, solange der Weg seinen Server nicht
+  erreicht. Einen eigenen Soar-Server von Erevos gibt es noch nicht.
 - **Was hindurchgeht:** Nachrichten, Fotos und Dateien, Karten, Backups auf einen Server und Updates.
   Benachrichtigungen, während Erevos geschlossen ist, sind dort, wo eine UnifiedPush-App sie bringt, Sache dieser
   App: Sie verbindet sich selbst mit ihrem Server, außerhalb dieses VPN.
@@ -4305,6 +4320,25 @@ nichts in der App zeigt, dass es sie gibt.
   (**Zahl auf dem Symbol** schaltet sie aus).{~ Auf Android kann auch, was die Kamera bei gesperrtem Erevos
   aufgenommen hat, auf einen anderen Bereich hindeuten, solange es auf seinen eigenen wartet: siehe **Kamera vor dem
   Passwort** unter [Sammlung](#collection).}
+
+## Den zweiten Bereich füllen {#second-fill}
+
+Ein Bereich, der sich mit dem zweiten Passwort öffnet und nichts enthält, kann aussehen, als gäbe es ihn nur zum
+Vorzeigen. Ein paar Minuten lassen ihn benutzt aussehen:
+
+1. **Menschen:** Füge ein paar echte Kontakte hinzu, mit denen du gesehen werden darfst, und schreib ihnen ab und zu:
+   Ein Chat ohne Nachrichten, oder mit allen von einem Tag, fällt auf.
+2. **Das Aussehen:** Ändere ein wenig daran, wie es jeder tut: das Hintergrundbild, die Farben, deinen Namen.
+3. **Ein Server:** Gib ihm einen eigenen, wie dem ersten Bereich{~, und leg ein paar Fotos in seine Sammlung}.
+4. **Benutze ihn:** Öffne ihn ab und zu, damit seine neuesten Nachrichten nicht alle alt sind.
+
+- **Nichts, was auf den anderen zeigt:** nicht dieselben Kontakte, kein Chat, der von einem anderen Bereich spricht, kein
+  Passwort darin notiert.
+- **Einen Chat dorthin umziehen** (siehe [Zweites Passwort](#second)) füllt ihn sofort, mit dem, was das einem
+  forensischen Werkzeug verrät.
+
+**Warum:** Wer dich zwingt, Erevos zu öffnen, und es leer findet, glaubt es vielleicht nicht; einem, das bewohnt aussieht,
+schon.
 
 ## Versteckte Chats {#hidden}
 

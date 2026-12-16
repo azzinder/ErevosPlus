@@ -1672,6 +1672,12 @@ dans la ligne de l’écran d’accueil et dans une citation (là sous la forme 
   une fois**. Il ne peut être ni transféré{~, ni enregistré, ni mis dans la Collection| ni enregistré}, et votre propre
   téléphone le supprime dès qu’il leur est parvenu. Rien n’empêche un autre téléphone tenu près du haut-parleur, et un
   Erevos plus ancien le montre comme un fichier son.
+- **Message sur papier :** sous **+**, **Sur papier** fait de tes mots pour un contact un code QR, chiffré de bout en
+  bout comme tout message de la discussion, à imprimer, garder en image ou montrer sur un écran, et à porter à la main
+  là où il n’y a pas d’internet. Seul son {=Erevos} l’ouvre, à partir d’une photo, dans **Contacts** → **⋯** → **Lire un
+  message papier**, et il apparaît dans sa discussion ; qu’il est arrivé, tu l’apprends dès que son téléphone atteint
+  un serveur. Qui trouve le papier ne peut pas le lire. Quelques centaines de lettres au plus ; pas
+  depuis les discussions cachées.
 
 **Pourquoi :** une marque tapée dans les mots voyage avec eux, à l’intérieur du chiffrement, sans rien à côté qui la
 distingue.
@@ -1955,6 +1961,7 @@ appel manqué.
 - **Activer la caméra plus tard :** **Activer caméra**, sur l’écran d’appel, marche quand l’appli de l’autre côté peut
   modifier un appel en cours ; un appel de groupe reste comme tu l’as rejoint.
 - **Appels post-quantiques :** entre deux {=Erevos} assez récents, le son et l’image d’un appel sont aussi chiffrés une seconde fois, image par image, avec une clé convenue dans votre discussion, qui est post-quantique : qui enregistre l’appel aujourd’hui ne pourra pas l’ouvrir plus tard, même avec un ordinateur quantique. L’écran d’appel affiche **Chiffré de bout en bout, post-quantique** ; avec un {=Erevos} plus ancien de l’autre côté, il affiche **pas post-quantique**, et l’appel se passe comme avant. Un appel dans un groupe post-quantique (jusqu’à 15 membres) est post-quantique lui aussi. L’image passe alors en VP8.
+- **Écran enregistré :** sur Android 15 et suivants, tant que l’écran d’un appel est enregistré, Erevos le dit à l’autre côté, et l’appel l’affiche en rouge sur les deux écrans, dans un groupe aussi. Seul un {=Erevos} aussi récent que celui-ci le sait. Un Android plus ancien, un ordinateur, un navigateur ou une caméra pointée sur l’écran ne disent rien : pas d’avis ne veut pas dire que rien n’enregistre.
 - **Ajouter la vidéo à un appel vocal :** dans un appel vocal d’Erevos, **Ajouter la vidéo** allume ta caméra quand
   l’autre personne dit oui ; si elle dit non, l’appel reste vocal.
 - **Ta propre image :** dans un appel vidéo, ta caméra remplit l’écran jusqu’à ce que l’image de l’autre arrive ; elle
@@ -2502,6 +2509,14 @@ chemin. Il est désactivé tant que tu ne le règles pas.
   serveur WireGuard ne répond pas, Erevos passe par ce proxy à la place, et revient tout seul à WireGuard dès qu’il
   répond ; l’écran le dit pendant ce temps. Avec **Jamais sans le VPN** activé, rien ne passe directement même si
   les deux tombent. Il n’est pas essayé avant d’être nécessaire. Sur un téléphone seulement.
+- **Route DNS,** sur un téléphone, pour un réseau qui ne laisse rien sortir sauf les recherches de noms : sous
+  **Route DNS**, tape la zone et la clé que te donne qui tient un serveur Soar, puis touche **Tester et
+  enregistrer**. Ce qu’envoie Erevos passe alors dans des questions et réponses DNS, par les serveurs de noms du
+  réseau où tu es et des serveurs publics, jusqu’à ce serveur, qui l’ouvre de là. Les serveurs de noms voient
+  seulement qu’un nom de sa zone est demandé ; la route est chiffrée jusqu’au serveur, reconnu par sa clé, et ce
+  qu’envoie Erevos reste chiffré de bout en bout à l’intérieur. Elle est lente, pour des messages plutôt que des
+  fichiers, et les appels risquent de ne pas passer. Avec **Jamais sans le VPN** activé, rien ne passe directement
+  tant que la route n’atteint pas son serveur. Erevos n’a pas encore de serveur Soar à lui.
 - **Ce qui passe par lui :** les messages, les photos et fichiers, les cartes, les sauvegardes vers un serveur et
   les mises à jour. Les notifications quand Erevos est fermé, là où une application UnifiedPush les apporte, sont
   l’affaire de cette application : elle se connecte seule à son serveur, hors de ce VPN.
@@ -4263,6 +4278,24 @@ dans l’app ne montre qu’elles existent.
   fermé : s’il ne correspond pas à l’espace que tu ouvres, il peut en trahir un autre (**Nombre sur l’icône** le
   désactive).{~ Sur Android, ce que l’appareil photo a pris quand Erevos était verrouillé peut aussi en trahir un
   autre tant que cela attend le sien : voir **Appareil photo avant le mot de passe** dans [Collection](#collection).}
+
+## Remplir le second espace {#second-fill}
+
+Un espace qui s’ouvre avec le second mot de passe et ne contient rien peut sembler n’exister que pour être montré.
+Quelques minutes le font paraître utilisé :
+
+1. **Des gens :** ajoute quelques vrais contacts avec qui tu peux être vu, et écris-leur de temps en temps : une
+   discussion sans messages, ou avec tous d’un même jour, se remarque.
+2. **L’apparence :** change-la un peu, comme tout le monde : le fond d’écran, les couleurs, ton nom.
+3. **Un serveur :** donne-lui le sien, comme au premier espace{~, et mets quelques photos dans sa Collection}.
+4. **Sers-t’en :** ouvre-le de temps en temps, pour que ses messages les plus récents ne soient pas tous anciens.
+
+- **Rien qui mène à l’autre :** pas les mêmes contacts, aucune discussion qui parle d’un autre espace, aucun mot de passe
+  écrit dedans.
+- **Y déplacer une discussion** (voir [Second mot de passe](#second)) le remplit tout de suite, avec ce que cela dit à
+  un outil d’analyse forensique.
+
+**Pourquoi :** qui te force à ouvrir Erevos et le trouve vide peut ne pas y croire ; un qui a l’air habité, si.
 
 ## Discussions masquées {#hidden}
 

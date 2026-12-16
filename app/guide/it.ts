@@ -1584,6 +1584,11 @@ nella riga della schermata principale e in una citazione (lì come ▒▒▒).
   {=Erevos} lo elimina dal suo telefono, e la chat dice **Vocale ascoltato una volta**. Non si può inoltrare{~, salvare o
   mettere nella Raccolta| o salvare}, e il tuo telefono lo elimina appena è arrivato. Nulla ferma un altro telefono
   vicino all’altoparlante, e un Erevos precedente lo mostra come file audio.
+- **Messaggio su carta:** sotto **+**, **Su carta** trasforma le tue parole per un contatto in un codice QR,
+  crittografato end-to-end come ogni messaggio della chat, da stampare, tenere come immagine o mostrare su uno schermo,
+  e portare a mano dove non c’è internet. Solo il suo {=Erevos} lo apre, da una foto, in **Contatti** → **⋯** → **Leggi
+  un messaggio su carta**, e compare nella sua chat; che è arrivato lo sai appena il suo telefono raggiunge un server.
+  Chi trova la carta non può leggerlo. Qualche centinaio di lettere al massimo; non dalle chat nascoste.
 
 **Perché:** un segno scritto nelle parole viaggia in esse, dentro la crittografia, senza niente accanto che lo
 distingua.
@@ -1862,6 +1867,7 @@ una chiamata persa.
 - **Attivare la fotocamera dopo:** **Attiva fotocamera**, nella schermata della chiamata, funziona quando l’app
   dell’altra parte può cambiare una chiamata mentre è in corso; una chiamata di gruppo resta come vi sei entrato.
 - **Chiamate post-quantistiche:** tra due {=Erevos} abbastanza recenti, il suono e l’immagine di una chiamata vengono crittografati anche una seconda volta, fotogramma per fotogramma, con una chiave concordata nella vostra chat, che è post-quantistica: chi registra la chiamata oggi non potrà aprirla in futuro, nemmeno con un computer quantistico. La schermata della chiamata dice **Crittografato end-to-end, post-quantistico**; con un {=Erevos} più vecchio dall’altra parte dice **non post-quantistico**, e la chiamata va come prima. Una chiamata in un gruppo post-quantistico (fino a 15 membri) è anch’essa post-quantistica. L’immagine va allora in VP8.
+- **Schermo registrato:** su Android 15 e successivi, finché lo schermo di una chiamata viene registrato, Erevos lo dice all’altra parte, e la chiamata lo mostra in rosso su entrambi gli schermi, anche in un gruppo. Lo sa solo un {=Erevos} recente quanto questo. Un Android più vecchio, un computer, un browser o una fotocamera puntata sullo schermo non dicono nulla: nessun avviso non vuol dire che nulla registri.
 - **Aggiungere il video a una chiamata vocale:** in una chiamata vocale di Erevos, **Aggiungi video** accende la tua
   fotocamera quando l’altra persona dice sì; se dice no, la chiamata resta vocale.
 - **La tua immagine:** in una videochiamata la tua fotocamera riempie lo schermo finché non arriva l’immagine
@@ -2392,6 +2398,14 @@ imposti.
   WireGuard non risponde, Erevos passa da quel proxy, e torna da solo a WireGuard appena risponde; intanto lo
   schermo lo dice. Con **Mai senza la VPN** acceso, niente esce diretto anche se cadono entrambi. Non viene
   provato prima che serva. Solo sul telefono.
+- **Strada DNS,** sul telefono, per una rete che non fa uscire nulla tranne le ricerche di nomi: in **Strada DNS**
+  scrivi la zona e la chiave che ti dà chi gestisce un server Soar, e tocca **Prova e salva**. Ciò che Erevos invia
+  passa allora dentro domande e risposte DNS, attraverso i name server della rete in cui sei e quelli pubblici, fino
+  a quel server, che lo apre da lì. I name server vedono solo che si chiede un nome della sua zona; la strada è
+  cifrata fino al server, riconosciuto dalla sua chiave, e ciò che Erevos invia resta cifrato end-to-end al suo
+  interno. È lenta, per messaggi più che per file, e le chiamate potrebbero non passare. Con **Mai senza la VPN**
+  acceso, niente esce diretto finché la strada non raggiunge il suo server. Erevos non ha ancora un server Soar
+  suo.
 - **Cosa ci passa:** messaggi, foto e file, mappe, backup su un server e aggiornamenti. Le notifiche a Erevos
   chiuso, dove le porta un’app UnifiedPush, sono affare di quell’app: si collega al suo server da sola, fuori da
   questa VPN.
@@ -4081,6 +4095,24 @@ esistono.
   spazio che apri, può lasciarne intuire un altro (**Numero sull’icona** lo disattiva).{~ Su Android, anche ciò che la
   fotocamera ha scattato con Erevos bloccato può lasciar intuire un altro spazio finché aspetta il suo: vedi
   **Fotocamera prima della password** in [Raccolta](#collection).}
+
+## Riempi il secondo spazio {#second-fill}
+
+Uno spazio che si apre con la seconda password e non contiene nulla può sembrare fatto solo per essere mostrato. Pochi
+minuti lo fanno sembrare usato:
+
+1. **Persone:** aggiungi qualche contatto reale con cui non ti dispiace essere visto, e scrivigli ogni tanto: una chat
+   senza messaggi, o con tutti di un solo giorno, salta all’occhio.
+2. **L’aspetto:** cambialo un po’, come fa chiunque: lo sfondo, i colori, il tuo nome.
+3. **Un server:** dagliene uno suo, come al primo spazio{~, e metti qualche foto nella sua Raccolta}.
+4. **Usalo:** aprilo ogni tanto, così i suoi messaggi più recenti non sono tutti vecchi.
+
+- **Niente che porti all’altro:** non gli stessi contatti, nessuna chat che parli di un altro spazio, nessuna password
+  scritta dentro.
+- **Spostarci una chat** (vedi [Seconda password](#second)) lo riempie subito, con ciò che questo dice a uno strumento
+  forense.
+
+**Perché:** chi ti costringe ad aprire Erevos e lo trova vuoto può non crederci; a uno che sembra vissuto, sì.
 
 ## Chat nascoste {#hidden}
 

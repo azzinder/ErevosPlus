@@ -1582,6 +1582,12 @@ inicial e numa citação (ali como ▒▒▒).
   do telefone dessa pessoa, e a conversa diz **Mensagem de voz ouvida uma vez**. Não pode ser reencaminhada{~, guardada
   nem posta na Coleção| nem guardada}, e o seu próprio telefone apaga-a assim que chega. Nada impede outro telefone
   junto ao altifalante, e um Erevos anterior mostra-a como ficheiro de som.
+- **Mensagem em papel:** em **+**, **Em papel** transforma suas palavras para um contato num código QR,
+  criptografado de ponta a ponta como qualquer mensagem da conversa, para imprimir, guardar como imagem ou mostrar numa
+  tela, e levar em mãos onde não há internet. Só o {=Erevos} da pessoa abre, a partir de uma foto, em **Contatos** →
+  **⋯** → **Ler uma mensagem em papel**, e ela aparece na conversa; que chegou, você fica sabendo quando o telefone
+  dela alcançar um servidor. Quem encontrar o papel não consegue ler. Algumas centenas de letras no
+  máximo; não a partir de conversas ocultas.
 
 **Por quê:** uma marca digitada nas palavras viaja nelas, dentro da criptografia, sem nada ao lado que a distinga.
 
@@ -1850,6 +1856,7 @@ durou, ou uma chamada perdida.
 - **Ligar a câmera depois:** **Ligar câmera**, na tela da chamada, funciona quando o app do outro lado pode mudar uma
   chamada enquanto ela dura; uma chamada de grupo fica como você entrou.
 - **Chamadas pós-quânticas:** entre dois {=Erevos} novos o bastante, o som e a imagem de uma chamada são criptografados também uma segunda vez, quadro a quadro, com uma chave combinada na conversa de vocês, que é pós-quântica: quem gravar a chamada hoje não vai conseguir abri-la depois, nem com um computador quântico. A tela da chamada diz **Criptografada de ponta a ponta, pós-quântica**; com um {=Erevos} mais antigo do outro lado, diz **não pós-quântica**, e a chamada segue como antes. Uma chamada num grupo pós-quântico (até 15 membros) também é pós-quântica. A imagem vai então como VP8.
+- **Tela gravada:** no Android 15 ou mais novo, enquanto a tela de uma chamada é gravada, o Erevos avisa o outro lado, e a chamada mostra isso em vermelho nas duas telas, também em grupo. Só um {=Erevos} tão novo quanto este fica sabendo. Um Android mais antigo, um computador, um navegador ou uma câmera apontada para a tela não dizem nada: não haver aviso não quer dizer que nada esteja gravando.
 - **Adicionar vídeo a uma chamada de voz:** numa chamada de voz do Erevos, **Adicionar vídeo** liga a sua câmera quando
   a outra pessoa diz sim; se ela diz não, a chamada continua de voz.
 - **Sua própria imagem:** numa videochamada sua câmera ocupa a tela até chegar a imagem do outro; depois vai para uma
@@ -2368,6 +2375,14 @@ enquanto você não a definir.
   servidor WireGuard não responde, o Erevos passa por esse proxy, e volta sozinho ao WireGuard assim que ele
   responder; enquanto isso a tela diz. Com **Nunca sem a VPN** ligado, nada sai direto mesmo que os dois caiam.
   Ele não é testado antes de ser necessário. Só no celular.
+- **Caminho DNS,** no celular, para uma rede que não deixa sair nada além de consultas de nomes: em **Caminho DNS**
+  digite a zona e a chave que quem mantém um servidor Soar te dá, e toque em **Testar e salvar**. O que o Erevos
+  envia vai então dentro de perguntas e respostas DNS, pelos servidores de nomes da rede onde você está e públicos,
+  até esse servidor, que o abre de lá. Os servidores de nomes veem só que um nome da zona dele é consultado; o
+  caminho é criptografado até o servidor, reconhecido pela chave dele, e o que o Erevos envia continua
+  criptografado de ponta a ponta dentro dele. É lento, para mensagens e não arquivos, e as chamadas podem não
+  passar. Com **Nunca sem a VPN** ligado, nada sai direto enquanto o caminho não chega ao servidor dele. O Erevos
+  ainda não tem um servidor Soar próprio.
 - **O que passa por ela:** mensagens, fotos e arquivos, mapas, backups para um servidor e atualizações. As
   notificações com o Erevos fechado, onde um app UnifiedPush as traz, são desse app: ele se conecta ao servidor
   dele por conta própria, fora desta VPN.
@@ -4047,6 +4062,24 @@ existem.
   espaço que você abre, pode denunciar outro (**Número no ícone** o desliga).{~ No Android, o que a câmera capturou
   com o Erevos bloqueado também pode denunciar outro espaço enquanto espera pelo dele: veja **Câmera antes da senha**
   em [Coleção](#collection).}
+
+## Encha o segundo espaço {#second-fill}
+
+Um espaço que abre com a segunda senha e não tem nada pode parecer que existe só para ser mostrado. Alguns minutos o
+fazem parecer usado:
+
+1. **Pessoas:** adicione alguns contatos reais com quem você não se importa de ser visto, e escreva para eles de vez em
+   quando: uma conversa sem mensagens, ou com todas de um só dia, chama a atenção.
+2. **A aparência:** mude um pouco, como qualquer pessoa faz: o papel de parede, as cores, o seu nome.
+3. **Um servidor:** dê a ele um próprio, como ao primeiro espaço{~, e coloque algumas fotos na Coleção dele}.
+4. **Use-o:** abra de vez em quando, para que as mensagens mais novas não sejam todas antigas.
+
+- **Nada que aponte para o outro:** não os mesmos contatos, nenhuma conversa que fale de outro espaço, nenhuma senha
+  escrita nele.
+- **Mover uma conversa para lá** (veja [Segunda senha](#second)) o enche na hora, com o que isso diz a uma ferramenta
+  forense.
+
+**Por quê:** quem te obriga a abrir o Erevos e o encontra vazio pode não acreditar; um que parece vivido, sim.
 
 ## Conversas ocultas {#hidden}
 
