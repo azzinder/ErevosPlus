@@ -31,6 +31,8 @@ and 0.1.15 never came out.
   **End-to-end encrypted, post-quantum**; with an older Erevos on the other side it says **not post-quantum**,
   and the call goes as before. A group call in a post-quantum group is post-quantum too. The picture then goes
   as VP8. Not tried on a phone yet.
+- **The map on Home** (#229): opening a chat from a face's card, or calling from it, closes the card, so it is
+  no longer open when you come back. Not tried on a phone yet.
 - **What is post-quantum in Erevos+** (Erevos+, #228): the VPN screen, while one of the other networks is on,
   and the guide say that only Erevos+'s own chats and small groups are post-quantum: Telegram, Session, Messenger,
   Matrix, XMPP and Nostr encrypt in their own way, which is not, and on Signal only chats with one person are.
