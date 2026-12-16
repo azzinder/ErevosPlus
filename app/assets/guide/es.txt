@@ -386,15 +386,17 @@ todo, notas, fotos, archivos y mensajes de voz, como con los chats.
   sigue bloqueada, con el mismo PIN. Un Erevos de antes muestra una nota bloqueada vacía.
 - **Versiones anteriores:** cada cambio de las palabras de una nota guarda las de antes, en este dispositivo, 30 días,
   20 como máximo por nota: **Versiones anteriores** en su menú las muestra, y **Recuperar esta versión** devuelve una.
-  Una nota bloqueada con PIN no guarda ninguna.
+  Una nota bloqueada con PIN no guarda ninguna. Las 5 más recientes van con la nota a tus otros
+  dispositivos, cifradas; un dispositivo con un Erevos anterior guarda solo las suyas.
 - **Cambiada en dos dispositivos:** cuando la misma nota cambió en dos de tus dispositivos vinculados antes de que
   supieran uno del otro, los dos cambios se unen línea por línea, en ambos: una casilla marcada en el teléfono y una
   línea añadida en el ordenador, por ejemplo. Donde los dos cambiaron las mismas líneas, quedan las dos versiones, una
   tras otra, y la nota dice **Se guardaron dos versiones** hasta que la cambies. Las palabras que tenía cada uno están
-  entre sus versiones anteriores. Una nota bloqueada en un dispositivo sigue bloqueada: lo que otro cambió en ella antes de saber del bloqueo se pierde.
+  entre sus versiones anteriores. **Comparar las dos versiones**, en su menú, las muestra una al lado de la otra, marcadas las líneas que le faltan a la otra, y **Quedarme con esta** guarda cualquiera. Con demasiados cambios para unirlos, o demasiado larga unida, no se corta nada: la versión del otro dispositivo sigue siendo la nota, y la tuya pasa a ser una nota aparte justo después. Una nota bloqueada en un dispositivo sigue bloqueada: lo que otro cambió en ella antes de saber del bloqueo se pierde.
 - **Joplin y Markdown:** **⤓** arriba trae notas de una exportación de Joplin (.jex) o de Markdown: un archivo .md, o
   un .zip de ellos en carpetas, como los guardan Joplin, Obsidian y otras apps de notas. Cada una entra en su carpeta,
-  por cuándo se escribió, con sus fotos y archivos; una nota demasiado larga se divide, nunca se corta. **⤓** también
+  por cuándo se escribió, con sus fotos y archivos; una nota demasiado larga se divide, nunca se corta. Una barra muestra cuánto falta, con **Cancelar**:
+  si se detiene, no queda nada de ese archivo. **⤓** también
   guarda las notas que se ven, todas o la carpeta elegida, como .jex para Joplin o como .zip de Markdown, con sus fotos y
   archivos, donde elijas: allí el archivo está fuera de Erevos, sin cifrar. Las notas bloqueadas con un PIN y los
   mensajes de voz se quedan en Erevos, y las notas de los chats ocultos no se guardan fuera. Compatible con Joplin, sin
@@ -1211,7 +1213,8 @@ dos claves.
 **Cifrado · Verificado** (verde): cifrado de extremo a extremo, y comprobaste en persona que es esa persona. **Cifrado ·
 Sin verificar** (ámbar): cifrado de extremo a extremo, pero el nombre solo no prueba nada hasta que lo compruebes.
 **Cifrado de extremo a extremo** (verde): un chat en un dispositivo vinculado, sin comprobación que mostrar; un grupo
-lo dice bajo su nombre. {+**Cifrado · Claves sin comparar** (ámbar): un chat de XMPP o Matrix cuyas claves de
+lo dice bajo su nombre. **PQ** junto a la etiqueta significa que los mensajes del chat ya son también poscuánticos, y un
+grupo dice **· PQ** bajo su nombre; al tocarla, la etiqueta dice sí o no, y por qué aún no. {+**Cifrado · Claves sin comparar** (ámbar): un chat de XMPP o Matrix cuyas claves de
 dispositivos se tomaron tal como las dio el servidor. **Solo hasta el servidor** (gris): un chat de Matrix o XMPP sin cifrado de extremo a extremo, que el servidor puede
 leer. En los chats de Telegram, Signal, Session y Messenger es igual: un chat, grupo o canal de Telegram, y un chat de Messenger sin cifrado de extremo a extremo, dicen **Solo hasta el servidor**; un chat secreto, un chat con cifrado ErevosGram, un chat de Signal y un chat cifrado de Messenger dicen **Cifrado · Claves sin comparar**, porque sus claves llegaron por esa red; un chat de ErevosGram cuyo número de seguridad comparaste y marcaste dice **Cifrado · Verificado**; un chat de Session dice **Cifrado de extremo a extremo**, porque el ID de Session es la propia clave. }{~**Sin cifrar** (rojo): SMS, que la compañía telefónica puede leer. }Toca la etiqueta para ver qué se oculta a
 quién; si dice Sin verificar, **Verificar contacto** abre el número de seguridad. Mantén pulsado un mensaje para ver
@@ -5602,7 +5605,7 @@ Dos pantallas en **Ajustes** → **Para pruebas** sirven para probar las conexio
 fallo: nunca lo que dice un mensaje o un archivo, ni nombres, números, direcciones o claves. Se queda solo en este
 teléfono, cifrado en el espacio donde lo activaste, durante 24 horas, y solo anota mientras ese espacio está abierto,
 nada mientras hay chats ocultos abiertos; al desactivarlo se borra todo. **Compartir** lo envía, como texto, a la app
-que elijas, por ejemplo a un chat con quien busca el fallo. También anota cada vez que Erevos, en primer plano, se queda parado medio segundo o más, y después de qué, para encontrar una pantalla lenta.
+que elijas, por ejemplo a un chat con quien busca el fallo. También anota cada vez que Erevos, en primer plano, se queda parado medio segundo o más, y después de qué, para encontrar una pantalla lenta. Y lo fluidos que van los chats: cuánto tardó un chat en mostrar sus mensajes y, por cada desplazamiento con el dedo, los fotogramas por segundo, el fotograma más lento y cuántos fueron lentos, con cuántos mensajes tiene el chat, nunca qué chat.
 
 ## Qué está protegido hoy {#privacy}
 

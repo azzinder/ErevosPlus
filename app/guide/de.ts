@@ -410,16 +410,18 @@ Ein Backup nimmt alles davon mit, Notizen, Fotos, Dateien und Sprachnachrichten,
   verknüpften Geräten bleibt sie gesperrt, mit derselben PIN. Ein Erevos von vorher zeigt eine gesperrte Notiz leer.
 - **Frühere Fassungen:** Jede Änderung der Worte einer Notiz behält die vorherigen, auf diesem Gerät, 30 Tage lang,
   höchstens 20 je Notiz: **Frühere Fassungen** in ihrem Menü zeigt sie, und **Diese Fassung wiederherstellen** holt eine
-  zurück. Eine mit PIN gesperrte Notiz behält keine.
+  zurück. Eine mit PIN gesperrte Notiz behält keine. Die neuesten 5 gehen mit der Notiz verschlüsselt an deine
+  anderen Geräte; ein Gerät mit älterem Erevos behält nur seine eigenen.
 - **Auf zwei Geräten geändert:** Wurde dieselbe Notiz auf zwei deiner verknüpften Geräte geändert, bevor sie
   voneinander hörten, werden die zwei Änderungen Zeile für Zeile zusammengeführt, auf beiden: etwa ein Kästchen auf dem
   Telefon abgehakt und eine Zeile am Computer hinzugefügt. Wo beide dieselben Zeilen änderten, bleiben beide Fassungen,
   eine nach der anderen, und die Notiz zeigt **Zwei Fassungen behalten**, bis du sie änderst. Die Worte, die jede hatte,
-  sind unter ihren früheren Fassungen. Eine auf einem Gerät gesperrte Notiz bleibt gesperrt: Was ein anderes daran änderte, bevor es von der Sperre wusste, geht verloren.
+  sind unter ihren früheren Fassungen. **Die zwei Fassungen vergleichen** in ihrem Menü zeigt sie nebeneinander, die Zeilen markiert, die der anderen fehlen, und **Diese behalten** behält eine davon. Sind es zu viele Änderungen zum Zusammenführen, oder würde es zu lang, wird nichts abgeschnitten: Die Fassung des anderen Geräts bleibt die Notiz, und deine wird eine eigene Notiz direkt danach. Eine auf einem Gerät gesperrte Notiz bleibt gesperrt: Was ein anderes daran änderte, bevor es von der Sperre wusste, geht verloren.
 - **Joplin und Markdown:** **⤓** oben holt Notizen aus einem Joplin-Export (.jex) oder aus Markdown: eine .md-Datei
   oder eine .zip mit solchen in Ordnern, wie Joplin, Obsidian und andere Notiz-Apps sie speichern. Jede kommt in ihren
   Ordner, in der Reihenfolge, in der sie geschrieben wurde, mit ihren Fotos und Dateien; eine zu lange Notiz wird
-  geteilt, nie gekürzt. **⤓** speichert auch die gezeigten Notizen, alle oder den gewählten Ordner, als .jex für Joplin
+  geteilt, nie gekürzt. Ein Balken zeigt, wie weit es ist, mit **Abbrechen**:
+  angehalten, bleibt nichts von dieser Datei. **⤓** speichert auch die gezeigten Notizen, alle oder den gewählten Ordner, als .jex für Joplin
   oder als .zip mit Markdown, mit ihren Fotos und Dateien, wo du willst: dort ist die Datei außerhalb von Erevos, nicht
   verschlüsselt. Mit PIN gesperrte Notizen und Sprachnachrichten bleiben in Erevos, und die Notizen versteckter Chats
   werden nicht gespeichert. Kompatibel mit Joplin, von niemandem von Joplin gemacht; kein Netz wird benutzt. Geholte Fotos werden wie jedes Foto von Ort, Zeit und Gerät der Aufnahme befreit; ein HEIC kommt als Datei.
@@ -1287,7 +1289,8 @@ beide Schlüssel, wer ihr seid.
 **Verschlüsselt · Verifiziert** (grün): Ende-zu-Ende verschlüsselt, und du hast persönlich geprüft, dass es die Person
 ist. **Verschlüsselt · Nicht verifiziert** (orange): Ende-zu-Ende verschlüsselt, aber der Name allein beweist nichts,
 bis du prüfst. **Ende-zu-Ende-verschlüsselt** (grün): ein Chat auf einem verknüpften Gerät, ohne
-Prüfung zum Zeigen; eine Gruppe sagt es unter ihrem Namen. {+**Verschlüsselt · Schlüssel nicht verglichen** (orange):
+Prüfung zum Zeigen; eine Gruppe sagt es unter ihrem Namen. **PQ** neben dem Etikett heißt, dass die Nachrichten des Chats jetzt auch
+Post-Quanten-sicher sind, und eine Gruppe sagt **· PQ** unter ihrem Namen; angetippt sagt das Etikett beides, und warum noch nicht. {+**Verschlüsselt · Schlüssel nicht verglichen** (orange):
 ein XMPP- oder Matrix-Chat, dessen Geräteschlüssel so genommen wurden, wie der Server sie gab. **Nur bis zum Server** (grau): ein Matrix- oder XMPP-Chat ohne Ende-zu-Ende-Verschlüsselung, den
 der Server lesen kann. In Telegram-, Signal-, Session- und Messenger-Chats ist es genauso: ein Telegram-Chat, eine Gruppe oder ein Kanal und ein Messenger-Chat ohne Ende-zu-Ende-Verschlüsselung sagen **Nur bis zum Server**; ein geheimer Chat, ein ErevosGram-Chat, ein Signal-Chat und ein verschlüsselter Messenger-Chat sagen **Verschlüsselt · Schlüssel nicht verglichen**, weil ihre Schlüssel über dieses Netz kamen; ein ErevosGram-Chat, dessen Sicherheitsnummer du verglichen und markiert hast, sagt **Verschlüsselt · Verifiziert**; ein Session-Chat sagt **Ende-zu-Ende-verschlüsselt**, weil die Session-ID selbst der Schlüssel ist. }{~**Nicht verschlüsselt** (rot): SMS, die der Mobilfunkanbieter lesen kann. }Tippe auf das
 Etikett, um zu sehen, was vor wem geschützt ist; steht dort Nicht verifiziert, öffnet **Kontakt verifizieren** die
@@ -5915,7 +5918,7 @@ testen.
 ein Fehler finden lässt: nie, was eine Nachricht oder eine Datei sagt, keine Namen, Nummern, Adressen oder Schlüssel. Es
 bleibt nur auf diesem Telefon, verschlüsselt in dem Bereich, in dem du es eingeschaltet hast, für 24 Stunden, und es
 schreibt nur, solange dieser Bereich offen ist, nichts, solange versteckte Chats offen sind; ausgeschaltet wird alles
-gelöscht. **Teilen** schickt es als Text an die App, die du wählst, etwa in einen Chat mit dem, der dem Fehler nachgeht. Es notiert auch jedes Mal, wenn Erevos im Vordergrund eine halbe Sekunde oder länger hängt, und wonach, damit sich ein langsamer Bildschirm finden lässt.
+gelöscht. **Teilen** schickt es als Text an die App, die du wählst, etwa in einen Chat mit dem, der dem Fehler nachgeht. Es notiert auch jedes Mal, wenn Erevos im Vordergrund eine halbe Sekunde oder länger hängt, und wonach, damit sich ein langsamer Bildschirm finden lässt. Und wie flüssig die Chats sind: wie lange ein Chat brauchte, um seine Nachrichten zu zeigen, und für jedes Scrollen mit dem Finger die Bilder pro Sekunde, das langsamste Bild und wie viele langsam waren, mit der Zahl der Nachrichten des Chats, nie welcher Chat.
 
 ## Was heute geschützt ist {#privacy}
 

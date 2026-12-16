@@ -163,7 +163,7 @@ test('many changes at once from a device that changed the note last too: theirs 
 test('the chat: Joplin and Markdown in and out, out only from the space, quick ticks of a locked note sealed in turn', () => {
   const chat = src('components/myself-chat.tsx');
   assert.match(chat, /<IconButton label=\{t\('Joplin and Markdown'\)\}/);
-  assert.match(chat, /await bringNotesFile\(picked\.name, picked\.source, where\.current\)/);
+  assert.match(chat, /await bringNotesFile\(picked\.name, picked\.source, where\.current, \{/);
   assert.match(chat, /\(where\.current\?\.place\.holder \?\? 'space'\) === 'space' \? \(/);
   assert.match(chat, /sealing\.current = sealing\.current\.then\(/);
   const files = src('lib/notes-files.ts');
@@ -204,7 +204,7 @@ test('a file made to hurt: an odd link, very long lines, a zip that opens to mor
   const mine = place(3);
   const zip = zipSync({ 'Trip/day.md': utf8Encode('the sea\n![](sea.jpg)\n![](odd.heic)'), 'Trip/sea.jpg': jpeg(), 'Trip/odd.heic': new Uint8Array([0, 0, 0, 24, 102, 116, 121, 112]) });
   const came = await bringNotesFile('trip.zip', bytesSource(zip), { place: mine, arm: false });
-  assert.deepEqual(came, { kept: 2, left: 0 });
+  assert.deepEqual(came, { kept: 2, left: 0, full: 0 });
   const notes = await loadNotes(mine);
   const photo = notes.find((n) => n.file?.kind === 'photo')!;
   assert.equal(photo.text, '# day\nthe sea');

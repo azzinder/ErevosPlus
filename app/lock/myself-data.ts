@@ -61,6 +61,12 @@ export type Note = {
   u?: string;
   /** Its words joined from two devices' changes to the same lines: both versions are in it, until it is changed. */
   k?: true;
+  /**
+   * With `k`, on the device that joined them only: the fingerprints (lib/note-merge.ts baseOf) of
+   * the two versions joined, ours then theirs, kept among its versions (`history`), to show side by
+   * side. Gone with `k`.
+   */
+  kv?: [string, string];
   /** A drawing (#231 phase Δ, lib/drawing.ts): its strokes, packed; its words, if any, say what it is. */
   d?: string;
   /**
@@ -164,13 +170,14 @@ function isNote(value: unknown): value is Note {
     (v.a === undefined || isAncestry(v.a)) &&
     (v.u === undefined || (typeof v.u === 'string' && v.u.length <= 64)) &&
     (v.k === undefined || v.k === true) &&
+    (v.kv === undefined || (Array.isArray(v.kv) && v.kv.length === 2 && v.kv.every((x) => typeof x === 'string' && /^[0-9a-f]{16}$/.test(x)))) &&
     (v.d === undefined || (isPacked(v.d) && !v.file && !v.voice && !v.pin)) &&
     (v.da === undefined || isAncestry(v.da))
   );
 }
 
 /** Only a note's own fields, those it has. */
-function clean({ id, at, text, file, voice, due, every, told, folder, v, o, e, pin, a, u, k, d, da }: Note): Note {
+function clean({ id, at, text, file, voice, due, every, told, folder, v, o, e, pin, a, u, k, kv, d, da }: Note): Note {
   return {
     id,
     at,
@@ -187,7 +194,7 @@ function clean({ id, at, text, file, voice, due, every, told, folder, v, o, e, p
     ...(pin ? { pin: checkedNotePin(pin)! } : {}),
     ...(a && a.length > 0 && !pin ? { a } : {}),
     ...(u ? { u } : {}),
-    ...(k ? { k } : {}),
+    ...(k ? { k, ...(kv ? { kv: [kv[0], kv[1]] as [string, string] } : {}) } : {}),
     // A drawing is a note of its own kind: never with a photo, a file, a voice message or a PIN.
     ...(d && !file && !voice && !pin ? { d, ...(da && da.length > 0 ? { da } : {}) } : {}),
   };
@@ -231,6 +238,22 @@ function keptHistory(history: Record<string, NoteVersion[]> | undefined, notes: 
   const out: Record<string, NoteVersion[]> = {};
   for (const [id, version] of latest) (out[id] ??= []).push(version);
   return Object.keys(out).length > 0 ? out : undefined;
+}
+
+/** The most earlier versions of a note said to another device with it (lib/devices.ts), the latest. */
+export const MAX_VERSIONS_SAID = 5;
+
+/**
+ * `history` with the versions `came` from another device for the note `id` among its own, each words
+ * once, by when, MAX_VERSIONS at most; not its words now (`now`). Null when nothing changed.
+ */
+function withVersionsCame(history: Record<string, NoteVersion[]> | undefined, id: string, came: readonly NoteVersion[], now: string): Record<string, NoteVersion[]> | null {
+  const own = history?.[id] ?? [];
+  const texts = new Set(own.map((v) => v.text));
+  const fresh = came.filter((v) => isVersion(v) && v.text !== now && !texts.has(v.text) && texts.add(v.text));
+  if (fresh.length === 0) return null;
+  const all = [...own, ...fresh.map((v) => ({ at: v.at, text: v.text }))].sort((a, b) => a.at - b.at).slice(-MAX_VERSIONS);
+  return { ...history, [id]: all };
 }
 
 /** `history` with `text`, the words a note had until now, after its others. */
@@ -614,7 +637,8 @@ function tellCame(place: NotesPlace, changed: Note[], gone: string[]): void {
 }
 
 /** What changed of a place's notes, for another device: notes as they are, and those deleted, with when. */
-export type NotesChanges = { notes: Note[]; gone: { id: string; v: number }[] };
+/** `versions`: of each note told, not locked, its latest earlier versions (MAX_VERSIONS_SAID), by note. */
+export type NotesChanges = { notes: Note[]; gone: { id: string; v: number }[]; versions?: Record<string, NoteVersion[]> };
 
 /**
  * What of a place's notes goes to a device told up to the stamp `since`: with `all`, every note and
@@ -629,11 +653,17 @@ export async function notesSince({ holder, space, key }: NotesPlace, since: numb
     .filter(([, g]) => newer(g.v, g.o))
     .map(([id, g]) => ({ id, v: g.v }))
     .sort((a, b) => a.v - b.v);
-  return { notes, gone };
+  // Their earlier versions go with them, so every device keeps the same (#231, from 3.x).
+  const versions: Record<string, NoteVersion[]> = {};
+  for (const note of notes) {
+    const list = note.pin ? undefined : data.history?.[note.id];
+    if (list && list.length > 0) versions[note.id] = list.slice(-MAX_VERSIONS_SAID);
+  }
+  return { notes, gone, ...(Object.keys(versions).length > 0 ? { versions } : {}) };
 }
 
 /** A note as another device says it: its fields, stamped (`v`), and how to make its photo, file or voice message here, asked only for one not kept yet. */
-export type NoteCame = { note: Omit<Note, 'file' | 'voice' | 'o'> & { v: number }; make: () => Promise<Pick<Note, 'file' | 'voice'>> };
+export type NoteCame = { note: Omit<Note, 'file' | 'voice' | 'o'> & { v: number }; make: () => Promise<Pick<Note, 'file' | 'voice'>>; versions?: NoteVersion[] };
 
 /**
  * Takes what another device said of a place's notes: of each note and each deletion, the later
@@ -724,6 +754,8 @@ export function mergeNotes(place: NotesPlace, came: NoteCame[], deleted: { id: s
       // Drawn again here and there: theirs taken when it came after ours (`da`), ours kept when
       // theirs is one ours came from; else, neither knowing the other, ours stays as a note of its own.
       let copy: Note | null = null;
+      // Ours, as a note of its own, when the two changes are not joined (below).
+      let apart: Note | null = null;
       if (kept?.d && note.d && note.d !== kept.d && kept.o && !(note.da ?? []).includes(baseOf(kept.d))) {
         if ((kept.da ?? []).includes(baseOf(note.d))) {
           drawing = { d: kept.d, da: kept.da };
@@ -759,10 +791,22 @@ export function mergeNotes(place: NotesPlace, came: NoteCame[], deleted: { id: s
             // None known, and theirs says as many words before as it can: too many changes there to tell, theirs is taken (ours stays among the versions).
             const unknown = base === undefined && (note.a?.length ?? 0) >= MAX_ANCESTRY;
             const join = base === undefined ? { text: `${kept.text}\n${words.text}`, clashed: true } : mergeLines(base, kept.text, words.text);
-            if (!unknown && join.text !== words.text) {
-              const both = ancestry([baseOf(words.text), baseOf(kept.text)], note.a, kept.a);
-              next = clean({ ...next, text: join.text.slice(0, MAX_NOTE_TEXT), e: Date.now(), o: true, a: both, ...(join.clashed ? { k: true as const } : {}) });
-              joined.add(kept.id);
+            const pair: [string, string] = [baseOf(kept.text), baseOf(words.text)];
+            if (unknown) {
+              // Theirs taken; ours stays among its versions, below.
+            } else if (join && join.text.length <= MAX_NOTE_TEXT) {
+              if (join.text !== words.text) {
+                const both = ancestry([baseOf(words.text), baseOf(kept.text)], note.a, kept.a);
+                next = clean({ ...next, text: join.text, e: Date.now(), o: true, a: both, ...(join.clashed ? { k: true as const, kv: pair } : {}) });
+                joined.add(kept.id);
+                // Theirs too among its versions, so the two can be shown side by side.
+                if (join.clashed) history = withVersion(history, kept.id, words.text);
+              }
+            } else if (notes.length < MAX_NOTES) {
+              // Too many lines changed to join (lib/note-merge.ts MAX_MERGE_CELLS), or joined they
+              // would pass MAX_NOTE_TEXT: nothing is cut. Theirs stays this note; ours, a note of its
+              // own right after it, a change made here that goes to the other devices.
+              apart = clean({ id: newNoteId(), at: kept.at, text: kept.text, e: Date.now(), o: true, k: true, kv: pair, ...(kept.folder ? { folder: kept.folder } : {}) });
             }
           }
           // The words it had here stay among its versions, never lost.
@@ -774,6 +818,13 @@ export function mergeNotes(place: NotesPlace, came: NoteCame[], deleted: { id: s
         }
         notes[at] = next;
         changed.push(next);
+        if (apart) {
+          notes = [...notes.slice(0, at + 1), apart, ...notes.slice(at + 1)];
+          changed.push(apart);
+          joined.add(apart.id);
+          // Theirs among its versions, beside its own words, to show the two side by side.
+          history = withVersion(history, apart.id, words.text);
+        }
         continue;
       }
       if (notes.length >= MAX_NOTES) continue;
@@ -783,7 +834,19 @@ export function mergeNotes(place: NotesPlace, came: NoteCame[], deleted: { id: s
       notes = after < 0 ? [...notes, made] : [...notes.slice(0, after), made, ...notes.slice(after)];
       changed.push(made);
     }
-    if (changed.length === 0 && removed.length === 0 && last === (data.last ?? 0) && JSON.stringify(gone) === JSON.stringify(data.gone ?? {})) return { changed, gone: [] };
+    // The earlier versions that came with them, among those kept here: of notes here and not locked,
+    // said again or not (a device told every note once says those it has too).
+    let versionsCame = false;
+    for (const { note, versions } of came) {
+      const here = versions?.length ? notes.find((n) => n.id === note.id) : undefined;
+      if (!here || here.pin || !versions) continue;
+      const next = withVersionsCame(history, here.id, versions, here.text);
+      if (next) {
+        history = next;
+        versionsCame = true;
+      }
+    }
+    if (changed.length === 0 && removed.length === 0 && !versionsCame && last === (data.last ?? 0) && JSON.stringify(gone) === JSON.stringify(data.gone ?? {})) return { changed, gone: [] };
     // Each note joined here is a change made here, stamped after all known.
     for (const id of joined) {
       const at = notes.findIndex((n) => n.id === id);

@@ -393,15 +393,17 @@ conversas.
   vinculados ela continua bloqueada, com o mesmo PIN. Um Erevos de antes mostra uma nota bloqueada como vazia.
 - **Versões anteriores:** cada mudança nas palavras de uma nota guarda as de antes, neste dispositivo, por 30 dias, no
   máximo 20 por nota: **Versões anteriores** no menu dela as mostra, e **Restaurar esta versão** traz uma de volta. Uma
-  nota bloqueada com PIN não guarda nenhuma.
+  nota bloqueada com PIN não guarda nenhuma. As 5 mais recentes vão com a nota para os seus outros
+  dispositivos, criptografadas; um dispositivo com um Erevos mais antigo guarda só as dele.
 - **Alterada em dois dispositivos:** quando a mesma nota foi alterada em dois dos seus dispositivos vinculados antes de
   um saber do outro, as duas mudanças são unidas linha por linha, nos dois: uma caixa marcada no celular e uma linha
   adicionada no computador, por exemplo. Onde os dois mudaram as mesmas linhas, as duas versões ficam, uma depois da
   outra, e a nota diz **Duas versões mantidas** até você alterá-la. As palavras que cada um tinha estão entre as versões
-  anteriores dela. Uma nota bloqueada em um dispositivo continua bloqueada: o que outro mudou nela antes de saber do bloqueio se perde.
+  anteriores dela. **Comparar as duas versões**, no menu dela, mostra as duas lado a lado, marcadas as linhas que faltam à outra, e **Ficar com esta** fica com qualquer uma. Com mudanças demais para juntar, ou longa demais depois de juntar, nada é cortado: a versão do outro dispositivo continua sendo a nota, e a sua vira uma nota à parte logo depois. Uma nota bloqueada em um dispositivo continua bloqueada: o que outro mudou nela antes de saber do bloqueio se perde.
 - **Joplin e Markdown:** **⤓** no alto traz notas de uma exportação do Joplin (.jex) ou de Markdown: um arquivo .md, ou
   um .zip deles em pastas, como o Joplin, o Obsidian e outros apps de notas os salvam. Cada uma entra na sua pasta, pela
-  hora em que foi escrita, com suas fotos e arquivos; uma nota longa demais é dividida, nunca cortada. **⤓** também salva
+  hora em que foi escrita, com suas fotos e arquivos; uma nota longa demais é dividida, nunca cortada. Uma barra mostra quanto já foi, com
+  **Cancelar**: parado, nada desse arquivo fica. **⤓** também salva
   as notas mostradas, todas ou a pasta escolhida, como .jex para o Joplin ou como .zip de Markdown, com suas fotos e
   arquivos, onde você escolher: lá o arquivo fica fora do Erevos, sem criptografia. Notas bloqueadas com PIN e mensagens
   de voz ficam no Erevos, e as notas das conversas ocultas não são salvas fora. Compatível com o Joplin, sem que ninguém
@@ -1210,7 +1212,8 @@ sua própria tela não confere nada, e uma foto do código não diz quem vocês 
 **Criptografada · Verificada** (verde): criptografado de ponta a ponta, e você verificou pessoalmente que é a pessoa.
 **Criptografada · Não verificada** (âmbar): criptografado de ponta a ponta, mas o nome sozinho não prova nada até você
 verificar. **Criptografada de ponta a ponta** (verde): uma conversa num dispositivo vinculado, sem
-verificação para mostrar; um grupo diz isso embaixo do nome. {+**Criptografada · Chaves não comparadas** (âmbar):
+verificação para mostrar; um grupo diz isso embaixo do nome. **PQ** ao lado da etiqueta quer dizer que as mensagens da conversa já são também
+pós-quânticas, e um grupo diz **· PQ** embaixo do nome; tocada, a etiqueta diz sim ou não, e por que ainda não. {+**Criptografada · Chaves não comparadas** (âmbar):
 uma conversa XMPP ou Matrix cujas chaves de dispositivos vieram como o servidor as deu. **Só até o servidor** (cinza): uma conversa Matrix ou XMPP sem criptografia de ponta a
 ponta, que o servidor pode ler. Nas conversas do Telegram, Signal, Session e Messenger é igual: uma conversa, grupo ou canal do Telegram, e uma conversa do Messenger sem criptografia de ponta a ponta, dizem **Só até o servidor**; uma conversa secreta, uma conversa com criptografia ErevosGram, uma conversa do Signal e uma conversa criptografada do Messenger dizem **Criptografada · Chaves não comparadas**, porque as chaves delas vieram por essa rede; uma conversa ErevosGram cujo número de segurança você comparou e marcou diz **Criptografada · Verificada**; uma conversa do Session diz **Criptografada de ponta a ponta**, porque o ID do Session é a própria chave. }{~**Sem criptografia** (vermelho): SMS, que a operadora pode ler. }Toque na etiqueta
 para ver o que fica escondido de quem; quando diz Não verificada, **Verificar contato** abre o número de segurança.
@@ -5565,7 +5568,7 @@ Duas telas em **Configurações** → **Para testes** servem para testar as cone
 possa ser achada: nunca o que diz uma mensagem ou um arquivo, nem nomes, números, endereços ou chaves. Fica só neste
 telefone, criptografado no espaço onde você o ativou, por 24 horas, e só anota enquanto esse espaço está aberto, nada
 enquanto houver conversas ocultas abertas; desativado, tudo é apagado. **Compartilhar** o envia, como texto, para o app
-que você escolher, por exemplo para uma conversa com quem procura a falha. Também anota cada vez que o Erevos, em primeiro plano, fica travado meio segundo ou mais, e depois de quê, para encontrar uma tela lenta.
+que você escolher, por exemplo para uma conversa com quem procura a falha. Também anota cada vez que o Erevos, em primeiro plano, fica travado meio segundo ou mais, e depois de quê, para encontrar uma tela lenta. E quão suaves estão as conversas: quanto uma conversa levou para mostrar suas mensagens e, a cada rolagem com o dedo, os quadros por segundo, o quadro mais lento e quantos foram lentos, com quantas mensagens a conversa tem, nunca qual conversa.
 
 ## O que está protegido hoje {#privacy}
 

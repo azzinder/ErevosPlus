@@ -403,16 +403,18 @@ fichiers et messages vocaux, comme pour les discussions.
   note ne peut plus être lue. Sur tes appareils associés elle reste verrouillée, avec le même PIN. Un Erevos d’avant montre une note verrouillée comme vide.
 - **Versions précédentes :** chaque changement des mots d’une note garde ceux d’avant, sur cet appareil, 30 jours, 20
   au plus par note : **Versions précédentes** dans son menu les montre, et **Remettre cette version** en remet une. Une
-  note verrouillée par PIN n’en garde aucune.
+  note verrouillée par PIN n’en garde aucune. Les 5 plus récentes partent avec la note vers tes autres
+  appareils, chiffrées ; un appareil avec un Erevos plus ancien ne garde que les siennes.
 - **Modifiée sur deux appareils :** quand la même note a été modifiée sur deux de tes appareils associés avant qu’ils
   ne s’entendent, les deux changements sont réunis ligne par ligne, sur les deux : une case cochée sur le téléphone et
   une ligne ajoutée sur l’ordinateur, par exemple. Là où les deux ont changé les mêmes lignes, les deux versions
   restent, l’une après l’autre, et la note affiche **Deux versions gardées** jusqu’à ce que tu la modifies. Les mots de
-  chacune sont parmi ses versions précédentes. Une note verrouillée sur un appareil reste verrouillée : ce qu’un autre y a changé avant d’apprendre le verrou est perdu.
+  chacune sont parmi ses versions précédentes. **Comparer les deux versions**, dans son menu, les montre côte à côte, les lignes qui manquent à l’autre marquées, et **Garder celle-ci** garde l’une ou l’autre. Avec trop de changements pour les réunir, ou trop longue une fois réunie, rien n’est coupé : la version de l’autre appareil reste la note, et la tienne devient une note à part juste après. Une note verrouillée sur un appareil reste verrouillée : ce qu’un autre y a changé avant d’apprendre le verrou est perdu.
 - **Joplin et Markdown :** **⤓** en haut importe des notes d’un export Joplin (.jex) ou de Markdown : un fichier .md,
   ou un .zip de ceux-ci en dossiers, comme Joplin, Obsidian et d’autres apps de notes les enregistrent. Chacune va dans
   son dossier, selon quand elle a été écrite, avec ses photos et fichiers ; une note trop longue est partagée, jamais
-  coupée. **⤓** enregistre aussi les notes affichées, toutes ou le dossier choisi, en .jex pour Joplin ou en .zip de
+  coupée. Une barre montre où il en est, avec **Annuler** : arrêté, rien de ce fichier ne
+  reste. **⤓** enregistre aussi les notes affichées, toutes ou le dossier choisi, en .jex pour Joplin ou en .zip de
   Markdown, avec leurs photos et fichiers, là où tu choisis : là, le fichier est hors d’Erevos, non chiffré. Les notes
   verrouillées par un PIN et les messages vocaux restent dans Erevos, et les notes des discussions cachées ne sont pas
   enregistrées dehors. Compatible avec Joplin, sans que personne de Joplin l’ait fait ; aucun réseau n’est utilisé. Les photos importées sont nettoyées de l’endroit, de l’heure et de l’appareil de la prise, comme toute photo ; un HEIC arrive comme fichier.
@@ -1275,7 +1277,8 @@ pas déjà les deux clés.
 est protégée. **Chiffré · Vérifié** (vert) : chiffré de bout en bout, et tu as vérifié en personne que c’est bien la
 personne. **Chiffré · Non vérifié** (orange) : chiffré de bout en bout, mais le nom seul ne prouve rien tant que tu n’as
 pas vérifié. **Chiffré de bout en bout** (vert) : une discussion sur un appareil lié, sans vérification à
-montrer ; un groupe le dit sous son nom. {+**Chiffré · Clés non comparées** (orange) : une discussion XMPP ou Matrix
+montrer ; un groupe le dit sous son nom. **PQ** à côté de l’étiquette veut dire que les messages de la discussion sont aussi
+post-quantiques maintenant, et un groupe dit **· PQ** sous son nom ; touchée, l’étiquette dit l’un ou l’autre, et pourquoi pas encore. {+**Chiffré · Clés non comparées** (orange) : une discussion XMPP ou Matrix
 dont les clés des appareils ont été prises comme le serveur les a données. **Seulement jusqu’au serveur** (gris) : une discussion Matrix ou XMPP sans chiffrement de bout en bout, que
 le serveur peut lire. Dans les discussions Telegram, Signal, Session et Messenger, c’est pareil : une discussion, un groupe ou un canal Telegram, et une discussion Messenger sans chiffrement de bout en bout, disent **Seulement jusqu’au serveur** ; une discussion secrète, une discussion avec le chiffrement ErevosGram, une discussion Signal et une discussion Messenger chiffrée disent **Chiffré · Clés non comparées**, car leurs clés sont venues par ce réseau ; une discussion ErevosGram dont tu as comparé et marqué le numéro de sécurité dit **Chiffré · Vérifié** ; une discussion Session dit **Chiffré de bout en bout**, car l’ID Session est la clé elle-même. }{~**Non chiffré** (rouge) : les SMS, que l’opérateur peut lire. }Touche l’étiquette pour voir ce
 qui est caché à qui ; quand elle dit Non vérifié, **Vérifier le contact** ouvre le numéro de sécurité. Maintiens un
@@ -5893,7 +5896,7 @@ Deux écrans sous **Réglages** → **Pour les tests** servent à tester les con
 puisse trouver une panne : jamais ce que dit un message ou un fichier, ni noms, numéros, adresses ou clés. Il reste
 seulement sur ce téléphone, chiffré dans l’espace où tu l’as activé, pendant 24 heures, et il note seulement pendant que
 cet espace est ouvert, rien pendant que des discussions cachées sont ouvertes ; désactivé, tout est supprimé.
-**Partager** l’envoie, en texte, à l’app que tu choisis, par exemple dans une discussion avec qui cherche la panne. Il note aussi chaque fois qu’Erevos, au premier plan, reste bloqué une demi-seconde ou plus, et après quoi, pour trouver un écran lent.
+**Partager** l’envoie, en texte, à l’app que tu choisis, par exemple dans une discussion avec qui cherche la panne. Il note aussi chaque fois qu’Erevos, au premier plan, reste bloqué une demi-seconde ou plus, et après quoi, pour trouver un écran lent. Et la fluidité des discussions : combien de temps une discussion a mis à montrer ses messages et, pour chaque défilement au doigt, les images par seconde, l’image la plus lente et combien l’étaient, avec le nombre de messages de la discussion, jamais laquelle.
 
 ## Ce qui est protégé aujourd’hui {#privacy}
 

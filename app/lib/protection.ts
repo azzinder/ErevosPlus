@@ -66,6 +66,18 @@ export function protectionTold(level: Protection, name: string): { good: string[
   return { good: [], bad: [t('Not encrypted: the phone company can read these messages.')] };
 }
 
+/**
+ * Whether a chat's messages are post-quantum now, as its label says when tapped (lib/e2e.ts pqWith):
+ * a line of what is kept, or of what is not yet and why; nothing while it is not known. Its start is
+ * post-quantum either way (PQXDH); what the ratchet after it adds is what this says (docs/spqr.md).
+ * It speaks of «their app», not of an edition: Erevos+ and Lite rename Erevos in their words.
+ */
+export function pqTold(pq: boolean | null | undefined): { good: string[]; bad: string[] } {
+  if (pq === true) return { good: [t('Post-quantum: each message mixes in a post-quantum key as well, made to hold against a quantum computer built later.')], bad: [] };
+  if (pq === false) return { good: [], bad: [t('Post-quantum only at its start: the messages after it are protected with classic keys, until their app is new enough and writes to you.')] };
+  return { good: [], bad: [] };
+}
+
 const pad = (n: number) => String(n).padStart(2, '0');
 
 /** When their devices changed (#187), as the chat says it: the time today, else the day and time. */

@@ -35,6 +35,9 @@ and 0.1.15 never came out.
   it ends, stops or the chat closes; the chat then says **Voice message heard once**. It cannot be forwarded, saved or
   written out in words, it says no length in a group either, and one the phone cannot play stays to hear once. Your
   phone lets go of it once it reached them. An Erevos from before shows it as a sound file. Not tried on a phone yet.
+- **Post-quantum or not, in every chat**: the label under a contact's name adds **PQ** while the chat's messages
+  are post-quantum, as its conversation really is now; tapped, it says so, or why not yet. A group says **· PQ** under
+  its name once it is post-quantum. Calls already said it on their screen. Not tried on a phone yet.
 - **Photos from other cameras into the Collection** (#230): on Android, with the Collection on, another camera
   app can show what it just took (a JPEG photo or a video) with Erevos. Erevos shows that photo or video alone, even over the lock screen;
   **Keep in Erevos, encrypted** cleans it of where it was taken and of the phone, encrypts it into the
@@ -94,6 +97,15 @@ and 0.1.15 never came out.
   **End-to-end encrypted, post-quantum**; with an older Erevos on the other side it says **not post-quantum**,
   and the call goes as before. A group call in a post-quantum group is post-quantum too. The picture then goes
   as VP8. Not tried on a phone yet.
+- **Two versions of a note, side by side**: a note two devices changed differently, marked **Two versions kept**,
+  has **Compare the two versions** in its menu: the two side by side, the lines the other lacks marked, and **Keep
+  this one** under each. Not tried on a phone yet.
+- **Earlier versions of a note on all your devices**: the latest 5 earlier versions of a note now go with it to
+  your other linked devices, encrypted, so **Earlier versions** shows them there too. A device with an older Erevos
+  keeps only its own. **Earlier versions** also says how long they are kept. Not tried on a phone yet.
+- **Notes from Joplin or Markdown without the app standing still**: a large .zip or .jex now comes in a part at a
+  time, with a bar for how far it is and **Cancel**; stopped, nothing of that file stays. Only as many notes are taken
+  as there is room for. Not tried on a phone yet.
 - **Groups and hidden chats** (#213): once you move a chat into hidden chats, the groups you are in together show
   that member by the name they go by in the group and no longer offer **Add as contact** for them. **Not needed**,
   beside **Add as contact**, does the same for any member by hand, and **Suggest again** undoes either.
@@ -337,6 +349,17 @@ and 0.1.15 never came out.
 
 ### Under the hood
 
+- **How smooth chats are, in the log for testing**: while the log is on, it notes how long a chat took to show its
+  messages, and for each scroll with a finger its frames a second, its slowest frame and how many were slow, with how
+  many messages the chat has; numbers only, never which chat, nothing of hidden chats.
+- **A chat is not drawn again while they type**: their «typing…» now redraws the chat only as it starts and as
+  it stops, not for each word they type; the rows' parts were already drawn again only when what they show changes.
+- **Notes changed on two devices, joined in bounded room**: the lines alike at the start and the end are
+  set aside, and the rest are matched in one flat table of at most 4 million cells (8 MB), where
+  before a note of thousands of short lines took a table of up to 64 million. Past it, or when the
+  joined words would be longer than a note can be, nothing is joined and nothing is cut: theirs stays
+  the note and yours becomes a note of its own right after it, marked **Two versions kept**. Checked on
+  thousands of random changes against the whole table.
 - **Erevos+'s test APK build gives Gradle 6 GB and says where it hangs**: build 148 stopped twice at
   `:app:packageRelease` with no error, after all the code had built. Gradle now runs with 6 GB rather than
   the 2 GB of Expo's `gradle.properties`, with `--stacktrace`, and at 40 minutes the threads of every Gradle

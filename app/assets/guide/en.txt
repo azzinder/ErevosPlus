@@ -361,14 +361,16 @@ with chats.
   and the note cannot be read. On your linked devices it stays locked, with the same PIN. An Erevos from before this shows a locked note as an empty one.
 - **Earlier versions:** each change of a note's words keeps the words before, on this device, for 30 days, 20 at most
   for each note: **Earlier versions** in its menu shows them, and **Put this version back** brings one back. A note
-  locked with a PIN keeps none.
+  locked with a PIN keeps none. The latest 5 go with the note to your other devices, encrypted; a device with an
+  older Erevos keeps only its own.
 - **Changed on two devices:** when the same note was changed on two of your linked devices before they heard of each
   other, the two changes are joined line by line, on both: a box ticked on the phone and a line added on the computer,
   say. Where both changed the same lines, both versions stay, one after the other, and the note says **Two versions
-  kept** until you change it. The words each had are among its earlier versions. A note locked on one device stays locked: what another changed in it before it heard of the lock goes.
+  kept** until you change it. The words each had are among its earlier versions. **Compare the two versions**, in its menu, shows them side by side, the lines the other lacks marked, and **Keep this one** keeps either. With too many changes to join, or too long joined, nothing is cut: the other device's version stays the note, and yours becomes a note of its own right after it. A note locked on one device stays locked: what another changed in it before it heard of the lock goes.
 - **Joplin and Markdown:** **⤓** at the top brings in notes from a Joplin export (.jex) or from Markdown: a .md file,
   or a .zip of them in folders, as Joplin, Obsidian and other notes apps save them. Each comes into its folder, by when
-  it was written, with its photos and files; a note too long for one is split, never cut. **⤓** also saves the notes
+  it was written, with its photos and files; a note too long for one is split, never cut. A bar shows how far it is, with **Cancel**: stopped, nothing of
+  that file stays. **⤓** also saves the notes
   shown, all of them or the folder chosen, as a .jex for Joplin or a .zip of Markdown, with their photos and files, where
   you pick: there the file is outside Erevos, not encrypted. Notes locked with a PIN and voice messages stay in Erevos,
   and the notes of hidden chats are not saved out. Compatible with Joplin, made by no one of it; no network is used. Photos brought in are cleaned of where, when and with what they were taken, as every photo is; a HEIC comes in as a file.
@@ -1126,7 +1128,8 @@ own screen checks nothing, and a photo of the code says nothing of who you are t
 **The label under the name:** at the top of each chat a label says, in words and colour, how it is protected.
 **Encrypted · Verified** (green): end-to-end encrypted, and you checked in person that it is them. **Encrypted · Not
 verified** (amber): end-to-end encrypted, but the name alone proves nothing until you check. **End-to-end encrypted**
-(green): a chat on a linked device, with no check to show; a group says so under its name. {+**Encrypted · Keys not
+(green): a chat on a linked device, with no check to show; a group says so under its name. **PQ** beside the label means the chat's messages are
+post-quantum now too, and a group says **· PQ** under its name; tapped, the label says either way, and why not yet. {+**Encrypted · Keys not
 compared** (amber): an XMPP or Matrix chat whose devices' keys were taken as the server gave them. **Only to the server** (grey): a Matrix or
 XMPP chat without end-to-end encryption, which the server can read. In Telegram, Signal, Session and Messenger chats it is the same: a Telegram chat, group or channel, and a Messenger chat without end-to-end encryption, say **Only to the server**; a secret chat, an ErevosGram chat, a Signal chat and an encrypted Messenger chat say **Encrypted · Keys not compared**, as their keys came through that network; an ErevosGram chat whose safety number you compared and marked says **Encrypted · Verified**; a Session chat says **End-to-end encrypted**, as the Session ID is the key itself. }{~**Not encrypted** (red): SMS, which the phone
 company can read. }Tap the label to see what is kept from whom; when it says Not verified, **Verify contact** opens the
@@ -5180,7 +5183,7 @@ Two screens under **Settings** → **For testing** are there to test the connect
 never what a message or a file says, nor names, numbers, addresses or keys. It stays only on this phone, encrypted in
 the space where you turned it on, for 24 hours, and it notes only while that space is open, nothing while hidden chats
 are open; turned off, all of it is deleted. **Share** sends it, as text, to the app you pick, such as a chat with
-whoever looks into the fault. It also notes each time Erevos, in front, is held up for half a second or more, and after what, so a slow screen can be found.
+whoever looks into the fault. It also notes each time Erevos, in front, is held up for half a second or more, and after what, so a slow screen can be found. And how smooth the chats are: how long a chat took to show its messages, and for each scroll with a finger its frames a second, its slowest frame and how many were slow, with how many messages the chat has, never which chat.
 
 ## What is protected today {#privacy}
 

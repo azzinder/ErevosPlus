@@ -270,6 +270,7 @@ import { PANEL_WIDTH, listWidth } from '../lib/bottom-bar';
 import { DETAILS_HIDDEN_WIDTH, DETAILS_MOST, DETAILS_WIDTH, detailsRoomOf, paneWidth, RAIL_WIDTHS, setDetailsHidden, setPaneWidth, useDetailsHidden, usePaneWidth, useRailShape } from '../lib/pane-widths';
 import { PaneEdge } from '../components/pane-edge';
 import { TypingDots } from '../components/typing-dots';
+import { typingShown } from '../lib/typing-shown';
 import { Arrive, useThreadRise } from '../components/rise';
 import { ChatTheme, type ChatLook } from '../theme/chat-theme';
 import { callAudio } from '../modules/erevos-call';
@@ -387,6 +388,10 @@ const FROM_TOP = { flexGrow: 1, justifyContent: 'flex-end' } as const;
 
 // A row of the thread's list by its key (lib/thread-rows.ts): one function, so the list keeps its rows.
 const keyOfRow = (row: { key: string }) => row.key;
+
+// One of ours just sent comes up from the message bar. Outside the screen, the same each time: the
+// message list does not draw its rows again for it.
+const freshRow = (row: ThreadRow<Message, LinkedMessage>) => row.kind === 'line' && row.line.kind === 'chat' && row.line.message.mine && Date.now() - row.line.message.at < 2500;
 
 export default function ChatScreen() {
   const params = useLocalSearchParams<ChatParams>();
@@ -1229,8 +1234,12 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   const [sketching, setSketching] = useState(false);
   // A contact's card being chosen to send (components/card-share.tsx).
   const [sharingCard, setSharingCard] = useState(false);
-  // Until when each contact shows typing, and when this phone last said it is typing to each.
-  const [typing, setTyping] = useState<Record<string, number>>({});
+  // Who shows typing (lib/typing-shown.ts), kept aside: each word that they are still typing draws
+  // nothing again, not the chat nor its rows; only its start and its end do. And when this phone
+  // last said it is typing to each.
+  const [, setTypingFlip] = useState(0);
+  const [typing] = useState(() => typingShown(() => setTypingFlip((n) => n + 1), TYPING_SHOWS));
+  useEffect(() => () => typing.stop(), []);
   const typingSaid = useRef(new Map<string, number>());
   // The time picked under "+" for the next photo, file or voice message, when nothing was typed.
   const [laterFor, setLaterFor] = useState<number | null>(null);
@@ -2312,14 +2321,6 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     setVanishing(false);
   }, [selected]);
 
-  // Typing shows only a few seconds after the last word that it does.
-  useEffect(() => {
-    const until = Math.max(0, ...Object.values(typing));
-    if (until <= Date.now()) return;
-    const timer = setTimeout(() => setTyping((now) => Object.fromEntries(Object.entries(now).filter(([, at]) => at > Date.now()))), until - Date.now() + 50);
-    return () => clearTimeout(timer);
-  }, [typing]);
-
   // A message gone to is lit a moment.
   useEffect(() => {
     if (lit === null) return;
@@ -2994,8 +2995,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     // A piece of their backup password, to keep for them, or one of ours given back (lib/pieces-kept.ts).
     if (received.more.piece && !twice) void keepPieceFrom(e2e, received.identity, received.more.piece, received.request).catch(() => null);
     // They type to us now, or wrote: then they no longer do.
-    if (received.more.typing) setTyping((now) => ({ ...now, [peer]: Date.now() + TYPING_SHOWS }));
-    else if (received.text || received.voice || received.file) setTyping(({ [peer]: _done, ...others }) => others);
+    if (received.more.typing) typing.set(peer, true);
+    else if (received.text || received.voice || received.file) typing.set(peer, false);
     // A step of a link for «typing» straight between the two phones (lib/typing-links.ts): these chats' own links.
     if (received.more.tl && !twice && !received.request) linkSignal(rtc, received.identity, received.more.tl, !!hiddenKey);
     // Where they are, as they share it live (lib/live-place.ts); in hidden chats, their own. Anything
@@ -7127,7 +7128,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   const placeHeld = !hiddenKey && !!selectedIdentity && !!e2e?.heldPlace(selectedIdentity, relayUrl);
   const selectedOnline = !!selectedIdentity && !selectedHidden && !!e2e && e2e.onlineUntil(selectedIdentity, now) > 0;
   const selectedNearby = !!selectedIdentity && (hiddenKey ? !!nearHeard.current?.isNear(selectedIdentity) : nearby.isNear(selectedIdentity));
-  const selectedTyping = !!selected && !selectedHidden && (typing[selected] ?? 0) > Date.now();
+  const selectedTyping = !!selected && !selectedHidden && typing.now(selected);
   // When they were last open, as they said, while they do not show online (lib/last-seen.ts).
   const selectedSeen = !!selectedIdentity && !!e2e && !selectedOnline ? e2e.lastSeen(selectedIdentity) : 0;
   // What this phone knows of whether their phone takes this chat's messages (#227, lib/phone-takes.ts):
@@ -7170,6 +7171,22 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
 
   // Their devices changed and this phone has not taken it in (#187): the label and a line say so.
   const selectedDevicesAt = selectedIdentity && e2e ? e2e.devicesNew(selectedIdentity) : 0;
+
+  // Whether the open chat's messages are post-quantum now (lib/e2e.ts pqWith), its real state, asked
+  // again as messages come and go: the label says «PQ», and tapped, either way, why.
+  const [selectedPq, setSelectedPq] = useState<{ of: string; pq: boolean | null } | null>(null);
+  useEffect(() => {
+    if (!e2e || !selectedIdentity) return;
+    let on = true;
+    void e2e
+      .pqWith(selectedIdentity)
+      .then((pq) => on && setSelectedPq((was) => (was?.of === selectedIdentity && was.pq === pq ? was : { of: selectedIdentity, pq })))
+      .catch(() => undefined);
+    return () => {
+      on = false;
+    };
+  }, [e2e, selectedIdentity, messages.length, contacts]);
+  const pqNow = selectedPq?.of === selectedIdentity ? selectedPq.pq : null;
 
   // Verify contact: the chat's details, at its safety number and the code to photograph.
   function verifySelected() {
@@ -7338,7 +7355,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   useEffect(
     () =>
       onLinkTyping((identity, said) => {
-        if (!said.g) setTyping((now) => ({ ...now, [`${CONTACT_PREFIX}${identity}`]: Date.now() + TYPING_SHOWS }));
+        if (!said.g) typing.set(`${CONTACT_PREFIX}${identity}`, true);
       }, !!hiddenKey),
     [],
   );
@@ -8398,8 +8415,6 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       />
     );
   };
-  // One of ours just sent comes up from the message bar.
-  const freshRow = (row: ThreadRow<Message, LinkedMessage>) => row.kind === 'line' && row.line.kind === 'chat' && row.line.message.mine && Date.now() - row.line.message.at < 2500;
   // Where the chat was left, as a row of the thread: the first of their messages that was new as it opened.
   const leftId = left.current.peer === selected && left.current.tag ? visible.find((m) => m.peer === selected && m.tag === left.current.tag)?.id : undefined;
   const leftKey = leftId === undefined || !left.current.tag ? null : rowKeyOf(left.current.tag, leftId);
@@ -8542,7 +8557,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                       <View style={styles.subtitle}>
                         {/* How the chat is protected, as every chat says it (#136); tapped, what that means. */}
                         {!selectedTyping ? (
-                          <ProtectionLabel level={selectedProtection} name={selectedName} short={!!headerSays} onVerify={() => verifySelected()} devicesAt={selectedDevicesAt} />
+                          <ProtectionLabel level={selectedProtection} name={selectedName} short={!!headerSays} onVerify={() => verifySelected()} devicesAt={selectedDevicesAt} pq={pqNow} />
                         ) : null}
                         {selectedOnline ? <View style={[styles.onlineDot, { backgroundColor: colors.success }]} /> : null}
                         {selectedTimer ? <TimerIcon color={colors.textMuted} size={11} /> : null}

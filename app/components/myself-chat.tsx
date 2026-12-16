@@ -21,15 +21,16 @@ import { pickSource, TooLargeError } from '../lib/pick-file';
 import { loadPhotoQuality, savePhotoQuality } from '../lib/photo-quality';
 import { saveBytes, saveFile } from '../lib/save-file';
 import { bringNotesFile, notesFile } from '../lib/notes-files';
-import { MAX_NOTES_FILE } from '../lib/joplin';
+import { MAX_NOTES_FILE, NotesStopped } from '../lib/joplin';
 import { DRAW_H, drawingName, drawingSvg, unpackDrawing } from '../lib/drawing';
 import type { Stroke } from '../lib/sketch';
 import { svgImage } from '../lib/sticker-image';
 import { lockWords, openWords, sealAgain, type NotePin } from '../lib/note-pin';
+import { baseOf } from '../lib/note-merge';
 import { noteHas, toggleCheck } from '../lib/note-text';
 import { MAX_VOICE_MS, MIN_VOICE_MS, voiceDuration } from '../lib/voice';
 import { cleanFileName, cleanMime, mimeOf, type FileKind, type FileMeta, type FileRef } from '../lock/attachment-files';
-import { folderName, MAX_FOLDER_NAME, MAX_NOTE_TEXT, NoteChangedError } from '../lock/myself-data';
+import { folderName, MAX_FOLDER_NAME, MAX_NOTE_TEXT, MAX_NOTES, NoteChangedError } from '../lock/myself-data';
 import { loadClip, saveClip } from '../lock/voice-clips';
 import { radius, space, withAlpha, type Colors } from '../theme/colors';
 import { bubbleStyles, THREAD_FLAT } from '../theme/bubbles';
@@ -171,6 +172,10 @@ export function MyselfChat({ at, onBack, onLook, show }: { at?: NotesAt; onBack?
   // Notes out to a Joplin or Markdown file, and in from one (lib/notes-files.ts), while it is made or read.
   const [filing, setFiling] = useState(false);
   const [filingBusy, setFilingBusy] = useState(false);
+  // A file of notes coming in: how far (0 to 1), and the stop its Cancel presses; leaving the chat stops it too.
+  const [bringing, setBringing] = useState<number | null>(null);
+  const stopBringing = useRef<AbortController | null>(null);
+  useEffect(() => () => stopBringing.current?.abort(), []);
   // A note locked with a PIN of its own (#231): one to lock, one asking its PIN (to read it, or to
   // take the PIN off), and one opened, with the key its PIN made, held only while it shows.
   const [locking, setLocking] = useState<Note | null>(null);
@@ -179,6 +184,9 @@ export function MyselfChat({ at, onBack, onLook, show }: { at?: NotesAt; onBack?
   // A note's earlier versions on this device, and the one looked at.
   const [versions, setVersions] = useState<{ note: Note; list: NoteVersion[] } | null>(null);
   const [version, setVersion] = useState<NoteVersion | null>(null);
+  // A note whose words two devices changed differently: the two versions side by side; null for one no longer kept here.
+  // `apart`: the two were too many changes to join, and the other is the note before this one (lock/myself-data.ts).
+  const [comparing, setComparing] = useState<{ note: Note; ours: string | null; theirs: string | null; apart: boolean } | null>(null);
   const [quality, setQuality] = useState<PhotoQuality>(90);
   const [playing, setPlaying] = useState<string | null>(null);
   const [played, setPlayed] = useState(0);
@@ -695,10 +703,23 @@ export function MyselfChat({ at, onBack, onLook, show }: { at?: NotesAt; onBack?
     }
   }
 
+  // The two versions a note was joined from (Note.kv), from its words and its versions here.
+  async function showCompare(note: Note) {
+    if (!note.kv) return;
+    try {
+      const list = await versionsOf(note.id, where.current);
+      const find = (print: string) => (baseOf(note.text) === print ? note.text : ([...list].reverse().find((v) => baseOf(v.text) === print)?.text ?? null));
+      setComparing({ note, ours: find(note.kv[0]), theirs: find(note.kv[1]), apart: baseOf(note.text) === note.kv[0] });
+    } catch (error) {
+      say(t('Cannot read your notes. {error}', { error: errorText(error) }), true);
+    }
+  }
+
   // An earlier version put back: the words now go among the versions in its place.
   async function putBack(note: Note, text: string) {
     setVersion(null);
     setVersions(null);
+    setComparing(null);
     try {
       const changed = await changeWords(note.id, text, true, where.current);
       say(changed ? t('Changed.') : t('This note is gone.'), !changed);
@@ -715,12 +736,29 @@ export function MyselfChat({ at, onBack, onLook, show }: { at?: NotesAt; onBack?
       picked = await pickSource(MAX_NOTES_FILE);
       if (!picked) return;
       setFilingBusy(true);
-      const { kept, left } = await bringNotesFile(picked.name, picked.source, where.current);
-      say([plural(kept, '{n} note brought in.', '{n} notes brought in.'), left > 0 ? plural(left, '{n} photo or file was too large and stayed out.', '{n} photos or files were too large and stayed out.') : ''].filter(Boolean).join(' '));
+      const stop = new AbortController();
+      stopBringing.current = stop;
+      setBringing(0);
+      let shown = -1;
+      const { kept, left, full } = await bringNotesFile(picked.name, picked.source, where.current, {
+        signal: stop.signal,
+        // Drawn again only when a whole hundredth more is done.
+        progress: (part) => {
+          const now = Math.floor(part * 100);
+          if (now !== shown && stopBringing.current === stop) {
+            shown = now;
+            setBringing(part);
+          }
+        },
+      });
+      say([plural(kept, '{n} note brought in.', '{n} notes brought in.'), left > 0 ? plural(left, '{n} photo or file was too large and stayed out.', '{n} photos or files were too large and stayed out.') : '', full > 0 ? plural(full, '{n} note did not fit: there can be {most} notes at most.', '{n} notes did not fit: there can be {most} notes at most.', { most: MAX_NOTES }) : ''].filter(Boolean).join(' '));
     } catch (error) {
-      say(error instanceof TooLargeError ? t('This file is too large: 200 MB at most.') : t('Not brought in. {error}', { error: errorText(error) }), true);
+      if (error instanceof NotesStopped) say(t('Stopped. Nothing of that file was brought in.'));
+      else say(error instanceof TooLargeError ? t('This file is too large: 200 MB at most.') : t('Not brought in. {error}', { error: errorText(error) }), true);
     } finally {
       picked?.close();
+      stopBringing.current = null;
+      setBringing(null);
       setFilingBusy(false);
     }
   }
@@ -769,6 +807,7 @@ export function MyselfChat({ at, onBack, onLook, show }: { at?: NotesAt; onBack?
     // Out of Erevos only from the space, as the notes' files are: never a hidden place's.
     if (note.d && !at) actions.push({ title: t('Save as a picture'), onPress: () => void saveDrawing(note) });
     if (!note.pin) actions.push({ title: note.d ? t('Words with the drawing') : t('Edit'), onPress: () => setEditing({ id: note.id, text: note.text, bare: Boolean(note.file || note.voice || note.d) }) });
+    if (!note.pin && note.k && note.kv) actions.push({ title: t('Compare the two versions'), onPress: () => void showCompare(note) });
     if (!note.pin && note.text) actions.push({ title: t('Earlier versions'), onPress: () => void showVersions(note) });
     if (!note.pin && note.text && !note.file && !note.voice && !note.d) actions.push({ title: t('Lock with a PIN'), onPress: () => setLocking(note) });
     if (note.file && !note.file.from) actions.push({ title: t('Open'), onPress: () => setViewing(note.file!) });
@@ -977,6 +1016,19 @@ export function MyselfChat({ at, onBack, onLook, show }: { at?: NotesAt; onBack?
             ))}
           </ScrollView>
         ) : null}
+        {bringing !== null ? (
+          <View style={styles.bringing} accessibilityLiveRegion="polite">
+            <View style={{ flex: 1, minWidth: 0, gap: space.xs }}>
+              <Text variant="caption" numberOfLines={1}>
+                {t('Bringing in notes: {percent}%', { percent: Math.floor(bringing * 100) })}
+              </Text>
+              <View style={styles.bringingBar}>
+                <View style={[styles.bringingFill, { width: `${Math.floor(bringing * 100)}%` }]} />
+              </View>
+            </View>
+            <Button title={t('Cancel')} kind="secondary" compact onPress={() => stopBringing.current?.abort()} />
+          </View>
+        ) : null}
       </View>
       <View style={{ flex: 1 }}>
         {/* The one message list (components/message-list.tsx), as in every chat: only what is near the
@@ -1089,6 +1141,9 @@ export function MyselfChat({ at, onBack, onLook, show }: { at?: NotesAt; onBack?
         <Button title={t('Close')} onPress={() => showOpened(null)} />
       </Sheet>
       <Sheet visible={versions !== null && version === null} onClose={() => setVersions(null)} title={t('Earlier versions')}>
+        <Text variant="caption" tone="muted">
+          {t('Kept for 30 days, 20 at most for each note. The latest 5 go with the note to your other devices, encrypted; a device with an older Erevos keeps only its own.')}
+        </Text>
         {versions && versions.list.length === 0 ? <Text tone="muted">{t('No earlier versions on this device. They are kept here for 30 days, 20 at most for each note.')}</Text> : null}
         {versions
           ? [...versions.list].reverse().map((v) => (
@@ -1104,6 +1159,43 @@ export function MyselfChat({ at, onBack, onLook, show }: { at?: NotesAt; onBack?
       <Sheet visible={version !== null} onClose={() => setVersion(null)} title={version ? t('Until {when}', { when: laterLabel(version.at) }) : undefined}>
         {version ? <NoteText text={version.text} ink={{ color: colors.text }} /> : null}
         {version && versions ? <Button title={t('Put this version back')} onPress={() => void putBack(versions.note, version.text)} /> : null}
+      </Sheet>
+      <Sheet visible={comparing !== null} onClose={() => setComparing(null)} title={t('The two versions')}>
+        <Text variant="caption" tone="muted">
+          {t('This device and another changed the same lines differently. Marked: the lines the other version does not have.')}
+        </Text>
+        {comparing ? (
+          <View style={styles.compare}>
+            {[
+              { label: t('Changed here'), text: comparing.ours, other: comparing.theirs },
+              { label: t('Changed on another device'), text: comparing.theirs, other: comparing.ours },
+            ].map((side) => {
+              const others = new Set((side.other ?? '').split('\n'));
+              return (
+                <View key={side.label} style={styles.compareSide}>
+                  <Text variant="bodyStrong">{side.label}</Text>
+                  {side.text === null ? (
+                    <Text tone="muted">{t('No longer kept on this device.')}</Text>
+                  ) : (
+                    <ScrollView nestedScrollEnabled style={styles.compareText}>
+                      {side.text.split('\n').map((line, i) => (
+                        <Text key={i} style={side.other !== null && !others.has(line) ? { backgroundColor: withAlpha(colors.primary, 0.22) } : undefined}>
+                          {line || ' '}
+                        </Text>
+                      ))}
+                    </ScrollView>
+                  )}
+                  {side.text !== null && !comparing.apart ? <Button title={t('Keep this one')} kind="secondary" onPress={() => void putBack(comparing.note, side.text!)} /> : null}
+                </View>
+              );
+            })}
+          </View>
+        ) : null}
+        {comparing?.apart ? (
+          <Text variant="caption" tone="muted">
+            {t('Too many changes to join: the other version is the note just before this one. Delete the one you do not need.')}
+          </Text>
+        ) : null}
       </Sheet>
       <RemindSheet note={remindFor} onPick={(note, at) => void setReminder(note, at)} onClose={() => setRemindFor(null)} />
       <Sheet visible={moving !== null} onClose={() => setMoving(null)} title={t('Which folder?')}>
@@ -1276,6 +1368,37 @@ const makeStyles = (colors: Colors) =>
     search: {
       paddingHorizontal: space.lg,
       paddingBottom: space.sm,
+    },
+    // A file of notes coming in: how far, and Cancel.
+    bringing: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: space.md,
+      paddingHorizontal: space.lg,
+      paddingBottom: space.sm,
+    },
+    bringingBar: {
+      height: 4,
+      borderRadius: 2,
+      overflow: 'hidden',
+      backgroundColor: withAlpha(colors.textMuted, 0.3),
+    },
+    bringingFill: {
+      height: 4,
+      borderRadius: 2,
+      backgroundColor: colors.primary,
+    },
+    compare: {
+      flexDirection: 'row',
+      gap: space.sm,
+    },
+    compareSide: {
+      flex: 1,
+      minWidth: 0,
+      gap: space.xs,
+    },
+    compareText: {
+      maxHeight: 360,
     },
     version: {
       gap: 2,

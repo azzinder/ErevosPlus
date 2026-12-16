@@ -374,14 +374,16 @@ bilješke, fotografije, datoteke i glasovne poruke, kao i kod razgovora.
   tvojim povezanim uređajima ostaje zaključana, istim PIN-om. Erevos od prije prikazuje zaključanu bilješku kao praznu.
 - **Ranije verzije:** svaka promjena riječi bilješke čuva prethodne, na ovom uređaju, 30 dana, najviše 20 po bilješci:
   **Ranije verzije** u njenom meniju ih pokazuju, a **Vrati ovu verziju** vraća jednu. Bilješka zaključana PIN-om ne čuva
-  nijednu.
+  nijednu. Najnovijih 5 ide s bilješkom na tvoje druge uređaje, šifrirano; uređaj sa
+  starijom verzijom aplikacije čuva samo svoje.
 - **Promijenjena na dva uređaja:** kad je ista bilješka promijenjena na dva tvoja povezana uređaja prije nego što su
   čuli jedan za drugog, dvije promjene se spajaju red po red, na oba: na primjer kvadratić označen na telefonu i red
   dodat na računaru. Gdje su oba promijenila iste redove, ostaju obje verzije, jedna za drugom, i bilješka piše
-  **Zadržane dvije verzije** dok je ne promijeniš. Riječi koje je svaki imao su među njenim ranijim verzijama. Bilješka zaključana na jednom uređaju ostaje zaključana: ono što je drugi u njoj promijenio prije nego što je saznao za zaključavanje se gubi.
+  **Zadržane dvije verzije** dok je ne promijeniš. Riječi koje je svaki imao su među njenim ranijim verzijama. **Uporedi dvije verzije**, u njenom meniju, prikazuje ih jednu pored druge, s označenim redovima koje druga nema, a **Zadrži ovu** zadržava bilo koju. Ako je promjena previše da se spoje, ili bi spojene bile preduge, ništa se ne siječe: verzija s drugog uređaja ostaje bilješka, a tvoja postaje zasebna bilješka odmah iza nje. Bilješka zaključana na jednom uređaju ostaje zaključana: ono što je drugi u njoj promijenio prije nego što je saznao za zaključavanje se gubi.
 - **Joplin i Markdown:** **⤓** gore unosi bilješke iz Joplin izvoza (.jex) ili iz Markdowna: jedna .md datoteka, ili
   .zip s njima u mapama, kako ih čuvaju Joplin, Obsidian i druge aplikacije za bilješke. Svaka ulazi u svoju mapu, po
-  tome kad je napisana, sa svojim fotografijama i datotekama; predugačka bilješka se dijeli, nikad ne skraćuje. **⤓**
+  tome kad je napisana, sa svojim fotografijama i datotekama; predugačka bilješka se dijeli, nikad ne skraćuje. Traka pokazuje dokle je stiglo, s **Otkaži**:
+  kad se zaustavi, ništa iz te datoteke ne ostaje. **⤓**
   takođe čuva prikazane bilješke, sve ili odabranu mapu, kao .jex za Joplin ili kao .zip s Markdownom, s njihovim
   fotografijama i datotekama, gdje odabereš: tamo je datoteka izvan Erevosa, nešifrovana. Bilješke zaključane PIN-om i
   glasovne poruke ostaju u Erevosu, a bilješke skrivenih razgovora se ne čuvaju vani. Kompatibilno s Joplinom, a da ga
@@ -1161,7 +1163,8 @@ ekrana ne provjerava ništa, a fotografija koda ne govori ko ste nikome ko već 
 Provjereno** (zeleno): šifrirano s kraja na kraj, i uživo si provjerio da je to ta osoba. **Šifrirano · Nije
 provjereno** (narandžasto): šifrirano s kraja na kraj, ali samo ime ne dokazuje ništa dok ne provjeriš. **Šifrirano s
 kraja na kraj** (zeleno): razgovor na povezanom uređaju, bez provjere za pokazati; grupa to kaže ispod
-imena. {+**Šifrirano · Ključevi nisu upoređeni** (narandžasto): XMPP ili Matrix razgovor čiji su ključevi uređaja
+imena. **PQ** pored oznake znači da su poruke razgovora sada i postkvantne, a grupa kaže **· PQ**
+ispod imena; dodirnuta, oznaka kaže da ili ne, i zašto još ne. {+**Šifrirano · Ključevi nisu upoređeni** (narandžasto): XMPP ili Matrix razgovor čiji su ključevi uređaja
 uzeti onako kako ih je server dao. **Samo do servera**
 (sivo): Matrix ili XMPP razgovor bez šifrovanja s kraja na kraj, koji server može čitati. U Telegram, Signal, Session i Messenger razgovorima je isto: Telegram razgovor, grupa ili kanal, i Messenger razgovor bez šifrovanja s kraja na kraj, kažu **Samo do servera**; tajni razgovor, razgovor sa ErevosGram šifrovanjem, Signal razgovor i šifrovani Messenger razgovor kažu **Šifrirano · Ključevi nisu upoređeni**, jer su im ključevi stigli kroz tu mrežu; ErevosGram razgovor čiji si sigurnosni broj uporedio i označio kaže **Šifrirano · Provjereno**; Session razgovor kaže **Šifrirano s kraja na kraj**, jer je Session ID sam ključ. }{~**Nije šifrovano**
 (crveno): SMS, koji mobilni operater može čitati. }Dodirni oznaku da vidiš šta je skriveno od koga; kad piše Nije
@@ -5349,7 +5352,7 @@ Dva ekrana pod **Postavke** → **Za testiranje** služe za testiranje veza, kor
 ono što piše u poruci ili datoteci, ni imena, brojeve, adrese ili ključeve. Ostaje samo na ovom telefonu, šifriran u
 prostoru u kojem ste ga uključili, 24 sata, i bilježi samo dok je taj prostor otvoren, ništa dok su otvoreni skriveni
 razgovori; kad ga isključite, sve se briše. **Podijeli** ga šalje, kao tekst, u aplikaciju koju odaberete, na primjer u
-razgovor s onim tko traži kvar. Bilježi i svaki put kad Erevos, u prvom planu, zastane pola sekunde ili duže, i nakon čega, da se nađe spor ekran.
+razgovor s onim tko traži kvar. Bilježi i svaki put kad Erevos, u prvom planu, zastane pola sekunde ili duže, i nakon čega, da se nađe spor ekran. I koliko su razgovori glatki: koliko je razgovoru trebalo da pokaže poruke, i za svako pomicanje prstom sličice u sekundi, najsporiju sličicu i koliko ih je bilo sporo, s brojem poruka u razgovoru, nikad koji razgovor.
 
 ## Šta je danas zaštićeno {#privacy}
 
