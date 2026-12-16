@@ -388,6 +388,34 @@ Ein Backup nimmt alles davon mit, Notizen, Fotos, Dateien und Sprachnachrichten,
   eine anstehende Zahlung, mit ihrer Erinnerung. Erevos öffnet den Chat mit mir selbst nach dem Passwort, in dem Bereich,
   den du öffnest, und fragt zuerst **Diese Notiz behalten?**, mit Text und Zeit; nur **Hinzufügen** behält sie. Nichts
   geht an die App zurück. Bei einer geplanten Zahlung kommt die Erinnerung wieder, jeden Monat oder wie sich die Zahlung wiederholt: Sobald du sie gesehen hast, rückt sie zum nächsten Termin vor.
+- **Eine Notiz ändern:** **Bearbeiten** im Menü einer Notiz ändert ihre Worte, auch die bei einem Foto oder einer Datei;
+  dann steht **Bearbeitet** neben ihrer Zeit, und die Änderung geht an deine verknüpften Geräte.
+- **Listen und Überschriften:** **+** → **Liste** öffnet ein größeres Feld für eine Notiz, mit Knöpfen darüber: ☐ ein
+  Kästchen zum Abhaken, • ein Listenpunkt, **H** eine Überschrift, **B** fett und *I* kursiv. **Bearbeiten** öffnet
+  dasselbe Feld. Ein Kästchen wird mit einem Tippen darauf abgehakt, oder nicht mehr, direkt im Chat; unter einer Liste
+  steht, wie viele erledigt sind. Eine Notiz wird so gespeichert, wie Markdown sie schreibt (\`- [ ]\`, \`- \`, \`# \`), damit
+  sie auch in anderen Notiz-Apps lesbar bleibt.
+- **Eine Notiz finden:** die Lupe oben findet Notizen an ihren Worten oder am Namen eines Fotos oder einer Datei, in
+  allen Ordnern. Die Suche des Startbildschirms findet sie auch, unter **Notizen**: angetippt, öffnet eine den Chat mit
+  mir selbst bei ihr, kurz hervorgehoben. Die Notizen eines Ortes versteckter Chats findest du nur in seinem eigenen Chat
+  mit mir selbst, wenn seine PIN ihn geöffnet hat.
+- **Als Notiz behalten:** Worte, ein Foto oder eine Datei, die du aus einer anderen App mit Erevos teilst, haben **Als
+  Notiz behalten** über den Chats: es kommt so, wie es ist, ohne Erinnerung in den Chat mit mir selbst, und der Chat
+  öffnet sich.
+- **Eine eigene PIN:** **Mit PIN sperren** im Menü einer Notiz sperrt ihre Worte mit einer PIN, die nur du kennst: Die
+  Notiz zeigt dann nur **🔒 Gesperrte Notiz**, keine Suche findet sie, und keine Mitteilung zeigt sie; ein Tippen, oder
+  **Öffnen**, fragt nach ihrer PIN. **PIN entfernen** bringt ihre Worte zurück. Eine Notiz mit Foto, Datei oder
+  Sprachnachricht wird nicht gesperrt. Falsche PINs zählen mit denen der mit PIN gesperrten Chats, und nach einigen wartet
+  der nächste Versuch. Eine vergessene PIN lässt sich nicht wiederfinden, und die Notiz ist nicht mehr lesbar. Auf deinen
+  verknüpften Geräten bleibt sie gesperrt, mit derselben PIN. Ein Erevos von vorher zeigt eine gesperrte Notiz leer.
+- **Frühere Fassungen:** Jede Änderung der Worte einer Notiz behält die vorherigen, auf diesem Gerät, 30 Tage lang,
+  höchstens 20 je Notiz: **Frühere Fassungen** in ihrem Menü zeigt sie, und **Diese Fassung wiederherstellen** holt eine
+  zurück. Eine mit PIN gesperrte Notiz behält keine.
+- **Auf zwei Geräten geändert:** Wurde dieselbe Notiz auf zwei deiner verknüpften Geräte geändert, bevor sie
+  voneinander hörten, werden die zwei Änderungen Zeile für Zeile zusammengeführt, auf beiden: etwa ein Kästchen auf dem
+  Telefon abgehakt und eine Zeile am Computer hinzugefügt. Wo beide dieselben Zeilen änderten, bleiben beide Fassungen,
+  eine nach der anderen, und die Notiz zeigt **Zwei Fassungen behalten**, bis du sie änderst. Die Worte, die jede hatte,
+  sind unter ihren früheren Fassungen.
 
 **Warum:** Eine Benachrichtigung erscheint auf dem Sperrbildschirm für jeden, der das Telefon in der Hand hat, also
 bleibt der Text einer Erinnerung verschlüsselt in ihrem Bereich, und Android erfährt nur ihre Zeit: Die
