@@ -71,6 +71,11 @@ and 0.1.15 never came out.
   **End-to-end encrypted, post-quantum**; with an older Erevos on the other side it says **not post-quantum**,
   and the call goes as before. A group call in a post-quantum group is post-quantum too. The picture then goes
   as VP8. Not tried on a phone yet.
+- **Groups and hidden chats** (#213): once you move a chat into hidden chats, the groups you are in together show
+  that member by the name they go by in the group and no longer offer **Add as contact** for them. **Not needed**,
+  beside **Add as contact**, does the same for any member by hand, and **Suggest again** undoes either.
+- **Chat with myself, when empty**: with no notes yet, in an empty folder, or when a search finds nothing,
+  the words and the picture show the right way up again (they were upside down).
 - **The map on Home** (#229): opening a chat from a face's card, or calling from it, closes the card, so it is
   no longer open when you come back. Not tried on a phone yet.
 - **What is post-quantum in Erevos+** (Erevos+, #228): the VPN screen, while one of the other networks is on,
@@ -308,6 +313,11 @@ and 0.1.15 never came out.
   that look ends.
 
 ### Under the hood
+
+- **The LPHL Panel sees the post-quantum side of each server**: whether its program speaks post-quantum and
+  its `relay.key.pq` is there and in the newest backup, whether its TLS takes X25519MLKEM768, and which of the
+  programs kept for **Go back** do; going back to one without it would make phones that connected post-quantum
+  refuse the server (`deploy/relay/erevos-status`, `deploy/relay/erevos-panel`).
 
 - Each account and each linked device's endpoint has an ML-DSA-65 key beside its Ed25519 one, from the same
   seed (crates/erevos-core/src/pqsign.rs). Contacts keep it from inside the conversation (`qk`), a start to
