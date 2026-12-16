@@ -60,7 +60,7 @@ the move, the other brings it in at its first start ([Moving between them](docs/
 
 | | |
 |---|---|
-| **Erevos, all of it** | A private digital safe and a private way to talk: post-quantum chats, calls and small groups with no phone number, email or account, contacts added by touching two phones (NFC), SPEED, ANONYMOUS or INVISIBLE, a VPN for Erevos alone that carries the other networks and Signal's calls too, nearby with no internet and over LoRa radios, outings with offline maps, hidden spaces, a panic button, your own server, the encrypted Collection with its camera (Night, Macro, Ultra HDR, RAW, Pro) and Cards, notes with lists, a PIN of their own, drawings and Joplin, your own Immich, My devices, ready-made looks and Easy-read view, and the phone, SMS and contacts apps. |
+| **Erevos, all of it** | A private digital safe and a private way to talk: post-quantum chats, calls and small groups with no phone number, email or account, contacts added by touching two phones (NFC), SPEED, ANONYMOUS or INVISIBLE, a VPN for Erevos alone that carries the other networks and Signal's calls too, nearby with no internet and over LoRa radios, outings with offline maps, hidden spaces, a panic button, your own server with a post-quantum connection, the encrypted Collection with its camera (Night, Macro, Ultra HDR, RAW, Pro) and Cards, notes with lists, a PIN of their own, drawings and Joplin, your own Immich, My devices, ready-made looks and Easy-read view, and the phone, SMS and contacts apps. |
 | **Telegram** | Your own account, through TDLib, Telegram's own library. |
 | **Messenger** | Your Facebook Messenger chats. |
 | **Signal** | Your Signal account, linked to your phone's Signal or registered in Erevos+, with calls. |
@@ -225,7 +225,7 @@ Of 192 features: Erevos Lite 141, Erevos 176, Erevos+ 190.
 
 | Feature | Lite | Erevos | Erevos+ |
 |---|:-:|:-:|:-:|
-| Through a server that reads nothing <sub>The connection to it post-quantum, with a server as new as the app</sub> | ✓ | ✓ | ✓ |
+| Through a server that reads nothing <sub>The connection to it post-quantum: LPHL's servers already, your own once updated</sub> | ✓ | ✓ | ✓ |
 | Through Nostr, as a backup way or with no server at all | ✓ | ✓ | ✓ |
 | Nearby: Bluetooth, Wi-Fi Aware, Wi-Fi Direct, same Wi-Fi | ✓ | ✓ | ✓ |
 | Other Erevos phones carry the message, encrypted | ✓ | ✓ | ✓ |
@@ -386,7 +386,7 @@ Of 192 features: Erevos Lite 141, Erevos 176, Erevos+ 190.
 | A portable app on a USB stick for Windows and Linux together <sub>Locked with your own passphrase, updates itself from the stick</sub> |  | ✓ | ✓ |
 | macOS |  | ✓ |  |
 | Sailfish OS |  | ✓ |  |
-| iPhone and any browser (web app) |  | ✓ | ✓ |
+| iPhone and any browser (web app) <sub>HTTPS with a post-quantum key exchange from LPHL's server, with today's browsers</sub> |  | ✓ | ✓ |
 | Linked devices, up to 4 <sub>For Lite, the computer runs Erevos</sub> | ✓ | ✓ | ✓ |
 | Updates inside the app, signed only | ✓ | ✓ | ✓ |
 | 8 languages, and the guide in all of them | ✓ | ✓ | ✓ |
