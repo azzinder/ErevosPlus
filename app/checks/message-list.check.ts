@@ -14,6 +14,7 @@ import { test } from 'node:test';
 import { FIRST_LINES } from '../lib/first-paint';
 import { AFTER_ROWS, afterRows, AT_END, awayOf, drawnIndex, drawnMore, drawnTo, FIRST_ROWS, guessOffset, heldOffset, isNear, jumpRows, keepsPlace, KEPT_MOST, KEPT_PAST, keptRows, KEY_LINE, KEY_PAGE, keyStep, MORE_ROWS, NEAR_ROWS, nearRows, ROW_LEAST, offsetAfterMore, oursCame, SCROLL_SAID_PHONE, SCROLL_SAID_WEB, stillComes, wantsMore } from '../lib/message-list';
 import { groupKey, groupRows } from '../lib/group-rows';
+import { FRESH_MS, justSent, networkKey, networkRows } from '../lib/network-rows';
 import { smsThreadRows } from '../lib/sms-thread';
 import type { ChatLine } from '../lib/sms-chat';
 import { lineKey, messageKey, rowKeyOf, threadRows } from '../lib/thread-rows';
@@ -449,4 +450,49 @@ test('the guide no longer names a button for later messages: they come by themse
   }
   // Nor does the app: the words went with the button.
   for (const file of ['app/chat.tsx', 'components/message-list.tsx', 'i18n/el/screens.ts']) assert.equal(read(file).includes('Show later messages'), false, file);
+});
+
+test('a chat with Matrix, XMPP or Nostr has its rows by the messages’ ids, each its own', () => {
+  const rows = networkRows([{ id: 'a' }, { id: 'b' }, { id: 'a' }], (m) => m.id);
+  assert.deepEqual(
+    rows.map((row) => row.key),
+    [networkKey('a'), networkKey('b'), `${networkKey('a')}~1`],
+  );
+  // One of ours comes up from the field only just after it was sent.
+  assert.equal(justSent(true, 1000, 1000 + FRESH_MS - 1), true);
+  assert.equal(justSent(true, 1000, 1000 + FRESH_MS), false);
+  assert.equal(justSent(false, 1000, 1000), false);
+  // The three screens draw their thread with the one list, and go to their end only as one of ours comes.
+  const list = read('components/network-list.tsx');
+  assert.match(list, /<MessageList\n/);
+  assert.match(list, /const came = oursCame\(mineWas\.current, now\);/);
+  assert.match(list, /const goTo = useCallback\(\(id: string\) => !!id && !!list\.current\?\.toKey\(networkKey\(id\)\), \[\]\);/);
+  for (const screen of ['app/matrix-chat.tsx', 'app/xmpp-chat.tsx', 'app/nostr-chat.tsx']) {
+    const source = read(screen);
+    assert.match(source, /const parts = useNetworkList\(\{/, screen);
+    assert.match(source, /<NetworkListScreen\n/, screen);
+    assert.doesNotMatch(source, /<ScrollView\n\s+ref=\{scroll\}/, screen);
+  }
+});
+
+test('the notes (Chat with myself) are the one message list too, each folder a list of its own', () => {
+  const notes = read('components/myself-chat.tsx');
+  assert.match(notes, /<MessageList\n\s+\/\/[^\n]*\n\s+key=\{opening\}/);
+  assert.match(notes, /const opening = `notes\|\$\{folder \?\? ''\}`;/);
+  assert.match(notes, /const came = oursCame\(noteWas\.current, now\);/);
+  // Its own scrolling, following and arrows are gone.
+  assert.doesNotMatch(notes, /useThreadAway|scrollToEnd|<ThreadArrows/);
+});
+
+test('the pages of the Matrix, XMPP and Nostr accounts draw their chats only near the screen', () => {
+  const ui = read('components/ui.tsx');
+  assert.match(ui, /export function ListPage<T>\(/);
+  // Through the page's own scrolling, so a field in it stays above the keyboard; no clipping on Android.
+  assert.match(ui, /renderScrollComponent=\{\(props\) => <KeyboardAwareScrollView \{\.\.\.props\} bottomOffset=\{space\.xl\} \/>\}/);
+  assert.match(ui, /<FlatList\n\s+data=\{rows\}[\s\S]*?removeClippedSubviews=\{false\}/);
+  for (const page of ['app/matrix.tsx', 'app/xmpp.tsx', 'app/nostr-chats.tsx']) {
+    const source = read(page);
+    assert.match(source, /<ListPage\n\s+head=\{/, page);
+    assert.doesNotMatch(source, /\{(rooms|chats|contacts)\.map\(\((room|chat|contact)\) => \(/, page);
+  }
 });
