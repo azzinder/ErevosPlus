@@ -17,6 +17,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"net/url"
 	"os"
@@ -658,6 +659,37 @@ type account struct {
 	DeviceID uint16 `json:"deviceId"`
 }
 
+// newClient makes the account's Messenger client, on the engine's way out. Called with e.mu held.
+//
+// Through a door (Tor's, or the app's VPN's) the client is made with the door already in its
+// settings, and with a dialer of its own to reach it:
+//   - with no dialer, exhttp's WithProxy handed golang.org/x/net/proxy a nil one, and the client's
+//     first connection was a nil call that ended the whole app, at each start;
+//   - messagix gives its socket its connection as the client is made, so a door set only afterwards
+//     (SetProxy) left the socket going straight.
+//
+// With no door nothing changes: the client dials as it always did.
+func (e *Engine) newClient(ck *cookies.Cookies) (*messagix.Client, error) {
+	cfg := &messagix.Config{}
+	if e.proxy != "" {
+		// The dialer whatsmeow reaches the same door with, for the encrypted chats (SetProxyAddress).
+		reach := (&net.Dialer{Timeout: 30 * time.Second, KeepAlive: 30 * time.Second}).DialContext
+		cs, err := exhttp.ClientSettings{}.WithDial(reach).WithProxy(e.proxy)
+		if err != nil {
+			return nil, err
+		}
+		cfg.ClientSettings = cs
+	}
+	cli := messagix.NewClient(ck, e.log.With().Str("c", "messagix").Logger(), cfg)
+	if e.proxy != "" {
+		// Kept by the client as well: whatever it builds again later is built on the same door.
+		if err := cli.GetHTTP().SetProxy(e.proxy); err != nil {
+			return nil, err
+		}
+	}
+	return cli, nil
+}
+
 // start loads the inbox, opens the Messenger socket and then the encrypted one.
 func (e *Engine) start() (any, error) {
 	e.mu.Lock()
@@ -676,11 +708,9 @@ func (e *Engine) start() (any, error) {
 			return nil, errors.New("tor needed: this account never goes straight and Tor is not ready")
 		}
 	}
-	cli := messagix.NewClient(ck, e.log.With().Str("c", "messagix").Logger(), &messagix.Config{})
-	if e.proxy != "" {
-		if err := cli.GetHTTP().SetProxy(e.proxy); err != nil {
-			return nil, err
-		}
+	cli, err := e.newClient(ck)
+	if err != nil {
+		return nil, err
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	user, initial, err := cli.LoadMessagesPage(ctx)

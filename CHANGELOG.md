@@ -12,6 +12,12 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Erevos+ no longer closes as it opens with the app's VPN on and Messenger signed in**: Messenger's
+  engine was given the VPN's door, or Tor's, with no way to reach it, and its first connection ended the
+  whole app a few seconds after it opened, at every start (APK 148). It now reaches the door as the
+  encrypted Messenger chats already did, and its live connection is made through the door too: it was
+  given its way before the door was set, so it would have gone straight (`messenger/core/engine.go`).
+
 - **SOS** (Settings → Privacy and security → **SOS**, and **SOS** in the home screen's **⋯** menu): choose up to 10
   contacts, your words and whether where you are goes with them; the red button counts 5, 10 or 15 seconds, with
   **Cancel**, while the phone looks for where it is, then sends each of them your words as a message of their chat,

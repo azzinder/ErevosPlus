@@ -9,8 +9,12 @@ import (
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"reflect"
 	"strconv"
+	"unsafe"
 
+	"go.mau.fi/mautrix-meta/pkg/messagix"
+	"go.mau.fi/mautrix-meta/pkg/messagix/dgw"
 	"go.mau.fi/util/exhttp"
 
 	"strings"
@@ -150,4 +154,77 @@ func TestDoorWithPassword(t *testing.T) {
 	if _, err := cs.Compile().Get(srv.URL); err == nil {
 		t.Fatal("wrong password went through")
 	}
+}
+
+// The Messenger client itself, made as the engine makes it, goes through a socks5 door: Tor's, or
+// the app's VPN's. Made with settings that had no dialer of their own, its first connection through
+// a door was a nil call inside golang.org/x/net/proxy, and ended the whole app at each start.
+func TestClientGoesThroughTheDoor(t *testing.T) {
+	addr, used := socksDoor(t, "erevos", "s3cret")
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.Write([]byte("hi")) }))
+	defer srv.Close()
+	e := NewEngine(t.TempDir(), &quiet{})
+	if err := e.login(map[string]string{"c_user": "1", "xs": "x", "datr": "d"}); err != nil {
+		t.Skip("cookie names changed:", err)
+	}
+	if _, err := e.setProxy("socks5://erevos:s3cret@"+addr, false); err != nil {
+		t.Fatal(err)
+	}
+	ck, err := e.loadCookies()
+	if err != nil {
+		t.Fatal(err)
+	}
+	cli, err := e.newClient(ck)
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp, err := cli.GetHTTP().GetHTTPClient().Get(srv.URL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	body, _ := io.ReadAll(resp.Body)
+	resp.Body.Close()
+	if string(body) != "hi" || !*used {
+		t.Fatalf("did not go through the door: %q, used %v", body, *used)
+	}
+	// Its socket too. messagix hands the socket its connection as the client is made, before any
+	// SetProxy: a door set only after that left the socket going straight.
+	*used = false
+	resp, err = socketHTTP(t, cli).Get(srv.URL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp.Body.Close()
+	if !*used {
+		t.Fatal("the socket did not go through the door")
+	}
+	// A door that is shut (the VPN down with «Never without the VPN»): an error, and the app lives.
+	if _, err := e.setProxy("socks5://closed:closed@127.0.0.1:9", false); err != nil {
+		t.Fatal(err)
+	}
+	cli, err = e.newClient(ck)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if resp, err := cli.GetHTTP().GetHTTPClient().Get(srv.URL); err == nil {
+		resp.Body.Close()
+		t.Fatal("went past a shut door")
+	}
+	if resp, err := socketHTTP(t, cli).Get(srv.URL); err == nil {
+		resp.Body.Close()
+		t.Fatal("the socket went past a shut door")
+	}
+}
+
+// The connection messagix gave its socket when the client was made (Client.socket, not exported).
+func socketHTTP(t *testing.T, cli *messagix.Client) *http.Client {
+	f := reflect.ValueOf(cli).Elem().FieldByName("socket")
+	if !f.IsValid() || f.Kind() != reflect.Pointer {
+		t.Fatal("messagix keeps its socket elsewhere now: look again at how it is given its door")
+	}
+	sock := *(**dgw.Socket)(unsafe.Pointer(f.UnsafeAddr()))
+	if sock == nil || sock.DialOpts.HTTPClient == nil {
+		t.Fatal("the socket has no connection of its own to check")
+	}
+	return sock.DialOpts.HTTPClient
 }
