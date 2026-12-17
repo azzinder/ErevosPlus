@@ -40,7 +40,7 @@ import { ask, confirm } from '../lib/alert';
 import { callPermissions } from '../lib/call-permissions';
 import { CAN_COPY, copyText } from '../lib/clipboard';
 import { plural, t } from '../lib/i18n';
-import { askAroundVpn } from '../lib/call-around-vpn';
+import { askAroundVpnHere } from '../lib/call-around-road';
 import { callsAroundVpn, callsNone, callsOffNote } from '../lib/modes';
 import { laterLabel } from '../lib/later';
 import { wordsToSend } from '../lib/link-clean';
@@ -910,7 +910,7 @@ function TelegramChat() {
     if (!(await callPermissions(video))) throw new Error(video ? t('Allow the microphone and the camera for a video call.') : t('Allow the microphone to call.'));
     // With the app's VPN on, a Telegram call goes around it: asked each time (lib/call-around-vpn.ts).
     const around = callsAroundVpn();
-    if (around && !(await askAroundVpn())) return;
+    if (around && !(await askAroundVpnHere())) return;
     await telegramCall(userId, where, video, around);
   }
 

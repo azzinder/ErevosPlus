@@ -15,9 +15,19 @@
 //   run it), the door is shut: a port nobody answers, so the engine sends nothing rather than
 //   going straight.
 // - Else straight, as before.
+// - The DNS road that opened by itself (lib/road-auto.ts) is not theirs: it opens because Erevos's
+//   server and Nostr are not reached, while these networks often still are. While it is open, each
+//   engine keeps the way it had before: straight with no VPN set, a SOCKS5 proxy of the person's as
+//   it is, a shut door for a VPN of theirs that is not running. Their calls too, where the person
+//   set no VPN (roadInsteadOfNone): they went straight before the road, so nothing asks to call
+//   around the VPN then (lib/call-around-road.ts) and Signal's do not go through it
+//   (lib/messenger-store.ts signalViaVpn). With a VPN of theirs set, calls stay as with any VPN on:
+//   asked each time, never straight unasked. A road the person chose on the VPN screen is a VPN of
+//   theirs like any other, and carries them.
 
 import { accountTorDoor, type AccountTor } from './account-tor';
-import { vpnSocks } from './vpn';
+import { loadVpn, roadOpen, vpnSocks } from './vpn';
+import { onVpnNow } from './vpn-now';
 import { t } from './i18n';
 
 export type AccountDoor = {
@@ -49,6 +59,8 @@ export async function accountDoor(choice: AccountTor, name: string, files = fals
 
 /** The VPN's door alone, for an engine with no Tor choice: null while the VPN is off. */
 export async function vpnDoor(name: string, localOnly = false): Promise<AccountDoor | null> {
+  watchOwnVpn();
+  if (roadOpen()) return doorBeforeRoad(name, localOnly);
   let door: Awaited<ReturnType<typeof vpnSocks>>;
   try {
     door = await vpnSocks(name);
@@ -61,4 +73,52 @@ export async function vpnDoor(name: string, localOnly = false): Promise<AccountD
   // Every engine here speaks SOCKS5 only: a computer's HTTPS proxy cannot carry it.
   if (door.kind !== 'socks5' || (localOnly && door.host !== '127.0.0.1' && door.host !== 'localhost')) return SHUT(name, true);
   return { url: door.url, host: door.host, port: door.port, user: door.user, password: door.password, vpn: true, shut: false, refused: false };
+}
+
+/**
+ * While the DNS road that opened by itself runs: the door an engine had before it opened, from what
+ * the person set. None set: straight. A SOCKS5 proxy: that proxy (on this device only, for
+ * `localOnly`). Anything else (WireGuard, an HTTPS proxy) is not running now: shut, never straight.
+ */
+async function doorBeforeRoad(name: string, localOnly: boolean): Promise<AccountDoor | null> {
+  let chosen: Awaited<ReturnType<typeof loadVpn>>;
+  try {
+    chosen = await loadVpn();
+  } catch {
+    return SHUT(name);
+  }
+  if (!chosen.on) return null;
+  if (chosen.kind !== 'socks5' || !chosen.host || !chosen.port) return SHUT(name, chosen.kind === 'https');
+  if (localOnly && chosen.host !== '127.0.0.1' && chosen.host !== 'localhost') return SHUT(name, true);
+  const at = chosen.host.includes(':') ? `[${chosen.host}]` : chosen.host;
+  const who = chosen.user || chosen.pass ? `${encodeURIComponent(chosen.user)}:${encodeURIComponent(chosen.pass)}@` : '';
+  return { url: `socks5h://${who}${at}:${chosen.port}`, host: chosen.host, port: chosen.port, user: chosen.user, password: chosen.pass, vpn: true, shut: false, refused: false };
+}
+
+// Whether the person has a VPN of their own set (on), for the calls' checks, which cannot wait:
+// read from the first door asked for or the first check (as each engine starts, long before any
+// road), again whenever the VPN changes, and taken as set until read, so no call goes straight
+// unasked before then. Nothing hooks in as this module loads (checks/startup-hooks.check.ts).
+let ownVpnSet = true;
+let watching = false;
+function readOwnVpn(): void {
+  void loadVpn().then(
+    (chosen) => void (ownVpnSet = chosen.on),
+    () => void (ownVpnSet = true),
+  );
+}
+function watchOwnVpn(): void {
+  if (watching) return;
+  watching = true;
+  onVpnNow(readOwnVpn);
+  readOwnVpn();
+}
+
+/**
+ * Whether the DNS road that opened by itself runs where the person set no VPN: these networks then
+ * go straight, as they did before it, and so do their calls, with nothing to ask.
+ */
+export function roadInsteadOfNone(): boolean {
+  watchOwnVpn();
+  return roadOpen() && !ownVpnSet;
 }

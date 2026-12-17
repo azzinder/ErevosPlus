@@ -9,7 +9,7 @@ import { ipGate } from './ip-warning';
 import { Button, Chip, Input, Row, Sheet, Text } from './ui';
 import { ask } from '../lib/alert';
 import { t } from '../lib/i18n';
-import { askAroundVpn } from '../lib/call-around-vpn';
+import { askAroundVpnHere } from '../lib/call-around-road';
 import { callsAroundVpn, callsNone, callsOffNote } from '../lib/modes';
 import { threadList } from '../lib/messenger';
 import { messengerNow, sessionCall, sessionGroupChange, sessionMembers, sessionNewGroup, type SessionMember } from '../lib/messenger-store';
@@ -34,7 +34,7 @@ export function SessionCallButtons({ chatKey, name, onError }: { chatKey: string
       if (!(await ipGate({ network: 'Session', act: 'call', of: `session:${chatKey}` }))) return;
       // With the app's VPN on, a Session call goes around it: asked each time (lib/call-around-vpn.ts).
       const around = callsAroundVpn();
-      if (around && !(await askAroundVpn())) return;
+      if (around && !(await askAroundVpnHere())) return;
       if (!(await sessionCall(chatKey, name, video, around))) onError(new Error(t('Another Session call is on.')));
     } catch (e) {
       onError(e);

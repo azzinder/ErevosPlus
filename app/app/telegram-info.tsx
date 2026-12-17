@@ -15,7 +15,7 @@ import { telegramCallGate } from '../components/telegram-ip';
 import { ask } from '../lib/alert';
 import { callPermissions } from '../lib/call-permissions';
 import { t } from '../lib/i18n';
-import { askAroundVpn } from '../lib/call-around-vpn';
+import { askAroundVpnHere } from '../lib/call-around-road';
 import { callsAroundVpn, callsNone, callsOffNote } from '../lib/modes';
 import { TelegramVideoView } from '../modules/erevos-telegram';
 import { useNetworkWhere, whereParams } from '../lib/network-place';
@@ -181,7 +181,7 @@ export default function TelegramInfoScreen() {
     if (!(await callPermissions(video))) throw new Error(video ? t('Allow the microphone and the camera for a video call.') : t('Allow the microphone to call.'));
     // With the app's VPN on, a Telegram call goes around it: asked each time (lib/call-around-vpn.ts).
     const around = callsAroundVpn();
-    if (around && !(await askAroundVpn())) return;
+    if (around && !(await askAroundVpnHere())) return;
     await telegramCall(userId, where, video, around);
   }
 

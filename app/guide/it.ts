@@ -2411,7 +2411,7 @@ imposti.
   Erevos stesso ci sono già. **Strada DNS quando non esce niente**, attiva a meno che tu non la disattivi, apre quella
   strada da sola quando per due minuti né il tuo server né Nostr sono raggiungibili e la tua VPN non è attiva; un
   avviso nella home lo dice finché è aperta, e si chiude da sola appena il modo consueto è di nuovo aperto. Mai in uno
-  spazio con Tor attivo, né con **Mai senza la VPN** acceso.
+  spazio con Tor attivo, né con **Mai senza la VPN** acceso.{+ Telegram, Signal, Session e Messenger non passano dalla strada che si apre da sola: ognuno continua a uscire come prima.}
 - **Cosa ci passa:** messaggi, foto e file, mappe, backup su un server e aggiornamenti. Le notifiche a Erevos
   chiuso, dove le porta un’app UnifiedPush, sono affare di quell’app: si collega al suo server da sola, fuori da
   questa VPN.

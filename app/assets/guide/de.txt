@@ -2543,7 +2543,7 @@ ist aus, solange du es nicht einrichtest.
   hinauskommt**, an, solange du es nicht ausschaltest, öffnet diesen Weg von selbst, wenn zwei Minuten lang weder dein
   Server noch Nostr erreichbar sind und dein eigenes VPN nicht läuft; ein Hinweis auf der Startseite sagt es, solange
   er offen ist, und er schließt sich von selbst, sobald der übliche Weg wieder offen ist. Nie in einem Bereich, in dem
-  Tor an ist, und nie mit **Nie ohne VPN**.
+  Tor an ist, und nie mit **Nie ohne VPN**.{+ Telegram, Signal, Session und Messenger gehen nicht über den Weg, der sich von selbst öffnet: jedes geht weiter so hinaus wie zuvor.}
 - **Was hindurchgeht:** Nachrichten, Fotos und Dateien, Karten, Backups auf einen Server und Updates.
   Benachrichtigungen, während Erevos geschlossen ist, sind dort, wo eine UnifiedPush-App sie bringt, Sache dieser
   App: Sie verbindet sich selbst mit ihrem Server, außerhalb dieses VPN.

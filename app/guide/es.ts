@@ -2402,7 +2402,7 @@ la configures.
   clave del servidor Soar propio de Erevos ya están puestas. **Camino DNS cuando nada sale**, activado salvo que lo
   desactives, abre ese camino solo cuando durante dos minutos no se alcanza ni tu servidor ni Nostr y tu propia VPN no
   está activa; un aviso en el inicio lo dice mientras está abierto, y se cierra solo en cuanto la vía habitual vuelve
-  a abrirse. Nunca en un espacio con Tor activado, ni con **Nunca sin la VPN** encendido.
+  a abrirse. Nunca en un espacio con Tor activado, ni con **Nunca sin la VPN** encendido.{+ Telegram, Signal, Session y Messenger no pasan por el camino que se abre solo: cada uno sigue saliendo como antes.}
 - **Qué pasa por ella:** mensajes, fotos y archivos, mapas, copias de seguridad a un servidor y actualizaciones. Las
   notificaciones con Erevos cerrado, donde las trae una aplicación UnifiedPush, son cosa de esa aplicación: se
   conecta a su servidor por sí misma, fuera de esta VPN.

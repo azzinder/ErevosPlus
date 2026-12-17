@@ -2229,7 +2229,7 @@ whole app: every space, and its hidden chats, go the same way. It is off unless 
   there. **DNS road when nothing gets out**, on unless you turn it off, opens that road by itself when neither your
   server nor Nostr can be reached for two minutes and your own VPN is not up; a banner on home says so for as long as
   it is open, and it closes by itself once the usual way is open again. Never in a space where Tor is on, nor with
-  **Never without the VPN** on.
+  **Never without the VPN** on.{+ Telegram, Signal, Session and Messenger do not go through the road that opens by itself: each keeps the way it had before.}
 - **What goes through it:** messages, photos and files, maps, backups to a server and updates. Notifications while
   Erevos is closed, where a UnifiedPush app brings them, are that app's own: it connects to its server by itself,
   outside this VPN.

@@ -303,6 +303,14 @@ and 0.1.15 never came out.
   only a build that cannot take them through it asks instead. A call around the VPN goes on when the VPN is
   turned on or off; one through it ends, as before. In INVISIBLE there is still no call; with **Never without the
   VPN** on there is no Telegram or Session call, while Signal's through the VPN go on. Not yet tried on a phone.
+- **Telegram, Signal, Session and Messenger keep their way when the DNS road opens by itself** (Erevos+): that
+  road opens because your server and Nostr are not reached, while these networks often still are, and it is slow.
+  So while it is open each of them goes as it went before: straight with no VPN set, through a SOCKS5 proxy of yours
+  as it is (Messenger, which takes only one on the phone itself, waits if yours is elsewhere); with a VPN of yours
+  that is not running, it waits, never straight. Their calls too: with no VPN of yours set, nothing asks to call
+  without the VPN then, and Signal's do not go through the road; with one set, a call is asked each time, as with
+  any VPN on. A road you chose yourself on the VPN screen still carries them, as any VPN of yours does. Not tried on
+  a phone yet.
 - **Chats open without a jump** (#222): a chat no longer flashes as it opens, first from its start, then at its
   end half drawn, then again as the rest is read: its thread shows only once it has found its end, a moment
   later, and then all the messages it shows rise in, one after another from the newest up, none before those

@@ -13,7 +13,7 @@ import { answerOf, applyEvent, countsAsNew, emptyMsgState, keepRead, MSG_SERVICE
 import { keyChangeOf, withKeyChange, type KeyChange } from './signal-device';
 import { loadMsgOwn, saveMsgOwn, type MessengerWay, type MsgOwn } from '../lock/msg-own-data';
 import { accountNeverStraight, accountThroughTor, effectiveTor, type AccountTor } from './account-tor';
-import { accountDoor, vpnRefusedText, type AccountDoor } from './account-door';
+import { accountDoor, roadInsteadOfNone, vpnRefusedText, type AccountDoor } from './account-door';
 import { onVpnNow, vpnNow, vpnOn, vpnRun } from './vpn-now';
 import { callRelayThroughVpn, turnPlace } from './vpn';
 import { SHELL } from './shell';
@@ -809,7 +809,7 @@ export function signalCallsOff(): boolean {
  * cannot take Signal's calls through it.
  */
 export function signalAroundVpn(): boolean {
-  return callsAroundVpn() && signalCallsOff();
+  return callsAroundVpn() && signalCallsOff() && !roadInsteadOfNone();
 }
 
 /**
@@ -822,7 +822,8 @@ export function signalCallsNone(): boolean {
 }
 
 /** Whether Signal's calls go through the app's VPN now (its relays, each through it). */
-const signalViaVpn = (): boolean => vpnOn() && !signalCallsOff();
+// Not while the DNS road that opened by itself runs where the person set no VPN: Signal goes straight then, as before it (lib/account-door.ts).
+const signalViaVpn = (): boolean => vpnOn() && !signalCallsOff() && !roadInsteadOfNone();
 // Whether they went through it as last told: a call on then ends when the VPN ends or starts anew.
 let signalWasVia = false;
 
@@ -834,7 +835,8 @@ function tellCallsOff(engines: MessengerNative, remember = true): void {
   // Sets Signal's off too; setSignalCallsVpn(true) after it turns Signal's on again where they go
   // through the VPN (ErevosMessengerModule.kt), so «Never without the VPN» leaves those.
   engines.setCallsOff?.(callsNone());
-  engines.setSessionAroundVpn?.(callsAroundVpn());
+  // Session goes straight while the DNS road that opened by itself runs where the person set no VPN (lib/account-door.ts): nothing to ask then.
+  engines.setSessionAroundVpn?.(callsAroundVpn() && !roadInsteadOfNone());
   const via = signalViaVpn();
   if (remember) signalWasVia = via;
   engines.setSignalCallsVpn?.(via);
