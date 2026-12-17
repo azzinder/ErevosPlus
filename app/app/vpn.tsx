@@ -13,7 +13,8 @@ import { VpnPlusNote, VpnPlusQuantum } from '../components/vpn-plus-note';
 import { pickFile, TooLargeError } from '../lib/pick-file';
 import { readQrPhoto } from '../lib/read-qr';
 import { callRelay, onTorWay, torOff } from '../lib/relay';
-import { bytesSaid, hostFine, keepVpn, loadVpn, NO_VPN, roadKeyFine, seenAddress, setVpn, stunPlace, usable, vpnAgain, vpnCan, vpnChoice, vpnLive, zoneFine, type VpnKind, type VpnLive, type VpnSetting } from '../lib/vpn';
+import { OUR_ROAD } from '../lib/road-auto';
+import { bytesSaid, hostFine, keepVpn, loadVpn, NO_VPN, roadAutoOn, roadHeldBy, roadKeyFine, seenAddress, setRoadAuto, setVpn, stunPlace, usable, vpnAgain, vpnCan, vpnChoice, vpnLive, zoneFine, type VpnKind, type VpnLive, type VpnSetting } from '../lib/vpn';
 import { CONF_ERRORS, confName, readConf } from '../lib/vpn-conf';
 import { onVpnNow, vpnCallsCan, vpnNow, type VpnState } from '../lib/vpn-now';
 import { loadCurrentSpaceData } from '../lock/space-data';
@@ -72,8 +73,14 @@ export default function VpnScreen() {
   const [busy, setBusy] = useState(false);
   const [tab, setTab] = useState<'wire' | 'proxy' | 'road'>(can === 'proxy' ? 'proxy' : 'wire');
   // The DNS road, as typed: kept only with Test and save.
-  const [zone, setZone] = useState('');
-  const [roadKey, setRoadKey] = useState('');
+  // Erevos's own Soar server, ready (lib/road-auto.ts): what is typed in its place is the person's.
+  const [zone, setZone] = useState<string>(OUR_ROAD.zone);
+  const [roadKey, setRoadKey] = useState<string>(OUR_ROAD.key);
+  // The DNS road that opens by itself when nothing else gets out: on unless turned off (null until read).
+  const [roadAuto, setRoadAutoShown] = useState<boolean | null>(null);
+  useEffect(() => {
+    void roadAutoOn().then(setRoadAutoShown, () => setRoadAutoShown(true));
+  }, []);
   const [kind, setKind] = useState<'socks5' | 'https'>('socks5');
   const [host, setHost] = useState('');
   const [port, setPort] = useState('');
@@ -127,9 +134,11 @@ export default function VpnScreen() {
       .catch(() => setSetting(NO_VPN));
   }, [can]);
 
-  const on = now.state !== 'off';
+  // While the road runs by itself, the person's own VPN does not: it shows as down if set, off if not.
+  const personState: VpnState = now.road ? (setting?.on ? 'down' : 'off') : now.state;
+  const on = personState !== 'off';
   useEffect(() => {
-    if (!on) {
+    if (!on || now.road) {
       setLive(null);
       return;
     }
@@ -144,7 +153,7 @@ export default function VpnScreen() {
       stopped = true;
       clearInterval(timer);
     };
-  }, [on]);
+  }, [on, now.road]);
 
   // Where the call server of this space answers which address it sees; null where it cannot be asked.
   const place = useCallback(async () => {
@@ -487,8 +496,9 @@ export default function VpnScreen() {
   }
 
   const have = setting !== null && usable(setting);
+  const roadHeld = roadHeldBy();
   const read = setting?.kind === 'wire' && setting.conf ? readConf(setting.conf) : null;
-  const state = now.state;
+  const state = personState;
   const seenIsOwn = !!setting?.seen && !!setting.own && setting.seen === setting.own;
 
   return (
@@ -518,7 +528,9 @@ export default function VpnScreen() {
         {state === 'down' ? (
           <>
             <Text>
-              {now.never
+              {now.road
+                ? t('The VPN does not answer: Erevos goes through the DNS road meanwhile, and the Soar server sees which servers it reaches.')
+                : now.never
                 ? t('The VPN does not answer. Nothing goes out without it: what you send waits here until it is back.')
                 : t('The VPN does not answer. Erevos goes straight meanwhile, and servers see your internet address.')}
             </Text>
@@ -654,6 +666,42 @@ export default function VpnScreen() {
           onPress={() => void turnHome()}
         />
       </Card>
+
+      {can === 'full' ? (
+        <Card>
+          <Switch
+            title={t('DNS road when nothing gets out')}
+            text={
+              roadAuto === null
+                ? ''
+                : !roadAuto
+                  ? t('Off: when neither your server nor Nostr can be reached, Erevos waits for the usual way.')
+                  : now.road
+                    ? t('Open now: neither your server nor Nostr could be reached the usual way. It closes by itself once they can.')
+                    : roadHeld === 'tor'
+                      ? t('Not in this space: Tor is on here, and the road would go outside it.')
+                      : roadHeld === 'never'
+                        ? t('Not with Never without the VPN: nothing goes out except through your VPN.')
+                        : roadHeld === 'own'
+                          ? t('Your own DNS road is set below: it is used instead.')
+                          : t('On: when neither your server nor Nostr can be reached for two minutes, and your VPN is not up, Erevos goes through the Erevos DNS road by itself, and back once the usual way is open again.')
+            }
+            on={roadAuto === true}
+            disabled={roadAuto === null || busy}
+            unread={roadAuto === null}
+            onPress={() =>
+              void (async () => {
+                const next = !roadAuto;
+                setRoadAutoShown(next);
+                await setRoadAuto(next).catch(() => setRoadAutoShown(!next));
+              })()
+            }
+          />
+          <Text variant="caption" tone="muted">
+            {t('The DNS road of Erevos goes inside DNS questions to the Erevos Soar server, which opens it from there: the network sees only that a name of its zone is asked, never what is said, and what Erevos sends stays end-to-end encrypted inside. It is slow, for messages rather than files. Never in a space where Tor is on, nor with Never without the VPN.')}
+          </Text>
+        </Card>
+      ) : null}
 
       <SectionTitle title={have ? t('Change it') : t('Add yours')} />
       {can === 'full' ? (

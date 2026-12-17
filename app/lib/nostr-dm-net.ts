@@ -7,6 +7,7 @@ import { utf8Decode } from './crypto';
 import { t } from './i18n';
 import { fetchCapped } from './net-http';
 import { accountNeverStraight, accountThroughTor, type AccountTor } from './account-tor';
+import { nostrOpened } from './road-reach';
 import { ensureTor } from './tor';
 
 // How Erevos reaches Nostr relays for the chats with other Nostr apps (lib/nostr-dm.ts,
@@ -90,6 +91,8 @@ function socketLink(url: string): Promise<NostrLink> {
     const frames: unknown[][] = [];
     let ended: Error | null = null;
     let wake: (() => void) | null = null;
+    // While it is open, Nostr is reached (lib/road-reach.ts): the DNS road need not open.
+    let closed: (() => void) | null = null;
     const woken = () => {
       const w = wake;
       wake = null;
@@ -98,6 +101,7 @@ function socketLink(url: string): Promise<NostrLink> {
     const end = (error: Error) => {
       if (ended) return;
       ended = error;
+      closed?.();
       clearTimeout(timer);
       reject(error);
       woken();
@@ -140,6 +144,7 @@ function socketLink(url: string): Promise<NostrLink> {
     };
     socket.onopen = () => {
       clearTimeout(timer);
+      if (!ended) closed = nostrOpened();
       resolve(link);
     };
     socket.onmessage = (message: { data: unknown }) => {
