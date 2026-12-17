@@ -28,6 +28,10 @@ and 0.1.15 never came out.
   encryption and the space's link previews on Telegram as there; stopped at it, or for a Signal chat that is read
   only, nothing goes and your words stay in the view. Messenger in its case keeps its chats as rows of their own.
   Not yet tried on a phone.
+- **One chat per person looks like a chat** (#248): it has the same bubbles, days and writing field as every
+  chat and opens at the newest message. An **SMS** conversation with one number now joins too, so any chats of
+  one person join in any combination: Erevos, SMS, Matrix, XMPP, Nostr (and the networks of Erevos+). A text to
+  their SMS opens their SMS chat with your words, to send there.
 - **Check notifications** (web app and iPhone, Settings → Notifications → Notifications while closed): gives
   your server the push address again for the space, its contacts and its groups, and says whether this device allows
   notifications, has a push address, and how many your server took, never the address. Notifications also mend

@@ -13,7 +13,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import type { HistoryMessage } from '../lib/chat-history';
-import type { InboxRow } from '../lib/inbox';
+import { showsIn, type InboxRow } from '../lib/inbox';
 import type { Message } from '../lock/history';
 import type { PersonWay } from '../lib/person-thread';
 import { arrangeChats } from '../lib/chat-list';
@@ -152,14 +152,58 @@ test('a person\'s row is pinned or marked by any of their chats, archived only w
 
 test('row actions on a person\'s row reach each chat; delete and folders are not offered', () => {
   const actions = read('../components/chat-actions.tsx');
-  assert.match(actions, /const idsOf = \(row: InboxRow\): string\[\] => \(row\.person \? row\.person\.rows\.map/);
+  assert.match(actions, /const idsOf = \(row: InboxRow\): string\[\] => \(row\.person \? row\.person\.rows\.filter\(\(part\) => !part\.sms\)\.map/);
   assert.match(actions, /const archived = ids\.every\(\(id\) => isArchived\(data, id\)\);/);
   assert.match(actions, /const parts = row\.person \? row\.person\.rows : \[row\];/);
   assert.match(actions, /!row\.locked && !row\.person && \(\(kind === 'contact'/);
   assert.match(actions, /!row\.sms && !row\.locked && !row\.person && place\.pocket === undefined/);
   const home = read('../app/index.tsx');
-  assert.match(home, /for \(const part of partsOf\(item\)\) void markUnread/);
+  assert.match(home, /for \(const part of partsOf\(item\)\) if \(!part\.sms\) void markUnread/);
   // Opened from home, each of their chats is read.
   assert.match(home, /void readRows\(toRead\(parts\)/);
   assert.match(read('../lib/read-all.ts'), /toRead\(toRead\(rows\)\.flatMap\(\(row\): ReadRow\[\] => row\.person\?\.rows \?\? \[row\]\)\)/);
+});
+
+test('#248: the joined chat looks like a chat, opens at the newest, and an SMS conversation joins any other', () => {
+  const view = read('../app/person-chat.tsx');
+  // The same list, days and bubbles as a network's chat, opening at its newest message.
+  assert.match(view, /useNetworkList\(\{ opening, messages: timeline/);
+  assert.match(view, /<NetworkListScreen/);
+  assert.match(view, /<Composer/);
+  assert.match(view, /newDayAt\(/);
+  // Erevos+ adds its ways right after Erevos's own.
+  assert.match(view, /addOwnPersonWays\(\);/);
+  assert.match(read('../lib/person-ways.ts'), /addPersonWay\('sms', \{/);
+  assert.match(read('../components/other-networks.tsx'), /smsRows\(open\.space, open\.key\)/);
+  // A person of an Erevos chat and an SMS one shows under both tabs.
+  const sms = row('sms:+3069', 5, { sms: '+3069', lastSms: true });
+  const erevos = row('a'.repeat(64), 9);
+  const [joined] = personRows([erevos, sms], [{ owner: `erevos:${'a'.repeat(64)}`, row: 'sms:+3069' }]);
+  assert.ok(joined?.person);
+  assert.equal(showsIn(joined!, 'sms'), true);
+  assert.equal(showsIn(joined!, 'erevos'), true);
+  assert.equal(showsIn(joined!, 'matrix'), false);
+});
+
+test('#248 round 2: a PIN on an SMS conversation is read afresh; a person of SMS alone is not offered what does nothing', () => {
+  const ways = read('../lib/person-ways.ts');
+  // Read again before its messages are, and dropped as the last view closes.
+  assert.match(ways, /await readSmsOwn\(\);\n\s+return smsLocked\(key\) \? \[\] : smsHistory/);
+  assert.match(ways, /if \(smsRead\.size === 0\) smsOwn = null;/);
+  // Heard from every network of theirs, so one left out until its PIN is read comes in.
+  assert.match(read('../app/person-chat.tsx'), /const networksText = links && given \? \[\.\.\.new Set\(\[given, \.\.\.personOf\(\[given\], links\)\]\.map\(networkOf\)\)\]/);
+  const home = read('../app/index.tsx');
+  // Held down, a person's row is the person's, whichever chat moved last.
+  assert.equal((home.match(/onLong=\{\(row\) => \(row\.sms && !row\.person \? setTarget\(/g) ?? []).length, 2);
+  assert.match(home, /onUnread=\{place && !\(row\.sms && !row\.person\)/);
+  const actions = read('../components/chat-actions.tsx');
+  assert.match(actions, /const actsOn = !row\.person \|\| idsOf\(row\)\.length > 0;/);
+  assert.match(actions, /if \(canNotifyChats && actsOn\)/);
+  // Muted when each chat of theirs that can be is; an SMS part neither makes nor stops it.
+  const sms = row('sms:+3069', 9, { sms: '+3069', lastSms: true });
+  const erevos = row('b'.repeat(64), 5, { muted: true });
+  const [joined] = personRows([erevos, sms], [{ owner: `erevos:${'b'.repeat(64)}`, row: 'sms:+3069' }]);
+  assert.equal(joined?.muted, true);
+  const [smsOnly] = personRows([sms, row('sms:+3070', 3, { sms: '+3070' })], [{ owner: 'sms:+3069', row: 'sms:+3070' }]);
+  assert.equal(smsOnly?.muted, false);
 });

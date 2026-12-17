@@ -4,8 +4,8 @@
 
 import { router, type Href } from 'expo-router';
 
-import { lockedChat } from './chat-protect';
-import { matrixHistory, nostrHistory, xmppHistory } from './chat-history-adapters';
+import { lockedChat, smsOwnOf } from './chat-protect';
+import { matrixHistory, nostrHistory, SMS_DRAWN, smsHistory, xmppHistory } from './chat-history-adapters';
 import { forwardTo } from './forward';
 import { wordsToSend } from './link-clean';
 import { lookNow } from './look-now';
@@ -18,6 +18,10 @@ import { accountOf } from './person-links';
 import { addPersonWay, erevosHistory } from './person-thread';
 import { announceReceived, onReceived } from './receiver';
 import { spaceChatsNow } from './space-chats';
+import { SmsLink } from './sms-link';
+import { currentSpace } from '../lock/keys';
+import { onSmsEvent, smsMessages, smsReady } from '../modules/erevos-sms';
+import type { SmsOwn } from '../lock/sms-own';
 import { keepUnsent } from './waiting';
 import { shownIn as xmppShown } from './xmpp-rules';
 import { onXmppChange, xmppNow, xmppSend } from './xmpp-store';
@@ -34,6 +38,47 @@ const opened = (href: string, to: string, draft?: string) => {
 };
 
 const identityOf = (key: string) => key.slice('erevos:'.length);
+
+// The SMS conversations locked with a PIN of their own in the space (lib/chat-protect.ts), kept only
+// while a view of a person is open (FABLE! f1): read afresh as one opens and each time it reads the
+// SMS, and dropped as the last closes, so a PIN set meanwhile is seen and nothing stays after the
+// space closes. Until read, every one counts as locked and shows nothing.
+let smsOwn: { space: number; list: readonly SmsOwn[] } | null = null;
+const smsRead = new Set<() => void>();
+async function readSmsOwn(): Promise<void> {
+  let open;
+  try {
+    open = currentSpace();
+  } catch {
+    smsOwn = null;
+    return;
+  }
+  const space = open.space;
+  const link = await SmsLink.open(space, open.key).catch(() => null);
+  // Not kept with no view open to use it, nor for a space no longer open.
+  if (smsRead.size === 0) return;
+  let still: number | null = null;
+  try {
+    still = currentSpace().space;
+  } catch {
+    still = null;
+  }
+  if (still !== space) return;
+  const before = smsOwn;
+  smsOwn = link ? { space, list: link.state.own ?? [] } : null;
+  const same = !!before && !!smsOwn && before.space === smsOwn.space && JSON.stringify(before.list) === JSON.stringify(smsOwn.list);
+  if (!same) for (const again of [...smsRead]) again();
+}
+function smsLocked(key: string): boolean {
+  let space: number;
+  try {
+    space = currentSpace().space;
+  } catch {
+    return true;
+  }
+  if (!smsOwn || smsOwn.space !== space) return true;
+  return lockedChat(smsOwnOf(smsOwn.list, accountOf(key)));
+}
 
 let added = false;
 
@@ -64,6 +109,33 @@ export function addOwnPersonWays(): void {
       lookNow();
     },
     open: (key, draft) => opened(`/chat?contact=${identityOf(key)}`, `contact:${identityOf(key)}`, draft),
+  });
+  // An SMS conversation (#248): its SMS and MMS as its screen reads them; a text is written in its
+  // own screen, which says it goes unencrypted and on which SIM, and may hold it a moment to undo.
+  addPersonWay('sms', {
+    name: 'SMS',
+    // Its PIN looked at afresh first: one set since the view opened keeps its messages out.
+    history: async (key) => {
+      if (!smsReady()) return [];
+      await readSmsOwn();
+      return smsLocked(key) ? [] : smsHistory(await smsMessages(accountOf(key), SMS_DRAWN));
+    },
+    onChange: (again) => {
+      smsRead.add(again);
+      void readSmsOwn();
+      const came = onSmsEvent('onSms', () => {
+        void readSmsOwn();
+        again();
+      });
+      return () => {
+        smsRead.delete(again);
+        came.remove();
+        if (smsRead.size === 0) smsOwn = null;
+      };
+    },
+    locked: smsLocked,
+    on: () => moduleOn('sms') && smsReady(),
+    open: (key, draft) => opened(`/sms?to=${encodeURIComponent(accountOf(key))}`, accountOf(key), draft),
   });
   addPersonWay('matrix', {
     name: 'Matrix',

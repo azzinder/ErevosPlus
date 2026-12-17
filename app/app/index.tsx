@@ -1465,7 +1465,8 @@ function Home() {
     if (!listPlace || item.invited) return null;
     if (toRead([item]).length > 0) return { label: t('Mark as read'), run: () => swipeRead(item) };
     if (item.marked) return { label: t('Mark as read'), run: () => markEach(item, false) };
-    if (item.sms || item.locked) return null;
+    // A person's row (#245) marks their chats that keep marks; an SMS conversation keeps none (FABLE! f2).
+    if ((item.sms && !item.person) || item.locked || (item.person && item.person.rows.every((part) => part.sms))) return null;
     return { label: t('Mark as not read'), run: () => markEach(item, true) };
   }
 
@@ -1473,7 +1474,7 @@ function Home() {
   function markEach(item: InboxRow, on: boolean) {
     if (!listPlace) return;
     const place = listPlace;
-    for (const part of partsOf(item)) void markUnread(place, part.identity, on, on ? item.at : undefined).catch(() => undefined);
+    for (const part of partsOf(item)) if (!part.sms) void markUnread(place, part.identity, on, on ? item.at : undefined).catch(() => undefined);
   }
 
   function swipeRead(item: InboxRow) {
@@ -1656,7 +1657,7 @@ function Home() {
             online={allOnline}
             myself={erevosOn && notes !== null}
             onOpen={openMarked}
-            onLong={(row) => (row.sms ? setTarget({ address: row.sms, name: shownName(row), at: row.at, folder: 'list' }) : setChatTarget(row))}
+            onLong={(row) => (row.sms && !row.person ? setTarget({ address: row.sms, name: shownName(row), at: row.at, folder: 'list' }) : setChatTarget(row))}
             ends={clear ? [] : folderEnds}
           />
         </Rise>
@@ -1751,7 +1752,7 @@ function Home() {
             mapShown && mapPeople.length > 0 ? (
               <>
                 {header}
-                <PeopleMap rows={mapPeople} now={now} online={allOnline} picked={mapPicked} onPick={setMapPicked} onOpen={openMarked} onLong={(row) => (row.sms ? setTarget({ address: row.sms, name: shownName(row), at: row.at, folder: 'list' }) : setChatTarget(row))} onList={() => void setLook({ homeView: 'list' })} />
+                <PeopleMap rows={mapPeople} now={now} online={allOnline} picked={mapPicked} onPick={setMapPicked} onOpen={openMarked} onLong={(row) => (row.sms && !row.person ? setTarget({ address: row.sms, name: shownName(row), at: row.at, folder: 'list' }) : setChatTarget(row))} onList={() => void setLook({ homeView: 'list' })} />
               </>
             ) : (
               header
@@ -1789,7 +1790,7 @@ function Home() {
               // read as it happens (rowActs), so the list's other changes leave the rows as they are.
               <HomeChatRow
                 row={item}
-                kind={item.sms ? 'sms' : item.invited || item.locked || !listPlace ? 'plain' : 'swipe'}
+                kind={item.sms && !item.person ? 'sms' : item.invited || item.locked || !listPlace || item.person?.rows.every((part) => part.sms) ? 'plain' : 'swipe'}
                 now={now}
                 online={allOnline.has(item.identity)}
                 archived={archiveOn}
@@ -2246,7 +2247,7 @@ const HomeChatRow = memo(
           onMute={canNotifyChats ? () => void acts.current.mute(row) : null}
           onArchive={() => void acts.current.archive(row)}
           onRead={toRead([row]).length > 0 ? () => acts.current.read(row) : marked ? () => void acts.current.unread(row, false) : null}
-          onUnread={place && !row.sms && !row.marked && !row.locked ? () => void acts.current.unread(row, true) : null}
+          onUnread={place && !(row.sms && !row.person) && !(row.person && row.person.rows.every((part) => part.sms)) && !row.marked && !row.locked ? () => void acts.current.unread(row, true) : null}
         >
           <ChatRow row={row} now={now} online={online} onLong={() => acts.current.chatLong(row)} onOpen={opens || marked || row.person ? () => (acts.current.openMarked(row) ?? (() => router.push(rowHref(row) as Href)))() : undefined} />
         </SwipeRow>

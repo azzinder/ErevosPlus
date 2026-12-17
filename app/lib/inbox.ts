@@ -205,7 +205,9 @@ export function tgFolderOf(show: InboxShow): number | null {
  * Matrix rooms, the XMPP chats the XMPP people, and the Nostr chats the people on other Nostr apps.
  * The public feed (components/public-feed.tsx) is no row of the list: none shows in it.
  */
-export function showsIn(row: Pick<InboxRow, 'sms' | 'lastSms' | 'network' | 'tgFolders' | 'tgFolderOnly'>, show: InboxShow): boolean {
+export function showsIn(row: Pick<InboxRow, 'sms' | 'lastSms' | 'network' | 'tgFolders' | 'tgFolderOnly'> & Partial<Pick<InboxRow, 'person'>>, show: InboxShow): boolean {
+  // One person's row (#245) shows under each network one of their chats is of.
+  if (row.person) return row.person.rows.some((part) => showsIn(part, show));
   const folder = tgFolderOf(show);
   if (folder !== null) return !!row.tgFolders?.includes(folder);
   // A Telegram chat that is only in a chosen folder (not in Telegram's main list) shows there and

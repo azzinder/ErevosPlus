@@ -24,6 +24,7 @@ import { cardOf } from '../lib/card-share';
 import { EMPTY_FIELDS } from '../lib/contacts';
 import { panelOrder, TILE_COLORS } from '../lib/composer-quick';
 import { readFileSync } from 'node:fs';
+import { personRows } from '../lib/person-thread';
 
 const text = (id: number, chatId: number, words: string, outgoing = false) => ({
   '@type': 'message',
@@ -256,6 +257,15 @@ test('Telegram folders chosen for home: their own tabs, and a chat only in a fol
   assert.deepEqual(inboxParts(rows, { telegram: true, tgFolders: [2, 5] }), ['telegram', 'tg:2', 'tg:5']);
   assert.equal(tgFolderOf('tg:5'), 5);
   assert.equal(tgFolderOf('telegram'), null);
+  // One person's row (#245, #248) shows in a folder tab by its Telegram chat, and under Telegram only
+  // when that chat is in Telegram's main list; its SMS conversation still puts it among the SMS.
+  const sms = { ...by['telegram:1'], identity: 'sms:+3069', sms: '+3069', lastSms: true, network: undefined, tgFolders: undefined, tgFolderOnly: undefined, unread: 0 };
+  const [only] = personRows([by['telegram:3'], sms], [{ owner: 'telegram:3', row: 'sms:+3069' }]);
+  assert.ok(only?.person);
+  assert.deepEqual(['tg:2', 'tg:5', 'telegram', 'sms', 'erevos', 'all'].map((show) => showsIn(only!, show as 'all')), [true, false, false, true, false, true]);
+  const [main] = personRows([by['telegram:1'], sms], [{ owner: 'telegram:1', row: 'sms:+3069' }]);
+  assert.ok(main?.person);
+  assert.deepEqual(['tg:2', 'telegram', 'sms'].map((show) => showsIn(main!, show as 'all')), [true, true, true]);
 });
 
 test('a message with reactions, replies, views, a forward, a pin; a poll, a place and a contact', () => {
