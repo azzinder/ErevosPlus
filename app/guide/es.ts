@@ -3861,10 +3861,10 @@ los abre tras el bloqueo de Erevos: con contraseña, en cuanto la escribes.
   la última, con el signo de su red en la imagen; fijar, archivar, silenciar y marcar valen para cada uno de sus
   chats. Tócala, y cada mensaje suyo, de cada red, se ve en un solo lugar, cada uno con su red encima, y sus chats
   quedan leídos. **Va por** dice por qué red va lo que escribes: la de su último mensaje, y un toque en ella la
-  cambia. **Enviar** envía el texto allí, como lo hace ese chat; archivos, mensajes de voz y respuestas los envías en
-  cada chat, que se abre con un toque en un mensaje. Si no puede salir desde aquí, se abre su propio chat con tus
-  palabras. Un chat bloqueado con su propio PIN sigue siendo su propia fila y queda fuera de la vista única, y los
-  chats de un lugar oculto nunca se unen.{+ Los chats de Telegram, Signal, Session y Messenger también se ven allí; antes de que un texto salga por uno de ellos sin Tor, se te avisa una vez, como en ese chat, de que puede mostrar tu dirección de internet.}
+  cambia. **Enviar** envía el texto allí, como lo hace ese chat; archivos, mensajes de voz, respuestas y un mensaje
+  que desaparece solo los envías en cada chat, que se abre con un toque en un mensaje. Si no sale, tus palabras se
+  quedan aquí. Un chat bloqueado con su propio PIN sigue siendo su propia fila y queda fuera de la vista única, y los
+  chats de un lugar oculto nunca se unen.{+ Los chats de Telegram, Signal, Session y Messenger también se ven allí, y quedan leídos como en su propio chat, lo que esas redes pueden decir a la otra persona. Antes de que un texto salga por uno de ellos sin Tor, se te avisa una vez, como en ese chat, de que puede mostrar tu dirección de internet.}
 - **Contacto nuevo** y **Editar:** nombre y apellidos, empresa y cargo, tantos números, emails y direcciones como
   necesites, cada uno con su tipo (**Móvil**, **Casa**, **Trabajo**, **Otro**), un cumpleaños (día/mes/año, o
   día/mes) y una nota. Un contacto nuevo se guarda **Solo en este teléfono**, o en una cuenta con la que el teléfono

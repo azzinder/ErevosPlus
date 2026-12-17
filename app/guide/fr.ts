@@ -4041,10 +4041,10 @@ derrière le verrou d’Erevos : avec un mot de passe, une fois que tu l’as ta
   sourdine et marquer valent pour chacune de ses discussions. Touchez-la, et chaque message de cette personne, de
   chaque réseau, s’affiche au même endroit, chacun avec son réseau au-dessus, et ses discussions sont lues. **Passe
   par** indique le réseau par lequel part ce que vous écrivez : celui de son dernier message, et une touche dessus le
-  change. **Envoyer** envoie le texte là, comme cette discussion le fait ; fichiers, messages vocaux et réponses
-  s’envoient dans chaque discussion, qu’une touche sur un message ouvre. Si l’envoi d’ici ne marche pas, sa propre
-  discussion s’ouvre avec vos mots. Une discussion verrouillée par son propre PIN reste sa propre ligne et hors de la
-  vue unique, et les discussions d’un lieu caché ne sont jamais jointes.{+ Les discussions Telegram, Signal, Session et Messenger y figurent aussi ; avant qu’un texte parte sur l’une d’elles sans Tor, il vous est dit une fois, comme dans cette discussion, qu’il peut montrer votre adresse internet.}
+  change. **Envoyer** envoie le texte là, comme cette discussion le fait ; fichiers, messages vocaux, réponses et un
+  message qui disparaît tout seul s’envoient dans chaque discussion, qu’une touche sur un message ouvre. Si ce n’est
+  pas parti, vos mots restent ici. Une discussion verrouillée par son propre PIN reste sa propre ligne et hors de la
+  vue unique, et les discussions d’un lieu caché ne sont jamais jointes.{+ Les discussions Telegram, Signal, Session et Messenger y figurent aussi, et y sont lues comme dans leur propre discussion, ce que ces réseaux peuvent dire à l’autre personne. Avant qu’un texte parte sur l’une d’elles sans Tor, il vous est dit une fois, comme dans cette discussion, qu’il peut montrer votre adresse internet.}
 - **Nouveau contact** et **Modifier** : prénom et nom, entreprise et poste, autant de numéros, d’e-mails et d’adresses
   qu’il te faut, chacun avec son type (**Mobile**, **Domicile**, **Travail**, **Autre**), un anniversaire
   (jour/mois/année, ou jour/mois) et une note. Un nouveau contact est gardé **Seulement sur ce téléphone**, ou dans un
