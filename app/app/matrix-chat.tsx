@@ -61,6 +61,7 @@ import { CAN_COPY, copyText } from '../lib/clipboard';
 import { canElementCall } from '../lib/element-call-window';
 import { voiceNamed } from '../lib/group-media';
 import { t } from '../lib/i18n';
+import { wordsToSend } from '../lib/link-clean';
 import { firstLink, fitPreview, previewWay } from '../lib/link-preview';
 import { CAN_PREVIEW, makePreview } from '../lib/make-preview';
 import { mentionsIn, namesFor, typingMention, withMention, type Nameable } from '../lib/mentions';
@@ -1230,7 +1231,7 @@ function Field({
   }, [ask, askable]);
   const go = async () => {
     if (!typed || saving) return;
-    if (await onSend(typed)) {
+    if (await onSend(wordsToSend(typed))) {
       setText('');
       onSent();
     }
@@ -1260,7 +1261,7 @@ function Field({
         onClose={() => setChoosingLater(false)}
         onPick={(at) => {
           setChoosingLater(false);
-          void later.hold(typed, at).then((held) => {
+          void later.hold(wordsToSend(typed), at).then((held) => {
             if (!held) return;
             setText('');
             onSent();
