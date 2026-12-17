@@ -16,6 +16,7 @@ import { wipeNow } from '../lib/panic';
 import { CAN_PLACE, findPlace, stopPlace } from '../lib/place';
 
 import { AlertHost } from '../components/alert-host';
+import { ScanHost } from '../components/qr-scan';
 import { CallHost, watchCalls } from '../components/call-host';
 import { SignalCallHost } from '../components/signal-call';
 import { TelegramCallHost } from '../components/telegram-call';
@@ -1184,6 +1185,7 @@ function Shell({ lang, phase, error, lockState, onUnlock, onGone, onRetry, onMov
         <MovedOut key={lang} to={phase.to} taken={phase.taken} onChanged={onRetry} />
         <CurtainEnd />
         <AlertHost />
+        <ScanHost />
         {bar}
       </ScreenBackdrop>
     );
@@ -1194,6 +1196,7 @@ function Shell({ lang, phase, error, lockState, onUnlock, onGone, onRetry, onMov
         <MoveFound key={lang} move={phase.move} onDone={onRetry} onLater={onMoveLater} />
         <CurtainEnd />
         <AlertHost />
+        <ScanHost />
         {bar}
       </ScreenBackdrop>
     );
@@ -1204,6 +1207,7 @@ function Shell({ lang, phase, error, lockState, onUnlock, onGone, onRetry, onMov
         <Setup key={lang} onDone={onSetup} />
         <CurtainEnd />
         <AlertHost />
+        <ScanHost />
         {bar}
       </ScreenBackdrop>
     );
@@ -1218,6 +1222,7 @@ function Shell({ lang, phase, error, lockState, onUnlock, onGone, onRetry, onMov
         <SignalCallHost />
         <CurtainEnd />
         <AlertHost />
+        <ScanHost />
         {bar}
       </ScreenBackdrop>
     );
@@ -1243,6 +1248,8 @@ function Shell({ lang, phase, error, lockState, onUnlock, onGone, onRetry, onMov
       <BehindLock.Provider value={!!locked}>
       {/* Not drawn again as the password screen comes in front of them or goes (SpaceScreens). */}
       <SpaceScreens space={space} lang={lang} only={lockState.only} />
+      {/* Erevos's own QR scanner (#233), over the screen that asked; behind the password screen with them. */}
+      <ScanHost />
       </BehindLock.Provider>
       </View>
       {locked ? (
