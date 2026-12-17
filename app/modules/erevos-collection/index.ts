@@ -84,6 +84,15 @@ type Native = {
   lockAfter(ms: number): void;
   /** The panic button: everything here stops and every key goes. */
   panic(): void;
+  /** The TVs of the same Wi-Fi that answer within `ms` (Cast.kt, #244); not in builds before it. */
+  castFind?(ms: number): Promise<{ id: string; name: string }[]>;
+  /** Gives the file to the TV `id`, decrypted, and has it play: null, or why not ("gone", "network", "refused"). */
+  castStart?(file: SealedRef, mime: string, id: string): Promise<string | null>;
+  castLink?(link: string, mime: string, id: string): Promise<string | null>;
+  castPause?(): Promise<string | null>;
+  castResume?(): Promise<string | null>;
+  castStop?(): Promise<void>;
+  casting?(): boolean;
   pdfAvailable(): boolean;
   pdfOpen(file: SealedRef): Promise<{ handle: string; pages: number }>;
   /** One page `width` pixels wide, base64 PNG (or JPEG), and its size in pixels. */
@@ -313,7 +322,7 @@ export type ScanProps = ViewProps & {
 let scanViewType: ComponentType<ScanProps> | null | undefined;
 
 /** What became of a Wi-Fi handed to Android (ErevosScanModule.kt joinWifi, #239). */
-export type JoinWifi = 'asked' | 'old' | 'wep' | 'bad' | 'none';
+export type JoinWifi = 'asked' | 'old' | 'wep' | 'bad' | 'none' | 'missing';
 
 /** Hands a Wi-Fi read from a code to Android's «Add networks» screen; null where there is none (the web, a computer, builds before it). */
 export async function joinWifi(ssid: string, password: string, kind: string, hidden: boolean): Promise<JoinWifi | null> {
