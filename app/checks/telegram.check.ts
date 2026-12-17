@@ -22,6 +22,8 @@ import { splitLinks } from '../lib/links';
 import { contactContent, locationContent } from '../lib/telegram-shares';
 import { cardOf } from '../lib/card-share';
 import { EMPTY_FIELDS } from '../lib/contacts';
+import { panelOrder, TILE_COLORS } from '../lib/composer-quick';
+import { readFileSync } from 'node:fs';
 
 const text = (id: number, chatId: number, words: string, outgoing = false) => ({
   '@type': 'message',
@@ -568,4 +570,17 @@ test('notices: the first message of a new chat is told of once, whether its plac
   assert.deepEqual(run([[chat, fresh, placed, counted]]), [1]);
   assert.deepEqual(run([[chat, fresh, counted], [placed], [placed]]), [0, 1, 0]);
   assert.deepEqual(run([[chat, fresh], [placed], [counted]]), [0, 0, 1]);
+});
+
+test("Telegram's + panel in the groups of every chat's (#249): its own tiles each beside its kind, each in its own colour", () => {
+  const chat = readFileSync(new URL('../app/telegram-chat.tsx', import.meta.url), 'utf8');
+  const panel = chat.slice(chat.indexOf("{ key: 'photo', title: t('Photo')"), chat.indexOf("key: 'later',"));
+  const keys = [...panel.matchAll(/key: '([a-z-]+)'/g)].map((m) => m[1]);
+  assert.deepEqual(keys, ['photo', 'camera', 'hidden', 'file', 'sticker', 'erevos-sticker', 'place', 'contact', 'poll']);
+  assert.deepEqual(
+    panelOrder(keys.map((key) => ({ key }))).map((tile) => tile.key),
+    ['photo', 'camera', 'hidden', 'file', 'sticker', 'erevos-sticker', 'place', 'poll', 'contact'],
+  );
+  for (const key of keys) assert.ok(TILE_COLORS[key], key);
+  assert.equal(new Set(keys.map((key) => TILE_COLORS[key])).size, keys.length);
 });
