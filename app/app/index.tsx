@@ -939,12 +939,19 @@ function Home() {
     if (xmpp) all = mergeRows(all, xmppInboxRows(xmpp));
     if (nostr) all = mergeRows(all, nostrInboxRows(nostr));
     if (telegram) all = mergeRows(all, telegramInboxRows(telegram, (m) => telegramShown(m.chatId, m), 'main', telegramHomeFolders(), telegramLockedChats(), telegramAwayChats()));
-    // Messenger in its case: only its chats with messages not read, which open in the case.
+    // Messenger in its case: only its chats with messages not read, which open in the case. They stay
+    // rows of their own, never one with a person's other chats: the one view has none of them.
+    let inCase: InboxRow[] = [];
     if (msgHere)
       for (const service of MSG_SERVICES)
-        if (modules.has(service)) all = mergeRows(all, msgInboxRows(service, messengerNow(service)).filter((row) => !msgCaseOnly(service) || row.unread > 0));
+        if (modules.has(service)) {
+          const its = msgInboxRows(service, messengerNow(service));
+          if (msgCaseOnly(service)) inCase = [...inCase, ...its.filter((row) => row.unread > 0)];
+          else all = mergeRows(all, its);
+        }
     // One person's chats of every network, joined by hand (#141), are one row (#245).
     if (personLinks.length) all = personRows(all, personLinks);
+    if (inCase.length) all = mergeRows(all, inCase);
     making({ rows: all.length });
     return all;
   }, [rows, modules, matrix, matrixTick, xmpp, xmppTick, nostr, nostrTick, telegram, telegramTick, msgHere, msgTick, personLinks]);

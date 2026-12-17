@@ -3864,7 +3864,7 @@ los abre tras el bloqueo de Erevos: con contraseña, en cuanto la escribes.
   cambia. **Enviar** envía el texto allí, como lo hace ese chat; archivos, mensajes de voz y respuestas los envías en
   cada chat, que se abre con un toque en un mensaje. Si no puede salir desde aquí, se abre su propio chat con tus
   palabras. Un chat bloqueado con su propio PIN sigue siendo su propia fila y queda fuera de la vista única, y los
-  chats de un lugar oculto nunca se unen.
+  chats de un lugar oculto nunca se unen.{+ Los chats de Telegram, Signal, Session y Messenger también se ven allí; antes de que un texto salga por uno de ellos sin Tor, se te avisa una vez, como en ese chat, de que puede mostrar tu dirección de internet.}
 - **Contacto nuevo** y **Editar:** nombre y apellidos, empresa y cargo, tantos números, emails y direcciones como
   necesites, cada uno con su tipo (**Móvil**, **Casa**, **Trabajo**, **Otro**), un cumpleaños (día/mes/año, o
   día/mes) y una nota. Un contacto nuevo se guarda **Solo en este teléfono**, o en una cuenta con la que el teléfono

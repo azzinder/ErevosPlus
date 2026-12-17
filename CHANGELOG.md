@@ -18,6 +18,12 @@ and 0.1.15 never came out.
   chats are read. **Send** sends a text straight, by the network of their last message or the one you tap;
   files, voice and answers stay in each chat. A chat locked with its own PIN stays apart and out of the view;
   a hidden place's chats are never joined.
+- **One chat per person reaches Telegram, Signal, Session and Messenger** (Erevos+): their chats joined to a
+  person are in the one view too, with what the phone has of them; of one it has few of, the latest are asked for
+  once, without reading it. A text there goes past the same warning about your internet address as in that chat,
+  with ErevosGram's encryption and the space's link previews on Telegram as there; stopped at it, or for a Signal
+  chat that is read only, its own chat opens with your words, which a Signal, Session or Messenger chat now puts
+  in its field. Messenger in its case keeps its chats as rows of their own. Not yet tried on a phone.
 - **Check notifications** (web app and iPhone, Settings → Notifications → Notifications while closed): gives
   your server the push address again for the space, its contacts and its groups, and says whether this device allows
   notifications, has a push address, and how many your server took, never the address. Notifications also mend

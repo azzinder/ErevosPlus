@@ -8,6 +8,7 @@ import { Pressable, ScrollView, TextInput, View, type ScrollViewInstance } from 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { KeyboardAvoidingView } from '../components/keyboard';
+import { addPlusPersonWays } from '../components/person-ways-plus';
 import { Button, Chip, Row, Text } from '../components/ui';
 import { t } from '../lib/i18n';
 import { networkOf, personOf } from '../lib/person-links';
@@ -32,6 +33,7 @@ const SHOWN = 300;
 
 export default function PersonChat() {
   addOwnPersonWays();
+  addPlusPersonWays();
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const params = useScreenParams<{ key?: string; name?: string }>();

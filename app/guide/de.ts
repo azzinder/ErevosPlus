@@ -4079,7 +4079,7 @@ Sperre von Erevos öffnet: mit Passwort, sobald du es eingibst.
   schreibst: das ihrer letzten Nachricht, und ein Tippen darauf ändert es. **Senden** sendet den Text dort, wie dieser
   Chat es tut; Dateien, Sprachnachrichten und Antworten sendest du im Chat selbst, den ein Tippen auf eine Nachricht
   öffnet. Geht es von hier nicht, öffnet sich der eigene Chat mit deinen Worten. Ein Chat mit eigener PIN bleibt eine
-  eigene Zeile und außerhalb der einen Ansicht, und die Chats eines versteckten Ortes werden nie verbunden.
+  eigene Zeile und außerhalb der einen Ansicht, und die Chats eines versteckten Ortes werden nie verbunden.{+ Auch Chats auf Telegram, Signal, Session und Messenger zeigen sich dort; bevor ein Text auf einem davon ohne Tor geht, wird dir einmal gesagt, wie in diesem Chat, dass er deine Internetadresse zeigen kann.}
 - **Neuer Kontakt** und **Bearbeiten:** Vor- und Nachname, Firma und Position, so viele Nummern, E-Mail-Adressen und
   Adressen, wie du brauchst, jede mit ihrer Art (**Mobil**, **Privat**, **Geschäftlich**, **Andere**), ein Geburtstag
   (Tag/Monat/Jahr oder Tag/Monat) und eine Notiz. Ein neuer Kontakt wird **Nur auf diesem Telefon** gespeichert oder in

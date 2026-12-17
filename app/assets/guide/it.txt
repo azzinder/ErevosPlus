@@ -3870,7 +3870,7 @@ blocco di Erevos: con una password, appena l’hai inserita.
   messaggio, e un tocco la cambia. **Invia** invia il testo lì, come fa quella chat; file, messaggi vocali e risposte
   li invii in ogni chat, che si apre con un tocco su un messaggio. Se da qui non parte, si apre la sua chat con le tue
   parole. Una chat bloccata con un PIN proprio resta una riga a sé e fuori dalla vista unica, e le chat di un posto
-  nascosto non vengono mai unite.
+  nascosto non vengono mai unite.{+ Anche le chat di Telegram, Signal, Session e Messenger appaiono lì; prima che un testo parta su una di esse senza Tor, ti viene detto una volta, come in quella chat, che può mostrare il tuo indirizzo internet.}
 - **Nuovo contatto** e **Modifica:** nome e cognome, azienda e qualifica, tutti i numeri, le email e gli indirizzi che
   ti servono, ognuno con il suo tipo (**Cellulare**, **Casa**, **Lavoro**, **Altro**), un compleanno (giorno/mese/anno,
   o giorno/mese) e una nota. Un nuovo contatto viene salvato **Solo su questo telefono**, o in un account con cui il

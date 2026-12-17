@@ -12,6 +12,7 @@ import { ChatTorSwitch } from './account-tor';
 import { ProtectionLabel } from './protection-label';
 import { msgProtection } from '../lib/protection-plus';
 import { ipGate } from './ip-warning';
+import { msgSendGate, msgTorOn } from './msg-ip';
 import { ChatScreen } from './chat-look';
 import { DayMark, InThread } from './chat-thread-lines';
 import { threadOn } from './thread-row';
@@ -36,17 +37,17 @@ import { beforePanel, usePanelBack } from './panel-close';
 import { CloseIcon, MoreIcon, OptionsIcon, PlusIcon } from './icons';
 import { PhoneSign, ShortcutTile, VideoSign } from './shortcut-tile';
 import { ClearWhoLine } from './clear-plus';
-import { ask, confirm } from '../lib/alert';
+import { ask } from '../lib/alert';
 import { CAN_COPY, copyText } from '../lib/clipboard';
 import { t } from '../lib/i18n';
 import { wordsToSend } from '../lib/link-clean';
+import { useSharedWords } from '../lib/shared-here';
 import { askAroundVpn } from '../lib/call-around-vpn';
 import { callsOffNote } from '../lib/modes';
 import { RECONNECTING, SERVICE_NAMES, markOf, marksText, type MsgMessage, type MsgService } from '../lib/messenger';
 import { msgHistory } from '../lib/chat-history-plus';
 import { exportNetworkChat } from '../lib/network-export';
-import { accountThroughTor } from '../lib/account-tor';
-import { messengerMediaThroughTor, messengerNow, msgTorNow, msgDelete, msgNotifyOf, msgOpenChat, msgReact, msgReadChat, msgSetNotify, msgSend, msgSendFile, onMessengerChange, msgChatTor, msgSetChatTor, msgTryAgain, signalAroundVpn, signalCallStart, signalCallsNone, signalNewOf, signalNewSeen } from '../lib/messenger-store';
+import { messengerMediaThroughTor, messengerNow, msgDelete, msgNotifyOf, msgOpenChat, msgReact, msgReadChat, msgSetNotify, msgSend, msgSendFile, onMessengerChange, msgChatTor, msgSetChatTor, msgTryAgain, signalAroundVpn, signalCallStart, signalCallsNone, signalNewOf, signalNewSeen } from '../lib/messenger-store';
 import { callPermissions } from '../lib/call-permissions';
 import { SignalVideoView } from '../modules/erevos-messenger';
 import { mimeOfName } from '../lib/matrix-media';
@@ -157,7 +158,9 @@ function MsgChat({ service }: { service: MsgService }) {
     atOf: sentAt,
     unread: chat?.unread ? theirsAtEnd(messages) : 0,
   });
-  const [draft, setDraft] = useState('');
+  // What the one view of a person handed this chat (app/person-chat.tsx): its words in the message field.
+  const handed = useSharedWords(key ? `${service}:${key}` : null);
+  const [draft, setDraft] = useState(handed);
   const [replyId, setReplyId] = useState<string | null>(null);
   const [menuFor, setMenuFor] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -178,25 +181,9 @@ function MsgChat({ service }: { service: MsgService }) {
   const photos = usePhotoQuality();
   const voice = useVoiceCapture({ send: (audio) => sendVoice(audio), say: setNote });
 
-  // «Through Tor» for this chat, which puts the whole account through Tor (one connection for all
-  // its chats). For Messenger, first said that Meta may ask to confirm, or lock for a while, an
-  // account that comes through Tor; stopped there, nothing changes and nothing goes.
-  const chatTorOn = async () => {
-    if (
-      service === 'messenger' &&
-      !msgChatTor(service, key) &&
-      !(await confirm(t('Account through Tor'), t('The whole Messenger account then goes through Tor, not only this chat. Meta may ask to confirm, or lock for a while, an account that comes through Tor.')))
-    )
-      throw new Error(t('Not through Tor.'));
-    await msgSetChatTor(service, key, true);
-  };
-
-  // Before what this chat sends goes without Tor: said once (lib/ip-warning.ts), with the account
-  // through Tor (this chat's «Through Tor») as the way not to show the address.
-  const sendGate = () =>
-    accountThroughTor(msgTorNow(service), true)
-      ? Promise.resolve(true)
-      : ipGate({ network: SERVICE_NAMES[service], act: 'send', of: `${service}:${key}`, own: true }, { label: t('Account through Tor'), run: chatTorOn });
+  // «Through Tor» for this chat, and the warning before what it sends goes without Tor (components/msg-ip.ts).
+  const chatTorOn = () => msgTorOn(service, key);
+  const sendGate = () => msgSendGate(service, key);
 
   /** Calls this chat's person on Signal, once the microphone (and the camera, for video) is allowed. */
   function startCall(video: boolean) {

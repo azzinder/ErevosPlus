@@ -3680,7 +3680,7 @@ upišete.
   posljednje poruke, a dodir na nju je mijenja. **Pošalji** šalje tekst tamo, kao što taj razgovor šalje; datoteke,
   glasovne poruke i odgovore šalješ u svakom razgovoru, koji se otvara dodirom na poruku. Ako ne može otići odavde,
   otvara se njen razgovor s tvojim riječima. Razgovor zaključan vlastitim PIN-om ostaje svoj red i izvan jednog
-  prikaza, a razgovori skrivenog mjesta nikad se ne spajaju.
+  prikaza, a razgovori skrivenog mjesta nikad se ne spajaju.{+ Tu se vide i razgovori na Telegramu, Signalu, Sessionu i Messengeru; prije nego što tekst ode na jednom od njih bez Tora, jednom ti se kaže, kao u tom razgovoru, da može pokazati tvoju internet adresu.}
 - **Novi kontakt** i **Uredi:** ime i prezime, firma i radno mjesto, onoliko brojeva, e-mail adresa i adresa koliko
   vam treba, svaki sa svojom vrstom (**Mobilni**, **Kuća**, **Posao**, **Ostalo**), rođendan (dan/mjesec/godina, ili
   dan/mjesec) i bilješka. Novi kontakt čuva se **Samo na ovom telefonu** ili na nalogu s kojim telefon sinhronizuje
