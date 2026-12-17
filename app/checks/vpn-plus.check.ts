@@ -198,11 +198,11 @@ test('the DNS road that opened by itself: Telegram, Signal, Session and Messenge
   }
   // The engines' stores stay plain: neither the door nor the stores bring in the question.
   for (const f of ['lib/account-door.ts', 'lib/messenger-store.ts', 'lib/telegram-store.ts']) assert.doesNotMatch(read(f), /from '\.\/call-around-(vpn|road)'/, f);
-  // The guide says so, for Erevos+ alone, after the road's own words in every language.
+  // The guide says so, for Erevos+ alone, after the road's own words in every language (which may end on the next line).
   for (const lang of ['en', ...LANGS]) {
     const guide = read(`guide/${lang}.ts`);
     const vpn = guide.slice(guide.indexOf('{#vpn}'), guide.indexOf('{#tor}'));
-    assert.match(vpn, /\*\*[^\n{}*]*\{\+ [^{}]{0,20}Telegram, [^{}]{0,10}Signal, [^{}]{0,10}Session [^{}]{0,10}Messenger[^{}]{20,140}\}\n- /, lang);
+    assert.match(vpn, /\*\*[^{}*]{0,40}\{\+ [^{}]{0,20}Telegram, [^{}]{0,10}Signal, [^{}]{0,10}Session [^{}]{0,10}Messenger[^{}]{20,140}\}\n- /, lang);
   }
 });
 
