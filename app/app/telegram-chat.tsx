@@ -43,6 +43,7 @@ import { plural, t } from '../lib/i18n';
 import { askAroundVpn } from '../lib/call-around-vpn';
 import { callsAroundVpn, callsNone, callsOffNote } from '../lib/modes';
 import { laterLabel } from '../lib/later';
+import { wordsToSend } from '../lib/link-clean';
 import { LaterPicker } from '../components/later-picker';
 import { DayCalendar } from '../components/chat-media';
 import { telegramCallGate, telegramSendGate } from '../components/telegram-ip';
@@ -532,7 +533,8 @@ function TelegramChat() {
   const channel = chat.type === 'channel';
 
   function submit() {
-    const text = draft.trim();
+    // Typed words go without the tracking in their links (lib/link-clean.ts) while that is on, as in every chat.
+    const text = wordsToSend(draft.trim());
     if (!text) return;
     setDraft('');
     setNote('');
@@ -606,7 +608,7 @@ function TelegramChat() {
       if (!(await telegramSendGate(chatId, where))) return;
       const picked = how === 'file' ? await telegramPickFile() : await telegramPickPhoto(how);
       if (!picked) return;
-      const caption = draft.trim();
+      const caption = wordsToSend(draft.trim());
       setDraft('');
       const to = answered?.id;
       setReplyId(null);
@@ -764,7 +766,7 @@ function TelegramChat() {
   // Text sent for later: Telegram keeps it and sends it then, so it goes with this phone off too.
   async function sendLater(at: number) {
     setChoosingLater(false);
-    const text = draft.trim();
+    const text = wordsToSend(draft.trim());
     if (!text) return;
     if (!(await telegramSendGate(chatId, where))) return;
     const to = answered?.id;

@@ -20,6 +20,7 @@ import { Button, Input, Page, Row, Text, TextButton } from '../components/ui';
 import { ask } from '../lib/alert';
 import { CAN_COPY, copyText } from '../lib/clipboard';
 import { t } from '../lib/i18n';
+import { wordsToSend } from '../lib/link-clean';
 import { useNetworkWhere, whereParams } from '../lib/network-place';
 import { openTelegramLink } from '../components/telegram-link-open';
 import { telegramSendGate } from '../components/telegram-ip';
@@ -165,7 +166,8 @@ export default function TelegramThreadScreen() {
   const menuable = (m: TgMessage) => m.sending !== 'pending' && m.kind !== 'service';
 
   function send() {
-    const text = draft.trim();
+    // Typed words go without the tracking in their links (lib/link-clean.ts) while that is on, as in every chat.
+    const text = wordsToSend(draft.trim());
     if (!text || !thread) return;
     setDraft('');
     setNote('');
@@ -191,7 +193,7 @@ export default function TelegramThreadScreen() {
       if (!(await telegramSendGate(thread.chatId, where))) return;
       const picked = how === 'file' ? await telegramPickFile() : await telegramPickPhoto(how);
       if (!picked) return;
-      const caption = draft.trim();
+      const caption = wordsToSend(draft.trim());
       setDraft('');
       const to = answered?.id;
       setReplyId(null);

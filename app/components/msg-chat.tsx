@@ -39,6 +39,7 @@ import { ClearWhoLine } from './clear-plus';
 import { ask, confirm } from '../lib/alert';
 import { CAN_COPY, copyText } from '../lib/clipboard';
 import { t } from '../lib/i18n';
+import { wordsToSend } from '../lib/link-clean';
 import { askAroundVpn } from '../lib/call-around-vpn';
 import { callsOffNote } from '../lib/modes';
 import { RECONNECTING, SERVICE_NAMES, markOf, marksText, type MsgMessage, type MsgService } from '../lib/messenger';
@@ -215,7 +216,8 @@ function MsgChat({ service }: { service: MsgService }) {
   const menuMessage = menuFor ? messages.find((m) => m.id === menuFor) : undefined;
 
   async function send() {
-    const text = draft.trim();
+    // Typed words go without the tracking in their links (lib/link-clean.ts) while that is on, as in every chat.
+    const text = wordsToSend(draft.trim());
     if (!text || busy) return;
     setBusy(true);
     setNote('');
