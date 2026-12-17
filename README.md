@@ -60,7 +60,7 @@ the move, the other brings it in at its first start ([Moving between them](docs/
 
 | | |
 |---|---|
-| **Erevos, all of it** | A private digital safe and a private way to talk: post-quantum chats, calls and small groups with no phone number, email or account, contacts added by touching two phones (NFC), SPEED, ANONYMOUS or INVISIBLE, a VPN for Erevos alone that carries the other networks and Signal's calls too, nearby with no internet and over LoRa radios, outings with offline maps, hidden spaces, a panic button, your own server with a post-quantum connection, the encrypted Collection with its camera (Night, Macro, Ultra HDR, RAW, Pro) and Cards, notes with lists, a PIN of their own, drawings and Joplin, your own Immich, My devices, ready-made looks and Easy-read view, and the phone, SMS and contacts apps. |
+| **Erevos, all of it** | A private digital safe and a private way to talk: post-quantum chats, calls and small groups with no phone number, email or account, contacts added by touching two phones (NFC), SPEED, ANONYMOUS or INVISIBLE, a VPN for Erevos alone that carries the other networks and Signal's calls too, nearby with no internet, over LoRa radios and by a road inside DNS, messages on paper as QR codes, outings with offline maps, hidden spaces, a panic button, SOS to the contacts you chose and a person-in-danger switch, your own server with a post-quantum connection, the encrypted Collection with its camera (Night, Macro, Ultra HDR, RAW, Pro), played on a TV of the same Wi-Fi with no Google, and Cards, notes with lists, a PIN of their own, drawings and Joplin, your own Immich, My devices, ready-made looks and Easy-read view, and the phone, SMS and contacts apps. |
 | **Telegram** | Your own account, through TDLib, Telegram's own library. |
 | **Messenger** | Your Facebook Messenger chats. |
 | **Signal** | Your Signal account, linked to your phone's Signal or registered in Erevos+, with calls. |
@@ -116,7 +116,7 @@ its files.
 
 Erevos+ has every feature of Erevos, plus the other networks (Erevos+ is not yet on macOS and Sailfish OS). Open a group to see it line by line, beside Erevos and Erevos Lite.
 
-Of 192 features: Erevos Lite 141, Erevos 176, Erevos+ 190.
+Of 203 features: Erevos Lite 151, Erevos 187, Erevos+ 201.
 
 <details><summary><b>Getting started and contacts</b></summary>
 
@@ -137,6 +137,7 @@ Of 192 features: Erevos Lite 141, Erevos 176, Erevos+ 190.
 | Introduce two contacts to each other | ✓ | ✓ | ✓ |
 | The name others see, per space | ✓ | ✓ | ✓ |
 | Touch two phones to add each other, verified at once (NFC) <sub>Android; a QR code on iPhone and computers</sub> | ✓ | ✓ | ✓ |
+| QR codes read live by Erevos's own scanner, also from a Quick Settings tile <sub>Android: a Wi-Fi, a place or an event in a code does what it says; a code shown lights the screen up to 3 minutes</sub> | ✓ | ✓ | ✓ |
 | A green shield only for contacts verified in person | ✓ | ✓ | ✓ |
 
 </details>
@@ -167,15 +168,18 @@ Of 192 features: Erevos Lite 141, Erevos 176, Erevos+ 190.
 | 576 stickers, and your own from photos | ✓ | ✓ | ✓ |
 | Hidden photo, view-once photo and camera | ✓ | ✓ | ✓ |
 | Voice changer for voice messages | ✓ | ✓ | ✓ |
+| Voice messages heard once <sub>Deleted from their phone as they end</sub> | ✓ | ✓ | ✓ |
+| A message on paper: 1 to 4 QR codes, end-to-end encrypted, carried by hand <sub>Only their Erevos opens it; not from hidden chats</sub> | ✓ | ✓ | ✓ |
 | Voice messages in words, speak to write, translation, all on the phone <sub>No internet needed</sub> | ✓ | ✓ | ✓ |
 | Location once and contact card | ✓ | ✓ | ✓ |
 | Payment request from Fasouli, with «Paid» <sub>In Lite it shows as words only</sub> |  | ✓ | ✓ |
 | Link previews, off unless you open them | ✓ | ✓ | ✓ |
+| Tracking taken out of links (utm, fbclid and the like) before they open or go <sub>On unless you turn it off; SMS and the other networks too</sub> | ✓ | ✓ | ✓ |
 | Photos without place, time and phone, in three qualities | ✓ | ✓ | ✓ |
 | Block screenshots per chat | ✓ | ✓ | ✓ |
 | Notifications of its own for each chat <sub>Mute, sound, ringtone</sub> | ✓ | ✓ | ✓ |
 | Chat with myself: notes with folders and reminders, changed, found anywhere, kept from a share | ✓ | ✓ | ✓ |
-| Notes as lists to tick and with headings, a PIN of their own, earlier versions <sub>Changed on two devices, joined line by line</sub> | ✓ | ✓ | ✓ |
+| Notes as lists to tick and with headings, a PIN of their own, earlier versions <sub>Changed on two devices, joined line by line or compared side by side</sub> | ✓ | ✓ | ✓ |
 | Drawings and handwriting as notes, with a finger or a pen | ✓ | ✓ | ✓ |
 | Notes to and from Joplin and Markdown (.jex, .md, .zip) <sub>No network; what is saved out is not encrypted</sub> | ✓ | ✓ | ✓ |
 | Reminders from outside: any message, a calendar file (.ics), words shared from another app <sub>And a reminder sent to a contact as a calendar file</sub> | ✓ | ✓ | ✓ |
@@ -212,6 +216,7 @@ Of 192 features: Erevos Lite 141, Erevos 176, Erevos+ 190.
 | Group calls: voice up to 8, video up to 4 | ✓ | ✓ | ✓ |
 | Walkie-talkie inside the chat <sub>Bluetooth too</sub> | ✓ | ✓ | ✓ |
 | Answer with voice or video, add video, speaker or Bluetooth | ✓ | ✓ | ✓ |
+| The other side is told when a call's screen is recorded <sub>Android 15 and later; groups too</sub> | ✓ | ✓ | ✓ |
 | Calls with no server in between <sub>Direct, signalled through Nostr</sub> | ✓ | ✓ | ✓ |
 | SPEED calls through the call server | ✓ | ✓ | ✓ |
 | Calls with no internet on the same Wi-Fi or hotspot | ✓ | ✓ | ✓ |
@@ -227,6 +232,7 @@ Of 192 features: Erevos Lite 141, Erevos 176, Erevos+ 190.
 |---|:-:|:-:|:-:|
 | Through a server that reads nothing <sub>The connection to it post-quantum: LPHL's servers already, your own once updated</sub> | ✓ | ✓ | ✓ |
 | Through Nostr, as a backup way or with no server at all | ✓ | ✓ | ✓ |
+| A road inside DNS, through a Soar server, where only name lookups get out <sub>On a phone; slow, for messages</sub> | ✓ | ✓ | ✓ |
 | Nearby: Bluetooth, Wi-Fi Aware, Wi-Fi Direct, same Wi-Fi | ✓ | ✓ | ✓ |
 | Other Erevos phones carry the message, encrypted | ✓ | ✓ | ✓ |
 | A nearby phone with internet fetches your messages <sub>It asks first</sub> | ✓ | ✓ | ✓ |
@@ -261,12 +267,16 @@ Of 192 features: Erevos Lite 141, Erevos 176, Erevos+ 190.
 |---|:-:|:-:|:-:|
 | Password, and fingerprint or face at once | ✓ | ✓ | ✓ |
 | A second password that opens a second, separate space | ✓ | ✓ | ✓ |
+| A guide to make the second space look used | ✓ | ✓ | ✓ |
 | Hidden chats: 4 hidden places, opened with a PIN in search | ✓ | ✓ | ✓ |
 | Hidden chats call and say «typing…» straight from phone to phone in SPEED | ✓ | ✓ | ✓ |
 | Lock a chat or group with a PIN | ✓ | ✓ | ✓ |
 | Screenshots: Off, With a password lock or Always | ✓ | ✓ | ✓ |
 | Locked, yet receiving | ✓ | ✓ | ✓ |
 | Panic button, panic password, panic apps such as Ripple | ✓ | ✓ | ✓ |
+| SOS: one tap, a count you can cancel, to up to 10 contacts, with where you are <sub>It rings as an alarm on their phone</sub> | ✓ | ✓ | ✓ |
+| Person-in-danger switch: your words go by themselves if Erevos is not opened for a time you choose <sub>Held by the server; can wipe the phone too, if you choose</sub> | ✓ | ✓ | ✓ |
+| Panic deletes chosen chats on their phones too, and the panic password sends your SOS first | ✓ | ✓ | ✓ |
 | A calculator in place of the icon | ✓ | ✓ | ✓ |
 | A wait that grows after 5 wrong passwords | ✓ | ✓ | ✓ |
 | With Erevos locked: SMS only or Contacts only |  | ✓ | ✓ |
@@ -284,6 +294,7 @@ Of 192 features: Erevos Lite 141, Erevos 176, Erevos+ 190.
 | Photos, videos, music, documents up to 16 GB, each with its own key |  | ✓ | ✓ |
 | Music player with playlists, subtitles, PDF, plays with the screen off |  | ✓ | ✓ |
 | Radio and TV, through Tor too <sub>Radio Browser, iptv-org</sub> |  | ✓ | ✓ |
+| On a TV of the same Wi-Fi: photos, videos, music, radio and TV, with no Google <sub>Android, DLNA; the TV gets the file decrypted</sub> |  | ✓ | ✓ |
 | Cards: loyalty cards with barcodes, both sides of an ID card, boarding passes and tickets (.pkpass) |  | ✓ | ✓ |
 | Erevos's own camera: Night (its own where the maker gives none), Portrait, HDR, 4K, zoom 0.5× to 5× <sub>Straight into the Collection, never the gallery</sub> |  | ✓ | ✓ |
 | The photo keeps exactly what the camera showed |  | ✓ | ✓ |
@@ -386,7 +397,7 @@ Of 192 features: Erevos Lite 141, Erevos 176, Erevos+ 190.
 | A portable app on a USB stick for Windows and Linux together <sub>Locked with your own passphrase, updates itself from the stick</sub> |  | ✓ | ✓ |
 | macOS |  | ✓ |  |
 | Sailfish OS |  | ✓ |  |
-| iPhone and any browser (web app) <sub>HTTPS with a post-quantum key exchange from LPHL's server, with today's browsers</sub> |  | ✓ | ✓ |
+| iPhone and any browser (web app) <sub>HTTPS with a post-quantum key exchange from LPHL's server, with today's browsers; Check notifications on an iPhone</sub> |  | ✓ | ✓ |
 | Linked devices, up to 4 <sub>For Lite, the computer runs Erevos</sub> | ✓ | ✓ | ✓ |
 | Updates inside the app, signed only | ✓ | ✓ | ✓ |
 | 8 languages, and the guide in all of them | ✓ | ✓ | ✓ |
