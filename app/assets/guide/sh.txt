@@ -3810,6 +3810,14 @@ dolazi prije nego što se otvori bilo koji prostor, a čekanje se mjeri tamo gdj
 > Ne postoji način da se vrati zaboravljena lozinka: ne čuva se ništa što bi moglo otvoriti podatke bez nje. Samo
 > otisak prsta ili lice, dok je uključeno, i dalje otvara prvi prostor (pogledajte ispod).
 
+### Praćenje u linkovima
+
+U **Podešavanja** → **Privatnost i sigurnost** → **Praćenje u linkovima** linkovi gube, prije nego što se otvore i
+prije nego što ode poruka s njima, ono što samo bilježi gdje su kliknuti ili podijeljeni: utm_…, fbclid, gclid i
+slično, i nekoliko onih koji prate samo na nekim sajtovima (si na YouTubeu, na primjer). Stranica je ista bez njih, i
+ništa drugo u linku se ne mijenja. Uključeno je dok ga ne isključiš, za cijeli telefon; isključeno, linkovi se
+otvaraju i šalju kako su napisani.
+
 ### Snimci ekrana
 
 U **Podešavanja** → **Privatnost i sigurnost** → **Snimci ekrana** (Android) biraš kada Erevos ostaje izvan snimaka
@@ -5180,6 +5188,10 @@ to naređeno, mogao poslati izmijenjen kôd. Erevos tom kodu ne vjeruje na rije�
   preglednik ili telefon ne dopuštaju obavijesti i, nakon što ih isključite, kad vaš server još nije mogao biti
   obaviješten i možda još šalje poneku: Erevos mu to kaže čim ga može dohvatiti. Kad preglednik promijeni svoju push
   adresu, ili je push servis odbaci, Erevos sam daje vašem serveru novu kad se vrati na ekran.
+- **Provjeri obavijesti**, pored **Isključi** kad su uključene, ponovo daje tvom serveru push adresu za prostor,
+  njegove kontakte i njegove grupe, i kaže da li ovaj uređaj dozvoljava obavijesti i ima push adresu, i za koliko njih
+  ju je tvoj server preuzeo, s vremenom provjere; nikad samu adresu. Kad obavijest nije stigla, pokazuje da li nešto
+  nedostaje iPhoneu ili serveru, i popravlja šta može.
 - **Dozvole:** u Erevosu, **Postavke** → **Općenito** → **Dozvole** prikazuje šta preglednik dozvoljava Erevosu: radi
   li s početnog ekrana, obavijesti dok je zatvoren (potrebne kad ih je ovaj prostor uključio), mikrofon za pozive,
   kameru za videopozive i čuva li preglednik Erevosove podatke trajno. Bez toga Safari može obrisati podatke kad na

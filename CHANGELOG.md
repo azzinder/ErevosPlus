@@ -12,6 +12,14 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Check notifications** (web app and iPhone, Settings → Notifications → Notifications while closed): gives
+  your server the push address again for the space, its contacts and its groups, and says whether this device allows
+  notifications, has a push address, and how many your server took, never the address. Notifications also mend
+  themselves better: a contact's or group's that your server could not be given is given as Erevos shows again, a
+  network that failed is asked again at once, and the web app asks your server again as soon as it is online.
+- **Tracking in links** (Settings → Privacy and security): before a link opens, and before a message with a
+  link goes, what only tracks where it was clicked or shared (utm_…, fbclid, gclid and the like) is taken out of it.
+  The page is the same. On unless you turn it off.
 - **A message on paper in smaller codes:** the same encrypted message in 2 to 4 smaller codes with more error
   correction, which a cheap printer or a creased paper still reads; one code stays for a short message. They
   are read in any order, from one photo of them all or one after the other with the scanner. An Erevos from

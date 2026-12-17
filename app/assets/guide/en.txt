@@ -3707,6 +3707,13 @@ the wait is measured where moving the clock cannot shorten it.
 > There is no way to recover a forgotten password: nothing is stored that could open the data without it. Only a
 > fingerprint or face, while it is on, still opens the first space (see below).
 
+### Tracking in links
+
+Under **Settings** → **Privacy and security** → **Tracking in links** links lose, before they open and before a
+message with them goes, what only tracks where they were clicked or shared: utm_…, fbclid, gclid and the like, and a
+few that track only on some sites (YouTube's si, for one). The page is the same without them, and nothing else of a
+link changes. It is on unless you turn it off, for the whole phone; off, links open and go as they are written.
+
 ### Screenshots
 
 Under **Settings** → **Privacy and security** → **Screenshots** (Android) you choose when Erevos keeps out of
@@ -5015,6 +5022,10 @@ send changed code. Erevos does not take that code on trust:
   could not be told yet and may still send one: Erevos tells it as soon as it can reach it. When the browser changes
   its push address, or its push service drops it, Erevos gives your server the new one by itself as it comes back on
   the screen.
+- **Check notifications**, next to **Turn off** once they are on, gives your server the push address again for the
+  space, its contacts and its groups, and says whether this device allows notifications and has a push address, and
+  for how many of them your server took it, with when it checked; never the address itself. When a notification did
+  not come, it shows whether the iPhone or the server is missing something, and mends what it can.
 - **Permissions:** in Erevos, **Settings** → **General** → **Permissions** shows what the browser lets Erevos do:
   whether it runs from the home screen, notifications while closed (needed once this space turned them on), the
   microphone for calls, the camera for video calls, and whether the browser keeps Erevos's data for good. Without

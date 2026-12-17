@@ -4188,6 +4188,14 @@ où changer l’horloge ne peut pas la raccourcir.
 > Il n’y a aucun moyen de récupérer un mot de passe oublié : rien n’est stocké qui pourrait ouvrir les données sans lui.
 > Seule une empreinte digitale ou le visage, tant que c’est activé, ouvre encore le premier espace (voir ci-dessous).
 
+### Pistage dans les liens
+
+Dans **Réglages** → **Confidentialité et sécurité** → **Pistage dans les liens**, les liens perdent, avant de s’ouvrir
+et avant qu’un message qui les contient parte, ce qui ne fait que noter où ils ont été cliqués ou partagés : utm_…,
+fbclid, gclid et autres, et quelques-uns qui ne pistent que sur certains sites (le si de YouTube, par exemple). La
+page est la même sans eux, et rien d’autre ne change dans un lien. C’est activé tant que tu ne le désactives pas, pour
+tout le téléphone ; désactivé, les liens s’ouvrent et partent tels qu’ils sont écrits.
+
 ### Captures d’écran
 
 Dans **Réglages** → **Confidentialité et sécurité** → **Captures d’écran** (Android), tu choisis quand Erevos reste
@@ -5711,6 +5719,11 @@ reçoit l’ordre, pourrait envoyer du code modifié. Erevos ne prend pas ce cod
   quand ton serveur n’a pas encore pu être prévenu et peut encore en envoyer : Erevos le lui dit dès qu’il peut
   l’atteindre. Quand le navigateur change d’adresse push, ou que son service push la laisse tomber, Erevos donne tout
   seul la nouvelle à ton serveur quand il revient à l’écran.
+- **Vérifier les notifications**, à côté de **Désactiver** une fois qu’elles sont activées, redonne à ton serveur
+  l’adresse push pour l’espace, ses contacts et ses groupes, et dit si cet appareil autorise les notifications et a
+  une adresse push, et pour combien d’entre eux ton serveur l’a prise, avec l’heure de la vérification ; jamais
+  l’adresse elle-même. Quand une notification n’est pas venue, cela montre s’il manque quelque chose à l’iPhone ou au
+  serveur, et répare ce qui peut l’être.
 - **Autorisations :** dans Erevos, **Réglages** → **Général** → **Autorisations** montre ce que le navigateur permet à
   Erevos : s’il fonctionne depuis l’écran d’accueil, les notifications quand l’app est fermée (nécessaires une fois que
   cet espace les a activées), le micro pour les appels, l’appareil photo pour les appels vidéo, et si le navigateur

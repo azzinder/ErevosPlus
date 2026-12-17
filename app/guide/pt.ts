@@ -3979,6 +3979,14 @@ de qualquer espaço abrir, e a espera é medida onde mexer no relógio não pode
 > Não há como recuperar uma senha esquecida: nada é guardado que possa abrir os dados sem ela. Só uma impressão
 > digital ou rosto, enquanto estiver ativada, ainda abre o primeiro espaço (veja abaixo).
 
+### Rastreamento nos links
+
+Em **Ajustes** → **Privacidade e segurança** → **Rastreamento nos links** os links perdem, antes de abrir e antes de
+uma mensagem com eles ser enviada, o que só registra onde foram tocados ou compartilhados: utm_…, fbclid, gclid e
+parecidos, e alguns que rastreiam só em certos sites (o si do YouTube, por exemplo). A página é a mesma sem eles, e
+nada mais de um link muda. Fica ligado a menos que você desligue, para o telefone inteiro; desligado, os links abrem e
+são enviados como foram escritos.
+
 ### Capturas de tela
 
 Em **Ajustes** → **Privacidade e segurança** → **Capturas de tela** (Android) você escolhe quando o Erevos fica fora
@@ -5397,6 +5405,10 @@ isso, poderia enviar código alterado. O Erevos não aceita esse código de conf
   desativá-las, quando o seu servidor ainda não pôde ser avisado e pode ainda enviar uma: o Erevos avisa o servidor assim que
   conseguir alcançá-lo. Quando o navegador muda o endereço de push dele, ou o serviço de push o descarta, o Erevos
   entrega ao seu servidor o novo por conta própria quando volta à tela.
+- **Verificar notificações**, ao lado de **Desativar** quando estão ativadas, dá de novo ao seu servidor o endereço
+  push para o espaço, seus contatos e seus grupos, e diz se este dispositivo permite notificações e tem endereço push,
+  e para quantos deles seu servidor o recebeu, com a hora da verificação; nunca o endereço em si. Quando uma
+  notificação não veio, mostra se falta algo no iPhone ou no servidor, e corrige o que puder.
 - **Permissões:** no Erevos, **Configurações** → **Geral** → **Permissões** mostra o que o navegador deixa o Erevos
   fazer: se ele roda pela tela de início, as notificações com o app fechado (necessárias assim que este espaço as
   ativou), o microfone para as chamadas, a câmera para as videochamadas, e se o navegador guarda os dados do Erevos de
