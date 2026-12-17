@@ -4,7 +4,7 @@
 
 import { joined, parted } from './person-links';
 import { deletePhoto, savePhoto, type PhotoRef } from '../lock/avatar-photos';
-import { loadContactsData, MAX_LINKS, MAX_SEALED, saveContactsData, type ContactsData, type SealedContact } from '../lock/contacts-data';
+import { loadContactsData, MAX_LINKS, MAX_SEALED, saveContactsData, type ContactsData, type OtherLink, type SealedContact } from '../lock/contacts-data';
 import { currentSpace } from '../lock/keys';
 import { hiddenHolder, type Holder } from '../lock/sealed-file';
 import { cleanFields, cleanNumber, fieldsName, type Entry, type Fields } from './contacts';
@@ -159,12 +159,29 @@ export async function linkedContact(place: Place, identity: string): Promise<{ p
 
 /** Joins, by hand, the chat `other` to the chat or card `keys` (#141, lib/person-links.ts joined). */
 export async function joinPerson(place: Place, keys: readonly string[], other: string): Promise<void> {
-  await changePlace(place, (data) => ({ ...data, others: joined(data.others, keys, other).slice(-MAX_LINKS) }));
+  // Joined by hand, what was kept apart of it is not any longer (#248).
+  await changePlace(place, (data) => ({
+    ...data,
+    others: joined(data.others, keys, other).slice(-MAX_LINKS),
+    apart: data.apart.filter((a) => !((keys.includes(a.owner) || a.owner === other) && (keys.includes(a.row) || a.row === other))),
+  }));
 }
 
 /** Parts the chat `key` from the person of `keys` (lib/person-links.ts parted). */
-export async function partPerson(place: Place, keys: readonly string[], key: string): Promise<void> {
-  await changePlace(place, (data) => ({ ...data, others: parted(data.others, keys, key).slice(-MAX_LINKS) }));
+export async function partPerson(place: Place, keys: readonly string[], key: string, shown: readonly OtherLink[] = []): Promise<void> {
+  await changePlace(place, (data) => {
+    // As the screen shows them (FABLE! f2): the joins, and a card's own SMS conversations
+    // (lib/card-sms.ts), which parting keeps apart instead of taking away.
+    const isPair = (l: OtherLink) => (/^(sealed|phone):/.test(l.owner) && l.row.startsWith('sms:')) || (/^(sealed|phone):/.test(l.row) && l.owner.startsWith('sms:'));
+    const has = (list: readonly OtherLink[], l: OtherLink) => list.some((o) => o.owner === l.owner && o.row === l.row);
+    const own = shown.filter((l) => isPair(l) && !has(data.others, l));
+    const left = parted([...data.others, ...own], keys, key);
+    return {
+      ...data,
+      others: data.others.filter((l) => has(left, l)).slice(-MAX_LINKS),
+      apart: [...data.apart, ...own.filter((l) => !has(left, l) && !has(data.apart, l))].slice(-MAX_LINKS),
+    };
+  });
 }
 
 /** Makes a sealed contact the Erevos contact `identity`, or no Erevos contact with ''. */

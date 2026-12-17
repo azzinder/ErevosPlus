@@ -165,7 +165,9 @@ test('Erevos+ adds its networks to the view, gated as their chats, and their cha
   // Messenger in its case: its rows stay their own, never folded into a person's row, as the view has none of them.
   const home = read('app/index.tsx');
   assert.match(home, /if \(msgCaseOnly\(service\)\) inCase = \[\.\.\.inCase, \.\.\.its\.filter\(\(row\) => row\.unread > 0\)\];\n\s+else all = mergeRows\(all, its\);/);
-  assert.ok(home.indexOf('all = personRows(all, personLinks);') < home.indexOf('if (inCase.length) all = mergeRows(all, inCase);'));
+  // Joined (by hand and a card's own SMS, #248) before the case's rows come in, never with them.
+  const joins = home.indexOf('if (links.length) all = personRows(all, links);');
+  assert.ok(joins > 0 && joins < home.indexOf('if (inCase.length) all = mergeRows(all, inCase);'));
   // The same warning as in the chat itself.
   assert.match(read('components/msg-chat.tsx'), /const sendGate = \(\) => msgSendGate\(service, key\);/);
   assert.match(read('components/msg-ip.ts'), /ipGate\(\{ network: SERVICE_NAMES\[service\], act: 'send', of: `\$\{service\}:\$\{key\}`, own: true \}, \{ label: t\('Account through Tor'\), run: \(\) => msgTorOn\(service, key\) \}\)/);

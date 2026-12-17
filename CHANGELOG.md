@@ -32,6 +32,9 @@ and 0.1.15 never came out.
   chat and opens at the newest message. An **SMS** conversation with one number now joins too, so any chats of
   one person join in any combination: Erevos, SMS, Matrix, XMPP, Nostr (and the networks of Erevos+). A text to
   their SMS opens their SMS chat with your words, to send there.
+- **A contact card's SMS is its own** (#248): an SMS conversation with one of a card's own numbers joins with the
+  card by itself, so it is one with every chat joined to the card; **Not them** keeps it apart. A join of an SMS
+  conversation whose number the phone keeps with spaces is kept too: it was lost before.
 - **Check notifications** (web app and iPhone, Settings → Notifications → Notifications while closed): gives
   your server the push address again for the space, its contacts and its groups, and says whether this device allows
   notifications, has a push address, and how many your server took, never the address. Notifications also mend
@@ -467,6 +470,14 @@ and 0.1.15 never came out.
   that look ends.
 
 ### Under the hood
+
+- **The LPHL Panel's slower checks keep renewing**: the certificate, backup and update checks are renewed in the
+  background after an answer; a caller that ends by killing all it started could take that renewal with it, so
+  they stayed old for good. As root the renewal now runs as its own short systemd unit (`deploy/relay/erevos-status`).
+
+- **The LPHL Panel sees a post-quantum server built anywhere**: it looked for the subprotocol's name in the
+  relay's program, which a compiler may fold into code (as on Arch); it now also looks for the channel's salt, so
+  such a server is no longer shown as not post-quantum (`deploy/relay/erevos-status`, `deploy/relay/erevos-panel`).
 
 - **The LPHL Panel runs the server's proxy too**: where a server has one, the Panel shows whether it runs and
   how many users it has, adds a user (whose link and QR code it shows this once), removes one and restarts it;

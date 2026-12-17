@@ -266,7 +266,25 @@ refresh_later() {
     l=$cache/refreshing
     if [ -d "$l" ] && [ $((now - $(stat -c %Y "$l"))) -gt 300 ]; then rmdir "$l" 2>/dev/null || true; fi
     mkdir "$l" 2>/dev/null || return 0
-    setsid "$0" --refresh </dev/null >/dev/null 2>&1 &
+    spawn_refresh
+}
+# The renewal must outlive the call that asked for it. A caller that ends
+# by killing all it started (an ssh session or a service with
+# KillMode=control-group, a timeout on the whole group) would take a plain
+# background child with it, and the cache would stay old for good. As root
+# it therefore runs as its own short systemd unit, with the same settings;
+# only without systemd-run, or not as root, it is a detached child.
+spawn_refresh() {
+    self=$(readlink -f "$0" 2>/dev/null) || self=$0
+    if [ "$(id -u)" = 0 ] && command -v systemd-run >/dev/null 2>&1; then
+        set --
+        for v in $(env | sed -n 's/^\(EREVOS_STATUS_[A-Z_]*\)=.*/\1/p'); do
+            eval "set -- \"\$@\" \"--setenv=$v=\${$v}\""
+        done
+        systemd-run --quiet --no-block --collect --unit="erevos-status-refresh-$now-$$" \
+            -p RuntimeMaxSec=900 "$@" "$self" --refresh </dev/null >/dev/null 2>&1 && return 0
+    fi
+    setsid "$self" --refresh </dev/null >/dev/null 2>&1 &
 }
 
 
@@ -436,12 +454,13 @@ phones_part() {
 }
 
 # Post-quantum: whether the relay's program speaks it (it names the
-# erevos-channel-pq subprotocol) and whether its ML-KEM seed, relay.key.pq,
+# erevos-channel-pq subprotocol, or the salt "erevos relay channel pq v1",
+# since a compiler may fold the name into code) and whether its ML-KEM seed, relay.key.pq,
 # is there. Never the seed itself.
 pq_part() {
     prog=null
     if [ -r "$relay_bin" ]; then
-        if grep -aqF erevos-channel-pq "$relay_bin"; then prog=true; else prog=false; fi
+        if grep -aqF -e erevos-channel-pq -e "erevos relay channel pq v1" "$relay_bin"; then prog=true; else prog=false; fi
     fi
     key=false; [ -s "$state_dir/relay.key.pq" ] && key=true
     printf '{"program":%s,"key":%s}' "$prog" "$key"

@@ -95,7 +95,7 @@ test("joining a chat already in another person, then undoing it, gives back both
   // The chooser says what comes along, and the page has something to say with nothing to join.
   const view = read('../components/other-networks.tsx');
   assert.match(view, /t\('Comes with: \{names\}'/);
-  assert.match(view, /partPerson\(spacePlace\(\), keys, key\)/);
+  assert.match(view, /partPerson\(spacePlace\(\), keys, key, others \?\? \[\]\)/);
   assert.match(view, /return alone;/);
   assert.match(read('../app/person.tsx'), /alone=\{/);
 });
@@ -104,6 +104,9 @@ test('the kept joins are read strictly, any network', () => {
   for (const key of ['sealed:a1b2c3d4', 'phone:L', `erevos:${E}`, 'xmpp:a@b', 'telegram:123', 'messenger:9']) assert.ok(isOwner(key), key);
   for (const key of ['', 'other', 'xmpp:', 'xmpp:a b', 'group:x', 'sealed:x', 5]) assert.ok(!isOwner(key), String(key));
   assert.ok(isOtherRow('session:05ab') && !isOtherRow('phone:L'));
+  // An SMS conversation's number as the phone keeps it, with spaces (#248, his 152: a join of one was lost).
+  assert.ok(isOwner('sms:+30 698 123 4567') && isOwner('sms:+306981234567'));
+  assert.ok(!isOwner('sms: +30') && !isOwner('sms:a\nb'));
 });
 
 test("an edition's own networks add their chats; the card and the hold menu show them", () => {
