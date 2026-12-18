@@ -18,6 +18,8 @@ and 0.1.15 never came out.
 - **Where you talk, on a contact**: its Erevos chat and its number's SMS first, then the chats joined to it, each
   with its word and **Message**; **Mute chat** at the top. Message no longer picks SMS over a chat whose network is
   not read yet.
+- **A contact in parts**: **✎ Edit** beside the star, then **Details**, **Notifications and look**, **Keeping and
+  moving** and **Dangerous**, each under its own heading.
 - **Telegram, Signal, Session and Messenger say it too** (Erevos+): on a contact's card, a Telegram secret chat, a
   Signal and a Session chat say **Encrypted**; any other Telegram chat says **Telegram sees them**, one with ErevosGram
   encryption too, as Telegram can still read its photos and files; a Messenger chat says **Meta's encryption**, or
