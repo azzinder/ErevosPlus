@@ -50,7 +50,7 @@ import { after, afterEach, test } from 'node:test';
 
 import { Call, currentCall } from '../lib/call';
 import type { CallSignal } from '../lib/call-signal';
-import { acceptConversation, accountBundle, accountIdentity, accountSign, newAccount, open as openIn, seal as sealIn, setCore, startConversation, type Core } from '../lib/core';
+import { acceptConversation, accountBundle, accountIdentity, accountSign, isSealedState, newAccount, open as openIn, seal as sealIn, setCore, startConversation, type Core } from '../lib/core';
 import { fromBase64, randomBytes, utf8Decode, utf8Encode } from '../lib/crypto';
 import { bytesSource, dropFile, FileGoneError, keepFile, offerRef, readFile, sendFile, takeFile, watchTakenFiles, type FileOffer } from '../lib/attachments';
 import { addToCollection, deleteItems, loadCollection, setCollectionOption } from '../lock/collection-data';
@@ -128,6 +128,7 @@ import { fakeRtc } from './fake-rtc';
 import { blobs, files } from './files-memory';
 import { store as secureStore } from './secure-memory';
 import { ready as relayReady, relayNote, startRelay } from './real-relay';
+import { vaultAccountKeys } from '../lib/account-keys';
 
 const built = new URL('./.core/erevos_ffi.js', import.meta.url);
 const coreReady = existsSync(built);
@@ -303,9 +304,11 @@ async function setup() {
     const ids = await createQueue(relay);
     return { recipientHex: toHex(ids.recipientId), senderHex: toHex(ids.senderId) };
   };
-  // With `restored`, its chat's keys and contacts as a backup put them back (lock/e2e-data.ts), without links.
-  const phone = async (space: number, linking = true, restored?: E2EData): Promise<Phone> => {
-    const key = randomBytes(32);
+  // With `restored`, its chat's keys and contacts as a backup put them back (lock/e2e-data.ts), without links,
+  // with the key of the space it was made in, as a backup puts the spaces' keys back too (lock/backup.ts):
+  // the account and conversations kept sealed by the core's vault open only with it (docs/vault.md).
+  const phone = async (space: number, linking = true, restored?: E2EData, restoredKey?: Uint8Array): Promise<Phone> => {
+    const key = restoredKey?.slice() ?? randomBytes(32);
     const own = await queue();
     await saveSpaceData(space, key, { ...EMPTY_SPACE, url, ownQueue: own });
     if (restored) await saveE2EData('space', space, key, restored);
@@ -1981,7 +1984,7 @@ test('each linked device has an endpoint of its own, named in a list the phone s
   );
 
   // The computer's backup put back on another: no link, so its endpoint goes as it opens.
-  const dellCopy = await phone(5, true, await loadE2EData('space', dell.space, dell.key));
+  const dellCopy = await phone(5, true, await loadE2EData('space', dell.space, dell.key), dell.key);
   assert.deepEqual([dellCopy.chats.e2e.endpoint(), dellCopy.chats.e2e.own(), dellCopy.links.copied()], [null, null, true]);
   const kept = await loadE2EData('space', dellCopy.space, dellCopy.key);
   assert.deepEqual(['endpoint' in kept, 'own' in kept, kept.contacts.length], [false, false, 1]);
@@ -1989,7 +1992,7 @@ test('each linked device has an endpoint of its own, named in a list the phone s
 
   // The phone's backup put back on another, where nothing is linked: it signs a later list that
   // names none of its devices, with the same endpoints filling its places.
-  const pixelCopy = await phone(6, true, await loadE2EData('space', pixel.space, pixel.key));
+  const pixelCopy = await phone(6, true, await loadE2EData('space', pixel.space, pixel.key), pixel.key);
   await pixelCopy.links.settled();
   const elsewhere = listOf(pixelCopy)!;
   assert.ok(elsewhere.n > first.n);
@@ -2281,7 +2284,7 @@ test('a linked device\'s backup put back meets no one elsewhere, and on the same
   assert.equal(lenovo.chats.history.messages().filter((m) => m.tag === tag).length, 1);
 
   // The computer's backup put back on another: no endpoint, no one to meet.
-  const dellCopy = await phone(5, true, await loadE2EData('space', dell.space, dell.key));
+  const dellCopy = await phone(5, true, await loadE2EData('space', dell.space, dell.key), dell.key);
   assert.deepEqual([dellCopy.chats.e2e.endpoint(), (await siblingsOf(dellCopy)) ?? null], [null, null]);
   dellCopy.links.close();
 
@@ -2458,7 +2461,7 @@ test('a contact on this version is given the list and writes to every endpoint: 
   // Each sealed for the relay, the places that fill the list as the computer, each with a key of its own.
   assert.ok(carol.chats.e2e.copies().filter((c) => !c.first).every((c) => isSealedPacket(fromBase64(c.p))));
   const keys = Object.values(pixel.chats.e2e.signedList()!.r!).map((r) => r.pk);
-  assert.deepEqual([keys.length, new Set(keys).size, keys.includes(dell.chats.e2e.endpointKey())], [4, 4, true]);
+  assert.deepEqual([keys.length, new Set(keys).size, keys.includes(await dell.chats.e2e.endpointKey())], [4, 4, true]);
   assert.equal(await sendCopies(carol.chats.e2e, relay), 8);
   assert.equal(carol.chats.e2e.copies().length, 0);
   const looks = carol.chats.e2e.record(account)!.endpoints!.map((w) => JSON.stringify([w.sender.length, w.relay, w.relayKey, w.conversations.length, w.first, w.seen, w.sealTo.length, w.sealsIn]));
@@ -2534,8 +2537,9 @@ test('a contact on this version is given the list and writes to every endpoint: 
   // once the phone does.
   const nina = await phone(4, false);
   const ninaId = nina.chats.e2e.identityHex();
-  const ninaSecret = fromBase64((await loadE2EData('space', nina.space, nina.key)).account);
-  const early = await startConversation(ninaSecret, fromBase64Url(dells.bundle), utf8Encode(JSON.stringify({ from: nina.queue.senderHex, text: '', dv: 0, to: account })));
+  // Her account as kept, sealed by her place's vault (docs/vault.md): it starts by its handle there.
+  const ninaKeys = vaultAccountKeys(nina.chats.e2e.vaultName(), fromBase64((await loadE2EData('space', nina.space, nina.key)).account));
+  const early = await ninaKeys.start(fromBase64Url(dells.bundle), utf8Encode(JSON.stringify({ from: nina.queue.senderHex, text: '', dv: 0, to: account })));
   assert.equal((await dell.chats.e2e.receive(early.packet)).kind, 'refused');
   dell.chats.e2e = await E2E.open('space', dell.space, dell.key);
   await reopen(dell);
@@ -2576,13 +2580,16 @@ test('a contact on this version is given the list and writes to every endpoint: 
   assert.equal(tagged(dell, off).length, 0);
   assert.deepEqual(since.filter((tag) => tagged(dell, tag).length !== 1), []);
   const secret = (await loadE2EData('space', dell.space, dell.key)).endpoint!;
+  // Its endpoint is kept sealed by the computer's vault, as the account is (docs/vault.md, step 6).
+  assert.ok(isSealedState(fromBase64(secret)));
   const captured = await dell.chats.e2e.seal(carolId, 'kept back', dell.queue.senderHex, { at: where });
   assert.equal(captured.sender, carol.queue.senderHex);
   // #228: one who holds the computer's endpoint key starts with her as it, without the signature of
   // the computer's ML-DSA key the list's half gave her: she takes no such start.
   const dellOwn = dell.chats.e2e.own()!;
   const unsignedOpening = utf8Encode(JSON.stringify({ from: dell.queue.senderHex, text: '', dv: 0, to: carolId, acct: account, ak: dellOwn.bundle, ab: dellOwn.ab, dl: { b: dellOwn.list!.b, s: dellOwn.list!.s }, ap: dellOwn.ap, fa: Date.now() }));
-  const unsigned = await startConversation(fromBase64(secret), carol.chats.e2e.bundle, unsignedOpening);
+  // The endpoint as kept, sealed by the computer's vault (docs/vault.md): it starts by its handle there.
+  const unsigned = await vaultAccountKeys(dell.chats.e2e.vaultName(), fromBase64(secret)).start(carol.chats.e2e.bundle, unsignedOpening);
   assert.deepEqual(await carol.chats.e2e.receive(unsigned.packet), { kind: 'refused', reason: 'unsigned' });
   const dellPeer = (await loadDevicesData(pixel.space, pixel.key)).devices.find((d) => d.endpoint?.id === dells.id)!;
   await pixel.links.unlink(dellPeer.id);
@@ -2608,7 +2615,7 @@ test('a contact on this version is given the list and writes to every endpoint: 
   assert.ok(carol.chats.e2e.devicesNew(account) > 0);
   assert.equal((await carol.chats.e2e.receive(captured.packet)).kind, 'refused');
   const opening = utf8Encode(JSON.stringify({ from: dell.queue.senderHex, text: '', dv: 0, acct: account, to: carolId }));
-  const forged = await startConversation(fromBase64(secret), carol.chats.e2e.bundle, opening);
+  const forged = await vaultAccountKeys(dell.chats.e2e.vaultName(), fromBase64(secret)).start(carol.chats.e2e.bundle, opening);
   assert.equal((await carol.chats.e2e.receive(forged.packet)).kind, 'refused');
   assert.equal((await loadE2EData('space', carol.space, carol.key)).unverified, undefined);
 
@@ -3709,7 +3716,7 @@ test('a device that says no key for contacts is listed as a place no device take
   await reopenWith(pixel, (data) => ({ ...data, devices: data.devices.map((d) => (d.endpoint ? { ...d, endpoint: { id: d.endpoint.id, bundle: d.endpoint.bundle } } : d)) }));
   const keyless = pixel.chats.e2e.signedList()!;
   const filled = keyless.r![dells.id];
-  assert.deepEqual([entry(keyless, dells.id)?.f, filled.relay, filled.pk === dell.chats.e2e.endpointKey(), Object.keys(keyless.q ?? {}).length], [entry(first, dells.id)?.f, url, false, 4]);
+  assert.deepEqual([entry(keyless, dells.id)?.f, filled.relay, filled.pk === (await dell.chats.e2e.endpointKey()), Object.keys(keyless.q ?? {}).length], [entry(first, dells.id)?.f, url, false, 4]);
   assert.ok((bodyOf(keyless) as Body).d.every((e) => e.f === entry(first, dells.id)?.f && keyless.r![e.i].relay === url && !!keyless.r![e.i].pk));
   assert.equal((await tell(pixel)).endpoints!.find((w) => w.id === dells.id)?.sender, filled.s);
   await sendMessage(relay, fromHex(filled.s), randomBytes(64));
@@ -3727,7 +3734,7 @@ test('a device that says no key for contacts is listed as a place no device take
   const keyed = pixel.chats.e2e.signedList()!;
   const renewed = dell.chats.e2e.endpoint()!;
   assert.notEqual(renewed.id, dells.id);
-  assert.deepEqual([entry(keyed, dells.id), entry(keyed, renewed.id)?.f, keyed.r?.[renewed.id]?.pk, keyed.real], [undefined, entry(first, dells.id)?.f, dell.chats.e2e.endpointKey(), [renewed.id]]);
+  assert.deepEqual([entry(keyed, dells.id), entry(keyed, renewed.id)?.f, keyed.r?.[renewed.id]?.pk, keyed.real], [undefined, entry(first, dells.id)?.f, await dell.chats.e2e.endpointKey(), [renewed.id]]);
   assert.ok(Object.keys(keyless.q!).filter((id) => id !== dells.id).every((id) => keyed.q?.[id] === keyless.q![id]));
   assert.equal(await writesTo(pixel, renewed.id), true);
   // Said once with its key, it is not made anew again.
@@ -3760,7 +3767,7 @@ test('a device that says no key for contacts is listed as a place no device take
   // others, so it signs a later one, which Carol takes: she writes to the computer linked since no more.
   for (const p of [pixel, dell, lenovo]) p.links.close();
   await markRestore();
-  const put = await phone(4, true, afterUnlinking);
+  const put = await phone(4, true, afterUnlinking, pixel.key);
   await put.links.settled();
   const again = put.chats.e2e.signedList()!;
   assert.ok(again.n > both.n);
@@ -3774,7 +3781,7 @@ test('a device that says no key for contacts is listed as a place no device take
   // Put back from the backup made before anything was linked: no list, until Carol says she holds
   // one, as each of her messages does. Then it signs a later one, naming no device.
   put.links.close();
-  const bare = await phone(5, true, beforeLinking);
+  const bare = await phone(5, true, beforeLinking, pixel.key);
   await bare.links.settled();
   assert.equal(bare.chats.e2e.signedList(), null);
   await write(carol, account, 'to the phone put back');
@@ -3879,7 +3886,7 @@ test('a phone put back from a backup whose clock is behind the list signed since
   const skew = realNow() - both.n + 2 * 60_000;
   Date.now = () => realNow() - skew;
   try {
-    const put = await phone(4, true, backup);
+    const put = await phone(4, true, backup, pixel.key);
     await put.links.settled();
     await until(async () => {
       await take(put);
@@ -4606,7 +4613,7 @@ test('a phone put back from a backup asks a device of the phone it was made on t
   // The phone is lost, and the backup put back on another, on the same queue as a backup puts it.
   pixel.links.close();
   await markRestore();
-  const put = await phone(4, true, backup);
+  const put = await phone(4, true, backup, pixel.key);
   await saveSpaceData(put.space, put.key, { ...EMPTY_SPACE, url, ownQueue: pixel.queue });
   put.queue = pixel.queue;
   await put.links.settled();
@@ -4684,7 +4691,7 @@ test('a phone put back from a backup asks a device of the phone it was made on t
   // that learned its new endpoint asks it with the key it had, which is gone too: neither is shown.
   put.links.close();
   await markRestore();
-  const thief = await phone(5, true, backup);
+  const thief = await phone(5, true, backup, pixel.key);
   await thief.links.settled();
   const sent = async () => (await loadDevicesData(thief.space, thief.key)).asked?.every((a) => a.outbox.length === 0) === true;
   await thief.links.askAgain(dells.id);
@@ -4717,8 +4724,8 @@ test('a phone put back from a backup asks a device of the phone it was made on t
 
 test('hidden chats put back from a backup ask their own devices to link again, from inside them: the computer\'s hidden chats link again, and the space and its devices see none of it', { skip: !coreReady || !relayReady, timeout: 150_000 }, async () => {
   const { relay, url, phone, take, linkUp } = await setup();
-  const place = async (space: number, pocket: number, restored?: E2EData, queue?: Queue): Promise<Phone> => {
-    const key = randomBytes(32);
+  const place = async (space: number, pocket: number, restored?: E2EData, queue?: Queue, restoredKey?: Uint8Array): Promise<Phone> => {
+    const key = restoredKey?.slice() ?? randomBytes(32);
     const ids = queue ? null : await createQueue(relay);
     const own: Queue = queue ?? { recipientHex: toHex(ids!.recipientId), senderHex: toHex(ids!.senderId) };
     await saveHiddenData(space, pocket, key, { ...EMPTY_SPACE, url, ownQueue: own });
@@ -4752,8 +4759,8 @@ test('hidden chats put back from a backup ask their own devices to link again, f
   // only, the space's no hidden chats' device.
   for (const p of [pixel, hiddenPixel]) p.links.close();
   await markRestore();
-  const put = await phone(4, true, spaceBackup);
-  const hiddenPut = await place(4, 1, backup, hiddenPixel.queue);
+  const put = await phone(4, true, spaceBackup, pixel.key);
+  const hiddenPut = await place(4, 1, backup, hiddenPixel.queue, hiddenPixel.key);
   await put.links.settled();
   await hiddenPut.links.settled();
   assert.deepEqual(

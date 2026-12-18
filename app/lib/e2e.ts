@@ -16,7 +16,7 @@ import { decodeCall, type CallSignal } from './call-signal';
 import { decodeGroup, encodeGroup, type GroupSignal } from './group-signal';
 import { isVoicePart, splitVoice, voiceIdOf, type VoicePart } from './voice';
 import { type Healing } from './chat-heal';
-import { accountKeys, type AccountKeys } from './account-keys';
+import { accountKeys, vaultAccountKeys, type AccountKeys } from './account-keys';
 import { entryKey, isSealedPacket, keysPacket, openPacket, packetKeys, readKeysPacket, SEALED_OVERHEAD, sealedWith, sealPacket, type PacketKeys } from './sealed-packet';
 import { bodyOf, checkedList, checkedListPq, devicesChanged, firstListIsNew, knownSince, stampKnown, checkedPass, PASS_MARGIN, readPass, verifyList, verifyListPq, verifyPass, type Body as ListBody, type DeviceList, type ListPq, type Pass } from './device-list';
 import { blankWay, copiedAs, waysFor, withEarlyFirst, withRoutes, withUnverified } from './endpoints';
@@ -1229,8 +1229,8 @@ function entryKeyOf(seed: string, identity: string): string {
   return toBase64Url(entryKey(fromBase64Url(seed), identity));
 }
 
-async function endpointOf(account: Uint8Array): Promise<Endpoint> {
-  const [identity, bundle] = await Promise.all([core.accountIdentity(account), core.accountBundle(account)]);
+async function endpointOf(keys: AccountKeys): Promise<Endpoint> {
+  const [identity, bundle] = await Promise.all([keys.identity(), keys.bundle()]);
   return { id: toHex(identity), bundle: toBase64Url(bundle) };
 }
 
@@ -1303,6 +1303,10 @@ export class E2E {
   readonly bundle: Uint8Array;
   private data: E2EData;
   private readonly keys: AccountKeys;
+  // On a linked device: its endpoint's keys (E2EData.endpoint), as the account's are kept.
+  private endpointKeys: AccountKeys | null = null;
+  // The keys this chat gives contacts for their packets, as made (ownPacketKey).
+  private readonly packetKeysMade = new Map<string, string>();
   private readonly store: (data: E2EData) => Promise<void>;
   private queue: Promise<unknown> = Promise.resolve();
   // Until when each contact said their phone is open, and when this one last said it to them.
@@ -1394,9 +1398,9 @@ export class E2E {
   // This account as a chat moved from it speaks as it, once asked for (voice).
   private voiced: Voice | null = null;
 
-  private constructor(data: E2EData, account: Uint8Array, identity: Uint8Array, bundle: Uint8Array, store: (data: E2EData) => Promise<void>, takesPart: boolean, keepFanout: (data: FanoutData) => Promise<void>) {
+  private constructor(data: E2EData, keys: AccountKeys, identity: Uint8Array, bundle: Uint8Array, store: (data: E2EData) => Promise<void>, takesPart: boolean, keepFanout: (data: FanoutData) => Promise<void>) {
     this.data = data;
-    this.keys = accountKeys(account);
+    this.keys = keys;
     this.identity = identity;
     this.bundle = bundle;
     this.store = store;
@@ -1428,15 +1432,17 @@ export class E2E {
     }
     const restore = await lastRestore();
     const account = fromBase64(data.account);
+    const accountSealed = core.isSealedState(account);
     // The vault (docs/vault.md): the conversations of this place kept in the core, sealed in what is
     // kept; those kept as bytes before are sealed in it once, here.
     const tag = vaultTag(holder, space);
-    const vaulted = await core.openVault(tag, key, [account, ...(data.endpoint ? [fromBase64(data.endpoint)] : [])]).catch((error: unknown) => {
-      // Conversations the vault sealed open in no other way: the chats do not open half working.
-      if (keepsSealed(data.contacts)) throw error;
+    // Conversations, or the account, the vault sealed open in no other way: the chats do not open half working.
+    const keeps = accountSealed || keepsSealed(data.contacts);
+    const vaulted = await core.openVault(tag, key, [...(accountSealed ? [] : [account]), ...(data.endpoint ? [fromBase64(data.endpoint)] : [])]).catch((error: unknown) => {
+      if (keeps) throw error;
       return null;
     });
-    if (!vaulted && keepsSealed(data.contacts)) throw new Error(t('This build of Erevos cannot open these chats. Update it.'));
+    if (!vaulted && keeps) throw new Error(t('This build of Erevos cannot open these chats. Update it.'));
     if (vaulted) {
       const contacts = await sealedInVault(vaulted, data.contacts);
       if (contacts) {
@@ -1444,9 +1450,26 @@ export class E2E {
         await store(data);
       }
     }
+    // The account too (docs/vault.md, step 5): kept sealed by the vault, used by its handle, its
+    // secret never in JavaScript again; one kept as bytes before is sealed once, here, and its
+    // prekeys with it.
+    const sealedAccount = vaulted ? await core.accountInVault(vaulted, account) : null;
+    if (accountSealed && !sealedAccount) throw new Error(t('This chat\'s account is kept in the Erevos core, which did not open it.'));
+    if (vaulted && sealedAccount && !accountSealed) {
+      const sealKeys = async <K extends { secret: string }>(list: K[] | undefined): Promise<K[] | undefined> => {
+        if (!list?.length) return list;
+        const sealed = await core.prekeysInVault(vaulted, sealedAccount, list.map((k) => fromBase64(k.secret)));
+        return list.map((k, i) => ({ ...k, secret: toBase64(sealed[i]) }));
+      };
+      const [prekeysSealed, inviteSealed] = [await sealKeys(data.prekeys), await sealKeys(data.inviteKeys)];
+      data = { ...data, account: toBase64(sealedAccount), ...(prekeysSealed ? { prekeys: prekeysSealed } : {}), ...(inviteSealed ? { inviteKeys: inviteSealed } : {}) };
+      await store(data);
+      account.fill(0);
+    }
+    const keys = vaulted && sealedAccount ? vaultAccountKeys(vaulted, sealedAccount) : accountKeys(account);
     const prekeys = data.prekeys ?? [];
     if (core.canRenewPrekeys() && (prekeys.length === 0 || Date.now() - prekeys[0].at >= PREKEYS_EVERY)) {
-      const made = await core.newPrekeys(account);
+      const made = await keys.newPrekeys();
       data = { ...data, prekeys: [{ secret: toBase64(made.secret), bundle: toBase64(made.bundle), at: Date.now() }, ...prekeys].slice(0, MAX_PREKEYS) };
       await store(data);
     }
@@ -1460,8 +1483,21 @@ export class E2E {
     }
     const takesPart = core.canSign();
     const keepFanout = (fanout: FanoutData) => (takesPart ? saveFanoutData(holder, space, key, fanout) : Promise.resolve());
-    const e2e = new E2E(data, account, await core.accountIdentity(account), await core.accountBundle(account), store, takesPart, keepFanout);
-    if (data.endpoint) e2e.ownEndpoint = await endpointOf(fromBase64(data.endpoint)).catch(() => null);
+    const e2e = new E2E(data, keys, await keys.identity(), await keys.bundle(), store, takesPart, keepFanout);
+    if (data.endpoint) {
+      // A linked device's endpoint, an account too, kept sealed by the vault as the account is
+      // (docs/vault.md, step 6): one kept as bytes before is sealed once, here.
+      const endpoint = fromBase64(data.endpoint);
+      const sealedEndpoint = vaulted ? await core.accountInVault(vaulted, endpoint).catch(() => null) : null;
+      if (sealedEndpoint && !core.isSealedState(endpoint)) {
+        data = { ...data, endpoint: toBase64(sealedEndpoint) };
+        e2e.data = data;
+        await store(data);
+        endpoint.fill(0);
+      }
+      e2e.endpointKeys = vaulted && sealedEndpoint ? vaultAccountKeys(vaulted, sealedEndpoint) : core.isSealedState(endpoint) ? null : accountKeys(endpoint);
+      e2e.ownEndpoint = e2e.endpointKeys ? await endpointOf(e2e.endpointKeys).catch(() => null) : null;
+    }
     e2e.bells = holder !== 'space';
     if (vaulted) e2e.vault = vaulted;
     // Only hidden chats speak as their space, never the space as one of its hidden places: what the
@@ -1588,7 +1624,7 @@ export class E2E {
     const moved = contact.ownIdentity ? this.movedVoice(contact) : null;
     if (this.data.own || (contact.ownIdentity && !moved) || contact.request || contact.first || !bundle || contact.conversations.length === 0) return contact;
     const fa = firstAt();
-    const first: Message = { from: '', relay: '', relayKey: '', text: '', tag: '', erase: null, timer: null, timerAt: 0, lasts: 0, got: [], read: [], voice: null, file: null, ...SAYS_NOTHING, call: null, group: null, pk: this.ownPacketKey(contact), ...this.saysDevices(contact), fa, ...(await this.signedStart(contact.identity, fa, moved)), ag: 1 };
+    const first: Message = { from: '', relay: '', relayKey: '', text: '', tag: '', erase: null, timer: null, timerAt: 0, lasts: 0, got: [], read: [], voice: null, file: null, ...SAYS_NOTHING, call: null, group: null, pk: await this.ownPacketKey(contact), ...this.saysDevices(contact), fa, ...(await this.signedStart(contact.identity, fa, moved)), ag: 1 };
     let started: core.Sealed;
     try {
       started = moved ? await moved.start(fromBase64(bundle), encodeMessage(first)) : await this.keys.start(fromBase64(bundle), encodeMessage(first));
@@ -2365,8 +2401,12 @@ export class E2E {
   }
 
   // The key this chat gives a contact for the packets they send it.
-  private ownPacketKey(contact: Pick<Contact, 'identity' | 'packetKey'>): string {
-    return contact.packetKey || toBase64Url(this.keys.packetKey(contact.identity));
+  // Made by the account (in the core, with the vault) once each, then kept: a contact keeps theirs too.
+  private async ownPacketKey(contact: Pick<Contact, 'identity' | 'packetKey'>): Promise<string> {
+    if (contact.packetKey) return contact.packetKey;
+    const made = this.packetKeysMade.get(contact.identity) ?? toBase64Url(await this.keys.packetKey(contact.identity));
+    this.packetKeysMade.set(contact.identity, made);
+    return made;
   }
 
   // Whether a packet that came unsealed may still be tried in the conversations of contacts whose
@@ -3095,7 +3135,7 @@ export class E2E {
   /** On a linked device: its endpoint's ML-DSA key statement (lib/core.ts accountPqKey), base64url, or null with none or a core that cannot. */
   async endpointPqKey(): Promise<string | null> {
     if (!this.data.endpoint || !core.canSignPq()) return null;
-    const statement = await core.accountPqKey(fromBase64(this.data.endpoint)).catch(() => null);
+    const statement = await (this.endpointKeys?.pqKey() ?? Promise.resolve(null)).catch(() => null);
     return statement ? toBase64Url(statement) : null;
   }
 
@@ -3108,10 +3148,15 @@ export class E2E {
   makeEndpoint(): Promise<Endpoint> {
     return this.run(async () => {
       const account = await core.newAccount();
-      const made = await endpointOf(account);
+      // Kept sealed by the vault, where this build has one (docs/vault.md, step 6).
+      const sealed = this.vault ? await core.accountInVault(this.vault, account) : null;
+      const keys = sealed ? vaultAccountKeys(this.vault, sealed) : accountKeys(account);
+      const made = await endpointOf(keys);
       const { unverified: _unverified, early: _early, ...rest } = this.data;
-      await this.save({ ...rest, contacts: this.data.endpoint ? this.data.contacts.map(unspoken) : this.data.contacts, endpoint: toBase64(account) });
+      await this.save({ ...rest, contacts: this.data.endpoint ? this.data.contacts.map(unspoken) : this.data.contacts, endpoint: toBase64(sealed ?? account) });
+      if (sealed) account.fill(0);
       await this.dropCopies(() => true);
+      this.endpointKeys = keys;
       this.ownEndpoint = made;
       return made;
     });
@@ -3125,6 +3170,7 @@ export class E2E {
   dropEndpoint(): Promise<void> {
     return this.run(async () => {
       this.ownEndpoint = null;
+      this.endpointKeys = null;
       if (this.data.endpoint === undefined && this.data.own === undefined) return;
       const { endpoint: _endpoint, own: _own, unverified: _unverified, early: _early, ...rest } = this.data;
       await this.save({ ...rest, contacts: this.data.endpoint ? this.data.contacts.map(unspoken) : this.data.contacts });
@@ -3138,12 +3184,12 @@ export class E2E {
    * turn, as the links keep that conversation, and moves nothing the chat keeps.
    */
   startAsEndpoint(bundle: Uint8Array, plaintext: Uint8Array): Promise<core.Sealed | null> {
-    return this.data.endpoint ? core.startConversation(fromBase64(this.data.endpoint), bundle, plaintext) : Promise.resolve(null);
+    return this.endpointKeys ? this.endpointKeys.start(bundle, plaintext) : Promise.resolve(null);
   }
 
   /** On a linked device: opens, as its endpoint, a first packet another of the account's devices started a conversation with, as `startAsEndpoint`. Throws for one that is not. */
   acceptAsEndpoint(packet: Uint8Array): Promise<core.Opened> {
-    return this.data.endpoint ? core.acceptConversation(fromBase64(this.data.endpoint), packet) : Promise.reject(new Error('no endpoint'));
+    return this.endpointKeys ? this.endpointKeys.accept(packet) : Promise.reject(new Error('no endpoint'));
   }
 
   /** On a linked device: its account as the phone said it, and the account's device list as last checked, or null. */
@@ -3246,8 +3292,8 @@ export class E2E {
    * are drawn from, each contact's its own (lib/sealed-packet.ts entryKey), which the phone gives
    * each with where it reads; drawn from the endpoint, '' without one. Only the phone is told it.
    */
-  endpointKey(): string {
-    return this.data.endpoint ? toBase64Url(accountKeys(fromBase64(this.data.endpoint)).packetKey('endpoint')) : '';
+  async endpointKey(): Promise<string> {
+    return this.endpointKeys ? toBase64Url(await this.endpointKeys.packetKey('endpoint')) : '';
   }
 
   /** About when a contact's account signed the list of its devices this chat holds (its `n`, ms), or 0 while it holds none. */
@@ -3492,8 +3538,8 @@ export class E2E {
     const endpoint = this.data.endpoint;
     // A pass close to running out is not used: someone new takes it a while after it went.
     const pass = own?.ap ? readPass(own.ap) : null;
-    if (!own?.ab || !own.ap || !pass || pass.u - Date.now() < PASS_MARGIN || pass.i !== this.ownEndpoint?.id || !own.list || !endpoint || !this.takesPart || !core.canBind()) return null;
-    const packetKey = this.ownPacketKey({ identity, packetKey: '' });
+    if (!own?.ab || !own.ap || !pass || pass.u - Date.now() < PASS_MARGIN || pass.i !== this.ownEndpoint?.id || !own.list || !endpoint || !this.endpointKeys || !this.takesPart || !core.canBind()) return null;
+    const packetKey = await this.ownPacketKey({ identity, packetKey: '' });
     const opening: Message = {
       ...at,
       ...this.fromNow(from),
@@ -3524,9 +3570,9 @@ export class E2E {
     // Signed by this endpoint's ML-DSA key (#228), for one who keeps the account's key and takes
     // what its endpoints start only so; while it fits beside the list.
     const fa = firstAt();
-    const fq = core.canSignPq() ? await core.accountSignPq(fromBase64(endpoint), START_CONTEXT, startSaid(identity, this.ownEndpoint!.id, fa)).catch(() => null) : null;
+    const fq = core.canSignPq() ? await this.endpointKeys!.signPq(START_CONTEXT, startSaid(identity, this.ownEndpoint!.id, fa)).catch(() => null) : null;
     const signed: Message = { ...opening, fa, ...(fq ? { fq: toBase64Url(fq) } : {}) };
-    const started = await core.startConversation(fromBase64(endpoint), bundle, encodeMessage(encodeMessage(signed).length < OPENING_FITS ? signed : opening));
+    const started = await this.endpointKeys!.start(bundle, encodeMessage(encodeMessage(signed).length < OPENING_FITS ? signed : opening));
     const direct: Way = {
       id: identity,
       bundle: '',
@@ -3594,7 +3640,7 @@ export class E2E {
         await this.save(this.withContact({ ...known, ...where, ...there, request: false }));
         return { identity, added: false };
       }
-      const packetKey = this.ownPacketKey({ identity, packetKey: this.find(identity)?.packetKey ?? '' });
+      const packetKey = await this.ownPacketKey({ identity, packetKey: this.find(identity)?.packetKey ?? '' });
       // A queue of their own, made ahead, said in the first message already (lib/contact-queues.ts):
       // then they never learn the own queue. Else the first message says that one.
       const mine = from ? this.takeReady(undefined) : null;
@@ -3919,7 +3965,7 @@ export class E2E {
     const release = writes || !contact.hide;
     const direct = this.isDirect(contact, messages) ? contact.direct! : null;
     const through = this.link?.through === true && !direct;
-    const packetKey = this.ownPacketKey(contact);
+    const packetKey = await this.ownPacketKey(contact);
     // The oldest of this chat's to them with no word of having come yet (Contact.unheard), said once
     // UNHEARD_AFTER old; kept by the phone, not a linked device, which seals nothing for them.
     const saysUnheard = !this.link?.through && contact.unheard !== undefined && now - contact.unheard >= UNHEARD_AFTER && contact.unheard <= now;
@@ -4097,7 +4143,8 @@ export class E2E {
     // Signed by the ML-DSA key of whoever starts it, the account or this device's endpoint, for
     // that endpoint of theirs (#228).
     const fa = firstAt();
-    const signer = account ? accountKeys(fromBase64(account)) : this.keys;
+    const signer = account ? this.endpointKeys : this.keys;
+    if (!signer) return null;
     const by = acct ? (this.ownEndpoint?.id ?? '') : this.identityHex();
     const fq = by && core.canSignPq() ? await signer.signPq(START_CONTEXT, startSaid(way.id, by, fa)).catch(() => null) : null;
     return signer.start(fromBase64Url(way.bundle), encodeMessage({ ...opening, fa, ...(fq ? { fq: toBase64Url(fq) } : {}) })).catch(() => null);
@@ -4868,8 +4915,14 @@ export class E2E {
       if (isSealedPacket(packet)) {
         // Whose it is, by its mark: then only their conversations are tried. One with their mark
         // that opens in none is still theirs: no junk (lib/moves.ts), as a broken conversation sends.
-        const contact = this.data.contacts.find((c) => sealedWith(this.keysOf(this.ownPacketKey(c)), packet));
-        const inner = contact ? openPacket(this.keysOf(this.ownPacketKey(contact)), packet) : null;
+        let contact: Contact | undefined;
+        for (const c of this.data.contacts) {
+          if (sealedWith(this.keysOf(await this.ownPacketKey(c)), packet)) {
+            contact = c;
+            break;
+          }
+        }
+        const inner = contact ? openPacket(this.keysOf(await this.ownPacketKey(contact)), packet) : null;
         if (contact) {
           // Their newest prekeys, given outside any conversation: nothing to show, and no word of a
           // conversation gone on, so nothing else starts with it.
@@ -4888,7 +4941,7 @@ export class E2E {
         // On a linked device, one sealed with the key the account's list gives a contact with where
         // its endpoint reads, by them or an endpoint of theirs not given another yet: whose it is, by
         // its mark, as that key is each contact's own (lib/sealed-packet.ts entryKey).
-        const seed = !contact && this.link?.through ? this.endpointKey() : '';
+        const seed = !contact && this.link?.through ? await this.endpointKey() : '';
         const listed = seed ? this.data.contacts.find((c) => sealedWith(this.keysOf(entryKeyOf(seed, c.identity)), packet)) : undefined;
         const opened = listed ? openPacket(this.keysOf(entryKeyOf(seed, listed.identity)), packet) : null;
         if (listed && opened && (await core.packetKind(opened)) === 'following') return this.open(opened, null, { only: listed.identity, heard });
@@ -4932,7 +4985,7 @@ export class E2E {
     let as: Voice | null = null;
     try {
       opened = device
-        ? await core.acceptConversation(fromBase64(this.data.endpoint!), packet)
+        ? await this.endpointKeys!.accept(packet)
         : await this.keys.accept(packet, this.ownPrekeys());
     } catch {
       // One a contact who knows this chat by the space's identity started with the space's prekeys,
@@ -5006,7 +5059,7 @@ export class E2E {
       heldRead: known?.heldRead ?? [],
       phone: known?.phone ?? '',
       seen: [...(known?.seen ?? []), id].slice(-MAX_SEEN_EACH),
-      packetKey: this.ownPacketKey({ identity, packetKey: known?.packetKey ?? '' }),
+      packetKey: await this.ownPacketKey({ identity, packetKey: known?.packetKey ?? '' }),
       sealTo: (stale ? known.sealTo || message.pk : message.pk || known?.sealTo) || '',
       // A new conversation from them: their phone may have lost this chat's key, so it is said again.
       sealsIn: stale ? known.sealsIn : false,
@@ -5209,7 +5262,7 @@ export class E2E {
     const endpoints = ways.map((w) => (w.id === endpoint ? moved : w));
     if (known) return this.tookFirst({ ...known, list, endpoints }, known, opened, message, id, endpoint, '');
     const welcomed = isHi(message.hi) ? this.waitingInvites(Date.now()).find((i) => i.hi === message.hi) : undefined;
-    const packetKey = this.ownPacketKey({ identity: acct, packetKey: '' });
+    const packetKey = await this.ownPacketKey({ identity: acct, packetKey: '' });
     // Their account's own conversation, started now, as with newer prekeys (startedAgain): its
     // first message says nothing of where this chat reads, which what goes after it says.
     const fa = firstAt();
@@ -5417,7 +5470,7 @@ export class E2E {
     }
     if (toBase64(bundle) === contact.bundle) return null;
     const fa = firstAt();
-    const first = { from: '', relay: '', relayKey: '', text: '', tag: '', erase: null, timer: null, timerAt: 0, lasts: 0, got: [], read: [], voice: null, file: null, ...SAYS_NOTHING, call: null, group: null, pk: this.ownPacketKey(contact), ...this.saysDevices(contact), fa, ...(await this.signedStart(contact.identity, fa, moved)) };
+    const first = { from: '', relay: '', relayKey: '', text: '', tag: '', erase: null, timer: null, timerAt: 0, lasts: 0, got: [], read: [], voice: null, file: null, ...SAYS_NOTHING, call: null, group: null, pk: await this.ownPacketKey(contact), ...this.saysDevices(contact), fa, ...(await this.signedStart(contact.identity, fa, moved)) };
     // One that cannot start leaves their conversation as it is, as startAnew does, and the message is taken.
     const started = await (moved ? moved.start(bundle, encodeMessage(first)) : this.keys.start(bundle, encodeMessage(first))).catch(() => null);
     if (!started) return null;
