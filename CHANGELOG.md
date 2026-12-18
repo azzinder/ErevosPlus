@@ -24,6 +24,8 @@ and 0.1.15 never came out.
   details showing; closing them goes back to the card. It shows only for a contact of your Erevos chats.
 - **Joining shows what it makes first**: **This is them** on another chat now shows the card it makes, one card
   and how many ways, and **Join into one card** joins them; **Cancel** leaves them apart.
+- **A contact's photo from its Erevos chat**: the card's **Photo** offers **The photo of their Erevos chat**, the one
+  you gave that chat. The preview of a join counts its ways as the card's top does.
 - **Telegram, Signal, Session and Messenger say it too** (Erevos+): on a contact's card, a Telegram secret chat, a
   Signal and a Session chat say **Encrypted**; any other Telegram chat says **Telegram sees them**, one with ErevosGram
   encryption too, as Telegram can still read its photos and files; a Messenger chat says **Meta's encryption**, or
