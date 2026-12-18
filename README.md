@@ -68,7 +68,7 @@ the move, the other brings it in at its first start ([Moving between them](docs/
 | **Matrix** | Any homeserver, with encrypted rooms and calls. |
 | **XMPP** | Any server, with OMEMO. |
 | **Nostr** | Chats with people who use other Nostr apps. |
-| **One place** | All of them in one chat list, behind Erevos's lock, in its first space. |
+| **One place** | All of them in one chat list, behind Erevos's lock, in its first space. **One chat per person**: someone's chats on every network and SMS join into one row and one view, and you choose the network your words go by. |
 
 Each network is a module you turn on or off in **Settings → Modules**. What you sign in to stays on the phone.
 
@@ -116,7 +116,7 @@ its files.
 
 Erevos+ has every feature of Erevos, plus the other networks (Erevos+ is not yet on macOS and Sailfish OS). Open a group to see it line by line, beside Erevos and Erevos Lite.
 
-Of 203 features: Erevos Lite 151, Erevos 187, Erevos+ 201.
+Of 208 features: Erevos Lite 154, Erevos 191, Erevos+ 206.
 
 <details><summary><b>Getting started and contacts</b></summary>
 
@@ -129,16 +129,19 @@ Of 203 features: Erevos Lite 151, Erevos 187, Erevos+ 201.
 | Add a contact in one place: beside you, far away or with their code <sub>In place of New chat</sub> | ✓ | ✓ | ✓ |
 | A contact's new device shows, before your next message | ✓ | ✓ | ✓ |
 | Invite with one QR code or link <sub>A place on the server and a contact at once</sub> | ✓ | ✓ | ✓ |
+| The first messages of an invite open with keys made for that one invite, thrown away 3 months after | ✓ | ✓ | ✓ |
 | Invite someone without Erevos by SMS <sub>Lite has no SMS</sub> |  | ✓ | ✓ |
 | A link for a web page that does not expire | ✓ | ✓ | ✓ |
 | Requests from strangers: you see only their words | ✓ | ✓ | ✓ |
 | «Careful»: a scam warning <sub>Checked on the phone only</sub> | ✓ | ✓ | ✓ |
-| Safety number and «Checked in person» | ✓ | ✓ | ✓ |
+| Safety number and «Checked in person» <sub>The in-person QR code checks the post-quantum (ML-DSA) keys too</sub> | ✓ | ✓ | ✓ |
 | Introduce two contacts to each other | ✓ | ✓ | ✓ |
 | The name others see, per space | ✓ | ✓ | ✓ |
 | Touch two phones to add each other, verified at once (NFC) <sub>Android; a QR code on iPhone and computers</sub> | ✓ | ✓ | ✓ |
 | QR codes read live by Erevos's own scanner, also from a Quick Settings tile <sub>Android: a Wi-Fi, a place or an event in a code does what it says; a code shown lights the screen up to 3 minutes</sub> | ✓ | ✓ | ✓ |
 | A green shield only for contacts verified in person | ✓ | ✓ | ✓ |
+| A contact card that says how you talk with them, «Message» by the safest way, each way saying how it keeps your messages |  | ✓ | ✓ |
+| One chat per person: their chats on every network and SMS as one row and one view <sub>You choose the network it goes by</sub> |  |  | ✓ |
 
 </details>
 
@@ -232,7 +235,7 @@ Of 203 features: Erevos Lite 151, Erevos 187, Erevos+ 201.
 |---|:-:|:-:|:-:|
 | Through a server that reads nothing <sub>The connection to it post-quantum: LPHL's servers already, your own once updated</sub> | ✓ | ✓ | ✓ |
 | Through Nostr, as a backup way or with no server at all | ✓ | ✓ | ✓ |
-| A road inside DNS, through a Soar server, where only name lookups get out <sub>On a phone; slow, for messages</sub> | ✓ | ✓ | ✓ |
+| A road inside DNS, through Erevos's own Soar server, that opens by itself when nothing else gets out <sub>On a phone; it opens by itself never with Tor or «Never without the VPN»; slow, for messages</sub> | ✓ | ✓ | ✓ |
 | Nearby: Bluetooth, Wi-Fi Aware, Wi-Fi Direct, same Wi-Fi | ✓ | ✓ | ✓ |
 | Other Erevos phones carry the message, encrypted | ✓ | ✓ | ✓ |
 | A nearby phone with internet fetches your messages <sub>It asks first</sub> | ✓ | ✓ | ✓ |
@@ -255,8 +258,9 @@ Of 203 features: Erevos Lite 151, Erevos 187, Erevos+ 201.
 | «My network is watched» and «Check my connection» | ✓ | ✓ | ✓ |
 | In SPEED, «typing…» goes straight from phone to phone <sub>The server never sees when you write</sub> | ✓ | ✓ | ✓ |
 | One chat through Tor only | ✓ | ✓ | ✓ |
-| A VPN for Erevos alone: WireGuard from your provider's .conf or QR code, or a SOCKS5 or HTTPS proxy, with «Never without the VPN» and a backup proxy <sub>Leaves the phone's own VPN free; calls and Tor go through it on a phone; on a computer the proxy, with no calls; Erevos+: its other networks and Signal calls too; not in the web app</sub> | ✓ | ✓ | ✓ |
+| A VPN for Erevos alone: WireGuard from your provider's .conf or QR code, or a SOCKS5, HTTPS or Shadowsocks 2022 proxy, also from a QR code, with «Never without the VPN» and a backup proxy <sub>Leaves the phone's own VPN free; calls and Tor go through it on a phone; Shadowsocks on Android; on a computer the proxy, with no calls; Erevos+: its other networks and Signal calls too; not in the web app</sub> | ✓ | ✓ | ✓ |
 | A warning before your address shows | ✓ | ✓ | ✓ |
+| Words for a server's operator to tell your phone apart, only if you type them <sub>Each space its own</sub> | ✓ | ✓ | ✓ |
 | INVISIBLE for Telegram, Signal, Messenger, Session, Matrix, XMPP too |  |  | ✓ |
 
 </details>
@@ -334,7 +338,7 @@ Of 203 features: Erevos Lite 151, Erevos 187, Erevos+ 201.
 | To your own server over SSH (SFTP) <sub>On the phone</sub> | ✓ | ✓ | ✓ |
 | Automatic to Google Drive <sub>Not in the F-Droid build</sub> | ✓ | ✓ | ✓ |
 | Pieces of the password with friends (e.g. 2 of 3) | ✓ | ✓ | ✓ |
-| Says what it holds, restore test, progress in notifications | ✓ | ✓ | ✓ |
+| Says what it holds, restore test, progress with the time left, in notifications too | ✓ | ✓ | ✓ |
 | A word on the home screen after two weeks with no backup | ✓ | ✓ | ✓ |
 | Move to a new phone with everything, hidden chats too | ✓ | ✓ | ✓ |
 | The phone's SMS and calls in the backups |  | ✓ | ✓ |
@@ -406,6 +410,7 @@ Of 203 features: Erevos Lite 151, Erevos 187, Erevos+ 201.
 | People map and Thread: the home as a map of people, the chats as a line of time | ✓ | ✓ | ✓ |
 | Easy-read view: large letters, strong colours, no motion | ✓ | ✓ | ✓ |
 | Widget and unread count on the icon | ✓ | ✓ | ✓ |
+| Phone, SMS, Camera and Contacts icons in five forms and your colours <sub>Android; Lite: the Contacts icon</sub> | ✓ | ✓ | ✓ |
 | Starts as soon as the phone does, with battery options | ✓ | ✓ | ✓ |
 | My devices: this phone and each linked device on its own card, with what goes to it | ✓ | ✓ | ✓ |
 | On a computer: every chat beside the list, panes as wide as you want |  | ✓ | ✓ |
