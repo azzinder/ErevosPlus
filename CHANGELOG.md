@@ -15,6 +15,11 @@ and 0.1.15 never came out.
 - **A contact's card says how you talk**: at its top, whether you checked in person that it is them and in how
   many ways you talk (Erevos, chats joined to them on other networks, SMS). **Message** writes by the safest way,
   **Call** and **Video** go through Erevos; each joined chat says in one word how it keeps your messages.
+- **Telegram, Signal, Session and Messenger say it too** (Erevos+): on a contact's card, a Telegram secret chat, a
+  Signal and a Session chat say **Encrypted**; any other Telegram chat says **Telegram sees them**, one with ErevosGram
+  encryption too, as Telegram can still read its photos and files; a Messenger chat says **Meta's encryption**, or
+  **Messenger sees them** without it. **Message** takes them in that order, after Erevos. A chat the phone has not
+  loaded yet as the card opens says nothing, and comes last.
 - **How the server's operator sees you, only if you say**: under Settings → Privacy and security, a few words of
   your own (or the phone's model, with one tap) go with this space when it next takes a place on a server, so
   whoever runs it can tell your phone from the others in the Panel. Empty unless you type it: nothing goes on its own.

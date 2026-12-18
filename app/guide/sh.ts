@@ -3668,7 +3668,10 @@ upišete.
   spojeni na drugim mrežama i SMS. **Poruka** piše najsigurnijim od njih, šifrirano gdje takav postoji; **Pozovi** i
   **Video** idu preko Erevosa kad su u njemu.
 - [+] Pod **Na drugim mrežama** svaki razgovor jednom riječju kaže kako čuva tvoje poruke: **Šifrirano**, **Nije
-  šifrovano**, ili da ih sama usluga čita.
+  šifrovano**, ili da ih sama usluga čita.{+ Tajni Telegram razgovor, Signal razgovor i Session razgovor kažu **Šifrirano**;
+  svaki drugi Telegram razgovor kaže **Telegram ih vidi**, i onaj sa ErevosGram šifrovanjem, jer Telegram i dalje može čitati
+  njegove fotografije i fajlove; Messenger razgovor s njegovim šifrovanjem kaže **Metina enkripcija**, a onaj bez njega
+  **Messenger ih vidi**.}
 - [+] **Na drugim mrežama:** na kontaktu, ili na bilo kojem razgovoru dugo pritisnutom na početnoj, pod **Ista
   osoba drugdje**, **Spoji njihov razgovor** pokazuje tvoje druge razgovore, Erevosove i one na SMS, XMPP, Nostr, Matrix,
   Telegram, Signal, Session i Messenger; dodirni **To je ta osoba** na njihovom, i pojavi se pod **Na drugim

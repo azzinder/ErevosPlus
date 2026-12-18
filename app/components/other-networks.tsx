@@ -25,6 +25,7 @@ import { smsReady, smsStatus } from '../modules/erevos-sms';
 import { currentSpace } from '../lock/keys';
 import type { OtherLink } from '../lock/contacts-data';
 import { rowHref, RowFace } from './chat-row';
+import { addPlusPersonWays } from './person-ways-plus';
 import { Button, Card, Row, Text, TextButton } from './ui';
 import { useTheme } from '../theme/context';
 
@@ -45,6 +46,8 @@ type Shown = { key: string; name: string; note: string; row: InboxRow | null; op
 /** How the chat `key` keeps its messages, as its network says (lib/way-guard.ts); null when not known. */
 function guardOf(key: string): WayGuard | null {
   addOwnPersonWays();
+  // Erevos+: Telegram, Signal, Session and Messenger say theirs too (lib/person-ways-plus.ts).
+  addPlusPersonWays();
   try {
     return personWay(networkOf(key))?.guard?.(key) ?? null;
   } catch {

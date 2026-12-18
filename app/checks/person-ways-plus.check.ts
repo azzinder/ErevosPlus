@@ -17,7 +17,8 @@ import { randomBytes } from '../lib/crypto';
 import { wordsToSend } from '../lib/link-clean';
 import { messengerNow, setMessengerNative, startMessenger, stopMessenger } from '../lib/messenger-store';
 import { personTimeline, viewKeys, type PersonWay } from '../lib/person-thread';
-import { FEW_HERE, NotSentHere, plusPersonWays } from '../lib/person-ways-plus';
+import { FEW_HERE, msgGuard, NotSentHere, plusPersonWays, tgGuard } from '../lib/person-ways-plus';
+import { safestFirst } from '../lib/way-guard';
 import { setCurrentSpace } from '../lock/keys';
 import { files } from './files-memory';
 
@@ -119,6 +120,13 @@ test('a Signal chat in the one view: its messages, its latest asked once and nev
     await assert.rejects(signal.send!('signal:old', 'hello'), NotSentHere);
     assert.deepEqual(gated, ['signal:maria', 'signal:maria']);
 
+    // What a contact's card says of each (lib/way-guard.ts): Signal and Session end to end; a
+    // Messenger or Telegram chat not here is not known, and says nothing.
+    assert.equal(signal.guard!('signal:maria'), 'encrypted');
+    assert.equal(ways.get('session')!.guard!('session:05ab'), 'encrypted');
+    assert.equal(ways.get('messenger')!.guard!('messenger:9'), null);
+    assert.equal(ways.get('telegram')!.guard!('telegram:42'), null);
+
     signal.open('signal:a b/c', 'words');
     ways.get('telegram')!.open('telegram:42');
     assert.deepEqual(opened, [
@@ -130,6 +138,33 @@ test('a Signal chat in the one view: its messages, its latest asked once and nev
     setMessengerNative(null);
     setCurrentSpace(null);
   }
+});
+
+test("a contact's card says how each of Erevos+'s chats keeps its messages, never more than the network gives", () => {
+  // Telegram: a secret chat end to end; any other, a private chat with ErevosGram encryption too, Telegram's.
+  assert.equal(tgGuard('secret'), 'encrypted');
+  assert.equal(tgGuard('private'), 'service');
+  assert.equal(tgGuard('group'), 'service');
+  assert.equal(tgGuard('channel'), 'service');
+  assert.equal(tgGuard(undefined), null);
+  // Signal and Session always end to end; Messenger by the chat: Meta's encryption, or Meta reads it.
+  assert.equal(msgGuard('signal', undefined), 'encrypted');
+  assert.equal(msgGuard('session', false), 'encrypted');
+  assert.equal(msgGuard('messenger', true), 'meta');
+  assert.equal(msgGuard('messenger', false), 'service');
+  assert.equal(msgGuard('messenger', undefined), null);
+  // Message takes Signal before Messenger, and Messenger's encryption before Telegram's cloud chat.
+  const ways = [
+    { network: 'telegram', guard: tgGuard('private') },
+    { network: 'messenger', guard: msgGuard('messenger', true) },
+    { network: 'signal', guard: msgGuard('signal', undefined) },
+  ];
+  assert.deepEqual(safestFirst(ways).map((way) => way.network), ['signal', 'messenger', 'telegram']);
+  // Each way asks its own chat as the phone has it, and the card adds Erevos+'s ways before it asks.
+  const code = read('lib/person-ways-plus.ts');
+  assert.match(code, /guard: \(key\) => tgGuard\(telegramNow\(\)\.state\?\.chats\[chatIdOf\(key\)\]\?\.type\),/);
+  assert.match(code, /guard: \(key\) => msgGuard\(service, messengerNow\(service\)\.threads\[accountOf\(key\)\]\?\.encrypted\),/);
+  assert.match(read('components/other-networks.tsx'), /function guardOf\(key: string\): WayGuard \| null \{\n\s+addOwnPersonWays\(\);\n(\s+\/\/.*\n)?\s+addPlusPersonWays\(\);/);
 });
 
 test('in the view, a chat of a network that is off or locked is left out; the given one first', () => {

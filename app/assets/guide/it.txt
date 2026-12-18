@@ -3858,7 +3858,10 @@ blocco di Erevos: con una password, appena l’hai inserita.
   unite a loro su altre reti e gli SMS. **Messaggio** scrive dal più sicuro, cifrato dove ce n’è uno; **Chiama** e
   **Video** passano da Erevos quando ci sono.
 - [+] Sotto **Su altre reti** ogni chat dice in una parola come protegge i tuoi messaggi: **Crittografato**, **Non
-  cifrato**, o che il servizio stesso li legge.
+  cifrato**, o che il servizio stesso li legge.{+ Una chat segreta di Telegram, una chat Signal e una chat Session dicono
+  **Crittografato**; ogni altra chat Telegram dice **Telegram li vede**, anche una con crittografia ErevosGram, perché
+  Telegram può ancora leggerne foto e file; una chat Messenger con la sua crittografia dice **Crittografia di Meta**, e una
+  senza **Messenger li vede**.}
 - [+] **Su altre reti:** su un contatto, o su qualsiasi chat tenuta premuta nella home, in **La stessa persona
   altrove**, **Unisci una sua chat** mostra le tue altre chat, quelle di Erevos e quelle su SMS, XMPP, Nostr, Matrix,
   Telegram, Signal, Session e Messenger; tocca **È questa persona** sulla sua, e compare in **Su altre reti**, con

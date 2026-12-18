@@ -3834,7 +3834,10 @@ Erevos: com uma senha, depois de você digitá-la.
   conversas unidas a eles em outras redes e SMS. **Mensagem** escreve pela mais segura, criptografada onde houver uma;
   **Ligar** e **Vídeo** vão pelo Erevos quando estão nele.
 - [+] Em **Em outras redes** cada conversa diz numa palavra como guarda suas mensagens: **Criptografada**, **Sem
-  criptografia**, ou que o próprio serviço as lê.
+  criptografia**, ou que o próprio serviço as lê.{+ Uma conversa secreta do Telegram, uma conversa do Signal e uma do Session dizem
+  **Criptografada**; qualquer outra conversa do Telegram diz **O Telegram as vê**, também uma com criptografia ErevosGram,
+  porque o Telegram ainda pode ler as fotos e os arquivos dela; uma conversa do Messenger com a criptografia dele diz
+  **Criptografia da Meta**, e uma sem ela **O Messenger as vê**.}
 - [+] **Em outras redes:** em um contato, ou em qualquer conversa mantida pressionada no início, em **A mesma pessoa
   em outro lugar**, **Juntar uma conversa dela** mostra suas outras conversas, as do Erevos e as de SMS, XMPP, Nostr,
   Matrix, Telegram, Signal, Session e Messenger; toque em **É essa pessoa** na dela, e ela aparece em **Em outras

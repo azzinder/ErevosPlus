@@ -4031,7 +4031,10 @@ derrière le verrou d’Erevos : avec un mot de passe, une fois que tu l’as ta
   Erevos, les discussions liées à eux sur d’autres réseaux et les SMS. **Message** écrit par la plus sûre, chiffrée là
   où il y en a une ; **Appeler** et **Vidéo** passent par Erevos quand ils y sont.
 - [+] Sous **Sur d’autres réseaux**, chaque discussion dit en un mot comment elle protège tes messages : **Chiffré**, **Non
-  chiffré**, ou que le service lui-même les lit.
+  chiffré**, ou que le service lui-même les lit.{+ Une discussion secrète Telegram, une discussion Signal et une discussion Session
+  disent **Chiffré** ; toute autre discussion Telegram dit **Telegram les voit**, même une avec le chiffrement ErevosGram, car
+  Telegram peut toujours lire ses photos et fichiers ; une discussion Messenger avec son chiffrement dit **Chiffrement de
+  Meta**, et une sans lui **Messenger les voit**.}
 - [+] **Sur d’autres réseaux :** sur un contact, ou sur toute discussion maintenue appuyée sur l’accueil, sous **La
   même personne ailleurs**, **Joindre une de ses discussions** montre vos autres discussions, celles d’Erevos et
   celles sur SMS, XMPP, Nostr, Matrix, Telegram, Signal, Session et Messenger ; touchez **C’est bien elle** sur la sienne,

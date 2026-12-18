@@ -3853,7 +3853,9 @@ los abre tras el bloqueo de Erevos: con contraseña, en cuanto la escribes.
   unidos a ellos en otras redes y SMS. **Mensaje** escribe por la más segura, cifrada donde haya una; **Llamar** y
   **Vídeo** van por Erevos cuando están en él.
 - [+] En **En otras redes** cada chat dice en una palabra cómo guarda tus mensajes: **Cifrado**, **Sin cifrar**, o que el
-  propio servicio los lee.
+  propio servicio los lee.{+ Un chat secreto de Telegram, un chat de Signal y uno de Session dicen **Cifrado**; cualquier otro chat
+  de Telegram dice **Telegram los ve**, también uno con cifrado ErevosGram, porque Telegram aún puede leer sus fotos y
+  archivos; un chat de Messenger con su cifrado dice **Cifrado de Meta**, y uno sin él **Messenger los ve**.}
 - [+] **En otras redes:** en un contacto, o en cualquier chat mantenido pulsado en el inicio, en **La misma persona
   en otro sitio**, **Unir un chat suyo** muestra tus otros chats, los de Erevos y los de SMS, XMPP, Nostr, Matrix,
   Telegram, Signal, Session y Messenger; toca **Es esta persona** en el suyo, y aparece en **En otras redes**, con

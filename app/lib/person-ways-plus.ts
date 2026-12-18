@@ -10,7 +10,9 @@ import { messengerNow, msgCall, msgCaseOnly, msgSend, onMessengerChange } from '
 import { moduleOn } from './modules';
 import { accountOf } from './person-links';
 import type { PersonWay } from './person-thread';
+import type { TgChatType } from './telegram';
 import { onTelegramChange, telegramAwayChats, telegramLockedChats, telegramNow, telegramOlder, telegramSend, telegramWritten } from './telegram-store';
+import type { WayGuard } from './way-guard';
 
 // Erevos+: Telegram, Signal, Session and Messenger in the one view of a person (#245,
 // app/person-chat.tsx, lib/person-thread.ts), beside Erevos's own networks (lib/person-ways.ts);
@@ -37,6 +39,27 @@ export class NotSentHere extends Error {}
 export const FEW_HERE = 30;
 
 const chatIdOf = (key: string) => Number(accountOf(key));
+
+/**
+ * How a Telegram chat keeps its messages, for a contact's card (lib/way-guard.ts): a secret chat
+ * end to end, any other Telegram reads. A private chat with ErevosGram encryption on is said as
+ * Telegram's too: its files and photos still go as Telegram reads them. Null for a chat not here.
+ */
+export function tgGuard(type: TgChatType | undefined): WayGuard | null {
+  if (!type) return null;
+  return type === 'secret' ? 'encrypted' : 'service';
+}
+
+/**
+ * How a Signal, Session or Messenger chat keeps its messages (lib/way-guard.ts): Signal and Session
+ * end to end; a Messenger chat with its encryption Meta's, any other Meta reads. Null for a
+ * Messenger chat not here, whose kind is not known.
+ */
+export function msgGuard(service: MsgService, encrypted: boolean | undefined): WayGuard | null {
+  if (service !== 'messenger') return 'encrypted';
+  if (encrypted === undefined) return null;
+  return encrypted ? 'meta' : 'service';
+}
 
 /** Erevos+'s networks for the one view, by network, as lib/person-thread.ts addPersonWay takes them. */
 export function plusPersonWays(screens: PlusWayScreens): [string, PersonWay][] {
@@ -69,6 +92,7 @@ export function plusPersonWays(screens: PlusWayScreens): [string, PersonWay][] {
       await telegramSend(id, wordsToSend(text), undefined, previews);
     },
     open: (key, draft) => screens.open(`/telegram-chat?id=${chatIdOf(key)}`, key, draft),
+    guard: (key) => tgGuard(telegramNow().state?.chats[chatIdOf(key)]?.type),
   };
   const msg = (service: MsgService): PersonWay => ({
     name: SERVICE_NAMES[service],
@@ -96,6 +120,7 @@ export function plusPersonWays(screens: PlusWayScreens): [string, PersonWay][] {
       await msgSend(service, id, wordsToSend(text));
     },
     open: (key, draft) => screens.open(`/${service}-chat?key=${encodeURIComponent(accountOf(key))}`, key, draft),
+    guard: (key) => msgGuard(service, messengerNow(service).threads[accountOf(key)]?.encrypted),
   });
   return [['telegram', telegram], ...MSG_SERVICES.map((service): [string, PersonWay] => [service, msg(service)])];
 }
