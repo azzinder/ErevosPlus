@@ -10,6 +10,7 @@ import { useReduceMotion } from '../lib/reduce-motion';
 import { phoneTones } from '../modules/erevos-look';
 import { setCallLook } from '../modules/erevos-phone';
 import { refreshWidget } from '../modules/erevos-widget';
+import { followTheme } from '../lib/launcher-follow';
 
 import { buildColors, resolveScheme, setSystemTones, type Colors, type SystemTones } from './colors';
 import { applyLookShape, clearFonts, ensureClearFonts, ensureStyleFonts, chosenFontsMissing, ensureChosenFonts } from './fonts';
@@ -48,12 +49,15 @@ function usePhoneTones(): SystemTones | null {
 // layout saves it in the open space). The shape tokens and the phone's colours are module-level
 // (theme/colors.ts), set here before anything renders, and every component that reads them takes
 // the theme too, so it renders again when they change.
-export function ThemeProvider({ look: kept, onChange, children, phone = false }: {
+export function ThemeProvider({ look: kept, onChange, children, phone = false, iconsFollow = false }: {
   look: Look;
   onChange: (look: Look) => Promise<void> | void;
   children: ReactNode;
   /** The app's own look (app/_layout.tsx), which the phone's call screen and widget follow; never a chat's own. */
   phone?: boolean;
+  /** Whether the launcher icons that follow the theme take this look's colour: only the first space's,
+   *  once it is open, never the default the app starts with (lib/launcher-follow.ts). */
+  iconsFollow?: boolean;
 }) {
   const system = useColorScheme();
   // Clear view (theme/clear.ts) draws over every other choice; what is kept stays as chosen.
@@ -124,8 +128,19 @@ export function ThemeProvider({ look: kept, onChange, children, phone = false }:
     setCallLook(callScheme, accent, callMotion);
     refreshWidget();
   }, [phone, callScheme, accent, callMotion]);
+  // The launcher icons that follow the theme (lib/launcher-follow.ts) take its colour by day, so
+  // they do not change between day and night where the look does.
+  const iconColor = useMemo(() => iconColorOf(look), [look, tones]);
+  useEffect(() => {
+    if (phone && iconsFollow) followTheme(iconColor);
+  }, [phone, iconsFollow, iconColor]);
 
   return <ThemeContext.Provider value={theme}>{children}</ThemeContext.Provider>;
+}
+
+/** The theme's colour the launcher icons follow (lib/launcher-follow.ts): the look's accent by day. */
+export function iconColorOf(look: Look): string {
+  return buildColors(look.style, resolveScheme(look.style, look.theme, 'light', look.customGround), look.palette, look).primary;
 }
 
 /** The look's light or dark for the phone's call screen: 'system' where it follows the phone. */

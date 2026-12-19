@@ -10,7 +10,8 @@
 // pictures for each screen density, so the forms add little to the app. Written into the modules
 // by scripts/launcher-forms.ts; checks/launcher-forms.check.ts says they are as written here.
 
-import { DRAWN_FORMS, FORM_BACKGROUNDS, FORM_COLORS, FORM_ICONS, formShapes, formSuffix, L_FILL, SHADOW, type FormColor, type FormIcon, type FormShape, type LauncherForm } from './launcher-forms';
+import { THEME_COLORS, type ThemeColor } from './launcher-theme';
+import { colorsOf, DRAWN_FORMS, FORM_BACKGROUNDS, FORM_COLORS, FORM_ICONS, formShapes, formSuffix, L_FILL, SHADOW, type FormColor, type FormIcon, type FormPaint, type FormShape, type FormStroke, type LauncherForm } from './launcher-forms';
 
 /** Each icon's module, the start of its aliases' names, the activity they open, their label and the start of their pictures' names. */
 export const FORM_MODULES: Record<FormIcon, { dir: string; alias: string; target: string; label: string; res: string }> = {
@@ -44,8 +45,33 @@ export function formAlias(icon: FormIcon, color: FormColor, form: LauncherForm, 
   return base + capital(color) + formSuffix(form);
 }
 
+// A colour with how opaque it is, as Android's #AARRGGBB.
+const withAlpha = (color: string, alpha = 1) =>
+  alpha === 1 ? hex(color) : `#${Math.round(alpha * 255).toString(16).padStart(2, '0')}${hex(color).slice(1)}`;
+
+// A gradient as a path's fill or, with `attr` android:strokeColor, its line.
+function vectorGradient(paint: FormPaint, attr = 'android:fillColor'): string {
+  const where =
+    paint.kind === 'linear'
+      ? `android:type="linear" android:startX="${num(paint.from[0])}" android:startY="${num(paint.from[1])}" android:endX="${num(paint.to[0])}" android:endY="${num(paint.to[1])}"`
+      : `android:type="radial" android:centerX="${num(paint.center[0])}" android:centerY="${num(paint.center[1])}" android:gradientRadius="${num(paint.radius)}"`;
+  const stops = paint.stops.map(([offset, color, alpha]) => `<item android:offset="${num(offset)}" android:color="${withAlpha(color, alpha)}" />`).join('\n          ');
+  return `
+      <aapt:attr name="${attr}">
+        <gradient ${where}>
+          ${stops}
+        </gradient>
+      </aapt:attr>`;
+}
+const vectorPaint = (paint: FormPaint) => `>${vectorGradient(paint)}
+    </path>`;
+
+const vectorStroke = (stroke: FormStroke) =>
+  `${stroke.paint ? '' : ` android:strokeColor="${hex(stroke.color)}"`} android:strokeWidth="${num(stroke.width)}" android:strokeLineCap="${stroke.cap}"${stroke.join ? ` android:strokeLineJoin="${stroke.join}"` : ''}${stroke.alpha === undefined ? '' : ` android:strokeAlpha="${num(stroke.alpha)}"`}`;
+
 // One shape as vector paths: its shadow first, then itself, in its symbol's box where it has one.
 function vectorShape(shape: FormShape): string {
+  if (shape.paint || shape.stroke || shape.turn || shape.fill === 'none') return drawnShape(shape);
   const span = shape.span ?? [0, 0, 100];
   const fill =
     shape.fill === 'L'
@@ -64,6 +90,29 @@ function vectorShape(shape: FormShape): string {
     </group>`;
   const shadow = shape.shadow ? `${group(SHADOW.down, `<path android:pathData="${shape.d}" android:fillColor="#000000" android:fillAlpha="${num(SHADOW.alpha)}" />`)}\n    ` : '';
   return shadow + group(0, `<path android:pathData="${shape.d}"${fill}`);
+}
+
+// A shape of the forms that paint their own ground: a gradient or a colour, a line, turned.
+function drawnShape(shape: FormShape): string {
+  const line = shape.stroke ? vectorStroke(shape.stroke) : '';
+  const alpha = shape.alpha === undefined ? '' : ` android:fillAlpha="${num(shape.alpha)}"`;
+  const body = shape.stroke?.paint
+    ? `<path android:pathData="${shape.d}"${line}${shape.paint ? '' : shape.fill === 'none' ? '' : ` android:fillColor="${hex(shape.fill)}"${alpha}`}>${shape.paint ? vectorGradient(shape.paint) : ''}${vectorGradient(shape.stroke.paint, 'android:strokeColor')}
+    </path>`
+    : shape.paint
+    ? `<path android:pathData="${shape.d}"${line}${vectorPaint(shape.paint)}`
+    : `<path android:pathData="${shape.d}"${shape.fill === 'none' ? '' : ` android:fillColor="${hex(shape.fill)}"${alpha}`}${line} />`;
+  const turned = shape.turn
+    ? `<group android:rotation="${num(shape.turn[0])}" android:pivotX="${num(shape.turn[1])}" android:pivotY="${num(shape.turn[2])}">
+      ${body}
+    </group>`
+    : body;
+  const [x, y, scale] = shape.at ?? [0, 0, 1];
+  return x === 0 && y === 0 && scale === 1
+    ? turned
+    : `<group android:translateX="${num(x)}" android:translateY="${num(y)}" android:scaleX="${num(scale)}" android:scaleY="${num(scale)}">
+      ${turned}
+    </group>`;
 }
 
 /** The foreground of an icon in a drawn form and colour: 108 across, the visible circle the middle 72. */
@@ -108,13 +157,64 @@ ${NOTICE}
 `;
 }
 
-/** Every file the drawn forms need, by its path from the app's folder. */
+// A ready colour's background layer (lib/launcher-theme.ts), as the fixed colours' own are drawn.
+function themeLayer(color: ThemeColor, picture: string): string {
+  const [top, middle, bottom] = FORM_BACKGROUNDS[color];
+  return `<?xml version="1.0" encoding="utf-8"?>
+
+${NOTICE}
+
+<!-- A colour from the theme: the background layer of ${picture}, from top to bottom. ${WRITTEN} -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+  <gradient android:angle="270" android:startColor="${top}" android:centerColor="${middle}" android:endColor="${bottom}" />
+</shape>
+`;
+}
+
+// Today's form in a ready colour: today's foreground (the same in every colour but the dark) over
+// the colour's background, for Android 8 and later and as two layers for Android 7.
+function themeNow(res: string, color: ThemeColor, pictures: { bg: string; fg: string }): Record<string, string> {
+  return {
+    [`${res}/mipmap-anydpi-v26/${pictures.bg.replace('_bg_', '_')}.xml`]: `<?xml version="1.0" encoding="utf-8"?>
+
+${NOTICE}
+
+<!-- Android 8 and later: a colour from the theme. ${WRITTEN} -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+  <background android:drawable="@drawable/${pictures.bg}" />
+  <foreground android:drawable="@mipmap/${pictures.fg}" />
+</adaptive-icon>
+`,
+    [`${res}/mipmap-anydpi/${pictures.bg.replace('_bg_', '_')}.xml`]: `<?xml version="1.0" encoding="utf-8"?>
+
+${NOTICE}
+
+<!-- Android 7: a colour from the theme, the background with the foreground over it. ${WRITTEN} -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+  <item android:drawable="@drawable/${pictures.bg}" />
+  <item android:drawable="@mipmap/${pictures.fg}" />
+</layer-list>
+`,
+    [`${res}/drawable/${pictures.bg}.xml`]: themeLayer(color, pictures.bg.replace('_bg_', '_')),
+  };
+}
+
+/** Erevos's own icon in the theme's colours: its folder of pictures, and the names of its own. */
+export const EREVOS_ICON = { res: 'modules/erevos-icons/android/src/main/res', picture: 'erevos_launcher' };
+
+/** Every file the drawn forms and the theme's colours need, by its path from the app's folder. */
 export function formFiles(): Record<string, string> {
   const files: Record<string, string> = {};
+  for (const color of THEME_COLORS) {
+    Object.assign(files, themeNow(EREVOS_ICON.res, color, { bg: `${EREVOS_ICON.picture}_bg_${color}`, fg: `${EREVOS_ICON.picture}_blue_fg` }));
+  }
   for (const icon of FORM_ICONS) {
     const res = `${FORM_MODULES[icon].dir}/android/src/main/res`;
+    if (colorsOf('now').length > FORM_COLORS.length) {
+      for (const color of THEME_COLORS) Object.assign(files, themeNow(res, color, { bg: `${FORM_MODULES[icon].res}_bg_${color}`, fg: `${FORM_MODULES[icon].res}_blue_fg` }));
+    }
     for (const form of DRAWN_FORMS) {
-      for (const color of FORM_COLORS) {
+      for (const color of colorsOf(form)) {
         const name = formPicture(icon, color, form);
         files[`${res}/drawable/${name}_fg.xml`] = formForeground(icon, form, color);
         files[`${res}/mipmap-anydpi-v26/${name}.xml`] = adaptive(icon, form, color);
@@ -125,6 +225,8 @@ export function formFiles(): Record<string, string> {
   return files;
 }
 
+// The marker stays as first written, so the block is found and replaced: it also holds today's
+// form in the theme's colours now.
 export const ALIASES_START = '<!-- The drawn forms of this icon (Appearance → Launcher icons), off until chosen. Written by scripts/launcher-forms.ts. -->';
 export const ALIASES_END = '<!-- End of the drawn forms. -->';
 
@@ -132,8 +234,10 @@ export const ALIASES_END = '<!-- End of the drawn forms. -->';
 export function formAliases(icon: FormIcon): string {
   const module = FORM_MODULES[icon];
   const lines = [`    ${ALIASES_START}`];
-  for (const form of DRAWN_FORMS) {
-    for (const color of FORM_COLORS) {
+  for (const form of ['now' as const, ...DRAWN_FORMS]) {
+    for (const color of colorsOf(form)) {
+      // Today's form in the fixed colours: the module's own aliases, written by hand.
+      if (form === 'now' && (FORM_COLORS as FormColor[]).includes(color)) continue;
       const picture = formPicture(icon, color, form);
       lines.push(
         `    <activity-alias

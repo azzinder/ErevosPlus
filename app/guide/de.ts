@@ -5397,12 +5397,25 @@ Text immer gut lesbar ist, auch auf Glas.
   gehört dem Telefon, nicht jedem Bereich, da die Symbole erscheinen, bevor Erevos entsperrt ist. Nach einer Änderung
   nehmen manche Launcher das Symbol vom Startbildschirm: Füge es aus der App-Liste wieder hinzu.
 - **Form** (Android, unter **Startbildschirm-Symbole**): {~das Symbol von **Telefon**, von **SMS**, von **Kamera** und
-  }das Symbol von **Kontakte** gibt es je in fünf Formen: **Heute** (das L von Erevos mit einer kleinen dunklen
-  Blase), **A · Ohne Schwarz** (das Zeichen weiß und größer neben dem L), **B · Symbol vorne** (ein großes weißes
-  Zeichen und ein kleines L), **C · Helle Blase** (eine weiße Blase mit dem Zeichen in der Farbe des Symbols) und **D
-  · Die App mit dem L darin** (die Form der App selbst, weiß, mit dem L von Erevos darin). Jedes Symbol hat seine
-  eigene Form und Farbe: eine neue Farbe behält die Form, eine neue Form behält die Farbe. Nach einem Update bleibt
-  jedes Symbol, wie es war.
+  }das Symbol von **Kontakte** gibt es je in elf Formen: **Heute** (das L von Erevos mit einer kleinen dunklen Blase),
+  **A · Ohne Schwarz** (das Zeichen weiß und größer neben dem L), **B · Symbol vorne** (ein großes weißes Zeichen und
+  ein kleines L), **C · Helle Blase** (eine weiße Blase mit dem Zeichen in der Farbe des Symbols) und **D · Die App
+  mit dem L darin** (die Form der App selbst, weiß, mit dem L von Erevos darin). Sechs weitere malen einen eigenen
+  Grund: **E · Feine Linie** (feine helle Linien auf einem tiefen Ton der Farbe), **F · Glas** (eine Glasscheibe auf
+  Graphit, von der Farbe beleuchtet), **G · Sanft** (ein sanfter heller Ton, die Linien in einem tiefen), **H ·
+  Graphit** (das Zeichen in silbernem Metall auf Graphit, mit einem Hauch Farbe), **I · Signal** (eine feine weiße
+  Linie auf Schwarz, mit einem Punkt Farbe) und **J · Klar** (das Zeichen in mattem Glas über einer Lichtkugel in der
+  Farbe; gewählt, kommt es in der Farbe, in der es gezeichnet wurde: {~Telefon grün, SMS blau, Kamera violett,
+  }Kontakte orange). Jedes Symbol hat seine eigene Form und Farbe: eine neue Farbe behält die Form, eine neue Form
+  behält die Farbe. Nach einem Update bleibt jedes Symbol, wie es war.
+- **Farbe aus dem Design** (Android, unter **Startbildschirm-Symbole**): das Symbol von Erevos{~, von **Telefon**, von
+  **SMS**, von **Kamera**} und von **Kontakte** nehmen die Farbe, die der des Designs am nächsten ist, wie der
+  Startbildschirm, und ändern sich mit ihr: mit der Palette, dem Stil, **Meine Farbe** und mit Material You mit dem
+  Hintergrund des Telefons. Android zeigt nur Farben, mit denen die App gebaut wurde, daher nimmt ein Symbol die
+  nächste von 37 (zwölf Farbtöne, je tief, kräftig oder sanft, und das Dunkle). Der Schalter macht es für jedes Symbol
+  an; **Aus dem Design**, die erste Farbe eines Symbols, nur für dieses, und eine eigene Farbe macht es wieder aus.
+  Bei **H · Graphit** und **I · Signal** ändert sich nur der Hauch Farbe. Unter **Farben** zeigt **Die Symbole
+  folgen** sie so, wie sie werden.
 - [~] **Kamera** (Android, unter **Startbildschirm-Symbole**): die Kamera von Erevos mit einem Tippen. **Kamera unter die
   Apps des Telefons legen** fügt ein eigenes Symbol hinzu (zuerst orange, in jeder Farbe), und hältst du das Symbol von
   Erevos gedrückt, bietet es auch **Kamera** an, das sich auch auf den Startbildschirm ziehen lässt. Beides öffnet die
