@@ -9,6 +9,8 @@
 #
 #   build.sh linux OUT     liberevos_session.so (on Linux)
 #   build.sh windows OUT   erevos_session.dll (on Linux, with mingw-w64's posix g++)
+#   build.sh macos OUT     liberevos_session.dylib (on a Mac, for its own kind, Apple silicon or
+#                          Intel, from macOS 13 on; .github/workflows/erevosplus-macos.yml joins both)
 #
 # WORK (default .session-build) keeps the source between runs.
 
@@ -17,7 +19,7 @@ set -euo pipefail
 COMMIT=1d565e3161b6532536f24876b4817d0fc579a279
 REPO=https://github.com/session-foundation/libsession-util
 
-system=${1:?linux or windows}
+system=${1:?linux, windows or macos}
 out=${2:?the folder to build into}
 here=$(cd "$(dirname "$0")" && pwd)
 work=$(mkdir -p "${WORK:-.session-build}" && cd "${WORK:-.session-build}" && pwd)
@@ -49,14 +51,18 @@ case "$system" in
     toolchain=(-DCMAKE_TOOLCHAIN_FILE="$src/cmake/mingw-x86-64-toolchain.cmake")
     file=erevos_session.dll
     ;;
+  macos)
+    toolchain=(-DCMAKE_OSX_ARCHITECTURES="$(uname -m)" -DCMAKE_OSX_DEPLOYMENT_TARGET="${MACOSX_DEPLOYMENT_TARGET:-13.0}")
+    file=liberevos_session.dylib
+    ;;
   *)
-    echo "linux or windows, not $system" >&2
+    echo "linux, windows or macos, not $system" >&2
     exit 1
     ;;
 esac
 
 build="$work/build-$system"
 cmake -S "$here" -B "$build" -DCMAKE_BUILD_TYPE=Release -DLIBSESSION_UTIL_DIR="$src" "${toolchain[@]}"
-cmake --build "$build" --target erevos_session -j "$(nproc)"
+cmake --build "$build" --target erevos_session -j "$(getconf _NPROCESSORS_ONLN)"
 mkdir -p "$out"
 cp "$build/$file" "$out/$file"

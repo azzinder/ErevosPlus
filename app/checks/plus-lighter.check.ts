@@ -236,7 +236,7 @@ test('the portable Erevos+ is one stick for Windows and Linux, and updates itsel
   assert.match(flow, /      EREVOS_APP: Erevos\+\n/);
   assert.match(flow, /scripts\/portable-zip\.sh parts\/part-portable-windows\.zip parts\/erevos-plus-linux-x86_64\.AppImage erevos-plus-portable-x64\.zip/);
   assert.match(flow, /scripts\/portable-zip\.sh --smoke erevos-plus-portable-x64\.zip parts\/part-portable-data\.zip/);
-  assert.match(flow, /needs: \[apk, web, tdjson, engines, session-engine, desktop-linux, desktop-windows, desktop-portable\]/);
+  assert.match(flow, /needs: \[apk, web, tdjson, engines, session-engine, desktop-linux, desktop-windows, desktop-portable, desktop-macos\]/);
   assert.match(flow, /needs\.desktop-portable\.result == 'success'/);
   assert.match(flow, /name: erevosplus-portable\n          path: desktop-files/);
   const zip = read('../scripts/portable-zip.sh');

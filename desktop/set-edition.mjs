@@ -60,6 +60,10 @@ build.extraResources = [...(build.extraResources ?? []), { from: 'tdjson', to: '
 // beside the app (Session's library); Session's own engine (session/) with the app.
 build.extraResources.push({ from: 'engines', to: 'engines', filter: ['**/*'] });
 build.files.push('session/*.js', 'session/english.txt', 'session/seed*.pem');
+// On a Mac, one app for Apple silicon and Intel (--universal): TDLib and the engines come already
+// made for both (erevosplus-macos.yml joins them), and koffi has a build for each, so these are the
+// same file in both halves and are kept as they are, not joined again.
+build.mac.x64ArchFiles = '**/{koffi.node,libtdjson.dylib,liberevos_*.dylib}';
 
 writeFileSync(file, `${JSON.stringify(pkg, null, 2)}\n`);
 

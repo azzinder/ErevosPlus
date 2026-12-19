@@ -1,0 +1,325 @@
+# SPDX-FileCopyrightText: 2026 azzinder
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
+
+name: erevosplus-macos
+run-name: Erevos+ ${{ inputs.version }} for macOS
+
+# Erevos+ on a Mac (desktop/, made Erevos+ by desktop/set-edition.mjs, beside Erevos): one disk
+# image for both kinds of Mac, Apple silicon and Intel, from macOS 13 on, as the plain Erevos's
+# (release.yml), with Telegram (TDLib) and Signal's, Messenger's and Session's engines inside it, as
+# on Linux and Windows (erevosgram.yml). Each of these four libraries is built on a Mac of each
+# kind, each for its own, and the two are joined into one (lipo) before the app is packed.
+#
+# erevosgram.yml calls it with desktop on, and its publish job puts the disk image into the
+# release. By hand (Actions, erevosplus-macos, Run workflow) it only builds it and keeps it as the
+# run's artifact for three days, to try it; nothing goes into a release.
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      version:
+        description: The version it shows, e.g. 3.1.0.
+        required: true
+
+permissions: {}
+
+env:
+  EXPO_NO_TELEMETRY: "1"
+  # As the plain Erevos (desktop/package.json build.mac.minimumSystemVersion).
+  MACOSX_DEPLOYMENT_TARGET: "13.0"
+  HOMEBREW_NO_AUTO_UPDATE: "1"
+  HOMEBREW_NO_INSTALL_CLEANUP: "1"
+
+jobs:
+  # The desktop web build with its core, Erevos+'s, made on Linux, where a minute costs less, as
+  # erevosgram.yml's desktop-linux job makes it.
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    env:
+      EREVOS_VERSION: ${{ inputs.version }}
+      EREVOS_EDITION: plus
+    steps:
+      - name: Check the version
+        run: |
+          if [[ ! "$EREVOS_VERSION" =~ ^[1-9][0-9]*\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-(alpha|beta|rc)\.[1-9][0-9]*|-EGram-(alpha|beta|rc)[1-9][0-9]*)?$ ]]; then
+            echo "::error::Not a version: $EREVOS_VERSION"; exit 1
+          fi
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable, 2026-10-21
+        with:
+          toolchain: stable
+          targets: wasm32-unknown-unknown
+      - run: cargo install wasm-bindgen-cli --version 0.2.129 --locked
+      - name: Build the web app with its core
+        working-directory: app
+        env:
+          EXPO_PUBLIC_SHELL: electron
+          # Telegram, through TDLib in the shell (desktop/telegram.js).
+          EXPO_PUBLIC_TELEGRAM: "1"
+          # Signal, Messenger and Session, through their engines in the shell (desktop/engines.js).
+          EXPO_PUBLIC_ENGINES: signal,messenger,session
+        run: |
+          npm ci
+          node scripts/build-web-core.mjs
+          npx expo export --clear --platform web --output-dir ../desktop/web
+          test -f ../desktop/web/core/erevos_ffi_bg.wasm
+          # Element Call, for Matrix calls, served apart at app://element-call (desktop/main.js).
+          node ../pwa/element-call.mjs node_modules/@element-hq/element-call-embedded/dist ../desktop/web/element-call
+      # As a tar, which keeps every file as it is (an artifact leaves out hidden ones).
+      - run: tar -czf desktop-web.tar.gz -C desktop web
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: erevosplus-macos-web
+          path: desktop-web.tar.gz
+          retention-days: 1
+
+  # TDLib for Telegram (scripts/build-tdlib-desktop.sh), at the phone's commit, with OpenSSL inside
+  # it, on each kind of Mac for its own. Kept in the cache by its commit, so only the first run is long.
+  tdjson:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            arch: arm64
+          - os: macos-15-intel
+            arch: x86_64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 240
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - name: TDLib's commit
+        id: td
+        run: echo "commit=$(sed -n 's/^TD_COMMIT="\([0-9a-f]*\)"$/\1/p' scripts/build-tdlib.sh)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        id: cache
+        with:
+          path: desktop/tdjson
+          key: tdjson-${{ steps.td.outputs.commit }}-macos-${{ matrix.arch }}-${{ hashFiles('scripts/build-tdlib-desktop.sh') }}-v1
+      - name: Build TDLib
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          brew install gperf
+          scripts/build-tdlib-desktop.sh
+      - if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: desktop/tdjson
+          key: tdjson-${{ steps.td.outputs.commit }}-macos-${{ matrix.arch }}-${{ hashFiles('scripts/build-tdlib-desktop.sh') }}-v1
+      - run: |
+          test -s desktop/tdjson/libtdjson.dylib
+          [ "$(lipo -archs desktop/tdjson/libtdjson.dylib)" = "${{ matrix.arch }}" ]
+          shasum -a 256 desktop/tdjson/libtdjson.dylib
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: tdjson-macos-${{ matrix.arch }}
+          path: desktop/tdjson/libtdjson.dylib
+          retention-days: 1
+
+  # Signal's Rust engine (messenger/signal/src/desktop.rs) and Messenger's Go engine
+  # (messenger/desktop/main.go, through cgo), as erevosgram.yml's engines job builds them, on each
+  # kind of Mac for its own. Kept in the cache by their sources.
+  engines:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            arch: arm64
+          - os: macos-15-intel
+            arch: x86_64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        id: cache
+        with:
+          path: desktop/engines
+          key: engines-${{ hashFiles('messenger/signal/Cargo.lock', 'messenger/signal/Cargo.toml', 'messenger/signal/src/**', 'messenger/signal/vendor/**', 'messenger/go.sum', 'messenger/core/**', 'messenger/desktop/**') }}-macos-${{ matrix.arch }}-v1
+      - if: steps.cache.outputs.cache-hit != 'true'
+        uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable, 2026-10-21
+        with:
+          toolchain: stable
+      - if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
+        with:
+          go-version-file: messenger/go.mod
+          cache-dependency-path: messenger/go.sum
+      # libsignal's protos need protoc; cmake and clang are the Mac's own.
+      - name: Tools for the engines
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          brew install protobuf
+          echo "PROTOC=$(brew --prefix)/bin/protoc" >> "$GITHUB_ENV"
+      - name: Build Signal's and Messenger's engines
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          mkdir -p desktop/engines
+          (cd messenger/signal && cargo build --release --lib --locked)
+          cp messenger/signal/target/release/liberevos_signal.dylib desktop/engines/
+          (cd messenger && CGO_ENABLED=1 go build -trimpath -buildmode=c-shared -ldflags=-s -o ../desktop/engines/liberevos_messenger.dylib ./desktop)
+          rm -f desktop/engines/*.h
+      - if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: desktop/engines
+          key: engines-${{ hashFiles('messenger/signal/Cargo.lock', 'messenger/signal/Cargo.toml', 'messenger/signal/src/**', 'messenger/signal/vendor/**', 'messenger/go.sum', 'messenger/core/**', 'messenger/desktop/**') }}-macos-${{ matrix.arch }}-v1
+      - run: |
+          for lib in liberevos_signal.dylib liberevos_messenger.dylib; do
+            test -s "desktop/engines/$lib"
+            [ "$(lipo -archs "desktop/engines/$lib")" = "${{ matrix.arch }}" ]
+          done
+          shasum -a 256 desktop/engines/*
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: engines-macos-${{ matrix.arch }}
+          path: desktop/engines/
+          retention-days: 1
+
+  # Session's library (messenger/session-desktop), libsession-util at the commit the phone's library
+  # pins, on each kind of Mac for its own. Kept in the cache by its sources.
+  session-engine:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            arch: arm64
+          - os: macos-15-intel
+            arch: x86_64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        id: cache
+        with:
+          path: desktop/engines
+          key: session-${{ hashFiles('messenger/session-desktop/**') }}-macos-${{ matrix.arch }}-v1
+      - name: Build Session's library
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          WORK="$RUNNER_TEMP/session" messenger/session-desktop/build.sh macos desktop/engines
+      - if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: desktop/engines
+          key: session-${{ hashFiles('messenger/session-desktop/**') }}-macos-${{ matrix.arch }}-v1
+      - run: |
+          test -s desktop/engines/liberevos_session.dylib
+          [ "$(lipo -archs desktop/engines/liberevos_session.dylib)" = "${{ matrix.arch }}" ]
+          shasum -a 256 desktop/engines/*
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: session-engine-macos-${{ matrix.arch }}
+          path: desktop/engines/liberevos_session.dylib
+          retention-days: 1
+
+  # The disk image: the four libraries joined for both kinds of Mac, the app packed for both
+  # (--universal, as the plain Erevos's), opened and started here, on Apple silicon.
+  dmg:
+    needs: [web, tdjson, engines, session-engine]
+    runs-on: macos-15
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    env:
+      EREVOS_VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: erevosplus-macos-web
+      - run: |
+          tar -xzf desktop-web.tar.gz -C desktop
+          test -f desktop/web/core/erevos_ffi_bg.wasm
+      # Each artifact in a folder of its own name: parts/tdjson-macos-arm64/libtdjson.dylib and so on.
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: '*-macos-{arm64,x86_64}'
+          path: parts
+      - name: Join each library for both kinds of Mac
+        run: |
+          set -euo pipefail
+          mkdir -p desktop/tdjson desktop/engines
+          join() {
+            lipo -create "parts/$1-arm64/$2" "parts/$1-x86_64/$2" -output "$3/$2"
+            lipo "$3/$2" -verify_arch arm64 x86_64
+          }
+          join tdjson-macos libtdjson.dylib desktop/tdjson
+          join engines-macos liberevos_signal.dylib desktop/engines
+          join engines-macos liberevos_messenger.dylib desktop/engines
+          join session-engine-macos liberevos_session.dylib desktop/engines
+          lipo -info desktop/tdjson/* desktop/engines/*
+          shasum -a 256 desktop/tdjson/* desktop/engines/*
+      - name: Make it Erevos+, with Telegram
+        working-directory: desktop
+        env:
+          EREVOS_TG_API_ID: ${{ secrets.EREVOS_TG_API_ID }}
+          EREVOS_TG_API_HASH: ${{ secrets.EREVOS_TG_API_HASH }}
+        run: |
+          npm ci
+          node set-edition.mjs plus
+          node telegram-keys.mjs
+          # TDLib and Session's library answer through koffi, as the app asks them (telegram.js, session/lib.js).
+          node -e 'const l = require("./session/lib").loadSessionLibrary(require("path").resolve("engines/liberevos_session.dylib")); if (typeof l.call("hash32", { data: "" }) !== "string") process.exit(1); console.log("Session OK")'
+          node -e 'const k = require("koffi"); const td = k.load(require("path").resolve("tdjson/libtdjson.dylib")); const run = td.func("const char * td_execute(const char *)"); const a = JSON.parse(run(JSON.stringify({ "@type": "getOption", name: "version" }))); if (a["@type"] !== "optionValueString") { console.error(a); process.exit(1); } console.log("TDLib", a.value)'
+      - name: Build the macOS disk image
+        working-directory: desktop
+        run: npx electron-builder --mac dmg --universal --publish never -c.extraMetadata.version=$EREVOS_VERSION
+      - name: Name the disk image
+        run: |
+          mkdir up
+          cp desktop/dist/*.dmg up/erevos-plus-macos.dmg
+          shasum -a 256 up/*
+      - name: Open the disk image and start the app, with Telegram, Signal, Messenger and Session
+        run: scripts/macos-smoke.sh up/erevos-plus-macos.dmg
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: erevosplus-macos
+          path: up/
+          retention-days: 3
+
+  # The same disk image opened and started on an Intel Mac: the other half of each library.
+  intel:
+    needs: dmg
+    runs-on: macos-15-intel
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: erevosplus-macos
+          path: up
+      - name: Open the disk image and start the app, with Telegram, Signal, Messenger and Session
+        run: scripts/macos-smoke.sh up/erevos-plus-macos.dmg

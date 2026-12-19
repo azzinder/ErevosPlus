@@ -33,7 +33,12 @@ set(WITH_TESTS OFF CACHE BOOL "" FORCE)
 set(LIBSESSION_INSTALL OFF CACHE BOOL "" FORCE)
 set(SUBMODULE_CHECK OFF CACHE BOOL "" FORCE)
 set(USE_LTO OFF CACHE BOOL "" FORCE)
-set(STATIC_LIBSTD ON CACHE BOOL "" FORCE)
+# The C++ library inside it, except on a Mac, where macOS's own is always there.
+if(APPLE)
+  set(STATIC_LIBSTD OFF CACHE BOOL "" FORCE)
+else()
+  set(STATIC_LIBSTD ON CACHE BOOL "" FORCE)
+endif()
 add_subdirectory("${LIBSESSION_UTIL_DIR}" libsession EXCLUDE_FROM_ALL)
 
 add_library(erevos_session SHARED shim.cpp)
