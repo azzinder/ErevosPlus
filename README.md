@@ -87,10 +87,11 @@ less, on more platforms, and Erevos Lite is only its messages and calls.
 |---|---|
 | **Android 8 or later, 64-bit** | `erevos-plus-android.apk` from the [Erevos+ releases](https://github.com/azzinder/erevos-releases/releases?q=Erevos%2B&expanded=true). |
 | **Linux and Windows, 64-bit** | `erevos-plus-linux-x86_64.AppImage`, `erevos-plus-windows-x64-setup.exe` or `erevos-plus-portable-x64.zip` from the same [releases](https://github.com/azzinder/erevos-releases/releases?q=Erevos%2B&expanded=true): Erevos, the Collection, Matrix, XMPP, Nostr, Telegram, Signal, Messenger and Session, as on the phone; what they keep there is encrypted with a key the system's keyring keeps. Telegram, Signal and Session calls, Facebook, the phone and SMS need Android. |
+| **macOS 13 or later** | `erevos-plus-macos.dmg` from the same [releases](https://github.com/azzinder/erevos-releases/releases?q=Erevos%2B&expanded=true), one file for Apple silicon and Intel: the same as on Linux and Windows. It has no paid Apple signature, so the first time, and after each update, allow it under **System Settings → Privacy & Security → Open Anyway**. |
 | **From Erevos** | In the app: **Settings → General → Updates → Next update: Erevos+ → Check for updates**. Erevos+ installs beside Erevos and, once opened, brings your chats along. Going back works the same way, with **Next update: Erevos**. |
-| **Any browser** | The [Erevos+ web app](https://erevosplus-web.lphl.nekten.eu): Erevos, Matrix with calls, XMPP, Nostr and the Collection. Telegram, Messenger, Signal and Session need Android or the app for Linux and Windows; the phone and SMS need Android. |
+| **Any browser** | The [Erevos+ web app](https://erevosplus-web.lphl.nekten.eu): Erevos, Matrix with calls, XMPP, Nostr and the Collection. Telegram, Messenger, Signal and Session need Android or the app for Linux, Windows and macOS; the phone and SMS need Android. |
 
-Erevos+ for macOS comes with its first stable release. For iPhone and Sailfish OS there is the plain Erevos.
+For iPhone and Sailfish OS there is the plain Erevos.
 
 > [!NOTE]
 > Erevos+ releases are titled **Erevos+ x.y.z** and are never marked *Latest* on GitHub, so a `releases/latest` link
@@ -114,9 +115,9 @@ its files.
 
 ## What each edition has
 
-Erevos+ has every feature of Erevos, plus the other networks (Erevos+ is not yet on macOS and Sailfish OS). Open a group to see it line by line, beside Erevos and Erevos Lite.
+Erevos+ has every feature of Erevos, plus the other networks (Erevos+ is not on Sailfish OS). Open a group to see it line by line, beside Erevos and Erevos Lite.
 
-Of 208 features: Erevos Lite 154, Erevos 191, Erevos+ 206.
+Of 209 features: Erevos Lite 155, Erevos 192, Erevos+ 208.
 
 <details><summary><b>Getting started and contacts</b></summary>
 
@@ -399,7 +400,7 @@ Of 208 features: Erevos Lite 154, Erevos 191, Erevos+ 206.
 | Android | ✓ | ✓ | ✓ |
 | Linux and Windows <sub>Erevos+: no Telegram, Signal, Session calls</sub> |  | ✓ | ✓ |
 | A portable app on a USB stick for Windows and Linux together <sub>Locked with your own passphrase, updates itself from the stick</sub> |  | ✓ | ✓ |
-| macOS |  | ✓ |  |
+| macOS <sub>Erevos+: no Telegram, Signal, Session calls</sub> |  | ✓ | ✓ |
 | Sailfish OS |  | ✓ |  |
 | iPhone and any browser (web app) <sub>HTTPS with a post-quantum key exchange from LPHL's server, with today's browsers; Check notifications on an iPhone</sub> |  | ✓ | ✓ |
 | Linked devices, up to 4 <sub>For Lite, the computer runs Erevos</sub> | ✓ | ✓ | ✓ |
@@ -410,7 +411,8 @@ Of 208 features: Erevos Lite 154, Erevos 191, Erevos+ 206.
 | People map and Thread: the home as a map of people, the chats as a line of time | ✓ | ✓ | ✓ |
 | Easy-read view: large letters, strong colours, no motion | ✓ | ✓ | ✓ |
 | Widget and unread count on the icon | ✓ | ✓ | ✓ |
-| Phone, SMS, Camera and Contacts icons in five forms and your colours <sub>Android; Lite: the Contacts icon</sub> | ✓ | ✓ | ✓ |
+| Phone, SMS, Camera and Contacts icons in eleven forms and your colours <sub>Android; Lite: the Contacts icon</sub> | ✓ | ✓ | ✓ |
+| Icons that take their colour from the theme, and change with it <sub>Android; Lite: the Erevos and Contacts icons</sub> | ✓ | ✓ | ✓ |
 | Starts as soon as the phone does, with battery options | ✓ | ✓ | ✓ |
 | My devices: this phone and each linked device on its own card, with what goes to it | ✓ | ✓ | ✓ |
 | On a computer: every chat beside the list, panes as wide as you want |  | ✓ | ✓ |
