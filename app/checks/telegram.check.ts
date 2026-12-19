@@ -594,3 +594,55 @@ test("Telegram's + panel in the groups of every chat's (#249): its own tiles eac
   for (const key of keys) assert.ok(TILE_COLORS[key], key);
   assert.equal(new Set(keys.map((key) => TILE_COLORS[key])).size, keys.length);
 });
+
+test('#254: a chat read here stays read when TDLib tells of a read from before it took ours; a newer one counts', () => {
+  const s = newTgState();
+  applyUpdate(s, {
+    '@type': 'updateNewChat',
+    chat: { id: 5, title: 'A', type: { '@type': 'chatTypePrivate', user_id: 5 }, unread_count: 0, last_read_inbox_message_id: 4, last_read_outbox_message_id: 0, notification_settings: { mute_for: 0 }, positions: [] },
+  });
+  for (const id of [5, 6, 7]) applyUpdate(s, { '@type': 'updateNewMessage', message: { id, chat_id: 5, is_outgoing: false, date: id, sender_id: { '@type': 'messageSenderUser', user_id: 5 }, content: { '@type': 'messageText', text: { text: `m${id}` } } } });
+  applyUpdate(s, { '@type': 'updateChatReadInbox', chat_id: 5, unread_count: 3, last_read_inbox_message_id: 4 });
+  assert.equal(s.chats[5].unread, 3);
+  assert.equal(readLocally(s, 5, 7), true);
+  assert.equal(s.chats[5].unread, 0);
+  // Sent before TDLib took the read: the number does not come back.
+  applyUpdate(s, { '@type': 'updateChatReadInbox', chat_id: 5, unread_count: 3, last_read_inbox_message_id: 4 });
+  assert.equal(s.chats[5].unread, 0);
+  assert.equal(s.chats[5].readInbox, 7);
+  // Its own answer, and one after a new message came, do.
+  applyUpdate(s, { '@type': 'updateChatReadInbox', chat_id: 5, unread_count: 0, last_read_inbox_message_id: 7 });
+  assert.equal(s.chats[5].unread, 0);
+  applyUpdate(s, { '@type': 'updateChatReadInbox', chat_id: 5, unread_count: 1, last_read_inbox_message_id: 7 });
+  assert.equal(s.chats[5].unread, 1);
+});
+
+test('#254: a read TDLib never took does not hide a message that comes after it', () => {
+  const s = newTgState();
+  applyUpdate(s, {
+    '@type': 'updateNewChat',
+    chat: { id: 6, title: 'B', type: { '@type': 'chatTypePrivate', user_id: 6 }, unread_count: 3, last_read_inbox_message_id: 4, last_read_outbox_message_id: 0, notification_settings: { mute_for: 0 }, positions: [] },
+  });
+  const came = (id: number) => applyUpdate(s, { '@type': 'updateNewMessage', message: { id, chat_id: 6, is_outgoing: false, date: id, sender_id: { '@type': 'messageSenderUser', user_id: 6 }, content: { '@type': 'messageText', text: { text: `m${id}` } } } });
+  for (const id of [5, 6, 7]) came(id);
+  readLocally(s, 6, 7);
+  assert.equal(s.chats[6].unread, 0);
+  // viewMessages lost: TDLib still counts from 4 when message 8 comes, with the chat's messages
+  // kept here (opened before) or not (only its last one known).
+  const eight = { id: 8, chat_id: 6, is_outgoing: false, date: 8, sender_id: { '@type': 'messageSenderUser', user_id: 6 }, content: { '@type': 'messageText', text: { text: 'm8' } } };
+  came(8);
+  applyUpdate(s, { '@type': 'updateChatLastMessage', chat_id: 6, last_message: eight, positions: [] });
+  applyUpdate(s, { '@type': 'updateChatReadInbox', chat_id: 6, unread_count: 4, last_read_inbox_message_id: 4 });
+  assert.equal(s.chats[6].readInbox, 7);
+  assert.equal(s.chats[6].unread, 1);
+  addHistory(s, 6, { messages: [5, 6, 7, 8].map((id) => ({ ...eight, id, date: id, content: { '@type': 'messageText', text: { text: `m${id}` } } })) });
+  came(9);
+  applyUpdate(s, { '@type': 'updateChatLastMessage', chat_id: 6, last_message: { ...eight, id: 9, date: 9 }, positions: [] });
+  applyUpdate(s, { '@type': 'updateChatReadInbox', chat_id: 6, unread_count: 5, last_read_inbox_message_id: 4 });
+  assert.equal(s.chats[6].readInbox, 7);
+  assert.equal(s.chats[6].unread, 2);
+  // A read from before ours with nothing new after it: none counts.
+  readLocally(s, 6, 9);
+  applyUpdate(s, { '@type': 'updateChatReadInbox', chat_id: 6, unread_count: 5, last_read_inbox_message_id: 4 });
+  assert.equal(s.chats[6].unread, 0);
+});

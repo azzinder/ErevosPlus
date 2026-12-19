@@ -648,8 +648,20 @@ function applyOne(state: TgState, u: Json): boolean {
     case 'updateChatReadInbox': {
       const chat = state.chats[num(u.chat_id)];
       if (!chat) return false;
+      // Read here further already (readLocally): one TDLib sent before it took that does not put
+      // the read back, as it did until its next one came (#254). Read only goes forward; its count
+      // holds only what came after our mark, so a message that came since still counts.
+      const upTo = num(u.last_read_inbox_message_id);
+      if (upTo < chat.readInbox) {
+        // The chat's messages kept here (only while it was opened), and its last one, which is
+        // always known: one of theirs after our mark counts even when none are kept.
+        const after = (state.messages[chat.id] ?? []).filter((m) => !m.outgoing && m.id > chat.readInbox).length;
+        const last = chat.last && !chat.last.outgoing && chat.last.id > chat.readInbox ? 1 : 0;
+        chat.unread = Math.min(num(u.unread_count), Math.max(after, last));
+        return true;
+      }
       chat.unread = num(u.unread_count);
-      chat.readInbox = num(u.last_read_inbox_message_id);
+      chat.readInbox = upTo;
       return true;
     }
     case 'updateChatReadOutbox': {
