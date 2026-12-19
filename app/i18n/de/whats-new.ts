@@ -4,6 +4,50 @@
 
 // The German of What's new, what each version changed (lib/whats-new.ts, app/whats-new.tsx) (i18n/de/index.ts).
 export const whatsNew: Record<string, string> = {
+  "**Erevos+ 3**: the first stable Erevos+: everything Erevos 3.0.0 brought, listed below, with every network.":
+    "**Erevos+ 3**: das erste stabile Erevos+: alles, was Erevos 3.0.0 brachte, unten aufgeführt, mit jedem Netz.",
+  "**One chat per person reaches Telegram, Signal, Session and Messenger**: their chats joined to a person show in that person's one chat too, and the card says how each of them is protected.":
+    "**Ein Chat pro Person erreicht Telegram, Signal, Session und Messenger**: ihre Chats, die mit einer Person verbunden sind, erscheinen auch in deren einem Chat, und die Karte sagt, wie jeder davon geschützt ist.",
+  "**The app's VPN for every network**: Telegram, Signal, Session, Messenger and Facebook go through it, and Signal's calls too; a Telegram or Session call asks first to go without it. When the road through DNS opens by itself, they go as before.":
+    "**Das VPN der App für jedes Netz**: Telegram, Signal, Session, Messenger und Facebook gehen hindurch, auch die Anrufe von Signal; ein Telegram- oder Session-Anruf fragt zuerst, ob er ohne es geht. Öffnet sich der Weg über DNS von selbst, gehen sie wie zuvor.",
+  "**What is post-quantum in Erevos+**: its own chats and small groups, and on Signal the chats with one person; Telegram, Session, Messenger, Matrix, XMPP and Nostr encrypt in their own way. The VPN screen and the guide say so.":
+    "**Was in Erevos+ Post-Quanten ist**: seine eigenen Chats und kleinen Gruppen, und bei Signal die Chats mit einer Person; Telegram, Session, Messenger, Matrix, XMPP und Nostr verschlüsseln auf ihre eigene Weise. Der VPN-Bildschirm und die Anleitung sagen es.",
+  "**Smoother network chats**: Telegram, Signal, Session and Messenger chats open at their end at once, scroll lightly, their photos no longer flash, and on a computer they sit beside the list.":
+    "**Flüssigere Chats der Netze**: Telegram-, Signal-, Session- und Messenger-Chats öffnen sofort an ihrem Ende, scrollen leicht, ihre Fotos flackern nicht mehr, und am Computer stehen sie neben der Liste.",
+  "**Fixes**: a Telegram call no longer closes Erevos+, Erevos+ no longer closes as it opens with the VPN on and Messenger signed in, and a Telegram chat read stays read.":
+    "**Korrekturen**: ein Telegram-Anruf schließt Erevos+ nicht mehr, Erevos+ schließt sich beim Öffnen mit eingeschaltetem VPN und angemeldetem Messenger nicht mehr, und ein gelesener Telegram-Chat bleibt gelesen.",
+  "**Erevos Lite 3**: the first stable Erevos Lite, with what Erevos 3.0.0 brought to its chats: protection against quantum computers too, SOS and the Person-in-danger switch, a VPN for Erevos alone, QR codes and messages on paper, links without tracking, notes, and quicker chats.":
+    "**Erevos Lite 3**: das erste stabile Erevos Lite, mit dem, was Erevos 3.0.0 seinen Chats brachte: Schutz auch vor Quantencomputern, SOS und der Schalter für Menschen in Gefahr, ein VPN nur für Erevos, QR-Codes und Nachrichten auf Papier, Links ohne Verfolgung, Notizen und schnellere Chats.",
+  "**Protected against quantum computers too**: Erevos's chats, the connection to an up-to-date server, calls between two up-to-date Erevos and groups of up to 15 add post-quantum keys; each chat that has them says **PQ**, and checking in person checks those keys too.":
+    "**Auch vor Quantencomputern geschützt**: Erevos' Chats, die Verbindung zu einem aktuellen Server, Anrufe zwischen zwei aktuellen Erevos und Gruppen bis 15 nehmen Post-Quanten-Schlüssel dazu; jeder Chat, der sie hat, zeigt **PQ**, und die Prüfung von Angesicht prüft auch diese Schlüssel.",
+  "**SOS and the Person-in-danger switch**: SOS tells the contacts you chose where you are, the panic password sends it first, and if you do not open Erevos for the time you set, a safety message goes to up to 10 contacts.":
+    "**SOS und der Schalter für Menschen in Gefahr**: SOS sagt den gewählten Kontakten, wo du bist, das Panik-Passwort schickt es zuerst, und öffnest du Erevos nicht in der eingestellten Zeit, geht eine Sicherheitsnachricht an bis zu 10 Kontakte.",
+  "**Safer to talk**: a voice message heard only once, a notice when the other side records the screen in a call, and links cleaned of what tracks you before you open or send them.":
+    "**Sicherer reden**: eine Sprachnachricht, die nur einmal zu hören ist, ein Hinweis, wenn die andere Seite im Anruf den Bildschirm aufnimmt, und Links ohne das, was dich verfolgt, bevor du sie öffnest oder sendest.",
+  "**A VPN for Erevos alone**: WireGuard, a proxy or Shadowsocks, also from a QR code, with calls and Tor inside it; **Never without the VPN** waits for it, and a road through DNS opens by itself when nothing else gets through.":
+    "**Ein VPN nur für Erevos**: WireGuard, ein Proxy oder Shadowsocks, auch per QR-Code, mit Anrufen und Tor darin; **Nie ohne VPN** wartet darauf, und ein Weg über DNS öffnet sich von selbst, wenn nichts anderes durchkommt.",
+  "**Erevos's own QR scanner**: from the live camera or a Quick Settings tile, and a code that holds a Wi-Fi, a place or an event opens it in Erevos; a QR code you show shines brighter for up to 3 minutes.":
+    "**Erevos' eigener QR-Scanner**: mit der Live-Kamera oder einer Kachel in den Schnelleinstellungen, und ein Code mit WLAN, Ort oder Termin öffnet ihn in Erevos; ein QR-Code, den du zeigst, leuchtet bis zu 3 Minuten heller.",
+  "**A message on paper**: one to four QR codes that only your contact can open, read with the camera or from a photo.":
+    "**Eine Nachricht auf Papier**: ein bis vier QR-Codes, die nur dein Kontakt öffnen kann, mit der Kamera oder aus einem Foto gelesen.",
+  "**One chat per person**: a person's Erevos and SMS chats, and those of other networks, as one row and one chat, and their card says how you talk.":
+    "**Ein Chat pro Person**: die Erevos- und SMS-Chats eines Menschen und die anderer Netze als eine Zeile und ein Chat, und seine Karte sagt, wie ihr redet.",
+  "**Notes**: a PIN for a note, older versions on all your devices, two versions side by side, drawings and handwriting, and notes in and out of Joplin and Markdown.":
+    "**Notizen**: eine PIN für eine Notiz, ältere Fassungen auf all deinen Geräten, zwei Fassungen nebeneinander, Zeichnungen und Handschrift, und Notizen hinein und hinaus aus Joplin und Markdown.",
+  "**The camera does more**: Macro, Pro, RAW, Ultra HDR and a Night of its own, and photos from other camera apps straight into the Collection.":
+    "**Die Kamera kann mehr**: Makro, Pro, RAW, Ultra HDR und ein eigenes Nacht, und Fotos anderer Kamera-Apps direkt in die Sammlung.",
+  "**On the TV without Google**: the Collection, the radio and the TV channels on a TV on the same Wi-Fi.":
+    "**Auf dem Fernseher ohne Google**: die Sammlung, das Radio und die TV-Sender auf einem Fernseher im selben WLAN.",
+  "**Launcher icons in eleven forms**, each in a colour of its own or the theme's.":
+    "**Startbildschirm-Symbole in elf Formen**, jedes in einer eigenen Farbe oder der des Themas.",
+  "**Your colours and your devices**: your messages and the others' in colours you choose, the **+** panel in groups and colours, and **My devices** with every linked device on one page.":
+    "**Deine Farben und deine Geräte**: deine Nachrichten und die der anderen in Farben deiner Wahl, das **+**-Feld in Gruppen und Farben, und **Meine Geräte** mit jedem verbundenen Gerät auf einer Seite.",
+  "**Quicker**: chats open sooner and without a jump, long chats scroll lightly, and fingerprint or face unlock opens Erevos sooner.":
+    "**Schneller**: Chats öffnen früher und ohne Sprung, lange Chats scrollen leicht, und Fingerabdruck oder Gesicht öffnen Erevos schneller.",
+  "**The chats' keys in Erevos's core**: each chat's state and keys are now kept encrypted by Erevos's Rust core, on the phone, the computer and the web. An older Erevos cannot open them after this update.":
+    "**Die Schlüssel der Chats im Kern von Erevos**: Zustand und Schlüssel jedes Chats hält jetzt Erevos' Rust-Kern verschlüsselt, auf dem Handy, dem Computer und im Web. Ein älteres Erevos kann sie nach diesem Update nicht öffnen.",
+  "**Newer cryptography inside**: post-quantum keys from the libcrux library, the groups' OpenMLS held to one exact version, and fresh keys for each Invite.":
+    "**Neuere Kryptografie im Inneren**: Post-Quanten-Schlüssel aus der Bibliothek libcrux, das OpenMLS der Gruppen auf eine feste Version festgelegt, und frische Schlüssel für jede Einladung.",
   "**Release candidate 13**: Erevos+ with everything Erevos 3.0.0-rc.13 brought: a new home screen and a new look, People map and Thread, Easy-read view, a colour for each person in a group, Add a contact in one place, a new call screen and camera, and the portable app for Windows and Linux; in Telegram, Signal, Session and Messenger chats too: how each chat is protected, a colour for each person, a new device in Signal, Thread and Easy-read view.":
     "**Release Candidate 13**: Erevos+ mit allem, was Erevos 3.0.0-rc.13 brachte: ein neuer Startbildschirm und ein neues Aussehen, Personenkarte und Verlauf, Gut lesbare Ansicht, eine Farbe für jede Person in einer Gruppe, Kontakt hinzufügen an einem Ort, ein neuer Anrufbildschirm und eine neue Kamera und die portable App für Windows und Linux; auch in Telegram-, Signal-, Session- und Messenger-Chats: wie jeder Chat geschützt ist, eine Farbe für jede Person, ein neues Gerät in Signal, Verlauf und Gut lesbare Ansicht.",
   "**Release candidate 13**: Erevos Lite with what Erevos 3.0.0-rc.13 brought to its chats: a new home screen and a new look, People map and Thread, Easy-read view, a colour for each person in a group, folders and sketches, Add a contact in one place, and a new call screen.":

@@ -8,14 +8,128 @@ Until then releases were numbered `0.1.<run of the release workflow>`, so some n
 and 0.1.15 never came out.
 4.0.0-rc.6 is the first release with a macOS build. After 4.0.0-rc.10 comes 6.0.0-rc.1, and after 7.0.2 comes 7.2.0-beta.1 (7.1 and 7.3 are Erevos+). After 7.2.0-rc.2 comes 3.0.0-beta.1: since then the second number says the edition (3.0.x Erevos, 3.1.x Erevos+, 3.2.x Erevos Lite), and What's new in the app starts again there. **Not audited.**
 
-## Unreleased
+## 3.1.0 (2026-12-19)
+
+The first stable release of Erevos+: Erevos 3.0.0 with every network, after thirteen release candidates.
+
+### For you
+
+- Everything Erevos 3.0.0 brought (below), in Erevos+: **protection against quantum computers too** for Erevos's
+  own chats, the connection to an up-to-date server, calls and small groups, **SOS** and the **Person-in-danger
+  switch**, a voice message heard once, **a VPN for Erevos alone** with a road through DNS, **Erevos's own QR
+  scanner** and **a message on paper**, **one chat per person** and a contact's card that says how you talk,
+  **notes** with a PIN and earlier versions, a camera that does more, launcher icons in eleven forms, **My
+  devices**, and quicker chats whose keys Erevos's Rust core keeps encrypted.
+- **A Telegram chat read stays read** (Erevos+, #254): after a chat was opened and left at once, an older word from
+  Telegram no longer brings its number of unread messages back for a while.
+- **Telegram, Signal, Session and Messenger say it too** (Erevos+): on a contact's card, a Telegram secret chat, a
+  Signal and a Session chat say **Encrypted**; any other Telegram chat says **Telegram sees them**, one with ErevosGram
+  encryption too, as Telegram can still read its photos and files; a Messenger chat says **Meta's encryption**, or
+  **Messenger sees them** without it. **Message** takes them in that order, after Erevos. A chat the phone has not
+  loaded yet as the card opens says nothing, and comes after them, before SMS.
+- **One chat per person reaches Telegram, Signal, Session and Messenger** (Erevos+): their chats joined to a
+  person are in the one view too, with what the phone has of them; of one it has few of, its latest are asked for
+  once, which marks nothing read. Opened from home, they are read as in their own chat, which those networks may
+  tell the other person. A text there goes past the same warning about your internet address as in that chat, with ErevosGram's
+  encryption and the space's link previews on Telegram as there; stopped at it, or for a Signal chat that is read
+  only, nothing goes and your words stay in the view. Messenger in its case keeps its chats as rows of their own.
+- **Erevos+ no longer closes as it opens with the app's VPN on and Messenger signed in**: Messenger's
+  engine was given the VPN's door, or Tor's, with no way to reach it, and its first connection ended the
+  whole app a few seconds after it opened, at every start (APK 148). It now reaches the door as the
+  encrypted Messenger chats already did, and its live connection is made through the door too: it was
+  given its way before the door was set, so it would have gone straight (`messenger/core/engine.go`).
+- **What is post-quantum in Erevos+** (Erevos+, #228): the VPN screen, while one of the other networks is on,
+  and the guide say that only Erevos+'s own chats and small groups are post-quantum: Telegram, Session, Messenger,
+  Matrix, XMPP and Nostr encrypt in their own way, which is not, and on Signal only chats with one person are.
+  Before, the VPN screen's «post-quantum in chats» could be read as all of them. Not yet tried on a phone.
+- **Smoother scrolling in Telegram, Signal, Session and Messenger chats** (Erevos+): a chat draws its latest
+  100 messages (and those not read), and 100 more each time it is scrolled up to its start, rather than all it
+  has, each time anything changed; what is in view stays in its place as more are drawn above. A Signal, Session
+  or Messenger message is drawn again only when it changed. Not yet tried on a phone.
+- **More of the words about the other person's app say «Erevos»** (Erevos+): with it, Erevos+'s own list of
+  such words and its guide's marks grew by what was found for Erevos Lite. Erevos+ said «Their Erevos+ did not
+  take the files», «every member's Erevos+ deletes it» of a burner group, «No phone with Erevos+ is near now»
+  and the like; these now say **Erevos**, in the app and in the guide. Not tried on a phone yet.
+- **The search on home closes after Messenger in its case too** (Erevos+, #225): a chat of Messenger in its
+  case, and Facebook, open on a page of their own, which is not one of the home screen's own screens, so the
+  search stayed open behind it. Now it closes once such a page covers Erevos+, the same way; where Android stops
+  the app under the page (receiving in the background turned off), it closes as you come back from it. Not tried
+  on a phone yet.
+- **Long Telegram, Signal, Session and Messenger chats scroll lightly too** (Erevos+): they, and a Telegram thread,
+  open at their end at once, earlier Telegram messages come above what you read without moving it as you scroll up
+  to them, a message found, a day or a pin is gone to straight, and the arrows go to the first message, to where you
+  left off and to the last one. Before, they drew their latest 100 and 100 more each time you reached the top.
+- **Telegram, Session and Signal calls with the VPN on** (Erevos+): the same for them. A Telegram or Session call
+  rings while the app's VPN is on, and calling or answering asks first, each time, «Call without the VPN?»;
+  Session asks on its own call screen. Signal's calls still go through the VPN, by Signal's own call servers;
+  only a build that cannot take them through it asks instead. A call around the VPN goes on when the VPN is
+  turned on or off; one through it ends, as before. In INVISIBLE there is still no call; with **Never without the
+  VPN** on there is no Telegram or Session call, while Signal's through the VPN go on. Not yet tried on a phone.
+- **Telegram, Signal, Session and Messenger keep their way when the DNS road opens by itself** (Erevos+): that
+  road opens because your server and Nostr are not reached, while these networks often still are, and it is slow.
+  So while it is open each of them goes as it went before: straight with no VPN set, through a SOCKS5 proxy of yours
+  as it is (Messenger, which takes only one on the phone itself, waits if yours is elsewhere); with a VPN of yours
+  that is not running, it waits, never straight. Their calls too: with no VPN of yours set, nothing asks to call
+  without the VPN then, and Signal's do not go through the road; with one set, a call is asked each time, as with
+  any VPN on. A road you chose yourself on the VPN screen still carries them, as any VPN of yours does. Not tried on
+  a phone yet.
+- **The staircase in Telegram, Signal, Session and Messenger chats too** (Erevos+, #222): their messages rise as
+  they open, as in every chat, once the first ones are there (at most a moment).
+- **Erevos+: photos in Telegram, Signal, Session and Messenger chats no longer flash as a chat opens** (#222):
+  while one comes it is a quiet box of its own size, with no name, buttons or «Through Tor…» that went by, and
+  the bubble no longer jumps to the photo's height.
+- **Erevos+ and the VPN of the app** (#218): Telegram, Signal, Session and Messenger, Facebook with it, go through
+  the VPN too, by its door on the phone, and an account of theirs set to go through Tor goes by Tor, which itself
+  goes through the VPN; with Never without the VPN they wait while it is down. Calls on Signal go through it
+  too, by Signal's own call servers alone, each reached through the VPN, with the phone's address hidden behind
+  them; those on Telegram and Session ask first, each time (below). On a computer they take the proxy if it is SOCKS5 (Messenger only one on the computer itself) and wait with an
+  HTTPS one; Session waits there while the VPN is on, and there are no calls. Not yet tried on a phone.
+- **Erevos+: the Telegram, Signal, Session and Messenger chats beside the list too** (#215): on a computer
+  they open in the same pane, and their back arrow closes it.
+
+### Under the hood
+
+- **Erevos+'s test APK build gives Gradle 6 GB and says where it hangs**: build 148 stopped twice at
+  `:app:packageRelease` with no error, after all the code had built. Gradle now runs with 6 GB rather than
+  the 2 GB of Expo's `gradle.properties`, with `--stacktrace`, and at 40 minutes the threads of every Gradle
+  process still running go to the log; the step stops at 60 minutes, not 90 (`erevosgram.yml`).
+- **Erevos+: a Telegram call no longer closes the app** (#217): Telegram calls keep their own WebRTC apart
+  from Erevos's own calls, and one class of it, the way its Java reaches its native side, still came from the
+  other one; so the call ran the wrong WebRTC and the app restarted at once. Now all of it comes from its own.
+- The one message list in the networks' chats too (Erevos+): the Telegram chat (app/telegram-chat.tsx), its threads
+  (app/telegram-thread.tsx) and the Messenger, Signal and Session chats (components/msg-chat.tsx) use it through
+  components/network-list.tsx, which gains `onOlder` for Telegram's earlier messages; they lost their pages
+  (lib/thread-plus.ts THREAD_PAGE, from, drawMore), useFirstPaint, Arrive and their KeyboardAwareScrollView.
+  Messenger, Signal and Session say only whether a chat is unread: where it was left is after the last of ours
+  (theirsAtEnd). components/network-thread.tsx is gone here too.
+
+
+## 3.2.0 (2026-12-19)
+
+The first stable release of Erevos Lite: Erevos 3.0.0 for Erevos's own chats and calls, with what is below.
+
+### For you
+
+- **Protected against quantum computers too**: chats, the connection to an up-to-date server, calls and small
+  groups add post-quantum keys, and a chat that has them says **PQ**.
+- **SOS and the Person-in-danger switch**, a voice message heard once, and links cleaned of what tracks you.
+- **A VPN for Erevos alone**, with **Never without the VPN** and a road through DNS when nothing else gets through.
+- **Erevos's own QR scanner** and **a message on paper**, read with the camera or from a photo.
+- **Notes** with a PIN, older versions and drawings, and **My devices** on one page.
+
+### Under the hood
+
+- **Quicker** chats, and each chat's keys kept encrypted by Erevos's Rust core.
+
+## 3.0.0 (2026-12-19)
+
+The first stable release of Erevos 3, after thirteen release candidates.
 
 ### For you
 
 - **A chat opened and left at once shows read at once**: its number of unread messages in the list stayed a
   while, until something else made the list read again. An SMS conversation now tells the list once it is read,
   and Matrix, XMPP, Nostr and group chats count as read as soon as they open, before the network is told.
-  In Telegram a chat read stays read: an older word from Telegram no longer brings the number back for a while.
 - **One chat per person opens with a normal top again**: its name sat a quarter of the screen down, under an empty
   space, and covered the first message, as the screen drew its backdrop twice. It now draws it once, as every chat does.
 - **Two buttons at the bottom of the home screen**: **Invite** has no button of its own any more, as it is one of
@@ -55,11 +169,6 @@ and 0.1.15 never came out.
   and how many ways, and **Join into one card** joins them; **Cancel** leaves them apart.
 - **A contact's photo from its Erevos chat**: the card's **Photo** offers **The photo of their Erevos chat**, the one
   you gave that chat. The preview of a join counts its ways as the card's top does.
-- **Telegram, Signal, Session and Messenger say it too** (Erevos+): on a contact's card, a Telegram secret chat, a
-  Signal and a Session chat say **Encrypted**; any other Telegram chat says **Telegram sees them**, one with ErevosGram
-  encryption too, as Telegram can still read its photos and files; a Messenger chat says **Meta's encryption**, or
-  **Messenger sees them** without it. **Message** takes them in that order, after Erevos. A chat the phone has not
-  loaded yet as the card opens says nothing, and comes after them, before SMS.
 - **How the server's operator sees you, only if you say**: under Settings → Privacy and security, a few words of
   your own (or the phone's model, with one tap) go with this space when it next takes a place on a server, so
   whoever runs it can tell your phone from the others in the Panel. Empty unless you type it: nothing goes on its own.
@@ -80,13 +189,6 @@ and 0.1.15 never came out.
   chats are read. **Send** sends a text straight, by the network of their last message or the one you tap;
   files, voice, answers and a message that disappears on its own stay in each chat. A chat locked with its own
   PIN stays apart and out of the view; a hidden place's chats are never joined.
-- **One chat per person reaches Telegram, Signal, Session and Messenger** (Erevos+): their chats joined to a
-  person are in the one view too, with what the phone has of them; of one it has few of, its latest are asked for
-  once, which marks nothing read. Opened from home, they are read as in their own chat, which those networks may
-  tell the other person. A text there goes past the same warning about your internet address as in that chat, with ErevosGram's
-  encryption and the space's link previews on Telegram as there; stopped at it, or for a Signal chat that is read
-  only, nothing goes and your words stay in the view. Messenger in its case keeps its chats as rows of their own.
-  Not yet tried on a phone.
 - **One chat per person looks like a chat** (#248): it has the same bubbles, days and writing field as every
   chat and opens at the newest message. An **SMS** conversation with one number now joins too, so any chats of
   one person join in any combination: Erevos, SMS, Matrix, XMPP, Nostr (and the networks of Erevos+). A text to
@@ -137,12 +239,6 @@ and 0.1.15 never came out.
 - **No more closing during a phone call**: as the space went behind the lock under the phone's own call screen,
   the home screen and the SMS list, coming back into view before the lock screen, stopped Erevos, and the call
   with it. They now read nothing until the space is open again. Not tried on a phone yet.
-- **Erevos+ no longer closes as it opens with the app's VPN on and Messenger signed in**: Messenger's
-  engine was given the VPN's door, or Tor's, with no way to reach it, and its first connection ended the
-  whole app a few seconds after it opened, at every start (APK 148). It now reaches the door as the
-  encrypted Messenger chats already did, and its live connection is made through the door too: it was
-  given its way before the door was set, so it would have gone straight (`messenger/core/engine.go`).
-
 - **SOS** (Settings → Privacy and security → **SOS**, and **SOS** in the home screen's **⋯** menu): choose up to 10
   contacts, your words and whether where you are goes with them; the red button counts 5, 10 or 15 seconds, with
   **Cancel**, while the phone looks for where it is, then sends each of them your words as a message of their chat,
@@ -286,20 +382,12 @@ and 0.1.15 never came out.
   the words and the picture show the right way up again (they were upside down).
 - **The map on Home** (#229): opening a chat from a face's card, or calling from it, closes the card, so it is
   no longer open when you come back. Not tried on a phone yet.
-- **What is post-quantum in Erevos+** (Erevos+, #228): the VPN screen, while one of the other networks is on,
-  and the guide say that only Erevos+'s own chats and small groups are post-quantum: Telegram, Session, Messenger,
-  Matrix, XMPP and Nostr encrypt in their own way, which is not, and on Signal only chats with one person are.
-  Before, the VPN screen's «post-quantum in chats» could be read as all of them. Not yet tried on a phone.
 - **Post-quantum groups** (#228): a new group of up to 15 members is post-quantum, so not even a quantum
   computer built later will open what was written in it, and says so in the chat. A group you are already in
   becomes post-quantum on its own once every member's app can, within a week, and says so too; meanwhile it
   works as before. A public group, or one made with more than 15 members, stays as groups were. A post-quantum group has 15 members at most, and takes no one more. A group that stays classic says so once in its chat, and tapping its name says why. Someone whose app
   is older cannot join a post-quantum group: the admin is told so, and adds them again once they update. Not
   tried on a phone yet.
-- **Smoother scrolling in Telegram, Signal, Session and Messenger chats** (Erevos+): a chat draws its latest
-  100 messages (and those not read), and 100 more each time it is scrolled up to its start, rather than all it
-  has, each time anything changed; what is in view stays in its place as more are drawn above. A Signal, Session
-  or Messenger message is drawn again only when it changed. Not yet tried on a phone.
 - **Does their phone take messages in the background?** (#227): when messages of yours have waited on the
   server for ten minutes with no ✓✓, the chat says so over where you write, **Their phone does not seem to have
   taken them yet**, with when their phone last gave a sign; a tap shows what your phone knows and the usual
@@ -323,21 +411,12 @@ and 0.1.15 never came out.
   title, it says it as the app shows it. «An Erevos from before this…» still reads with the edition's name, and
   in a few translated texts that speak of both apps at once each stays **Erevos**. The plain Erevos reads as
   before. Not tried on a phone yet.
-- **More of the words about the other person's app say «Erevos»** (Erevos+): with it, Erevos+'s own list of
-  such words and its guide's marks grew by what was found for Erevos Lite. Erevos+ said «Their Erevos+ did not
-  take the files», «every member's Erevos+ deletes it» of a burner group, «No phone with Erevos+ is near now»
-  and the like; these now say **Erevos**, in the app and in the guide. Not tried on a phone yet.
 - **The search on home closes by itself** (#225): when you open a chat or a message it found, or anything else
   from home, the search is closed by the time you come back, and home is whole again, with its tiles and its bar;
   before, it stayed open until ✕. Opened and left with nothing in it, it closes as the keyboard leaves its field,
   not while you choose from its own filters. On a computer, with the chat beside the list, it stays, as the list
   is still in view. As Erevos locks it closes too, and what was typed in it is let go, so nothing typed there
   shows again after the password; the PIN asked by **New chat** held down goes the same way.
-- **The search on home closes after Messenger in its case too** (Erevos+, #225): a chat of Messenger in its
-  case, and Facebook, open on a page of their own, which is not one of the home screen's own screens, so the
-  search stayed open behind it. Now it closes once such a page covers Erevos+, the same way; where Android stops
-  the app under the page (receiving in the background turned off), it closes as you come back from it. Not tried
-  on a phone yet.
 - **«Never without the VPN» waits for a VPN** (#226): on the VPN screen, with no VPN added, **Never without the
   VPN** and **Home devices outside the VPN** now show off, paler, and say that they are yours once a VPN is added.
   Before, **Never without the VPN** showed on with no VPN at all, and turning it off then was forgotten as soon as
@@ -357,10 +436,6 @@ and 0.1.15 never came out.
   Matrix messages fetched come above what you read without moving it. Your notes (**Chat with myself**) too, each
   folder a list of its own. The lists of chats on the Matrix, XMPP and Nostr pages are drawn only near
   the screen too, so a page with many chats opens and scrolls lightly.
-  In Erevos+, so do the Telegram, Signal, Session and Messenger chats, and a Telegram thread: they open at their
-  end at once, earlier Telegram messages come above what you read without moving it as you scroll up to them,
-  a message found, a day or a pin is gone to straight, and the arrows go to the first message, to where you left
-  off and to the last one. Before, they drew their latest 100 and 100 more each time you reached the top.
 - **Smoother home list with all the services**: a chat's row is drawn again only when what it shows changes, and
   rows are made in small batches as the list moves. Before, every row on the list was drawn again each time any
   service changed something, and the list stuttered as it scrolled.
@@ -379,20 +454,6 @@ and 0.1.15 never came out.
   messages and everything else stay in the VPN. In INVISIBLE, or with **Never without the VPN** on, there is still
   no such call at all. Erevos's own calls go
   through the VPN as before.
-- **Telegram, Session and Signal calls with the VPN on** (Erevos+): the same for them. A Telegram or Session call
-  rings while the app's VPN is on, and calling or answering asks first, each time, «Call without the VPN?»;
-  Session asks on its own call screen. Signal's calls still go through the VPN, by Signal's own call servers;
-  only a build that cannot take them through it asks instead. A call around the VPN goes on when the VPN is
-  turned on or off; one through it ends, as before. In INVISIBLE there is still no call; with **Never without the
-  VPN** on there is no Telegram or Session call, while Signal's through the VPN go on. Not yet tried on a phone.
-- **Telegram, Signal, Session and Messenger keep their way when the DNS road opens by itself** (Erevos+): that
-  road opens because your server and Nostr are not reached, while these networks often still are, and it is slow.
-  So while it is open each of them goes as it went before: straight with no VPN set, through a SOCKS5 proxy of yours
-  as it is (Messenger, which takes only one on the phone itself, waits if yours is elsewhere); with a VPN of yours
-  that is not running, it waits, never straight. Their calls too: with no VPN of yours set, nothing asks to call
-  without the VPN then, and Signal's do not go through the road; with one set, a call is asked each time, as with
-  any VPN on. A road you chose yourself on the VPN screen still carries them, as any VPN of yours does. Not tried on
-  a phone yet.
 - **Chats open without a jump** (#222): a chat no longer flashes as it opens, first from its start, then at its
   end half drawn, then again as the rest is read: its thread shows only once it has found its end, a moment
   later, and then all the messages it shows rise in, one after another from the newest up, none before those
@@ -405,19 +466,8 @@ and 0.1.15 never came out.
   «contact 27cb…» and key face before the name is known. A chat locked with its own PIN rises too once its PIN is
   typed, and so does a thread of answers shown alone. Groups, Matrix, XMPP, Nostr, SMS and your notes open the
   same way. Tapping a quote again goes to the message it quotes (it went to the top for the last messages).
-- **The staircase in Telegram, Signal, Session and Messenger chats too** (Erevos+, #222): their messages rise as
-  they open, as in every chat, once the first ones are there (at most a moment).
 - **Open after an update opens Erevos** (#221): when Android's installer said the new Erevos was installed, its
   **Open** only closed the window. The installer now runs on its own, outside Erevos, so Open opens the new version.
-- **Erevos+: photos in Telegram, Signal, Session and Messenger chats no longer flash as a chat opens** (#222):
-  while one comes it is a quiet box of its own size, with no name, buttons or «Through Tor…» that went by, and
-  the bubble no longer jumps to the photo's height.
-- **Erevos+ and the VPN of the app** (#218): Telegram, Signal, Session and Messenger, Facebook with it, go through
-  the VPN too, by its door on the phone, and an account of theirs set to go through Tor goes by Tor, which itself
-  goes through the VPN; with Never without the VPN they wait while it is down. Calls on Signal go through it
-  too, by Signal's own call servers alone, each reached through the VPN, with the phone's address hidden behind
-  them; those on Telegram and Session ask first, each time (below). On a computer they take the proxy if it is SOCKS5 (Messenger only one on the computer itself) and wait with an
-  HTTPS one; Session waits there while the VPN is on, and there are no calls. Not yet tried on a phone.
 - **Tor through the VPN of the app**: on a phone, in a space where Tor is on, Tor now reaches its own network and
   its bridges through the VPN too, so the VPN's server sees only that you use Tor; with Never without the VPN on,
   Tor waits while the VPN is down, as everything else does. Snowflake bridges need UDP, which the VPN does not
@@ -478,8 +528,6 @@ and 0.1.15 never came out.
 - **Every chat beside the list on a computer** (#215): an SMS conversation, a group, a Matrix room, an XMPP
   or a Nostr chat now opens in the pane beside the list, as a contact's chat did, instead of covering the bar
   at the left; its back arrow closes it.
-- **Erevos+: the Telegram, Signal, Session and Messenger chats beside the list too** (#215): on a computer
-  they open in the same pane, and their back arrow closes it.
 - **Calendar files with a day that does not exist**: an event in a .ics file on 30 February, in month 00 or on
   29 February of a year that is not a leap year is now left out, not moved silently to another day.
 - **The map holds still on a computer** (#214): on a computer the People map could flicker for ever, its faces
@@ -598,11 +646,6 @@ and 0.1.15 never came out.
   joined words would be longer than a note can be, nothing is joined and nothing is cut: theirs stays
   the note and yours becomes a note of its own right after it, marked **Two versions kept**. Checked on
   thousands of random changes against the whole table.
-- **Erevos+'s test APK build gives Gradle 6 GB and says where it hangs**: build 148 stopped twice at
-  `:app:packageRelease` with no error, after all the code had built. Gradle now runs with 6 GB rather than
-  the 2 GB of Expo's `gradle.properties`, with `--stacktrace`, and at 40 minutes the threads of every Gradle
-  process still running go to the log; the step stops at 60 minutes, not 90 (`erevosgram.yml`).
-
 - **The LPHL Panel sees the post-quantum side of each server**: whether its program speaks post-quantum and
   its `relay.key.pq` is there and in the newest backup, whether its TLS takes X25519MLKEM768, and which of the
   programs kept for **Go back** do; going back to one without it would make phones that connected post-quantum
@@ -656,9 +699,6 @@ and 0.1.15 never came out.
   XMPP, loading Nostr. Opening Erevos and unlocking were noted already. Nothing is noted of a step begun while
   hidden chats were open, nor ever of a hidden place's accounts or groups. The same step slow again within a
   minute is counted, not noted (`again`), and a chat opening the app went away during is not timed.
-- **Erevos+: a Telegram call no longer closes the app** (#217): Telegram calls keep their own WebRTC apart
-  from Erevos's own calls, and one class of it, the way its Java reaches its native side, still came from the
-  other one; so the call ran the wrong WebRTC and the app restarted at once. Now all of it comes from its own.
 - One message list (components/message-list.tsx, lib/message-list.ts): an inverted FlatList over the chat's rows
   (lib/thread-rows.ts: what was imported, then messages and SMS, each with its own key), with
   maintainVisibleContentPosition (on the web, where it is not there, the list puts a row in sight back where it
@@ -694,12 +734,6 @@ and 0.1.15 never came out.
   The pages of the Matrix, XMPP and Nostr accounts (app/matrix.tsx, app/xmpp.tsx, app/nostr-chats.tsx) are a
   ListPage (components/ui.tsx): a FlatList through KeyboardAwareScrollView (renderScrollComponent) with what is
   before the chats as its header and what is after as its footer, the chats (and XMPP's contacts) as its rows.
-  Erevos+: the Telegram chat (app/telegram-chat.tsx), its threads (app/telegram-thread.tsx) and the Messenger,
-  Signal and Session chats (components/msg-chat.tsx) use it through components/network-list.tsx too, which gains
-  `onOlder` for Telegram's earlier messages; they lost their pages (lib/thread-plus.ts THREAD_PAGE, from, drawMore),
-  useFirstPaint, Arrive and their KeyboardAwareScrollView. Messenger, Signal and Session say only whether a chat
-  is unread: where it was left is after the last of ours (theirsAtEnd). components/network-thread.tsx is gone
-  here too.
 - Unheard queue: Contact.unheard is set when the relay took a message they read (sendSealed `took` →
   E2E.serverTook), cleared by their got/read, and said as `un` once UNHEARD_AFTER (30 min) old. The receiver acts
   only on one that came from a phone nearby (`near`), never through a server queue it reads, and only when its own

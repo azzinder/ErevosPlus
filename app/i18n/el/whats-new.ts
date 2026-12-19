@@ -4,6 +4,50 @@
 
 // The Greek of What's new, what each version changed (lib/whats-new.ts, app/whats-new.tsx) (i18n/el/index.ts).
 export const whatsNew: Record<string, string> = {
+  "**Erevos+ 3**: the first stable Erevos+: everything Erevos 3.0.0 brought, listed below, with every network.":
+    "**Erevos+ 3**: το πρώτο σταθερό Erevos+: όλα όσα έφερε το Erevos 3.0.0, παρακάτω, με όλα τα δίκτυα.",
+  "**One chat per person reaches Telegram, Signal, Session and Messenger**: their chats joined to a person show in that person's one chat too, and the card says how each of them is protected.":
+    "**Η μία συνομιλία ανά άτομο φτάνει σε Telegram, Signal, Session και Messenger**: οι συνομιλίες τους που ενώθηκαν με ένα άτομο φαίνονται και στη μία συνομιλία του, και η καρτέλα λέει πώς προστατεύεται η καθεμιά.",
+  "**The app's VPN for every network**: Telegram, Signal, Session, Messenger and Facebook go through it, and Signal's calls too; a Telegram or Session call asks first to go without it. When the road through DNS opens by itself, they go as before.":
+    "**Το VPN της εφαρμογής για κάθε δίκτυο**: τα Telegram, Signal, Session, Messenger και Facebook περνούν από αυτό, και οι κλήσεις του Signal· μια κλήση Telegram ή Session ρωτά πρώτα αν θα γίνει χωρίς αυτό. Όταν ο δρόμος μέσω DNS ανοίγει μόνος του, πηγαίνουν όπως πριν.",
+  "**What is post-quantum in Erevos+**: its own chats and small groups, and on Signal the chats with one person; Telegram, Session, Messenger, Matrix, XMPP and Nostr encrypt in their own way. The VPN screen and the guide say so.":
+    "**Τι είναι μετα-κβαντικό στο Erevos+**: οι δικές του συνομιλίες και οι μικρές ομάδες, και στο Signal οι συνομιλίες με ένα άτομο· τα Telegram, Session, Messenger, Matrix, XMPP και Nostr κρυπτογραφούν με τον δικό τους τρόπο. Το λένε η οθόνη VPN και ο οδηγός.",
+  "**Smoother network chats**: Telegram, Signal, Session and Messenger chats open at their end at once, scroll lightly, their photos no longer flash, and on a computer they sit beside the list.":
+    "**Πιο ομαλές συνομιλίες δικτύων**: οι συνομιλίες Telegram, Signal, Session και Messenger ανοίγουν αμέσως στο τέλος τους, κυλούν ελαφριά, οι φωτογραφίες τους δεν αναβοσβήνουν πια, και στον υπολογιστή κάθονται δίπλα στη λίστα.",
+  "**Fixes**: a Telegram call no longer closes Erevos+, Erevos+ no longer closes as it opens with the VPN on and Messenger signed in, and a Telegram chat read stays read.":
+    "**Διορθώσεις**: μια κλήση Telegram δεν κλείνει πια το Erevos+, το Erevos+ δεν κλείνει πια στο άνοιγμα με το VPN ανοιχτό και το Messenger συνδεδεμένο, και μια συνομιλία Telegram που διαβάστηκε μένει διαβασμένη.",
+  "**Erevos Lite 3**: the first stable Erevos Lite, with what Erevos 3.0.0 brought to its chats: protection against quantum computers too, SOS and the Person-in-danger switch, a VPN for Erevos alone, QR codes and messages on paper, links without tracking, notes, and quicker chats.":
+    "**Erevos Lite 3**: το πρώτο σταθερό Erevos Lite, με ό,τι έφερε το Erevos 3.0.0 στις συνομιλίες του: προστασία και από κβαντικούς υπολογιστές, SOS και Διακόπτης ανθρώπου σε κίνδυνο, VPN μόνο για το Erevos, κωδικοί QR και μηνύματα σε χαρτί, σύνδεσμοι χωρίς παρακολούθηση, σημειώσεις, και πιο γρήγορες συνομιλίες.",
+  "**Protected against quantum computers too**: Erevos's chats, the connection to an up-to-date server, calls between two up-to-date Erevos and groups of up to 15 add post-quantum keys; each chat that has them says **PQ**, and checking in person checks those keys too.":
+    "**Προστασία και από κβαντικούς υπολογιστές**: οι συνομιλίες του Erevos, η σύνδεση με έναν ενημερωμένο server, οι κλήσεις ανάμεσα σε δύο ενημερωμένα Erevos και οι ομάδες ως 15 μέλη προσθέτουν μετα-κβαντικά κλειδιά· κάθε συνομιλία που τα έχει γράφει **PQ**, και ο έλεγχος αυτοπροσώπως ελέγχει και αυτά τα κλειδιά.",
+  "**SOS and the Person-in-danger switch**: SOS tells the contacts you chose where you are, the panic password sends it first, and if you do not open Erevos for the time you set, a safety message goes to up to 10 contacts.":
+    "**SOS και Διακόπτης ανθρώπου σε κίνδυνο**: το SOS λέει στις επαφές που διάλεξες πού είσαι, ο κωδικός πανικού το στέλνει πρώτα, και αν δεν ανοίξεις το Erevos για όσο όρισες, φεύγει μήνυμα ασφαλείας σε ως 10 επαφές.",
+  "**Safer to talk**: a voice message heard only once, a notice when the other side records the screen in a call, and links cleaned of what tracks you before you open or send them.":
+    "**Πιο ασφαλής κουβέντα**: φωνητικό μήνυμα που ακούγεται μόνο μία φορά, ειδοποίηση όταν η άλλη πλευρά γράφει την οθόνη σε κλήση, και σύνδεσμοι καθαροί από ό,τι σε παρακολουθεί πριν τους ανοίξεις ή τους στείλεις.",
+  "**A VPN for Erevos alone**: WireGuard, a proxy or Shadowsocks, also from a QR code, with calls and Tor inside it; **Never without the VPN** waits for it, and a road through DNS opens by itself when nothing else gets through.":
+    "**VPN μόνο για το Erevos**: WireGuard, proxy ή Shadowsocks, και από κωδικό QR, με τις κλήσεις και το Tor μέσα του· το **Ποτέ χωρίς VPN** το περιμένει, και ένας δρόμος μέσω DNS ανοίγει μόνος του όταν τίποτε άλλο δεν περνά.",
+  "**Erevos's own QR scanner**: from the live camera or a Quick Settings tile, and a code that holds a Wi-Fi, a place or an event opens it in Erevos; a QR code you show shines brighter for up to 3 minutes.":
+    "**Ο δικός του σαρωτής QR**: από τη ζωντανή κάμερα ή ένα πλακίδιο στις Γρήγορες ρυθμίσεις, και ένας κωδικός με Wi-Fi, τόπο ή γεγονός ανοίγει στο Erevos· ένας κωδικός QR που δείχνεις φωτίζει πιο δυνατά ως 3 λεπτά.",
+  "**A message on paper**: one to four QR codes that only your contact can open, read with the camera or from a photo.":
+    "**Μήνυμα σε χαρτί**: ένας ως τέσσερις κωδικοί QR που ανοίγει μόνο η επαφή σου, με την κάμερα ή από φωτογραφία.",
+  "**One chat per person**: a person's Erevos and SMS chats, and those of other networks, as one row and one chat, and their card says how you talk.":
+    "**Μία συνομιλία ανά άτομο**: οι συνομιλίες Erevos και SMS ενός ανθρώπου, και άλλων δικτύων, ως μία γραμμή και μία συνομιλία, και η καρτέλα του λέει πώς μιλάτε.",
+  "**Notes**: a PIN for a note, older versions on all your devices, two versions side by side, drawings and handwriting, and notes in and out of Joplin and Markdown.":
+    "**Σημειώσεις**: PIN σε σημείωση, παλιότερες εκδόσεις σε όλες τις συσκευές σου, δύο εκδοχές δίπλα δίπλα, σχέδια και χειρόγραφα, και σημειώσεις μέσα και έξω από Joplin και Markdown.",
+  "**The camera does more**: Macro, Pro, RAW, Ultra HDR and a Night of its own, and photos from other camera apps straight into the Collection.":
+    "**Η κάμερα κάνει περισσότερα**: Macro, Pro, RAW, Ultra HDR και δικό της Night, και φωτογραφίες από άλλες εφαρμογές κάμερας κατευθείαν στη Συλλογή.",
+  "**On the TV without Google**: the Collection, the radio and the TV channels on a TV on the same Wi-Fi.":
+    "**Στην τηλεόραση χωρίς Google**: η Συλλογή, το ραδιόφωνο και τα κανάλια TV σε τηλεόραση στο ίδιο Wi-Fi.",
+  "**Launcher icons in eleven forms**, each in a colour of its own or the theme's.":
+    "**Εικονίδια εκκίνησης σε έντεκα μορφές**, το καθένα σε δικό του χρώμα ή του θέματος.",
+  "**Your colours and your devices**: your messages and the others' in colours you choose, the **+** panel in groups and colours, and **My devices** with every linked device on one page.":
+    "**Τα χρώματά σου και οι συσκευές σου**: τα μηνύματά σου και των άλλων σε χρώματα που διαλέγεις, το πάνελ **+** σε ομάδες και χρώματα, και οι **Συσκευές μου** με κάθε συνδεδεμένη συσκευή σε μία σελίδα.",
+  "**Quicker**: chats open sooner and without a jump, long chats scroll lightly, and fingerprint or face unlock opens Erevos sooner.":
+    "**Πιο γρήγορο**: οι συνομιλίες ανοίγουν νωρίτερα και χωρίς τίναγμα, οι μεγάλες συνομιλίες κυλούν ελαφριά, και το δαχτυλικό αποτύπωμα ή το πρόσωπο ανοίγει το Erevos πιο γρήγορα.",
+  "**The chats' keys in Erevos's core**: each chat's state and keys are now kept encrypted by Erevos's Rust core, on the phone, the computer and the web. An older Erevos cannot open them after this update.":
+    "**Τα κλειδιά των συνομιλιών στον πυρήνα του Erevos**: η κατάσταση και τα κλειδιά κάθε συνομιλίας φυλάγονται πια κρυπτογραφημένα από τον πυρήνα Rust του Erevos, στο κινητό, στον υπολογιστή και στο web. Ένα παλιότερο Erevos δεν μπορεί να τα ανοίξει μετά από αυτή την ενημέρωση.",
+  "**Newer cryptography inside**: post-quantum keys from the libcrux library, the groups' OpenMLS held to one exact version, and fresh keys for each Invite.":
+    "**Νεότερη κρυπτογραφία μέσα**: μετα-κβαντικά κλειδιά από τη βιβλιοθήκη libcrux, το OpenMLS των ομάδων σε μία συγκεκριμένη έκδοση, και φρέσκα κλειδιά σε κάθε Πρόσκληση.",
   "**Release candidate 13**: Erevos+ with everything Erevos 3.0.0-rc.13 brought: a new home screen and a new look, People map and Thread, Easy-read view, a colour for each person in a group, Add a contact in one place, a new call screen and camera, and the portable app for Windows and Linux; in Telegram, Signal, Session and Messenger chats too: how each chat is protected, a colour for each person, a new device in Signal, Thread and Easy-read view.":
     "**Υποψήφια έκδοση 13**: το Erevos+ με όλα όσα έφερε το Erevos 3.0.0-rc.13: νέα αρχική οθόνη και νέα εμφάνιση, Χάρτης προσώπων και Νήμα, Ευανάγνωστη προβολή, ένα χρώμα για κάθε άτομο σε ομάδα, Προσθήκη επαφής σε ένα σημείο, νέα οθόνη κλήσης και νέα κάμερα, και η φορητή εφαρμογή για Windows και Linux· και στις συνομιλίες Telegram, Signal, Session και Messenger: πώς προστατεύεται κάθε συνομιλία, ένα χρώμα για κάθε άτομο, νέα συσκευή στο Signal, Νήμα και Ευανάγνωστη προβολή.",
   "**Release candidate 13**: Erevos Lite with what Erevos 3.0.0-rc.13 brought to its chats: a new home screen and a new look, People map and Thread, Easy-read view, a colour for each person in a group, folders and sketches, Add a contact in one place, and a new call screen.":
