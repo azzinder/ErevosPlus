@@ -21,6 +21,12 @@ on:
       version:
         type: string
         required: true
+    # Only Telegram's two, which the app is built with (telegram-keys); nothing else of the caller's.
+    secrets:
+      EREVOS_TG_API_ID:
+        required: true
+      EREVOS_TG_API_HASH:
+        required: true
   workflow_dispatch:
     inputs:
       version:

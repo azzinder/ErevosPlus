@@ -765,7 +765,9 @@ jobs:
     uses: ./.github/workflows/erevosplus-macos.yml
     with:
       version: ${{ inputs.version }}
-    secrets: inherit
+    secrets:
+      EREVOS_TG_API_ID: ${{ secrets.EREVOS_TG_API_ID }}
+      EREVOS_TG_API_HASH: ${{ secrets.EREVOS_TG_API_HASH }}
     permissions:
       contents: read
 

@@ -6,6 +6,8 @@
 export const whatsNew: Record<string, string> = {
   "**Erevos+ 3**: the first stable Erevos+: everything Erevos 3.0.0 brought, listed below, with every network.":
     "**Erevos+ 3**: el primer Erevos+ estable: todo lo que trajo Erevos 3.0.0, que sigue abajo, con todas las redes.",
+  "**Erevos+ on a Mac**: one app for Apple silicon and Intel, from macOS 13 on, with Telegram, Signal, Messenger and Session as on Linux and Windows.":
+    "**Erevos+ en un Mac**: una sola app para Apple silicon e Intel, desde macOS 13, con Telegram, Signal, Messenger y Session como en Linux y Windows.",
   "**One chat per person reaches Telegram, Signal, Session and Messenger**: their chats joined to a person show in that person's one chat too, and the card says how each of them is protected.":
     "**Un chat por persona llega a Telegram, Signal, Session y Messenger**: sus chats unidos a una persona se ven también en el único chat de esa persona, y la ficha dice cómo está protegido cada uno.",
   "**The app's VPN for every network**: Telegram, Signal, Session, Messenger and Facebook go through it, and Signal's calls too; a Telegram or Session call asks first to go without it. When the road through DNS opens by itself, they go as before.":

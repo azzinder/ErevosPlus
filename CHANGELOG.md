@@ -20,6 +20,12 @@ The first stable release of Erevos+: Erevos 3.0.0 with every network, after thir
   scanner** and **a message on paper**, **one chat per person** and a contact's card that says how you talk,
   **notes** with a PIN and earlier versions, a camera that does more, launcher icons in eleven forms, **My
   devices**, and quicker chats whose keys Erevos's Rust core keeps encrypted.
+- **Erevos+ on a Mac** (Erevos+): one disk image, `erevos-plus-macos.dmg`, for Apple silicon and Intel, from
+  macOS 13 on: an app of its own beside Erevos, with Matrix, XMPP, Nostr, Telegram, Signal, Messenger and Session
+  as on Linux and Windows, and as there no Telegram, Signal or Session calls. Its folder is
+  `~/Library/Application Support/ErevosPlus`, and each network's key is sealed by the Keychain. It has no paid Apple
+  signature: the first time, and after each update, allow it under **System Settings → Privacy & Security → Open
+  Anyway**. Built and opened on GitHub's Macs, not yet by a person.
 - **A Telegram chat read stays read** (Erevos+, #254): after a chat was opened and left at once, an older word from
   Telegram no longer brings its number of unread messages back for a while.
 - **Telegram, Signal, Session and Messenger say it too** (Erevos+): on a contact's card, a Telegram secret chat, a
@@ -89,6 +95,10 @@ The first stable release of Erevos+: Erevos 3.0.0 with every network, after thir
 
 ### Under the hood
 
+- **Erevos+'s Mac build** (`erevosplus-macos.yml`, also run by `erevosgram.yml` with the computer packages): TDLib,
+  with OpenSSL 3.5.10 built from its checked source, the Signal and Messenger engines and Session's are built on an
+  Apple silicon and on an Intel Mac, joined with `lipo`, and packed by electron-builder as one universal disk image,
+  which is then opened on both (`scripts/macos-smoke.sh`).
 - **Erevos+'s test APK build gives Gradle 6 GB and says where it hangs**: build 148 stopped twice at
   `:app:packageRelease` with no error, after all the code had built. Gradle now runs with 6 GB rather than
   the 2 GB of Expo's `gradle.properties`, with `--stacktrace`, and at 40 minutes the threads of every Gradle
