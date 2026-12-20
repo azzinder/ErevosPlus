@@ -4,14 +4,15 @@
 
 name: go
 
-# The Go code (transports/: the pluggable transports for Tor's bridges) was built for the releases
-# but never checked: vet, its tests, and its tests again with the race detector.
+# The Go code (transports/: the pluggable transports for Tor's bridges; messenger/: Erevos+'s
+# Messenger engine) was built for the releases but never checked: vet, its tests, and its tests
+# again with the race detector, for each module.
 on:
   push:
     branches: [main]
-    paths: ['transports/**', '.github/workflows/go.yml']
+    paths: ['transports/**', 'messenger/**', '.github/workflows/go.yml']
   pull_request:
-    paths: ['transports/**', '.github/workflows/go.yml']
+    paths: ['transports/**', 'messenger/**', '.github/workflows/go.yml']
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -23,15 +24,18 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        module: [transports, messenger]
     defaults:
       run:
-        working-directory: transports
+        working-directory: ${{ matrix.module }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
       - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
         with:
-          go-version-file: transports/go.mod
-          cache-dependency-path: transports/go.sum
+          go-version-file: ${{ matrix.module }}/go.mod
+          cache-dependency-path: ${{ matrix.module }}/go.sum
       - run: go vet ./...
       - run: go test -count=1 ./...
       - run: go test -race -count=1 ./...
