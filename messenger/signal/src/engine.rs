@@ -55,14 +55,17 @@ struct Call {
 
 /// The app's handle on the engine. Calls block until the engine answers.
 pub struct Engine {
-    calls: mpsc::UnboundedSender<Call>,
+    calls: Option<mpsc::UnboundedSender<Call>>,
+    /// The engine's thread, waited for when the handle goes: one still closing its database as
+    /// the process ends crashed it (seen in the tests).
+    thread: Option<std::thread::JoinHandle<()>>,
 }
 
 impl Engine {
     /// Starts the engine's thread. `dir` holds the encrypted database and fetched media.
     pub fn new(dir: PathBuf, listener: Arc<dyn Listener>) -> Engine {
         let (tx, rx) = mpsc::unbounded_channel();
-        std::thread::Builder::new()
+        let thread = std::thread::Builder::new()
             .name("erevos-signal".into())
             // presage's futures are large (more so unoptimised): a roomy stack.
             .stack_size(32 * 1024 * 1024)
@@ -75,16 +78,29 @@ impl Engine {
                 local.block_on(&rt, run(dir, listener, rx));
             })
             .expect("signal thread");
-        Engine { calls: tx }
+        Engine { calls: Some(tx), thread: Some(thread) }
     }
 
     /// One call: `op` with JSON `args`; answers `{"ok": …}` or `{"error": "…"}`.
     pub fn call(&self, op: &str, args: &str) -> String {
         let (reply, answer) = oneshot::channel();
-        if self.calls.send(Call { op: op.to_string(), args: args.to_string(), reply }).is_err() {
+        let Some(calls) = &self.calls else { return json!({"error": "signal engine stopped"}).to_string() };
+        if calls.send(Call { op: op.to_string(), args: args.to_string(), reply }).is_err() {
             return json!({"error": "signal engine stopped"}).to_string();
         }
         answer.blocking_recv().unwrap_or_else(|_| json!({"error": "no answer"}).to_string())
+    }
+}
+
+impl Drop for Engine {
+    /// No more calls: the engine ends its loop, drops what it holds and its thread ends, waited for.
+    fn drop(&mut self) {
+        self.calls = None;
+        if let Some(thread) = self.thread.take() {
+            if thread.thread().id() != std::thread::current().id() {
+                let _ = thread.join();
+            }
+        }
     }
 }
 
