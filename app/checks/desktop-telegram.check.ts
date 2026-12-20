@@ -71,7 +71,15 @@ function fakeTd() {
 
 const SLOT = 'a1b2c3d4e5f60718';
 const KEYS = { apiId: 12345, apiHash: '0123456789abcdef0123456789abcdef' };
-const tick = () => new Promise((resolve) => setTimeout(resolve, 5));
+// Waits until `ready` holds, as the fake TDLib's answers are taken, for at most five seconds: no
+// fixed wait a busy computer may outlast (#12 of the 12-20 AI-assisted security review).
+async function until(ready: () => boolean, ms = 5000): Promise<void> {
+  const end = Date.now() + ms;
+  while (!ready()) {
+    if (Date.now() > end) throw new Error('Waited in vain.');
+    await new Promise((resolve) => setTimeout(resolve, 1));
+  }
+}
 
 function setup() {
   const root = mkdtempSync(join(tmpdir(), 'erevos-tg-'));
@@ -88,7 +96,8 @@ test('a client gets its parameters, then its proxy, before it connects; the key 
   assert.equal(sent[0].request['@type'], 'getOption');
   const id = sent[0].id;
   say({ '@type': 'updateAuthorizationState', authorization_state: { '@type': 'authorizationStateWaitTdlibParameters' }, '@client_id': id });
-  await tick();
+  // Its parameters, then its proxy, both asked.
+  await until(() => sent.length >= 3);
   const params = sent[1].request;
   assert.equal(params['@type'], 'setTdlibParameters');
   assert.equal(params.database_directory, join(root, SLOT, 'db'));
@@ -136,7 +145,7 @@ test('opened again while it closes, a client opens once it has; a closed one ans
   assert.equal(JSON.parse(await tg.send(SLOT, '{"@type":"getMe"}')).message, 'Telegram is not open');
   const before = sent.length;
   say({ '@type': 'updateAuthorizationState', authorization_state: { '@type': 'authorizationStateClosed' }, '@client_id': first });
-  await tick();
+  await until(() => sent.length > before);
   assert.equal(sent.length, before + 1);
   assert.notEqual(sent[before].id, first);
   assert.equal(sent[before].request['@type'], 'getOption');
@@ -153,8 +162,7 @@ test('a wiped slot leaves nothing on the computer, once its client has closed', 
   assert.equal(sent[sent.length - 1].request['@type'], 'destroy');
   assert.ok(existsSync(join(root, SLOT)));
   say({ '@type': 'updateAuthorizationState', authorization_state: { '@type': 'authorizationStateClosed' }, '@client_id': sent[0].id });
-  await tick();
-  assert.ok(!existsSync(join(root, SLOT)));
+  await until(() => !existsSync(join(root, SLOT)));
   assert.deepEqual(tg.slots(), []);
   rmSync(root, { recursive: true, force: true });
 });
