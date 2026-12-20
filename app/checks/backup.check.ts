@@ -1189,6 +1189,100 @@ t('sends automatic backups to a WebDAV folder under random names, keeps the newe
   assert.equal(await loadCloudBackup(), null);
 });
 
+t('a backup sent to a server is checked there before any older one goes: one that fails it is deleted, and the newest checked ones all stay (12-20 review)', async () => {
+  const there = new Map<string, Uint8Array>();
+  const server = davServer(there, () => 'app-pass', []);
+  setCloudHttp(async (method, url, headers, body) => server(method, url, headers, body));
+  try {
+    let cloud = await startCloudBackup('https://cloud.example/dav/Backups', 'me', 'app-pass');
+    await phone();
+    const key = await backupKey('backup-pass');
+    const asked: string[] = [];
+    const fine = async (name: string) => (asked.push(name), '');
+    for (let i = 1; i <= 3; i++) cloud = await sendToCloud(cloud, toServer(key), 3, i, undefined, fine);
+    assert.deepEqual(asked, cloud.names);
+    const kept = [...cloud.names];
+    const files = new Map(there);
+    // Not whole there: it goes, its parts with it, and the three before it are all still there.
+    let checking = '';
+    const failed = await sendToCloud(cloud, toServer(key), 3, 4, undefined, async (name, sent) => {
+      checking = name;
+      // Asked before anything older went.
+      assert.ok(kept.every((older) => there.has(older)));
+      // Not yet one of those kept: one to delete, should the check never end.
+      assert.deepEqual(sent.names, kept);
+      assert.ok(sent.locked.includes(name));
+      return 'Not whole on the server.';
+    });
+    assert.equal(failed.error, 'Not whole on the server.');
+    assert.deepEqual(failed.names, kept);
+    assert.equal(failed.last, 3);
+    assert.ok(!there.has(checking));
+    assert.deepEqual([...there.keys()].sort(), [...files.keys()].sort());
+    assert.deepEqual(await loadCloudBackup(), failed);
+    // A check that could not run counts as one that failed.
+    const unread = await sendToCloud(failed, toServer(key), 3, 5, undefined, async () => {
+      throw new Error('The server did not answer.');
+    });
+    assert.equal(unread.error, 'The server did not answer.');
+    assert.deepEqual(unread.names, kept);
+    // Checked whole, the next one takes the oldest one's place.
+    const next = await sendToCloud(unread, toServer(key), 3, 6, undefined, fine);
+    assert.equal(next.error, '');
+    assert.deepEqual(next.names.slice(0, 2), kept.slice(1));
+    assert.ok(!there.has(kept[0]));
+    assert.equal(there.size, 6);
+  } finally {
+    setCloudHttp(null);
+    await stopCloudBackup();
+  }
+});
+
+t('a backup whose check was cut short, as by the app closed, is deleted next time, and the three checked ones before it all stay (12-20 review)', async () => {
+  const there = new Map<string, Uint8Array>();
+  const server = davServer(there, () => 'app-pass', []);
+  setCloudHttp(async (method, url, headers, body) => server(method, url, headers, body));
+  try {
+    let cloud = await startCloudBackup('https://cloud.example/dav/Backups', 'me', 'app-pass');
+    await phone();
+    const key = await backupKey('backup-pass');
+    const fine = async () => '';
+    for (let i = 1; i <= 3; i++) cloud = await sendToCloud(cloud, toServer(key), 3, i, undefined, fine);
+    const kept = [...cloud.names];
+    const files = new Map(there);
+    // The fourth is there, and the app closes while it is checked: what was kept then is all the
+    // next start has.
+    let fourth = '';
+    let checking!: () => void;
+    const asked = new Promise<void>((resolve) => (checking = resolve));
+    // The check never ends: the app is gone.
+    void sendToCloud(cloud, toServer(key), 3, 4, undefined, (name) => {
+      fourth = name;
+      checking();
+      return new Promise<string>(() => undefined);
+    });
+    await asked;
+    const closed = (await loadCloudBackup()) as CloudBackup;
+    assert.deepEqual(closed.names, kept);
+    assert.equal(closed.last, 3);
+    assert.ok(there.has(fourth));
+    // The next one fails before anything goes: the unchecked one went, the three checked ones stay.
+    const failed = await sendToCloud(closed, async () => {
+      throw new Error('Could not make it.');
+    }, 3, 5, undefined, fine);
+    assert.equal(failed.error, 'Could not make it.');
+    assert.deepEqual(failed.names, kept);
+    assert.ok(kept.every((older) => there.has(older)));
+    assert.ok(!there.has(fourth));
+    assert.deepEqual([...there.keys()].sort(), [...files.keys()].sort());
+    assert.deepEqual(failed.locked, []);
+    assert.deepEqual(failed.unfinished, []);
+  } finally {
+    setCloudHttp(null);
+    await stopCloudBackup();
+  }
+});
+
 t('sends automatic backups to a folder over SSH (SFTP) as to a WebDAV one, signs in with the phone’s key and the server’s key kept, and tells a server with another key nothing', async () => {
   const there = new Map<string, Uint8Array>();
   const asked: { op: string; tor: boolean; pin: string; key: string }[] = [];

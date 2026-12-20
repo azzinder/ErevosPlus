@@ -67,20 +67,28 @@ would help most.
 1. **No one-time prekeys in the app.** The core can make and use them (`pqxdh.rs`), but the app's
    contact links do not carry them yet. A contact link holds one bundle for good, so a relay can replay a
    first message. The app ignores first messages it has seen (the last 100, and each contact's
-   last 16: `app/lib/e2e.ts`). Prekeys are renewed every 30 days inside each chat (`Contact.renew`).
+   last 16: `app/lib/e2e.ts`); a first message whose X25519 key has the top bit set, which X25519
+   ignores and which would give the same message another id, is refused (`wire.rs`). Prekeys are renewed every 30 days inside each chat (`Contact.renew`).
 2. **Two identity keys.** The account signs with Ed25519 and does Diffie-Hellman with a separate
    X25519 key. The bundle's signature does not prove that its maker holds the X25519 key it names,
    and the safety number covers only the X25519 key. Bundles used to check signed statements are
    taken only from inside a conversation (`PrekeyBundle::verify_signed`).
 3. **Ratchet headers in the clear** on a conversation's first packets, before the extra sealing
    for the relay starts (`app/lib/sealed-packet.ts`).
-4. **Restoring a backup** holds each conversation put back where a new one was started with the
-   contact (`Conversation::hold`): it seals again only in a new chain, after the contact's next
-   ratchet key. Where none could be started, it skips 900 sending keys (`RESTORE_SKIP`), and more
-   than 900 messages sent between backup and restore would meet used keys.
+4. **Restoring a backup** holds each conversation put back (`Conversation::hold`) where a new one
+   was started with the contact, or where none could be but the chat's newest prekeys can go to them
+   outside any conversation (`keysOffers`), for theirs to start one with: it seals again only in a
+   new chain, after the contact's next ratchet key, and meanwhile in the new one, or not at all
+   (what it sends waits). Should the contact's phone refuse those prekeys (they reached it after
+   `KEYS_LAST`), they go again each time something is to go to them, once an hour at most
+   (`offerAgain`, `RESTART_AGAIN`), so a held chat never waits for good. Where neither can happen (a request not accepted yet, a contact who gave
+   no key for such packets, prekeys offered of late), it skips 900 sending keys (`RESTORE_SKIP`)
+   and goes on, and more than 900 messages sent in one chain between backup and restore would meet
+   used keys. A core that cannot hold (none built today) keeps none of the conversations put back
+   (`heldRestored`).
 5. **Zero nonce** in two-hop sealing, safe only while every request uses a new X25519 key
-   (`relay_seal.rs`). The sender refuses a non-contributory X25519 result; the relay's
-   `RelayKey::open` does not check it.
+   (`relay_seal.rs`). The sender and the relay's `RelayKey::open` both refuse a non-contributory
+   X25519 result; a relay takes the latter with its next update.
 6. **Secrets in JavaScript memory.** The core keeps nothing between calls; the app holds the
    conversations' state in JavaScript between them, where it cannot be wiped.
 7. **Groups**: only the keeper commits; a member's keys are made new by the keeper removing and
@@ -101,9 +109,9 @@ Everything runs on Linux. The Rust crates:
 
     cargo test --workspace
 
-The app's checks (73 files in `app/checks/`) run the real core in WebAssembly against real
-relays. They need Node 22, Rust with the `wasm32-unknown-unknown` target, and wasm-bindgen-cli
-0.2.129:
+The app's checks (every file `npm run check` lists, in `app/checks/`) run the real core in
+WebAssembly against real relays. They need Node 22, Rust with the `wasm32-unknown-unknown`
+target, and wasm-bindgen-cli 0.2.129:
 
     cd app
     npm ci

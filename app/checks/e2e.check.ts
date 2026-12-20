@@ -37,14 +37,12 @@ import { store } from './secure-memory';
 
 const built = new URL('./.core/erevos_ffi.js', import.meta.url);
 const ready = existsSync(built);
+// The core as the checks use it: the WebAssembly calls return at once, the Android module's return promises.
+let realCore: Record<string, (...args: never[]) => Promise<unknown>> = {};
 if (ready) {
   const wasm = createRequire(import.meta.url)(built.pathname) as Record<string, (...args: never[]) => unknown>;
-  // The WebAssembly calls return at once. The Android module's return promises.
-  setCore(
-    Object.fromEntries(
-      Object.entries(wasm).map(([name, call]) => [name, async (...args: never[]) => call(...args)]),
-    ) as unknown as Core,
-  );
+  realCore = Object.fromEntries(Object.entries(wasm).map(([name, call]) => [name, async (...args: never[]) => call(...args)]));
+  setCore(realCore as unknown as Core);
 } else {
   console.log('Skipping the end-to-end checks: build the core first with node checks/build-core.mjs');
 }
@@ -651,10 +649,12 @@ t('a chat put back from a backup never seals with a message key it used after th
   await saveE2EData('space', 0, key, backup);
   const unmarked = await E2E.open('space', 0, key);
   assert.equal(header((await unmarked.seal(aliceId, 'x', alice.from)).packet), after[0]);
-  // Restoring a backup marks the phone, and the chat moves past those keys when it opens.
+  // Restoring a backup marks the phone, and the chat moves past those keys when it opens. With no
+  // prekeys of Bob's, and no way yet to give him its own outside the conversation, it goes on in it.
   await saveE2EData('space', 0, key, backup);
   await markRestore();
   const restored = await E2E.open('space', 0, key);
+  assert.deepEqual(await restored.keysOffers(), []);
   const sent = await restored.seal(aliceId, 'after the restore', alice.from);
   assert.ok(!after.includes(header(sent.packet)));
   assert.equal(message(await bob.e2e.receive(sent.packet)).text, 'after the restore');
@@ -694,6 +694,29 @@ async function talkOn(alice: E2E, aliceFrom: string, bobId: string, bob: E2E, bo
     assert.equal(message(await alice.receive((await bob.seal(aliceId, `${text} from Bob`, bobFrom)).packet)).text, `${text} from Bob`);
   }
 }
+
+t('a chat put back from a backup by a core that cannot hold keeps none of the conversations put back, only the new one (12-20 review)', async () => {
+  const key = randomBytes(32);
+  const { alice, bob, aliceId, bobId } = await withPrekeys(key);
+  const backup = await loadE2EData('space', 0, key);
+  await talkOn(alice.e2e, alice.from, bobId, bob.e2e, bob.from, aliceId);
+  await saveE2EData('space', 0, key, backup);
+  await markRestore();
+  const { conversationHold: _hold, ...noHold } = realCore;
+  setCore(noHold as unknown as Core);
+  try {
+    const restored = await E2E.open('space', 0, key);
+    const [pending] = restored.pending();
+    assert.equal(pending.identity, bobId);
+    const kept = (await loadE2EData('space', 0, key)).contacts[0].conversations;
+    assert.equal(kept.length, 1);
+    assert.ok(!backup.contacts[0].conversations.includes(kept[0]));
+    const sent = await restored.seal(bobId, 'after the restore', alice.from);
+    assert.deepEqual(sent.first, pending.first);
+  } finally {
+    setCore(realCore as unknown as Core);
+  }
+});
 
 t('a chat put back from a backup starts a new conversation with each contact, which both then talk in', async () => {
   const key = randomBytes(32);
@@ -807,13 +830,16 @@ t('a phone put back from a backup with no prekeys of a contact to start anew wit
   await saveE2EData('hidden', 1, bob.key, backup);
   await markRestore();
   try {
-    // Put back, his phone starts nothing anew: it goes on in the conversation put back, moved past
-    // the keys it may have used since, which Alice's has gone on from.
+    // Put back, his phone starts nothing anew, and the conversation put back seals nothing in the
+    // chain it had (12-20 review): what he writes waits. His newest prekeys go to Alice outside it.
     const restored = await E2E.open('hidden', 1, bob.key);
     assert.deepEqual(restored.pending(), []);
-    const lost = await restored.seal(aliceId, 'after the restore', bob.from);
-    assert.deepEqual(await alice.e2e.receive(lost.packet), { kind: 'refused', reason: 'unknown', theirs: true });
-    // Hers starts a new one with his prekeys, which his phone takes; each sends again what it sent
+    await assert.rejects(restored.seal(aliceId, 'after the restore', bob.from), (error) => isHeld(error));
+    const [offer] = await restored.keysOffers();
+    assert.equal(offer.identity, aliceId);
+    assert.deepEqual(await alice.e2e.receive(offer.packet), theirsUnopened);
+    await restored.keysOffered(aliceId);
+    // Hers starts a new one with them at once, which his phone takes; each sends again what it sent
     // the other with no word of having come.
     const [started] = alice.e2e.pending();
     assert.equal(started.identity, bobId);
@@ -832,6 +858,69 @@ t('a phone put back from a backup with no prekeys of a contact to start anew wit
     await alice.e2e.firstSent(bobId);
     assert.equal(message(await restored.receive(sent.packet)).text, 'are you there?');
     assert.equal(message(await alice.e2e.receive((await restored.seal(aliceId, 'here again', bob.from)).packet)).text, 'here again');
+  } finally {
+    store.delete('erevos.restored');
+  }
+});
+
+t('a phone put back from a backup whose prekeys its contact refused gives them again, once an hour at most, as long as what it writes waits (12-20 review)', async () => {
+  const { alice, bob, aliceId, bobId } = await withPrekeys(randomBytes(32), 'hidden');
+  assert.equal(message(await alice.e2e.receive((await bob.e2e.seal(aliceId, 'hi', bob.from)).packet)).text, 'hi');
+  const backup = await loadE2EData('hidden', 1, bob.key);
+  await talkOn(alice.e2e, alice.from, bobId, bob.e2e, bob.from, aliceId);
+  await saveE2EData('hidden', 1, bob.key, backup);
+  await markRestore();
+  try {
+    const restored = await E2E.open('hidden', 1, bob.key);
+    await assert.rejects(restored.seal(aliceId, 'after the restore', bob.from), (error) => isHeld(error));
+    // The prekeys reach her phone only after KEYS_LAST: hers takes none, and starts nothing.
+    const [late] = await restored.keysOffers(Date.now() - KEYS_LAST - 60_000);
+    assert.equal(late.identity, aliceId);
+    await restored.keysOffered(aliceId);
+    assert.deepEqual(await alice.e2e.receive(late.packet), theirsUnopened);
+    assert.deepEqual(alice.e2e.pending(), []);
+    // What he writes still waits, and within RESTART_AGAIN gives nothing again.
+    await assert.rejects(restored.seal(aliceId, 'still here?', bob.from), (error) => isHeld(error));
+    assert.deepEqual(await restored.keysOffers(), []);
+    // Later, the next try gives them again; hers starts a new conversation, and both talk.
+    const kept = await loadE2EData('hidden', 1, bob.key);
+    await saveE2EData('hidden', 1, bob.key, { ...kept, contacts: kept.contacts.map((c) => ({ ...c, offeredAt: Date.now() - RESTART_AGAIN - 1 })) });
+    const again = await E2E.open('hidden', 1, bob.key);
+    await assert.rejects(again.seal(aliceId, 'still here?', bob.from), (error) => isHeld(error));
+    const [offer] = await again.keysOffers();
+    assert.equal(offer.identity, aliceId);
+    assert.deepEqual(await alice.e2e.receive(offer.packet), theirsUnopened);
+    await again.keysOffered(aliceId);
+    const [started] = alice.e2e.pending();
+    assert.equal(started.identity, bobId);
+    message(await again.receive(started.first));
+    await alice.e2e.firstSent(bobId);
+    assert.equal(message(await alice.e2e.receive((await again.seal(aliceId, 'here again', bob.from)).packet)).text, 'here again');
+  } finally {
+    store.delete('erevos.restored');
+  }
+});
+
+t('a request still waiting when a backup is put back is answered after it as before: the chat never waits for a way it has none of (12-20 review)', async () => {
+  const key = randomBytes(32);
+  const alice = await chat('space', 0);
+  const bob = await chat('space', 1, key);
+  const { identity: bobId } = await alice.e2e.addContact(bob.code, alice.from);
+  const aliceId = message(await bob.e2e.receive(alice.e2e.pending()[0].first)).identity;
+  await alice.e2e.firstSent(bobId);
+  await markRestore();
+  try {
+    // Put back with her request not taken yet: no prekeys of hers, and none of his may go to her
+    // before he takes it, so the conversation put back is not held.
+    const restored = await E2E.open('space', 1, key);
+    assert.deepEqual(restored.pending(), []);
+    assert.deepEqual(await restored.keysOffers(), []);
+    await restored.acceptRequest(aliceId);
+    const sent = await restored.seal(aliceId, 'yes, hello', bob.from);
+    assert.equal(message(await alice.e2e.receive(sent.packet)).text, 'yes, hello');
+    // Her messages after it open there, and his keep going.
+    for (const text of ['one', 'two', 'three']) assert.equal(message(await restored.receive((await alice.e2e.seal(bobId, text, alice.from)).packet)).text, text);
+    assert.equal(message(await alice.e2e.receive((await restored.seal(aliceId, 'here', bob.from)).packet)).text, 'here');
   } finally {
     store.delete('erevos.restored');
   }
@@ -883,6 +972,8 @@ t('after a restore, an old first packet sent again never takes the place of the 
   assert.equal(message(await restored.receive((await bob.e2e.seal(aliceId, 'welcome back', bob.from)).packet)).text, 'welcome back');
 
   // Someone who kept every packet sends the older first ones again, once Bob's lists have forgotten them.
+  // (Bob's phone was not put back: the mark of Alice's restore is hers alone.)
+  store.delete('erevos.restored');
   const kept = await loadE2EData('space', 1, bob.key);
   const live = kept.contacts.find((c) => c.identity === aliceId)!;
   await saveE2EData('space', 1, bob.key, { ...kept, seen: [], contacts: kept.contacts.map((c) => ({ ...c, seen: [] })) });
@@ -2417,37 +2508,30 @@ t('prekeys given outside a conversation are put together and read back whole, an
   assert.equal(readKeysPacket(packet.subarray(0, 18 + 64)), null);
 });
 
-t('a chat moved into hidden chats long ago and put back from a backup, where each holds only prekeys the other threw away, talks again once its contact gave it their newest outside the conversation', async () => {
+t('a chat moved into hidden chats long ago and put back from a backup, where each holds only prekeys the other threw away, talks again once it gave its contact its newest outside the conversation', async () => {
   const { restored, bob, bobFrom, aliceId, bobId, queue, safety, nothingInSpace } = await movedLongAgo('bob');
   try {
-    // Put back, her chat holds none of Bob's prekeys: it starts nothing, and goes on in the conversation put back.
+    // Put back, her chat holds none of Bob's prekeys: it starts nothing, and the conversation put
+    // back seals nothing in the chain it had (12-20 review): what she writes waits.
     assert.deepEqual(restored.pending(), []);
-    const lost = await restored.seal(bobId, 'after the restore', queue);
-    assert.deepEqual(await bob.receive(lost.packet), theirsUnopened);
-    // His starts a new one with the prekeys of her space he holds, which her space threw away since:
-    // it opens nothing there. Before this, the chat stayed so for good.
-    const [stale] = bob.pending();
-    assert.equal(stale.identity, aliceId);
-    assert.deepEqual(await restored.receive(stale.first), { kind: 'refused', reason: 'unknown' });
-    await bob.firstSent(aliceId);
-    assert.deepEqual(restored.pending(), []);
-    // His also gives her chat its newest prekeys, sealed as his packets to it are, on its own.
-    const [offer] = (await bob.keysOffers());
-    assert.deepEqual([offer.identity, offer.sender], [aliceId, queue]);
-    assert.deepEqual(await restored.receive(offer.packet), theirsUnopened);
-    await bob.keysOffered(aliceId);
-    assert.deepEqual((await bob.keysOffers()), []);
-    // Hers starts a new conversation with them at once, as her space, and sends again what may never have opened.
-    const [started] = restored.pending();
-    assert.equal(started.identity, bobId);
-    assert.deepEqual(restored.sendAgainDue().map((d) => d.identity), [bobId]);
-    // The same prekeys sent again by the relay start nothing more.
-    assert.deepEqual(await restored.receive(offer.packet), theirsUnopened);
-    assert.deepEqual(restored.pending(), [started]);
-    const taken = message(await bob.receive(started.first));
-    assert.deepEqual([taken.identity, taken.text, taken.added, taken.request], [aliceId, '', false, false]);
+    await assert.rejects(restored.seal(bobId, 'after the restore', queue), (error) => isHeld(error));
+    // Her chat gives him her space's newest prekeys, sealed as its packets to him are, on its own.
+    const [offer] = (await restored.keysOffers());
+    assert.deepEqual([offer.identity, offer.sender], [bobId, bobFrom]);
+    assert.deepEqual(await bob.receive(offer.packet), theirsUnopened);
+    await restored.keysOffered(bobId);
+    assert.deepEqual((await restored.keysOffers()), []);
+    // His starts a new conversation with them at once, and sends again what may never have opened.
+    const [started] = bob.pending();
+    assert.equal(started.identity, aliceId);
     assert.deepEqual(bob.sendAgainDue().map((d) => d.identity), [aliceId]);
-    await restored.firstSent(bobId);
+    // The same prekeys sent again by the relay start nothing more.
+    assert.deepEqual(await bob.receive(offer.packet), theirsUnopened);
+    assert.deepEqual(bob.pending(), [started]);
+    // Her hidden chats open it as her space, and both talk again.
+    const taken = message(await restored.receive(started.first));
+    assert.deepEqual([taken.identity, taken.text, taken.added, taken.request], [bobId, '', false, false]);
+    await bob.firstSent(aliceId);
     await talkAgain(restored, queue, bobId, bob, bobFrom, aliceId);
     // The safety number stays the one both compared, and nothing of it is kept in the space.
     assert.equal(await restored.safetyNumber(bobId), safety);
@@ -2587,9 +2671,14 @@ t('prekeys given outside a conversation take the place of a first packet started
 });
 
 t('prekeys given outside a conversation are taken only as their contact\'s own, once, and not long after they were said', async () => {
-  const { restored, bob, aliceId, bobId, queue, holder, hiddenKey } = await movedLongAgo('bob');
+  const { restored, bobKey, aliceId, bobId, holder, hiddenKey } = await movedLongAgo('bob');
   try {
-    assert.deepEqual(await bob.receive((await restored.seal(bobId, 'after the restore', queue)).packet), theirsUnopened);
+    // His prekeys are due her outside any conversation, as when a packet of hers opened in none of
+    // his (startAgainBroken). Her phone alone was put back.
+    store.delete('erevos.restored');
+    const was = await loadE2EData('space', 1, bobKey);
+    await saveE2EData('space', 1, bobKey, { ...was, contacts: was.contacts.map((c) => (c.identity === aliceId ? { ...c, offer: Date.now() } : c)) });
+    const bob = await E2E.open('space', 1, bobKey);
     const [offer] = (await bob.keysOffers());
     await bob.keysOffered(aliceId);
     // What Bob seals for her chat is sealed with the key it gave him.
@@ -2659,34 +2748,33 @@ t('a phone put back from a backup made before its newest prekeys, with none of i
   await saveE2EData('space', 1, bob.key, backup);
   await markRestore();
   try {
-    // Put back, his phone starts nothing, and what it sends opens in none of hers.
+    // Put back, his phone starts nothing, and the conversation put back seals nothing in the chain
+    // it had (12-20 review): what he writes waits.
     const restored = await E2E.open('space', 1, bob.key);
     assert.deepEqual(restored.pending(), []);
-    assert.deepEqual(await alice.e2e.receive((await restored.seal(aliceId, 'after the restore', bob.from)).packet), theirsUnopened);
-    // Hers starts one with the prekeys he gave last, made after the backup: his phone no longer has them.
-    const [stale] = alice.e2e.pending();
-    assert.deepEqual(await restored.receive(stale.first), { kind: 'refused', reason: 'unknown' });
-    await alice.e2e.firstSent(bobId);
-    // It gives him her newest too, and his starts a conversation with those, which both then talk in.
-    const [offer] = (await alice.e2e.keysOffers());
-    assert.deepEqual([offer.identity, offer.sender, offer.torChat], [bobId, bob.from, undefined]);
+    await assert.rejects(restored.seal(aliceId, 'after the restore', bob.from), (error) => isHeld(error));
+    // It gives her his newest prekeys outside the conversation, the ones his phone still holds, and
+    // hers starts a conversation with them, which both then talk in.
+    const [offer] = (await restored.keysOffers());
+    assert.deepEqual([offer.identity, offer.torChat], [aliceId, undefined]);
     // A chat that goes only through Tor says so with them, for the circuits they go on.
-    await alice.e2e.setTor(bobId, true);
-    assert.equal(typeof (await alice.e2e.keysOffers())[0].torChat, 'string');
-    await alice.e2e.setTor(bobId, false);
-    assert.deepEqual(await restored.receive(offer.packet), theirsUnopened);
-    await alice.e2e.keysOffered(bobId);
-    const [started] = restored.pending();
-    assert.equal(started.identity, aliceId);
+    await restored.setTor(aliceId, true);
+    assert.equal(typeof (await restored.keysOffers())[0].torChat, 'string');
+    await restored.setTor(aliceId, false);
+    assert.deepEqual(await alice.e2e.receive(offer.packet), theirsUnopened);
+    await restored.keysOffered(aliceId);
+    const [started] = alice.e2e.pending();
+    assert.equal(started.identity, bobId);
     // The waiting first packet of a chat that goes only through Tor names its circuits as well.
     assert.equal(started.torChat, undefined);
-    await restored.setTor(aliceId, true);
-    assert.equal(typeof restored.pending()[0].torChat, 'string');
-    await restored.setTor(aliceId, false);
-    assert.equal(message(await alice.e2e.receive(started.first)).identity, bobId);
-    await restored.firstSent(aliceId);
-    // What they started opened: nothing more is due him, should some have been.
+    await alice.e2e.setTor(bobId, true);
+    assert.equal(typeof alice.e2e.pending()[0].torChat, 'string');
+    await alice.e2e.setTor(bobId, false);
+    assert.equal(message(await restored.receive(started.first)).identity, aliceId);
+    await alice.e2e.firstSent(bobId);
+    // What they started opened: nothing more is due either, should some have been.
     assert.deepEqual((await alice.e2e.keysOffers()), []);
+    assert.deepEqual((await restored.keysOffers()), []);
     await talkAgain(restored, bob.from, aliceId, alice.e2e, alice.from, bobId);
     assert.equal(await restored.safetyNumber(aliceId), await alice.e2e.safetyNumber(bobId));
   } finally {
@@ -3159,10 +3247,12 @@ test("a chat's Details say where its new conversation stands: what is still to h
 });
 
 t("what a chat says of its new conversation follows what happens in it: its prekeys due, then given", async () => {
-  const { restored, bob, aliceId, bobId, queue } = await movedLongAgo('bob');
+  const { bob, aliceId } = await movedLongAgo('bob');
   assert.deepEqual(bob.healing('nobody'), {});
   assert.equal(healLine(bob.healing(aliceId)), '');
-  assert.deepEqual(await bob.receive((await restored.seal(bobId, 'after the restore', queue)).packet), theirsUnopened);
+  // A packet of hers opened in none of his conversations (her phone put back now seals nothing in
+  // the old one, so it is told so directly).
+  await (bob as unknown as { startAgainBroken(identity: string): Promise<void> }).startAgainBroken(aliceId);
   assert.notEqual(bob.healing(aliceId).offer, undefined);
   assert.notEqual(healLine(bob.healing(aliceId)), '');
   for (const { identity } of bob.pending()) await bob.firstSent(identity);

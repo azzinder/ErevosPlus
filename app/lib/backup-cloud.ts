@@ -613,9 +613,16 @@ export function sendToCloud(
   keep: number,
   now = Date.now(),
   book?: Map<string, PartMade[]>,
+  check?: CheckSent<CloudBackup>,
 ): Promise<CloudBackup> {
-  return sendBare(cloud, davPlace(cloud), (value) => secureSet(CLOUD, JSON.stringify(value)), make, keep, now, book);
+  return sendBare(cloud, davPlace(cloud), (value) => secureSet(CLOUD, JSON.stringify(value)), make, keep, now, book, check);
 }
+
+/**
+ * Checks a backup just sent, by its name there and the settings it went with: what is wrong with it, or '' when it is whole. Only
+ * once it says '' do the older ones go (sendBare), so the `keep` newest there are always checked ones.
+ */
+export type CheckSent<S> = (name: string, sent: S) => Promise<string>;
 
 /**
  * Sends a bare backup to `place` as sendToCloud does to a server, from what went there before
@@ -630,6 +637,7 @@ export async function sendBare<S extends BareSent>(
   keep: number,
   now = Date.now(),
   book?: Map<string, PartMade[]>,
+  check?: CheckSent<S>,
 ): Promise<S> {
   let next = start;
   const save = async (value: S) => {
@@ -699,14 +707,40 @@ export async function sendBare<S extends BareSent>(
       if (count && (await partsGone(place, { seed, count })) && (await place.gone(name))) next = { ...next, unfinished: without(next.unfinished) };
       throw error;
     }
-    // Kept at once, so its parts are never taken for those of one that never ended. One that names
-    // parts of others says so, even with none of its own.
+    // Until it is checked there it is not one of those kept: kept as one to delete (`locked`, with
+    // its own parts still `unfinished`), so a check cut short, as by the app closed, deletes it
+    // next time and never one of the older ones it would have counted against (tidy).
     const shared = made.length > own;
     book?.set(name, made);
+    await save({ ...next, locked: [...next.locked, name], unfinished: [...without(next.unfinished), { seed, count }] });
+    // Checked there before any older one goes: one not whole is deleted with its own parts (now, or
+    // next time), counts for none of the `keep`, and the older ones stay as they were.
+    let problem = '';
+    if (check) {
+      try {
+        problem = await check(name, next);
+      } catch (error) {
+        problem = error instanceof Error ? error.message : String(error);
+      }
+    }
+    if (problem) {
+      book?.delete(name);
+      const gone = await place.gone(name);
+      const partsGoneNow = !count || (await partsGone(place, { seed, count }));
+      await save({
+        ...next,
+        locked: gone ? next.locked.filter((kept) => kept !== name) : next.locked,
+        unfinished: partsGoneNow ? without(next.unfinished) : next.unfinished,
+      });
+      throw new Error(problem);
+    }
+    // Whole there: now one of those kept, and its parts are never taken for those of one that
+    // never ended. One that names parts of others says so, even with none of its own.
     await save({
       ...next,
       names: [...next.names, name],
       parts: count || shared ? { ...next.parts, [name]: shared ? { seed, count, shared: true as const } : { seed, count } } : next.parts,
+      locked: next.locked.filter((kept) => kept !== name),
       unfinished: without(next.unfinished),
       last: now,
       error: '',

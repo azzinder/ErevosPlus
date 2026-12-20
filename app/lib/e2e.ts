@@ -1032,10 +1032,12 @@ export async function restoredContact(contact: Contact, now: number): Promise<Co
 // put back seal nothing more in the chains they had (core.hold), however many keys they were moved
 // past, as more than RESTORE_SKIP may have been sealed with since the backup; the new one seals
 // meanwhile (sealFirst), and each put back seals again, in a new chain, once their side's next
-// ratchet key comes in it. A build without holding keeps them as moved past.
+// ratchet key comes in it. A core that cannot hold (none built today has no conversationHold)
+// keeps none of them: moved past RESTORE_SKIP keys alone, one could seal with a key used since the
+// backup, so only the new conversation stays (12-20 AI-assisted security review).
 async function heldRestored(contact: Contact, restored: string[]): Promise<Contact> {
-  if (!core.canHold()) return contact;
   const put = new Set(restored);
+  if (!core.canHold()) return { ...contact, conversations: contact.conversations.filter((c) => !put.has(c)) };
   const conversations = await Promise.all(contact.conversations.map(async (c) => (put.has(c) ? toBase64(await core.hold(fromBase64(c))) : c)));
   return { ...contact, conversations };
 }
@@ -1572,8 +1574,17 @@ export class E2E {
       this.data.contacts.map(async (contact) => {
         const restored = await restoredContact(contact, now);
         const started = await this.startAnew(restored, now);
-        if (started === restored) return this.waitsForSpace(restored) ? { ...restored, anewDue: now } : started;
-        return heldRestored(started, restored.conversations);
+        if (started !== restored) return heldRestored(started, restored.conversations);
+        // None started, as with no prekeys of theirs. Where this chat's newest prekeys can go to them
+        // outside any conversation (keysOffers), for theirs to start a new one with at once (takeKeys
+        // there), the ones put back are held all the same and what it sends waits meanwhile, so no key
+        // used since the backup comes round again (12-20 AI-assisted security review). Where they
+        // cannot (a request not accepted yet, no key of theirs for such packets, prekeys offered of
+        // late), it goes on in them, moved past RESTORE_SKIP keys (restoredContact): held, nothing
+        // would ever reach them, and their side could not tell.
+        const space = this.waitsForSpace(restored) ? { anewDue: now } : {};
+        if (!this.offersTo(restored, now)) return { ...restored, ...space };
+        return { ...(await heldRestored(restored, restored.conversations)), offer: now, ...space };
       }),
     );
     await this.save({ ...this.data, contacts, restore, anewFor: restore, ...(made ? {} : { putBack: now }), ready: undefined, gone: withGone(this.data.gone, ready) });
@@ -1742,6 +1753,15 @@ export class E2E {
     const at = contact.offeredAt ?? 0;
     if (at > 0 && at <= now && now - at < RESTART_AGAIN) return false;
     return this.keysToOffer(contact) !== null;
+  }
+
+  // A contact whose every conversation a backup put back is still held (heldRestored), with no new
+  // one come yet: theirs may have refused the prekeys given (said longer ago than KEYS_LAST once
+  // their phone had them), or never had them. They are given again, each time something is to go
+  // to them, once in RESTART_AGAIN at most (offersTo), so the chat never waits for good.
+  private async offerAgain(identity: string, now: number): Promise<void> {
+    const contact = this.find(identity);
+    if (contact && this.offersTo(contact, now)) await this.save(this.withContact({ ...contact, offer: now }));
   }
 
   /**
@@ -4044,7 +4064,15 @@ export class E2E {
       for (const plaintext of plaintexts) packets.push(await this.link!.wrap(contact.identity, plaintext));
     } else {
       // In the first not held (sealFirst): one a backup put back seals nothing in its old chain.
-      const sealed = await sealFirst(conversations, plaintexts);
+      // All of them held, with no new one yet: nothing moved, and this chat's prekeys go to them
+      // again where they may (offerAgain); what was to go waits, and goes once one is open.
+      const sealed = await sealFirst(conversations, plaintexts).catch(async (error: unknown) => {
+        if (core.isHeld(error) && !direct) {
+          undo();
+          await this.offerAgain(contact.identity, now);
+        }
+        throw error;
+      });
       conversations = sealed.conversations;
       for (const packet of sealed.packets) packets.push(sealTo ? sealPacket(this.keysOf(sealTo), packet) : packet);
     }
