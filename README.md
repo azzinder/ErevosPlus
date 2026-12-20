@@ -19,7 +19,7 @@ Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 </p>
 
 <p align="center">
-  <a href="https://github.com/azzinder/erevos-releases/releases?q=Erevos%2B&expanded=true"><b>Download</b></a> ·
+  <a href="https://github.com/azzinder/erevos-releases/releases/tag/v3.1.0"><b>Download</b></a> ·
   <a href="https://lphl.nekten.eu/erevos">Website</a> ·
   <a href="https://erevosplus-web.lphl.nekten.eu">Web app</a> ·
   <a href="CHANGELOG.md">Changelog</a> ·
@@ -85,9 +85,9 @@ less, on more platforms, and Erevos Lite is only its messages and calls.
 
 | Where | How |
 |---|---|
-| **Android 8 or later, 64-bit** | `erevos-plus-android.apk` from the [Erevos+ releases](https://github.com/azzinder/erevos-releases/releases?q=Erevos%2B&expanded=true). |
-| **Linux and Windows, 64-bit** | `erevos-plus-linux-x86_64.AppImage`, `erevos-plus-windows-x64-setup.exe` or `erevos-plus-portable-x64.zip` from the same [releases](https://github.com/azzinder/erevos-releases/releases?q=Erevos%2B&expanded=true): Erevos, the Collection, Matrix, XMPP, Nostr, Telegram, Signal, Messenger and Session, as on the phone; what they keep there is encrypted with a key the system's keyring keeps. Telegram, Signal and Session calls, Facebook, the phone and SMS need Android. |
-| **macOS 13 or later** | `erevos-plus-macos.dmg` from the same [releases](https://github.com/azzinder/erevos-releases/releases?q=Erevos%2B&expanded=true), one file for Apple silicon and Intel: the same as on Linux and Windows. It has no paid Apple signature, so the first time, and after each update, allow it under **System Settings → Privacy & Security → Open Anyway**. |
+| **Android 8 or later, 64-bit** | `erevos-plus-android.apk` from [Erevos+ 3.1.0](https://github.com/azzinder/erevos-releases/releases/tag/v3.1.0). |
+| **Linux and Windows, 64-bit** | `erevos-plus-linux-x86_64.AppImage`, `erevos-plus-windows-x64-setup.exe` or `erevos-plus-portable-x64.zip` from the same [release](https://github.com/azzinder/erevos-releases/releases/tag/v3.1.0): Erevos, the Collection, Matrix, XMPP, Nostr, Telegram, Signal, Messenger and Session, as on the phone; what they keep there is encrypted with a key the system's keyring keeps. Telegram, Signal and Session calls, Facebook, the phone and SMS need Android. |
+| **macOS 13 or later** | `erevos-plus-macos.dmg` from the same [release](https://github.com/azzinder/erevos-releases/releases/tag/v3.1.0), one file for Apple silicon and Intel: the same as on Linux and Windows. It has no paid Apple signature, so the first time, and after each update, allow it under **System Settings → Privacy & Security → Open Anyway**. |
 | **From Erevos** | In the app: **Settings → General → Updates → Next update: Erevos+ → Check for updates**. Erevos+ installs beside Erevos and, once opened, brings your chats along. Going back works the same way, with **Next update: Erevos**. |
 | **Any browser** | The [Erevos+ web app](https://erevosplus-web.lphl.nekten.eu): Erevos, Matrix with calls, XMPP, Nostr and the Collection. Telegram, Messenger, Signal and Session need Android or the app for Linux, Windows and macOS; the phone and SMS need Android. |
 
