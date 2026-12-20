@@ -31,6 +31,10 @@ jobs:
         with:
           tool: cargo-audit@0.22.2
       - run: cargo audit
+      # The Signal workspace (messenger/signal) keeps a lock of its own, outside the one above: its
+      # crates are checked as well, with no exception of their own (12-20 AI-assisted security review, #5).
+      - run: cargo audit
+        working-directory: messenger/signal
       - run: cargo clippy --all-targets -- -D warnings
       # The app's two ways into the core: JNI on Android and WebAssembly.
       - run: cargo clippy -p erevos-ffi --features android,tor,networks --all-targets -- -D warnings
