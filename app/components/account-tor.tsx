@@ -94,7 +94,7 @@ export function ChatTorSwitch({
           onChange(!on);
         }}
         accessibilityRole="switch"
-        accessibilityState={{ checked: on, disabled }}
+        accessibilityState={{ checked: on, disabled }} aria-checked={on}
         style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}
       >
         <Text variant="bodyStrong" style={{ flex: 1 }}>

@@ -285,7 +285,7 @@ export default function TelegramInfoScreen() {
       disabled={busy}
       accessibilityRole="switch"
       accessibilityLabel={label}
-      accessibilityState={{ checked: on, disabled: busy }}
+      accessibilityState={{ checked: on, disabled: busy }} aria-checked={on}
       style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.xs }}
     >
       <Text style={{ flex: 1 }}>{label}</Text>
@@ -332,7 +332,7 @@ export default function TelegramInfoScreen() {
             disabled={busy}
             accessibilityRole="switch"
             accessibilityLabel={t('Lock with a PIN')}
-            accessibilityState={{ checked: locked, disabled: busy }}
+            accessibilityState={{ checked: locked, disabled: busy }} aria-checked={locked}
             style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.xs }}
           >
             <Text style={{ flex: 1 }}>{t('Lock with a PIN')}</Text>

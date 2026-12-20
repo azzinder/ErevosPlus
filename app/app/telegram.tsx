@@ -234,7 +234,7 @@ export default function TelegramScreen() {
             onPress={() => void run(() => telegramSetAds(!telegramAdsOn(where)))}
             disabled={busy}
             accessibilityRole="switch"
-            accessibilityState={{ checked: telegramAdsOn(where), disabled: busy }}
+            accessibilityState={{ checked: telegramAdsOn(where), disabled: busy }} aria-checked={telegramAdsOn(where)}
             style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}
           >
             <View style={{ flex: 1 }}>
@@ -263,7 +263,7 @@ export default function TelegramScreen() {
                     disabled={busy}
                     accessibilityRole="switch"
                     accessibilityLabel={f.name}
-                    accessibilityState={{ checked: shown, disabled: busy }}
+                    accessibilityState={{ checked: shown, disabled: busy }} aria-checked={shown}
                     style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.xs }}
                   >
                     <Text style={{ flex: 1 }}>{f.name}</Text>

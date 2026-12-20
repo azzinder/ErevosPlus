@@ -70,7 +70,7 @@ export function AdminSheet({ visible, onClose, name, channel, rights, mine, isAd
             onPress={() => setNow((r) => ({ ...r, [key]: !r[key] }))}
             accessibilityRole="switch"
             accessibilityLabel={label}
-            accessibilityState={{ checked: now[key], disabled: !allowed }}
+            accessibilityState={{ checked: now[key], disabled: !allowed }} aria-checked={now[key]}
             style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.xs, opacity: allowed ? 1 : 0.5 }}
           >
             <Text style={{ flex: 1 }}>{label}</Text>

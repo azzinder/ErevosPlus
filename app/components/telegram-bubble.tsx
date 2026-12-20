@@ -397,7 +397,7 @@ function PollView({ poll, onVote }: { poll: TgPoll; onVote?: (options: number[])
             disabled={!onVote}
             onPress={() => (poll.multiple ? toggle(i) : onVote?.([i]))}
             accessibilityRole={poll.multiple ? 'checkbox' : 'button'}
-            accessibilityState={{ checked: picked.includes(i) }}
+            accessibilityState={{ checked: picked.includes(i) }} aria-checked={poll.multiple ? picked.includes(i) : undefined}
             style={{ paddingVertical: space.xs, paddingHorizontal: space.sm, borderRadius: radius.md, borderWidth: 1, borderColor: picked.includes(i) ? colors.primary : colors.border }}
           >
             <Text>{`${poll.multiple ? (picked.includes(i) ? '☑ ' : '☐ ') : ''}${o.text}`}</Text>

@@ -70,7 +70,7 @@ export function PollSheet({ visible, onClose, onSend }: { visible: boolean; onCl
   const right = correct !== null && options[correct]?.trim() ? options.slice(0, correct).filter((o) => o.trim()).length : null;
   const ready = question.trim().length > 0 && filled.length >= 2 && (!quiz || right !== null);
   const toggleRow = (label: string, on: boolean, change: (next: boolean) => void) => (
-    <Pressable onPress={() => change(!on)} accessibilityRole="switch" accessibilityLabel={label} accessibilityState={{ checked: on }} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.xs }}>
+    <Pressable onPress={() => change(!on)} accessibilityRole="switch" accessibilityLabel={label} accessibilityState={{ checked: on }} aria-checked={on} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.xs }}>
       <Text style={{ flex: 1 }}>{label}</Text>
       <Toggle on={on} />
     </Pressable>
@@ -85,7 +85,7 @@ export function PollSheet({ visible, onClose, onSend }: { visible: boolean; onCl
               onPress={() => setCorrect(i)}
               accessibilityRole="radio"
               accessibilityLabel={t('Right answer')}
-              accessibilityState={{ checked: correct === i }}
+              accessibilityState={{ checked: correct === i }} aria-checked={correct === i}
               style={{ padding: space.xs, borderRadius: radius.md, borderWidth: correct === i ? 2 : 1, borderColor: correct === i ? colors.primary : colors.border }}
             >
               <Text>{correct === i ? '✅' : '⬜'}</Text>
