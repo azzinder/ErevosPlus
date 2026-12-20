@@ -41,3 +41,20 @@ jobs:
       - run: cargo clippy -p erevos-ffi --features android,tor --all-targets -- -D warnings
       - run: cargo clippy -p erevos-ffi --features web,networks --target wasm32-unknown-unknown -- -D warnings
       - run: cargo test
+
+  # The Signal engine (messenger/signal), a workspace of its own: its clippy and tests, which the job
+  # above does not reach. It needs protoc for libsignal's protos.
+  signal:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: messenger/signal
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable, 2026-10-21
+        with:
+          toolchain: stable
+          components: clippy
+      - run: sudo apt-get update && sudo apt-get install -y protobuf-compiler
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo test --locked

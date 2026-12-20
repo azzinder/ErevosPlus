@@ -102,7 +102,8 @@ async fn run(dir: PathBuf, listener: Arc<dyn Listener>, mut rx: mpsc::UnboundedR
     }
 }
 
-/// Where the account is.
+/// Where the account is. One for the engine, so the size of its largest state costs nothing.
+#[allow(clippy::large_enum_variant)]
 enum Account {
     /// Not opened yet (no key given), or opened and not registered.
     None,
@@ -841,7 +842,7 @@ impl Inner {
         let addr = ProtocolAddress::new(sender.to_string(), device);
         let Ok(Some(identity)) = m.store().aci_protocol_store().get_identity(&addr).await else { return };
         let who = hex::encode(Sha256::digest(sender.as_bytes()));
-        let now = hex::encode(Sha256::digest(&identity.serialize()));
+        let now = hex::encode(Sha256::digest(identity.serialize()));
         let file = self.dir.join("identities.json");
         let changed = {
             let mut cache = self.identities.borrow_mut();
@@ -1762,7 +1763,7 @@ impl Inner {
         let ts = now_ms();
         let dm = DataMessage {
             timestamp: Some(ts),
-            group_v2: Some(GroupContextV2 { master_key: Some(mk.to_vec()), revision: Some(revision), group_change: Some(signed), ..Default::default() }),
+            group_v2: Some(GroupContextV2 { master_key: Some(mk.to_vec()), revision: Some(revision), group_change: Some(signed) }),
             ..Default::default()
         };
         if let Err(e) = m.send_message_to_group(&mk, dm, ts).await {

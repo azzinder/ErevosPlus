@@ -108,8 +108,11 @@ pub extern "C" fn erevos_signal_next_event(wait_ms: u32) -> *mut c_char {
 }
 
 /// Frees a text this library gave.
+///
+/// # Safety
+/// `text` is null or a text this library gave, not freed yet.
 #[no_mangle]
-pub extern "C" fn erevos_signal_free(text: *mut c_char) {
+pub unsafe extern "C" fn erevos_signal_free(text: *mut c_char) {
     if !text.is_null() {
         // SAFETY: only texts made by `out` come here, each once.
         drop(unsafe { CString::from_raw(text) });
@@ -136,7 +139,10 @@ mod tests {
     fn a_text_given_out_is_freed_and_nul_never_cuts_it() {
         let made = out("a\0b".to_string());
         assert_eq!(text(made), "ab");
-        erevos_signal_free(made);
-        erevos_signal_free(std::ptr::null_mut());
+        // SAFETY: `made` came from `out` and is freed once; null is allowed.
+        unsafe {
+            erevos_signal_free(made);
+            erevos_signal_free(std::ptr::null_mut());
+        }
     }
 }

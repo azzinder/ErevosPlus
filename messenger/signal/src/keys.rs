@@ -42,7 +42,7 @@ pub fn poll(message_id: &str) -> i64 {
 
 /// Whether a key is a Signal one.
 pub fn is_signal(key: i64) -> bool {
-    key < 0 && key >= -(1i64 << 62)
+    (-(1i64 << 62)..0).contains(&key)
 }
 
 /// A message is known by who wrote it and when (the sender's timestamp), as Signal itself

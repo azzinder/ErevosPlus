@@ -38,13 +38,13 @@ pub struct Reading {
 
 /// "1 ημέρα", "5 λεπτά"… for a disappearing timer.
 pub fn timer_text(secs: u32) -> String {
-    let (n, one, many) = if secs % 604_800 == 0 {
+    let (n, one, many) = if secs.is_multiple_of(604_800) {
         (secs / 604_800, "εβδομάδα", "εβδομάδες")
-    } else if secs % 86_400 == 0 {
+    } else if secs.is_multiple_of(86_400) {
         (secs / 86_400, "ημέρα", "ημέρες")
-    } else if secs % 3_600 == 0 {
+    } else if secs.is_multiple_of(3_600) {
         (secs / 3_600, "ώρα", "ώρες")
-    } else if secs % 60 == 0 {
+    } else if secs.is_multiple_of(60) {
         (secs / 60, "λεπτό", "λεπτά")
     } else {
         (secs, "δευτερόλεπτο", "δευτερόλεπτα")
