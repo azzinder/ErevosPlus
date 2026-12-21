@@ -1,5 +1,6 @@
 target/
 *.keystore
+__pycache__/
 
 # TDLib for the ErevosGram build (scripts/build-tdlib.sh)
 /tdlib/
