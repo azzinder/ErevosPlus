@@ -7024,15 +7024,15 @@ github.com/pion/srtp/v3 v3.0.10
   Source: https://github.com/pion/srtp
   Text: LICENSE [619]
 
-github.com/pion/stun/v3 v3.1.1
+github.com/pion/stun/v3 v3.1.7
   Licence: MIT
   Source: https://github.com/pion/stun
-  Text: LICENSE [619]
+  Text: LICENSE [620]
 
-github.com/pion/transport/v4 v4.0.1
+github.com/pion/transport/v4 v4.1.0
   Licence: MIT
   Source: https://github.com/pion/transport
-  Text: LICENSE [619]
+  Text: LICENSE [620]
 
 github.com/pion/transport/v5 v5.0.0
   Licence: MIT
