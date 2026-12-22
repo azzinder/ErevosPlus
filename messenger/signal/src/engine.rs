@@ -188,6 +188,9 @@ struct Inner {
     kept: RefCell<Option<History>>,
     /// What the history is encrypted with on the phone, made from the store's key once it opens.
     kept_key: RefCell<Option<[u8; 32]>>,
+    /// The ids of messages that went while this runs: a file still on its way then is not kept,
+    /// and does not bring its message back.
+    gone: RefCell<HashSet<String>>,
 }
 
 #[derive(Deserialize, Default)]
@@ -265,6 +268,7 @@ impl Inner {
             pni_signed: RefCell::new(None),
             kept: RefCell::new(None),
             kept_key: RefCell::new(None),
+            gone: RefCell::new(HashSet::new()),
         }
     }
 
@@ -282,6 +286,7 @@ impl Inner {
         // (12-21 AI-assisted security review).
         if v["type"] == "deleted" {
             if let Some(id) = v["id"].as_str() {
+                self.gone.borrow_mut().insert(id.to_string());
                 self.drop_media(id);
             }
         }
@@ -1113,6 +1118,8 @@ impl Inner {
         let m = m.clone();
         tokio::task::spawn_local(async move {
             match m.get_attachment(&p.pointer).await {
+                // Its message went while it was on its way.
+                Ok(_) if me.gone.borrow().contains(&p.message_id) => {}
                 Ok(data) => {
                     let path = me.media_path(&p.message_id, p.index, &p.pointer);
                     if std::fs::create_dir_all(me.media_dir()).is_ok() && crate::sealed::write_kept(&path, &data).is_ok() {
