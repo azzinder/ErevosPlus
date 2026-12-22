@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
+import { plainError } from './error-text';
 import { Directory, File, Paths } from 'expo-file-system';
 import { AppState } from 'react-native';
 
@@ -127,7 +128,7 @@ export class CarryError extends Error {}
 
 /** Why a move from `edition` (its name) could not be brought, in words, and what to do. */
 export function moveErrorText(error: unknown, edition: string): string {
-  const why = error instanceof Error ? error.message : String(error);
+  const why = plainError(error);
   if (error instanceof CarryError) {
     return t('The accounts of Telegram, Signal, Session and Messenger could not be brought: {error}. Nothing changed here: try again. Backups by hand brings everything else, but leaves those accounts in {edition}: if you use Session, write down its 13 recovery words there first.', { error: why, edition });
   }
