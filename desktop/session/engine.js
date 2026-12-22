@@ -882,6 +882,8 @@ class SessionEngine {
           }
         }
         this.forget(id);
+        // Taken back by who sent it: its files go too, as on Android.
+        if (chatId !== null) this.dropMedia(id);
         if (chatId !== null) this.emit({ type: 'deleted', thread: this.keyOf(chatId), id });
         this.save();
       }
@@ -1792,6 +1794,8 @@ class SessionEngine {
         } else {
           plain = legacyDecrypt(body, key, p.digest ? Buffer.from(p.digest) : null, p.size ?? 0);
         }
+        // Its message went while it was on its way: nothing of it is kept.
+        if (this.gone.has(id)) return;
         this.keepMedia(f, plain);
         this.setAtt(chatId, id, i, p, f);
       } catch (e) {
@@ -2014,6 +2018,14 @@ class SessionEngine {
     const c = this.chats.get(chatId);
     if (c) c.messages = c.messages.filter((m) => m.id !== id);
     this.forget(id);
+    this.dropMedia(id);
+    this.emit({ type: 'deleted', thread: this.keyOf(chatId), id, forMe: true });
+    this.save();
+    return true;
+  }
+
+  /** Deletes the pictures and files kept for a message: they go with it, however it went. */
+  dropMedia(id) {
     const media = path.join(this.dir, 'media');
     const stem = `${this.mediaStem(id)}_`;
     try {
@@ -2021,9 +2033,6 @@ class SessionEngine {
     } catch {
       // No media.
     }
-    this.emit({ type: 'deleted', thread: this.keyOf(chatId), id, forMe: true });
-    this.save();
-    return true;
   }
 
   /** The bytes of a picture or file kept here (sealed), to send again. */

@@ -1566,7 +1566,8 @@ object Session {
                 }
                 f.parentFile?.mkdirs()
                 f.writeBytes(plain)
-                setAtt(chatId, id, i, p, f)
+                // Its message went while it was on its way: nothing of it is kept.
+                if (synchronized(lock) { id in gone }) dropMedia(id) else setAtt(chatId, id, i, p, f)
             } catch (e: Exception) {
                 note("download: ${e.message}")
             }

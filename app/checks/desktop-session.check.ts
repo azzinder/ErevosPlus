@@ -11,7 +11,7 @@
 /// <reference types="node" />
 import assert from 'node:assert/strict';
 import { createHash, createCipheriv, createHmac, diffieHellman, createPrivateKey, createPublicKey, generateKeyPairSync, randomBytes } from 'node:crypto';
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -289,9 +289,13 @@ test('messages are taken as the phone takes them: text, replies, reactions and v
   // A timer set by them: said, and the chat follows it.
   handle({ dataMessage: { flags: protos.ENUMS.EXPIRATION_TIMER_UPDATE }, expirationType: 2, expirationTimer: 3600 }, them, 3000, null, 'h4');
   assert.equal((events.filter((x) => x.type === 'message').pop() as typeof msg).message.text, '⏱ Τα μηνύματα εξαφανίζονται μετά από 1 ώρα');
-  // Unsent by them: gone, and not taken again when the swarm hands it out again.
+  // Unsent by them: gone, its files with it and no other's, and not taken again when the swarm hands it out again.
+  const media = join(dir, 'media');
+  mkdirSync(media, { recursive: true });
+  for (const name of [`ss_1000_${them}_0.jpg`, `ss_1000_${them}_1`, `ss_2000_${them}_0.jpg`]) writeFileSync(join(media, name), 'kept');
   handle({ unsendRequest: { timestamp: 1000, author: them } }, them, 3100, null, 'h5');
   assert.ok(events.some((x) => x.type === 'deleted' && x.id === `ss:1000:${them}`));
+  assert.deepEqual(readdirSync(media), [`ss_2000_${them}_0.jpg`]);
   const before = events.length;
   handle({ dataMessage: { body: 'γεια' } }, them, 1000, null, 'h1');
   assert.equal(events.length, before);
@@ -313,6 +317,32 @@ test('messages are taken as the phone takes them: text, replies, reactions and v
   handle(receipt, `05${'cd'.repeat(32)}`, 4200, null, 'h10');
   handle(receipt, them, 4300, null, 'h11');
   assert.equal(events.filter((x) => x.type === 'receipt').length, 1);
+  rmSync(dir, { recursive: true, force: true });
+});
+
+test('a file that comes after its message was taken back is not kept', async () => {
+  const { dir, e, events, call } = fakeSession();
+  await call('create', { name: 'Me' });
+  const them = `05${'ef'.repeat(32)}`;
+  const handle = e.handle.bind(e) as (c: Obj, sender: string, ts: number, group: string | null, hash: string) => void;
+  const lib = e.lib as Obj;
+  lib.callAsync = async () => Buffer.from('a picture').toString('base64');
+  let come: (r: Obj) => void = () => {};
+  (e.net as Obj).server = () => new Promise<Obj>((done) => (come = done));
+  const picture = { contentType: 'image/jpeg', url: `http://files.example/file/7#p=${'a'.repeat(64)}&d`, key: Buffer.alloc(32) };
+  const settled = () => new Promise<void>((done) => setTimeout(done, 20));
+  // It comes while the message is there: kept.
+  handle({ dataMessage: { body: '', attachments: [picture] } }, them, 1000, null, 'm1');
+  come({ code: 200, body: Buffer.from('sealed') });
+  await settled();
+  assert.deepEqual(readdirSync(join(dir, 'media')), [`ss_1000_${them}_0.jpg`]);
+  // It comes after the message was taken back: not kept.
+  handle({ dataMessage: { body: '', attachments: [picture] } }, them, 2000, null, 'm2');
+  handle({ unsendRequest: { timestamp: 2000, author: them } }, them, 2100, null, 'm3');
+  come({ code: 200, body: Buffer.from('sealed') });
+  await settled();
+  assert.ok(events.some((x) => x.type === 'deleted' && x.id === `ss:2000:${them}`));
+  assert.deepEqual(readdirSync(join(dir, 'media')), [`ss_1000_${them}_0.jpg`]);
   rmSync(dir, { recursive: true, force: true });
 });
 
