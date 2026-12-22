@@ -116,6 +116,13 @@ async fn run(dir: PathBuf, listener: Arc<dyn Listener>, mut rx: mpsc::UnboundedR
             let _ = call.reply.send(answer.to_string());
         });
     }
+    // The database's own threads close it: waited for (no longer than a few seconds), since SQLCipher
+    // clears itself as the process ends and one still closing crashed there.
+    let store = inner.store.borrow().clone();
+    if let Some(store) = store {
+        use presage::store::Store as _;
+        let _ = tokio::time::timeout(Duration::from_secs(5), store.close()).await;
+    }
 }
 
 /// Where the account is. One for the engine, so the size of its largest state costs nothing.
