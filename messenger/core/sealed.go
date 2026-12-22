@@ -48,6 +48,24 @@ func SetStoreKey(key []byte) error {
 	return nil
 }
 
+// mediaPlain: the pictures and files of chats stay as they are although a store key is set (the
+// phone, whose screens read them as files).
+var mediaPlain atomic.Bool
+
+// SetStateKey is SetStoreKey for the phone: what the engine keeps of the account (the sign-in's
+// cookies, the account, what was read and seen) is encrypted with key from then on, and what was
+// kept before one was set is encrypted as it is next read (readKept). The pictures and files of
+// chats, which the phone's screens open as files, and the key store of the encrypted chats stay
+// as they are. Until the 12-21 AI-assisted security review the phone set no key at all, so the
+// cookies that sign in to the Facebook account lay in the app's folder as they are.
+func SetStateKey(key []byte) error {
+	if err := SetStoreKey(key); err != nil {
+		return err
+	}
+	mediaPlain.Store(true)
+	return nil
+}
+
 // StoreSubkey is a key of its own for `use`, made from the store key; nil without one.
 func StoreSubkey(use string) []byte {
 	k := storeKey.Load()
@@ -172,12 +190,21 @@ func openSealed(b []byte, key *[32]byte) ([]byte, error) {
 // writeKept writes a file the engine keeps, encrypted when a store key is set; whole, beside and
 // then put in place.
 func writeKept(path string, data []byte) error {
+	return writeWith(path, data, keptWriter)
+}
+
+// writeMedia is writeKept for a picture or a file of a chat (mediaWriter).
+func writeMedia(path string, data []byte) error {
+	return writeWith(path, data, mediaWriter)
+}
+
+func writeWith(path string, data []byte, writer func(io.Writer) (io.Writer, func() error, error)) error {
 	tmp := path + ".new"
 	f, err := os.OpenFile(tmp, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o600)
 	if err != nil {
 		return err
 	}
-	w, closer, err := keptWriter(f)
+	w, closer, err := writer(f)
 	if err == nil {
 		_, err = w.Write(data)
 	}
@@ -196,7 +223,19 @@ func writeKept(path string, data []byte) error {
 
 // keptWriter is where a file the engine keeps is written: through the seal when a store key is set.
 func keptWriter(f io.Writer) (io.Writer, func() error, error) {
-	k := storeKey.Load()
+	return sealingWriter(f, storeKey.Load())
+}
+
+// mediaWriter is keptWriter for a picture or a file of a chat: as it is where the store key
+// covers only the account's state (SetStateKey).
+func mediaWriter(f io.Writer) (io.Writer, func() error, error) {
+	if mediaPlain.Load() {
+		return sealingWriter(f, nil)
+	}
+	return keptWriter(f)
+}
+
+func sealingWriter(f io.Writer, k *[32]byte) (io.Writer, func() error, error) {
 	if k == nil {
 		return f, func() error { return nil }, nil
 	}
@@ -216,6 +255,12 @@ func readKept(path string) ([]byte, error) {
 	}
 	k := storeKey.Load()
 	if k == nil {
+		return b, nil
+	}
+	// From before the phone had a key (SetStateKey): read as it is, and encrypted now. Only there:
+	// a computer always had its key, so a file that is not sealed is not one of its own.
+	if mediaPlain.Load() && (len(b) < 4 || string(b[:4]) != sealedMagic) {
+		_ = writeKept(path, b)
 		return b, nil
 	}
 	return openSealed(b, k)

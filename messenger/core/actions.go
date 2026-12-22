@@ -539,7 +539,7 @@ func (e *Engine) fetchLater(msg *Message, att *Attachment, tr *waMediaTransport.
 			return
 		}
 		name := filepath.Join(dir, safeName(msg.ID)+extFor(att.Mime, att.Name))
-		if err := writeKept(name, data); err != nil {
+		if err := writeMedia(name, data); err != nil {
 			e.note("encrypted media save: %v", err)
 			return
 		}
@@ -1116,7 +1116,7 @@ func (e *Engine) echoOwn(thread int64, res any, text, replyTo string, att *Attac
 	if att != nil {
 		dir := e.path("media")
 		name := filepath.Join(dir, safeName(id)+extFor(att.Mime, att.Name))
-		if os.MkdirAll(dir, 0o700) == nil && writeKept(name, data) == nil {
+		if os.MkdirAll(dir, 0o700) == nil && writeMedia(name, data) == nil {
 			att.URL = "file://" + name
 			att.PlayURL = att.URL
 			msg.Attachments = []*Attachment{att}

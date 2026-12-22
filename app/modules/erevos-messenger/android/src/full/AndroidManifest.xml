@@ -16,7 +16,7 @@ Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
          the accounts go on as they were, signed in. -->
     <meta-data
       android:name="erevos.move.carry.messenger"
-      android:value="files:messenger;files:signal;sealed:erevos.messenger.chatlock.wrap:files:signal/db.key;files:session;sealed:erevos.messenger.chatlock.wrap:files:session/data.key" />
+      android:value="files:messenger;sealed:erevos.messenger.chatlock.wrap:files:messenger/store.key;files:signal;sealed:erevos.messenger.chatlock.wrap:files:signal/db.key;files:session;sealed:erevos.messenger.chatlock.wrap:files:session/data.key" />
     <activity
       android:name="eu.erevos.messenger.calls.SessionCallActivity"
       android:exported="false"

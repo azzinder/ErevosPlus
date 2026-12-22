@@ -805,7 +805,7 @@ func (e *Engine) fetch(link, path string) error {
 		return err
 	}
 	// Kept encrypted where a store key is set, as the engine's own files (sealed.go).
-	w, closer, err := keptWriter(f)
+	w, closer, err := mediaWriter(f)
 	if err == nil {
 		_, err = io.Copy(w, io.LimitReader(resp.Body, 4<<30))
 	}

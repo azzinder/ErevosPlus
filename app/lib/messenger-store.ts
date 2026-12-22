@@ -9,7 +9,7 @@
 // engines: then nothing here starts and every service stays signed out.
 
 import type { MessengerNative } from '../modules/erevos-messenger';
-import { answerOf, applyEvent, countsAsNew, emptyMsgState, keepRead, MSG_SERVICES, readJson, SERVICE_NAMES, type MsgService, type MsgState } from './messenger';
+import { answerOf, applyEvent, countsAsNew, emptyMsgState, expired, keepRead, MSG_SERVICES, readJson, SERVICE_NAMES, type MsgService, type MsgState } from './messenger';
 import { keyChangeOf, withKeyChange, type KeyChange } from './signal-device';
 import { loadMsgOwn, saveMsgOwn, type MessengerWay, type MsgOwn } from '../lock/msg-own-data';
 import { accountNeverStraight, accountThroughTor, effectiveTor, type AccountTor } from './account-tor';
@@ -256,6 +256,65 @@ function set(service: MsgService, next: MsgState): void {
   if (next === states[service]) return;
   states[service] = next;
   changed();
+  sweepSoon(service);
+}
+
+// Messages that disappear (Signal, Session) are deleted here too once their time is up: the engine
+// told their timer, and nothing deleted them, so what the other side saw go stayed on this phone
+// for good (12-21 AI-assisted security review). Looked at as a chat's messages are loaded and
+// every SWEEP_MS while any is kept; one of theirs counts from when its chat was read here.
+const SWEEP_MS = 20_000;
+const readAt = new Map<string, number>();
+const sweeping = new Set<string>();
+let sweepTimer: ReturnType<typeof setTimeout> | null = null;
+const sweepWanted = new Set<MsgService>();
+
+function sweepSoon(service: MsgService): void {
+  if (service === 'messenger') return;
+  sweepWanted.add(service);
+  if (sweepTimer) return;
+  sweepTimer = setTimeout(() => {
+    sweepTimer = null;
+    const services = [...sweepWanted];
+    sweepWanted.clear();
+    for (const s of services) sweepExpired(s);
+  }, 0);
+}
+
+/** Deletes here what is past its time, and looks again later while any message still waits for its own. */
+export function sweepExpired(service: MsgService, now = Date.now()): void {
+  let waits = false;
+  for (const [key, list] of Object.entries(states[service].messages)) {
+    const read = readTo[service].get(key) ?? 0;
+    const thread = states[service].threads[key];
+    for (const m of list) {
+      if (!m.expiresIn) continue;
+      // Read before now (its chat is read, here or before this start of Erevos): when is not
+      // known, so its time counts from when it came.
+      if (m.expireFrom === 'read' && !readAt.has(m.id) && (read >= m.ms || (thread && !thread.unread))) readAt.set(m.id, m.ms);
+      if (!expired(m, readAt.get(m.id), now)) {
+        waits = true;
+        continue;
+      }
+      if (sweeping.has(m.id)) continue;
+      sweeping.add(m.id);
+      void msgCall(service, 'deleteForMe', { id: m.id })
+        .then(() => {
+          readAt.delete(m.id);
+          set(service, applyEvent(states[service], { type: 'deleted', id: m.id }));
+        })
+        .catch(() => undefined)
+        .finally(() => sweeping.delete(m.id));
+    }
+  }
+  if (waits && !sweepTimer) {
+    sweepTimer = setTimeout(() => {
+      sweepTimer = null;
+      for (const s of ['signal', 'session'] as const) sweepExpired(s);
+    }, SWEEP_MS);
+    // Never what keeps a program running (the checks).
+    (sweepTimer as { unref?: () => void }).unref?.();
+  }
 }
 
 /** One request to a service's engine: its answer, or an Error with the engine's word. */
@@ -730,6 +789,10 @@ export async function msgReadChat(service: MsgService, key: string): Promise<voi
   readHere(service, key);
   const last = (states[service].messages[key] ?? []).reduce((most, m) => Math.max(most, m.ms), t?.lastMs ?? 0);
   if (last > 0) readTo[service].set(key, Math.max(last, readTo[service].get(key) ?? 0));
+  // What disappears counts from now, where it counts from reading (sweepExpired).
+  const now = Date.now();
+  for (const m of states[service].messages[key] ?? []) if (m.expiresIn && m.expireFrom === 'read' && !readAt.has(m.id)) readAt.set(m.id, now);
+  sweepSoon(service);
   if (t?.unread) set(service, { ...states[service], threads: { ...states[service].threads, [key]: { ...t, unread: false } } });
   hearNow(service);
   if (had) await msgCall(service, 'markRead', { thread: key });

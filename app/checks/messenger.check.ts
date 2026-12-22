@@ -12,7 +12,7 @@ import { test } from 'node:test';
 import { checkedMsgOwnData } from '../lock/msg-own-data';
 import { caseBackdrop, contrast, FONT_URL, messengerCaseLook, ownBubble } from '../lib/messenger-case-look';
 import type { Colors } from '../theme/colors';
-import { answerOf, applyEvent, countsAsNew, emptyMsgState, keepRead, KEEP_MESSAGES, START_SLACK_MS, readJson, serviceOfKey, threadList } from '../lib/messenger';
+import { answerOf, applyEvent, countsAsNew, emptyMsgState, expired, keepRead, KEEP_MESSAGES, START_SLACK_MS, readJson, serviceOfKey, threadList } from '../lib/messenger';
 
 test('long numbers are read as their text, short ones and those in strings as they are', () => {
   assert.deepEqual(readJson('{"key":100004567891234567,"ms":1762900000000,"t":"x 12345678901234567 y","n":-4611686018427387905,"f":1.5,"a":[12345678901234567,3]}'), {
@@ -229,4 +229,21 @@ test("a file a backup did not hold is marked missing, and another account's chat
   assert.equal(gone.missing, true);
   assert.equal(here.missing, undefined);
   assert.equal(applyEvent(emptyMsgState(), { type: 'keptOther' }).keptOther, true);
+});
+
+test('a message that disappears is past its time from when it was sent, or from when it was read here', () => {
+  const sent = { ms: 1_000_000, expiresIn: 60, expireFrom: 'send' as const };
+  assert.equal(expired(sent, undefined, 1_000_000 + 59_999), false);
+  assert.equal(expired(sent, undefined, 1_000_000 + 60_000), true);
+  // Theirs, counted from reading: it stays while it is not read, however old.
+  const theirs = { ms: 1_000_000, expiresIn: 60, expireFrom: 'read' as const };
+  assert.equal(expired(theirs, undefined, 9_000_000), false);
+  assert.equal(expired(theirs, 2_000_000, 2_000_000 + 59_999), false);
+  assert.equal(expired(theirs, 2_000_000, 2_000_000 + 60_000), true);
+  // One with no timer never is.
+  assert.equal(expired({ ms: 1 }, 1, Number.MAX_SAFE_INTEGER), false);
+  // The engine's word is kept as it reads: only one of theirs counts from reading.
+  const state = applyEvent(emptyMsgState(), { type: 'message', message: { thread: '-5', id: 'a', ms: 5, mine: false, text: 'x', expiresIn: 30, expireFrom: 'read' } });
+  const kept = Object.values(state.messages).flat().find((m) => m.id === 'a');
+  assert.deepEqual({ expiresIn: kept?.expiresIn, expireFrom: kept?.expireFrom }, { expiresIn: 30, expireFrom: 'read' });
 });

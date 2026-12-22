@@ -5,8 +5,11 @@
 package eu.erevos.messenger.engine
 
 import android.app.Application
+import eu.erevos.messenger.KeyWrap
 import eu.erevos.messenger.session.Session
 import eu.erevos.messenger.signal.Signal
+import java.io.File
+import java.security.SecureRandom
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -19,7 +22,30 @@ object Engines {
     lateinit var messengerEngine: core.Engine
         private set
 
+    /**
+     * The key Messenger's engine keeps the account's state under (core/sealed.go SetStateKey): made
+     * once, kept wrapped by the phone's keystore in the engine's folder, as Signal's database
+     * key is. Null where the keystore gives none or an old one no longer opens: the engine then
+     * starts as before, with nothing encrypted, rather than not at all.
+     */
+    private fun stateKey(app: Application): ByteArray? = runCatching {
+        val dir = File(app.filesDir, "messenger").apply { mkdirs() }
+        // In the engine's own folder, so a move to another edition carries it with the rest, sealed
+        // again there (the module's manifest, erevos.move.carry.messenger).
+        val f = File(dir, "store.key")
+        // Never a new key over a kept one: what it sealed would no longer open.
+        if (f.exists()) return@runCatching KeyWrap.unwrap(f.readBytes()).takeIf { it.size == 32 }
+        val raw = ByteArray(32).also { SecureRandom().nextBytes(it) }
+        val tmp = File(dir, "store.key.new")
+        tmp.writeBytes(KeyWrap.wrap(raw))
+        if (!tmp.renameTo(f)) return@runCatching null
+        raw
+    }.getOrNull()
+
     fun init(app: Application, listener: (JSONObject) -> Unit) {
+        // Before the engine starts: the sign-in's cookies and the account no longer lie in the
+        // app's folder as they are (12-21 AI-assisted security review).
+        stateKey(app)?.let { key -> runCatching { core.Core.setStateKey(key) } }
         messengerEngine = core.Core.newEngine(
             app.filesDir.absolutePath + "/messenger",
             object : core.Listener {

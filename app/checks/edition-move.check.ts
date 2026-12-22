@@ -94,7 +94,7 @@ test("Erevos+'s networks go with a move, signed in, and only to where the same i
   assert.ok(provider.indexOf('if (!allowed()') < provider.indexOf('MoveNet.open('));
   // Each engine says what it carries; the Keystore-sealed keys go opened and are sealed again there.
   const messenger = readFileSync('modules/erevos-messenger/android/src/full/AndroidManifest.xml', 'utf8');
-  for (const carry of ['files:messenger', 'files:signal', 'sealed:erevos.messenger.chatlock.wrap:files:signal/db.key', 'files:session', 'sealed:erevos.messenger.chatlock.wrap:files:session/data.key']) assert.ok(messenger.includes(carry), carry);
+  for (const carry of ['files:messenger', 'sealed:erevos.messenger.chatlock.wrap:files:messenger/store.key', 'files:signal', 'sealed:erevos.messenger.chatlock.wrap:files:signal/db.key', 'files:session', 'sealed:erevos.messenger.chatlock.wrap:files:session/data.key']) assert.ok(messenger.includes(carry), carry);
   assert.match(readFileSync('modules/erevos-telegram/android/src/full/AndroidManifest.xml', 'utf8'), /nobackup:telegram\/\*\/db/);
   // No engine opens while moved out or while a move's carry waits, and each says it opened.
   for (const file of ['modules/erevos-messenger/android/src/full/java/expo/modules/erevosmessenger/ErevosMessengerModule.kt', 'modules/erevos-telegram/android/src/full/java/expo/modules/erevostelegram/Tdlib.kt']) {

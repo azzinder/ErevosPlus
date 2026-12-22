@@ -104,3 +104,50 @@ func TestAFileTheShellSealedOpensHere(t *testing.T) {
 		t.Fatalf("%q %v", b, err)
 	}
 }
+
+// The phone: the account's state is sealed, what was kept before the key is sealed as it is read,
+// and the pictures and files of chats stay as they are.
+func TestStateKeySealsStateAndLeavesMedia(t *testing.T) {
+	dir := t.TempDir()
+	cookies := filepath.Join(dir, "cookies.json")
+	if err := writeKept(cookies, []byte(`{"c_user":"1","xs":"secret"}`)); err != nil {
+		t.Fatal(err)
+	}
+	defer storeKey.Store(nil)
+	defer mediaPlain.Store(false)
+	key := make([]byte, 32)
+	rand.Read(key)
+	if err := SetStateKey(key); err != nil {
+		t.Fatal(err)
+	}
+	got, err := readKept(cookies)
+	if err != nil || string(got) != `{"c_user":"1","xs":"secret"}` {
+		t.Fatalf("what was kept before the key still reads: %v", err)
+	}
+	if b, _ := os.ReadFile(cookies); bytes.Contains(b, []byte("secret")) || string(b[:4]) != sealedMagic {
+		t.Fatal("and is sealed from then on")
+	}
+	if got, err := readKept(cookies); err != nil || string(got) != `{"c_user":"1","xs":"secret"}` {
+		t.Fatalf("sealed, it reads: %v", err)
+	}
+	photo := filepath.Join(dir, "photo.jpg")
+	if err := writeMedia(photo, []byte("JFIF-picture")); err != nil {
+		t.Fatal(err)
+	}
+	if b, _ := os.ReadFile(photo); string(b) != "JFIF-picture" {
+		t.Fatal("a picture stays a file the phone's screens open")
+	}
+	// A computer (SetStoreKey alone) seals media too, and reads nothing that is not sealed.
+	mediaPlain.Store(false)
+	if err := writeMedia(photo, []byte("JFIF-picture")); err != nil {
+		t.Fatal(err)
+	}
+	if b, _ := os.ReadFile(photo); bytes.Contains(b, []byte("JFIF")) {
+		t.Fatal("on a computer a picture is sealed")
+	}
+	plain := filepath.Join(dir, "plain.json")
+	os.WriteFile(plain, []byte("{}"), 0o600)
+	if _, err := readKept(plain); err == nil {
+		t.Fatal("on a computer a file that is not sealed does not read")
+	}
+}

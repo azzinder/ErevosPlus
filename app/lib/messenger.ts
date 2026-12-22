@@ -68,6 +68,8 @@ export type MsgMessage = {
   reactions: Record<string, string>;
   /** Signal, Session: it disappears, this many seconds after it was sent or read. Left out of Export chat. */
   expiresIn?: number;
+  /** From when its time counts: as it was sent (ours), or as it was read here (theirs). */
+  expireFrom?: 'send' | 'read';
   /** Ours, from the others' receipts: they got it (✓✓) or read it (✓✓✓) (#110). */
   mark?: MsgMark;
 };
@@ -245,7 +247,7 @@ function message(raw: Record<string, unknown>, before?: MsgMessage): MsgMessage 
     attachments: attachments(raw.attachments),
     replyTo: reply ? { id: str(reply.id), text: str(reply.text), sender: str(reply.sender), name: str(reply.name) } : null,
     reactions: before?.reactions ?? {},
-    ...(num(raw.expiresIn) > 0 ? { expiresIn: num(raw.expiresIn) } : {}),
+    ...(num(raw.expiresIn) > 0 ? { expiresIn: num(raw.expiresIn), expireFrom: raw.expireFrom === 'read' && !bool(raw.mine) ? ('read' as const) : ('send' as const) } : {}),
     ...(bool(raw.mine) && furtherMark(before?.mark, markOfRaw(raw.mark)) ? { mark: furtherMark(before?.mark, markOfRaw(raw.mark)) } : {}),
   };
 }
@@ -395,6 +397,17 @@ export function applyEvent(state: MsgState, event: unknown, fresh: (key: string,
 }
 
 /** The chats, newest first. */
+/**
+ * Whether a message that disappears (Signal, Session) is past its time at `now`: `expiresIn`
+ * seconds after it was sent, or, for one of theirs that counts from reading, after it was read
+ * here (`readAt`, undefined while it is not read: then it stays).
+ */
+export function expired(m: Pick<MsgMessage, 'ms' | 'expiresIn' | 'expireFrom'>, readAt: number | undefined, now: number): boolean {
+  if (!m.expiresIn) return false;
+  const from = m.expireFrom === 'read' ? readAt : m.ms;
+  return from !== undefined && now >= from + m.expiresIn * 1000;
+}
+
 export function threadList(state: MsgState): MsgThread[] {
   return Object.values(state.threads).sort((a, b) => b.lastMs - a.lastMs);
 }
