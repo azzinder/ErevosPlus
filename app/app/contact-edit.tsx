@@ -17,6 +17,7 @@ import { linkPhoneContact, linkSealed, loadPlace, placeOf, saveSealed, spacePlac
 import { contactAccounts, contactsReady, phoneContact, savePhoneContact, type ContactAccount, type PhoneContact } from '../modules/erevos-contacts';
 import { radius, space, type Colors } from '../theme/colors';
 import { useStyles, useTheme } from '../theme/context';
+import { plainError } from '../lib/error-text';
 
 // A contact being written: a new one, or one of the phone's to change. A new one is kept in
 // Android's contacts on this phone only, or in an account the phone syncs contacts with, as the
@@ -33,7 +34,7 @@ import { useStyles, useTheme } from '../theme/context';
 
 type ListName = 'phones' | 'emails' | 'addresses';
 
-const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
+const errorText = (error: unknown) => plainError(error);
 
 /** A birthday as typed here: day/month/year, or day/month. */
 function typedBirthday(text: string): string {
@@ -258,7 +259,7 @@ export default function ContactEdit() {
 
       {hidden ? (
         <Text variant="caption" tone="faint">
-          {t("Kept only here, sealed with the hidden chats: they show nowhere else, not even in the space's contacts.")}
+          {t("Kept only here, encrypted with the hidden chats: they show nowhere else, not even in the space's contacts.")}
         </Text>
       ) : !phone && !sealedId ? (
         <Field label={t('Kept in')}>
@@ -273,7 +274,7 @@ export default function ContactEdit() {
           </Row>
           <Text variant="caption" tone="faint">
             {sealed
-              ? t("Sealed in this space, and not in the phone's contacts: no other app sees it, nor any account the phone syncs with.")
+              ? t("Encrypted in this space, and not in the phone's contacts: no other app sees it, nor any account the phone syncs with.")
               : account
                 ? t("In Android's contacts, synced with {account}: every app allowed to read contacts sees it.", { account: account.name })
                 : t("In Android's contacts on this phone, synced nowhere: every app allowed to read contacts sees it.")}

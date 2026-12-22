@@ -470,4 +470,30 @@ export const cloudBackup: Record<string, string> = {
   "Less than a minute left": "Manca meno di un minuto",
   "About {n} minute left": "Manca circa {n} minuto",
   "About {n} minutes left": "Mancano circa {n} minuti",
+  "The server’s settings changed while the backup was going there. The next one goes with the new ones.":
+    "Le impostazioni del server sono cambiate mentre il backup veniva inviato. Il prossimo parte con quelle nuove.",
+  "Some of what Erevos keeps cannot be read, so no automatic backup is made now. The backups made before stay as they are.":
+    "Una parte di ciò che Erevos conserva non si può leggere, quindi ora non viene fatto alcun backup automatico. I backup fatti prima restano come sono.",
+  "Some of what Erevos keeps cannot be read":
+    "Una parte di ciò che Erevos conserva non si può leggere",
+  "A file of Erevos is damaged, so that part shows empty and nothing new is kept in it. Restore a backup: one tap opens Backups. Or start that part empty; the damaged file is set aside, not deleted.":
+    "Un file di Erevos è danneggiato, quindi quella parte appare vuota e non vi si conserva nulla di nuovo. Ripristina un backup: un tocco apre Backup. Oppure ricomincia quella parte da vuota; il file danneggiato viene messo da parte, non eliminato.",
+  "A file of Erevos is damaged, so that part shows empty and nothing new is kept in it. You can start that part empty; the damaged file is set aside, not deleted.":
+    "Un file di Erevos è danneggiato, quindi quella parte appare vuota e non vi si conserva nulla di nuovo. Puoi ricominciare quella parte da vuota; il file danneggiato viene messo da parte, non eliminato.",
+  "Start it empty":
+    "Ricomincia da vuoto",
+  "Tap again to start it empty":
+    "Tocca di nuovo per ricominciare da vuoto",
+  "Pieces given to friends":
+    "Pezzi dati agli amici",
+  "You gave friends pieces of the backup password you have now. With a new password those pieces open none of the backups made from now on. Set it, then give new pieces under Give pieces to friends.":
+    "Hai dato agli amici pezzi della password dei backup che hai ora. Con una nuova password quei pezzi non aprono nessuno dei backup fatti d’ora in poi. Impostala, poi dai nuovi pezzi in «Dai pezzi ad amici».",
+  "Linked computers and browsers: on each, open Linked devices and tap Link again.":
+    "Computer e browser collegati: su ciascuno, apri Dispositivi collegati e tocca Collega di nuovo.",
+  "The backup itself is larger than {size} MB, which is more than comes back from a server. Make it into a folder instead, or keep fewer messages.":
+    "Il backup stesso supera {size} MB, più di quanto torna da un server. Fallo invece in una cartella, oppure conserva meno messaggi.",
+  "The Collection you keep out of backups: its photos and files on this phone are deleted, and no backup holds them. Copy them elsewhere first.":
+    "La Raccolta che tieni fuori dai backup: le sue foto e i suoi file su questo telefono vengono eliminati, e nessun backup li contiene. Copiali prima altrove.",
+  "A group you made yourself, if it moved on since the backup: its members no longer see what you write there. Make it again and add them.":
+    "Un gruppo creato da te, se è andato avanti dopo il backup: i suoi membri non vedono più ciò che vi scrivi. Crealo di nuovo e aggiungili.",
 };

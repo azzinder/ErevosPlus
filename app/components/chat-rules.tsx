@@ -7,13 +7,14 @@ import { Pressable, View } from 'react-native';
 
 import { QrCode } from './QrCode';
 import { Button, Chip, Row, Sheet, Text, TextButton, Toggle } from './ui';
-import { ask } from '../lib/alert';
+import { ask, ownPhotoOfCode } from '../lib/alert';
 import { TIMERS, timerLabel } from '../lib/chat-screen';
 import { plural, t } from '../lib/i18n';
 import { CAN_TAKE_PHOTOS } from '../lib/pick-photo';
 import { readQrPhoto } from '../lib/read-qr';
 import { radius, space } from '../theme/colors';
 import { useColors } from '../theme/context';
+import { plainError } from '../lib/error-text';
 
 // The rules of a chat with another service, as its screen shows them (lib/chat-rules.ts): its timer
 // for disappearing messages, one message to disappear, deleting here or for everyone, a switch, the
@@ -170,11 +171,12 @@ export function CheckInPerson({ checked, code, about, check, onUncheck }: {
 
   async function read(from: 'camera' | 'photos') {
     try {
+      if (from === 'photos' && !(await ownPhotoOfCode())) return;
       const text = await readQrPhoto(from);
       if (text === null) return;
       setNote(text ? await check(text) : t('No QR code was found in the photo. Take it again closer, with all of the code in it.'));
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     }
   }
 

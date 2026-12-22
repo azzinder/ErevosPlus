@@ -103,7 +103,7 @@ export const settings: Record<string, string> = {
   'Could not read that file. {error}': 'Ta datoteka se nije mogla pročitati. {error}',
   'Replace everything': 'Zamijeni sve',
   'Every space on {device}, with its contacts, messages and hidden chats, will be replaced by what the backup holds. What is here now and not in the backup is gone for good. Then Erevos opens as it was when the backup was made, with the passwords used then.': 'Svaki prostor na {device}, s kontaktima, porukama i skrivenim razgovorima, zamjenjuje se sadržajem rezervne kopije. Ono što je sada ovdje, a nije u rezervnoj kopiji, nestaje zauvijek. Zatim se Erevos otvara kakav je bio kad je rezervna kopija napravljena, s tadašnjim lozinkama.',
-  "A backup holds everything Erevos keeps on {device}: every space, with its contacts, messages, photos, files, voice messages, imported chats and hidden chats, each still sealed with its own password, and the settings that go with you to another device. The backup has a password of its own too. Its photos, files and voice messages go in files of their own beside it. An automatic backup also needs files of the ones before it: keep the whole folder.":
+  "A backup holds everything Erevos keeps on {device}: every space, with its contacts, messages, photos, files, voice messages, imported chats and hidden chats, each still encrypted with its own password, and the settings that go with you to another device. The backup has a password of its own too. Its photos, files and voice messages go in files of their own beside it. An automatic backup also needs files of the ones before it: keep the whole folder.":
     "Rezervna kopija sadrži sve što Erevos čuva na {device}: svaki prostor, s kontaktima, porukama, fotografijama, datotekama, glasovnim porukama, uvezenim i skrivenim razgovorima, svaki i dalje šifriran vlastitom lozinkom, i postavke koje idu s vama na drugi uređaj. I sama rezervna kopija ima vlastitu lozinku. Njene fotografije, datoteke i glasovne poruke idu u zasebne datoteke pored nje. Automatska rezervna kopija treba i datoteke prethodnih: čuvajte cijeli folder.",
   'Make a backup': 'Napravi rezervnu kopiju',
   'A browser saves a file only when you tap, so here Erevos makes no backups by itself. Make one now and then.': 'Preglednik čuva datoteku samo kad dodirnete, pa ovdje Erevos sam ne pravi rezervne kopije. Pravite ih s vremena na vrijeme.',
@@ -164,8 +164,6 @@ export const settings: Record<string, string> = {
   'Lilac': 'Jorgovan',
   'The photo could not be read.': 'Fotografija se nije mogla pročitati.',
   'Look': 'Površina',
-  '{style} draws its own scene behind the screens, so it takes no glass.': '{style} iza ekrana crta vlastiti prizor, pa nema staklo.',
-  'Custom takes no glass: its background is the one you chose.': '„Prilagođeno“ nema staklo: pozadina je ona koju ste izabrali.',
   'Kind of glass': 'Vrsta stakla',
   "Panes: each card is a pane of glass over the wallpaper. One pane: each screen lies on one frosted pane.": "Okna: svaka kartica je staklo preko pozadine. Jedno okno: svaki ekran leži na jednom mutnom staklu.",
   'Custom: background': 'Prilagođeno: pozadina',
@@ -182,13 +180,13 @@ export const settings: Record<string, string> = {
   'Change photo': 'Promijeni fotografiju',
   'Photo blur': 'Zamućenje fotografije',
   'How blurred the photo behind the screens is: blurred, the tiles and frames stand out better.': 'Koliko je zamućena fotografija iza ekrana: zamućena, pločice i okviri se bolje ističu.',
-  'Your photo, made smaller and drawn anew so nothing it said besides its picture is kept, then sealed. A veil over it keeps the text readable.': 'Vaša fotografija, smanjena i iscrtana iznova tako da se ne zadrži ništa osim same slike, a zatim zapečaćena. Veo preko nje čuva čitljivost teksta.',
+  'Your photo, made smaller and drawn anew so nothing it said besides its picture is kept, then encrypted. A veil over it keeps the text readable.': 'Vaša fotografija, smanjena i iscrtana iznova tako da se ne zadrži ništa osim same slike, a zatim zapečaćena. Veo preko nje čuva čitljivost teksta.',
   'Drawn faintly in the accent, behind every screen. Style default keeps {style}\'s own.': 'Blijedo iscrtano u boji naglaska, iza svakog ekrana. „Zadano za stil“ zadržava pozadinu stila {style}.',
   'Messages': 'Poruke',
   'Preview': 'Pregled',
   'Καλημέρα! Are we still on for tonight?': 'Καλημέρα! Ostaje li dogovor za večeras?',
   'Yes, see you at eight.': 'Da, vidimo se u osam.',
-  'Each space keeps its own look. The password screen shows the look last used.': 'Svaki prostor ima vlastiti izgled. Ekran za lozinku prikazuje izgled iz posljednjeg otvaranja.',
+  'Each space keeps its own look. The password screen shows the look of the first space.': "Svaki prostor zadržava svoj izgled. Zaslon lozinke prikazuje izgled prvog prostora.",
   'Text color on colored areas': 'Boja teksta na obojenim površinama',
   'Android shows its installer: tap Install. Erevos closes and opens as the new version, with everything kept.': 'Android prikazuje svoj prozor za instalaciju: dodirnite „Instaliraj“. Erevos se zatvara i otvara kao nova verzija, sa svime sačuvanim.',
   'Everything in this space goes through Tor, and this check would go to GitHub without it, showing your internet address. Choose Messages under Tor for a moment to check, or open the releases page in Tor Browser.': 'U ovom prostoru sve ide preko Tora, a ova provjera bi išla na GitHub bez njega i otkrila vašu IP adresu. Na trenutak izaberite Poruke pod Tor da provjerite ili otvorite stranicu s izdanjima u Tor Browseru.',
@@ -611,4 +609,18 @@ export const settings: Record<string, string> = {
   'Erevos closed while it restored a backup, so some of it may still be from before. Restore the same backup again: one tap opens Backups.': 'Erevos se zatvorio dok je vraćao rezervnu kopiju, pa dio može još biti od ranije. Vratite istu rezervnu kopiju ponovo: jedan dodir otvara Rezervne kopije.',
   "While Easy-read view is on, it sets the colours, the letters, the glass, the wallpaper, the shape of the messages and the motion itself, so that everything reads well. Your own choices are kept and come back when you turn it off.": "Dok je Lako čitljiv prikaz uključen, on sam određuje boje, slova, staklo, pozadinu, oblik poruka i pokrete, da bi se sve dobro čitalo. Tvoji izbori ostaju sačuvani i vraćaju se kada ga isključiš.",
   "In Easy-read view every chat is shown in the same clear way, so a chat has no look of its own while it is on. To give this chat its own look, first turn off Easy-read view in Settings, Style and colours.": "U Lako čitljivom prikazu svaki razgovor izgleda isto jasno, pa nijedan razgovor nema svoj izgled dok je uključen. Da bi ovom razgovoru dao svoj izgled, prvo isključi Lako čitljiv prikaz u Postavke, Stil i boje.",
+  "Its server did not answer just now, so this goes by what it held when last asked. To be sure, make the backup again when the server answers.":
+    "Njezin server sada nije odgovorio, pa se ovo oslanja na ono što je imao kad je zadnji put upitan. Za sigurnost, napravi sigurnosnu kopiju ponovno kad server odgovori.",
+  "Customize":
+    "Prilagodi",
+  "Hide the choices":
+    "Sakrij izbore",
+  "Behind the glass":
+    "Iza stakla",
+  "Its own background":
+    "Sopstvena pozadina",
+  "The glass's wallpaper":
+    "Pozadina stakla",
+  "Its own background: the glass lies in panes over the style's own scene, paper or color. The glass's wallpaper: it takes the place of that, in the style's accent.":
+    "Sopstvena pozadina: staklo je u pločama preko scene, papira ili boje samog stila. Pozadina stakla: dolazi na njeno mesto, u boji naglaska stila.",
 };

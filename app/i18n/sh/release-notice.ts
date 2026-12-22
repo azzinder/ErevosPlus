@@ -63,4 +63,12 @@ export const releaseNotice: Record<string, string> = {
   "The accounts of the networks are not in place yet": "Nalozi mreža još nisu na svom mestu",
   "Telegram, Signal, Session and Messenger came with the move, but could not be put in place: {error}. They wait here, and their chats open once they are.": "Telegram, Signal, Session i Messenger stigli su sa selidbom, ali nisu mogli da se stave na svoje mesto: {error}. Čekaju ovde, a njihova ćaskanja se otvaraju čim budu.",
   "The accounts of Telegram, Signal, Session and Messenger could not be brought: {error}. Nothing changed here: try again. Backups by hand brings everything else, but leaves those accounts in {edition}: if you use Session, write down its 13 recovery words there first.": "Nalozi Telegrama, Signala, Sessiona i Messengera nisu mogli da se prenesu: {error}. Ovde se ništa nije promenilo: pokušaj ponovo. Rezervne kopije ručno prenose sve ostalo, ali te naloge ostavljaju u {edition}: ako koristiš Session, prvo tamo zapiši njegovih 13 reči za oporavak.",
+  "Erevos cannot read its keys":
+    "Erevos ne može pročitati svoje ključeve",
+  "This phone no longer gives Erevos the keys it kept in the phone’s keystore, as can happen after a system update. It is nothing you did. Without them the chats still on this phone cannot be opened.":
+    "Ovaj telefon više ne daje Erevosu ključeve koje je čuvao u spremištu ključeva telefona, što se može dogoditi nakon ažuriranja sistema. Nisi ti ništa pogriješio. Bez njih se razgovori koji su još na ovom telefonu ne mogu otvoriti.",
+  "If you have a backup, restore it: tap Go on, and choose to restore a backup in the setup. Your linked computers and your contacts are not affected.":
+    "Ako imaš sigurnosnu kopiju, vrati je: dodirni Nastavi i u podešavanju izaberi vraćanje kopije. Tvoji povezani računari i tvoji kontakti nisu pogođeni.",
+  "Going on starts Erevos as new on this phone. What was here and is in no backup cannot be brought back.":
+    "Nastavkom Erevos kreće kao nov na ovom telefonu. Ono što je bilo ovdje, a nije ni u jednoj kopiji, ne može se vratiti.",
 };

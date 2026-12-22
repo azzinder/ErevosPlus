@@ -470,4 +470,30 @@ export const cloudBackup: Record<string, string> = {
   "Less than a minute left": "Preostalo je manje od minuta",
   "About {n} minute left": "Preostao je otprilike {n} minut",
   "About {n} minutes left": "Preostao je otprilike {n} minut | Preostala su otprilike {n} minuta | Preostalo je otprilike {n} minuta",
+  "The server’s settings changed while the backup was going there. The next one goes with the new ones.":
+    "Postavke servera su se promijenile dok je kopija išla tamo. Sljedeća ide s novima.",
+  "Some of what Erevos keeps cannot be read, so no automatic backup is made now. The backups made before stay as they are.":
+    "Dio onoga što Erevos čuva ne može se pročitati, pa se sada ne pravi automatska kopija. Ranije napravljene kopije ostaju kakve jesu.",
+  "Some of what Erevos keeps cannot be read":
+    "Dio onoga što Erevos čuva ne može se pročitati",
+  "A file of Erevos is damaged, so that part shows empty and nothing new is kept in it. Restore a backup: one tap opens Backups. Or start that part empty; the damaged file is set aside, not deleted.":
+    "Jedna datoteka Erevosa je oštećena, pa se taj dio prikazuje prazan i u njemu se ne čuva ništa novo. Vratite kopiju: jedan dodir otvara Kopije. Ili počnite taj dio prazan; oštećena datoteka se odlaže na stranu, ne briše se.",
+  "A file of Erevos is damaged, so that part shows empty and nothing new is kept in it. You can start that part empty; the damaged file is set aside, not deleted.":
+    "Jedna datoteka Erevosa je oštećena, pa se taj dio prikazuje prazan i u njemu se ne čuva ništa novo. Možete početi taj dio prazan; oštećena datoteka se odlaže na stranu, ne briše se.",
+  "Start it empty":
+    "Počni prazno",
+  "Tap again to start it empty":
+    "Dodirnite ponovo da počne prazno",
+  "Pieces given to friends":
+    "Dijelovi dati prijateljima",
+  "You gave friends pieces of the backup password you have now. With a new password those pieces open none of the backups made from now on. Set it, then give new pieces under Give pieces to friends.":
+    "Dali ste prijateljima dijelove lozinke za kopije koju sada imate. S novom lozinkom ti dijelovi ne otvaraju nijednu kopiju napravljenu od sada. Postavite je, pa dajte nove dijelove pod „Dajte dijelove prijateljima“.",
+  "Linked computers and browsers: on each, open Linked devices and tap Link again.":
+    "Povezani računari i pregledači: na svakom otvorite Povezani uređaji i dodirnite Poveži ponovo.",
+  "The backup itself is larger than {size} MB, which is more than comes back from a server. Make it into a folder instead, or keep fewer messages.":
+    "Sama kopija je veća od {size} MB, više nego što se vraća sa servera. Napravite je u fascikli, ili čuvajte manje poruka.",
+  "The Collection you keep out of backups: its photos and files on this phone are deleted, and no backup holds them. Copy them elsewhere first.":
+    "Zbirka koju držite izvan kopija: njene fotografije i datoteke na ovom telefonu se brišu, a nijedna kopija ih nema. Prvo ih kopirajte negdje drugdje.",
+  "A group you made yourself, if it moved on since the backup: its members no longer see what you write there. Make it again and add them.":
+    "Grupa koju ste sami napravili, ako je odmakla od kopije: njeni članovi više ne vide šta tamo pišete. Napravite je ponovo i dodajte ih.",
 };

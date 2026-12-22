@@ -14,12 +14,13 @@ import { pickFile, TooLargeError } from '../lib/pick-file';
 import { readQrPhoto } from '../lib/read-qr';
 import { callRelay, onTorWay, torOff } from '../lib/relay';
 import { OUR_ROAD } from '../lib/road-auto';
-import { bytesSaid, hostFine, keepVpn, loadVpn, NO_VPN, roadAutoOn, roadHeldBy, roadKeyFine, seenAddress, setRoadAuto, setVpn, stunPlace, usable, vpnAgain, vpnCan, vpnChoice, vpnLive, zoneFine, type VpnKind, type VpnLive, type VpnSetting } from '../lib/vpn';
+import { bytesSaid, hostFine, keepVpn, loadVpn, NO_VPN, roadAutoSet, roadHeldBy, roadKeyFine, seenAddress, setRoadAuto, setVpn, stunPlace, usable, vpnAgain, vpnCan, vpnChoice, vpnLive, zoneFine, type VpnKind, type VpnLive, type VpnSetting } from '../lib/vpn';
 import { LINK_REFUSALS, readProxyLink, SS_METHODS, ssKeyFine } from '../lib/proxy-link';
 import { CONF_ERRORS, confName, readConf } from '../lib/vpn-conf';
 import { onVpnNow, vpnCallsCan, vpnNow, type VpnState } from '../lib/vpn-now';
 import { loadCurrentSpaceData } from '../lock/space-data';
 import { space } from '../theme/colors';
+import { plainError } from '../lib/error-text';
 
 // The VPN of the app (lib/vpn.ts, #218): what Erevos sends goes out through the person's own VPN
 // provider (a WireGuard file, or a SOCKS5 or HTTPS proxy), and the rest of the phone goes on as it
@@ -79,8 +80,15 @@ export default function VpnScreen() {
   const [roadKey, setRoadKey] = useState<string>(OUR_ROAD.key);
   // The DNS road that opens by itself when nothing else gets out: on unless turned off (null until read).
   const [roadAuto, setRoadAutoShown] = useState<boolean | null>(null);
+  const [roadUnasked, setRoadUnasked] = useState(false);
   useEffect(() => {
-    void roadAutoOn().then(setRoadAutoShown, () => setRoadAutoShown(true));
+    void roadAutoSet().then(
+      (set) => {
+        setRoadAutoShown(set === 'on');
+        setRoadUnasked(set === 'ask');
+      },
+      () => setRoadAutoShown(false),
+    );
   }, []);
   const [kind, setKind] = useState<'socks5' | 'https' | 'ss'>('socks5');
   const [host, setHost] = useState('');
@@ -172,7 +180,7 @@ export default function VpnScreen() {
   }, []);
 
   function said(error: unknown): string {
-    const word = error instanceof Error ? error.message : String(error);
+    const word = plainError(error);
     if (word in CONF_ERRORS) return t(CONF_ERRORS[word as keyof typeof CONF_ERRORS]);
     if (word === 'socks5-auth') return t('On a computer a SOCKS5 proxy with a name and password cannot be used. Choose HTTPS, or a SOCKS5 proxy that asks for none.');
     if (word === 'no-wireguard') return t('The desktop app has no WireGuard yet: use a proxy here.');
@@ -710,7 +718,9 @@ export default function VpnScreen() {
             text={
               roadAuto === null
                 ? ''
-                : !roadAuto
+                : roadUnasked
+                  ? t('Not answered yet: the first time neither your server nor Nostr can be reached, Erevos asks you on the home screen before it opens the road.')
+                  : !roadAuto
                   ? t('Off: when neither your server nor Nostr can be reached, Erevos waits for the usual way.')
                   : now.road
                     ? t('Open now: neither your server nor Nostr could be reached the usual way. It closes by itself once they can.')
@@ -728,6 +738,7 @@ export default function VpnScreen() {
             onPress={() =>
               void (async () => {
                 const next = !roadAuto;
+                setRoadUnasked(false);
                 setRoadAutoShown(next);
                 await setRoadAuto(next).catch(() => setRoadAutoShown(!next));
               })()
@@ -735,6 +746,9 @@ export default function VpnScreen() {
           />
           <Text variant="caption" tone="muted">
             {t('The DNS road of Erevos goes inside DNS questions to the Erevos Soar server, which opens it from there: the network sees only that a name of its zone is asked, never what is said, and what Erevos sends stays end-to-end encrypted inside. It is slow, for messages rather than files. Never in a space where Tor is on, nor with Never without the VPN.')}
+          </Text>
+          <Text variant="caption" tone="muted">
+            {t('A network that watches can tell from those DNS questions that this phone has Erevos.')}
           </Text>
         </Card>
       ) : null}

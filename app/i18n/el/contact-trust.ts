@@ -47,4 +47,12 @@ export const contactTrust: Record<string, string> = {
   "Verified in person, so it is surely them. What you write to each other is end-to-end encrypted.": "Επαληθεύτηκε από κοντά, άρα είναι σίγουρα αυτός. Ό,τι γράφετε μεταξύ σας είναι κρυπτογραφημένο από άκρη σε άκρη.",
   "Contact added and verified: you both saw the same pictures. Messages to it are end-to-end encrypted.": "Η επαφή προστέθηκε και επαληθεύτηκε: είδατε και οι δύο τις ίδιες εικόνες. Τα μηνύματα προς αυτήν είναι κρυπτογραφημένα από άκρη σε άκρη.",
   "The other phone gives this name. The pictures are the proof.": "Το όνομα το δίνει το άλλο κινητό. Απόδειξη είναι οι εικόνες.",
+  "Their number was linked by an SMS invite. The number an SMS says it comes from can be faked: compare the code before you trust that this is them.":
+    "Ο αριθμός του συνδέθηκε από πρόσκληση με SMS. Ο αριθμός αποστολέα ενός SMS μπορεί να πλαστογραφηθεί: σύγκρινε τον κωδικό πριν εμπιστευτείς ότι είναι αυτός.",
+  "Did you take this photo yourself?":
+    "Έβγαλες εσύ αυτή τη φωτογραφία;",
+  "Choose only a photo you took yourself of the code on their phone’s screen. A picture of a code that someone sent you proves nothing: whoever is in between could have made it.":
+    "Διάλεξε μόνο φωτογραφία που έβγαλες εσύ από τον κωδικό στην οθόνη του κινητού τους. Μια εικόνα κωδικού που σου έστειλε κάποιος δεν αποδεικνύει τίποτα: όποιος έχει μπει ανάμεσα θα μπορούσε να την έχει φτιάξει.",
+  "I took it myself":
+    "Την έβγαλα εγώ",
 };

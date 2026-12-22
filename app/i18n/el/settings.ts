@@ -102,7 +102,7 @@ export const settings: Record<string, string> = {
   'Could not read that file. {error}': 'Δεν ήταν δυνατή η ανάγνωση του αρχείου. {error}',
   'Replace everything': 'Αντικατάσταση όλων',
   'Every space on {device}, with its contacts, messages and hidden chats, will be replaced by what the backup holds. What is here now and not in the backup is gone for good. Then Erevos opens as it was when the backup was made, with the passwords used then.': 'Κάθε χώρος σε {device}, με τις επαφές, τα μηνύματα και τις κρυφές συνομιλίες του, θα αντικατασταθεί από ό,τι περιέχει το αντίγραφο ασφαλείας. Ό,τι υπάρχει τώρα εδώ και δεν είναι στο αντίγραφο χάνεται οριστικά. Μετά το Erevos ανοίγει όπως ήταν όταν έγινε το αντίγραφο, με τους κωδικούς που ίσχυαν τότε.',
-  "A backup holds everything Erevos keeps on {device}: every space, with its contacts, messages, photos, files, voice messages, imported chats and hidden chats, each still sealed with its own password, and the settings that go with you to another device. The backup has a password of its own too. Its photos, files and voice messages go in files of their own beside it. An automatic backup also needs files of the ones before it: keep the whole folder.":
+  "A backup holds everything Erevos keeps on {device}: every space, with its contacts, messages, photos, files, voice messages, imported chats and hidden chats, each still encrypted with its own password, and the settings that go with you to another device. The backup has a password of its own too. Its photos, files and voice messages go in files of their own beside it. An automatic backup also needs files of the ones before it: keep the whole folder.":
     "Το αντίγραφο ασφαλείας περιέχει ό,τι κρατά το Erevos σε {device}: κάθε χώρο, με τις επαφές, τα μηνύματα, τις φωτογραφίες, τα αρχεία, τα φωνητικά μηνύματα, τις εισαγμένες συνομιλίες και τις κρυφές συνομιλίες του, το καθένα ακόμα κρυπτογραφημένο με τον δικό του κωδικό, και τις ρυθμίσεις που έρχονται μαζί σου σε άλλη συσκευή. Και το αντίγραφο έχει δικό του κωδικό. Οι φωτογραφίες, τα αρχεία και τα φωνητικά μηνύματά του μπαίνουν σε δικά τους αρχεία δίπλα του. Ένα αυτόματο αντίγραφο χρειάζεται και αρχεία των προηγούμενων: κράτα ολόκληρο τον φάκελο.",
   'Make a backup': 'Δημιουργία αντιγράφου',
   'A browser saves a file only when you tap, so here Erevos makes no backups by itself. Make one now and then.': 'Ο browser αποθηκεύει αρχείο μόνο όταν πατάς, οπότε εδώ το Erevos δεν κάνει αντίγραφα ασφαλείας μόνο του. Κάνε ένα που και που.',
@@ -163,8 +163,6 @@ export const settings: Record<string, string> = {
   'Lilac': 'Λιλά',
   'The photo could not be read.': 'Η φωτογραφία δεν διαβάστηκε.',
   'Look': 'Όψη',
-  '{style} draws its own scene behind the screens, so it takes no glass.': 'Το {style} ζωγραφίζει τη δική του σκηνή πίσω από τις οθόνες, οπότε δεν παίρνει γυαλί.',
-  'Custom takes no glass: its background is the one you chose.': 'Το Προσαρμοσμένο δεν παίρνει γυαλί: το φόντο του είναι αυτό που διάλεξες.',
   'Kind of glass': 'Είδος γυαλιού',
   "Panes: each card is a pane of glass over the wallpaper. One pane: each screen lies on one frosted pane.": "Τζάμια: κάθε κάρτα είναι ένα τζάμι πάνω στην ταπετσαρία. Ένα τζάμι: κάθε οθόνη βρίσκεται πάνω σε ένα παγωμένο τζάμι.",
   'Custom: background': 'Προσαρμοσμένο: φόντο',
@@ -181,13 +179,13 @@ export const settings: Record<string, string> = {
   'Change photo': 'Αλλαγή φωτογραφίας',
   'Photo blur': 'Θόλωμα φωτογραφίας',
   'How blurred the photo behind the screens is: blurred, the tiles and frames stand out better.': 'Πόσο θολή είναι η φωτογραφία πίσω από τις οθόνες: θολή, τα πλακίδια και τα πλαίσια ξεχωρίζουν καλύτερα.',
-  'Your photo, made smaller and drawn anew so nothing it said besides its picture is kept, then sealed. A veil over it keeps the text readable.': 'Η φωτογραφία σου, μικραμένη και ξαναζωγραφισμένη ώστε να μη μείνει τίποτα άλλο από την εικόνα της, και μετά κρυπτογραφημένη. Ένα πέπλο από πάνω κρατά τα γράμματα ευανάγνωστα.',
+  'Your photo, made smaller and drawn anew so nothing it said besides its picture is kept, then encrypted. A veil over it keeps the text readable.': 'Η φωτογραφία σου, μικραμένη και ξαναζωγραφισμένη ώστε να μη μείνει τίποτα άλλο από την εικόνα της, και μετά κρυπτογραφημένη. Ένα πέπλο από πάνω κρατά τα γράμματα ευανάγνωστα.',
   'Drawn faintly in the accent, behind every screen. Style default keeps {style}\'s own.': 'Αχνά στο χρώμα έμφασης, πίσω από κάθε οθόνη. Το «Του στυλ» κρατά την ταπετσαρία του {style}.',
   'Messages': 'Μηνύματα',
   'Preview': 'Προεπισκόπηση',
   'Καλημέρα! Are we still on for tonight?': 'Καλημέρα! Ισχύει για απόψε;',
   'Yes, see you at eight.': 'Ναι, τα λέμε στις οκτώ.',
-  'Each space keeps its own look. The password screen shows the look last used.': 'Κάθε χώρος κρατά τη δική του εμφάνιση. Η οθόνη του κωδικού δείχνει την εμφάνιση που χρησιμοποιήθηκε τελευταία.',
+  'Each space keeps its own look. The password screen shows the look of the first space.': "Κάθε χώρος κρατά τη δική του εμφάνιση. Η οθόνη του κωδικού δείχνει την εμφάνιση του πρώτου χώρου.",
   'Text color on colored areas': 'Χρώμα γραμμάτων σε χρωματιστές επιφάνειες',
   'Android shows its installer: tap Install. Erevos closes and opens as the new version, with everything kept.': 'Το Android δείχνει το πρόγραμμα εγκατάστασης: πάτησε «Εγκατάσταση». Το Erevos κλείνει και ανοίγει ως η νέα έκδοση, με όλα κρατημένα.',
   'Everything in this space goes through Tor, and this check would go to GitHub without it, showing your internet address. Choose Messages under Tor for a moment to check, or open the releases page in Tor Browser.': 'Σε αυτόν τον χώρο όλα περνούν από Tor, και αυτός ο έλεγχος θα πήγαινε στο GitHub χωρίς αυτό, δείχνοντας τη διεύθυνσή σου στο internet. Διάλεξε για λίγο «Μηνύματα» στο Tor για να ελέγξεις, ή άνοιξε τη σελίδα εκδόσεων στο Tor Browser.',
@@ -611,4 +609,18 @@ export const settings: Record<string, string> = {
   'Erevos closed while it restored a backup, so some of it may still be from before. Restore the same backup again: one tap opens Backups.': 'Το Erevos έκλεισε ενώ έκανε επαναφορά ενός αντιγράφου, οπότε μέρος του μπορεί να είναι ακόμα από πριν. Κάνε ξανά επαναφορά του ίδιου αντιγράφου: ένα πάτημα ανοίγει τα Αντίγραφα ασφαλείας.',
   "While Easy-read view is on, it sets the colours, the letters, the glass, the wallpaper, the shape of the messages and the motion itself, so that everything reads well. Your own choices are kept and come back when you turn it off.": "Όσο είναι ανοιχτή η Ευανάγνωστη προβολή, ορίζει η ίδια τα χρώματα, τα γράμματα, το γυαλί, την ταπετσαρία, το σχήμα των μηνυμάτων και την κίνηση, ώστε όλα να διαβάζονται καλά. Οι δικές σου επιλογές φυλάγονται και επιστρέφουν όταν την κλείσεις.",
   "In Easy-read view every chat is shown in the same clear way, so a chat has no look of its own while it is on. To give this chat its own look, first turn off Easy-read view in Settings, Style and colours.": "Στην Ευανάγνωστη προβολή κάθε συνομιλία φαίνεται με τον ίδιο καθαρό τρόπο, οπότε καμία συνομιλία δεν έχει δική της εμφάνιση όσο είναι ανοιχτή. Για να δώσεις σε αυτή τη συνομιλία δική της εμφάνιση, κλείσε πρώτα την Ευανάγνωστη προβολή στις Ρυθμίσεις, Στυλ και χρώματα.",
+  "Its server did not answer just now, so this goes by what it held when last asked. To be sure, make the backup again when the server answers.":
+    "Ο server της δεν απάντησε τώρα, οπότε αυτό βασίζεται σε ό,τι είχε την τελευταία φορά που ρωτήθηκε. Για σιγουριά, κάνε ξανά το αντίγραφο όταν ο server απαντά.",
+  "Customize":
+    "Προσαρμογή",
+  "Hide the choices":
+    "Κρύψε τις επιλογές",
+  "Behind the glass":
+    "Πίσω από το γυαλί",
+  "Its own background":
+    "Το δικό του φόντο",
+  "The glass's wallpaper":
+    "Η ταπετσαρία του γυαλιού",
+  "Its own background: the glass lies in panes over the style's own scene, paper or color. The glass's wallpaper: it takes the place of that, in the style's accent.":
+    "Το δικό του φόντο: το γυαλί μπαίνει σε τζάμια πάνω από τη σκηνή, το χαρτί ή το χρώμα του ίδιου του στιλ. Η ταπετσαρία του γυαλιού: παίρνει τη θέση του, στο χρώμα έμφασης του στιλ.",
 };

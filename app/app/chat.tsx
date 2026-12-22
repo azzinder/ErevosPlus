@@ -10,7 +10,7 @@ import type { SlashCommand } from '../lib/slash-commands';
 import { AppState, BackHandler, Linking, Platform, Pressable, ScrollView, Share, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useIsFocused, useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { takeCall } from '../lib/call-handoff';
+import { takeCall, takeNumber } from '../lib/call-handoff';
 import { CAN_KEEP_PRIVATE, keepPrivate, loadScreenPrivacy } from '../lib/screen-privacy';
 import { hearOnceFile, isHearOnce, notYoursToSee } from '../lib/see-once';
 import { CAN_DIRECT, canLora, HAS_LINKS, HAS_RADIO, lora, SAMSUNG } from '../lib/radio';
@@ -142,7 +142,7 @@ import { messageLine } from '../lib/message-line';
 import { cameAt, canPick, laterLabel, showsAt } from '../lib/later';
 import { inTurn, SAFETY_HOURS, safetyDue, stopSafety } from '../lib/safety';
 import { devicesTold, whereNow, whereSaysWay, type Protection } from '../lib/protection';
-import { ask, choose, confirm } from '../lib/alert';
+import { ask, choose, confirm, ownPhotoOfCode } from '../lib/alert';
 import { fasouliPaidLink, payAmount, takePay, type Pay } from '../lib/pay';
 import { contactLink, contactLinkName, offerFor, onContactOffered, parseContact, type ContactCode, type NostrCode, type Offer } from '../lib/contact-code';
 import { onInviteOffered, parseInvite, type Invite } from '../lib/relay-invite';
@@ -180,7 +180,7 @@ import { nostrDmNow, onNostrDmChange } from '../lib/nostr-dm-store';
 import { onXmppChange, xmppNow } from '../lib/xmpp-store';
 import { FoundExport, useImportFlow } from '../components/import-flow';
 import { Archive, type LinkedMessage } from '../lock/archive';
-import { MIN_PIN, openHidden, searchOpens, setHiddenPassword, type HiddenPlace } from '../lock/hidden';
+import { MIN_PIN, NEW_PIN_LEAST, openHidden, searchOpens, setHiddenPassword, type HiddenPlace } from '../lock/hidden';
 import { loadWatched, rewatchLost, unwatchPocket, wasWatchedQueue, watchPocket } from '../lock/hidden-watch';
 import { keepPlace, keepsPlace } from '../lock/hidden-keep';
 import { isRingedQueue, loadRinged, moveRingPocket, ringPocket, unringPocket } from '../lock/hidden-ring';
@@ -197,7 +197,7 @@ import { checkMove, moveChat } from '../lock/move-chat';
 import { ownSpaceKey, SamePasswordError } from '../lock/config';
 import { useLock } from '../lock/context';
 import { LockedOutError, lockedOutMessage } from '../lock/tries';
-import { cleanName, MAX_NAME, type Avatar, type Blocked, type Spare } from '../lock/e2e-data';
+import { cleanName, MAX_BLOCKED, MAX_NAME, type Avatar, type Blocked, type Spare } from '../lock/e2e-data';
 import { loadDevicesData } from '../lock/devices-data';
 import { placeQueues, type QueueKind } from '../lock/queues-data';
 import { onContactsCame } from '../lib/contact-queues';
@@ -425,7 +425,7 @@ function ChatScreenBody({ params }: { params: ChatParams }) {
   // the tag of a message to go to, starred or found. A call to start with the contact comes only
   // from a tap in Erevos (lib/call-handoff.ts), never from the address, which any app or web page
   // can open.
-  const { contact, hidden, setup, phone, at } = params;
+  const { contact, hidden, setup, at } = params;
   const fromSearch = hidden === 'open';
   // A hidden contact's call answered with no PIN (components/hidden-ring-screen.tsx): the place's
   // chats run for the call alone, never shown, and close as it ends.
@@ -464,8 +464,9 @@ function ChatScreenBody({ params }: { params: ChatParams }) {
   };
   const [asking, setAsking] = useState(false);
   const initial = typeof contact === 'string' && /^[0-9a-f]{64}$/.test(contact) ? `${CONTACT_PREFIX}${contact}` : null;
-  // A number linked by hand from its SMS conversation (app/sms.tsx).
-  const linkNumber = initial && typeof phone === 'string' && /^\+?\d{3,20}$/.test(phone) ? phone : '';
+  // A number linked by hand from its SMS conversation (app/sms.tsx), handed over in memory: never a
+  // detail of the address, which a link from outside could write (lib/call-handoff.ts).
+  const [linkNumber] = useState(() => (initial ? takeNumber(contact!) : ''));
   const [initialCall] = useState(() => (initial ? takeCall(contact!) : null));
   // The look of the chat in view (its own, or the space's), as the chat showing says.
   const [chatLook, setChatLook] = useState<ChatLook | null>(null);
@@ -4558,6 +4559,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     const say = (note: string, verified = e2e.verifiedAt(identity)) =>
       setSafety((now) => (now?.peer === peer ? { ...now, note, verified } : now));
     try {
+      if (from === 'photos' && !(await ownPhotoOfCode())) return;
       const text = await readQrPhoto(from);
       if (text === null) return;
       if (!text) {
@@ -4715,6 +4717,9 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     // or with a later look.
     const kept = history.current;
     const held = kept ? heldFor(kept, identity) : [];
+    // The list of those blocked is full: the oldest leaves it, and its owner is told (12-21 review).
+    const before = e2e.blocked();
+    const leaves = block && before.length >= MAX_BLOCKED && !before.some((b) => b.identity === identity) ? before[0] : null;
     try {
       await e2e.deleteContact(identity, { block, held });
     } catch (error) {
@@ -4754,6 +4759,9 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       } catch {
         said = t('The server could not be reached, so your queue changes as soon as it can. Until then {name} can still write to it, but nothing they send shows.', { name });
       }
+    }
+    if (leaves) {
+      said += `${said ? ' ' : ''}${t('The list of blocked people holds {most}: the oldest in it, {old}, is no longer blocked and can ask to write to you again.', { most: MAX_BLOCKED, old: leaves.name || t('someone without a name') })}`;
     }
     if (shared > 0) {
       said += `${said ? ' ' : ''}${plural(
@@ -5647,7 +5655,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     try {
       const written = [...importedWritten(brought.map((m) => ({ ...m, via: SOURCE_LABELS[m.source] })), mediaText), ...messages.filter((m) => m.peer === selectedContact)];
       const where = await saveText(exportName(them, now), chatText(written, them, now));
-      if (where) setNote(t('Saved in {where}. There it is outside Erevos, not sealed.', { where }));
+      if (where) setNote(t('Saved in {where}. There it is outside Erevos, not encrypted.', { where }));
     } catch (error) {
       setNote(t('Not saved. {error}', { error: errorText(error) }));
     }
@@ -5658,7 +5666,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       const where = await saveFile(file, choose);
       if (!where) return;
       setViewingImported(null);
-      setNote(t('Saved in {where}. There it is outside Erevos, not sealed.', { where }));
+      setNote(t('Saved in {where}. There it is outside Erevos, not encrypted.', { where }));
     } catch (error) {
       setViewingImported(null);
       setNote(t('Not saved. {error}', { error: errorText(error) }));
@@ -5671,7 +5679,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       const where = await saveFile(message.file, choose);
       if (!where) return;
       setViewing(null);
-      setNote(t('Saved in {where}. There it is outside Erevos, not sealed.', { where }));
+      setNote(t('Saved in {where}. There it is outside Erevos, not encrypted.', { where }));
     } catch (error) {
       setViewing(null);
       setNote(t('Not saved. {error}', { error: errorText(error) }));
@@ -7547,7 +7555,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
         </Field>
       ) : null}
       <Text variant="caption" tone="muted">
-        {t("With a second server, what you send goes through it first, sealed for your server. Your server then never sees your phone's address, and the second server never sees who a message is for. Taking messages still goes straight to your server.")}
+        {t("With a second server, what you send goes through it first, encrypted for your server. Your server then never sees your phone's address, and the second server never sees who a message is for. Taking messages still goes straight to your server.")}
       </Text>
       <Button title={t('Create my server queue')} compact onPress={createOwnQueue} />
       {hiddenKey ? (
@@ -8118,6 +8126,11 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                       : t('Checked in person on {day}, by the code on their phone.', { day: dayText(safety.verified) })
                     : t('Not checked in person yet.')}
                 </Text>
+                {!safety.verified && e2e?.phoneBySms(safety.peer.slice(CONTACT_PREFIX.length)) ? (
+                  <Text variant="caption">
+                    {t('Their number was linked by an SMS invite. The number an SMS says it comes from can be faked: compare the code before you trust that this is them.')}
+                  </Text>
+                ) : null}
                 <Text variant="caption" tone="muted">
                   {t('Or check it with codes, side by side: take a photo of the code on their phone, and let them take one of this. Each phone marks the other once it matches; nothing is sent.')}
                 </Text>
@@ -8213,7 +8226,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                 {opened === 'move' ? (
                   <View style={styles.rowMore}>
                     <Text variant="caption" tone="muted">
-                      {t('The chat leaves this list and goes into the hidden chats, sealed with their PIN. To open them, type the PIN in the search on the home screen and press Enter. Nothing shows that they exist.')}
+                      {t('The chat leaves this list and goes into the hidden chats, encrypted with their PIN. To open them, type the PIN in the search on the home screen and press Enter. Nothing shows that they exist.')}
                     </Text>
                     {/* #213: a moved chat is the same link, not a second one. */}
                     <Text variant="caption" tone="muted">
@@ -8231,6 +8244,11 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                       autoCorrect={false}
                       onSubmitEditing={() => !startingNew && void moveToHidden(selectedContact, pinDraft, null)}
                     />
+                    {startingNew && pinDraft.length > 0 && pinDraft.length < NEW_PIN_LEAST ? (
+                      <Text variant="caption" tone="muted">
+                        {t('A new PIN needs {n} characters at least: someone who often holds your phone open could guess a shorter one in a few weeks.', { n: NEW_PIN_LEAST })}
+                      </Text>
+                    ) : null}
                     {weakNewPin ? (
                       <Text variant="caption" tone={weakPinSeen === pinDraft ? undefined : 'muted'} color={weakPinSeen === pinDraft ? colors.danger : undefined}>
                         {t(WEAK_SECRET)}
@@ -8263,7 +8281,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                         title={weakNewPin && weakPinSeen === pinDraft ? t('Use it anyway') : startingNew ? t('Start and move') : t('Move')}
                         compact
                         loading={moving}
-                        disabled={pinDraft.length < MIN_PIN || (startingNew && newPocket === null)}
+                        disabled={pinDraft.length < (startingNew ? NEW_PIN_LEAST : MIN_PIN) || (startingNew && newPocket === null)}
                         onPress={() => {
                           if (weakNewPin && weakPinSeen !== pinDraft) return setWeakPinSeen(pinDraft);
                           void moveToHidden(selectedContact, pinDraft, startingNew ? newPocket : null);
@@ -8299,7 +8317,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                 {opened === 'space' ? (
                   <View style={styles.rowMore}>
                     <Text variant="caption" tone="muted">
-                      {t("The chat leaves this space with its messages, name, picture and look, and goes into the space whose password you type, sealed with that space's key. That space stays closed, and nothing here shows whether there is one. The safety number stays the same.")}
+                      {t("The chat leaves this space with its messages, name, picture and look, and goes into the space whose password you type, encrypted with that space's key. That space stays closed, and nothing here shows whether there is one. The safety number stays the same.")}
                     </Text>
                     <Input
                       value={passwordDraft}
@@ -9192,7 +9210,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                               <DetailRow title={t('Make a Wi-Fi with phones nearby')} checked={directOn} onPress={() => changeDirect(!directOn)} />
                               <Text variant="caption" tone="muted">
                                 {directOn
-                                  ? t('With no Wi-Fi in common, two Erevos phones near each other make a small Wi-Fi of their own (Wi-Fi Direct): faster than Bluetooth, and calls go over it with no internet. Anyone near can tell an Erevos phone is there and could join that Wi-Fi, getting only sealed bytes.')
+                                  ? t('With no Wi-Fi in common, two Erevos phones near each other make a small Wi-Fi of their own (Wi-Fi Direct): faster than Bluetooth, and calls go over it with no internet. Anyone near can tell an Erevos phone is there and could join that Wi-Fi, getting only encrypted bytes.')
                                   : t('Erevos phones meet only on a Wi-Fi they share, or over Bluetooth and Wi-Fi Aware.')}
                               </Text>
                             </>
@@ -9207,7 +9225,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                           <DetailRow title={t('Carry messages for others')} checked={carrying} onPress={() => changeCarrying(!carrying)} />
                           <Text variant="caption" tone="muted">
                             {carrying
-                              ? t("When the server cannot be reached, Erevos phones nearby give each other what they could not send, sealed for the contact's server. This phone keeps those it gets, three days at most, and hands them to that server through yours. It cannot read them, nor tell who they are from or for: it sees only the server's address.")
+                              ? t("When the server cannot be reached, Erevos phones nearby give each other what they could not send, encrypted for the contact's server. This phone keeps those it gets, three days at most, and hands them to that server through yours. It cannot read them, nor tell who they are from or for: it sees only the server's address.")
                               : t('Off: this phone keeps nothing for others. What it cannot send, phones nearby carry for you if theirs is on.')}
                           </Text>
                           {carrying ? (
@@ -9384,7 +9402,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                   <ShieldIcon color={colors.accentText} size={30} />
                 </Halo>
                 <Text variant="caption" tone="muted" style={styles.divider}>
-                  {t('No messages yet. What you write here is end-to-end encrypted, and kept sealed on this phone.')}
+                  {t('No messages yet. What you write here is end-to-end encrypted, and kept encrypted on this phone.')}
                 </Text>
                 {/* Only with nothing typed, so nothing typed is lost to it. */}
                 {selectedContact && !editing && nothingTyped ? (

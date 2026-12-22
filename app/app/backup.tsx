@@ -17,20 +17,7 @@ import { useMode } from "../components/mode-picker";
 import { WhyLink } from "../components/why-link";
 import { NextcloudSignIn } from "../components/nextcloud-sign-in";
 import { serverTorLine, TorSwitch } from "../components/tor-switch";
-import {
-  Button,
-  Card,
-  Chip,
-  Field,
-  font,
-  Input,
-  Page,
-  Row,
-  SectionTitle,
-  Sheet,
-  Text,
-  TextButton,
-} from "../components/ui";
+import { Button, Card, Chip, Field, font, Input, MoreText, Page, Row, SectionTitle, Sheet, Text, TextButton } from "../components/ui";
 import { ask, choose as chooseOne, confirm } from "../lib/alert";
 import { locale, mark, plural, t } from "../lib/i18n";
 import {
@@ -94,6 +81,7 @@ import {
   checkSentBackup,
   checkSentNamed,
   folderOfAnotherApp,
+  holdAutoBackups,
   runAutoBackup,
   startAutoBackup,
   stopAutoBackup,
@@ -143,7 +131,10 @@ import {
   networksRestored,
   type NetworksKept,
 } from "../lib/backup-networks";
+import { givenPieces } from "../lib/pieces-kept";
 import { holdReceiver } from "../lib/receiver";
+import { spaceChats } from "../lib/space-chats";
+import { pauseSpaceRunning } from "../lib/space-running";
 import {
   backupKey,
   backupNative,
@@ -159,7 +150,7 @@ import {
   type PartMade,
 } from "../lock/backup";
 import { openCollectionsLeftOut } from "../lock/collection-data";
-import { checkedCollectionSkips } from "../lib/collection-webdav";
+import { checkedCollectionSkips, collectionServerSilent } from "../lib/collection-webdav";
 import { useLock } from "../lock/context";
 import { phoneStatus } from "../modules/erevos-phone";
 import { lostAt, markLost, restoredFromOther } from "../lock/restored";
@@ -177,6 +168,7 @@ import { device as phoneDevice } from "../modules/erevos-device";
 import { tellBackupMade, tellBackupSent } from "../lib/backup-notice";
 import { secondsLeft, stepText, type EtaTrack } from "../lib/backup-eta";
 import { beginBackupMaking, clearBackupMadeNote, useAutoBackupShown, useBackupMaking, type BackupTold, type MadeNote, type Making } from "../lib/backup-making";
+import { plainError } from "../lib/error-text";
 
 // Backups of everything Erevos keeps on the phone or computer (lock/backup.ts): made by hand into a folder the
 // owner picks, made by themselves every 6 hours, day or week (lib/backup-folder.ts), and put back. Every
@@ -237,7 +229,7 @@ const CHOICES = [
 ];
 
 const errorText = (error: unknown) =>
-  error instanceof Error ? error.message : String(error);
+  plainError(error);
 
 // What Erevos runs on here: the desktop app is the web build, and so are the Sailfish OS app and
 // the web app in a browser, on an iPhone or a computer.
@@ -1248,6 +1240,9 @@ export default function Backups() {
       out.onServer
         ? t("Nor the Collection’s files that are whole on its WebDAV server: a restore fetches them from there.")
         : "",
+      out.onServer && collectionServerSilent()
+        ? t("Its server did not answer just now, so this goes by what it held when last asked. To be sure, make the backup again when the server answers.")
+        : "",
       out.byChoice ? t("Nor the Collection you keep out of backups.") : "",
     ]
       .filter(Boolean)
@@ -1500,6 +1495,21 @@ export default function Backups() {
         setBusy(false);
       }
     } else if (asking.kind === "auto") {
+      // Pieces given to friends hold the password of before (lib/backup-pieces.ts): said before
+      // another one is set, as put together later they would open none of the new backups.
+      const givenBefore = auto
+        ? await spaceChats().then(({ e2e }) => givenPieces(e2e).length > 0, () => false)
+        : false;
+      if (
+        givenBefore &&
+        !(await confirm(
+          t("Pieces given to friends"),
+          t("You gave friends pieces of the backup password you have now. With a new password those pieces open none of the backups made from now on. Set it, then give new pieces under Give pieces to friends."),
+        ))
+      ) {
+        setAsking(null);
+        return true;
+      }
       await startAutoBackup(
         asking.every,
         asking.folder,
@@ -1577,6 +1587,7 @@ export default function Backups() {
           calls: calls ? (putCalls ? "put" : "left") : null,
           partsLeft: without,
           auto: CAN_AUTO_BACKUP,
+          collectionOut: (await openCollectionsLeftOut().catch(() => null))?.byChoice === true,
         }),
       );
       if (
@@ -1590,7 +1601,18 @@ export default function Backups() {
       ) {
         // Nothing may keep what was here over what the backup brings: the receiver stops first,
         // and starts again with the space as restored.
-        const release = await holdReceiver();
+        const releaseReceiver = await holdReceiver();
+        // Nor does an automatic backup run meanwhile: one under way ends first, and none begins
+        // until the restore is over (lib/backup-folder.ts holdAutoBackups).
+        const releaseBackups = await holdAutoBackups();
+        // And all that goes on for the open space stops, its networks with what they hold in
+        // memory: started again only when the restore changed nothing (lib/space-running.ts).
+        let resumeSpace: () => void = pauseSpaceRunning();
+        const release = () => {
+          resumeSpace();
+          releaseBackups();
+          releaseReceiver();
+        };
         let told = "";
         let toldCalls = "";
         let left: string[] = [];
@@ -1620,6 +1642,8 @@ export default function Backups() {
           }
           // Erevos+: Session's account it held goes back as the first space next opens.
           await networksRestored().catch(() => undefined);
+          // Restored: the space closes at the end, and nothing of it starts again before that.
+          resumeSpace = () => undefined;
           // The settings it held, followed at once, and the phone module's put back.
           await afterRestore(backupNative(backup), before);
           if (sms && putSms) {
@@ -1741,12 +1765,10 @@ export default function Backups() {
   return (
     <Page>
       <Text variant="title">{t("Backups")}</Text>
-      <Text variant="caption" tone="muted" style={hint}>
-        {t(
-          "A backup holds everything Erevos keeps on {device}: every space, with its contacts, messages, photos, files, voice messages, imported chats and hidden chats, each still sealed with its own password, and the settings that go with you to another device. The backup has a password of its own too. Its photos, files and voice messages go in files of their own beside it. An automatic backup also needs files of the ones before it: keep the whole folder.",
+      <MoreText text={t(
+          "A backup holds everything Erevos keeps on {device}: every space, with its contacts, messages, photos, files, voice messages, imported chats and hidden chats, each still encrypted with its own password, and the settings that go with you to another device. The backup has a password of its own too. Its photos, files and voice messages go in files of their own beside it. An automatic backup also needs files of the ones before it: keep the whole folder.",
           { device: t(THIS_DEVICE) },
-        )}
-      </Text>
+        )} style={hint} />
       {EDITION === "plus" ? (
         <Text variant="caption" tone="muted" style={hint}>
           {t(NETWORKS_LEFT)}
@@ -1873,7 +1895,7 @@ export default function Backups() {
           <Card>
             <Text variant="caption" tone="muted" style={hint}>
               {t(
-                "Backups can hold the phone's SMS and MMS too, with up to {mb} MB of their pictures, sealed with the backup's password. Restoring the backup puts back into the phone's SMS each one it does not have, and deletes none.",
+                "Backups can hold the phone's SMS and MMS too, with up to {mb} MB of their pictures, encrypted with the backup's password. Restoring the backup puts back into the phone's SMS each one it does not have, and deletes none.",
                 { mb: SMS_PICTURES_MB },
               )}
             </Text>
@@ -1903,11 +1925,9 @@ export default function Backups() {
         <>
           <SectionTitle title={t("The phone's calls")} />
           <Card>
-            <Text variant="caption" tone="muted" style={hint}>
-              {t(
-                "Backups can hold the phone's call history too, and Android's own list of blocked numbers, sealed with the backup's password. Restoring the backup adds to the phone each call and blocked number it does not have, and deletes none.",
-              )}
-            </Text>
+            <MoreText text={t(
+                "Backups can hold the phone's call history too, and Android's own list of blocked numbers, encrypted with the backup's password. Restoring the backup adds to the phone each call and blocked number it does not have, and deletes none.",
+              )} style={hint} />
             {callsToo && !phoneStatus()?.callLog ? (
               <Text variant="caption" color={colors.danger} style={hint}>
                 {t(
@@ -2168,8 +2188,7 @@ export default function Backups() {
               addForm
             ) : (
               <>
-                <Text variant="caption" tone="muted" style={hint}>
-                  {!autoOn
+                <MoreText text={!autoOn
                     ? t(
                         "A backup can also go to a folder on a server you choose, such as your Nextcloud, over WebDAV, each time you send one. The server gets random bytes under a random name: it cannot open them or tell they are Erevos's. It still sees your account, your address, when one comes and roughly how big it is. Nothing goes until you add one.",
                       )
@@ -2179,8 +2198,7 @@ export default function Backups() {
                         )
                       : t(
                           "Each automatic backup can also go to a folder on a server you choose, such as your Nextcloud, over WebDAV. The server gets random bytes under a random name: it cannot open them or tell they are Erevos's. It still sees your account, your address, when one comes and roughly how big it is. Nothing goes until you add one.",
-                        )}
-                </Text>
+                        )} style={hint} />
                 {CLOUD_NEEDS_CORS ? (
                   <Text variant="caption" tone="muted" style={hint}>
                     {t(
@@ -2265,11 +2283,9 @@ export default function Backups() {
               </>
             ) : (
               <>
-                <Text variant="caption" tone="muted" style={hint}>
-                  {t(
+                <MoreText text={t(
                     "Each automatic backup can also go to your Google Drive, into a folder named Erevos that Erevos makes there. Google gets random bytes under a random name and cannot open them, but it knows your account, when one comes and how big it is. Nothing goes until you sign in with Google.",
-                  )}
-                </Text>
+                  )} style={hint} />
                 <Row wrap>
                   <Button
                     title={t("Sign in with Google")}
@@ -2317,11 +2333,9 @@ export default function Backups() {
         <>
           <SectionTitle title={t("Check the backups")} />
           <Card>
-            <Text variant="caption" tone="muted" style={hint}>
-              {t(
+            <MoreText text={t(
                 "After each automatic backup Erevos reads it back from the folder: it opens with its password, every part it names is there, of its size, and two of them, picked at random, are read through and open too. Of the server it then only looks at what is listed there, so nothing is downloaded. Check now also downloads the server’s newest backup and ten of its parts, and reads ten in the folder.",
-              )}
-            </Text>
+              )} style={hint} />
             {auto.folder ? (
               <CheckLine
                 where={folderLabel(auto.folder)}
@@ -2446,17 +2460,13 @@ export default function Backups() {
 
       <SectionTitle title={t("Restore")} />
       <Card>
-        <Text variant="caption" tone="muted" style={hint}>
-          {t(
+        <MoreText text={t(
             "Puts a backup in place of everything on {device}. Chats that went on after the backup was made start anew by themselves; one with a contact whose Erevos is older may need their contact link again. Use a backup on one device at a time.",
             { device: t(THIS_DEVICE) },
-          )}
-        </Text>
-        <Text variant="caption" tone="muted" style={hint}>
-          {t(
+          )} style={hint} />
+        <MoreText text={t(
             "What stays with each device and comes with no backup: the fingerprint, the folders Erevos may write in, what the phone lets it do and which apps make calls and send SMS. An XMPP account comes back as a new device of itself, and Matrix asks you to sign in again.",
-          )}
-        </Text>
+          )} style={hint} />
         <Row wrap>
           <Button
             title={t("Restore a backup")}
@@ -2577,11 +2587,9 @@ export default function Backups() {
 
       <SectionTitle title={t("A lost phone")} />
       <Card>
-        <Text variant="caption" tone="muted" style={hint}>
-          {t(
+        <MoreText text={t(
             "A phone that was lost or stolen and is still on keeps reading the server queues it knew, so messages sent to them may reach it and never come here. This moves every space, with its hidden chats, to new server queues, each as it next opens here.",
-          )}
-        </Text>
+          )} style={hint} />
         {lost?.at ? (
           <Text variant="caption" style={hint}>
             {t(

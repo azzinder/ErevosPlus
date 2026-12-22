@@ -14,6 +14,7 @@ import {
   MAX_QUIET,
   MAX_CONTACT_KEY,
   MAX_GIVEN,
+  MAX_GIVEN_EACH,
   MAX_GROUP_DESC,
   MAX_GROUP_MESSAGES,
   MAX_HELD_GROUPS,
@@ -35,7 +36,7 @@ import { checkedLook, type Look } from '../theme/look';
 import { timedStep } from './debug-log';
 import { offerRef, readOffer, type FileFrom, type FileOffer } from './attachments';
 import * as core from './core';
-import { fromBase64, fromHex, randomBytes, toBase64, toHex, utf8Decode, utf8Encode } from './crypto';
+import { fromBase64, fromBase64Strict, fromHex, randomBytes, toBase64, toHex, utf8Decode, utf8Encode } from './crypto';
 import { fromBase64Url, toBase64Url } from './e2e';
 import { checkedLive, type Live } from './chat-parts';
 import { decodeGroupCall, type GroupCallSignal } from './group-call-signal';
@@ -1039,11 +1040,29 @@ export class Groups {
       if (!said) return;
       const carried = groupPartsOf(parts, true);
       const link = this.through();
-      if (link) await link.ask(id, { t: 'text', text: said, tag, ...(Object.keys(carried).length > 0 ? { parts: carried } : {}) });
-      else await this.broadcast(id, encodeSaid({ t: 'text', text: said, tag, ...carried }), transport, 'message');
-      const now = this.find(id)!;
-      await this.save(this.withGroup({ ...now, messages: this.trimmed([...now.messages, { at: Date.now(), from: '', text: said, tag, ...carried }]), readAt: Date.now() }));
+      // Kept first, as being sent, and shown at once: it used to be kept only after it went, so
+      // one that went while Erevos stopped, or whose keeping failed, was with the members and not
+      // here (12-21 AI-assisted security review). A linked device's is kept by the phone's answer.
+      const began = Date.now();
+      await this.save(this.withGroup({ ...group, messages: this.trimmed([...group.messages, { at: began, from: '', text: said, tag, ...carried, sending: began }]), readAt: began }));
       this.changed();
+      // The message as it is kept now, with `change` made to it; gone when `change` is null.
+      const settle = async (change: ((m: GroupMessage) => GroupMessage) | null) => {
+        const now = this.find(id);
+        if (!now) return;
+        const messages = now.messages.flatMap((m) => (!m.from && !m.note && m.tag === tag && m.sending ? (change ? [change(m)] : []) : [m]));
+        await this.save(this.withGroup({ ...now, messages }));
+        this.changed();
+      };
+      try {
+        if (link) await link.ask(id, { t: 'text', text: said, tag, ...(Object.keys(carried).length > 0 ? { parts: carried } : {}) });
+        else await this.broadcast(id, encodeSaid({ t: 'text', text: said, tag, ...carried }), transport, 'message');
+      } catch (error) {
+        // It did not go: taken back out, and the chat says why, as before.
+        await settle(null).catch(() => undefined);
+        throw error;
+      }
+      await settle(({ sending: _sending, ...sent }) => sent);
     });
   }
 
@@ -2040,7 +2059,10 @@ export class Groups {
         // a classic one went for it from before this phone could (#228).
         const pq = signal.pq === true && core.canPqGroups();
         const given = `${signal.group}:${identity}${pq ? ':pq' : ''}`;
-        if (this.find(signal.group) || this.data.given.includes(given) || this.data.given.length >= MAX_GIVEN) return;
+        // Each contact has a few of their own, so no one fills the list for the others; full all
+        // the same, its oldest goes (the slice below), never the new ask.
+        const theirs = this.data.given.filter((g) => g.endsWith(`:${identity}`) || g.endsWith(`:${identity}:pq`)).length;
+        if (this.find(signal.group) || this.data.given.includes(given) || theirs >= MAX_GIVEN_EACH) return;
         const made = pq ? await core.pqGroup.keyPackage(await this.state()) : await core.group.keyPackage(await this.state());
         await this.save({ ...this.data, state: toBase64(made.state), given: [...this.data.given, given].slice(-MAX_GIVEN) });
         await transport.signal(identity, { group: signal.group, kind: 'keys', data: made.keyPackage, ...(pq ? { pq: true as const } : {}) });
@@ -2191,8 +2213,10 @@ export class Groups {
       const now = this.find(id)!;
       if (said.t === 'renew') {
         // A member still in the classic group of a group that moved is put in the post-quantum one (#228).
-        const pq = now.pq && said.pq ? fromBase64(said.pq) : null;
-        if (now.admin) await this.renewMember(id, opened.sender, from, pq ?? fromBase64(said.kp), before, transport, pq ? 'moved' : 'renewed');
+        // Key packages as they came from the member: one way to write each, or it is none.
+        const pq = now.pq && said.pq ? fromBase64Strict(said.pq) : null;
+        const kp = pq ?? fromBase64Strict(said.kp);
+        if (now.admin && kp) await this.renewMember(id, opened.sender, from, kp, before, transport, pq ? 'moved' : 'renewed');
         return;
       }
       if (said.t === 'pq?') {

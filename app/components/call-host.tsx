@@ -38,6 +38,7 @@ import { CallScreen } from './call-screen';
 import { callIpWarning, hiddenKeep, ipGate } from './ip-warning';
 import { GroupCallScreen } from './group-call-screen';
 import { MatrixRingScreen } from './matrix-ring';
+import { plainError } from '../lib/error-text';
 
 // How often the relay is looked at: often during a call, whose signals should not wait.
 const LOOK_EVERY = 3000;
@@ -312,7 +313,7 @@ export function CallHost() {
           answerMatrixCall(matrix, video, true);
         } catch (error) {
           declineMatrixCall(matrix);
-          ask(t('Matrix'), error instanceof Error ? error.message : String(error), [{ text: t('OK') }]);
+          ask(t('Matrix'), plainError(error), [{ text: t('OK') }]);
         }
       });
     };

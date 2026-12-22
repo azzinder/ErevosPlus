@@ -13,6 +13,7 @@ import { nostrOf, nostrStates, onNostrStates, setNostr, type NostrRelayState } f
 import type { TorWay } from '../lib/relay';
 import { isNostrRelay, MAX_NOSTR_RELAYS } from '../lock/e2e-data';
 import { loadCurrentSpaceData, NOSTR_RELAYS, updateCurrentSpaceData, type NostrSetting } from '../lock/space-data';
+import { plainError } from '../lib/error-text';
 
 // Whether the space's texts go through Nostr (lib/nostr.ts), on unless changed; whether Nostr goes
 // through Tor by its own switch, off unless turned on, besides the space's Tor way; the Nostr
@@ -84,7 +85,7 @@ export default function NostrScreen() {
       setNostr(nostrOf(next), next.tor === true);
       setNote(direct ? modeSaid('anonymous') : said || t('Saved.'));
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     }
   }
 
@@ -120,7 +121,7 @@ export default function NostrScreen() {
         <Text variant="bodyStrong">{t('Texts through Nostr')}</Text>
         <Text tone="muted">
           {t(
-            'What you write to a contact whose Erevos reads on Nostr too goes through your servers first: your server, then their home servers, then your home server. Only when none of them takes it does it go through public Nostr servers. There it is end-to-end encrypted as always, and sealed once more for a key your contact gave this chat alone, by a key made for that message alone: the Nostr servers see neither who wrote it nor to whom, and your server does not see what went that way.',
+            'What you write to a contact whose Erevos reads on Nostr too goes through your servers first: your server, then their home servers, then your home server. Only when none of them takes it does it go through public Nostr servers. There it is end-to-end encrypted as always, and encrypted once more for a key your contact gave this chat alone, by a key made for that message alone: the Nostr servers see neither who wrote it nor to whom, and your server does not see what went that way.',
           )}
         </Text>
         <Row wrap>

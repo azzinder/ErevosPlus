@@ -471,4 +471,30 @@ export const cloudBackup: Record<string, string> = {
   "Less than a minute left": "Queda menos de un minuto",
   "About {n} minute left": "Queda aproximadamente {n} minuto",
   "About {n} minutes left": "Quedan aproximadamente {n} minutos",
+  "The server’s settings changed while the backup was going there. The next one goes with the new ones.":
+    "Los ajustes del servidor cambiaron mientras la copia iba hacia allí. La siguiente va con los nuevos.",
+  "Some of what Erevos keeps cannot be read, so no automatic backup is made now. The backups made before stay as they are.":
+    "Parte de lo que guarda Erevos no se puede leer, así que ahora no se hace ninguna copia automática. Las copias hechas antes se quedan como están.",
+  "Some of what Erevos keeps cannot be read":
+    "Parte de lo que guarda Erevos no se puede leer",
+  "A file of Erevos is damaged, so that part shows empty and nothing new is kept in it. Restore a backup: one tap opens Backups. Or start that part empty; the damaged file is set aside, not deleted.":
+    "Un archivo de Erevos está dañado, así que esa parte aparece vacía y no se guarda nada nuevo en ella. Restaura una copia: un toque abre Copias. O empieza esa parte vacía; el archivo dañado se aparta, no se borra.",
+  "A file of Erevos is damaged, so that part shows empty and nothing new is kept in it. You can start that part empty; the damaged file is set aside, not deleted.":
+    "Un archivo de Erevos está dañado, así que esa parte aparece vacía y no se guarda nada nuevo en ella. Puedes empezar esa parte vacía; el archivo dañado se aparta, no se borra.",
+  "Start it empty":
+    "Empezarla vacía",
+  "Tap again to start it empty":
+    "Toca otra vez para empezarla vacía",
+  "Pieces given to friends":
+    "Piezas dadas a amigos",
+  "You gave friends pieces of the backup password you have now. With a new password those pieces open none of the backups made from now on. Set it, then give new pieces under Give pieces to friends.":
+    "Diste a amigos piezas de la contraseña de copias que tienes ahora. Con una contraseña nueva, esas piezas no abren ninguna de las copias que se hagan a partir de ahora. Establécela y luego da piezas nuevas en «Dar piezas a amigos».",
+  "Linked computers and browsers: on each, open Linked devices and tap Link again.":
+    "Ordenadores y navegadores vinculados: en cada uno, abre Dispositivos vinculados y toca Vincular de nuevo.",
+  "The backup itself is larger than {size} MB, which is more than comes back from a server. Make it into a folder instead, or keep fewer messages.":
+    "La copia en sí ocupa más de {size} MB, más de lo que vuelve de un servidor. Hazla en una carpeta, o conserva menos mensajes.",
+  "The Collection you keep out of backups: its photos and files on this phone are deleted, and no backup holds them. Copy them elsewhere first.":
+    "La Colección que mantienes fuera de las copias: sus fotos y archivos en este teléfono se borran, y ninguna copia los tiene. Cópialos antes a otro sitio.",
+  "A group you made yourself, if it moved on since the backup: its members no longer see what you write there. Make it again and add them.":
+    "Un grupo que creaste tú, si ha avanzado desde la copia: sus miembros ya no ven lo que escribes ahí. Créalo de nuevo y añádelos.",
 };

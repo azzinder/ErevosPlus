@@ -142,6 +142,7 @@ import type { ChatLook } from '../theme/chat-theme';
 import { BubbleInks, useColors, useTheme } from '../theme/context';
 import { personInk } from '../lib/person-colour';
 import { checkedLook } from '../theme/look';
+import { plainError } from '../lib/error-text';
 
 // One XMPP chat (lib/xmpp-store.ts): its messages, oldest first, and a field to write in. It is
 // marked as not anonymous, and as not encrypted when the person's apps have no OMEMO and the chat
@@ -268,7 +269,7 @@ function XmppChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
   const sendVoice = useRef<(audio: Uint8Array, ms: number) => Promise<void>>(async () => undefined);
   const voice = useVoiceCapture({ send: (audio, ms) => sendVoice.current(audio, ms), say: setNote });
   const sendShared = useRef<(file: XmppOutgoingFile) => Promise<void>>(async () => undefined);
-  useSharedFiles(now.state && jid && now.state.chats[jid] ? sharedTo : null, (file) => sendShared.current({ bytes: file.bytes, name: file.name, mime: file.mime }), (error) => setNote(error instanceof Error ? error.message : String(error)), () => undefined);
+  useSharedFiles(now.state && jid && now.state.chats[jid] ? sharedTo : null, (file) => sendShared.current({ bytes: file.bytes, name: file.name, mime: file.mime }), (error) => setNote(plainError(error)), () => undefined);
   // Messages chosen together, by their IDs; those being forwarded, while their chat is picked; which pin shows.
   const selection = useSelection<string>();
   const [forwarding, setForwarding] = useState<string[] | null>(null);
@@ -394,7 +395,7 @@ function XmppChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
     );
   }
 
-  const fail = (error: unknown) => setNote(error instanceof Error ? error.message : String(error));
+  const fail = (error: unknown) => setNote(plainError(error));
   // A hidden place's account keeps its warnings in its own hidden data, never the space's.
   const ipKeep = where !== 'space' ? { keep: hiddenKeep() } : {};
 
@@ -603,7 +604,7 @@ function XmppChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
         try {
           await xmppDelete(jid, message.id);
         } catch (error) {
-          setNote(t('Not deleted. {reason}', { reason: error instanceof Error ? error.message : String(error) }));
+          setNote(t('Not deleted. {reason}', { reason: plainError(error) }));
           return;
         }
       }

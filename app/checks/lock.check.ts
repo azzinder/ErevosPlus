@@ -32,7 +32,7 @@ import { MIN_PIN, openHidden, prepareHidden, removeHiddenPassword, searchHidden,
 import { loadOpenKey, saveOpenKey } from '../lock/keys';
 import { changedRelaySettings, EMPTY_SPACE, firstSpaceKey, loadHiddenData, loadSpaceData, NOSTR_DEFAULT, prepareSpaces, relaySettingsOf, saveHiddenData, saveSpaceData, updateSpaceData, watchSpaceData, type SpaceData } from '../lock/space-data';
 import { POCKETS } from '../lock/sealed-file';
-import { assertNotLockedOut, countedCheck, FREE_TRIES, KEY_TRIES, LockedOutError, recordRightPassword, recordWrongPassword, SEARCH_TRIES, searchFailsLeft, setUptimeForChecks, type Uptime } from '../lock/tries';
+import { assertNotLockedOut, countedCheck, FREE_TRIES, KEY_TRIES, LockedOutError, recordRightPassword, recordWrongPassword, RUN, SEARCH_TRIES, searchFailsLeft, setUptimeForChecks, type Uptime } from '../lock/tries';
 import { store } from './secure-memory';
 import { useWasmCore } from './wasm-core';
 
@@ -289,7 +289,7 @@ t('seals every slot with the same iteration count', async () => {
   assert.deepEqual(c.slots.map((s) => s.iter), Array(SLOTS).fill(200_000));
 });
 
-t('makes wrong passwords wait, longer each time, and a right one ends the wait', async () => {
+t('makes wrong passwords wait, longer each time; a right one ends the wait but not the count', async () => {
   await setLockPassword(0, 'real-1111', real);
   // Setting a password that opens no space counted as a miss too (it is compared with every slot).
   store.delete('erevos.lock-tries');
@@ -302,8 +302,11 @@ t('makes wrong passwords wait, longer each time, and a right one ends the wait',
   await assert.rejects(unlock(c, 'real-1111', now + 31_000 + 59_000), LockedOutError);
   assert.equal((await unlock(c, 'real-1111', now + 31_000 + 61_000))?.space, 0);
   assert.equal(await unlock(c, 'wrong', now + 31_000 + 62_000), null);
-  // The count started over, so this one is free again.
-  assert.equal((await unlock(c, 'real-1111', now + 31_000 + 63_000))?.space, 0);
+  // The count did not start over with the right password (12-21 review: whoever knows one password
+  // would guess at the other with no wait): the next wrong one waits again, longer.
+  await assert.rejects(unlock(c, 'real-1111', now + 31_000 + 63_000), LockedOutError);
+  await assert.rejects(unlock(c, 'real-1111', now + 31_000 + 62_000 + 61_000), LockedOutError);
+  assert.equal((await unlock(c, 'real-1111', now + 31_000 + 62_000 + 3_601_000))?.space, 0);
 });
 
 t('the panic password wipes from the lock screen, opens nothing, and its entry looks the same set or not', async () => {
@@ -662,9 +665,54 @@ t('guessing by searching stays at about one try a quarter of an hour, and moving
     up += 16 * 60_000;
     await assertNotLockedOut(now, SEARCH_TRIES);
     assert.ok((await recordWrongPassword(now, SEARCH_TRIES)) > 0);
-    // A new start of the phone: how long passed is not known, so nothing is let go of.
+    // A new start of the phone: only the time it has been on since counts, not the date and time.
     setUptimeForChecks(() => ({ up: 20 * 60_000, boot: 'boot-2' }));
     assert.ok((await recordWrongPassword(now, SEARCH_TRIES)) > 0);
+  } finally {
+    setUptimeForChecks(null);
+  }
+});
+
+t('a slip of the finger a day, each after a new start of the phone, never adds up to a wait', async () => {
+  await setLockPassword(0, 'real-1111', real);
+  let day = 0;
+  // Each day the phone starts again, and has been on for two hours when the password is typed.
+  setUptimeForChecks(() => ({ up: 2 * 3600_000, boot: `boot-${day}` }));
+  try {
+    const now = Date.now();
+    for (day = 1; day <= 30; day++) {
+      const at = now + day * 24 * 3600_000;
+      assert.equal(await unlock(await loadLockConfig(), 'slip-0000', at), null);
+      assert.equal((await unlock(await loadLockConfig(), 'real-1111', at + 1000))?.space, 0);
+    }
+    // Starting it again to guess gains nothing: a minute on since each start lets nothing go.
+    setUptimeForChecks(() => ({ up: 60_000, boot: `guess-${day}` }));
+    let waits = false;
+    for (day = 100; day < 100 + FREE_TRIES + 1 && !waits; day++) {
+      waits = await unlock(await loadLockConfig(), `guess-${day}`, now).then(
+        () => false,
+        (e) => e instanceof LockedOutError,
+      );
+    }
+    assert.equal(waits, true);
+  } finally {
+    setUptimeForChecks(null);
+  }
+});
+
+t('on a page, where every opening is a new start, old slips are let go of by the date and time', async () => {
+  await setLockPassword(0, 'real-1111', real);
+  // The password is typed five seconds after the page opens, every time.
+  setUptimeForChecks(() => ({ up: 5000, boot: RUN }));
+  try {
+    const now = Date.now();
+    for (let day = 1; day <= 30; day++) {
+      const at = now + day * 24 * 3600_000;
+      // Each opening has a clock of its own: the one before is another start.
+      store.set('erevos.lock-tries', JSON.stringify({ ...JSON.parse(store.get('erevos.lock-tries') ?? '{}'), lastBoot: `run:day-${day}` }));
+      assert.equal(await unlock(await loadLockConfig(), 'slip-0000', at), null);
+      assert.equal((await unlock(await loadLockConfig(), 'real-1111', at + 1000))?.space, 0);
+    }
   } finally {
     setUptimeForChecks(null);
   }

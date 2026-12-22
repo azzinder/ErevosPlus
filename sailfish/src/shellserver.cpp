@@ -381,7 +381,10 @@ void ShellServer::file(QTcpSocket *socket, const Request &request, const QString
     const QString path = m_data.filePath(QStringLiteral("files/") + name);
     if (request.method == "GET") {
         QFile file(path);
-        if (!file.open(QIODevice::ReadOnly)) respond(socket, 204);
+        // "Not written yet" only when there is no such file: one that is there and cannot be
+        // read is said so, or the app would begin that part empty and save over it.
+        if (!file.exists()) respond(socket, 204);
+        else if (!file.open(QIODevice::ReadOnly)) respond(socket, 500, "cannot read");
         else respond(socket, 200, file.readAll(), "application/octet-stream");
     } else if (request.method == "PUT") {
         respond(socket, writeWhole(path, request.body) ? 204 : failedWrite(path, request.body.size()));
@@ -429,6 +432,16 @@ void ShellServer::backup(QTcpSocket *socket, const Request &request, const QUrlQ
     if (!writeWhole(dir.filePath(name), request.body)) {
         respond(socket, failedWrite(dir.filePath(name), request.body.size()), "The backup could not be written.");
         return;
+    }
+    // Read back as it lies there before anything older goes: a backup the disk did not keep whole
+    // must not push the good ones out (12-21 AI-assisted security review). The folder cannot be
+    // listed for the page here, so the page's own check of a new backup does not run on Sailfish OS.
+    if (keep > 0) {
+        QFile written(dir.filePath(name));
+        if (!written.open(QIODevice::ReadOnly) || written.readAll() != request.body) {
+            respond(socket, 500, "The backup did not read back as written.");
+            return;
+        }
     }
     // As app/lock/backup.ts staleBackups says: the older backups go with their parts, and the parts
     // of older ones that never ended; those of one newer than the newest whole one stay.

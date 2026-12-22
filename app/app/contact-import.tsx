@@ -17,6 +17,7 @@ import { importSealed, loadPlace, placeOf, spacePlace, type Place } from '../lib
 import type { VCard } from '../lib/vcard';
 import { MAX_SEALED } from '../lock/contacts-data';
 import { contactAccounts, contactsReady, type ContactAccount } from '../modules/erevos-contacts';
+import { plainError } from '../lib/error-text';
 
 // Contacts from a .vcf file (a vCard), as another phone or app saves them: read here, and those
 // not among the space's contacts yet kept only in Erevos, sealed in the space (lib/sealed-contacts.ts),
@@ -26,7 +27,7 @@ import { contactAccounts, contactsReady, type ContactAccount } from '../modules/
 // them, sealed, never in Android's contacts; the screen shows nothing once they close, and they
 // stay open while the file is picked (lib/picking.ts).
 
-const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
+const errorText = (error: unknown) => plainError(error);
 
 type Read = { file: string; all: number; fresh: VCard[] };
 
@@ -134,7 +135,7 @@ export default function ContactImport() {
     <Page>
       <Text variant="title">{t('Import contacts')}</Text>
       <Text tone="muted">{t('Choose a .vcf file (a vCard), as other phones and apps save their contacts. Erevos reads it here and sends it nowhere.')}</Text>
-      {hidden ? <Text tone="muted">{t("Kept only here, sealed with the hidden chats: they show nowhere else, not even in the space's contacts.")}</Text> : null}
+      {hidden ? <Text tone="muted">{t("Kept only here, encrypted with the hidden chats: they show nowhere else, not even in the space's contacts.")}</Text> : null}
       <Button title={t('Choose a .vcf file')} kind={read ? 'secondary' : 'primary'} disabled={done !== null} onPress={() => void choose()} />
 
       {read ? (
@@ -163,7 +164,7 @@ export default function ContactImport() {
                   </Row>
                   <Text variant="caption" tone="faint">
                     {sealed
-                      ? t("Sealed in this space, and not in the phone's contacts: no other app sees them, nor any account the phone syncs with.")
+                      ? t("Encrypted in this space, and not in the phone's contacts: no other app sees them, nor any account the phone syncs with.")
                       : account
                         ? t("In Android's contacts, synced with {account}: every app allowed to read contacts sees them.", { account: account.name })
                         : t("In Android's contacts on this phone, synced nowhere: every app allowed to read contacts sees them.")}

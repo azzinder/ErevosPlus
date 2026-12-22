@@ -63,4 +63,12 @@ export const releaseNotice: Record<string, string> = {
   "The accounts of the networks are not in place yet": "Οι λογαριασμοί των δικτύων δεν μπήκαν ακόμα στη θέση τους",
   "Telegram, Signal, Session and Messenger came with the move, but could not be put in place: {error}. They wait here, and their chats open once they are.": "Το Telegram, το Signal, το Session και το Messenger ήρθαν με τη μετακόμιση, αλλά δεν μπόρεσαν να μπουν στη θέση τους: {error}. Περιμένουν εδώ, και οι συνομιλίες τους ανοίγουν μόλις μπουν.",
   "The accounts of Telegram, Signal, Session and Messenger could not be brought: {error}. Nothing changed here: try again. Backups by hand brings everything else, but leaves those accounts in {edition}: if you use Session, write down its 13 recovery words there first.": "Οι λογαριασμοί του Telegram, του Signal, του Session και του Messenger δεν μπόρεσαν να έρθουν: {error}. Δεν άλλαξε τίποτα εδώ: δοκίμασε ξανά. Τα Αντίγραφα ασφαλείας με το χέρι φέρνουν όλα τα άλλα, αλλά αφήνουν αυτούς τους λογαριασμούς στο {edition}: αν χρησιμοποιείς το Session, γράψε πρώτα εκεί τις 13 λέξεις ανάκτησης.",
+  "Erevos cannot read its keys":
+    "Το Erevos δεν μπορεί να διαβάσει τα κλειδιά του",
+  "This phone no longer gives Erevos the keys it kept in the phone’s keystore, as can happen after a system update. It is nothing you did. Without them the chats still on this phone cannot be opened.":
+    "Αυτό το τηλέφωνο δεν δίνει πια στο Erevos τα κλειδιά που κρατούσε στην κλειδοθήκη του τηλεφώνου, όπως μπορεί να συμβεί μετά από ενημέρωση του συστήματος. Δεν έκανες εσύ κάτι λάθος. Χωρίς αυτά, οι συνομιλίες που είναι ακόμη σε αυτό το τηλέφωνο δεν ανοίγουν.",
+  "If you have a backup, restore it: tap Go on, and choose to restore a backup in the setup. Your linked computers and your contacts are not affected.":
+    "Αν έχεις αντίγραφο ασφαλείας, επανάφερέ το: πάτησε Συνέχισε και διάλεξε επαναφορά αντιγράφου στη ρύθμιση. Οι συνδεδεμένοι υπολογιστές σου και οι επαφές σου δεν επηρεάζονται.",
+  "Going on starts Erevos as new on this phone. What was here and is in no backup cannot be brought back.":
+    "Με το Συνέχισε το Erevos ξεκινά σαν καινούργιο σε αυτό το τηλέφωνο. Ό,τι ήταν εδώ και δεν υπάρχει σε αντίγραφο δεν μπορεί να επανέλθει.",
 };

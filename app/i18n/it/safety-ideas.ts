@@ -110,7 +110,7 @@ export const safetyIdeasText: Record<string, string> = {
   "Too long for paper with what this chat carries: at most {count} here. Nothing was sent.": "Troppo lungo per la carta con ciò che porta questa chat: qui al massimo {count}. Non è stato inviato nulla.",
   "{name} has not answered since this chat started again: a message on paper can go to them once they answer. Nothing was sent.": "{name} non ha risposto da quando questa chat è ricominciata: un messaggio su carta potrà partire appena risponde. Non è stato inviato nulla.",
   "This chat has too much to say with its next message for words on paper now. Send a message the usual way first. Nothing was sent.": "Questa chat ha troppo da dire con il prossimo messaggio perché ora ci stiano parole su carta. Invia prima un messaggio nel modo solito. Non è stato inviato nulla.",
-  "A message on paper is made on the phone this device is linked to: from here it would go sealed for the phone, not for them. Nothing was sent.": "Un messaggio su carta si crea sul telefono a cui è collegato questo dispositivo: da qui andrebbe cifrato per il telefono, non per quella persona. Non è stato inviato nulla.",
+  "A message on paper is made on the phone this device is linked to: from here it would go encrypted for the phone, not for them. Nothing was sent.": "Un messaggio su carta si crea sul telefono a cui è collegato questo dispositivo: da qui andrebbe cifrato per il telefono, non per quella persona. Non è stato inviato nulla.",
   "Code {index} of {count}": "Codice {index} di {count}",
   "In {count} smaller codes, which a cheap printer or a creased paper still reads: they are read in any order, from one photo of all of them or one after the other.": "In {count} codici più piccoli, che si leggono anche con una stampante economica o un foglio stropicciato: si leggono in qualsiasi ordine, da una foto di tutti o uno dopo l’altro.",
   "In one code. For a cheap printer or a paper that may get creased, {count} smaller codes read more surely.": "In un codice. Per una stampante economica o un foglio che può stropicciarsi, {count} codici più piccoli si leggono più sicuramente.",
@@ -149,4 +149,16 @@ export const safetyIdeasText: Record<string, string> = {
   "Empty unless you type it. When this phone takes a place on a server, by an invite, a sign-in or an open place, only these words go with it, and whoever runs the server sees them beside that place, to tell your phone from the others. Nothing else goes: not your name, not the phone's model. For this space only, from the next place it takes. Letters, digits, spaces and , . - are kept.": "Vuoto finché non lo scrivi. Quando questo telefono prende un posto su un server, con un invito, un accesso o un posto aperto, vanno solo queste parole, e chi gestisce il server le vede accanto a quel posto, per distinguere il tuo telefono dagli altri. Non va nient’altro: né il tuo nome, né il modello del telefono. Solo per questo spazio, dal prossimo posto che prende. Restano lettere, cifre, spazi e , . -",
   "For example: My Pixel": "Per esempio: Il mio Pixel",
   "Put in the phone's model": "Inserisci il modello del telefono",
+  "A network that watches can tell from those DNS questions that this phone has Erevos.":
+    "Una rete che osserva capisce da quelle domande DNS che questo telefono ha Erevos.",
+  "Not answered yet: the first time neither your server nor Nostr can be reached, Erevos asks you on the home screen before it opens the road.":
+    "Non ancora risposto: la prima volta che né il tuo server né Nostr sono raggiungibili, Erevos te lo chiede nella schermata iniziale prima di aprire la strada.",
+  "Nothing gets out. Open the DNS road?":
+    "Non esce nulla. Aprire la strada DNS?",
+  "Neither your server nor Nostr can be reached. Erevos can go inside DNS questions instead: slow, for messages. What you send stays end-to-end encrypted, but this network can see that this phone asks names of the Erevos zone, so that it has Erevos. Your answer is kept: you can change it in the VPN settings.":
+    "Né il tuo server né Nostr sono raggiungibili. Erevos può passare dentro domande DNS: lento, per i messaggi. Ciò che invii resta cifrato end-to-end, ma questa rete può vedere che questo telefono chiede nomi della zona di Erevos, quindi che ha Erevos. La tua risposta viene tenuta: puoi cambiarla nelle impostazioni VPN.",
+  "Open it":
+    "Aprila",
+  "No, wait":
+    "No, aspetta",
 };

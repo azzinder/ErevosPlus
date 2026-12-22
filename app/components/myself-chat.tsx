@@ -59,6 +59,7 @@ import { DrawingSheet, DrawnPage } from './drawing-sheet';
 import { NoteEditor, NoteText, type NoteEdit } from './note-text';
 import { PasswordSheet } from './PasswordSheet';
 import { Button, Chip, Input, Row, Sheet, Text } from './ui';
+import { plainError } from '../lib/error-text';
 
 // Chat with myself: notes, photos, files and voice messages that go to no one, kept encrypted in
 // the space, or in a hidden place, on this phone only (lib/myself.ts, lock/myself-data.ts), and
@@ -79,7 +80,7 @@ const keyOfRow = (row: { key: string }) => row.key;
 const freshRow = (row: NetworkRow<Note>) => justSent(true, row.message.at, Date.now());
 // Few notes stay at the top of the list, which is drawn from its end up.
 const FROM_TOP = { flexGrow: 1, justifyContent: 'flex-end' } as const;
-const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error)).split('\n')[0];
+const errorText = (error: unknown) => plainError(error);
 const pad = (n: number) => String(n).padStart(2, '0');
 const clock = (at: number) => {
   const d = new Date(at);
@@ -463,7 +464,7 @@ export function MyselfChat({ at, onBack, onLook, show }: { at?: NotesAt; onBack?
       const where = await saveFile(viewing, choose);
       if (!where) return;
       setViewing(null);
-      say(t('Saved in {where}. There it is outside Erevos, not sealed.', { where }));
+      say(t('Saved in {where}. There it is outside Erevos, not encrypted.', { where }));
     } catch (error) {
       setViewing(null);
       say(t('Not saved. {error}', { error: errorText(error) }), true);
@@ -529,7 +530,7 @@ export function MyselfChat({ at, onBack, onLook, show }: { at?: NotesAt; onBack?
         return;
       }
       const saved = await saveBytes(drawingName(note.at, 'png'), 'image/png', png, true);
-      if (saved) say(t('Saved in {where}. There it is outside Erevos, not sealed.', { where: saved }));
+      if (saved) say(t('Saved in {where}. There it is outside Erevos, not encrypted.', { where: saved }));
     } catch (error) {
       say(t('Not saved. {error}', { error: errorText(error) }), true);
     }
@@ -778,7 +779,7 @@ export function MyselfChat({ at, onBack, onLook, show }: { at?: NotesAt; onBack?
       if (saved) {
         say(
           [
-            t('Saved in {where}. There it is outside Erevos, not sealed.', { where: saved }),
+            t('Saved in {where}. There it is outside Erevos, not encrypted.', { where: saved }),
             made.left > 0 ? plural(made.left, '{n} note stayed in Erevos: locked with a PIN, a voice message, or with a file too large.', '{n} notes stayed in Erevos: locked with a PIN, voice messages, or with files too large.') : '',
           ]
             .filter(Boolean)

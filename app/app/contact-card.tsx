@@ -60,6 +60,7 @@ import { useStyles, useTheme } from '../theme/context';
 import { OtherNetworksCard, type JoinedWay } from '../components/other-networks';
 import { safestFirst } from '../lib/way-guard';
 import { cardOwner, cardOwners } from '../lib/person-links';
+import { plainError } from '../lib/error-text';
 
 // One contact, whole: its photo and name, then every number, email and address, its birthday and
 // note, and its groups. A number calls (Linking's tel: goes to the phone app) or writes an SMS in
@@ -87,7 +88,7 @@ import { cardOwner, cardOwners } from '../lib/person-links';
 // (components/connect-picker.tsx). Below, its history: its calls in the phone's call log, its SMS,
 // and its messages in Erevos.
 
-const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
+const errorText = (error: unknown) => plainError(error);
 const PHOTO_SIDE = 720;
 // A sealed photo is kept smaller: the phone never shows it on a call.
 const SEALED_SIDE = 512;
@@ -334,7 +335,7 @@ export default function ContactCardScreen() {
   // Android's contacts, where other apps and its account no longer see it.
   async function moveIntoErevos() {
     if (!card?.phone) return;
-    if (!(await confirm(t('Keep only in Erevos'), t("Move {name} into Erevos? It is sealed in this space and deleted from the phone's contacts, from every account it is kept in: other apps no longer see it, and the phone no longer shows its name when it calls.", { name: card.name }), t('Move')))) return;
+    if (!(await confirm(t('Keep only in Erevos'), t("Move {name} into Erevos? It is encrypted in this space and deleted from the phone's contacts, from every account it is kept in: other apps no longer see it, and the phone no longer shows its name when it calls.", { name: card.name }), t('Move')))) return;
     setNote('');
     try {
       const base64 = card.phone.photo ? await phoneContactPhoto(card.phone.id, true).catch(() => null) : null;
@@ -539,7 +540,7 @@ export default function ContactCardScreen() {
         ) : null}
         {card.sealed ? (
           <Text variant="caption" tone="muted" style={styles.center}>
-            {hidden ? t('Kept only in these hidden chats, sealed.') : t('Kept only in Erevos, sealed in this space. Not in the phone\'s contacts.')}
+            {hidden ? t('Kept only in these hidden chats, encrypted.') : t('Kept only in Erevos, encrypted in this space. Not in the phone\'s contacts.')}
           </Text>
         ) : null}
         {/* Whether it is surely them, and in how many ways you talk (the unified contact card). */}
@@ -756,7 +757,7 @@ export default function ContactCardScreen() {
       {note ? <Text tone="muted">{note}</Text> : null}
 
       <Sheet visible={linking} onClose={() => setLinking(false)} title={t('Link to an Erevos contact')}>
-        <Text tone="muted">{t("The same person in your Erevos chats: this card then shows their chat and calls. The link is sealed in Erevos, never in the phone's contacts.")}</Text>
+        <Text tone="muted">{t("The same person in your Erevos chats: this card then shows their chat and calls. The link is encrypted in Erevos, never in the phone's contacts.")}</Text>
         <Text variant="caption" tone="muted">
           {t("An Erevos contact without a name of its own takes this contact's name.")}
         </Text>
@@ -811,7 +812,7 @@ export default function ContactCardScreen() {
       <Sheet visible={choosingPhoto} onClose={() => setChoosingPhoto(false)} title={t('Photo')}>
         <Text tone="muted">
           {card.sealed
-            ? t('The photo is sealed with the contact, in a file of its own: only Erevos shows it.')
+            ? t('The photo is encrypted with the contact, in a file of its own: only Erevos shows it.')
             : t("The photo is kept with the contact in Android's contacts, where the phone shows it when they call, and its account (Google) syncs it.")}
         </Text>
         <Row wrap>

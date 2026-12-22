@@ -19,6 +19,7 @@ import { space } from '../theme/colors';
 import { useColors } from '../theme/context';
 
 import { Button, Card, Row, Text } from './ui';
+import { plainError } from '../lib/error-text';
 
 // Moving to another edition on the same phone (lib/edition-move.ts), as app/_layout.tsx shows it
 // in place of everything else. In the app moved from, once the move is made: it opens no space, so
@@ -86,7 +87,7 @@ export function MovedOut({ to, taken, onChanged }: { to: UpdateEdition; taken: b
       {
         text: t('Delete everything here'),
         style: 'destructive',
-        onPress: () => void wipeNow().catch((error) => setNote(error instanceof Error ? error.message : String(error))),
+        onPress: () => void wipeNow().catch((error) => setNote(plainError(error))),
       },
     ]);
 
@@ -185,6 +186,29 @@ export function MoveFound({ move, onDone, onLater }: { move: FoundMove; onDone: 
         )}
       </Card>
       {error ? <Text tone="muted">{error}</Text> : null}
+    </Page>
+  );
+}
+
+/**
+ * In place of everything else, when Erevos starts with no lock and no space on a phone that had
+ * them (lock/start-mark.ts keysLost): the keystore lost Erevos's keys. Nothing is written until
+ * **Go on** is tapped, which starts Erevos as new, where a backup can be restored.
+ */
+export function KeysLost({ onGoOn }: { onGoOn: () => void }) {
+  return (
+    <Page>
+      <Text variant="title" style={{ textAlign: 'center' }}>
+        {t('Erevos cannot read its keys')}
+      </Text>
+      <Card>
+        <Text>{t('This phone no longer gives Erevos the keys it kept in the phone’s keystore, as can happen after a system update. It is nothing you did. Without them the chats still on this phone cannot be opened.')}</Text>
+        <Text>{t('If you have a backup, restore it: tap Go on, and choose to restore a backup in the setup. Your linked computers and your contacts are not affected.')}</Text>
+        <Text tone="muted">{t('Going on starts Erevos as new on this phone. What was here and is in no backup cannot be brought back.')}</Text>
+        <Row wrap>
+          <Button title={t('Go on')} onPress={onGoOn} />
+        </Row>
+      </Card>
     </Page>
   );
 }

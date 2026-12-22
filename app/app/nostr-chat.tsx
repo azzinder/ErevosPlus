@@ -105,6 +105,7 @@ import { softBubble, textSized } from '../theme/bubbles';
 import type { ChatLook } from '../theme/chat-theme';
 import { BubbleInks, useColors, useTheme } from '../theme/context';
 import { checkedLook } from '../theme/look';
+import { plainError } from '../lib/error-text';
 
 // One chat with someone on another Nostr app, or a group of them (lib/nostr-dm-store.ts): its
 // messages, oldest first, and a field to write in. It is marked as not anonymous. Opening it, with
@@ -293,7 +294,7 @@ function NostrChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
 
   // Not going on at a warning (IpStop) failed nothing, so nothing is said of it.
   const fail = (error: unknown) => {
-    if (!(error instanceof IpStop)) setNote(error instanceof Error ? error.message : String(error));
+    if (!(error instanceof IpStop)) setNote(plainError(error));
   };
   // A hidden place's warnings are kept with its hidden chats, never in the space's data.
   const ipKeep = () => (where !== 'space' ? { keep: hiddenKeep() } : {});

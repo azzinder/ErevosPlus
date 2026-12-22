@@ -31,6 +31,7 @@ import { PollCard } from './poll';
 import { chosenStyle } from './select-bar';
 import { STICKER_SIZE } from './stickers';
 import { Button, Row, Text } from './ui';
+import { plainError } from '../lib/error-text';
 
 // A message in a Matrix chat (app/matrix-chat.tsx): its bubble with what it answers, its words, photo,
 // file or voice message, when it was written and changed, whether its key's sender is not known for
@@ -97,7 +98,7 @@ export function MatrixBubble({ message, me, sender, answered, names, onVote, onT
   const when = new Date(message.ts).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   // A Thread (12-12): the time in the column at the left, not under the words.
   const thread = threadOn(look);
-  const status = message.state === 'sending' ? t('Sending…') : message.state === 'failed' ? t('Not sent.') : [thread ? '' : when, message.edited ? t('Edited') : '', message.unverified ? t('Not verified') : '', mark ?? '', starred ? '★' : ''].filter(Boolean).join('  ·  ');
+  const status = message.state === 'sending' ? t('Sending…') : message.state === 'failed' ? t('Not sent.') : [thread ? '' : when, message.edited ? t('Edited') : '', message.unverified ? t('Not verified') : '', message.plain ? t('Not encrypted') : '', mark ?? '', starred ? '★' : ''].filter(Boolean).join('  ·  ');
   const side = mine ? 'flex-end' : 'flex-start';
   const shownPoll = message.poll && !message.deleted ? pollShown(message.poll) : null;
   const ended = message.poll ? pollOver(message.poll) : false;
@@ -277,7 +278,7 @@ function FilePart({ file, onMenu }: { file: MatrixFile; onMenu?: () => void }) {
       if (!(await saveBytes(file.name, file.mime, got, choose))) return false;
       setNote(t('Saved.'));
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     }
     return true;
   }
@@ -289,7 +290,7 @@ function FilePart({ file, onMenu }: { file: MatrixFile; onMenu?: () => void }) {
     try {
       await openFileWith(file.name, file.mime, got);
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     }
   }
 

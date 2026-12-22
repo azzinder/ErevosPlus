@@ -270,7 +270,7 @@ test('the Ways line on home never runs past a narrow screen: what waits goes und
 
 test('home shows the banner under the Ways line, only with a server: a tap opens Ways, and ✕ hides it until it says something else', () => {
   const home = read('../app/index.tsx');
-  assert.match(home, /\{erevosOn && relay === 'ready' \? <GoesBanner input=\{waysRead\?\.input \?\? null\} \/> : null\}\s*(\{\/\*[^]*?\*\/\}\s*\{linkedRole\(\) !== 'linked' \? <BackupBanner \/> : null\}\s*)?<\/View>\s*\) : null;\s*const header = \(/);
+  assert.match(home, /\{erevosOn && relay === 'ready' \? <GoesBanner input=\{waysRead\?\.input \?\? null\} \/> : null\}\s*(\{\/\*[^]*?\*\/\}\s*(<DamagedBanner \/>\s*)?\{linkedRole\(\) !== 'linked' \? <BackupBanner \/> : null\}\s*)?<\/View>\s*\) : null;\s*const header = \(/);
   const banner = read('../components/goes-banner.tsx');
   assert.match(banner, /onPress=\{\(\) => router\.push\('\/ways'\)\}/);
   assert.match(banner, /accessibilityLiveRegion="polite"/);
@@ -278,4 +278,10 @@ test('home shows the banner under the Ways line, only with a server: a tap opens
   assert.match(banner, /if \(!banner\.shown \|\| banner\.shownAt === hidden\) return null;/);
   // It changes by itself as its time comes, with nothing read anew.
   assert.match(banner, /const at = goesBannerChanges\(banner\);\s*if \(at === null\) return;\s*const timer = setTimeout\(\(\) => setBanner\(\(was\) => nextGoesBanner\(was, goes, Date\.now\(\)\)\)/);
+});
+
+test('Wi-Fi Direct is off unless the person turned it on, on every phone', () => {
+  const links = read('../lib/nearby-links.ts');
+  assert.match(links, /direct: direct === 'on', aware:/);
+  assert.doesNotMatch(links, /direct !== 'off'/);
 });

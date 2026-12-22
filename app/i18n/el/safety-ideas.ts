@@ -110,7 +110,7 @@ export const safetyIdeasText: Record<string, string> = {
   "Too long for paper with what this chat carries: at most {count} here. Nothing was sent.": "Πολύ μεγάλο για χαρτί με ό,τι κουβαλά αυτή η συνομιλία: το πολύ {count} εδώ. Δεν στάλθηκε τίποτα.",
   "{name} has not answered since this chat started again: a message on paper can go to them once they answer. Nothing was sent.": "{name} δεν έχει απαντήσει από τότε που ξεκίνησε ξανά αυτή η συνομιλία: μήνυμα σε χαρτί μπορεί να πάει μόλις απαντήσει. Δεν στάλθηκε τίποτα.",
   "This chat has too much to say with its next message for words on paper now. Send a message the usual way first. Nothing was sent.": "Αυτή η συνομιλία έχει πολλά να πει με το επόμενο μήνυμά της για να χωρέσουν λέξεις σε χαρτί τώρα. Στείλε πρώτα ένα μήνυμα με τον συνηθισμένο τρόπο. Δεν στάλθηκε τίποτα.",
-  "A message on paper is made on the phone this device is linked to: from here it would go sealed for the phone, not for them. Nothing was sent.": "Το μήνυμα σε χαρτί φτιάχνεται στο τηλέφωνο με το οποίο είναι συνδεδεμένη αυτή η συσκευή: από εδώ θα πήγαινε κρυπτογραφημένο για το τηλέφωνο, όχι γι' αυτούς. Δεν στάλθηκε τίποτα.",
+  "A message on paper is made on the phone this device is linked to: from here it would go encrypted for the phone, not for them. Nothing was sent.": "Το μήνυμα σε χαρτί φτιάχνεται στο τηλέφωνο με το οποίο είναι συνδεδεμένη αυτή η συσκευή: από εδώ θα πήγαινε κρυπτογραφημένο για το τηλέφωνο, όχι γι' αυτούς. Δεν στάλθηκε τίποτα.",
   "Code {index} of {count}": "Κωδικός {index} από {count}",
   "In {count} smaller codes, which a cheap printer or a creased paper still reads: they are read in any order, from one photo of all of them or one after the other.": "Σε {count} μικρότερους κωδικούς, που τους διαβάζει κι ένας φθηνός εκτυπωτής ή ένα τσαλακωμένο χαρτί: διαβάζονται με όποια σειρά, από μία φωτογραφία όλων ή τον έναν μετά τον άλλον.",
   "In one code. For a cheap printer or a paper that may get creased, {count} smaller codes read more surely.": "Σε έναν κωδικό. Για φθηνό εκτυπωτή ή χαρτί που μπορεί να τσαλακωθεί, {count} μικρότεροι κωδικοί διαβάζονται πιο σίγουρα.",
@@ -149,4 +149,16 @@ export const safetyIdeasText: Record<string, string> = {
   "Empty unless you type it. When this phone takes a place on a server, by an invite, a sign-in or an open place, only these words go with it, and whoever runs the server sees them beside that place, to tell your phone from the others. Nothing else goes: not your name, not the phone's model. For this space only, from the next place it takes. Letters, digits, spaces and , . - are kept.": "Κενό αν δεν το γράψεις. Όταν αυτό το τηλέφωνο παίρνει θέση σε έναν server, με πρόσκληση, σύνδεση ή ανοιχτή θέση, πηγαίνουν μαζί μόνο αυτές οι λέξεις, και όποιος έχει τον server τις βλέπει δίπλα σε εκείνη τη θέση, για να ξεχωρίζει το τηλέφωνό σου από τα άλλα. Τίποτα άλλο δεν πηγαίνει: ούτε το όνομά σου, ούτε το μοντέλο του τηλεφώνου. Μόνο για αυτόν τον χώρο, από την επόμενη θέση που θα πάρει. Μένουν γράμματα, ψηφία, κενά και , . -",
   "For example: My Pixel": "Για παράδειγμα: Το Pixel μου",
   "Put in the phone's model": "Βάλε το μοντέλο του τηλεφώνου",
+  "A network that watches can tell from those DNS questions that this phone has Erevos.":
+    "Ένα δίκτυο που παρακολουθεί καταλαβαίνει από αυτές τις ερωτήσεις DNS ότι το τηλέφωνο έχει Erevos.",
+  "Not answered yet: the first time neither your server nor Nostr can be reached, Erevos asks you on the home screen before it opens the road.":
+    "Δεν έχεις απαντήσει ακόμα: την πρώτη φορά που δεν φτάνεται ούτε ο server σου ούτε το Nostr, το Erevos σε ρωτά στην αρχική οθόνη πριν ανοίξει τον δρόμο.",
+  "Nothing gets out. Open the DNS road?":
+    "Τίποτα δεν βγαίνει. Να ανοίξει ο δρόμος DNS;",
+  "Neither your server nor Nostr can be reached. Erevos can go inside DNS questions instead: slow, for messages. What you send stays end-to-end encrypted, but this network can see that this phone asks names of the Erevos zone, so that it has Erevos. Your answer is kept: you can change it in the VPN settings.":
+    "Δεν φτάνεται ούτε ο server σου ούτε το Nostr. Το Erevos μπορεί να περάσει μέσα από ερωτήσεις DNS: αργά, για μηνύματα. Ό,τι στέλνεις μένει κρυπτογραφημένο από άκρο σε άκρο, αλλά αυτό το δίκτυο μπορεί να δει ότι το τηλέφωνο ρωτά ονόματα της ζώνης του Erevos, άρα ότι έχει Erevos. Η απάντησή σου κρατιέται: την αλλάζεις στις ρυθμίσεις VPN.",
+  "Open it":
+    "Άνοιξέ τον",
+  "No, wait":
+    "Όχι, περίμενε",
 };

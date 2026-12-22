@@ -66,6 +66,7 @@ import { netThroughTor } from '../lib/net-http';
 import { downloadSpamList, setSpamWeekly, spamAddress, spamWithoutTor } from '../lib/spam-list';
 import { space } from '../theme/colors';
 import { useTheme } from '../theme/context';
+import { plainError } from '../lib/error-text';
 
 // Erevos as the phone's phone app (modules/erevos-phone): then a call, made or come, shows on
 // Erevos's own call screen, over the lock screen and with Erevos locked, and tel: links and the
@@ -166,7 +167,7 @@ export default function PhoneSettings() {
     try {
       requestDefaultPhone();
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     }
     if (Number(Platform.Version) >= 33) await PermissionsAndroid.request('android.permission.POST_NOTIFICATIONS').catch(() => undefined);
   }
@@ -260,7 +261,7 @@ function OpenLocked({ on, onChange }: { on: boolean | null; onChange: (on: boole
       await setPhoneOpensLocked(next);
       onChange(next);
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     }
   }
 
@@ -321,7 +322,7 @@ function Blocking({ screens }: { screens: boolean }) {
     try {
       requestScreening();
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     }
   }
 
@@ -342,6 +343,9 @@ function Blocking({ screens }: { screens: boolean }) {
         <Text variant="bodyStrong">{t('Blocking')}</Text>
         <Text tone="muted">
           {t("A blocked call does not ring and leaves no notice; it shows under Blocked in the calls. The telemarketing ranges and your prefixes never block a number in the phone's contacts. What is blocked is the same in every space, and keeps no names.")}
+        </Text>
+        <Text variant="caption" tone="muted">
+          {t('Someone who is a contact only inside Erevos, not in the phone’s contacts, is known only while Erevos is open: with Erevos locked, a prefix may block their call. To be sure they always ring, add them to the phone’s contacts too.')}
         </Text>
         <Button
           title={rules.telemarketing ? t('Stop blocking telemarketing') : t('Block telemarketing')}
@@ -459,7 +463,7 @@ function CallSettings() {
     try {
       await placeCall(code, chosen);
     } catch (error) {
-      setNote(t('Not called. {error}', { error: error instanceof Error ? error.message : String(error) }));
+      setNote(t('Not called. {error}', { error: plainError(error) }));
     }
   }
 
@@ -540,7 +544,7 @@ function SpeedDials({ opensLocked }: { opensLocked: boolean }) {
     sims
       .setFeedsLocked(next)
       .then(() => sims.feedsLocked())
-      .then(setWhenLocked, (error) => setNote(error instanceof Error ? error.message : String(error)));
+      .then(setWhenLocked, (error) => setNote(plainError(error)));
   }
 
   function pick(number: string, name: string) {
@@ -552,14 +556,14 @@ function SpeedDials({ opensLocked }: { opensLocked: boolean }) {
         setNote('');
         setShown((n) => n + 1);
       },
-      (error) => setNote(error instanceof Error ? error.message : String(error)),
+      (error) => setNote(plainError(error)),
     );
   }
 
   return (
     <Card>
       <Text variant="bodyStrong">{t('Speed dial')}</Text>
-      <Text tone="muted">{t('Hold a key from 2 to 9 on an empty keypad to call its number. 1 calls the voicemail. Kept sealed in this space.')}</Text>
+      <Text tone="muted">{t('Hold a key from 2 to 9 on an empty keypad to call its number. 1 calls the voicemail. Kept encrypted in this space.')}</Text>
       <Row wrap style={{ gap: space.sm }}>
         {SPEED_KEYS.map((key) => {
           const kept = sims.speed(key);
@@ -622,7 +626,7 @@ function SpamList({ screens }: { screens: boolean }) {
       try {
         requestScreening();
       } catch (error) {
-        setNote(error instanceof Error ? error.message : String(error));
+        setNote(plainError(error));
       }
     }
   }
@@ -662,7 +666,7 @@ function SpamList({ screens }: { screens: boolean }) {
       const count = await downloadSpamList(from);
       setNote(plural(count, 'The list holds {n} number.', 'The list holds {n} numbers.'));
     } catch (error) {
-      setNote(t('The list did not come. {error}', { error: error instanceof Error ? error.message : String(error) }));
+      setNote(t('The list did not come. {error}', { error: plainError(error) }));
     } finally {
       setBusy(false);
       look();
@@ -760,7 +764,7 @@ function QuickReplies() {
     <Card>
       <Text variant="bodyStrong">{t('Quick replies')}</Text>
       <Text tone="muted">
-        {t('Message, on the call screen of a call that rings, declines it with one of these, which the phone sends the caller as an SMS. They are kept on the phone, not sealed, as the call screen shows them with Erevos locked.')}
+        {t('Message, on the call screen of a call that rings, declines it with one of these, which the phone sends the caller as an SMS. They are kept on the phone, not encrypted, as the call screen shows them with Erevos locked.')}
       </Text>
       {replies.map((reply, i) => (
         <Row key={i} style={{ gap: space.sm }}>

@@ -38,6 +38,7 @@ import { Button, Card, Chip, Input, OptionList, Page, Row, Sheet, Text } from '.
 import { UndoBar } from '../components/undo-bar';
 import { ask } from '../lib/alert';
 import { showOnScreen, showSmsOnScreen } from '../lib/background';
+import { handOverNumber } from '../lib/call-handoff';
 import type { Place } from '../lib/chat-parts';
 import { isContactNumber, sealedNamer, type Card as PhoneCard } from '../lib/contact-book';
 import { newContactHref } from '../lib/contacts';
@@ -110,6 +111,7 @@ import { InThread } from '../components/chat-thread-lines';
 import { useListRise } from '../components/rise';
 import { smsThreadRows, type SmsThreadRow } from '../lib/sms-thread';
 import { threadOn } from '../components/thread-row';
+import { plainError } from '../lib/error-text';
 
 // One SMS conversation, with a number. A number linked to an Erevos contact opens that contact's
 // chat instead, where its SMS show among the chat's messages (lib/sms-chat.ts), unless `plain`
@@ -167,7 +169,7 @@ AppState.addEventListener('change', (state) => state === 'background' && outbox.
 // The open conversation hears which went and which could not.
 const delivered = new Set<(sms: Outgoing, error: unknown) => void>();
 
-const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
+const errorText = (error: unknown) => plainError(error);
 // Opened at a message, the conversation goes to it this long after it is read (ms): its list's first rows laid out.
 const GOAL_AFTER_MS = 300;
 // A row of the thread by its key (lib/sms-thread.ts): one function, so the list keeps its rows.
@@ -633,7 +635,7 @@ function Sms({ tools, said }: { tools: ReactNode; said: string }) {
       const picked = record ? await recordMmsVideo() : await pickMmsVideo();
       if (picked) setPart(picked);
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     }
   }
 
@@ -643,7 +645,7 @@ function Sms({ tools, said }: { tools: ReactNode; said: string }) {
       const picked = await pickMmsPhoto();
       if (picked) setPart(picked);
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     }
   }
 
@@ -758,7 +760,7 @@ function Sms({ tools, said }: { tools: ReactNode; said: string }) {
       laterChanged();
       setNote(t('It goes on {when}, with Erevos closed too; if the phone is off then, as soon as it is on again. Tap it to cancel it.', { when: laterLabel(at) }));
     } catch (error) {
-      setNote(t('Not kept. {reason}', { reason: error instanceof Error ? error.message : String(error) }));
+      setNote(t('Not kept. {reason}', { reason: plainError(error) }));
     }
   }
 
@@ -780,7 +782,7 @@ function Sms({ tools, said }: { tools: ReactNode; said: string }) {
                 load();
               }
             })
-            .catch((error) => setNote(t('Not cancelled. {reason}', { reason: error instanceof Error ? error.message : String(error) })));
+            .catch((error) => setNote(t('Not cancelled. {reason}', { reason: plainError(error) })));
         },
       },
     ]);
@@ -912,7 +914,10 @@ function Sms({ tools, said }: { tools: ReactNode; said: string }) {
                     <Chip
                       key={c.identity}
                       label={c.name ? cleanName(c.name) : t('contact {id}', { id: c.identity.slice(0, 8) })}
-                      onPress={() => openInstead(`/chat?contact=${c.identity}&phone=${encodeURIComponent(to)}`)}
+                      onPress={() => {
+                        handOverNumber(c.identity, to);
+                        openInstead(`/chat?contact=${c.identity}`);
+                      }}
                     />
                   ))}
                 </Row>

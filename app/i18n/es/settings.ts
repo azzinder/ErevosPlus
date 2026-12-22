@@ -103,7 +103,7 @@ export const settings: Record<string, string> = {
   'Could not read that file. {error}': 'No se pudo leer ese archivo. {error}',
   'Replace everything': 'Sustituirlo todo',
   'Every space on {device}, with its contacts, messages and hidden chats, will be replaced by what the backup holds. What is here now and not in the backup is gone for good. Then Erevos opens as it was when the backup was made, with the passwords used then.': 'Cada espacio en {device}, con sus contactos, mensajes y chats ocultos, se sustituirá por lo que contiene la copia. Lo que hay aquí ahora y no está en la copia se perderá para siempre. Después Erevos se abrirá tal como estaba cuando se hizo la copia, con las contraseñas de entonces.',
-  "A backup holds everything Erevos keeps on {device}: every space, with its contacts, messages, photos, files, voice messages, imported chats and hidden chats, each still sealed with its own password, and the settings that go with you to another device. The backup has a password of its own too. Its photos, files and voice messages go in files of their own beside it. An automatic backup also needs files of the ones before it: keep the whole folder.":
+  "A backup holds everything Erevos keeps on {device}: every space, with its contacts, messages, photos, files, voice messages, imported chats and hidden chats, each still encrypted with its own password, and the settings that go with you to another device. The backup has a password of its own too. Its photos, files and voice messages go in files of their own beside it. An automatic backup also needs files of the ones before it: keep the whole folder.":
     "Una copia de seguridad guarda todo lo que Erevos tiene en {device}: cada espacio, con sus contactos, mensajes, fotos, archivos, mensajes de voz, chats importados y chats ocultos, cada uno aún cifrado con su propia contraseña, y los ajustes que te acompañan a otro dispositivo. La copia también tiene su propia contraseña. Sus fotos, archivos y mensajes de voz van en archivos propios junto a ella. Una copia automática también necesita archivos de las anteriores: conserva la carpeta entera.",
   'Make a backup': 'Hacer una copia de seguridad',
   'A browser saves a file only when you tap, so here Erevos makes no backups by itself. Make one now and then.': 'Un navegador solo guarda un archivo cuando tocas, así que aquí Erevos no hace copias por sí solo. Haz una de vez en cuando.',
@@ -164,8 +164,6 @@ export const settings: Record<string, string> = {
   'Lilac': 'Lila',
   'The photo could not be read.': 'No se pudo leer la foto.',
   'Look': 'Acabado',
-  '{style} draws its own scene behind the screens, so it takes no glass.': '{style} dibuja su propia escena detrás de las pantallas, así que no lleva cristal.',
-  'Custom takes no glass: its background is the one you chose.': '«Personalizado» no lleva cristal: su fondo es el que elegiste.',
   'Kind of glass': 'Tipo de cristal',
   "Panes: each card is a pane of glass over the wallpaper. One pane: each screen lies on one frosted pane.": "Paneles: cada tarjeta es un panel de cristal sobre el fondo. Un panel: cada pantalla está sobre un único panel esmerilado.",
   'Custom: background': 'Personalizado: fondo',
@@ -182,13 +180,13 @@ export const settings: Record<string, string> = {
   'Change photo': 'Cambiar foto',
   'Photo blur': 'Desenfoque de la foto',
   'How blurred the photo behind the screens is: blurred, the tiles and frames stand out better.': 'Cuánto se desenfoca la foto detrás de las pantallas: desenfocada, los mosaicos y marcos destacan mejor.',
-  'Your photo, made smaller and drawn anew so nothing it said besides its picture is kept, then sealed. A veil over it keeps the text readable.': 'Tu foto, reducida y redibujada para que no quede nada más que su imagen, y luego sellada. Un velo encima mantiene el texto legible.',
+  'Your photo, made smaller and drawn anew so nothing it said besides its picture is kept, then encrypted. A veil over it keeps the text readable.': 'Tu foto, reducida y redibujada para que no quede nada más que su imagen, y luego sellada. Un velo encima mantiene el texto legible.',
   'Drawn faintly in the accent, behind every screen. Style default keeps {style}\'s own.': 'Dibujado suavemente en el color de acento, detrás de cada pantalla. «Según el estilo» mantiene el de {style}.',
   'Messages': 'Mensajes',
   'Preview': 'Vista previa',
   'Καλημέρα! Are we still on for tonight?': 'Καλημέρα! ¿Seguimos con lo de esta noche?',
   'Yes, see you at eight.': 'Sí, nos vemos a las ocho.',
-  'Each space keeps its own look. The password screen shows the look last used.': 'Cada espacio mantiene su propia apariencia. La pantalla de la contraseña muestra la última usada.',
+  'Each space keeps its own look. The password screen shows the look of the first space.': "Cada espacio conserva su propio aspecto. La pantalla de la contraseña muestra el aspecto del primer espacio.",
   'Text color on colored areas': 'Color del texto sobre zonas de color',
   'Android shows its installer: tap Install. Erevos closes and opens as the new version, with everything kept.': 'Android muestra su instalador: toca «Instalar». Erevos se cierra y se abre con la nueva versión, sin perder nada.',
   'Everything in this space goes through Tor, and this check would go to GitHub without it, showing your internet address. Choose Messages under Tor for a moment to check, or open the releases page in Tor Browser.': 'En este espacio todo va por Tor, y esta comprobación iría a GitHub sin él, mostrando tu dirección de internet. Elige Mensajes en Tor un momento para comprobar, o abre la página de versiones en Tor Browser.',
@@ -614,4 +612,18 @@ export const settings: Record<string, string> = {
   'Erevos closed while it restored a backup, so some of it may still be from before. Restore the same backup again: one tap opens Backups.': 'Erevos se cerró mientras restauraba una copia de seguridad, así que una parte puede ser aún de antes. Restaura otra vez la misma copia: un toque abre Copias de seguridad.',
   "While Easy-read view is on, it sets the colours, the letters, the glass, the wallpaper, the shape of the messages and the motion itself, so that everything reads well. Your own choices are kept and come back when you turn it off.": "Mientras la Vista de lectura fácil está activada, ella misma fija los colores, las letras, el cristal, el fondo, la forma de los mensajes y el movimiento, para que todo se lea bien. Tus propias elecciones se guardan y vuelven cuando la desactivas.",
   "In Easy-read view every chat is shown in the same clear way, so a chat has no look of its own while it is on. To give this chat its own look, first turn off Easy-read view in Settings, Style and colours.": "En la Vista de lectura fácil cada chat se muestra de la misma forma clara, así que ningún chat tiene aspecto propio mientras está activada. Para dar a este chat su propio aspecto, desactiva primero la Vista de lectura fácil en Ajustes, Estilo y colores.",
+  "Its server did not answer just now, so this goes by what it held when last asked. To be sure, make the backup again when the server answers.":
+    "Su servidor no respondió ahora, así que esto se basa en lo que tenía la última vez que se le preguntó. Para estar seguro, haz la copia de nuevo cuando el servidor responda.",
+  "Customize":
+    "Personalizar",
+  "Hide the choices":
+    "Ocultar las opciones",
+  "Behind the glass":
+    "Detrás del cristal",
+  "Its own background":
+    "Su propio fondo",
+  "The glass's wallpaper":
+    "El fondo del cristal",
+  "Its own background: the glass lies in panes over the style's own scene, paper or color. The glass's wallpaper: it takes the place of that, in the style's accent.":
+    "Su propio fondo: el cristal va en paneles sobre la escena, el papel o el color del estilo. El fondo del cristal: ocupa su lugar, en el color de acento del estilo.",
 };

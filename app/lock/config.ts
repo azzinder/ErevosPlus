@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
+import { markStart } from './start-mark';
 import {
   decryptText,
   deriveKey,
@@ -22,7 +23,7 @@ import { lockedSpeedIs, setLockedSpeedDials } from '../lib/phone-open';
 import { secureGet, secureSet } from '../lib/secure';
 
 import { shutDoorsPast } from './doors';
-import { deleteOpenKey, saveOpenKey } from './keys';
+import { deleteOpenKey, deleteOpenKeys, saveOpenKey } from './keys';
 import { loadPhoneData } from './phone-data';
 import { SLOTS } from './slots';
 import { countedCheck, KEY_TRIES } from './tries';
@@ -174,6 +175,8 @@ export async function loadLockConfig(): Promise<LockConfig> {
 
 async function save(config: LockConfig): Promise<void> {
   await secureSet(KEY, JSON.stringify(config));
+  // Said outside the keystore too, so a keystore that lost its keys is not taken for a first start (start-mark.ts).
+  await markStart({ lock: config.slots.length > 0 || config.direct !== null });
 }
 
 // The panic password (Settings → Privacy and security → Panic button): typed on the lock screen,
@@ -225,6 +228,8 @@ export function isPasswordLocked(config: LockConfig): boolean {
 }
 
 let hardening: Promise<void> | null = null;
+// Whether the keystore was looked over since Erevos started (hardenLock).
+let swept = false;
 
 /**
  * Gives every slot from before Argon2id the slot it becomes (hardenSlot), all in one write. Run
@@ -233,6 +238,14 @@ let hardening: Promise<void> | null = null;
 export function hardenLock(): Promise<void> {
   hardening ??= (async () => {
     const config = await loadLockConfig();
+    // Turning the password lock on writes the lock first and takes the space's key out of the
+    // keystore after: closed in between, Erevos would ask for the password with the key still
+    // lying there. So once at each start, with the lock on, every key goes from there again
+    // (12-21 AI-assisted security review).
+    if (!swept && isPasswordLocked(config)) {
+      await deleteOpenKeys().catch(() => undefined);
+      swept = true;
+    }
     if (config.slots.every((slot) => slot.hard)) return;
     const slots: Slot[] = [];
     for (const slot of config.slots) slots.push(await hardenSlot(slot));

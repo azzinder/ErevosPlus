@@ -33,6 +33,7 @@ import { BottomBar, useBarRoom } from '../components/bottom-bar';
 import { useGlassPane } from '../components/glass-blur';
 import { GradientWords } from '../components/home-top';
 import { letterIndex, withLetters, type LetterItem } from '../lib/contact-letters';
+import { plainError } from '../lib/error-text';
 
 // Contacts: the phone's own contacts, from Android's contacts (modules/erevos-contacts), and those
 // kept only in Erevos, sealed in the space (lib/sealed-contacts.ts), each as one card with the
@@ -111,7 +112,7 @@ export default function Contacts() {
     setAllowed(status.read);
     if (status.read && phoneHere) watchContacts();
     const round = ++reading.current;
-    const fail = (error: unknown) => active.current && setNote(t("The phone's contacts could not be read: {error}", { error: error instanceof Error ? error.message : String(error) }));
+    const fail = (error: unknown) => active.current && setNote(t("The phone's contacts could not be read: {error}", { error: plainError(error) }));
     // The phone's contacts show as soon as they are read; those kept only in Erevos and the chats'
     // Erevos contacts join them once those are read too, as the space's chats may take longer to open.
     let phone: ContactCard[] | null = phoneHere && status.read ? null : [];
@@ -232,7 +233,7 @@ export default function Contacts() {
       await setBirthdayReminders(on);
       setReminders(on);
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     }
   }
 
@@ -258,7 +259,7 @@ export default function Contacts() {
       else setNote(text ? t('This QR code holds no contact.') : t('No QR code was found in the photo. Take it again closer, with all of the code in it.'));
     } catch (error) {
       setReadingQr(false);
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     }
   }
 
@@ -271,7 +272,7 @@ export default function Contacts() {
       const saved = await saveVCards(saveable, name);
       if (saved) setNote(t('Saved as {name}. The file is outside Erevos: anyone who has it can read these contacts.', { name: saved }));
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     }
   }
 
@@ -309,7 +310,7 @@ export default function Contacts() {
         </View>
       </View>
       {only ? <Text tone="muted">{t('Only the contacts are open. Everything else in Erevos asks for the password again.')}</Text> : null}
-      {hidden ? <Text tone="muted">{t("Kept only here, sealed with the hidden chats: they show nowhere else, not even in the space's contacts.")}</Text> : null}
+      {hidden ? <Text tone="muted">{t("Kept only here, encrypted with the hidden chats: they show nowhere else, not even in the space's contacts.")}</Text> : null}
       <View style={[styles.search, glass]}>
         <SearchIcon color={colors.textFaint} />
         <TextInput
@@ -523,8 +524,8 @@ export default function Contacts() {
         ) : null}
         <Text variant="caption" tone="muted">
           {hidden
-            ? t('These are kept only in these hidden chats, sealed with them. A .vcf file saved from them is outside Erevos and not encrypted.')
-            : t("These are the phone's contacts, kept in Android's own contacts: every app allowed to read them sees them, and an account (Google) may sync them. Those with a lock are kept only in Erevos, sealed in this space.")}
+            ? t('These are kept only in these hidden chats, encrypted with them. A .vcf file saved from them is outside Erevos and not encrypted.')
+            : t("These are the phone's contacts, kept in Android's own contacts: every app allowed to read them sees them, and an account (Google) may sync them. Those with a lock are kept only in Erevos, encrypted in this space.")}
         </Text>
         <Button title={t('Done')} kind="secondary" compact onPress={() => setMenu(false)} />
       </Sheet>

@@ -2,11 +2,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
+import { markStart } from './start-mark';
 import { fromHex, randomBytes, toHex } from '../lib/crypto';
 import { forgetFoundPlace } from '../lib/place-last';
 import { reachAnew } from '../lib/road-reach';
 
-import { clearSlot, getSlot, setSlot, type SlotStore } from './slots';
+import { changeSlots, clearSlot, getSlot, setSlot, type SlotStore } from './slots';
 
 // Every space has its own random 256-bit key, which seals what that space keeps on the phone
 // (space-data.ts). A space that opens without a password keeps its key in the OS keystore.
@@ -39,6 +40,8 @@ export async function loadOpenKey(space: number): Promise<Uint8Array> {
 
 export async function saveOpenKey(space: number, key: Uint8Array): Promise<void> {
   await setSlot(STORE, space, toHex(key));
+  // A space was made here: said outside the keystore (start-mark.ts).
+  await markStart({ set: true });
 }
 
 /** The key leaves the keystore (it is now only sealed in its password slot): a random one takes its place. */
@@ -46,7 +49,22 @@ export async function deleteOpenKey(space: number): Promise<void> {
   await clearSlot(STORE, space);
 }
 
+/** No space opens without a password: every key leaves the keystore, whichever was left there. */
+export async function deleteOpenKeys(): Promise<void> {
+  await changeSlots(STORE, async () => STORE.fake());
+}
+
 let current: { space: number; key: Uint8Array } | null = null;
+const spaceListeners = new Set<(space: number | undefined) => void>();
+
+/** Calls `listener` each time another space opens (its number), or the open one closes (undefined). */
+export function onSpaceChange(listener: (space: number | undefined) => void): () => void {
+  spaceListeners.add(listener);
+  return () => spaceListeners.delete(listener);
+}
+
+/** The number of the space open now, or undefined. */
+export const openSpaceNumber = (): number | undefined => current?.space;
 
 /** The space that is open and its key, kept in memory while it is open. */
 export function currentSpace(): { space: number; key: Uint8Array } {
@@ -61,6 +79,8 @@ export function setCurrentSpace(space: number | null, key?: Uint8Array): void {
     forgetFoundPlace();
     // What its server did or did not reach was of that space, its Tor way too: not of the next (lib/road-reach.ts).
     reachAnew();
+    // What is said only inside its space goes with it (a damaged page of its messages, damaged-files.ts).
+    for (const listener of [...spaceListeners]) listener(next);
   }
   current = space === null || !key ? null : { space, key };
 }

@@ -30,15 +30,59 @@ const blobs = new Map<string, Uint8Array>();
 
 const path = (name: string) => `/__file?name=${encodeURIComponent(name)}`;
 
+/** A file of the app's is there and could not be read (the shell says so): never the same as "not written yet". */
+export class FileUnreadError extends Error {
+  constructor(name: string) {
+    super(`The file ${name} cannot be read now`);
+    this.name = 'FileUnreadError';
+  }
+}
+
+const READ_TRIES = 4;
+const READ_WAIT_MS = 200;
+
+// 204: not written yet. Anything but that or the file itself: it is there and was not read (held
+// by another program for a moment, as on Windows, or a disk's fault). Asked again a few times,
+// and then it fails: read as null, the caller would begin empty and save the empty over the good
+// file (12-21 AI-assisted security review).
 async function shellRead(name: string): Promise<Response | null> {
-  const response = await shellFetch(path(name));
-  return response.status === 204 ? null : response;
+  for (let tried = 1; ; tried++) {
+    const response = await shellFetch(path(name));
+    if (response.status === 204) return null;
+    if (response.ok) return response;
+    if (tried >= READ_TRIES) throw new FileUnreadError(name);
+    await new Promise((resolve) => setTimeout(resolve, READ_WAIT_MS * tried));
+  }
+}
+
+// A write the shell could not do is an error, not a write.
+async function shellWrite(name: string, body: BodyInit): Promise<void> {
+  const response = await shellFetch(path(name), { method: 'PUT', body });
+  if (!response.ok) throw new Error(`The file ${name} could not be written`);
+}
+
+// A file is written as `name.new`, which then takes the place of `name`. On Android that is not
+// one step: the library deletes `name` first and renames after it, so an app killed or a phone
+// going off between the two leaves `name.new` alone, whole. Read then, it takes its place now:
+// without this the file counted as never written, and what it held was lost for good (12-21
+// AI-assisted security review).
+type AppFile = InstanceType<FileSystemModule['File']>;
+
+function recovered(file: AppFile, next: AppFile): AppFile {
+  if (file.exists || !next.exists) return file;
+  try {
+    next.moveSync(file);
+  } catch {
+    // Read as it is, under the name it has.
+    return next;
+  }
+  return file.exists ? file : next;
 }
 
 export async function readFile(name: string): Promise<string | null> {
   const fs = fileSystem();
   if (fs) {
-    const file = new fs.File(fs.Paths.document, name);
+    const file = recovered(new fs.File(fs.Paths.document, name), new fs.File(fs.Paths.document, `${name}.new`));
     return file.exists ? file.text() : null;
   }
   if (SHELL) return (await shellRead(name))?.text() ?? null;
@@ -58,7 +102,7 @@ export async function writeFile(name: string, text: string): Promise<void> {
     return;
   }
   if (SHELL) {
-    await shellFetch(path(name), { method: 'PUT', body: text });
+    await shellWrite(name, text);
     return;
   }
   if (Platform.OS === 'web') await webWriteFile(name, text);
@@ -68,7 +112,7 @@ export async function writeFile(name: string, text: string): Promise<void> {
 export async function readBytes(name: string): Promise<Uint8Array | null> {
   const fs = fileSystem();
   if (fs) {
-    const file = new fs.File(fs.Paths.document, name);
+    const file = recovered(new fs.File(fs.Paths.document, name), new fs.File(fs.Paths.document, `${name}.new`));
     return file.exists ? file.bytes() : null;
   }
   if (SHELL) {
@@ -91,7 +135,7 @@ export async function writeBytes(name: string, bytes: Uint8Array): Promise<void>
     return;
   }
   if (SHELL) {
-    await shellFetch(path(name), { method: 'PUT', body: bytes as BodyInit });
+    await shellWrite(name, bytes as BodyInit);
     return;
   }
   if (Platform.OS === 'web') await webWriteFile(name, bytes);

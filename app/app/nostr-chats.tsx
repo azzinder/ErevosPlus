@@ -45,6 +45,7 @@ import { askReadAll, toRead } from '../lib/read-all';
 import { onTorReady } from '../lib/relay';
 import { radius, space } from '../theme/colors';
 import { useColors } from '../theme/context';
+import { plainError } from '../lib/error-text';
 
 // The space's chats with other Nostr apps (lib/nostr-dm-store.ts, docs/nostr-chats.md), under
 // Settings → Server and networks → Nostr chats: a key made here or brought from another app, then
@@ -95,7 +96,7 @@ export default function NostrChatsScreen() {
     try {
       await work();
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     } finally {
       setBusy(false);
     }
@@ -412,7 +413,7 @@ function FollowsCard({ me, busy, run, open }: { me: string; busy: boolean; run: 
                 setReport(found.report);
               } catch (error) {
                 setFollows(null);
-                setFailed(error instanceof Error ? error.message : String(error));
+                setFailed(plainError(error));
               }
             })
           }

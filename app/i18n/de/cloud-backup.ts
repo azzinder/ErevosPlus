@@ -470,4 +470,30 @@ export const cloudBackup: Record<string, string> = {
   "Less than a minute left": "Weniger als eine Minute übrig",
   "About {n} minute left": "Etwa {n} Minute übrig",
   "About {n} minutes left": "Etwa {n} Minuten übrig",
+  "The server’s settings changed while the backup was going there. The next one goes with the new ones.":
+    "Die Einstellungen des Servers haben sich geändert, während das Backup dorthin ging. Das nächste geht mit den neuen.",
+  "Some of what Erevos keeps cannot be read, so no automatic backup is made now. The backups made before stay as they are.":
+    "Ein Teil dessen, was Erevos aufbewahrt, lässt sich nicht lesen, daher wird jetzt kein automatisches Backup erstellt. Die früheren Backups bleiben, wie sie sind.",
+  "Some of what Erevos keeps cannot be read":
+    "Ein Teil dessen, was Erevos aufbewahrt, lässt sich nicht lesen",
+  "A file of Erevos is damaged, so that part shows empty and nothing new is kept in it. Restore a backup: one tap opens Backups. Or start that part empty; the damaged file is set aside, not deleted.":
+    "Eine Datei von Erevos ist beschädigt, daher erscheint dieser Teil leer und es wird nichts Neues darin aufbewahrt. Stelle ein Backup wieder her: Ein Tippen öffnet Backups. Oder beginne diesen Teil leer; die beschädigte Datei wird beiseitegelegt, nicht gelöscht.",
+  "A file of Erevos is damaged, so that part shows empty and nothing new is kept in it. You can start that part empty; the damaged file is set aside, not deleted.":
+    "Eine Datei von Erevos ist beschädigt, daher erscheint dieser Teil leer und es wird nichts Neues darin aufbewahrt. Du kannst diesen Teil leer beginnen; die beschädigte Datei wird beiseitegelegt, nicht gelöscht.",
+  "Start it empty":
+    "Leer beginnen",
+  "Tap again to start it empty":
+    "Erneut tippen, um leer zu beginnen",
+  "Pieces given to friends":
+    "An Freunde gegebene Teile",
+  "You gave friends pieces of the backup password you have now. With a new password those pieces open none of the backups made from now on. Set it, then give new pieces under Give pieces to friends.":
+    "Du hast Freunden Teile des jetzigen Backup-Passworts gegeben. Mit einem neuen Passwort öffnen diese Teile keines der Backups, die ab jetzt erstellt werden. Lege es fest und gib dann unter „Teile an Freunde geben“ neue Teile aus.",
+  "Linked computers and browsers: on each, open Linked devices and tap Link again.":
+    "Verbundene Computer und Browser: Öffne auf jedem „Verbundene Geräte“ und tippe auf „Erneut verbinden“.",
+  "The backup itself is larger than {size} MB, which is more than comes back from a server. Make it into a folder instead, or keep fewer messages.":
+    "Das Backup selbst ist größer als {size} MB, mehr als von einem Server zurückkommt. Erstelle es stattdessen in einem Ordner oder behalte weniger Nachrichten.",
+  "The Collection you keep out of backups: its photos and files on this phone are deleted, and no backup holds them. Copy them elsewhere first.":
+    "Die Sammlung, die du aus den Backups heraushältst: Ihre Fotos und Dateien auf diesem Telefon werden gelöscht, und kein Backup enthält sie. Kopiere sie vorher woandershin.",
+  "A group you made yourself, if it moved on since the backup: its members no longer see what you write there. Make it again and add them.":
+    "Eine Gruppe, die du selbst erstellt hast, falls sie seit dem Backup weitergegangen ist: Ihre Mitglieder sehen nicht mehr, was du dort schreibst. Erstelle sie neu und füge sie hinzu.",
 };

@@ -63,4 +63,12 @@ export const releaseNotice: Record<string, string> = {
   "The accounts of the networks are not in place yet": "Die Konten der Netzwerke sind noch nicht an ihrem Platz",
   "Telegram, Signal, Session and Messenger came with the move, but could not be put in place: {error}. They wait here, and their chats open once they are.": "Telegram, Signal, Session und Messenger kamen mit dem Umzug, konnten aber nicht an ihren Platz gebracht werden: {error}. Sie warten hier, und ihre Chats öffnen sich, sobald sie es sind.",
   "The accounts of Telegram, Signal, Session and Messenger could not be brought: {error}. Nothing changed here: try again. Backups by hand brings everything else, but leaves those accounts in {edition}: if you use Session, write down its 13 recovery words there first.": "Die Konten von Telegram, Signal, Session und Messenger konnten nicht mitgebracht werden: {error}. Hier hat sich nichts geändert: Versuch es erneut. Backups von Hand bringen alles andere mit, lassen diese Konten aber in {edition}: Wenn du Session nutzt, schreib dir dort zuerst die 13 Wiederherstellungswörter auf.",
+  "Erevos cannot read its keys":
+    "Erevos kann seine Schlüssel nicht lesen",
+  "This phone no longer gives Erevos the keys it kept in the phone’s keystore, as can happen after a system update. It is nothing you did. Without them the chats still on this phone cannot be opened.":
+    "Dieses Telefon gibt Erevos die Schlüssel nicht mehr, die es im Schlüsselspeicher des Telefons aufbewahrte, wie es nach einem Systemupdate vorkommen kann. Du hast nichts falsch gemacht. Ohne sie lassen sich die Chats, die noch auf diesem Telefon sind, nicht öffnen.",
+  "If you have a backup, restore it: tap Go on, and choose to restore a backup in the setup. Your linked computers and your contacts are not affected.":
+    "Wenn du eine Sicherung hast, stelle sie wieder her: Tippe auf Weiter und wähle in der Einrichtung, eine Sicherung wiederherzustellen. Deine verbundenen Computer und deine Kontakte sind nicht betroffen.",
+  "Going on starts Erevos as new on this phone. What was here and is in no backup cannot be brought back.":
+    "Mit Weiter beginnt Erevos auf diesem Telefon wie neu. Was hier war und in keiner Sicherung ist, lässt sich nicht zurückholen.",
 };

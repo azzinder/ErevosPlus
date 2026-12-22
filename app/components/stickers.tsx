@@ -22,6 +22,7 @@ import { useColors } from '../theme/context';
 
 import { SwipeTabs } from './swipe-tabs';
 import { Button, Chip, font, Row, Text } from './ui';
+import { plainError } from '../lib/error-text';
 
 // The stickers: the built-in ones (lib/stickers.ts), drawn here from their shapes on a grid of 100
 // by 100 (lib/sticker-art.ts) scaled to the size asked, and those made from photos
@@ -451,7 +452,7 @@ export function StickerPicker({ onPick, mine, ownTab }: {
       setOwn((list) => [...list, made]);
       setNote('');
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     } finally {
       setMaking(false);
     }
@@ -467,7 +468,7 @@ export function StickerPicker({ onPick, mine, ownTab }: {
         onPress: () =>
           void removeOwnSticker(place, sticker.id).then(
             () => setOwn((list) => list.filter((s) => s.id !== sticker.id)),
-            (error) => setNote(error instanceof Error ? error.message : String(error)),
+            (error) => setNote(plainError(error)),
           ),
       },
     ]);
@@ -517,8 +518,8 @@ export function StickerPicker({ onPick, mine, ownTab }: {
             </View>
             <Text variant="caption" tone="muted">
               {place?.holder === 'space'
-                ? t('Stickers you make from photos stay in this space, sealed, and go end-to-end encrypted as photos do. Hold one to delete it.')
-                : t('Stickers you make here stay in these hidden chats only, sealed, and go end-to-end encrypted as photos do. Hold one to delete it.')}
+                ? t('Stickers you make from photos stay in this space, encrypted, and go end-to-end encrypted as photos do. Hold one to delete it.')
+                : t('Stickers you make here stay in these hidden chats only, encrypted, and go end-to-end encrypted as photos do. Hold one to delete it.')}
             </Text>
           </>
         )}

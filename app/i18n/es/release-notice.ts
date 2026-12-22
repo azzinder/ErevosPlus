@@ -63,4 +63,12 @@ export const releaseNotice: Record<string, string> = {
   "The accounts of the networks are not in place yet": "Las cuentas de las redes aún no están en su sitio",
   "Telegram, Signal, Session and Messenger came with the move, but could not be put in place: {error}. They wait here, and their chats open once they are.": "Telegram, Signal, Session y Messenger llegaron con la mudanza, pero no se pudieron poner en su sitio: {error}. Esperan aquí, y sus chats se abren en cuanto lo estén.",
   "The accounts of Telegram, Signal, Session and Messenger could not be brought: {error}. Nothing changed here: try again. Backups by hand brings everything else, but leaves those accounts in {edition}: if you use Session, write down its 13 recovery words there first.": "Las cuentas de Telegram, Signal, Session y Messenger no se pudieron traer: {error}. Aquí no cambió nada: inténtalo de nuevo. Las copias de seguridad a mano traen todo lo demás, pero dejan esas cuentas en {edition}: si usas Session, anota primero allí sus 13 palabras de recuperación.",
+  "Erevos cannot read its keys":
+    "Erevos no puede leer sus claves",
+  "This phone no longer gives Erevos the keys it kept in the phone’s keystore, as can happen after a system update. It is nothing you did. Without them the chats still on this phone cannot be opened.":
+    "Este teléfono ya no da a Erevos las claves que guardaba en el almacén de claves del teléfono, como puede pasar tras una actualización del sistema. No es nada que hayas hecho tú. Sin ellas, los chats que siguen en este teléfono no se pueden abrir.",
+  "If you have a backup, restore it: tap Go on, and choose to restore a backup in the setup. Your linked computers and your contacts are not affected.":
+    "Si tienes una copia de seguridad, restáurala: toca Continuar y elige restaurar una copia en la configuración. Tus ordenadores vinculados y tus contactos no se ven afectados.",
+  "Going on starts Erevos as new on this phone. What was here and is in no backup cannot be brought back.":
+    "Al continuar, Erevos empieza como nuevo en este teléfono. Lo que había aquí y no está en ninguna copia no se puede recuperar.",
 };

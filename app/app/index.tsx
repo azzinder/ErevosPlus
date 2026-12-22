@@ -131,7 +131,7 @@ import { EDITION, editionName, named, type Edition } from '../lib/edition';
 import { answerAsked, invitesToAsk, onInvitesToAsk } from '../lib/sms-relay';
 import { loadCurrentSpaceData } from '../lock/space-data';
 import { keepRelayLine, knownRelayLine, relayLineOf, type RelayLine } from '../lib/relay-line';
-import { BackupBanner } from '../components/backup-banner';
+import { BackupBanner, DamagedBanner } from '../components/backup-banner';
 import { GoesBanner } from '../components/goes-banner';
 import { VpnBanner } from '../components/vpn-banner';
 import { waysNow } from '../lib/ways';
@@ -140,6 +140,7 @@ import { radius, shape, space, withAlpha, type Colors } from '../theme/colors';
 import { useGlassPane } from '../components/glass-blur';
 import { useMotion, useStyles, useTheme } from '../theme/context';
 import Contacts from './contacts';
+import { plainError } from '../lib/error-text';
 
 // The home screen: the space's chats, newest first, as a messenger shows them, with a search over
 // names and last messages, and the messages found under them, the relay's state, and the rest of
@@ -617,7 +618,7 @@ function Home() {
       await writeNote({ text: text.slice(0, MAX_NOTE_TEXT), due });
       closeReminder();
     } catch (error) {
-      setReminderSaid(t('Not kept. {reason}', { reason: error instanceof Error ? error.message : String(error) }));
+      setReminderSaid(t('Not kept. {reason}', { reason: plainError(error) }));
     }
   }
   const closeMenu = () => setMenu(false);
@@ -1640,6 +1641,7 @@ function Home() {
       {/* What goes out now, once the server has been out of reach a while, and when it is back (#89). */}
       {erevosOn && relay === 'ready' ? <GoesBanner input={waysRead?.input ?? null} /> : null}
       {/* No backup for two weeks (#132): once, until Not now or a backup. Not on a linked device. */}
+      <DamagedBanner />
       {linkedRole() !== 'linked' ? <BackupBanner /> : null}
     </View>
   ) : null;

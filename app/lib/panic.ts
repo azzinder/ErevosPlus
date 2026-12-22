@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
+import { markStart } from '../lock/start-mark';
 import { Platform } from 'react-native';
 
 import { collectionNative } from '../modules/erevos-collection';
@@ -106,6 +107,16 @@ export function panicFolderChanged(folder: string): void {
  * computer or Sailfish OS, `backupsIn` is the automatic backups' folder when they go too.
  */
 export async function wipeNow(backupsIn = ''): Promise<void> {
+  // Not taken later for lost keys, should the wipe be cut short after the keys went (lock/start-mark.ts).
+  await markStart({ set: false, lock: false });
+  // The keys first: nothing on the phone opens from here, whatever the rest takes (Panic.kt keysGone).
+  if (CAN_PANIC_APP) {
+    try {
+      device?.panicKeys?.();
+    } catch {
+      // device.wipeNow below deletes them too.
+    }
+  }
   // The maps' key first, then their files: what stays of them on the phone never opens (lib/maps.ts).
   await wipeMaps().catch(() => undefined);
   // Where the phone is is no longer followed, and its notice goes.

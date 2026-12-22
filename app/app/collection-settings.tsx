@@ -31,6 +31,7 @@ import { useLock } from '../lock/context';
 import { currentSpace } from '../lock/keys';
 import { space } from '../theme/colors';
 import { useColors } from '../theme/context';
+import { plainError } from '../lib/error-text';
 
 // The Collection's settings (Settings → Data and devices → Collection, and from the Collection's
 // own menu, where a hidden place's own Collection, `hidden`, has them too), each the place's own
@@ -84,7 +85,7 @@ export default function CollectionSettingsScreen() {
       await setCameraOpensLocked(next, currentSpace().key);
     } catch (error) {
       setCameraOpen(!next);
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     }
   }
 
@@ -139,7 +140,7 @@ export default function CollectionSettingsScreen() {
       if (option === 'stopOnLock') stopOnLockChanged(next);
     } catch (error) {
       setOptions({ ...options, [option]: !next });
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     }
   }
 
@@ -152,7 +153,7 @@ export default function CollectionSettingsScreen() {
       await setCollectionBackup(place, next);
     } catch (error) {
       setBackup(!next);
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     }
   }
 
@@ -243,6 +244,9 @@ export default function CollectionSettingsScreen() {
             disabled={cameraOpen === null}
             onPress={() => void turnCamera()}
           />
+          <Text variant="caption" tone="muted">
+            {t('While this is on, someone who examines the phone closely can tell that photos wait, and which space was opened last. If you count on a second password to show another space, turn it off.')}
+          </Text>
         </Card>
       ) : null}
       <Card>
@@ -409,7 +413,7 @@ function ServerCard({ place, tor, torReady, onTor }: { place: CollectionPlace; t
     try {
       setChecked(await checkCollectionServer(place));
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     } finally {
       setBusy(false);
     }
@@ -437,7 +441,7 @@ function ServerCard({ place, tor, torReady, onTor }: { place: CollectionPlace; t
         setWorks(brought.failed === 0);
       }
     } catch (error) {
-      if (!(error instanceof FillStoppedError)) setNote(error instanceof Error ? error.message : String(error));
+      if (!(error instanceof FillStoppedError)) setNote(plainError(error));
     } finally {
       setBringing(null);
       setStopBringing(null);
@@ -473,7 +477,7 @@ function ServerCard({ place, tor, torReady, onTor }: { place: CollectionPlace; t
       await turnCollectionServer(place, next);
     } catch (error) {
       setServer(server);
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     }
   }
 
@@ -485,7 +489,7 @@ function ServerCard({ place, tor, torReady, onTor }: { place: CollectionPlace; t
       setNote(t('The connection works.'));
       setWorks(true);
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     } finally {
       setBusy(false);
     }
@@ -499,7 +503,7 @@ function ServerCard({ place, tor, torReady, onTor }: { place: CollectionPlace; t
       setForm(false);
       setSecret('');
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     } finally {
       setBusy(false);
     }
@@ -656,7 +660,7 @@ function ImmichCard({
       setImmich((await loadCollection(place)).immich ?? null);
     } catch (error) {
       setImmich(immich);
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     }
   }
 
@@ -668,7 +672,7 @@ function ImmichCard({
       setNote(t('The connection works.'));
       setWorks(true);
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     } finally {
       setBusy(false);
     }
@@ -686,7 +690,7 @@ function ImmichCard({
       setForm(null);
       setKey('');
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     } finally {
       setBusy(false);
     }
@@ -701,7 +705,7 @@ function ImmichCard({
       setImmich(null);
       setForm(null);
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     } finally {
       setBusy(false);
     }

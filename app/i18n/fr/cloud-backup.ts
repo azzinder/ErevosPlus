@@ -471,4 +471,30 @@ export const cloudBackup: Record<string, string> = {
   "Less than a minute left": "Moins d'une minute restante",
   "About {n} minute left": "Environ {n} minute restante",
   "About {n} minutes left": "Environ {n} minutes restantes",
+  "The server’s settings changed while the backup was going there. The next one goes with the new ones.":
+    "Les réglages du serveur ont changé pendant l’envoi de la sauvegarde. La prochaine partira avec les nouveaux.",
+  "Some of what Erevos keeps cannot be read, so no automatic backup is made now. The backups made before stay as they are.":
+    "Une partie de ce qu’Erevos conserve est illisible, aucune sauvegarde automatique n’est donc faite pour l’instant. Les sauvegardes faites avant restent telles quelles.",
+  "Some of what Erevos keeps cannot be read":
+    "Une partie de ce qu’Erevos conserve est illisible",
+  "A file of Erevos is damaged, so that part shows empty and nothing new is kept in it. Restore a backup: one tap opens Backups. Or start that part empty; the damaged file is set aside, not deleted.":
+    "Un fichier d’Erevos est endommagé, cette partie apparaît donc vide et rien de nouveau n’y est conservé. Restaure une sauvegarde : un appui ouvre Sauvegardes. Ou repars de zéro pour cette partie ; le fichier endommagé est mis de côté, pas supprimé.",
+  "A file of Erevos is damaged, so that part shows empty and nothing new is kept in it. You can start that part empty; the damaged file is set aside, not deleted.":
+    "Un fichier d’Erevos est endommagé, cette partie apparaît donc vide et rien de nouveau n’y est conservé. Tu peux repartir de zéro pour cette partie ; le fichier endommagé est mis de côté, pas supprimé.",
+  "Start it empty":
+    "Repartir de zéro",
+  "Tap again to start it empty":
+    "Appuie encore pour repartir de zéro",
+  "Pieces given to friends":
+    "Morceaux donnés à des amis",
+  "You gave friends pieces of the backup password you have now. With a new password those pieces open none of the backups made from now on. Set it, then give new pieces under Give pieces to friends.":
+    "Tu as donné à des amis des morceaux du mot de passe de sauvegarde actuel. Avec un nouveau mot de passe, ces morceaux n’ouvrent aucune des sauvegardes faites désormais. Définis-le, puis donne de nouveaux morceaux dans « Donner des morceaux à des amis ».",
+  "Linked computers and browsers: on each, open Linked devices and tap Link again.":
+    "Ordinateurs et navigateurs associés : sur chacun, ouvre Appareils associés et appuie sur Associer à nouveau.",
+  "The backup itself is larger than {size} MB, which is more than comes back from a server. Make it into a folder instead, or keep fewer messages.":
+    "La sauvegarde elle-même dépasse {size} Mo, plus que ce qui revient d’un serveur. Fais-la plutôt dans un dossier, ou garde moins de messages.",
+  "The Collection you keep out of backups: its photos and files on this phone are deleted, and no backup holds them. Copy them elsewhere first.":
+    "La Collection que tu gardes hors des sauvegardes : ses photos et fichiers sur ce téléphone sont supprimés, et aucune sauvegarde ne les contient. Copie-les d’abord ailleurs.",
+  "A group you made yourself, if it moved on since the backup: its members no longer see what you write there. Make it again and add them.":
+    "Un groupe que tu as créé, s’il a avancé depuis la sauvegarde : ses membres ne voient plus ce que tu y écris. Recrée-le et ajoute-les.",
 };

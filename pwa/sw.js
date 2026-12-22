@@ -29,6 +29,9 @@
 // differently. README.md says what that leaves.
 
 const KEY = '__EREVOS_PUBLIC_KEY__';
+// The spare release key's public half (pwa/release-key-spare.pub; empty where a build has none):
+// kept offline, for when the first key is lost or stolen. A release signed with either is taken.
+const SPARE = '__EREVOS_SPARE_KEY__';
 // Which web app this is (pwa/build.mjs --edition): 'erevos-web', the plain Erevos, or
 // 'erevosplus-web', Erevos+. A worker takes only releases of its own app, so a server can never
 // turn one into the other, even with a release signed with the same key.
@@ -113,11 +116,12 @@ async function sha256(bytes) {
   return hex(await crypto.subtle.digest('SHA-256', bytes));
 }
 
-let publicKey = null;
+let publicKeys = null;
 
-async function theKey() {
-  publicKey ??= crypto.subtle.importKey('raw', fromBase64(KEY), { name: 'Ed25519' }, false, ['verify']);
-  return publicKey;
+/** The keys a release may be signed with: the release key, and the spare where this build has one. */
+async function theKeys() {
+  publicKeys ??= Promise.all((SPARE.length === 44 ? [KEY, SPARE] : [KEY]).map((key) => crypto.subtle.importKey('raw', fromBase64(key), { name: 'Ed25519' }, false, ['verify'])));
+  return publicKeys;
 }
 
 /** The key's fingerprint, as README.md and the deploy script show it: SHA-256 of the raw key. */
@@ -176,6 +180,56 @@ function shapeOf(release) {
   return Boolean(release.files['/index.html'] && release.files[LOADER]);
 }
 
+// The newest release ever named here, kept apart from the state: that one is in Cache Storage,
+// which a browser short of room, or "clear cached files", empties while the app's own data (in
+// IndexedDB) stays. Without this a worker that lost its state took any signed release the server
+// gave it, an old one with faults fixed since too (12-21 AI-assisted security review). In a
+// database of its own, beside the app's: gone only when the site's data goes whole, and then
+// there is nothing left here for an old release to reach.
+const FLOOR_DB = 'erevos-release-floor';
+
+function floorStore(mode) {
+  return new Promise((resolve, reject) => {
+    const opening = indexedDB.open(FLOOR_DB, 1);
+    opening.onupgradeneeded = () => opening.result.createObjectStore('kept');
+    opening.onerror = () => reject(opening.error);
+    opening.onsuccess = () => resolve({ db: opening.result, store: opening.result.transaction('kept', mode).objectStore('kept') });
+  });
+}
+
+/** The version no release may be older than; null when none was kept, or it cannot be read. */
+async function floorGet() {
+  try {
+    const { db, store } = await floorStore('readonly');
+    const value = await new Promise((resolve, reject) => {
+      const asked = store.get('version');
+      asked.onerror = () => reject(asked.error);
+      asked.onsuccess = () => resolve(asked.result);
+    });
+    db.close();
+    return typeof value === 'number' || typeof value === 'string' ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+async function floorSet(version) {
+  try {
+    const before = await floorGet();
+    if (before !== null && before >= version) return;
+    const { db, store } = await floorStore('readwrite');
+    await new Promise((resolve, reject) => {
+      const put = store.put(version, 'version');
+      put.onerror = () => reject(put.error);
+      store.transaction.oncomplete = () => resolve();
+      store.transaction.onerror = () => reject(store.transaction.error);
+    });
+    db.close();
+  } catch {
+    // Not kept: the state in the cache still holds, while it is there.
+  }
+}
+
 /** The release the server offers now, once its signature is checked. Throws RefusedError if it is not signed with the key. */
 async function fetchRelease() {
   const [body, signature] = await Promise.all([
@@ -184,7 +238,8 @@ async function fetchRelease() {
   ]);
   let signed = false;
   try {
-    signed = await crypto.subtle.verify({ name: 'Ed25519' }, await theKey(), fromBase64(signature), body);
+    const raw = fromBase64(signature);
+    for (const key of await theKeys()) signed ||= await crypto.subtle.verify({ name: 'Ed25519' }, key, raw, body);
   } catch (error) {
     if (error instanceof DOMException && error.name === 'NotSupportedError') {
       throw new RefusedError('This browser cannot check Ed25519 signatures. Erevos needs iOS 17, Safari 17, Chrome 137, Firefox 129 or later.');
@@ -195,6 +250,8 @@ async function fetchRelease() {
   const release = JSON.parse(new TextDecoder().decode(body));
   if (release && typeof release.app === 'string' && release.app !== APP) throw new RefusedError(`The server offered a release of ${release.app}, not of this web app (${APP}).`);
   if (!shapeOf(release)) throw new RefusedError('The server offered a signed release this worker does not understand.');
+  const floor = await floorGet();
+  if (floor !== null && release.version < floor) throw new RefusedError(`The server offered release ${release.version}, older than ${floor}, used here before. An older release may have faults fixed since, so it is refused.`);
   return release;
 }
 
@@ -273,6 +330,7 @@ function nameRelease(now, release) {
   if (base && base.version >= release.version) return false;
   if (now.current) now.pending = release;
   else now.current = release;
+  void floorSet(release.version);
   return true;
 }
 

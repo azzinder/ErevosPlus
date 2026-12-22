@@ -63,4 +63,12 @@ export const releaseNotice: Record<string, string> = {
   "The accounts of the networks are not in place yet": "Gli account delle reti non sono ancora al loro posto",
   "Telegram, Signal, Session and Messenger came with the move, but could not be put in place: {error}. They wait here, and their chats open once they are.": "Telegram, Signal, Session e Messenger sono arrivati con il trasloco, ma non è stato possibile metterli al loro posto: {error}. Aspettano qui, e le loro chat si aprono appena lo sono.",
   "The accounts of Telegram, Signal, Session and Messenger could not be brought: {error}. Nothing changed here: try again. Backups by hand brings everything else, but leaves those accounts in {edition}: if you use Session, write down its 13 recovery words there first.": "Non è stato possibile portare gli account di Telegram, Signal, Session e Messenger: {error}. Qui non è cambiato nulla: riprova. I backup a mano portano tutto il resto, ma lasciano quegli account in {edition}: se usi Session, annota prima lì le sue 13 parole di recupero.",
+  "Erevos cannot read its keys":
+    "Erevos non riesce a leggere le sue chiavi",
+  "This phone no longer gives Erevos the keys it kept in the phone’s keystore, as can happen after a system update. It is nothing you did. Without them the chats still on this phone cannot be opened.":
+    "Questo telefono non dà più a Erevos le chiavi che teneva nell’archivio chiavi del telefono, come può succedere dopo un aggiornamento di sistema. Non è colpa tua. Senza di esse le chat ancora su questo telefono non si possono aprire.",
+  "If you have a backup, restore it: tap Go on, and choose to restore a backup in the setup. Your linked computers and your contacts are not affected.":
+    "Se hai un backup, ripristinalo: tocca Continua e scegli di ripristinare un backup nella configurazione. I tuoi computer collegati e i tuoi contatti non sono toccati.",
+  "Going on starts Erevos as new on this phone. What was here and is in no backup cannot be brought back.":
+    "Continuando, Erevos riparte come nuovo su questo telefono. Ciò che era qui e non è in nessun backup non si può recuperare.",
 };

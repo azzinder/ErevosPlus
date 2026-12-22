@@ -64,6 +64,10 @@ export type GroupMarks = {
   starred?: true;
   put?: string;
   unsent?: true;
+  /** On this phone only, of our own: since when it is being sent (ms). It is kept before it goes,
+   *  so the chat shows it at once and it is not lost should Erevos stop meanwhile, and the mark goes
+   *  once it went (lib/groups.ts sendNow; 12-21 AI-assisted security review). */
+  sending?: number;
   got?: Record<string, number>;
   read?: Record<string, number>;
   /** On this phone only: a photo to see once whose file it let go of (lib/see-once.ts), ours as it went, theirs once seen. */
@@ -203,6 +207,9 @@ export const MAX_LATER = 100;
 export const MAX_OUTBOX = 200;
 export const MAX_ORPHANS = 50;
 export const MAX_GIVEN = 50;
+/** The most of them one contact may hold: past it their asks are let go, and no one else's (12-21
+ *  AI-assisted security review: one contact could fill the list and no one could add this phone). */
+export const MAX_GIVEN_EACH = 8;
 /** The most members a group keeps asked for their contact link, and who asked for this phone's. */
 export const MAX_CONTACT_ASKS = 100;
 /** Most members kept as not to suggest as contacts in one group (Group.quiet). */
@@ -291,6 +298,7 @@ function checkedParts(v: Record<string, unknown>, mine: boolean): GroupParts & G
     ...(isTime(v.seenOnce) && v.seenOnce > 0 ? { seenOnce: v.seenOnce, ...(v.onceVoice === true ? { onceVoice: true as const } : {}) } : {}),
     ...(mine && isText(v.put) && isIdList(v.put) ? { put: v.put } : {}),
     ...(mine && v.unsent === true ? { unsent: true as const } : {}),
+    ...(mine && isTime(v.sending) && v.sending > 0 ? { sending: v.sending } : {}),
     ...(mine ? seenBy(v.got, v.read) : {}),
   };
 }

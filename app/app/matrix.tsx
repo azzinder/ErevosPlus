@@ -64,6 +64,7 @@ import { askReadAll, toRead } from '../lib/read-all';
 import { onTorReady } from '../lib/relay';
 import { radius, space } from '../theme/colors';
 import { useColors } from '../theme/context';
+import { plainError } from '../lib/error-text';
 
 // The space's Matrix account (lib/matrix-store.ts, docs/matrix.md), under Settings → Relay and
 // networks → Matrix: signing in, then its chats, invites first, a new chat with a Matrix ID or
@@ -129,7 +130,7 @@ export default function MatrixScreen() {
     try {
       await work();
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     } finally {
       setBusy(false);
     }
@@ -219,8 +220,8 @@ export default function MatrixScreen() {
           ) : null}
           <Text variant="caption" tone="faint">
             {where === 'place'
-              ? t('Erevos signs in as a new device named Erevos, and keeps the sign-in sealed in these hidden chats only.')
-              : t('Erevos signs in as a new device named Erevos, and keeps the sign-in sealed in this space only.')}
+              ? t('Erevos signs in as a new device named Erevos, and keeps the sign-in encrypted in these hidden chats only.')
+              : t('Erevos signs in as a new device named Erevos, and keeps the sign-in encrypted in this space only.')}
           </Text>
         </Card>
         <MatrixRegister />
@@ -561,7 +562,7 @@ function RecoveryCard({ state }: { state: MatrixState }) {
     let live = true;
     matrixRecoveryInfo()
       .then((found) => live && setInfo(found))
-      .catch((error: unknown) => live && setNote(error instanceof Error ? error.message : String(error)));
+      .catch((error: unknown) => live && setNote(plainError(error)));
     return () => {
       live = false;
     };
@@ -573,7 +574,7 @@ function RecoveryCard({ state }: { state: MatrixState }) {
     try {
       await work();
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     } finally {
       setBusy(false);
     }

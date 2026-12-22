@@ -470,4 +470,30 @@ export const cloudBackup: Record<string, string> = {
   "Less than a minute left": "Falta menos de um minuto",
   "About {n} minute left": "Falta cerca de {n} minuto",
   "About {n} minutes left": "Faltam cerca de {n} minutos",
+  "The server’s settings changed while the backup was going there. The next one goes with the new ones.":
+    "As definições do servidor mudaram enquanto a cópia seguia para lá. A próxima segue com as novas.",
+  "Some of what Erevos keeps cannot be read, so no automatic backup is made now. The backups made before stay as they are.":
+    "Parte do que o Erevos guarda não pode ser lida, por isso não é feita agora nenhuma cópia automática. As cópias feitas antes ficam como estão.",
+  "Some of what Erevos keeps cannot be read":
+    "Parte do que o Erevos guarda não pode ser lida",
+  "A file of Erevos is damaged, so that part shows empty and nothing new is kept in it. Restore a backup: one tap opens Backups. Or start that part empty; the damaged file is set aside, not deleted.":
+    "Um ficheiro do Erevos está danificado, por isso essa parte aparece vazia e nada de novo é guardado nela. Restaure uma cópia: um toque abre Cópias. Ou comece essa parte vazia; o ficheiro danificado é posto de lado, não apagado.",
+  "A file of Erevos is damaged, so that part shows empty and nothing new is kept in it. You can start that part empty; the damaged file is set aside, not deleted.":
+    "Um ficheiro do Erevos está danificado, por isso essa parte aparece vazia e nada de novo é guardado nela. Pode começar essa parte vazia; o ficheiro danificado é posto de lado, não apagado.",
+  "Start it empty":
+    "Começar vazia",
+  "Tap again to start it empty":
+    "Toque de novo para começar vazia",
+  "Pieces given to friends":
+    "Partes dadas a amigos",
+  "You gave friends pieces of the backup password you have now. With a new password those pieces open none of the backups made from now on. Set it, then give new pieces under Give pieces to friends.":
+    "Você deu a amigos partes da senha das cópias que tem agora. Com uma nova senha, essas partes não abrem nenhuma das cópias feitas a partir de agora. Defina-a e depois dê novas partes em «Dar partes a amigos».",
+  "Linked computers and browsers: on each, open Linked devices and tap Link again.":
+    "Computadores e navegadores ligados: em cada um, abra Dispositivos ligados e toque em Ligar de novo.",
+  "The backup itself is larger than {size} MB, which is more than comes back from a server. Make it into a folder instead, or keep fewer messages.":
+    "A própria cópia tem mais de {size} MB, mais do que volta de um servidor. Faça-a antes numa pasta, ou guarde menos mensagens.",
+  "The Collection you keep out of backups: its photos and files on this phone are deleted, and no backup holds them. Copy them elsewhere first.":
+    "A Coleção que mantém fora das cópias: as suas fotos e ficheiros neste telefone são apagados, e nenhuma cópia os tem. Copie-os primeiro para outro lado.",
+  "A group you made yourself, if it moved on since the backup: its members no longer see what you write there. Make it again and add them.":
+    "Um grupo criado por si, se avançou desde a cópia: os seus membros já não veem o que lá escreve. Crie-o de novo e adicione-os.",
 };

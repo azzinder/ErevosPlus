@@ -110,7 +110,7 @@ export const safetyIdeasText: Record<string, string> = {
   "Too long for paper with what this chat carries: at most {count} here. Nothing was sent.": "Zu lang für Papier mit dem, was dieser Chat mitträgt: hier höchstens {count}. Nichts wurde gesendet.",
   "{name} has not answered since this chat started again: a message on paper can go to them once they answer. Nothing was sent.": "{name} hat nicht geantwortet, seit dieser Chat neu begann: Eine Nachricht auf Papier kann erst gehen, wenn {name} antwortet. Nichts wurde gesendet.",
   "This chat has too much to say with its next message for words on paper now. Send a message the usual way first. Nothing was sent.": "Dieser Chat hat mit seiner nächsten Nachricht zu viel mitzuteilen, um jetzt Worte auf Papier zu passen. Sende zuerst eine Nachricht auf dem üblichen Weg. Nichts wurde gesendet.",
-  "A message on paper is made on the phone this device is linked to: from here it would go sealed for the phone, not for them. Nothing was sent.": "Eine Nachricht auf Papier entsteht auf dem Telefon, mit dem dieses Gerät verbunden ist: Von hier ginge sie für das Telefon verschlüsselt, nicht für die andere Person. Nichts wurde gesendet.",
+  "A message on paper is made on the phone this device is linked to: from here it would go encrypted for the phone, not for them. Nothing was sent.": "Eine Nachricht auf Papier entsteht auf dem Telefon, mit dem dieses Gerät verbunden ist: Von hier ginge sie für das Telefon verschlüsselt, nicht für die andere Person. Nichts wurde gesendet.",
   "Code {index} of {count}": "Code {index} von {count}",
   "In {count} smaller codes, which a cheap printer or a creased paper still reads: they are read in any order, from one photo of all of them or one after the other.": "In {count} kleineren Codes, die auch ein billiger Drucker oder ein zerknittertes Papier noch lesbar lässt: Sie werden in beliebiger Reihenfolge gelesen, von einem Foto aller oder einer nach dem anderen.",
   "In one code. For a cheap printer or a paper that may get creased, {count} smaller codes read more surely.": "In einem Code. Für einen billigen Drucker oder ein Papier, das zerknittern kann, lesen sich {count} kleinere Codes sicherer.",
@@ -149,4 +149,16 @@ export const safetyIdeasText: Record<string, string> = {
   "Empty unless you type it. When this phone takes a place on a server, by an invite, a sign-in or an open place, only these words go with it, and whoever runs the server sees them beside that place, to tell your phone from the others. Nothing else goes: not your name, not the phone's model. For this space only, from the next place it takes. Letters, digits, spaces and , . - are kept.": "Leer, solange du nichts eintippst. Wenn dieses Telefon einen Platz auf einem Server bekommt, durch eine Einladung, eine Anmeldung oder einen offenen Platz, gehen nur diese Worte mit, und wer den Server betreibt, sieht sie neben diesem Platz, um dein Telefon von den anderen zu unterscheiden. Sonst geht nichts: weder dein Name noch das Modell des Telefons. Nur für diesen Bereich, ab dem nächsten Platz, den er bekommt. Behalten werden Buchstaben, Ziffern, Leerzeichen und , . -",
   "For example: My Pixel": "Zum Beispiel: Mein Pixel",
   "Put in the phone's model": "Modell des Telefons eintragen",
+  "A network that watches can tell from those DNS questions that this phone has Erevos.":
+    "Ein Netz, das mitliest, erkennt an diesen DNS-Fragen, dass dieses Telefon Erevos hat.",
+  "Not answered yet: the first time neither your server nor Nostr can be reached, Erevos asks you on the home screen before it opens the road.":
+    "Noch nicht beantwortet: Wenn zum ersten Mal weder dein Server noch Nostr erreichbar ist, fragt Erevos dich auf dem Startbildschirm, bevor es die Route öffnet.",
+  "Nothing gets out. Open the DNS road?":
+    "Nichts kommt hinaus. Die DNS-Route öffnen?",
+  "Neither your server nor Nostr can be reached. Erevos can go inside DNS questions instead: slow, for messages. What you send stays end-to-end encrypted, but this network can see that this phone asks names of the Erevos zone, so that it has Erevos. Your answer is kept: you can change it in the VPN settings.":
+    "Weder dein Server noch Nostr ist erreichbar. Erevos kann stattdessen in DNS-Fragen reisen: langsam, für Nachrichten. Was du sendest, bleibt Ende-zu-Ende-verschlüsselt, aber dieses Netz kann sehen, dass dieses Telefon Namen der Erevos-Zone abfragt, also Erevos hat. Deine Antwort wird behalten: Du kannst sie in den VPN-Einstellungen ändern.",
+  "Open it":
+    "Öffnen",
+  "No, wait":
+    "Nein, warten",
 };

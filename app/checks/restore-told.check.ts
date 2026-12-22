@@ -25,14 +25,17 @@ test('the plain Erevos: its chats start anew by themselves, and nothing of anoth
     'Every space, with its contacts, chats, photos, files and hidden chats, as they were when the backup was made.',
     'Your settings, such as the language and the notices.',
   ]);
-  assert.equal(told.again.length, 3);
+  assert.equal(told.again.length, 5);
   assert.match(told.again[0], /^Chats that went on after the backup start a new encrypted conversation by themselves\./);
-  assert.match(told.again[2], /^Automatic backups, on another phone/);
+  // Linked devices link again, said since the 12-21 review.
+  assert.match(told.again[2], /^Linked computers and browsers/);
+  assert.match(told.again[3], /^A group you made yourself/);
+  assert.match(told.again[4], /^Automatic backups, on another phone/);
   assert.deepEqual(told.gone, ['What was written or received after the backup was made.']);
   assert.doesNotMatch(JSON.stringify(told), /Matrix|XMPP|Nostr/);
   // Erevos Lite says the same; where automatic backups cannot be, their folder is not spoken of.
   assert.deepEqual(restoreTold({ ...plain, modules: LITE_MODULES }), told);
-  assert.equal(restoreTold({ ...plain, auto: false, modules: LITE_MODULES }).again.length, 2);
+  assert.equal(restoreTold({ ...plain, auto: false, modules: LITE_MODULES }).again.length, 4);
 });
 
 test('each other network that is on says what it does, and only then', async () => {
@@ -96,5 +99,5 @@ test('the restore asks with the lists, from the modules the edition has and what
   assert.match(screen, /modules: editionModules\(\)\.filter\(\(m\) => !\(m === "telegram" \|\| m === "signal" \|\| m === "session" \|\| m === "messenger"\) \|\| modulesHere\(\)\.includes\(m\)\),\s*sms: sms \? \(putSms \? "put" : "left"\) : null,\s*calls: calls \? \(putCalls \? "put" : "left"\) : null,\s*partsLeft: without,\s*auto: CAN_AUTO_BACKUP,/);
   // Between what the backup says of itself and the last warning, in the one question.
   assert.match(screen, /t\("Replace everything"\),\s*`\$\{held \? `\$\{held\}\\n\\n` : ""\}\$\{told\}\\n\\n\$\{t\(/);
-  assert.ok(screen.indexOf('const told = restoreText(') < screen.indexOf('const release = await holdReceiver();'));
+  assert.ok(screen.indexOf('const told = restoreText(') < screen.indexOf('const releaseReceiver = await holdReceiver();'));
 });

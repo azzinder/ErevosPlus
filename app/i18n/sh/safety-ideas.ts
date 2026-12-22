@@ -110,7 +110,7 @@ export const safetyIdeasText: Record<string, string> = {
   "Too long for paper with what this chat carries: at most {count} here. Nothing was sent.": "Predugo za papir s onim što ovaj razgovor nosi: ovdje najviše {count}. Ništa nije poslano.",
   "{name} has not answered since this chat started again: a message on paper can go to them once they answer. Nothing was sent.": "{name} nije odgovorio otkako je ovaj razgovor ponovno počeo: poruka na papiru može otići čim odgovori. Ništa nije poslano.",
   "This chat has too much to say with its next message for words on paper now. Send a message the usual way first. Nothing was sent.": "Ovaj razgovor ima previše za reći sa svojom sljedećom porukom da bi sada stale riječi na papiru. Prvo pošalji poruku na uobičajen način. Ništa nije poslano.",
-  "A message on paper is made on the phone this device is linked to: from here it would go sealed for the phone, not for them. Nothing was sent.": "Poruka na papiru pravi se na telefonu s kojim je ovaj uređaj povezan: odavde bi išla šifrirana za telefon, ne za tu osobu. Ništa nije poslano.",
+  "A message on paper is made on the phone this device is linked to: from here it would go encrypted for the phone, not for them. Nothing was sent.": "Poruka na papiru pravi se na telefonu s kojim je ovaj uređaj povezan: odavde bi išla šifrirana za telefon, ne za tu osobu. Ništa nije poslano.",
   "Code {index} of {count}": "Kod {index} od {count}",
   "In {count} smaller codes, which a cheap printer or a creased paper still reads: they are read in any order, from one photo of all of them or one after the other.": "U {count} manja koda, koje i jeftin štampač ili zgužvan papir još čitaju: čitaju se bilo kojim redom, s jedne fotografije svih ili jedan za drugim.",
   "In one code. For a cheap printer or a paper that may get creased, {count} smaller codes read more surely.": "U jednom kodu. Za jeftin štampač ili papir koji se može zgužvati, {count} manja koda čitaju se sigurnije.",
@@ -149,4 +149,16 @@ export const safetyIdeasText: Record<string, string> = {
   "Empty unless you type it. When this phone takes a place on a server, by an invite, a sign-in or an open place, only these words go with it, and whoever runs the server sees them beside that place, to tell your phone from the others. Nothing else goes: not your name, not the phone's model. For this space only, from the next place it takes. Letters, digits, spaces and , . - are kept.": "Prazno dok ga ne upišeš. Kad ovaj telefon dobije mjesto na serveru, pozivnicom, prijavom ili otvorenim mjestom, idu samo ove riječi, i onaj tko vodi server vidi ih pored tog mjesta, da razlikuje tvoj telefon od ostalih. Ništa drugo ne ide: ni tvoje ime, ni model telefona. Samo za ovaj prostor, od sljedećeg mjesta koje dobije. Ostaju slova, cifre, razmaci i , . -",
   "For example: My Pixel": "Na primjer: Moj Pixel",
   "Put in the phone's model": "Upiši model telefona",
+  "A network that watches can tell from those DNS questions that this phone has Erevos.":
+    "Mreža koja posmatra može iz tih DNS pitanja da zaključi da ovaj telefon ima Erevos.",
+  "Not answered yet: the first time neither your server nor Nostr can be reached, Erevos asks you on the home screen before it opens the road.":
+    "Još bez odgovora: prvi put kad se ne može doći ni do tvog servera ni do Nostra, Erevos te pita na početnom ekranu pre nego što otvori put.",
+  "Nothing gets out. Open the DNS road?":
+    "Ništa ne izlazi. Otvoriti DNS put?",
+  "Neither your server nor Nostr can be reached. Erevos can go inside DNS questions instead: slow, for messages. What you send stays end-to-end encrypted, but this network can see that this phone asks names of the Erevos zone, so that it has Erevos. Your answer is kept: you can change it in the VPN settings.":
+    "Ne može se doći ni do tvog servera ni do Nostra. Erevos može da ide unutar DNS pitanja: sporo, za poruke. Ono što šalješ ostaje šifrovano s kraja na kraj, ali ova mreža može da vidi da ovaj telefon pita imena Erevos zone, dakle da ima Erevos. Tvoj odgovor se čuva: možeš ga promeniti u VPN podešavanjima.",
+  "Open it":
+    "Otvori",
+  "No, wait":
+    "Ne, čekaj",
 };
