@@ -18,7 +18,7 @@ import { setCore } from '../lib/core';
 import { setThroughTor } from '../lib/relay';
 import { BLOCKED_AFTER_MS } from '../lib/road-auto';
 import { reachAnew, serverLooked } from '../lib/road-reach';
-import { applyVpn, NO_VPN, roadOpen, roadWeigh } from '../lib/vpn';
+import { applyVpn, NO_VPN, roadOpen, roadWeigh, setRoadAuto } from '../lib/vpn';
 import { setVpnNow, vpnNow } from '../lib/vpn-now';
 import { setCurrentSpace } from '../lock/keys';
 
@@ -48,6 +48,8 @@ test('the road that opened by itself: the door before it, and calls unasked only
     setCurrentSpace(0, new Uint8Array(32));
     setThroughTor('off');
     reachAnew();
+    // The road opens by itself only once the person said it may.
+    await setRoadAuto(true);
     const now = Date.now();
     serverLooked(false, now - BLOCKED_AFTER_MS - 1000);
     serverLooked(false, now - 1000);
