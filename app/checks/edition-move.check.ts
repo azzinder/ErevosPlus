@@ -187,7 +187,7 @@ test('a move taken is told to the edition moved from at the next start, should i
   // moves out before Android's installer shows, so no engine runs on while it does (Δ1).
   const updates = readFileSync('app/updates.tsx', 'utf8');
   const mv = updates.slice(updates.indexOf('async function move('), updates.indexOf('async function fromNearby'));
-  assert.ok(mv.indexOf('install(release, true)') < mv.indexOf('prepareMove(') && mv.indexOf('prepareMove(') < mv.indexOf('announceMovedOut()'));
+  assert.ok(mv.indexOf('install(release, true)') > 0 && mv.indexOf('install(release, true)') < mv.indexOf('prepareMove(') && mv.indexOf('prepareMove(') < mv.indexOf('announceMovedOut()'));
   assert.ok(mv.indexOf('announceMovedOut()') < mv.indexOf('await install(release);'));
   assert.match(readFileSync('lib/install-update.ts', 'utf8'), /if \(onlyDownload\) return;\n  await startActivityAsync/);
   const deviceKt = readFileSync('modules/erevos-device/android/src/main/java/expo/modules/erevosdevice/ErevosDeviceModule.kt', 'utf8');

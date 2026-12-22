@@ -363,7 +363,7 @@ test('a very long run of names, dots and dashes is read in one go, with no patte
   assert.deepEqual(urls(`(${'ab-cd.'.repeat(30)}gr) and «t.me/x»`), [`https://${'ab-cd.'.repeat(30)}gr`, 'https://t.me/x']);
 });
 
-test('each run of words with no space keeps the words and links around it , as Erevos main checks it', () => {
+test('each run of words with no space keeps the words and links around it', () => {
   assert.deepEqual(splitLinks('a https://a.org/x,\tb\n(www.b.org) c.example.com/p?q=1.  '), [
     { text: 'a ' },
     { text: 'https://a.org/x', url: 'https://a.org/x' },
