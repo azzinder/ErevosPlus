@@ -105,4 +105,8 @@ export const lastSeen: Record<string, string> = {
     "Seu celular descobre isso sozinho, pelas marcas de que as mensagens chegaram, que vêm de qualquer forma. Nada de novo é enviado, nem ao contato nem ao servidor. Só aparece enquanto vocês dois estão com “Visto por último” ativado.",
   "Their phone":
     "O celular do contato",
+  "Delivery check code":
+    "Código de verificação de entrega",
+  "If your messages reach the server but come late, give this code to whoever runs the server: they see how this chat’s messages wait there and when their phone last asked, even if they hide when they were last seen, never what you wrote. They will know the code came from you.":
+    "Se suas mensagens chegam ao servidor mas demoram a chegar, passe este código para quem administra o servidor: ele vê como as mensagens desta conversa esperam lá e quando o celular do contato perguntou pela última vez, mesmo que o contato esconda quando esteve online, nunca o que você escreveu. Ele saberá que o código veio de você.",
 };

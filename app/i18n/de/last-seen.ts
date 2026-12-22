@@ -105,4 +105,8 @@ export const lastSeen: Record<string, string> = {
     "Dein Telefon ermittelt das selbst, aus den Markierungen, dass Nachrichten angekommen sind, die ohnehin kommen. Es wird nichts Neues gesendet, weder an deinen Kontakt noch an den Server. Es wird nur angezeigt, solange ihr beide „Zuletzt online“ eingeschaltet habt.",
   "Their phone":
     "Das Telefon deines Kontakts",
+  "Delivery check code":
+    "Prüfcode für die Zustellung",
+  "If your messages reach the server but come late, give this code to whoever runs the server: they see how this chat’s messages wait there and when their phone last asked, even if they hide when they were last seen, never what you wrote. They will know the code came from you.":
+    "Wenn deine Nachrichten den Server erreichen, aber spät ankommen, gib diesen Code an die Person, die den Server betreibt: Sie sieht, wie die Nachrichten dieses Chats dort warten und wann das Telefon deines Kontakts zuletzt nachgefragt hat, auch wenn dein Kontakt verbirgt, wann er zuletzt online war, nie, was du geschrieben hast. Sie weiß, dass der Code von dir kommt.",
 };

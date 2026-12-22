@@ -5,10 +5,17 @@
 import type { Door } from '../lock/doors';
 import { currentSpace } from '../lock/keys';
 import { doorOf } from './closed-notices';
-import { onContactQueuesChanged } from './contact-queues';
+import { loadE2EData } from '../lock/e2e-data';
+import { ALWAYS, mutedNow, onChatNotifyChanged } from '../lock/chat-notify';
+import { loadMessageNotices, loadQuietHours, onBackgroundChoices } from './background-choices';
+import { loadBatteryMode, onBatteryMode } from './battery-mode';
+import { contactQueuesAt, onContactQueuesChanged } from './contact-queues';
+import type { QuietHours } from './quiet-hours';
+import { onVpnNow, vpnOn } from './vpn-now';
 import { onLangChange, plural, t } from './i18n';
 import { onSpaceMoved } from './queue-move';
-import { onRelayKey, provenRelayKey, relayHome } from './relay';
+import { onChatTor, onRelayKey, onTorWay, provenRelayKey, readsThroughTor, relayHome } from './relay';
+import { callAudio } from '../modules/erevos-call';
 import { SHELL, shellFetch } from './shell';
 import { editionName } from './edition';
 
@@ -21,6 +28,15 @@ import { editionName } from './edition';
 // it), and the words in the app's language. No key of the space, no token, no name. As they change
 // it gives them again; as the space closes it takes them back. Here, as the app's own requests do,
 // the helper goes straight, without Tor, whatever the space's Tor way.
+
+//
+// On Android the same list goes to the watcher (modules/erevos-call WatchService), a small service in
+// a process of its own that waits only once Android closed Erevos, as it closes the app's own process
+// long before that one: then it asks what came, and says only how many messages, or that a call
+// rings. Never while the app's own VPN is on, nor for a space that goes through Tor, as it goes
+// straight; never for hidden chats, which no door names; nothing with the message notice off; never a
+// muted chat's queues; silent in the quiet hours; awake only in the battery modes that keep the
+// phone awake; and with no words, as it has its own (Notices.kt).
 
 // The most contacts' queues given, and how many to one request (crates/erevos-relay MAX_ANY).
 const MOST_CONTACTS = 1024;
@@ -61,9 +77,34 @@ export function watchListOf(door: Door, keyOf: (url: string) => Uint8Array | nul
   return JSON.stringify({ words, waits });
 }
 
-/** Gives the helper the open space's queues, and again as they change, until the function it returns is called. Only on Sailfish OS. */
+/**
+ * What the Android watcher is given for the queues `door` names: as watchListOf, with no words;
+ * nothing for a space that goes through Tor, and no queue of a chat that goes only through Tor
+ * (`throughTor`, lib/tor-chats.ts), as the watcher goes straight.
+ */
+export function androidWatchListOf(
+  door: Door,
+  keyOf: (url: string) => Uint8Array | null,
+  throughTor: (recipient: string) => boolean = readsThroughTor,
+  choices: AndroidChoices = { muted: new Set(), quiet: null, awake: true },
+): string | null {
+  if (door.tor !== 'off') return null;
+  const contacts = door.contacts && { url: door.contacts.url, queues: door.contacts.queues.filter((q) => !throughTor(q.r) && !choices.muted.has(q.r)) };
+  const list = watchListOf({ ...door, contacts }, keyOf);
+  if (!list) return null;
+  const { waits } = JSON.parse(list) as { waits: unknown[] };
+  return JSON.stringify({ waits, awake: choices.awake, ...(choices.quiet ? { quiet: choices.quiet } : {}) });
+}
+
+/** What the owner chose that the Android watcher keeps to: the muted chats' queues (left out), the quiet hours (its notice silent then), and whether it may keep the phone awake. */
+export type AndroidChoices = { muted: Set<string>; quiet: QuietHours | null; awake: boolean };
+
+// Whether this build has the Android watcher.
+const androidWatch = (): boolean => SHELL === null && typeof callAudio?.watchGive === 'function';
+
+/** Gives the helper the open space's queues, and again as they change, until the function it returns is called. On Sailfish OS, and to the watcher on Android. */
 export function startShellWatch(): () => void {
-  if (SHELL !== 'sailfish') return () => undefined;
+  if (SHELL !== 'sailfish' && !androidWatch()) return () => undefined;
   let open: { space: number; key: Uint8Array };
   try {
     open = currentSpace();
@@ -73,11 +114,43 @@ export function startShellWatch(): () => void {
   let stopped = false;
   // One at a time, in order: the last given is what the helper has.
   let giving = Promise.resolve();
-  const send = (init: RequestInit) => shellFetch('/__watch', init).then(() => undefined, () => undefined);
+  const toWatcher = (list: string | null) => {
+    try {
+      callAudio!.watchGive!(list);
+    } catch {
+      // Refused: nothing waits once Android closes Erevos, as before the watcher.
+    }
+  };
+  const send = (init: RequestInit) =>
+    androidWatch() ? Promise.resolve(toWatcher(init.method === 'PUT' ? (init.body as string) : null)) : shellFetch('/__watch', init).then(() => undefined, () => undefined);
+  // A chat muted for a while: given again as its mute ends.
+  let unmute: ReturnType<typeof setTimeout> | null = null;
+  const listOf = async () => {
+    if (!androidWatch()) return watchList(open.space, open.key);
+    // The app's own VPN runs in the app alone: the watcher would go around it.
+    if (vpnOn() || !(await loadMessageNotices())) return null;
+    const [door, chats, quiet, mode] = await Promise.all([
+      doorOf(open.space, open.key, MOST_CONTACTS),
+      loadE2EData('space', open.space, open.key).catch(() => null),
+      loadQuietHours().catch(() => null),
+      loadBatteryMode().catch(() => 'normal' as const),
+    ]);
+    if (!door) return null;
+    const now = Date.now();
+    const muted = (chats?.contacts ?? []).filter((c) => c.mine && mutedNow(c.notify, now));
+    const ends = muted.map((c) => c.notify!.until!).filter((until) => until < ALWAYS);
+    if (unmute) clearTimeout(unmute);
+    unmute = ends.length > 0 ? setTimeout(give, Math.min(Math.min(...ends) - now + 1000, 2 ** 31 - 1)) : null;
+    const queues = contactQueuesAt(
+      muted.map((c) => ({ identity: c.identity, mine: c.mine! })),
+      door.contacts?.url ?? '',
+    );
+    return androidWatchListOf(door, provenRelayKey, readsThroughTor, { muted: new Set(queues.map((q) => q.r)), quiet, awake: mode === 'normal' || mode === 'nearby' });
+  };
   const give = () => {
     giving = giving.then(async () => {
       if (stopped) return;
-      const list = await watchList(open.space, open.key).catch(() => null);
+      const list = await listOf().catch(() => null);
       if (stopped) return;
       await send(list ? { method: 'PUT', body: list } : { method: 'DELETE' });
     });
@@ -87,11 +160,17 @@ export function startShellWatch(): () => void {
     onSpaceMoved(async () => give()),
     onContactQueuesChanged(give),
     onLangChange(give),
+    // The space or a chat now goes through Tor, or no longer: the watcher, which goes straight, waits on it no more, or again.
+    onTorWay(give),
+    onChatTor(give),
+    // What the watcher keeps to changed: the VPN, the background choices, the battery mode, a chat's mute.
+    ...(androidWatch() ? [onVpnNow(give), onBackgroundChoices(give), onBatteryMode(() => give()), onChatNotifyChanged(give)] : []),
     // A relay proved its key: from now on the helper goes to it only in a channel.
     onRelayKey(() => give()),
   ];
   return () => {
     stopped = true;
+    if (unmute) clearTimeout(unmute);
     offs.forEach((off) => off());
     giving = giving.then(() => send({ method: 'DELETE' }));
   };

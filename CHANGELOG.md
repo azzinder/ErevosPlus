@@ -8,6 +8,27 @@ Until then releases were numbered `0.1.<run of the release workflow>`, so some n
 and 0.1.15 never came out.
 4.0.0-rc.6 is the first release with a macOS build. After 4.0.0-rc.10 comes 6.0.0-rc.1, and after 7.0.2 comes 7.2.0-beta.1 (7.1 and 7.3 are Erevos+). After 7.2.0-rc.2 comes 3.0.0-beta.1: since then the second number says the edition (3.0.x Erevos, 3.1.x Erevos+, 3.2.x Erevos Lite), and What's new in the app starts again there. **Not audited.**
 
+## Unreleased
+
+### For you
+
+- **Delivery check code** in a chat's details, under **Their phone**: if your messages reach the server but come
+  late, give it to whoever runs the server, who then sees how that one chat's messages wait there and when the
+  contact's phone last asked, even if they hide when they were last seen, never what you wrote; they know the
+  code came from you.
+- **Told of messages after Android closes Erevos** (Android): a small watcher of its own, which Android leaves
+  running long after it closes the app, asks the open space's server whether messages came and says only how many,
+  or that a call rings; the messages still come when you open Erevos. Should the phone close the watcher too, or
+  all of Erevos as it is swiped away, it starts again by itself within seconds, or at most 15 minutes. Not for a
+  space or chat that goes through Tor, nor for hidden chats, nor while Erevos's own VPN is on or the messages
+  notice is off; muted chats stay quiet, and so does the notice in the quiet hours. It keeps the phone awake only
+  in the battery modes that do, and says nothing twice should it start again.
+
+### Under the hood
+
+- The server's panel says how quickly phones take what comes to them, and whether late messages are the
+  server's fault or a phone's, totals only; and with a chat's check code, what the server knows of that one queue.
+
 ## 3.1.0 (2026-12-19)
 
 The first stable release of Erevos+: Erevos 3.0.0 with every network, after thirteen release candidates.
