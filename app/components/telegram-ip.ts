@@ -5,7 +5,7 @@
 import { accountThroughTor } from '../lib/account-tor';
 import { t } from '../lib/i18n';
 import type { NetworkWhere } from '../lib/network-place';
-import { telegramSetChatTor, telegramTorNow } from '../lib/telegram-store';
+import { telegramNow, telegramSeals, telegramSetChatTor, telegramTorNow } from '../lib/telegram-store';
 
 import { hiddenKeep, ipGate } from './ip-warning';
 
@@ -17,11 +17,21 @@ import { hiddenKeep, ipGate } from './ip-warning';
 
 const keepOf = (where: NetworkWhere) => (where === 'space' ? {} : { keep: hiddenKeep() });
 
+/** Whether Telegram can read the words written in a chat: in any but a secret one, or one whose words ErevosGram encrypts. */
+async function telegramReads(chatId: number, where: NetworkWhere): Promise<boolean> {
+  if (telegramNow(where).state?.chats[chatId]?.type === 'secret') return false;
+  try {
+    return !(await telegramSeals()).get(chatId)?.sealed;
+  } catch {
+    return true;
+  }
+}
+
 /** Before sending in a chat while the account does not go through Tor: «Through Tor» for this chat, which puts the whole account through Tor, is the way not to show the address. */
-export function telegramSendGate(chatId: number, where: NetworkWhere): Promise<boolean> {
-  if (accountThroughTor(telegramTorNow(where))) return Promise.resolve(true);
+export async function telegramSendGate(chatId: number, where: NetworkWhere): Promise<boolean> {
+  if (accountThroughTor(telegramTorNow(where))) return true;
   return ipGate(
-    { network: 'Telegram', act: 'send', of: `telegram:${chatId}`, own: true, ...keepOf(where) },
+    { network: 'Telegram', act: 'send', of: `telegram:${chatId}`, own: true, reads: await telegramReads(chatId, where), ...keepOf(where) },
     { label: t('Account through Tor'), run: () => telegramSetChatTor(chatId, true, where) },
   );
 }

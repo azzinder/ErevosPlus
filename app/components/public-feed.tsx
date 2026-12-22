@@ -555,7 +555,7 @@ function lastsLabel(seconds: number): string {
  */
 async function mayPost(): Promise<boolean> {
   if (nostrChatsThroughTor(nostrDmTor())) return true;
-  return ipGate({ network: 'Nostr', act: 'send', of: 'public posts' }, canNostrTor() ? { label: t('Always through Tor'), run: () => nostrDmSetAccountTor('always') } : undefined);
+  return ipGate({ network: 'Nostr', act: 'post', of: 'public posts' }, canNostrTor() ? { label: t('Always through Tor'), run: () => nostrDmSetAccountTor('always') } : undefined);
 }
 
 /** The sheet of how photos and link cards are fetched (SpaceData.publicImages, publicCards). */

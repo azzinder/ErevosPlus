@@ -6,7 +6,7 @@ import { accountThroughTor } from '../lib/account-tor';
 import { confirm } from '../lib/alert';
 import { t } from '../lib/i18n';
 import { SERVICE_NAMES, type MsgService } from '../lib/messenger';
-import { msgChatTor, msgSetChatTor, msgTorNow } from '../lib/messenger-store';
+import { messengerNow, msgChatTor, msgSetChatTor, msgTorNow } from '../lib/messenger-store';
 
 import { ipGate } from './ip-warning';
 
@@ -29,6 +29,9 @@ export async function msgTorOn(service: MsgService, key: string): Promise<void> 
   await msgSetChatTor(service, key, true);
 }
 
+/** Whether the service can read what is written in the chat `key`: only Messenger, and there in any chat without its encryption. */
+const serviceReads = (service: MsgService, key: string) => service === 'messenger' && messengerNow(service).threads[key]?.encrypted !== true;
+
 /**
  * Before what the chat `key` sends goes without Tor: said once, with the account through Tor (the
  * chat's «Through Tor») as the way not to show the address. True to go on.
@@ -36,5 +39,5 @@ export async function msgTorOn(service: MsgService, key: string): Promise<void> 
 export function msgSendGate(service: MsgService, key: string): Promise<boolean> {
   return accountThroughTor(msgTorNow(service), true)
     ? Promise.resolve(true)
-    : ipGate({ network: SERVICE_NAMES[service], act: 'send', of: `${service}:${key}`, own: true }, { label: t('Account through Tor'), run: () => msgTorOn(service, key) });
+    : ipGate({ network: SERVICE_NAMES[service], act: 'send', of: `${service}:${key}`, own: true, reads: serviceReads(service, key) }, { label: t('Account through Tor'), run: () => msgTorOn(service, key) });
 }

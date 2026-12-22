@@ -205,5 +205,5 @@ test('Erevos+ adds its networks to the view, gated as their chats, and their cha
   assert.ok(joins > 0 && joins < home.indexOf('if (inCase.length) all = mergeRows(all, inCase);'));
   // The same warning as in the chat itself.
   assert.match(read('components/msg-chat.tsx'), /const sendGate = \(\) => msgSendGate\(service, key\);/);
-  assert.match(read('components/msg-ip.ts'), /ipGate\(\{ network: SERVICE_NAMES\[service\], act: 'send', of: `\$\{service\}:\$\{key\}`, own: true \}, \{ label: t\('Account through Tor'\), run: \(\) => msgTorOn\(service, key\) \}\)/);
+  assert.match(read('components/msg-ip.ts'), /ipGate\(\{ network: SERVICE_NAMES\[service\], act: 'send', of: `\$\{service\}:\$\{key\}`, own: true, reads: serviceReads\(service, key\) \}, \{ label: t\('Account through Tor'\), run: \(\) => msgTorOn\(service, key\) \}\)/);
 });

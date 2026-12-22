@@ -401,11 +401,16 @@ function XmppChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
 
   // Before sending in the chat `to` while the account does not go through Tor now: its server sees
   // this phone's internet address then (lib/ip-warning.ts), said once a chat. The way not to:
-  // «Through Tor» for that chat, where Erevos has Tor.
+  // «Through Tor» for that chat, where Erevos has Tor. A chat written without OMEMO, or a channel, its
+  // server can read, and that is said.
+  const readHere = (to: string) => {
+    const other = state?.chats[to];
+    return !!other && plainIn(other);
+  };
   const sendGate = (to: string) =>
     !state || accountThroughTor(xmppTorWay(state), true)
       ? Promise.resolve(true)
-      : ipGate({ network: 'XMPP', act: 'send', of: `xmpp:${to}`, own: true, ...ipKeep }, canXmppTor() ? { label: t('Account through Tor'), run: () => throughTorNow(to) } : undefined);
+      : ipGate({ network: 'XMPP', act: 'send', of: `xmpp:${to}`, own: true, reads: readHere(to), ...ipKeep }, canXmppTor() ? { label: t('Account through Tor'), run: () => throughTorNow(to) } : undefined);
   // Turns «Through Tor» on for the chat `to`, then waits, a minute at most, for the account to be
   // connected again, now through Tor, so what was being sent goes that way.
   async function throughTorNow(to: string) {

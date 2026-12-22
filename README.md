@@ -70,7 +70,8 @@ the move, the other brings it in at its first start ([Moving between them](docs/
 | **Nostr** | Chats with people who use other Nostr apps. |
 | **One place** | All of them in one chat list, behind Erevos's lock, in its first space. **One chat per person**: someone's chats on every network and SMS join into one row and one view, and you choose the network your words go by. |
 
-Each network is a module you turn on or off in **Settings → Modules**. What you sign in to stays on the phone.
+Each network is a module you turn on or off in **Settings → Modules**. What you sign in to stays on the
+phone, except that a space's Matrix, XMPP and Nostr accounts also go to each device you link to it.
 
 ## Who it is for
 

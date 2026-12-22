@@ -19,14 +19,14 @@ import { IP_SEEN_MOST, loadCurrentSpaceData, loadHiddenData, updateCurrentSpaceD
 
 /**
  * What is about to happen that may show this phone's internet address: something sent in a chat
- * (`send`), a call (`call`), a file fetched from a server someone else chose (`file`), a web page
+ * (`send`), or posted for everyone (`post`, Erevos+'s Public on Nostr), a call (`call`), a file fetched from a server someone else chose (`file`), a web page
  * opened (`link`) or fetched for its preview (`preview`), a group or room joined through a server
  * (`join`), a place taken on a contact's relay from their invite (`relay`), or a radio station (`station`) or TV channel (`channel`) of the Collection played
  * straight, without its Play through Tor, or two phones paired by a code meeting on public Nostr
  * relays (`pair`), or the messages of a phone beside this one brought from a relay this phone does not
  * use itself (`bridge`, lib/nearby.ts; the network is that relay's address).
  */
-export type IpAct = 'send' | 'call' | 'file' | 'link' | 'preview' | 'join' | 'relay' | 'station' | 'channel' | 'pair' | 'bridge';
+export type IpAct = 'send' | 'post' | 'call' | 'file' | 'link' | 'preview' | 'join' | 'relay' | 'station' | 'channel' | 'pair' | 'bridge';
 
 /**
  * Where a warning that was said is kept: in the open space's data when none is given; in a hidden
@@ -81,6 +81,8 @@ export function ipWarningText(warning: IpWarning): { title: string; message: str
       if (warning.own && warning.reads) return { title, message: t("On {network}, what you send here can go without Tor. Your {network} server then sees this phone's internet address (IP address). It can also read what you write in this chat, as it is not end-to-end encrypted.", { network }) };
       if (warning.own) return { title, message: t("On {network}, what you send here can go without Tor. Your {network} server then sees this phone's internet address (IP address), though not what you wrote.", { network }) };
       return { title, message: t("On {network}, what you send here can go without Tor. The servers that carry it, yours and your contact's, can then see this phone's internet address (IP address), though not what you wrote.", { network }) };
+    case 'post':
+      return { title, message: t("On {network}, what you post can go without Tor. The servers that carry it then see this phone's internet address (IP address). What you post is public: they and anyone else can read it.", { network }) };
     case 'call':
       return { title, message: t("Calls never go through Tor. The call server that carries the sound and picture, yours or your contact's, sees this phone's internet address (IP address), though not what is said.") };
     case 'file':

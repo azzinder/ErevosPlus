@@ -380,9 +380,10 @@ function MatrixChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
   // makes the whole account go only through Tor.
   // A hidden place's account keeps its warnings with its hidden chats, never in the space's data.
   const ipKeep = () => (where !== 'space' ? { keep: hiddenKeep() } : {});
-  const sendGate = async (): Promise<boolean> => {
-    if (!roomId || !state || accountThroughTor(matrixWayOf(state), true)) return true;
-    return ipGate({ network: 'Matrix', act: 'send', of: `matrix:${roomId}`, own: true, ...ipKeep() }, { label: t('Through Tor'), run: () => matrixSetRoomTor(roomId, true) });
+  // `to`: the room it goes to, another for a copy; one without encryption its server can read, and that is said.
+  const sendGate = async (to = roomId): Promise<boolean> => {
+    if (!roomId || !to || !state || accountThroughTor(matrixWayOf(state), true)) return true;
+    return ipGate({ network: 'Matrix', act: 'send', of: `matrix:${to}`, own: true, reads: !state.rooms[to]?.encrypted, ...ipKeep() }, { label: t('Through Tor'), run: () => matrixSetRoomTor(roomId, true) });
   };
   // "+" opens its panel under the field: the keyboard goes first, or the panel would open behind
   // it, and the thread is read at its end, so the panel comes into view as it is laid out.
@@ -1071,7 +1072,7 @@ function MatrixChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
                   setForwarding(null);
                   // One after another, in the thread's order.
                   void (async () => {
-                    if (!(await sendGate())) return false;
+                    if (!(await sendGate(other.id))) return false;
                     for (const id of ids) await matrixForward(roomId, id, other.id);
                     return true;
                   })().then((went) => went && setNote(t('Forwarded to {name}.', { name: other.name })), fail);

@@ -25,6 +25,10 @@ Erevos 3.0.1 with every network, and the fixes of its security review in what on
 - **A Telegram chat locked with a PIN** asks for it on its threads and details too. Under ErevosGram's encryption a
   search looks only in what this device has opened and asks Telegram nothing, and a chat whose safety number was
   not checked says when their keys change.
+- **The warning about your internet address says who can read a chat**: in a Telegram, Messenger, Matrix or XMPP
+  chat that is not end-to-end encrypted it says that the network's server can read what you write, where it said
+  that it could not; and before a post in Nostr's Public, that anyone can read it. Linking a device says that the
+  space's Matrix, XMPP and Nostr accounts go to it too.
 - The first screens say that Erevos's own chats are encrypted, and that the other networks have their own rules.
 
 ### Under the hood

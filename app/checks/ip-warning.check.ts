@@ -9,6 +9,7 @@
 /// <reference types="node" />
 
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { randomBytes } from '../lib/crypto';
@@ -25,7 +26,7 @@ test('a warning is kept by its network, what happens and what of; its words name
   assert.notEqual(ipKey({ network: 'Erevos', act: 'send', of: 'abc' }), ipKey({ network: 'Matrix', act: 'send', of: 'abc' }));
   assert.ok(ipKey({ network: 'Erevos', act: 'send', of: 'x'.repeat(500) }).length <= 200);
   assert.equal(IP_GUIDE, '#ip');
-  const acts: IpAct[] = ['send', 'call', 'file', 'link', 'preview', 'join'];
+  const acts: IpAct[] = ['send', 'post', 'call', 'file', 'link', 'preview', 'join'];
   const messages = acts.map((act) => ipWarningText({ network: 'Matrix', act, of: '' }));
   assert.equal(new Set(messages.map((m) => m.message)).size, acts.length, 'each act says its own');
   for (const { title, message } of messages) {
@@ -48,6 +49,28 @@ test('a warning is kept by its network, what happens and what of; its words name
   assert.notEqual(ipKey(readable), ipKey({ ...readable, reads: undefined }));
   // Cancel is no failure: nothing to say of it.
   assert.equal(new IpStop().message, '');
+});
+
+test('Erevos+: each network says that its server can read a chat, where it can, and that a post is public', () => {
+  const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
+  // Telegram: any chat but a secret one, or one whose words ErevosGram encrypts; not known, it is said.
+  const telegram = read('components/telegram-ip.ts');
+  assert.match(telegram, /\?\.type === 'secret'\) return false;/);
+  assert.match(telegram, /return !\(await telegramSeals\(\)\)\.get\(chatId\)\?\.sealed;\n  \} catch \{\n    return true;/);
+  assert.match(telegram, /own: true, reads: await telegramReads\(chatId, where\)/);
+  // Messenger without its encryption; Signal and Session never.
+  assert.match(read('components/msg-ip.ts'), /serviceReads = [^\n]+ => service === 'messenger' && [^\n]+\?\.encrypted !== true;/);
+  // Matrix without encryption, of the room it goes to, a copy's too; XMPP without OMEMO, or a channel.
+  const matrix = read('app/matrix-chat.tsx');
+  assert.match(matrix, /own: true, reads: !state\.rooms\[to\]\?\.encrypted/);
+  assert.match(matrix, /await sendGate\(other\.id\)\)\) return false;\n\s+for \(const id of ids\) await matrixForward\(roomId, id, other\.id\)/);
+  assert.match(read('app/xmpp-chat.tsx'), /return !!other && plainIn\(other\);[\s\S]{0,400}own: true, reads: readHere\(to\)/);
+  // What is posted for everyone is never said to be hidden from the servers.
+  assert.match(read('components/public-feed.tsx'), /network: 'Nostr', act: 'post'/);
+  const post = ipWarningText({ network: 'Nostr', act: 'post', of: '' }).message;
+  assert.match(post, /is public/);
+  assert.doesNotMatch(post, /though not/);
+  assert.notEqual(ipKey({ network: 'Nostr', act: 'post', of: 'public posts' }), ipKey({ network: 'Nostr', act: 'send', of: 'a' }));
 });
 
 test('a warning is said once in a space: kept as said once gone on from, the latest ones kept, each space its own', async () => {
