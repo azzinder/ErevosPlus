@@ -3,6 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import type { SealBody, SealChat, SealData } from '../lib/telegram-seal';
+import type { StoreKey } from '../lib/store-key';
 
 import { checkedChatNotify, type ChatNotify } from './chat-notify';
 import { checkedChatPin, type ChatPin } from './chat-pin';
@@ -196,7 +197,7 @@ function keptOf(slot: string, data: TelegramData): Kept {
 }
 
 /** The space's Telegram, or a hidden place's own (`holder`). */
-export async function loadTelegram(space: number, key: Uint8Array, holder: Holder = 'space'): Promise<TelegramData> {
+export async function loadTelegram(space: number, key: StoreKey, holder: Holder = 'space'): Promise<TelegramData> {
   const data = await store.load(holder, space, key);
   // As it was written, so the next save writes them in the same order.
   orders.set(`${holder}/${space}`, readOrders.get(data) ?? []);
@@ -204,6 +205,6 @@ export async function loadTelegram(space: number, key: Uint8Array, holder: Holde
 }
 
 /** Keeps the space's Telegram, or a hidden place's. */
-export function saveTelegram(space: number, key: Uint8Array, data: TelegramData, holder: Holder = 'space'): Promise<void> {
+export function saveTelegram(space: number, key: StoreKey, data: TelegramData, holder: Holder = 'space'): Promise<void> {
   return store.save(holder, space, key, keptOf(`${holder}/${space}`, data) as TelegramData);
 }

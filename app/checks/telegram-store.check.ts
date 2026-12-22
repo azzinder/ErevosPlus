@@ -15,6 +15,7 @@ import { test } from 'node:test';
 
 import { setCore, type Core } from '../lib/core';
 import { randomBytes } from '../lib/crypto';
+import { newKey, type StoreKey } from '../lib/store-key';
 import { chatList } from '../lib/telegram';
 import { isWire, SEALED } from '../lib/telegram-seal';
 import {
@@ -190,7 +191,7 @@ test('a space that never signed in starts no TDLib; signing in starts it and is 
   files.clear();
   const fake = fakeTdlib();
   setTelegramNative(fake.native);
-  const key = randomBytes(32);
+  const key = newKey(randomBytes);
   setCurrentSpace(3, key);
   try {
     runTelegram();
@@ -225,10 +226,10 @@ test('two spaces talk through Telegram with ErevosGram encryption', { skip: !cor
   files.clear();
   const fake = fakeTdlib();
   setTelegramNative(fake.native);
-  const keyA = randomBytes(32);
-  const keyB = randomBytes(32);
+  const keyA = newKey(randomBytes);
+  const keyB = newKey(randomBytes);
   // One store runs one open space: switch between the two as the two phones would each run theirs.
-  const as = async (key: Uint8Array, space: number, job: () => Promise<void>) => {
+  const as = async (key: StoreKey, space: number, job: () => Promise<void>) => {
     setCurrentSpace(space, key);
     runTelegram();
     await settle();
@@ -306,7 +307,7 @@ test('a Telegram call rings in the space, is answered, and its sound starts, pas
     callStop: async () => void sound.push('stop'),
   } as TelegramNativeLike;
   setTelegramNative(native);
-  const key = randomBytes(32);
+  const key = newKey(randomBytes);
   setCurrentSpace(4, key);
   try {
     assert.equal(telegramCanCall(), true);
@@ -343,7 +344,7 @@ test("Telegram's ads in channels: off unless turned on, kept with the space, nev
   files.clear();
   const fake = fakeTdlib();
   setTelegramNative(fake.native);
-  const key = randomBytes(32);
+  const key = newKey(randomBytes);
   setCurrentSpace(5, key);
   try {
     runTelegram();
@@ -367,7 +368,7 @@ test('Telegram folders chosen for home: kept with the space, and only their chat
   files.clear();
   const fake = fakeTdlib();
   setTelegramNative(fake.native);
-  const key = randomBytes(32);
+  const key = newKey(randomBytes);
   setCurrentSpace(6, key);
   try {
     runTelegram();
@@ -408,7 +409,7 @@ test('mark all as read, admins, adding members, quizzes: as TDLib takes them', a
   files.clear();
   const fake = fakeTdlib();
   setTelegramNative(fake.native);
-  const key = randomBytes(32);
+  const key = newKey(randomBytes);
   setCurrentSpace(7, key);
   try {
     runTelegram();

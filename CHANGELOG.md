@@ -27,6 +27,15 @@ and 0.1.15 never came out.
   release was built in, the APK's own hash, signature, app, version and build (`pwa/apk.mjs`), and, for a list signed
   again, that nothing signed before changed.
 - Every check of a release takes the spare release key as the apps do, and says aloud when it was the spare.
+- **The keys of your spaces stay in the core** (Android): the key that encrypts what a space, or its hidden chats,
+  keep on the phone is now made, kept and used only in Erevos's Rust core while the space is open, and wiped there
+  a few minutes after it closes. The files stay as they are, and nothing needs doing. A space without a password,
+  or opened with a fingerprint, still has its key pass through the app for a moment as it opens (docs/vault.md).
+- The same in Erevos+ for what the app itself keeps about its networks: what is set for Telegram, with the keys and the
+  opened messages of its ErevosGram encryption; each chat's notifications, and Tor, for Signal, Messenger and Session;
+  and what is kept of them for backups. All else of Telegram, Signal, Messenger and Session, their chats and messages,
+  lies in their engines' own databases and files, which this does not change. The key of Telegram's database is made in
+  the core from the space's and handed to TDLib: the same key as before, so nobody is signed out.
 - **On a computer, no dictionary from Google**: on Linux and Windows, the spell checker built into the desktop app
   fetched one the first time Erevos started, which told Google the computer's address, though nothing of yours. It
   is off; macOS has its own.

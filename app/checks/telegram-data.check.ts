@@ -10,6 +10,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { randomBytes, toHex } from '../lib/crypto';
+import { newKey } from '../lib/store-key';
 import type { SealBody } from '../lib/telegram-seal';
 import { FILE, loadTelegram, saveTelegram, type TelegramData } from '../lock/telegram-data';
 import { PAGE_PREFIX, sealedFile } from '../lock/sealed-file';
@@ -21,7 +22,7 @@ const pages = () => new Map([...blobs.entries()].filter(([name]) => name.startsW
 test('opened messages come back in their chats, and one more writes the first page and the last only', async () => {
   files.clear();
   blobs.clear();
-  const key = randomBytes(32);
+  const key = newKey(randomBytes);
   const data: TelegramData = { account: true, seal: { account: 'acc', seen: ['s1'], chats: { '100': { state: 'ACTIVE', conv: 'c'.repeat(400), msgs: {} }, '-200': { state: 'ACTIVE', conv: 'd'.repeat(400), msgs: {} } } } };
   const text = (n: number): SealBody => ({ t: 'text', s: `μήνυμα ${n} ${'x'.repeat(150)}` });
   for (let n = 0; n < 600; n++) data.seal.chats[n % 2 ? '100' : '-200'].msgs![key64()] = text(n);
@@ -50,7 +51,7 @@ test('opened messages come back in their chats, and one more writes the first pa
 test('a value kept before, with the messages inside their chats, is read as it is', async () => {
   files.clear();
   blobs.clear();
-  const key = randomBytes(32);
+  const key = newKey(randomBytes);
   const k = key64();
   const old = { account: true, seal: { seen: [], chats: { '7': { state: 'ACTIVE', msgs: { [k]: { t: 'hello' } } } } } };
   const plain = sealedFile<unknown>({ name: FILE, empty: null, checked: (v) => v, block: 16 * 1024 });

@@ -2,11 +2,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
-import { hkdf } from '@noble/hashes/hkdf.js';
-import { sha256 } from '@noble/hashes/sha2.js';
-
 import { toHex, utf8Encode } from './crypto';
 import { t } from './i18n';
+import { keyHkdf, type StoreKey } from './store-key';
 import { entitiesOf, marksOf } from './telegram-marks';
 
 // Telegram in the ErevosGram build (modules/erevos-telegram, docs/erevosgram.md): what TDLib says,
@@ -15,10 +13,13 @@ import { entitiesOf, marksOf } from './telegram-marks';
 // is on screen and what the lists need, in memory, and is built again from TDLib's updates each
 // time the space opens. Self-contained, so the checks run it under plain Node.
 
-/** A space's slot (its folder's name on the phone) and the key of its TDLib database, both from the space's key. */
-export function telegramKeys(spaceKey: Uint8Array): { slot: string; dbKey: Uint8Array } {
-  const slot = toHex(hkdf(sha256, spaceKey, undefined, utf8Encode('erevos telegram slot'), 16));
-  const dbKey = hkdf(sha256, spaceKey, undefined, utf8Encode('erevos telegram database'), 32);
+/**
+ * A space's slot (its folder's name on the phone) and the key of its TDLib database, both from the
+ * space's key, made where that key is kept (lib/store-key.ts). TDLib takes its own as bytes.
+ */
+export function telegramKeys(spaceKey: StoreKey): { slot: string; dbKey: Uint8Array } {
+  const slot = toHex(keyHkdf(spaceKey, utf8Encode('erevos telegram slot')).subarray(0, 16));
+  const dbKey = keyHkdf(spaceKey, utf8Encode('erevos telegram database'));
   return { slot, dbKey };
 }
 

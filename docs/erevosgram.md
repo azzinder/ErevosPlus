@@ -24,7 +24,8 @@ those builds contain no TDLib, no NTgCalls and no Telegram API keys.
   - TDLib's folder is `noBackupFilesDir/telegram/<slot>`. The slot is hex derived from the space's
     key, so the folder name does not say which space it belongs to.
   - TDLib encrypts its database with a key derived from the space's key. That key is never kept on
-    the phone.
+    the phone. On Android it and the slot are made in the Erevos core, where the space's key is kept
+    (docs/vault.md); TDLib is handed its own key and holds it while it runs.
   - A space that never signs in starts no TDLib and leaves no folder (`lib/telegram-store.ts`).
 - **ErevosGram encryption in Telegram chats** (`lib/telegram-seal.ts`), word for word the same as
   the ErevosGram app's.

@@ -89,6 +89,7 @@ import { ensureTor } from './tor';
 import { accountTorOf, type AccountTor } from './account-tor';
 import { onTorWay } from './relay';
 import { WakeEarly } from './wake-early';
+import type { StoreKey } from './store-key';
 
 // The open space's XMPP account as the screens use it (app/xmpp.tsx, app/xmpp-chat.tsx): loaded
 // from its sealed value (lock/xmpp-data.ts), connected to its server while the space is open, and
@@ -105,7 +106,7 @@ type Live = {
   /** The space's account, or a hidden place's. */
   holder: Holder;
   space: number;
-  key: Uint8Array;
+  key: StoreKey;
   state: XmppState | null;
   loaded: boolean;
   /** What went wrong last, for the screen. */
@@ -388,7 +389,7 @@ export function xmppTryAgain(): void {
 /** Loads the open space's account, once, and connects it while the space stays open. */
 export function runXmpp(): void {
   if (!canXmpp()) return;
-  let space: { space: number; key: Uint8Array };
+  let space: { space: number; key: StoreKey };
   try {
     space = currentSpace();
   } catch {
@@ -430,7 +431,7 @@ function end(it: Live): void {
   it.connection?.close();
 }
 
-function start(holder: Holder, space: number, key: Uint8Array, pocket?: number): Live {
+function start(holder: Holder, space: number, key: StoreKey, pocket?: number): Live {
   // A hidden place's muted chats tell of nothing (lib/network-notices.ts).
   const heard = hearing(pocket === undefined ? undefined : { space, pocket }, (where) => checkedChatNotify(it.state?.chats[where.slice('xmpp:'.length)]?.notify));
   const it: Live = { holder, space, key, state: null, loaded: false, problem: '', stopped: false, running: false, connection: null, queue: Promise.resolve(), saving: null, heard, fresh: false, pushChecked: false };

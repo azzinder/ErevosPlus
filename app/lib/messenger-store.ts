@@ -29,6 +29,7 @@ import type { ChatNotify } from '../lock/chat-notify';
 import { addNetwork, hearing } from './network-notices';
 import { sessionCallTexts } from './session-calls';
 import { readSignalCall, type SignalCall } from './signal-calls';
+import type { StoreKey } from './store-key';
 
 let native: MessengerNative | null = null;
 let opened: Promise<void> | null = null;
@@ -57,7 +58,7 @@ type TorService = 'messenger' | 'signal' | 'session';
 const NO_TOR: Record<TorService, AccountTor> = { messenger: 'never', signal: 'never', session: 'never' };
 let torChoice: Record<TorService, AccountTor> = { ...NO_TOR };
 let torChats: Record<TorService, string[]> = { messenger: [], signal: [], session: [] };
-let ownKey: Uint8Array | null = null;
+let ownKey: StoreKey | null = null;
 // How Messenger is used: Erevos's engine, or its case (the official page in a closed web view).
 let messengerWay: MessengerWay = 'engine';
 // The Signal chats where someone's safety number changed, until taken in (lib/signal-device.ts).
@@ -675,7 +676,7 @@ let restoring = false;
  * added to what Signal's engine keeps, on its own, and Messenger's sign-in signs its engine in before
  * it starts (putMessenger). Once, for that restore.
  */
-async function restoredSession(key: Uint8Array): Promise<void> {
+async function restoredSession(key: StoreKey): Promise<void> {
   if (restoring || !native) return;
   restoring = true;
   try {

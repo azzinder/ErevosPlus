@@ -14,6 +14,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { randomBytes } from '../lib/crypto';
+import { newKey } from '../lib/store-key';
 import { wordsToSend } from '../lib/link-clean';
 import { messengerNow, setMessengerNative, startMessenger, stopMessenger } from '../lib/messenger-store';
 import { personTimeline, viewKeys, type PersonWay } from '../lib/person-thread';
@@ -53,7 +54,7 @@ test('a Signal chat in the one view: its messages, its latest asked once and nev
   const fake = fakeEngines('signal');
   setMessengerNative(fake.native as never);
   files.clear();
-  setCurrentSpace(0, randomBytes(32));
+  setCurrentSpace(0, newKey(randomBytes));
   try {
     await startMessenger(['signal']);
     await settle();

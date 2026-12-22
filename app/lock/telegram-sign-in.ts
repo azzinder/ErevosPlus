@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
+import type { StoreKey } from '../lib/store-key';
+
 import { sealedFile, type Holder } from './sealed-file';
 
 // A space's Telegram sign-in for backups (lib/telegram-store.ts keepTelegramForBackup): TDLib's
@@ -31,11 +33,11 @@ export function checkedTelegramSignIn(value: unknown): TelegramSignIn {
 const store = sealedFile<TelegramSignIn>({ name: FILE, empty: { signIn: '', at: 0 }, checked: checkedTelegramSignIn, block: BLOCK });
 
 /** The sign-in kept for backups of the space's Telegram, or a hidden place's (`holder`). */
-export function loadTelegramSignIn(space: number, key: Uint8Array, holder: Holder = 'space'): Promise<TelegramSignIn> {
+export function loadTelegramSignIn(space: number, key: StoreKey, holder: Holder = 'space'): Promise<TelegramSignIn> {
   return store.load(holder, space, key);
 }
 
-export function saveTelegramSignIn(space: number, key: Uint8Array, data: TelegramSignIn, holder: Holder = 'space'): Promise<void> {
+export function saveTelegramSignIn(space: number, key: StoreKey, data: TelegramSignIn, holder: Holder = 'space'): Promise<void> {
   return store.save(holder, space, key, data);
 }
 

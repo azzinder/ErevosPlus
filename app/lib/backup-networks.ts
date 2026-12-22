@@ -9,6 +9,7 @@ import { lastRestore } from '../lock/restored';
 import { checkedMessengerSignIn, checkedSignalHistory } from './backup-networks-data';
 import { msgCall, msgEnginesHere } from './messenger-store';
 import { secureGet, secureSet } from './secure';
+import type { StoreKey } from './store-key';
 import { keepTelegramForBackup, telegramRestored } from './telegram-store';
 
 // Erevos+'s other networks in backups (#67): Session's account, as its engine keeps it (seed,
@@ -86,7 +87,7 @@ export async function keepNetworksForBackup(now = Date.now()): Promise<NetworksK
 /** Session's account, Signal's history and Messenger's sign-in, as they are now, where the first space is open. */
 async function keepFirstSpace(now: number): Promise<NetworksKept> {
   if (!msgEnginesHere()) return { kind: 'none' };
-  let open: { space: number; key: Uint8Array } | null = null;
+  let open: { space: number; key: StoreKey } | null = null;
   try {
     open = currentSpace();
   } catch {

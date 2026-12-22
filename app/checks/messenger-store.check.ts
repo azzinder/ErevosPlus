@@ -11,6 +11,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { randomBytes } from '../lib/crypto';
+import { newKey } from '../lib/store-key';
 import { asksSignInAgain, messengerNow, msgUnreadOf, setMessengerNative, startMessenger, stopMessenger } from '../lib/messenger-store';
 import { setCurrentSpace } from '../lock/keys';
 import { files } from './files-memory';
@@ -46,7 +47,7 @@ test("after a fresh start, the chats the engine sends again with their last mess
   setMessengerNative(fake.native as never);
   // Messenger is the phone's: it runs with its first space, whose key opens its own settings.
   files.clear();
-  setCurrentSpace(0, randomBytes(32));
+  setCurrentSpace(0, newKey(randomBytes));
   try {
     await startMessenger(['messenger']);
     await settle();

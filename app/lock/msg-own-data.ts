@@ -4,6 +4,7 @@
 
 import type { AccountTor } from '../lib/account-tor';
 import { checkedKeyChanges, type KeyChange } from '../lib/signal-device';
+import type { StoreKey } from '../lib/store-key';
 import { checkedChatNotify, type ChatNotify } from './chat-notify';
 import { sealedFile } from './sealed-file';
 
@@ -64,10 +65,10 @@ export function checkedMsgOwnData(value: unknown): MsgOwnData {
 const store = sealedFile({ name: FILE, empty: { notify: {}, signalTor: 'never', signalTorChats: [], messengerTor: 'never', messengerTorChats: [], sessionTor: 'never', sessionTorChats: [], messengerWay: 'engine', signalNew: {} } as MsgOwnData, checked: checkedMsgOwnData, block: BLOCK });
 
 /** What the first space keeps for Messenger, Signal and Session, as its key opens it. */
-export async function loadMsgOwn(key: Uint8Array): Promise<MsgOwnData> {
+export async function loadMsgOwn(key: StoreKey): Promise<MsgOwnData> {
   return store.load('space', 0, key);
 }
 
-export async function saveMsgOwn(key: Uint8Array, data: MsgOwnData): Promise<void> {
+export async function saveMsgOwn(key: StoreKey, data: MsgOwnData): Promise<void> {
   await store.save('space', 0, key, data);
 }

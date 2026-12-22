@@ -25,6 +25,7 @@ import { entitiesOf } from './telegram-marks';
 import { TelegramCalls, type CallsNativeLike, type TgCall } from './telegram-calls';
 import { HeldError, isWire, TelegramSeal, type SealInfo, type Shown } from './telegram-seal';
 import { onVpnNow } from './vpn-now';
+import { copyKey, type StoreKey } from './store-key';
 
 // The open space's Telegram as the screens use it (the ErevosGram build: app/telegram.tsx,
 // app/telegram-chat.tsx, docs/erevosgram.md): TDLib runs for the space while it is open, once the
@@ -56,7 +57,7 @@ export type TelegramNativeLike = {
 type Live = {
   holder: Holder;
   space: number;
-  key: Uint8Array;
+  key: StoreKey;
   slot: string;
   dbKey: Uint8Array;
   data: TelegramData | null;
@@ -259,7 +260,7 @@ function unsilenced(it: Live): (where: string) => boolean {
   };
 }
 
-function start(holder: Holder, space: number, key: Uint8Array, pocket?: number): Live {
+function start(holder: Holder, space: number, key: StoreKey, pocket?: number): Live {
   const { slot, dbKey } = telegramKeys(key);
   const it = {} as Live;
   const seal = new TelegramSeal(
@@ -285,7 +286,7 @@ function start(holder: Holder, space: number, key: Uint8Array, pocket?: number):
   const calls = new TelegramCalls((body) => request(it, body), callSound, told, Date.now, (around) => (callsNone() || (callsAroundVpn() && !around) ? callsOffNote() : null));
   // A hidden place's tell only of its place, with no name (hearing).
   const heard = hearing(pocket === undefined ? undefined : { space, pocket }, (where) => chatNotify(it, where));
-  Object.assign(it, { holder, space, key: key.slice(), slot, dbKey, data: null, state: newTgState(), seal, calls, pocket, heard, hushUntil: 0, startedAt: Date.now(), lastHeard: null, fresh: new Map(), shown: new Map(), loaded: false, running: false, stopped: false, problem: '', saving: Promise.resolve() });
+  Object.assign(it, { holder, space, key: copyKey(key), slot, dbKey, data: null, state: newTgState(), seal, calls, pocket, heard, hushUntil: 0, startedAt: Date.now(), lastHeard: null, fresh: new Map(), shown: new Map(), loaded: false, running: false, stopped: false, problem: '', saving: Promise.resolve() });
   seal.onChange(told);
   loadTelegram(space, key, holder)
     .then(async (data) => {
@@ -463,7 +464,7 @@ async function request(it: Live, body: Record<string, unknown>): Promise<Record<
 /** Runs the open space's Telegram while it stays open, once it has an account. */
 export function runTelegram(): void {
   if (!native) return;
-  let space: { space: number; key: Uint8Array };
+  let space: { space: number; key: StoreKey };
   try {
     space = currentSpace();
   } catch {
@@ -1551,7 +1552,7 @@ export function telegramKeptChats(): number[] {
 
 // Changes the Telegram value of the hidden place in `pocket`, open with `key`: through its account
 // while that runs, as it writes the whole value, or else as it is kept.
-async function changePlace(space: number, place: { pocket: number; key: Uint8Array }, change: (data: TelegramData) => void): Promise<void> {
+async function changePlace(space: number, place: PlaceKey, change: (data: TelegramData) => void): Promise<void> {
   const running = places.running(space, place.pocket, place.key);
   if (running?.data) {
     change(running.data);

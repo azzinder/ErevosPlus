@@ -7,6 +7,7 @@
 // Run with: npm run check
 /// <reference types="node" />
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { addHistory, applyUpdate, freshCounts, freshLeft, freshMessage, heardUnread, readLocally, chatList, setLater, nameOf, newTgState, phoneRequest, readMessage, readPoll, tdError, telegramKeys, textRequest } from '../lib/telegram';
@@ -23,7 +24,6 @@ import { contactContent, locationContent } from '../lib/telegram-shares';
 import { cardOf } from '../lib/card-share';
 import { EMPTY_FIELDS } from '../lib/contacts';
 import { panelOrder, TILE_COLORS } from '../lib/composer-quick';
-import { readFileSync } from 'node:fs';
 import { personRows } from '../lib/person-thread';
 
 const text = (id: number, chatId: number, words: string, outgoing = false) => ({
@@ -45,6 +45,15 @@ test('a space has its own slot and database key, the same each time', () => {
   assert.deepEqual(telegramKeys(new Uint8Array(32).fill(1)), a);
   // The slot says nothing of the key it came from.
   assert.notEqual(a.slot, Buffer.from(a.dbKey).toString('hex').slice(0, 32));
+});
+
+// The folder and the database already on a phone are of these: another value would sign Telegram out
+// there, and leave its folder behind. Made in the core they are the same: file-keys-plus.check.ts.
+const KEYS_OF_ONES = { slot: '03339ae96dec772ba8f081d8db782f92', dbKey: '73aebff5c74bbcee9198e8eec621811d5004c3c90789795168873e6f08942a84' };
+
+test('the slot and the database key are those of the versions before', () => {
+  const { slot, dbKey } = telegramKeys(new Uint8Array(32).fill(1));
+  assert.deepEqual({ slot, dbKey: Buffer.from(dbKey).toString('hex') }, KEYS_OF_ONES);
 });
 
 test('signing in: phone, code, password, ready, and closed starts over', () => {

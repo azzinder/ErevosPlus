@@ -3,6 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { checkedMessengerSignIn, checkedNetworks, checkedSignalHistory } from '../lib/backup-networks-data';
+import type { StoreKey } from '../lib/store-key';
 
 import { sealedFile } from './sealed-file';
 
@@ -33,10 +34,10 @@ export function checkedNetworksBackup(value: unknown): NetworksBackup {
 const store = sealedFile({ name: FILE, empty: { session: '', signal: '', messenger: '', at: 0 } as NetworksBackup, checked: checkedNetworksBackup, block: BLOCK });
 
 /** What the first space keeps of the other networks for backups, as its key opens it. */
-export async function loadNetworksBackup(key: Uint8Array): Promise<NetworksBackup> {
+export async function loadNetworksBackup(key: StoreKey): Promise<NetworksBackup> {
   return store.load('space', 0, key);
 }
 
-export async function saveNetworksBackup(key: Uint8Array, data: NetworksBackup): Promise<void> {
+export async function saveNetworksBackup(key: StoreKey, data: NetworksBackup): Promise<void> {
   await store.save('space', 0, key, data);
 }
