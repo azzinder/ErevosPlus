@@ -30,6 +30,45 @@ export const NEXT: Changes = {
 
 export const VERSIONS: WhatsNew[] = [
   {
+    version: '3.1.1',
+    forYou: [
+      mark("**Erevos+ 3.1.1**: everything Erevos 3.0.1 brought, listed below, with every network. Word of messages after Android closes the app is for Erevos+'s own chats, not for those of the other networks."),
+      mark("**Signal and Session messages that disappear** are deleted on this device too once their time is up, and a deleted message takes its pictures and files with it."),
+      mark("**Links sent as an attachment** in Signal, Messenger and Session open only when they are web addresses, shown whole and asked about first."),
+      mark("**Telegram chats kept safer**: one locked with a PIN asks for it on its threads and details too; under ErevosGram encryption a search stays on this device, and you are told when their keys change."),
+    ],
+    underTheHood: [
+      mark("**Less kept on the phone**: Messenger's sign-in is encrypted with a key of the phone's keystore, and what Telegram downloaded is deleted as its space closes, to be downloaded again when opened."),
+      mark("**Safer engines**: the libraries of Signal and Messenger are updated past their known holes, and a message in an encrypted Messenger chat is edited or taken back only by who wrote it."),
+    ],
+  },
+  {
+    version: '3.2.1',
+    forYou: [
+      mark("**Erevos Lite 3.2.1**: with what Erevos 3.0.1 brought to its chats: told of messages after Android closes it, maps cut when asked, glass in every style, and the fixes of the security review."),
+    ],
+    underTheHood: [],
+  },
+  {
+    version: '3.0.1',
+    forYou: [
+      mark("**Told of messages after Android closes Erevos**: a small watcher of its own asks the open space's server whether messages came and says only how many, or that a call rings. Not through Tor, nor for hidden chats."),
+      mark("**Maps cut when asked**: a continent, a country, a region or around a town, cut by an up-to-date server when you ask; with street names along the streets, three looks to choose from, and contour lines with shaded slopes."),
+      mark("**A place in a chat on Erevos's own map**: **Show on the map** opens it on the map kept on the phone; tapped, the map fills the screen, and two fingers bring it nearer."),
+      mark("**Glass in every style**, with **Behind the glass** for what shows behind it; **Appearance** opens with the ready-made looks, and every other choice is under **Customize**."),
+      mark("**On a TV**: TV channels and radio stations are passed on by the phone, and a video from the Collection that the TV could not play is first made into one it can."),
+      mark("**Asked first**: the road through DNS never opens by itself before you said it may, Wi-Fi Direct starts off, and linking a device asks for the space's password where Erevos has a password lock."),
+      mark("**A damaged file is said**, not read as empty, and errors are told in plain words."),
+      mark("**Delivery check code** in a chat's details: when your messages come late, give it to whoever runs the server; it never shows what you wrote."),
+    ],
+    underTheHood: [
+      mark("**Fixes from the AI-assisted security review of 12-21**, across the app, the core, the server and the computer app."),
+      mark("**Safer backups**: an older backup is deleted only once the new one is checked whole where it was sent."),
+      mark("**A spare release key**: a release signed with a second key, kept offline, is taken too, so a lost release key no longer ends the updates."),
+      mark("**Moving to another edition** downloads and checks the other app first, and only then hands everything over."),
+    ],
+  },
+  {
     version: '3.1.0',
     forYou: [
       mark("**Erevos+ 3**: the first stable Erevos+: everything Erevos 3.0.0 brought, listed below, with every network."),

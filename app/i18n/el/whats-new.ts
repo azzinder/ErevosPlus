@@ -4,6 +4,44 @@
 
 // The Greek of What's new, what each version changed (lib/whats-new.ts, app/whats-new.tsx) (i18n/el/index.ts).
 export const whatsNew: Record<string, string> = {
+  "**Erevos+ 3.1.1**: everything Erevos 3.0.1 brought, listed below, with every network. Word of messages after Android closes the app is for Erevos+'s own chats, not for those of the other networks.":
+    "**Erevos+ 3.1.1**: όλα όσα έφερε το Erevos 3.0.1, παρακάτω, με όλα τα δίκτυα. Η ειδοποίηση για μηνύματα αφού το Android κλείσει την εφαρμογή είναι για τις συνομιλίες του ίδιου του Erevos+, όχι των άλλων δικτύων.",
+  "**Signal and Session messages that disappear** are deleted on this device too once their time is up, and a deleted message takes its pictures and files with it.":
+    "**Τα μηνύματα Signal και Session που εξαφανίζονται** διαγράφονται και από αυτή τη συσκευή μόλις περάσει ο χρόνος τους, και ένα διαγραμμένο μήνυμα παίρνει μαζί του τις φωτογραφίες και τα αρχεία του.",
+  "**Links sent as an attachment** in Signal, Messenger and Session open only when they are web addresses, shown whole and asked about first.":
+    "**Σύνδεσμοι που έρχονται ως συνημμένα** σε Signal, Messenger και Session ανοίγουν μόνο αν είναι διευθύνσεις ιστού, αφού τους δεις ολόκληρους και ερωτηθείς.",
+  "**Telegram chats kept safer**: one locked with a PIN asks for it on its threads and details too; under ErevosGram encryption a search stays on this device, and you are told when their keys change.":
+    "**Πιο προστατευμένες συνομιλίες Telegram**: όποια κλειδώνει με PIN το ζητά και στα νήματα και στις λεπτομέρειές της· με κρυπτογράφηση ErevosGram η αναζήτηση μένει σε αυτή τη συσκευή, και μαθαίνεις πότε αλλάζουν τα κλειδιά τους.",
+  "**Less kept on the phone**: Messenger's sign-in is encrypted with a key of the phone's keystore, and what Telegram downloaded is deleted as its space closes, to be downloaded again when opened.":
+    "**Λιγότερα μένουν στο κινητό**: η σύνδεση του Messenger κρυπτογραφείται με κλειδί από το keystore του κινητού, και όσα κατέβασε το Telegram διαγράφονται μόλις κλείσει ο χώρος του και ξανακατεβαίνουν όταν τα ανοίξεις.",
+  "**Safer engines**: the libraries of Signal and Messenger are updated past their known holes, and a message in an encrypted Messenger chat is edited or taken back only by who wrote it.":
+    "**Πιο ασφαλείς μηχανές**: οι βιβλιοθήκες των Signal και Messenger ενημερώθηκαν πέρα από τα γνωστά κενά τους, και ένα μήνυμα σε κρυπτογραφημένη συνομιλία Messenger το αλλάζει ή το παίρνει πίσω μόνο όποιος το έγραψε.",
+  "**Erevos Lite 3.2.1**: with what Erevos 3.0.1 brought to its chats: told of messages after Android closes it, maps cut when asked, glass in every style, and the fixes of the security review.":
+    "**Erevos Lite 3.2.1**: με ό,τι έφερε το Erevos 3.0.1 στις συνομιλίες του: μαθαίνεις για μηνύματα και αφού το Android το κλείσει, χάρτες κομμένοι όταν τους ζητάς, γυαλί σε κάθε στυλ, και οι διορθώσεις του ελέγχου ασφαλείας.",
+  "**Told of messages after Android closes Erevos**: a small watcher of its own asks the open space's server whether messages came and says only how many, or that a call rings. Not through Tor, nor for hidden chats.":
+    "**Μαθαίνεις για μηνύματα και αφού το Android κλείσει το Erevos**: ένας μικρός δικός του παρατηρητής ρωτά τον server του ανοιχτού χώρου αν ήρθαν μηνύματα και λέει μόνο πόσα, ή ότι χτυπά κλήση. Όχι μέσω Tor, ούτε για κρυφές συνομιλίες.",
+  "**Maps cut when asked**: a continent, a country, a region or around a town, cut by an up-to-date server when you ask; with street names along the streets, three looks to choose from, and contour lines with shaded slopes.":
+    "**Χάρτες κομμένοι όταν τους ζητάς**: μια ήπειρος, μια χώρα, μια περιοχή ή γύρω από μια πόλη, που τους κόβει ένας ενημερωμένος server όταν τους ζητήσεις· με ονόματα οδών πάνω στους δρόμους, τρεις όψεις για να διαλέξεις, και ισοϋψείς με σκιασμένες πλαγιές.",
+  "**A place in a chat on Erevos's own map**: **Show on the map** opens it on the map kept on the phone; tapped, the map fills the screen, and two fingers bring it nearer.":
+    "**Ένας τόπος σε συνομιλία στον δικό του χάρτη του Erevos**: το **Δείξε στον χάρτη** τον ανοίγει στον χάρτη που φυλάγεται στο κινητό· με ένα πάτημα ο χάρτης γεμίζει την οθόνη, και δύο δάχτυλα τον φέρνουν πιο κοντά.",
+  "**Glass in every style**, with **Behind the glass** for what shows behind it; **Appearance** opens with the ready-made looks, and every other choice is under **Customize**.":
+    "**Γυαλί σε κάθε στυλ**, με το **Πίσω από το γυαλί** για ό,τι φαίνεται πίσω του· η **Εμφάνιση** ανοίγει με τις έτοιμες όψεις, και κάθε άλλη επιλογή είναι στην **Προσαρμογή**.",
+  "**On a TV**: TV channels and radio stations are passed on by the phone, and a video from the Collection that the TV could not play is first made into one it can.":
+    "**Στην τηλεόραση**: τα κανάλια TV και οι ραδιοφωνικοί σταθμοί περνούν από το κινητό, και ένα βίντεο της Συλλογής που η τηλεόραση δεν μπορούσε να παίξει γίνεται πρώτα ένα που μπορεί.",
+  "**Asked first**: the road through DNS never opens by itself before you said it may, Wi-Fi Direct starts off, and linking a device asks for the space's password where Erevos has a password lock.":
+    "**Ρωτά πρώτα**: ο δρόμος μέσω DNS δεν ανοίγει ποτέ μόνος του πριν πεις ότι μπορεί, το Wi-Fi Direct ξεκινά κλειστό, και η σύνδεση συσκευής ζητά τον κωδικό του χώρου όπου το Erevos έχει κλείδωμα με κωδικό.",
+  "**A damaged file is said**, not read as empty, and errors are told in plain words.":
+    "**Ένα χαλασμένο αρχείο λέγεται**, δεν διαβάζεται ως άδειο, και τα σφάλματα λέγονται με απλά λόγια.",
+  "**Delivery check code** in a chat's details: when your messages come late, give it to whoever runs the server; it never shows what you wrote.":
+    "**Κωδικός ελέγχου παράδοσης** στα στοιχεία μιας συνομιλίας: όταν τα μηνύματά σου αργούν, δώσ' τον σε όποιον τρέχει τον server· δεν δείχνει ποτέ τι έγραψες.",
+  "**Fixes from the AI-assisted security review of 12-21**, across the app, the core, the server and the computer app.":
+    "**Διορθώσεις από τον έλεγχο ασφαλείας με βοήθεια AI της 21-12**, στην εφαρμογή, τον πυρήνα, τον server και την εφαρμογή υπολογιστή.",
+  "**Safer backups**: an older backup is deleted only once the new one is checked whole where it was sent.":
+    "**Πιο ασφαλή αντίγραφα ασφαλείας**: ένα παλιότερο αντίγραφο σβήνεται μόνο αφού το νέο ελεγχθεί ολόκληρο εκεί που στάλθηκε.",
+  "**A spare release key**: a release signed with a second key, kept offline, is taken too, so a lost release key no longer ends the updates.":
+    "**Εφεδρικό κλειδί εκδόσεων**: γίνεται δεκτή και μια έκδοση υπογεγραμμένη με δεύτερο κλειδί, που φυλάγεται εκτός δικτύου, ώστε ένα χαμένο κλειδί εκδόσεων να μη σταματά πια τις ενημερώσεις.",
+  "**Moving to another edition** downloads and checks the other app first, and only then hands everything over.":
+    "**Η μετάβαση σε άλλη έκδοση** κατεβάζει και ελέγχει πρώτα την άλλη εφαρμογή, και μόνο μετά της παραδίδει τα πάντα.",
   "**Erevos+ 3**: the first stable Erevos+: everything Erevos 3.0.0 brought, listed below, with every network.":
     "**Erevos+ 3**: το πρώτο σταθερό Erevos+: όλα όσα έφερε το Erevos 3.0.0, παρακάτω, με όλα τα δίκτυα.",
   "**Erevos+ on a Mac**: one app for Apple silicon and Intel, from macOS 13 on, with Telegram, Signal, Messenger and Session as on Linux and Windows.":

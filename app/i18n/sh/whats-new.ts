@@ -4,6 +4,44 @@
 
 // The Serbo-Croatian of What's new, what each version changed (lib/whats-new.ts, app/whats-new.tsx) (i18n/sh/index.ts).
 export const whatsNew: Record<string, string> = {
+  "**Erevos+ 3.1.1**: everything Erevos 3.0.1 brought, listed below, with every network. Word of messages after Android closes the app is for Erevos+'s own chats, not for those of the other networks.":
+    "**Erevos+ 3.1.1**: sve što je donio Erevos 3.0.1, navedeno ispod, sa svim mrežama. Obavijest o porukama nakon što Android zatvori aplikaciju vrijedi za vlastite razgovore Erevosa+, ne za razgovore drugih mreža.",
+  "**Signal and Session messages that disappear** are deleted on this device too once their time is up, and a deleted message takes its pictures and files with it.":
+    "**Poruke na Signalu i Sessionu koje nestaju** brišu se i na ovom uređaju čim im istekne vrijeme, a obrisana poruka nosi sa sobom svoje slike i datoteke.",
+  "**Links sent as an attachment** in Signal, Messenger and Session open only when they are web addresses, shown whole and asked about first.":
+    "**Linkovi poslani kao prilog** na Signalu, Messengeru i Sessionu otvaraju se samo ako su web adrese, prikazane u cijelosti i nakon pitanja.",
+  "**Telegram chats kept safer**: one locked with a PIN asks for it on its threads and details too; under ErevosGram encryption a search stays on this device, and you are told when their keys change.":
+    "**Bolje zaštićeni razgovori na Telegramu**: razgovor zaključan PIN-om traži ga i u svojim nitima i detaljima; uz šifriranje ErevosGrama pretraga ostaje na ovom uređaju, a saznaješ kad se njihovi ključevi promijene.",
+  "**Less kept on the phone**: Messenger's sign-in is encrypted with a key of the phone's keystore, and what Telegram downloaded is deleted as its space closes, to be downloaded again when opened.":
+    "**Manje ostaje na telefonu**: prijava na Messenger šifrirana je ključem iz spremišta ključeva telefona, a ono što je Telegram preuzeo briše se kad se njegov prostor zatvori i ponovo preuzima kad se otvori.",
+  "**Safer engines**: the libraries of Signal and Messenger are updated past their known holes, and a message in an encrypted Messenger chat is edited or taken back only by who wrote it.":
+    "**Sigurniji pogoni**: biblioteke Signala i Messengera ažurirane su dalje od poznatih propusta, a poruku u šifriranom razgovoru na Messengeru mijenja ili povlači samo onaj ko ju je napisao.",
+  "**Erevos Lite 3.2.1**: with what Erevos 3.0.1 brought to its chats: told of messages after Android closes it, maps cut when asked, glass in every style, and the fixes of the security review.":
+    "**Erevos Lite 3.2.1**: sa onim što je Erevos 3.0.1 donio njegovim razgovorima: saznaješ za poruke i nakon što ga Android zatvori, karte izrezane kad ih zatražiš, staklo u svakom stilu, i ispravke sigurnosnog pregleda.",
+  "**Told of messages after Android closes Erevos**: a small watcher of its own asks the open space's server whether messages came and says only how many, or that a call rings. Not through Tor, nor for hidden chats.":
+    "**Saznaješ za poruke i nakon što Android zatvori Erevos**: mali vlastiti čuvar pita server otvorenog prostora jesu li stigle poruke i kaže samo koliko, ili da zvoni poziv. Ne preko Tora, niti za skrivene razgovore.",
+  "**Maps cut when asked**: a continent, a country, a region or around a town, cut by an up-to-date server when you ask; with street names along the streets, three looks to choose from, and contour lines with shaded slopes.":
+    "**Karte izrezane kad ih zatražiš**: kontinent, država, regija ili okolina grada, koje ažuran server izreže kad ih zatražiš; s imenima ulica duž ulica, tri izgleda na izbor, i izohipsama sa osjenčanim padinama.",
+  "**A place in a chat on Erevos's own map**: **Show on the map** opens it on the map kept on the phone; tapped, the map fills the screen, and two fingers bring it nearer.":
+    "**Mjesto iz razgovora na Erevosovoj vlastitoj karti**: **Prikaži na karti** ga otvara na karti koja se čuva na telefonu; na dodir karta ispuni ekran, a dva prsta je približe.",
+  "**Glass in every style**, with **Behind the glass** for what shows behind it; **Appearance** opens with the ready-made looks, and every other choice is under **Customize**.":
+    "**Staklo u svakom stilu**, uz **Iza stakla** za ono što se vidi iza njega; **Izgled** se otvara s gotovim izgledima, a svaki drugi izbor je pod **Prilagodi**.",
+  "**On a TV**: TV channels and radio stations are passed on by the phone, and a video from the Collection that the TV could not play is first made into one it can.":
+    "**Na televizoru**: TV kanale i radio stanice prosljeđuje telefon, a video iz Kolekcije koji televizor nije mogao pustiti prvo se pretvori u onaj koji može.",
+  "**Asked first**: the road through DNS never opens by itself before you said it may, Wi-Fi Direct starts off, and linking a device asks for the space's password where Erevos has a password lock.":
+    "**Prvo pita**: put preko DNS-a se nikad ne otvara sam prije nego što kažeš da smije, Wi-Fi Direct počinje isključen, a povezivanje uređaja traži lozinku prostora tamo gdje Erevos ima zaključavanje lozinkom.",
+  "**A damaged file is said**, not read as empty, and errors are told in plain words.":
+    "**Oštećena datoteka se kaže**, ne čita se kao prazna, a greške se govore jednostavnim riječima.",
+  "**Delivery check code** in a chat's details: when your messages come late, give it to whoever runs the server; it never shows what you wrote.":
+    "**Kod za provjeru isporuke** u detaljima razgovora: kad tvoje poruke kasne, daj ga onome ko vodi server; nikad ne pokazuje šta si napisao.",
+  "**Fixes from the AI-assisted security review of 12-21**, across the app, the core, the server and the computer app.":
+    "**Ispravke iz sigurnosnog pregleda uz pomoć AI od 21-12**, u aplikaciji, jezgru, serveru i aplikaciji za računar.",
+  "**Safer backups**: an older backup is deleted only once the new one is checked whole where it was sent.":
+    "**Sigurnije rezervne kopije**: starija kopija se briše tek kad se nova provjeri cijela tamo gdje je poslana.",
+  "**A spare release key**: a release signed with a second key, kept offline, is taken too, so a lost release key no longer ends the updates.":
+    "**Rezervni ključ izdanja**: prihvata se i izdanje potpisano drugim ključem, koji se čuva van mreže, tako da izgubljen ključ izdanja više ne prekida ažuriranja.",
+  "**Moving to another edition** downloads and checks the other app first, and only then hands everything over.":
+    "**Prelazak na drugo izdanje** prvo preuzme i provjeri drugu aplikaciju, i tek onda joj sve preda.",
   "**Erevos+ 3**: the first stable Erevos+: everything Erevos 3.0.0 brought, listed below, with every network.":
     "**Erevos+ 3**: prvi stabilni Erevos+: sve što je donio Erevos 3.0.0, navedeno ispod, sa svim mrežama.",
   "**Erevos+ on a Mac**: one app for Apple silicon and Intel, from macOS 13 on, with Telegram, Signal, Messenger and Session as on Linux and Windows.":

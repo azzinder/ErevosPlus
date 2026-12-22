@@ -4,6 +4,44 @@
 
 // The Portuguese of What's new, what each version changed (lib/whats-new.ts, app/whats-new.tsx) (i18n/pt/index.ts).
 export const whatsNew: Record<string, string> = {
+  "**Erevos+ 3.1.1**: everything Erevos 3.0.1 brought, listed below, with every network. Word of messages after Android closes the app is for Erevos+'s own chats, not for those of the other networks.":
+    "**Erevos+ 3.1.1**: tudo o que o Erevos 3.0.1 trouxe, mais abaixo, com todas as redes. O aviso de mensagens depois de o Android fechar o app é para as conversas próprias do Erevos+, não para as das outras redes.",
+  "**Signal and Session messages that disappear** are deleted on this device too once their time is up, and a deleted message takes its pictures and files with it.":
+    "**As mensagens do Signal e do Session que desaparecem** são apagadas também neste dispositivo quando o tempo delas acaba, e uma mensagem apagada leva junto as suas fotos e arquivos.",
+  "**Links sent as an attachment** in Signal, Messenger and Session open only when they are web addresses, shown whole and asked about first.":
+    "**Links enviados como anexo** no Signal, Messenger e Session só abrem se forem endereços web, mostrados por inteiro e depois de uma pergunta.",
+  "**Telegram chats kept safer**: one locked with a PIN asks for it on its threads and details too; under ErevosGram encryption a search stays on this device, and you are told when their keys change.":
+    "**Conversas do Telegram mais protegidas**: uma bloqueada com PIN também o pede nos seus fios e detalhes; com a criptografia do ErevosGram a busca fica neste dispositivo, e você é avisado quando as chaves deles mudam.",
+  "**Less kept on the phone**: Messenger's sign-in is encrypted with a key of the phone's keystore, and what Telegram downloaded is deleted as its space closes, to be downloaded again when opened.":
+    "**Menos coisas ficam no celular**: a sessão do Messenger é criptografada com uma chave do armazenamento de chaves do celular, e o que o Telegram baixou é apagado quando o espaço dele se fecha e baixado de novo ao abrir.",
+  "**Safer engines**: the libraries of Signal and Messenger are updated past their known holes, and a message in an encrypted Messenger chat is edited or taken back only by who wrote it.":
+    "**Motores mais seguros**: as bibliotecas do Signal e do Messenger estão atualizadas além das falhas conhecidas, e uma mensagem numa conversa criptografada do Messenger só é editada ou retirada por quem a escreveu.",
+  "**Erevos Lite 3.2.1**: with what Erevos 3.0.1 brought to its chats: told of messages after Android closes it, maps cut when asked, glass in every style, and the fixes of the security review.":
+    "**Erevos Lite 3.2.1**: com o que o Erevos 3.0.1 trouxe para as suas conversas: avisado de mensagens mesmo depois de o Android fechá-lo, mapas recortados quando você pede, vidro em todos os estilos, e as correções da revisão de segurança.",
+  "**Told of messages after Android closes Erevos**: a small watcher of its own asks the open space's server whether messages came and says only how many, or that a call rings. Not through Tor, nor for hidden chats.":
+    "**Avisado de mensagens mesmo depois de o Android fechar o Erevos**: um pequeno vigia próprio pergunta ao servidor do espaço aberto se chegaram mensagens e diz apenas quantas, ou que uma chamada está tocando. Não pelo Tor, nem para conversas ocultas.",
+  "**Maps cut when asked**: a continent, a country, a region or around a town, cut by an up-to-date server when you ask; with street names along the streets, three looks to choose from, and contour lines with shaded slopes.":
+    "**Mapas recortados quando você pede**: um continente, um país, uma região ou os arredores de uma cidade, recortados por um servidor atualizado quando você pede; com nomes de ruas ao longo das ruas, três aparências para escolher, e curvas de nível com encostas sombreadas.",
+  "**A place in a chat on Erevos's own map**: **Show on the map** opens it on the map kept on the phone; tapped, the map fills the screen, and two fingers bring it nearer.":
+    "**Um lugar de uma conversa no mapa do próprio Erevos**: **Mostrar no mapa** abre-o no mapa guardado no celular; ao tocar, o mapa enche a tela, e dois dedos o aproximam.",
+  "**Glass in every style**, with **Behind the glass** for what shows behind it; **Appearance** opens with the ready-made looks, and every other choice is under **Customize**.":
+    "**Vidro em todos os estilos**, com **Atrás do vidro** para o que aparece atrás dele; **Aparência** abre com os visuais prontos, e todas as outras escolhas ficam em **Personalizar**.",
+  "**On a TV**: TV channels and radio stations are passed on by the phone, and a video from the Collection that the TV could not play is first made into one it can.":
+    "**Em uma TV**: os canais de TV e as estações de rádio passam pelo celular, e um vídeo da Coleção que a TV não conseguia reproduzir é primeiro transformado em um que ela consegue.",
+  "**Asked first**: the road through DNS never opens by itself before you said it may, Wi-Fi Direct starts off, and linking a device asks for the space's password where Erevos has a password lock.":
+    "**Pergunta primeiro**: o caminho pelo DNS nunca se abre sozinho antes de você dizer que pode, o Wi-Fi Direct começa desligado, e vincular um dispositivo pede a senha do espaço onde o Erevos tem bloqueio por senha.",
+  "**A damaged file is said**, not read as empty, and errors are told in plain words.":
+    "**Um arquivo danificado é avisado**, não lido como vazio, e os erros são ditos em palavras simples.",
+  "**Delivery check code** in a chat's details: when your messages come late, give it to whoever runs the server; it never shows what you wrote.":
+    "**Código de verificação de entrega** nos detalhes de uma conversa: quando suas mensagens chegam tarde, dê-o a quem cuida do servidor; ele nunca mostra o que você escreveu.",
+  "**Fixes from the AI-assisted security review of 12-21**, across the app, the core, the server and the computer app.":
+    "**Correções da revisão de segurança assistida por IA de 21-12**, no aplicativo, no núcleo, no servidor e no aplicativo de computador.",
+  "**Safer backups**: an older backup is deleted only once the new one is checked whole where it was sent.":
+    "**Backups mais seguros**: um backup mais antigo só é apagado depois que o novo é verificado por inteiro lá para onde foi enviado.",
+  "**A spare release key**: a release signed with a second key, kept offline, is taken too, so a lost release key no longer ends the updates.":
+    "**Uma chave de lançamento reserva**: também é aceita uma versão assinada com uma segunda chave, guardada offline, para que uma chave de lançamento perdida não acabe mais com as atualizações.",
+  "**Moving to another edition** downloads and checks the other app first, and only then hands everything over.":
+    "**Mudar para outra edição** baixa e verifica primeiro o outro aplicativo, e só então lhe entrega tudo.",
   "**Erevos+ 3**: the first stable Erevos+: everything Erevos 3.0.0 brought, listed below, with every network.":
     "**Erevos+ 3**: o primeiro Erevos+ estável: tudo o que o Erevos 3.0.0 trouxe, mais abaixo, com todas as redes.",
   "**Erevos+ on a Mac**: one app for Apple silicon and Intel, from macOS 13 on, with Telegram, Signal, Messenger and Session as on Linux and Windows.":
