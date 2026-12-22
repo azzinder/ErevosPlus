@@ -37,7 +37,7 @@ export async function exportNetworkChat({ network, name, hidden = false, read, s
     const { messages, whole } = await read();
     const where = await saveText(exportName(name, at), chatText(historyWritten(messages), name, at));
     if (!where) return say('');
-    const saved = t('Saved in {where}. There it is outside Erevos, not sealed.', { where });
+    const saved = t('Saved in {where}. There it is outside Erevos, not encrypted.', { where });
     say(whole || network !== 'Telegram' ? saved : `${saved} ${t('Only the latest {n} messages were written out: the older ones are still on Telegram.', { n: messages.length })}`);
   } catch (error) {
     say(t('Not saved. {error}', { error: errorText(error) }));
