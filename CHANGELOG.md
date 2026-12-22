@@ -18,6 +18,8 @@ and 0.1.15 never came out.
 - **Nor from the sign-in windows of Erevos+**: Messenger's sign-in and Signal's captcha open in a window whose
   session is its own, and which asked Google for one too. On Linux and Windows no misspelt word is underlined in
   red any more.
+- On Android, what a move from another edition brought for the networks and could not put in place as it was taken
+  goes in place as the app starts, and what a move cut short had left is deleted then, not only at the next move.
 
 ## 3.1.1 (2026-12-22)
 

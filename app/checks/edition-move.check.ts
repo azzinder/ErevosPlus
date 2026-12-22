@@ -7,7 +7,7 @@
 // Run with: npm run check
 /// <reference types="node" />
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { MOVE_WAITS, moveFor, moveRoom, readMovedOut, readMoveNote, type MoveNote } from '../lib/move-note';
@@ -108,6 +108,20 @@ test("Erevos+'s networks go with a move, signed in, and only to where the same i
   assert.match(move, /if \(taking\) device\?\.moveDropNet\?\.\(\)/);
   assert.ok(move.indexOf('markMove()') > move.indexOf('afterRestore('));
   assert.match(readFileSync('lib/matrix-store.ts', 'utf8'), /!\(await restoreWasMove\(restore\)\)/);
+});
+
+test('what a move carried goes in place as Erevos starts: no module says a block of Expo twice, of which only the last runs', () => {
+  const files = readdirSync('modules', { recursive: true, encoding: 'utf8' }).filter((name) => /Module\.kt$/.test(name) && !name.includes('node_modules'));
+  assert.ok(files.length > 10);
+  for (const name of files) {
+    const code = readFileSync(`modules/${name}`, 'utf8');
+    const said = [...code.matchAll(/^ {4}(On[A-Z]\w+)(?: \{|\()/gm)].map((found) => found[1]);
+    assert.deepEqual(said, [...new Set(said)], name);
+  }
+  const device = readFileSync('modules/erevos-device/android/src/main/java/expo/modules/erevosdevice/ErevosDeviceModule.kt', 'utf8');
+  const start = device.slice(device.indexOf('    OnCreate {'), device.indexOf('    OnDestroy {'));
+  // First in it, and never what stops the rest: a move that would not go in place is asked about later (placeCarried).
+  assert.match(start, /^ {4}OnCreate \{\n {6}context\?\.applicationContext\?\.let \{ app -> runCatching \{ MoveNet\.place\(app\) \} \}\n {6}Curtain\.register/);
 });
 
 test('the app moved from knows it moved, and a move needs room', () => {

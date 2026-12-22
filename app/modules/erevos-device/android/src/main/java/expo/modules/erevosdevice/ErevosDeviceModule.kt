@@ -45,13 +45,6 @@ class ErevosDeviceModule : Module() {
   override fun definition() = ModuleDefinition {
     Name("ErevosDevice")
 
-    // What a move carried for the engines (MoveNet.kt) and could not put in place while one was
-    // open goes in place now, as Erevos starts, before any of them opens.
-    OnCreate {
-      val app = context?.applicationContext ?: return@OnCreate
-      runCatching { MoveNet.place(app) }
-    }
-
     // Where the phone was found, once findPlace started looking: lat, lon, how near, metres (-1
     // when the phone does not say) and how long ago, seconds; or `error` "timeout" when nothing
     // came in time.
@@ -124,7 +117,12 @@ class ErevosDeviceModule : Module() {
     // the space's screens as they go out of sight, and keeps them covered when they come back after
     // the lock's time, until the app's password screen is drawn; the lock button covers them at once.
     // `after` in ms, under 0 for no longer; `ground` the look's ground colour, as Android has colours.
+    //
+    // And first of all, what a move carried for the engines (MoveNet.kt) and could not put in place
+    // while one was open goes in place, before any of them opens. In this one block: of two, Expo
+    // runs only the last.
     OnCreate {
+      context?.applicationContext?.let { app -> runCatching { MoveNet.place(app) } }
       Curtain.register(context?.applicationContext as? Application)
       SecureScreens.register(context?.applicationContext as? Application)
       LivePlace.listener = { what -> sendEvent("onLivePlace", what) }
