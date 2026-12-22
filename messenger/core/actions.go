@@ -46,14 +46,32 @@ type waRef struct {
 }
 
 // ownsTarget says whether an edit or a revoke that `sender` sent in `chat` may change the
-// message `id`: only one that the same account wrote, in that same chat. A target this engine
-// does not know is left alone. Without this, a contact with a changed client could reword or
-// remove, on this screen, a message that is not theirs (12-21 AI-assisted security review).
-func (e *Engine) ownsTarget(id string, chat, sender waTypes.JID) bool {
+// message `id`: only one that the same account wrote, in that same chat. Without this, a contact
+// with a changed client could reword or remove, on this screen, a message that is not theirs
+// (12-21 AI-assisted security review). `known` is false for a target this engine has not seen
+// since it started (waRefs lives in memory alone): then the engine cannot judge, and the event
+// goes on marked unchecked, with who sent it and in which chat, for the app to judge by the
+// message it keeps (app/lib/messenger.ts). Dropping it would leave on the screen a message its
+// writer took back, after every restart.
+func (e *Engine) ownsTarget(id string, chat, sender waTypes.JID) (known, owns bool) {
 	e.mu.Lock()
 	ref, ok := e.waRefs[id]
 	e.mu.Unlock()
-	return ok && sameOwner(ref, chat, sender)
+	return ok, ok && sameOwner(ref, chat, sender)
+}
+
+// changeOf is the event of an edit or a revoke of the message `id`, or nil where it must not
+// go: known here and not its writer's. One this engine does not know goes unchecked.
+func changeOf(event map[string]any, known, owns bool, thread, sender int64) map[string]any {
+	if known && !owns {
+		return nil
+	}
+	if !known {
+		event["unchecked"] = true
+		event["thread"] = thread
+		event["by"] = sender
+	}
+	return event
 }
 
 func sameOwner(ref waRef, chat, sender waTypes.JID) bool {
@@ -306,10 +324,10 @@ func (e *Engine) onFBMessage(evt *events.FBMessage) {
 	switch m := evt.Message.(type) {
 	case *waConsumerApplication.ConsumerApplication:
 		if rev := m.GetPayload().GetApplicationData().GetRevoke(); rev != nil {
-			if !e.ownsTarget(rev.GetKey().GetID(), evt.Info.Chat, evt.Info.Sender) {
-				return
+			known, owns := e.ownsTarget(rev.GetKey().GetID(), evt.Info.Chat, evt.Info.Sender)
+			if event := changeOf(map[string]any{"type": "deleted", "thread": key, "id": rev.GetKey().GetID()}, known, owns, key, sender); event != nil {
+				e.emit(event)
 			}
-			e.emit(map[string]any{"type": "deleted", "thread": key, "id": rev.GetKey().GetID()})
 			return
 		}
 		content := m.GetPayload().GetContent()
@@ -319,10 +337,10 @@ func (e *Engine) onFBMessage(evt *events.FBMessage) {
 			return
 		}
 		if ed := content.GetEditMessage(); ed != nil {
-			if !e.ownsTarget(ed.GetKey().GetID(), evt.Info.Chat, evt.Info.Sender) {
-				return
+			known, owns := e.ownsTarget(ed.GetKey().GetID(), evt.Info.Chat, evt.Info.Sender)
+			if event := changeOf(map[string]any{"type": "edited", "id": ed.GetKey().GetID(), "text": ed.GetMessage().GetText()}, known, owns, key, sender); event != nil {
+				e.emit(event)
 			}
-			e.emit(map[string]any{"type": "edited", "id": ed.GetKey().GetID(), "text": ed.GetMessage().GetText()})
 			return
 		}
 		msg.Text, download = e.consumerContent(content, msg)

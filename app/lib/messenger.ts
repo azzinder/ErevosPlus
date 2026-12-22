@@ -259,6 +259,19 @@ function withMessages(state: MsgState, key: string, list: MsgMessage[]): MsgStat
   return { ...state, messages: { ...state.messages, [key]: list.length > KEEP_MESSAGES ? list.slice(-KEEP_MESSAGES) : list } };
 }
 
+/**
+ * Whether an edit or a removal may change the message kept here. Messenger's engine checks that
+ * itself for an encrypted message it has seen since it started; one from before that it cannot
+ * judge, and sends the event `unchecked`, with the chat and who sent it (messenger/core/actions.go
+ * changeOf). Then only the message's own writer, in its own chat, changes it: a contact with a
+ * changed client does not reword or remove what is not theirs.
+ */
+function mayChange(m: MsgMessage, e: Record<string, unknown>): boolean {
+  if (!bool(e.unchecked)) return true;
+  const by = str(e.by);
+  return by !== '' && m.sender === by && m.thread === str(e.thread);
+}
+
 function editMessage(state: MsgState, id: string, edit: (m: MsgMessage) => MsgMessage | null): MsgState {
   for (const [key, list] of Object.entries(state.messages)) {
     const i = list.findIndex((m) => m.id === id);
@@ -362,9 +375,9 @@ export function applyEvent(state: MsgState, event: unknown, fresh: (key: string,
       });
     }
     case 'deleted':
-      return editMessage(state, str(e.id), () => null);
+      return editMessage(state, str(e.id), (m) => (mayChange(m, e) ? null : m));
     case 'edited':
-      return editMessage(state, str(e.id), (m) => ({ ...m, text: str(e.text), edited: true }));
+      return editMessage(state, str(e.id), (m) => (mayChange(m, e) ? { ...m, text: str(e.text), edited: true } : m));
     case 'receipt': {
       // The others got or read messages of ours (#110).
       const mark = markOfRaw(e.mark);

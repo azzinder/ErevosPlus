@@ -247,3 +247,23 @@ test('a message that disappears is past its time from when it was sent, or from 
   const kept = Object.values(state.messages).flat().find((m) => m.id === 'a');
   assert.deepEqual({ expiresIn: kept?.expiresIn, expireFrom: kept?.expireFrom }, { expiresIn: 30, expireFrom: 'read' });
 });
+
+test('an edit or a removal the engine could not check changes only its writer\'s own message, in its own chat', () => {
+  // As after a restart: the message came before it, so Messenger's engine no longer knows whose it
+  // is and sends the event unchecked, with the chat and the sender (messenger/core/actions.go changeOf).
+  let s = emptyMsgState();
+  s = applyEvent(s, { type: 'thread', thread: { key: '5', name: 'Ann', snippet: '', lastMs: 10, encrypted: true, group: true, unread: false } });
+  s = applyEvent(s, { type: 'message', message: { thread: '5', id: 'm1', sender: '7', name: 'Ann', text: 'hello', ms: 30, encrypted: true } });
+  s = applyEvent(s, { type: 'message', message: { thread: '5', id: 'm2', sender: '8', name: 'Bob', text: 'mine', ms: 31, encrypted: true } });
+  // Another member, or the writer from another chat: nothing changes.
+  s = applyEvent(s, { type: 'edited', id: 'm2', text: 'reworded', unchecked: true, thread: 5, by: 7 });
+  s = applyEvent(s, { type: 'deleted', id: 'm2', unchecked: true, thread: 5, by: 7 });
+  s = applyEvent(s, { type: 'deleted', id: 'm2', unchecked: true, thread: 6, by: 8 });
+  s = applyEvent(s, { type: 'deleted', id: 'm2', unchecked: true, thread: 5 });
+  assert.deepEqual(s.messages['5'].map((m) => [m.id, m.text, m.edited]), [['m1', 'hello', false], ['m2', 'mine', false]]);
+  // The writer takes it back, or rewords it: it does here too.
+  s = applyEvent(s, { type: 'edited', id: 'm1', text: 'hello!', unchecked: true, thread: 5, by: 7 });
+  assert.equal(s.messages['5'][0].text, 'hello!');
+  s = applyEvent(s, { type: 'deleted', id: 'm2', unchecked: true, thread: 5, by: 8 });
+  assert.deepEqual(s.messages['5'].map((m) => m.id), ['m1']);
+});
