@@ -277,7 +277,26 @@ impl Inner {
                 v["message"]["mark"] = json!(mark_word(mark));
             }
         }
+        // A message that goes (taken back by who sent it, deleted here or for everyone, or past
+        // its timer) takes its pictures and files with it: they stayed on the disk for good
+        // (12-21 AI-assisted security review).
+        if v["type"] == "deleted" {
+            if let Some(id) = v["id"].as_str() {
+                self.drop_media(id);
+            }
+        }
         self.listener.on_event(v.to_string());
+    }
+
+    /// Deletes the files kept for a message (media_path: `<id made safe>-<index>.<ext>`).
+    fn drop_media(&self, message_id: &str) {
+        let prefix = media_prefix(message_id);
+        let Ok(entries) = std::fs::read_dir(self.media_dir()) else { return };
+        for entry in entries.flatten() {
+            if entry.file_name().to_str().is_some_and(|name| name.starts_with(&prefix)) {
+                let _ = std::fs::remove_file(entry.path());
+            }
+        }
     }
 
     fn marks_file(&self) -> PathBuf {
@@ -831,7 +850,6 @@ impl Inner {
     }
 
     fn media_path(&self, message_id: &str, index: usize, p: &AttachmentPointer) -> PathBuf {
-        let safe: String = message_id.chars().map(|c| if c.is_ascii_alphanumeric() { c } else { '_' }).collect();
         let ext = p
             .file_name
             .as_deref()
@@ -843,7 +861,7 @@ impl Inner {
                     .and_then(|e| e.first().map(|s| s.to_string()))
             })
             .unwrap_or_else(|| "bin".into());
-        self.media_dir().join(format!("{safe}-{index}.{ext}"))
+        self.media_dir().join(format!("{}{index}.{ext}", media_prefix(message_id)))
     }
 
     /// One decrypted message: tell the app, fetch its media, keep chats and polls up to date.
@@ -2151,4 +2169,10 @@ mod receipt_tests {
         let flood: Vec<u64> = (1_000..100_000).collect();
         assert_eq!(receipt_to_ask(&marks, &flood, 2).len(), MOST_PER_RECEIPT);
     }
+}
+
+/// How the files kept for a message begin: its id made safe for a file name, then a dash.
+fn media_prefix(message_id: &str) -> String {
+    let safe: String = message_id.chars().map(|c| if c.is_ascii_alphanumeric() { c } else { '_' }).collect();
+    format!("{safe}-")
 }

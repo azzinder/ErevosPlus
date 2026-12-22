@@ -8,10 +8,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 Facebook Messenger for Erevos, spoken by the app itself on the device. There is
 no bridge server in between; only Meta's own servers are contacted.
 
-**Phase 0** (this code): a small Android test app to find out whether this
-works well enough: sign-in, chat list, text in normal and encrypted chats,
-battery use, and how often Meta asks for checks. After phase 0 the engine moves
-into Erevos as a module, next to Matrix, XMPP and Nostr.
+It began as **phase 0**, a small Android test app to find out whether this works well enough.
+The engines have since moved into Erevos+ as a module (`app/modules/erevos-messenger`), next to
+Matrix, XMPP and Nostr, on Android and on computers; the test app's own screens here are no longer
+what ships.
 
 - `core/` — the engine in Go. One call, `Call(op, json) → json`, plus events as
   JSON (see `docs/api.md`). It uses `messagix` and the encrypted-chat code from
@@ -33,13 +33,22 @@ into Erevos as a module, next to Matrix, XMPP and Nostr.
   ONS names. Groups are not there yet. Its keys are below -2^62, its message
   ids start with `ss:`. The account and chats are kept sealed by the Keystore.
 
-Not in phase 0: photos, files, voice, reactions, replies, groups management,
-history, a locked key store (phase 0 keeps the encrypted-chat keys in an
-unlocked SQLite file in the app's private folder). Calls are not possible:
-Meta's call protocol is closed.
+## Where it stands
 
-Messenger here does not go over Tor: Meta locks accounts that sign in over Tor
-much more often. Use a second account for testing.
+- **Unofficial clients.** Messenger (messagix), Signal (presage) and Session speak protocols their
+  makers change without notice. The risk to you is an account locked or a network that stops
+  working until Erevos+ is updated, not a leak.
+- **Calls.** Messenger calls are not possible: Meta's call protocol is closed.
+- **Tor.** Messenger can go through Tor (the account's choice in Erevos+, and always for pictures
+  and files where the engine fetches them). Meta locks accounts that sign in over Tor more often:
+  use a second account to try it.
+- **What is kept on the device.** On a computer everything the engines keep is encrypted with a
+  key held by the system's keyring. On Android, Signal's and Session's databases are encrypted
+  with keys sealed by the Keystore, and Messenger's sign-in and account state likewise
+  (`core/sealed.go` `SetStateKey`). Still as they are in the app's private folder on Android:
+  Messenger's key store of encrypted chats (`e2ee.db`), and the pictures and files of chats of
+  all three, which the screens open as files. A message deleted, taken back or past its timer
+  takes its files with it.
 
 ## Licence
 

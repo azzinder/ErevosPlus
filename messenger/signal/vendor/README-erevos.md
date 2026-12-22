@@ -54,3 +54,7 @@ from `sqlcipher-crypto-provider` (`bundled-sqlcipher-custom-crypto`), which need
 app's Signal engine builds there too.
 
 When presage moves to a newer revision, check whether the fork has the fix and drop these copies if so.
+
+Last compared with upstream by hand: not since these copies were made (noted 2026-12-22 after the
+AI-assisted security review). `cargo audit` does not see the code in `vendor/`, so compare it with
+the forks' newer revisions before every stable release, and write the date here.

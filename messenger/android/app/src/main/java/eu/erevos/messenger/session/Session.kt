@@ -640,6 +640,8 @@ object Session {
                     chats.values.firstOrNull { ch -> (group == null || ch.id == group) && ch.messages.removeIf { it.id == id } }?.id
                         .also { forget(id) }
                 }
+                // Taken back by who sent it: its files go too (12-21 AI-assisted security review).
+                if (chatId != null) dropMedia(id)
                 if (chatId != null) emit(JSONObject().put("type", "deleted").put("thread", keyOf(chatId)).put("id", id))
                 save()
             }
@@ -1779,13 +1781,20 @@ object Session {
         return deleteForMe(id)
     }
 
+    /** Deletes the pictures and files kept for a message: they go with it, however it went. */
+    private fun dropMedia(id: String) {
+        runCatching {
+            mediaFile(id, 0).parentFile?.listFiles { f -> f.name.startsWith(id.replace(Regex("[^A-Za-z0-9]"), "_") + "_") }?.forEach { it.delete() }
+        }
+    }
+
     private fun deleteForMe(id: String): Boolean {
         val chatId = chatOfMsg(id)
         synchronized(lock) {
             chats[chatId]?.messages?.removeIf { it.id == id }
             forget(id)
         }
-        mediaFile(id, 0).parentFile?.listFiles { f -> f.name.startsWith(id.replace(Regex("[^A-Za-z0-9]"), "_") + "_") }?.forEach { it.delete() }
+        dropMedia(id)
         emit(JSONObject().put("type", "deleted").put("thread", keyOf(chatId)).put("id", id).put("forMe", true))
         save()
         return true
@@ -1870,21 +1879,34 @@ object Session {
         return out
     }
 
+    /**
+     * The Session ID a name (ONS) stands for, or null. Three different nodes are asked and all
+     * three must give the same ID, as Session's own apps do: the answer is encrypted with a key
+     * made from the name alone, so one node by itself could answer with an ID of its own
+     * (12-21 AI-assisted security review; until then one node, picked at random, was believed).
+     */
     private fun ons(name: String): String? {
-        val all = net.nodes()
+        val asked = net.nodes().shuffled().take(ONS_NODES)
+        if (asked.size < ONS_NODES) return null
         val hash = Hash.hash32(name.toByteArray())
-        val r = net.rpc(
-            all.random(), "oxend_request",
-            JSONObject().put("endpoint", "ons_resolve").put(
-                "params", JSONObject().put("type", 0).put("name_hash", Base64.encodeToString(hash, Base64.NO_WRAP)),
-            ),
-        )
-        val res = r.optJSONObject("result") ?: return null
-        val value = res.optString("encrypted_value").ifEmpty { return null }
-        val nonce = res.optString("nonce")
-        return SessionEncrypt.decryptOnsResponse(
-            lowercaseName = name, ciphertext = SessionNet.hex(value), nonce = nonce.takeIf { it.isNotEmpty() }?.let { SessionNet.hex(it) },
-        ).takeIf { it.startsWith("05") }
+        val ids = asked.map { node ->
+            runCatching {
+                val r = net.rpc(
+                    node, "oxend_request",
+                    JSONObject().put("endpoint", "ons_resolve").put(
+                        "params", JSONObject().put("type", 0).put("name_hash", Base64.encodeToString(hash, Base64.NO_WRAP)),
+                    ),
+                )
+                val res = r.optJSONObject("result") ?: return@runCatching null
+                val value = res.optString("encrypted_value").ifEmpty { return@runCatching null }
+                val nonce = res.optString("nonce")
+                SessionEncrypt.decryptOnsResponse(
+                    lowercaseName = name, ciphertext = SessionNet.hex(value), nonce = nonce.takeIf { it.isNotEmpty() }?.let { SessionNet.hex(it) },
+                ).takeIf { it.startsWith("05") }
+            }.getOrNull()
+        }
+        val first = ids.first() ?: return null
+        return first.takeIf { ids.all { it == first } }
     }
 
     private fun startChat(a: JSONObject): JSONObject {
@@ -1913,6 +1935,9 @@ object Session {
 
 /** Swarm message hashes, and taken-away message ids, kept so a swarm handing them out again changes nothing. */
 private const val KEEP_SEEN = 5000
+
+/** How many nodes must agree on the Session ID of a name (ONS), as in Session's own apps. */
+private const val ONS_NODES = 3
 
 /** A message of theirs makes its chat unread only when it is after what was read there. */
 private fun isNew(ms: Long, readMs: Long) = ms > readMs
