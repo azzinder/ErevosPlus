@@ -126,6 +126,7 @@ const { Engines, findEngines, loadEngine } = require('./engines');
 const { openSealed } = require('./sealed');
 const { closeSignIns, webSignIn } = require('./sign-in');
 const { PortableUpdate } = require('./portable-update');
+const { hasPlain, sealPlain } = require('./secrets');
 const vault = require('./vault');
 const { unlockWords } = require('./unlock-words');
 const { permissions } = require('./permissions');
@@ -442,6 +443,26 @@ function secret(request, key) {
     }
     writeWhole(file, JSON.stringify(all));
     return new Response(null, { status: 204, headers });
+  });
+}
+
+/**
+ * What a start with --plain-secrets kept as it is, sealed with the keyring once there is one
+ * (secrets.js), before the window opens. All of it or none, in one write: when the keyring fails
+ * midway the file stays as it was, still readable to Erevos, and the next start tries again.
+ */
+function sealKeptPlain() {
+  const file = dataPath('secrets.json');
+  return inTurn(file, async () => {
+    try {
+      const all = readJson(file, {});
+      // Asked in this order: a Mac's Keychain is not bothered when there is nothing to seal.
+      if (!hasPlain(all) || secretStore() !== 'encrypted') return;
+      const sealed = sealPlain(all, (value) => safeStorage.encryptString(value), (bytes) => safeStorage.decryptString(bytes));
+      if (sealed) writeWhole(file, JSON.stringify(sealed));
+    } catch (e) {
+      console.error(`Erevos: what was kept without a keyring could not be sealed with it now: ${e?.message ?? e}`);
+    }
   });
 }
 
@@ -1981,6 +2002,8 @@ if (!app.requestSingleInstanceLock()) {
       showUnlock();
       return;
     }
+    // The portable app's are its passphrase's to seal, and only as its vault is made (sealAgain).
+    if (!PORTABLE) await sealKeptPlain();
     createWindow();
     followTray();
   });
