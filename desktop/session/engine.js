@@ -27,6 +27,8 @@ const { ENUMS, decode, encode } = require('./protos');
 /** Swarm message hashes, and taken-away message ids, kept so a swarm handing them out again changes nothing. */
 const KEEP_SEEN = 5000;
 const KEEP_LOG = 300;
+// How many nodes must agree on the Session ID of a name (ONS), as in Session's own apps.
+const ONS_NODES = 3;
 const CONFIG_TTL = 30 * 24 * 60 * 60 * 1000;
 const DAY14 = 14 * 24 * 60 * 60 * 1000;
 const MOST_UPLOAD = 10_000_000;
@@ -2132,9 +2134,26 @@ class SessionEngine {
     return out;
   }
 
+  /** The Session ID a name (ONS) stands for, or null. Three different nodes are asked and all three
+   *  must give the same ID, as on Android (Session.kt) and in Session's own apps: the answer is
+   *  encrypted with a key made from the name alone, so one node by itself could answer with an ID
+   *  of its own. */
   async ons(name) {
     const hash = this.lib.call('hash32', { data: b64(Buffer.from(name, 'utf8')) });
-    const r = await this.net.rpc(await this.net.randomNode(), 'oxend_request', { endpoint: 'ons_resolve', params: { type: 0, name_hash: hash } });
+    const asked = await this.net.someNodes(ONS_NODES);
+    if (asked.length < ONS_NODES) return null;
+    let id = null;
+    for (const node of asked) {
+      const said = await this.onsOf(node, name, hash).catch(() => null);
+      if (!said || (id && said !== id)) return null;
+      id = said;
+    }
+    return id;
+  }
+
+  /** What one node says a name stands for. */
+  async onsOf(node, name, hash) {
+    const r = await this.net.rpc(node, 'oxend_request', { endpoint: 'ons_resolve', params: { type: 0, name_hash: hash } });
     const res = r?.result;
     const value = str(res?.encrypted_value);
     if (!value) return null;

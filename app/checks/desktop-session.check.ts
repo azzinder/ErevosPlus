@@ -196,6 +196,44 @@ function fakeSession() {
   return { dir, e, events, call };
 }
 
+test('a Session name is believed only when three different nodes give the same ID', async () => {
+  const good = `05${'a'.repeat(64)}`;
+  const bad = `05${'b'.repeat(64)}`;
+  const nodes = ['n1', 'n2', 'n3', 'n4', 'n5'].map((ed) => ({ ip: ed, port: 1, ed }));
+  /** What the name comes to when each node answers with `says`, and which nodes were asked. */
+  const ask = async (says: (node: string, nth: number) => string | null, known = nodes) => {
+    const { dir, e } = fakeSession();
+    const asked: string[] = [];
+    try {
+      e.lib = { call: (op: string, a: Obj = {}) => (op === 'hash32' ? 'hash' : op === 'ons' ? a.cipher : null) };
+      const ways = new net.SessionNet(e.lib) as unknown as Obj;
+      ways.nodes = async () => known;
+      ways.rpc = async (node: { ed: string }) => {
+        asked.push(node.ed);
+        const id = says(node.ed, asked.length);
+        if (id === 'fails') throw new Error('no answer');
+        return { result: id ? { encrypted_value: id, nonce: 'n' } : {} };
+      };
+      e.net = ways;
+      const id = await (e as unknown as { ons(name: string): Promise<string | null> }).ons('someone');
+      return { id, asked };
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  };
+  const all = await ask(() => good);
+  assert.equal(all.id, good);
+  assert.equal(new Set(all.asked).size, 3, 'three different nodes');
+  for (const nth of [1, 2, 3]) {
+    assert.equal((await ask((_n, k) => (k === nth ? bad : good))).id, null, 'one node with an ID of its own');
+    assert.equal((await ask((_n, k) => (k === nth ? null : good))).id, null, 'one node that knows no such name');
+    assert.equal((await ask((_n, k) => (k === nth ? 'fails' : good))).id, null, 'one node that does not answer');
+  }
+  assert.equal((await ask(() => null)).id, null);
+  const few = await ask(() => good, nodes.slice(0, 2));
+  assert.deepEqual(few, { id: null, asked: [] }, 'fewer than three nodes known: nothing is asked');
+});
+
 test('the state is kept encrypted with the shell’s key, opened again whole, and never over another account', async () => {
   const { dir, e, call } = fakeSession();
   const made = (await call('create', { name: ' Νεκ ' })) as { ok: { id: string; words: string } };

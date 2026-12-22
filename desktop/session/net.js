@@ -314,9 +314,9 @@ class SessionNet {
     throw last ?? new Error('swarm unreachable');
   }
 
-  async randomNode() {
-    const all = await this.nodes();
-    return all[crypto.randomInt(all.length)];
+  /** `count` different nodes, picked at random; fewer where fewer are known. */
+  async someNodes(count) {
+    return shuffled(await this.nodes()).slice(0, count);
   }
 }
 
