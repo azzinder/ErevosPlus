@@ -39,7 +39,7 @@ test('the hand-written parts and the list are all in CREDITS.md, in order', () =
 // The repository's lockfiles with a CREDITS.md that is wrong in the ways a change would make it.
 const dir = mkdtempSync(join(tmpdir(), 'erevos-credits-'));
 after(() => rmSync(dir, { recursive: true, force: true }));
-for (const file of ['app/package-lock.json', 'desktop/package-lock.json', 'Cargo.lock', 'transports/go.mod', 'app/modules/erevos-contacts/android/build.gradle', 'app/modules/erevos-core/android/build.gradle', 'app/modules/erevos-collection/android/build.gradle', 'app/modules/erevos-phone/android/build.gradle', 'app/modules/erevos-messenger/android/build.gradle', 'app/modules/erevos-radio/android/build.gradle']) {
+for (const file of ['app/package-lock.json', 'desktop/package-lock.json', 'Cargo.lock', 'transports/go.mod', 'messenger/go.mod', 'messenger/signal/Cargo.lock', 'messenger/signal/vendor/libsqlite3-sys/sqlcipher/sqlite3.h', 'messenger/session-desktop/build.sh', 'scripts/build-tdlib.sh', 'scripts/build-tdlib-desktop.sh', '.github/workflows/erevosgram.yml', 'app/modules/erevos-telegram/android/build.gradle', 'app/modules/erevos-contacts/android/build.gradle', 'app/modules/erevos-core/android/build.gradle', 'app/modules/erevos-collection/android/build.gradle', 'app/modules/erevos-phone/android/build.gradle', 'app/modules/erevos-messenger/android/build.gradle', 'app/modules/erevos-radio/android/build.gradle']) {
   mkdirSync(join(dir, dirname(file)), { recursive: true });
   copyFileSync(join(REPO, file), join(dir, file));
 }

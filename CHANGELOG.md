@@ -20,6 +20,10 @@ and 0.1.15 never came out.
   red any more.
 - On Android, what a move from another edition brought for the networks and could not put in place as it was taken
   goes in place as the app starts, and what a move cut short had left is deleted then, not only at the next move.
+- **The credits name what the networks are built from**: CREDITS.md and the licences every copy carries left out the
+  engines of Messenger, Signal, Session and Telegram (mautrix-meta, presage, libsignal, libsession-util, TDLib) and
+  what is inside them. They are there now, each with its version, its licence and its makers' own text, and a new or
+  changed one that is not there fails the checks.
 
 ## 3.1.1 (2026-12-22)
 

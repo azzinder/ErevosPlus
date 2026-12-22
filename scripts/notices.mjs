@@ -25,13 +25,16 @@
 // text it had in the file before, when the file had one of its own for it, so writing on a machine
 // with less installed loses nothing; failing that, the standard text of its licence, from
 // scripts/licence-texts/. Run `cargo fetch --locked` and `cd transports && go mod download` first for
-// the crates and Go modules a build of this machine never fetched.
+// the crates and Go modules a build of this machine never fetched (in Erevos+ the same two in
+// messenger/signal and messenger). What Erevos+ builds from source without a lockfile has its texts in
+// scripts/licence-texts/networks/ (scripts/credits-networks.mjs).
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SECTIONS, creditsText, goModuleCache, listedPackages, lockedPackages } from './credits.mjs';
+import { SIGNAL_CARGO, networkTexts, networkWhere } from './credits-networks.mjs';
+import { SECTIONS, crateFolders, creditsText, goModuleCache, listedPackages, lockedPackages } from './credits.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const STANDARD = path.join(ROOT, 'scripts', 'licence-texts');
@@ -146,6 +149,8 @@ export function writeNotices(out = NOTICES, root = ROOT) {
 
   const npm = { app: npmFolders(path.join(root, 'app')), desktop: npmFolders(path.join(root, 'desktop')) };
   const registries = cargoRegistries();
+  const signalFolders = locked.signal.length ? crateFolders(path.join(root, SIGNAL_CARGO)) : new Map();
+  const signalCrate = new Map(locked.signal.map((p) => [`${p.name}@${p.version}`, p.crate]));
   const goCache = goModuleCache() ?? path.join(os.homedir(), 'go', 'pkg', 'mod');
   const goEscaped = (text) => text.replace(/[A-Z]/g, (c) => `!${c.toLowerCase()}`);
 
@@ -159,14 +164,18 @@ export function writeNotices(out = NOTICES, root = ROOT) {
   let own = 0;
   const lines = [];
   for (const s of SECTIONS) {
+    if (s.optional && !locked[s.id].length) continue; // Erevos+'s alone
     const part = rows.filter((r) => r.id === s.id).sort((a, b) => a.name.localeCompare(b.name, 'en') || a.version.localeCompare(b.version, 'en', { numeric: true }));
     lines.push('', RULE, `${s.title} (${part.length})`, RULE, '');
     for (const r of part) {
-      let files = [];
-      if (s.id === 'app' || s.id === 'desktop') files = licenceFiles(npm[s.id].get(`${r.name}@${r.version}`) ?? '');
-      else if (s.id === 'cargo') {
+      let files = networkTexts(s.id, r.name, r.version);
+      if (files.length) {
+        // kept in the repository: scripts/licence-texts/networks/
+      } else if (s.id === 'app' || s.id === 'desktop') files = licenceFiles(npm[s.id].get(`${r.name}@${r.version}`) ?? '');
+      else if (s.id === 'cargo' || s.id === 'signal') {
         for (const reg of registries) if (!files.length) files = licenceFiles(path.join(reg, `${r.name}-${r.version}`));
-      } else if (s.id === 'go') files = licenceFiles(path.join(goCache, `${goEscaped(r.name)}@${goEscaped(r.version)}`));
+        if (s.id === 'signal') for (const dir of signalFolders.get(`${r.name}@${signalCrate.get(`${r.name}@${r.version}`)}`) ?? []) if (!files.length) files = licenceFiles(dir);
+      } else if (s.id === 'go' || s.id === 'messenger') files = licenceFiles(path.join(goCache, `${goEscaped(r.name)}@${goEscaped(r.version)}`));
       if (!files.length) files = before.get(`${s.id}\t${r.name}\t${r.version}`) ?? [];
       const refs = [];
       if (files.length) {
@@ -178,7 +187,8 @@ export function writeNotices(out = NOTICES, root = ROOT) {
           refs.push(text ? `${id}, standard text [${numberOf(text)}]` : `${id}: https://spdx.org/licenses/${id}.html`);
         }
       }
-      lines.push(`${r.name} ${r.version}`, `  Licence: ${r.license}`, ...(r.link ? [`  Source: ${r.link}`] : []), `  Text: ${refs.join('; ') || 'see its source'}`, '');
+      const where = networkWhere(s.id, r.name, r.version);
+      lines.push(`${r.name} ${r.version}`, `  Licence: ${r.license}`, ...(where ? [`  Where: ${where.replace(/`/g, '')}`] : []), ...(r.link ? [`  Source: ${r.link}`] : []), `  Text: ${refs.join('; ') || 'see its source'}`, '');
     }
   }
 

@@ -30,7 +30,8 @@
 // - Go modules: the `require` list of transports/go.mod, which lyrebird (the Tor bridges) is built
 //   from. A licence is read from the module's LICENSE or COPYING in Go's module cache
 //   (`cd transports && go mod download` fills it);
-// - Android libraries: those the build.gradle files of the repository declare with a version.
+// - Android libraries: those the build.gradle files of the repository declare with a version;
+// - in Erevos+ also what its networks are built from (scripts/credits-networks.mjs).
 // A licence or link that cannot be found when writing is the one CREDITS.md already has for that
 // package, so writing on a machine without node_modules or Go's module cache keeps what was found
 // elsewhere; with none, the licence says "see its source".
@@ -38,6 +39,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ANDROID_NETWORKS, MESSENGER_GO_MOD, MESSENGER_MODULES, NETWORK_SECTIONS, SIGNAL_CARGO, SIGNAL_KEPT, SIGNAL_OWN, networkLibraries } from './credits-networks.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const START = '<!-- generated:start -->';
@@ -91,6 +93,7 @@ export const SECTIONS = [
     about:
       "Libraries that Erevos's own Android code declares (`group:name`). React Native and Expo also bring Google's AndroidX libraries (Apache-2.0) when the Android app is built. React Native WebRTC brings the WebRTC library (BSD-3-Clause, built by Jitsi), and Expo Blur brings Dimezis BlurView (Apache-2.0). Nordic's DFU library brings Google's Gson (Apache-2.0).",
   },
+  ...NETWORK_SECTIONS,
 ];
 
 /** The entry of `table` for `key`, if the table has it of its own (a package may be named "constructor"). */
@@ -116,6 +119,7 @@ const ANDROID_KNOWN = {
   'androidx.camera:camera-extensions': { license: 'Apache-2.0', link: 'https://developer.android.com/jetpack/androidx/releases/camera' },
   'no.nordicsemi.android:dfu': { license: 'BSD-3-Clause', link: 'https://github.com/NordicSemiconductor/Android-DFU-Library' },
   'org.jitsi:webrtc': { license: 'BSD-3-Clause', link: 'https://github.com/jitsi/webrtc' },
+  ...ANDROID_NETWORKS,
 };
 
 /** A package that names its licence nowhere in its package.json or the lock. Element Call's source files
@@ -128,6 +132,7 @@ const NPM_LICENSES = {
  *  x25519ell2), whose sources say "version 3 or any later version", which the text alone does not. */
 const GO_LICENSES = {
   'gitlab.torproject.org/tpo/anti-censorship/pluggable-transports/lyrebird': 'BSD-2-Clause AND BSD-3-Clause AND GPL-3.0-or-later',
+  ...Object.fromEntries(Object.entries(MESSENGER_MODULES).map(([name, { license }]) => [name, license])),
 };
 
 // ---------------------------------------------------------------- what the lockfiles hold
@@ -190,32 +195,44 @@ function desktopPackages(root) {
   return npmEntries(lock, keys);
 }
 
-/** Cargo.lock's packages that come from somewhere: a registry or git. The workspace's own have no source. */
-function cratePackages(root) {
-  const text = fs.readFileSync(path.join(root, 'Cargo.lock'), 'utf8');
+/** The packages of a Cargo.lock that come from somewhere: a registry or git. The workspace's own have no
+ *  source, and neither have crates kept in the repository (`ours`, when given, says which of those two a
+ *  crate is). A crate from git keeps its version in Cargo.toml however far it moves: its tag, where there
+ *  is one, and its commit are put after it, and `crate` is the version cargo knows it by. */
+function cratePackages(root, lock = 'Cargo.lock', ours = null) {
+  const text = fs.readFileSync(path.join(root, lock), 'utf8');
   const out = [];
   for (const block of text.split(/^\[\[package\]\]\s*$/m).slice(1)) {
     const field = (name) => new RegExp(`^${name} = "([^"]*)"`, 'm').exec(block)?.[1];
     const [name, version, source] = [field('name'), field('version'), field('source')];
-    if (name && version && source) out.push({ name, version });
+    if (!name || !version || (!source && (!ours || ours.has(name)))) continue;
+    const git = /^git\+[^?#]*(?:\?([^#]*))?#([0-9a-f]{8})/.exec(source ?? '');
+    const tag = git && new URLSearchParams(git[1] ?? '').get('tag');
+    out.push({ name, version: git ? `${version}+${tag ? `${tag}.` : ''}${git[2]}` : version, crate: version });
   }
   return out;
 }
 
-/** The modules transports/go.mod requires, whether in a `require ( … )` block or on a line of their own. */
-function goModules(root) {
+/** The modules a go.mod requires, whether in a `require ( … )` block or on a line of their own. One the
+ *  file replaces with another module is that other one: its code is what is built. */
+function goModules(root, file = 'transports/go.mod') {
   const out = [];
-  let inBlock = false;
-  for (const raw of fs.readFileSync(path.join(root, 'transports', 'go.mod'), 'utf8').split('\n')) {
-    const line = raw.replace(/\/\/.*$/, '').trim();
-    if (line === 'require (') inBlock = true;
-    else if (inBlock && line === ')') inBlock = false;
+  const replaced = new Map();
+  let block = null;
+  for (const raw of fs.readFileSync(path.join(root, file), 'utf8').split('\n')) {
+    let line = raw.replace(/\/\/.*$/, '').trim();
+    const opens = /^(require|replace|exclude|retract|ignore|tool) \($/.exec(line);
+    if (opens) block = opens[1];
+    else if (block && line === ')') block = null;
     else {
-      const m = (inBlock ? /^(\S+)\s+(v\S+)$/ : /^require\s+(\S+)\s+(v\S+)$/).exec(line);
-      if (m) out.push({ name: m[1], version: m[2] });
+      if (block) line = `${block} ${line}`;
+      const required = /^require\s+(\S+)\s+(v\S+)$/.exec(line);
+      const by = /^replace\s+(\S+)(?:\s+v\S+)?\s+=>\s+(\S+)\s+(v\S+)$/.exec(line);
+      if (required) out.push({ name: required[1], version: required[2] });
+      if (by) replaced.set(by[1], { name: by[2], version: by[3] });
     }
   }
-  return out;
+  return out.map((m) => replaced.get(m.name) ?? m);
 }
 
 // What a walk of the repository leaves out: other people's code, what is built, and what Expo
@@ -235,13 +252,22 @@ function gradleFiles(root, dir = root) {
 }
 
 /** The libraries our build.gradle files declare with a version. Those with none (React Native's own
- *  Android library, whose version React Native sets) come with the npm package that carries them. */
+ *  Android library, whose version React Native sets) come with the npm package that carries them. A
+ *  library may be declared under a condition, in a configuration of the module's own (Erevos+'s call
+ *  libraries), with its version in a variable of the file: everything but what only tests and Gradle
+ *  itself use. */
 function androidLibraries(root) {
   const seen = new Map();
-  const declared = /^\s*(?:implementation|api|compileOnly|runtimeOnly)\s*\(?\s*['"]([\w.-]+):([\w.-]+):([^'"$:@]+)['"]/gm;
+  const declared = /^\s*(?:if\s*\([^)\n]*\)\s*)?(?!classpath\b|\w*[tT]est\w*\b)[a-z]\w*\s*\(?\s*['"]([\w.-]+):([\w.-]+):([^'":@\s]+)(?:@\w+)?['"]/gm;
   for (const file of gradleFiles(root).sort()) {
-    for (const m of fs.readFileSync(file, 'utf8').matchAll(declared)) {
-      seen.set(`${m[1]}:${m[2]}@${m[3]}`, { name: `${m[1]}:${m[2]}`, version: m[3] });
+    const text = fs.readFileSync(file, 'utf8');
+    for (const m of text.matchAll(declared)) {
+      const version = m[3].replace(/\$\{?(\w+)\}?/g, (_, name) => {
+        const value = new RegExp(`^\\s*(?:def|val)\\s+${name}\\s*=\\s*['"]([^'"$]+)['"]`, 'm').exec(text)?.[1];
+        if (!value) throw new Error(`${path.relative(root, file)}: the version of ${m[1]}:${m[2]} is in ${name}, which the file does not set to a plain text`);
+        return value;
+      });
+      seen.set(`${m[1]}:${m[2]}@${version}`, { name: `${m[1]}:${m[2]}`, version });
     }
   }
   return [...seen.values()];
@@ -255,6 +281,9 @@ export function lockedPackages(root) {
     cargo: cratePackages(root),
     go: goModules(root),
     android: androidLibraries(root),
+    messenger: fs.existsSync(path.join(root, MESSENGER_GO_MOD)) ? goModules(root, MESSENGER_GO_MOD) : [],
+    signal: fs.existsSync(path.join(root, SIGNAL_CARGO, 'Cargo.lock')) ? cratePackages(root, `${SIGNAL_CARGO}/Cargo.lock`, SIGNAL_OWN) : [],
+    networks: networkLibraries(root),
   };
 }
 
@@ -372,6 +401,11 @@ function licenseOf(block) {
   const has = (...words) => words.every((w) => t.includes(w));
   if (has('apache license', 'version 2.0')) return 'Apache-2.0';
   if (has('mozilla public license', 'version 2.0')) return 'MPL-2.0';
+  // A GNU licence by its own title, for each one's text names others: the GPL the AGPL (section 13), the
+  // LGPL the GPL, and the MPL all three as its "secondary licenses".
+  const titled = /gnu (affero |lesser )?general public license version (3|2\.1|2), /.exec(t);
+  if (titled) return `${{ 'affero ': 'AGPL', 'lesser ': 'LGPL' }[titled[1]] ?? 'GPL'}-${titled[2] === '2.1' ? '2.1' : `${titled[2]}.0`}-only`;
+  if (has('secondary license')) return null;
   if (has('gnu affero general public license', 'version 3')) return 'AGPL-3.0-only';
   if (has('gnu lesser general public license', 'version 3')) return 'LGPL-3.0-only';
   if (has('gnu lesser general public license', 'version 2.1')) return 'LGPL-2.1-only';
@@ -380,7 +414,7 @@ function licenseOf(block) {
   if (has('free and unencumbered software released into the public domain')) return 'Unlicense';
   if (has('cc0 1.0 universal')) return 'CC0-1.0';
   if (has('permission is hereby granted, free of charge')) return 'MIT';
-  if (has('permission to use, copy, modify, and/or distribute this software for any purpose with or without fee')) {
+  if (/permission to use, copy, modify, and(\/or)? distribute this software for any purpose with or without fee/.test(t)) {
     return has('provided that the above copyright notice') ? 'ISC' : '0BSD';
   }
   if (has('redistribution and use in source and binary forms')) {
@@ -463,19 +497,41 @@ function cargoMetadata(root) {
   }
 }
 
-function describeCrates(crates, root, before) {
+function describeCrates(crates, root, before, id = 'cargo') {
+  if (!crates.length) return [];
   const info = new Map(cargoMetadata(root).packages.map((p) => [`${p.name}@${p.version}`, p]));
-  return crates.map(({ name, version }) => {
-    const pkg = info.get(`${name}@${version}`);
-    const old = before('cargo', name, version);
-    const file = pkg?.license_file ? licenseInFolder(path.dirname(pkg.manifest_path)) : null;
+  return crates.map(({ name, version, crate = version }) => {
+    const pkg = info.get(`${name}@${crate}`);
+    const old = before(id, name, version);
+    const file = pkg && !pkg.license ? licenseInFolder(path.dirname(pkg.manifest_path)) : null;
     return {
       name,
       version,
       license: (pkg?.license ? spdx(pkg.license) : null) ?? file ?? old?.license ?? UNKNOWN,
-      link: webLink(pkg?.repository) ?? webLink(pkg?.homepage) ?? old?.link ?? null,
+      link: webLink(pkg?.repository) ?? webLink(pkg?.homepage) ?? webLink(pkg?.source?.replace(/[?#].*$/, '')) ?? (id === 'signal' ? own(SIGNAL_KEPT, name) : null) ?? old?.link ?? null,
     };
   });
+}
+
+/** Where cargo keeps the crates of the workspace at `root` that are not in its registry, by name@version:
+ *  for one from git, its own folder and those above it in the checkout; for one kept in the repository,
+ *  its own. Empty without cargo, or where it has not fetched them. */
+export function crateFolders(root) {
+  const out = new Map();
+  let packages;
+  try {
+    packages = cargoMetadata(root).packages;
+  } catch {
+    return out;
+  }
+  for (const p of packages) {
+    if (p.source?.startsWith('registry+')) continue;
+    let dir = path.dirname(p.manifest_path);
+    const folders = [dir];
+    while (p.source && !fs.existsSync(path.join(dir, '.git')) && path.dirname(dir) !== dir) folders.push((dir = path.dirname(dir)));
+    out.set(`${p.name}@${p.version}`, folders);
+  }
+  return out;
 }
 
 /** Go's module cache, or null without Go. */
@@ -496,20 +552,20 @@ function goLink(module) {
   return `https://pkg.go.dev/${module}`;
 }
 
-function describeGo(modules, before) {
+function describeGo(modules, before, id = 'go', folder = 'transports') {
   const cache = goModuleCache();
   // The cache keeps a capital letter as ! and the small one, so that case-blind disks do not clash.
   const escaped = (text) => text.replace(/[A-Z]/g, (c) => `!${c.toLowerCase()}`);
   let lacking = 0;
   const rows = modules.map(({ name, version }) => {
     const found = cache ? licenseInFolder(path.join(cache, `${escaped(name)}@${escaped(version)}`)) : null;
-    const old = before('go', name, version);
+    const old = before(id, name, version);
     const stated = own(GO_LICENSES, name);
     if (!found && !stated) lacking++;
     return { name, version, license: stated ?? found ?? old?.license ?? UNKNOWN, link: goLink(name) };
   });
   if (lacking) {
-    console.log(`${lacking} of ${modules.length} Go modules have no licence file in Go's module cache${cache ? '' : ' (Go is not installed)'}: run "cd transports && go mod download", then this again`);
+    console.log(`${lacking} of ${modules.length} Go modules have no licence file in Go's module cache${cache ? '' : ' (Go is not installed)'}: run "cd ${folder} && go mod download", then this again`);
   }
   return rows;
 }
@@ -524,6 +580,9 @@ function describeAndroid(libraries, before) {
 
 // ---------------------------------------------------------------- writing the list
 
+/** The parts that are written: one only Erevos+ has is left out where it is empty. */
+const writtenSections = (rowsById) => SECTIONS.filter((s) => !s.optional || rowsById[s.id].length);
+
 const escapeCell = (text) => text.replace(/\s+/g, ' ').replace(/\|/g, '\\|');
 const linkTo = (text, url) => (url ? `[${escapeCell(text)}](${url.replace(/\(/g, '%28').replace(/\)/g, '%29').replace(/ /g, '%20')})` : escapeCell(text));
 
@@ -534,10 +593,11 @@ function compareRows(a, b) {
 }
 
 function renderList(rowsById) {
-  return SECTIONS.map((s) => {
+  return writtenSections(rowsById).map((s) => {
     const rows = [...rowsById[s.id]].sort(compareRows);
-    const lines = rows.map((r) => `| ${linkTo(r.name, r.link)} | ${escapeCell(r.version)} | ${escapeCell(r.license)} |`);
-    return [`### ${s.title}`, '', `${s.about} ${rows.length} ${rows.length === 1 ? s.one : s.unit}.`, '', `| ${s.first} | Version | Licence |`, '| --- | --- | --- |', ...lines, ''].join('\n');
+    const lines = rows.map((r) => `| ${linkTo(r.name, r.link)} | ${escapeCell(r.version)} | ${escapeCell(r.license)} |${s.last ? ` ${escapeCell(r.where)} |` : ''}`);
+    const head = [`| ${s.first} | Version | Licence |${s.last ? ` ${s.last} |` : ''}`, `| --- | --- | --- |${s.last ? ' --- |' : ''}`];
+    return [`### ${s.title}`, '', `${s.about} ${rows.length} ${rows.length === 1 ? s.one : s.unit}.`, '', ...head, ...lines, ''].join('\n');
   }).join('\n');
 }
 
@@ -553,10 +613,13 @@ export function generate(root = ROOT) {
     cargo: describeCrates(locked.cargo, root, before),
     go: describeGo(locked.go, before),
     android: describeAndroid(locked.android, before),
+    messenger: describeGo(locked.messenger, before, 'messenger', path.dirname(MESSENGER_GO_MOD)),
+    signal: describeCrates(locked.signal, path.join(root, SIGNAL_CARGO), before, 'signal'),
+    networks: locked.networks,
   };
   const next = `${text.slice(0, from + START.length)}\n\n${renderList(rows)}\n${text.slice(to)}`;
   if (next !== text) fs.writeFileSync(path.join(root, 'CREDITS.md'), next);
-  console.log(`${next === text ? 'CREDITS.md is up to date' : 'CREDITS.md written'}: ${SECTIONS.map((s) => `${rows[s.id].length} ${rows[s.id].length === 1 ? s.one : s.unit}`).join(', ')}`);
+  console.log(`${next === text ? 'CREDITS.md is up to date' : 'CREDITS.md written'}: ${writtenSections(rows).map((s) => `${rows[s.id].length} ${rows[s.id].length === 1 ? s.one : s.unit}`).join(', ')}`);
   const unknown = SECTIONS.flatMap((s) => rows[s.id].filter((r) => r.license === UNKNOWN).map((r) => `${s.title}: ${r.name} ${r.version}`));
   if (unknown.length) console.log(`No licence found for ${unknown.length}; they say "${UNKNOWN}":\n  ${unknown.join('\n  ')}`);
 }

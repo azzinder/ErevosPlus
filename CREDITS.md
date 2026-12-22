@@ -43,6 +43,17 @@ Makers and licences are as the projects' own packages and files state them.
 | [Electron](https://github.com/electron/electron) | The Electron contributors (a project of the OpenJS Foundation) | MIT; it carries Chromium (BSD-3-Clause, The Chromium Authors) and Node.js (MIT) | The computer app |
 | [Inter and Inter Tight](https://github.com/rsms/inter) | The Inter Project Authors (Rasmus Andersson) | SIL OFL 1.1 | The fonts of the Modernist and Nocturne looks |
 | [Commissioner](https://github.com/kosbarts/Commissioner) | The Commissioner Project Authors (Kostas Bartsokas) | SIL OFL 1.1 | The letters of Easy-read view |
+| [mautrix-meta](https://github.com/mautrix/meta) | Tulir Asokan and contributors | AGPL-3.0-or-later, with the exceptions its makers grant in `LICENSE.exceptions` | Messenger's chats in Erevos+ |
+| [whatsmeow](https://github.com/tulir/whatsmeow), [mautrix-go](https://github.com/mautrix/go) and [libsignal for Go](https://github.com/tulir/libsignal-protocol-go), inside mautrix-meta | Tulir Asokan and contributors; libsignal for Go first by William Edwards and Eric Hernandez | MPL-2.0; libsignal for Go is GPL-3.0 | The end-to-end encryption of Messenger's chats, and their connection |
+| [presage](https://github.com/whisperfish/presage) and [libsignal-service-rs](https://github.com/whisperfish/libsignal-service-rs) | The Whisperfish project: Gabriel Féron, Michael F Bryan and contributors | AGPL-3.0-only | Signal's chats in Erevos+; both are kept in `messenger/signal/vendor/` with small changes, so that Signal can go through Tor |
+| [libsignal](https://github.com/signalapp/libsignal) v0.108.2 and its [Sparse Post-Quantum Ratchet](https://github.com/signalapp/SparsePostQuantumRatchet) v1.7.0 | Signal Messenger, LLC | AGPL-3.0-only | The encryption of Signal's chats |
+| [RingRTC](https://github.com/signalapp/ringrtc) | Signal Messenger, LLC | AGPL-3.0-only; it carries WebRTC (BSD-3-Clause) and what its own list names | Signal's calls on Android |
+| [TDLib](https://github.com/tdlib/td) | Aliaksei Levin and Arseny Smirnov, for Telegram | BSL-1.0; it carries SQLCipher (BSD-3-Clause) and OpenSSL (OpenSSL's own licence on Android, Apache-2.0 on a computer) | Telegram's chats in Erevos+ |
+| [NTgCalls](https://github.com/pytgcalls/ntgcalls) | Laky-64 and the pytgcalls contributors | LGPL-3.0-only; it carries WebRTC (BSD-3-Clause), FFmpeg (LGPL-2.1-or-later) and what its own list names | Telegram's calls on Android |
+| [libsession-util](https://github.com/session-foundation/libsession-util) and its [Android library](https://github.com/session-foundation/libsession-util-android) | The Session Foundation and contributors | GPL-3.0-only | Session's chats in Erevos+ |
+| [SQLCipher](https://github.com/sqlcipher/sqlcipher) | Zetetic, LLC, over SQLite (public domain) | BSD-3-Clause | The encrypted databases of Signal and Telegram |
+| [Lottie](https://github.com/airbnb/lottie-android) for Android and [for the web](https://github.com/airbnb/lottie-web) | Airbnb, Inc. and contributors; the web one by Hernan Torrisi | Apache-2.0; the web one MIT | Telegram's moving stickers |
+| [koffi](https://github.com/Koromix/koffi) | Niels Martignène | MIT | Lets the computer app load the engines of the networks |
 <!-- main:end -->
 
 ## Other works
@@ -60,6 +71,8 @@ Copied into Erevos or used by it, but not installed as packages.
 - **Models downloaded when asked for.** Not in the app: each is downloaded from Erevos's own server only when its owner asks, and checked against its SHA-256 (`crates/erevos-speech`). The speech model is OpenAI's [Whisper small](https://github.com/openai/whisper) (MIT, by OpenAI), its weights made 8-bit by `examples/make_model.rs`. The translation models are [OPUS-MT](https://github.com/Helsinki-NLP/Opus-MT) by Jörg Tiedemann and the Language Technology Research Group at the University of Helsinki (CC-BY 4.0): `opus-mt-grk-en`, `opus-mt-en-el`, `opus-mt-de-en`, `opus-mt-en-de`, `opus-mt-es-en`, `opus-mt-en-es`, `opus-mt-fr-en`, `opus-mt-en-fr`, `opus-mt-it-en` and `opus-mt-en-it`, as Hugging Face keeps them, their weights made 8-bit by `examples/make_translation.rs`, otherwise unchanged; trained on the [OPUS](https://opus.nlpl.eu) corpora.
 - **Maps cut when asked, on Erevos's server.** Not in the app: `deploy/maps/` cuts a country, a region or the area around a town out of the world map that [Protomaps](https://protomaps.com) builds from [OpenStreetMap](https://www.openstreetmap.org) (© OpenStreetMap contributors, ODbL 1.0; the credit shows on every map), with [go-pmtiles](https://github.com/protomaps/go-pmtiles) (BSD-3-Clause, by Protomaps), and the phone fetches it when its owner asks. The list of places to choose from is made on the server from [Natural Earth](https://www.naturalearthdata.com) (public domain).
 - **The lie of the land, cut when asked, on Erevos's server.** `deploy/maps/terrain.py` makes contour lines and shaded slopes from the heights [Mapterhorn](https://mapterhorn.com) gathers from open elevation sources, each under its own licence, most CC BY 4.0 (the list: [mapterhorn.com/attribution](https://mapterhorn.com/attribution); the credit shows on every map that has it), with [numpy](https://numpy.org) (BSD-3-Clause), [Pillow](https://python-pillow.github.io) (MIT-CMU) and [contourpy](https://github.com/contourpy/contourpy) (BSD-3-Clause), from Debian. Not in the app.
+- **Session's word list and certificates.** The 1626 English words of a recovery password (`english.txt`) and the certificates of Session's seed nodes (`seed1.pem` to `seed3.pem`), in `messenger/android/app/src/main/assets/session/` and `desktop/session/`, come from [session-android](https://github.com/session-foundation/session-android) (GPL-3.0-only, by the Session Foundation and its contributors).
+- **Signal's engine: crates kept with small changes.** `messenger/signal/vendor/` holds copies of libsignal-service-rs, of presage's own crate (both AGPL-3.0-only) and of `libsqlite3-sys` and `sqlcipher-crypto-provider` from [Whisperfish's rusqlite](https://github.com/whisperfish/rusqlite) (MIT), with SQLCipher and SQLite inside. [Its README](messenger/signal/vendor/README-erevos.md) names the commits they come from and every change.
 <!-- other:end -->
 
 ## Every package
@@ -1498,7 +1511,7 @@ The Android app's Tor bridges (lyrebird) and the DNS road of its VPN (Soar) are 
 
 ### Android libraries
 
-Libraries that Erevos's own Android code declares (`group:name`). React Native and Expo also bring Google's AndroidX libraries (Apache-2.0) when the Android app is built. React Native WebRTC brings the WebRTC library (BSD-3-Clause, built by Jitsi), and Expo Blur brings Dimezis BlurView (Apache-2.0). Nordic's DFU library brings Google's Gson (Apache-2.0). 22 libraries.
+Libraries that Erevos's own Android code declares (`group:name`). React Native and Expo also bring Google's AndroidX libraries (Apache-2.0) when the Android app is built. React Native WebRTC brings the WebRTC library (BSD-3-Clause, built by Jitsi), and Expo Blur brings Dimezis BlurView (Apache-2.0). Nordic's DFU library brings Google's Gson (Apache-2.0). 25 libraries.
 
 | Library | Version | Licence |
 | --- | --- | --- |
@@ -1514,16 +1527,641 @@ Libraries that Erevos's own Android code declares (`group:name`). React Native a
 | [androidx.media3:media3-session](https://github.com/androidx/media) | 1.8.0 | Apache-2.0 |
 | [androidx.media3:media3-transformer](https://github.com/androidx/media) | 1.8.0 | Apache-2.0 |
 | [androidx.media3:media3-ui](https://github.com/androidx/media) | 1.8.0 | Apache-2.0 |
-| androidx.webkit:webkit | 1.12.1 | see its source |
+| [androidx.webkit:webkit](https://developer.android.com/jetpack/androidx/releases/webkit) | 1.12.1 | Apache-2.0 AND BSD-3-Clause |
+| [com.airbnb.android:lottie](https://github.com/airbnb/lottie-android) | 6.6.10 | Apache-2.0 |
 | [com.google.zxing:core](https://github.com/zxing/zxing) | 3.5.3 | Apache-2.0 |
 | [com.googlecode.libphonenumber:geocoder](https://github.com/google/libphonenumber) | 3.43 | Apache-2.0 |
 | [com.googlecode.libphonenumber:libphonenumber](https://github.com/google/libphonenumber) | 9.0.43 | Apache-2.0 |
+| [io.github.pytgcalls:ntgcalls](https://github.com/pytgcalls/ntgcalls) | 3.0.5 | LGPL-3.0-only |
 | [io.github.zxing-cpp:android](https://github.com/zxing-cpp/zxing-cpp) | 3.1.1 | Apache-2.0 |
 | [no.nordicsemi.android:dfu](https://github.com/NordicSemiconductor/Android-DFU-Library) | 2.11.0 | BSD-3-Clause |
-| org.jetbrains.kotlinx:kotlinx-coroutines-android | 1.9.0 | see its source |
+| [org.jetbrains.kotlinx:kotlinx-coroutines-android](https://github.com/Kotlin/kotlinx.coroutines) | 1.9.0 | Apache-2.0 |
 | [org.jitsi:webrtc](https://github.com/jitsi/webrtc) | 155.+ | BSD-3-Clause |
 | [org.jitsi:webrtc](https://github.com/jitsi/webrtc) | 155.0.1 | BSD-3-Clause |
-| org.sessionfoundation:libsession-util-android | 1.1.0-58-gc5c6c89 | see its source |
+| [org.sessionfoundation:libsession-util-android](https://github.com/session-foundation/libsession-util-android) | 1.1.0-58-gc5c6c89 | GPL-3.0-only |
+| [org.signal:ringrtc-android](https://github.com/signalapp/ringrtc) | 2.61.0 | AGPL-3.0-only |
+
+### Go modules for Messenger
+
+Messenger's engine is built from mautrix-meta and these modules (`messenger/go.mod`), on Android and on a computer. Licences are read from the modules themselves. 63 modules.
+
+| Module | Version | Licence |
+| --- | --- | --- |
+| [filippo.io/edwards25519](https://pkg.go.dev/filippo.io/edwards25519) | v1.2.0 | BSD-3-Clause |
+| [github.com/andybalholm/brotli](https://github.com/andybalholm/brotli) | v1.2.7 | MIT |
+| [github.com/armfazh/h2c-go-ref](https://github.com/armfazh/h2c-go-ref) | v0.0.0-20210215173008-07e12a6f8e0d | BSD-3-Clause |
+| [github.com/armfazh/tozan-ecc](https://github.com/armfazh/tozan-ecc) | v0.1.3 | BSD-3-Clause |
+| [github.com/beeper/argo-go](https://github.com/beeper/argo-go) | v1.1.2 | MIT |
+| [github.com/beeper/poly1305](https://github.com/beeper/poly1305) | v0.0.0-20250815183548-d4eede7bbf3c | BSD-3-Clause |
+| [github.com/beeper/req/v3](https://github.com/beeper/req) | v3.0.0-20260925135712-b49593750e56 | MIT |
+| [github.com/bytemare/cryptotools](https://github.com/bytemare/cryptotools) | v0.0.0-20210309005813-f9985b05742f | MIT |
+| [github.com/bytemare/opaque](https://github.com/bytemare/opaque) | v0.0.0-20210310201842-16a10d180656 | MIT |
+| [github.com/bytemare/voprf](https://github.com/bytemare/voprf) | v0.0.0-20210221170502-f0af88d24d16 | MIT |
+| [github.com/coder/websocket](https://github.com/coder/websocket) | v1.8.15 | ISC |
+| [github.com/coreos/go-systemd/v22](https://github.com/coreos/go-systemd) | v22.7.0 | Apache-2.0 |
+| [github.com/dustin/go-humanize](https://github.com/dustin/go-humanize) | v1.1.0 | MIT |
+| [github.com/elliotchance/orderedmap/v3](https://github.com/elliotchance/orderedmap) | v3.1.0 | MIT |
+| [github.com/google/go-querystring](https://github.com/google/go-querystring) | v1.2.0 | BSD-3-Clause |
+| [github.com/google/uuid](https://github.com/google/uuid) | v1.6.0 | BSD-3-Clause |
+| [github.com/gtank/ristretto255](https://github.com/gtank/ristretto255) | v0.2.0 | BSD-3-Clause |
+| [github.com/icholy/digest](https://github.com/icholy/digest) | v1.2.0 | MIT |
+| [github.com/klauspost/compress](https://github.com/klauspost/compress) | v1.20.2 | BSD-3-Clause AND Apache-2.0 AND MIT |
+| [github.com/mattn/go-colorable](https://github.com/mattn/go-colorable) | v0.1.15 | MIT |
+| [github.com/mattn/go-isatty](https://github.com/mattn/go-isatty) | v0.0.24 | MIT |
+| [github.com/ncruces/go-sqlite3](https://github.com/ncruces/go-sqlite3) | v0.38.2 | MIT |
+| [github.com/ncruces/go-sqlite3-wasm/v6](https://github.com/ncruces/go-sqlite3-wasm) | v6.7.35401 | MIT |
+| [github.com/ncruces/go-strftime](https://github.com/ncruces/go-strftime) | v1.1.0 | MIT |
+| [github.com/ncruces/julianday](https://github.com/ncruces/julianday) | v1.0.0 | MIT |
+| [github.com/petermattis/goid](https://github.com/petermattis/goid) | v0.0.0-20261109124353-7cfa343ad0ab | Apache-2.0 |
+| [github.com/quic-go/qpack](https://github.com/quic-go/qpack) | v0.6.0 | MIT |
+| [github.com/quic-go/quic-go](https://github.com/quic-go/quic-go) | v0.64.1 | MIT |
+| [github.com/refraction-networking/utls](https://github.com/refraction-networking/utls) | v1.8.2 | BSD-3-Clause |
+| [github.com/remyoudompheng/bigfft](https://github.com/remyoudompheng/bigfft) | v0.0.0-20230129092748-24d4a6f8daec | BSD-3-Clause |
+| [github.com/rs/xid](https://github.com/rs/xid) | v1.6.0 | MIT |
+| [github.com/rs/zerolog](https://github.com/rs/zerolog) | v1.35.1 | MIT |
+| [github.com/tidwall/gjson](https://github.com/tidwall/gjson) | v1.20.0 | MIT |
+| [github.com/tidwall/match](https://github.com/tidwall/match) | v1.1.1 | MIT |
+| [github.com/tidwall/pretty](https://github.com/tidwall/pretty) | v1.3.0 | MIT |
+| [github.com/tidwall/sjson](https://github.com/tidwall/sjson) | v1.2.5 | MIT |
+| [github.com/vektah/gqlparser/v2](https://github.com/vektah/gqlparser) | v2.5.27 | MIT |
+| [github.com/vmihailenco/msgpack/v5](https://github.com/vmihailenco/msgpack) | v5.2.0 | BSD-2-Clause |
+| [github.com/vmihailenco/tagparser/v2](https://github.com/vmihailenco/tagparser) | v2.0.0 | BSD-2-Clause |
+| [github.com/yuin/goldmark](https://github.com/yuin/goldmark) | v1.8.7 | MIT |
+| [go.mau.fi/libsignal](https://pkg.go.dev/go.mau.fi/libsignal) | v0.2.3 | GPL-3.0-only |
+| [go.mau.fi/mautrix-meta](https://pkg.go.dev/go.mau.fi/mautrix-meta) | v0.2611.0 | AGPL-3.0-or-later |
+| [go.mau.fi/util](https://pkg.go.dev/go.mau.fi/util) | v0.11.1 | MPL-2.0 |
+| [go.mau.fi/whatsmeow](https://pkg.go.dev/go.mau.fi/whatsmeow) | v0.0.0-20261116172437-19d61352436f | MPL-2.0 |
+| [go.mau.fi/zeroconfig](https://pkg.go.dev/go.mau.fi/zeroconfig) | v0.2.0 | MPL-2.0 |
+| [golang.org/x/crypto](https://pkg.go.dev/golang.org/x/crypto) | v0.60.0 | BSD-3-Clause |
+| [golang.org/x/exp](https://pkg.go.dev/golang.org/x/exp) | v0.0.0-20261113113407-e3970619a1a4 | BSD-3-Clause |
+| [golang.org/x/mobile](https://pkg.go.dev/golang.org/x/mobile) | v0.0.0-20261011034528-197770444867 | BSD-3-Clause |
+| [golang.org/x/mod](https://pkg.go.dev/golang.org/x/mod) | v0.43.0 | BSD-3-Clause |
+| [golang.org/x/net](https://pkg.go.dev/golang.org/x/net) | v0.64.0 | BSD-3-Clause |
+| [golang.org/x/sync](https://pkg.go.dev/golang.org/x/sync) | v0.25.0 | BSD-3-Clause |
+| [golang.org/x/sys](https://pkg.go.dev/golang.org/x/sys) | v0.50.0 | BSD-3-Clause |
+| [golang.org/x/text](https://pkg.go.dev/golang.org/x/text) | v0.44.0 | BSD-3-Clause |
+| [golang.org/x/tools](https://pkg.go.dev/golang.org/x/tools) | v0.52.1-0.20261106145633-d407941a339a | BSD-3-Clause |
+| [google.golang.org/protobuf](https://pkg.go.dev/google.golang.org/protobuf) | v1.36.12 | BSD-3-Clause |
+| [gopkg.in/natefinch/lumberjack.v2](https://pkg.go.dev/gopkg.in/natefinch/lumberjack.v2) | v2.2.1 | MIT |
+| [gopkg.in/yaml.v3](https://pkg.go.dev/gopkg.in/yaml.v3) | v3.0.1 | Apache-2.0 |
+| [lukechampine.com/adiantum](https://pkg.go.dev/lukechampine.com/adiantum) | v1.1.1 | MIT |
+| [maunium.net/go/mautrix](https://pkg.go.dev/maunium.net/go/mautrix) | v0.33.0 | MPL-2.0 |
+| [modernc.org/libc](https://pkg.go.dev/modernc.org/libc) | v1.80.1 | BSD-3-Clause AND MIT |
+| [modernc.org/mathutil](https://pkg.go.dev/modernc.org/mathutil) | v1.7.1 | BSD-3-Clause |
+| [modernc.org/memory](https://pkg.go.dev/modernc.org/memory) | v1.12.1 | BSD-3-Clause |
+| [modernc.org/sqlite](https://pkg.go.dev/modernc.org/sqlite) | v1.62.0 | BSD-3-Clause AND Apache-2.0 AND MIT |
+
+### Rust crates for Signal
+
+Signal's engine is built from presage, libsignal and these crates (`messenger/signal/Cargo.lock`), on Android and on a computer. A crate taken from its makers' repository instead of crates.io has the tag and the commit after its version. `libsignal-service`, `presage`, `libsqlite3-sys` and `sqlcipher-crypto-provider` are kept in `messenger/signal/vendor/` with small changes, which its README names, with the commits they come from. 509 crates.
+
+| Crate | Version | Licence |
+| --- | --- | --- |
+| [aead](https://github.com/RustCrypto/traits) | 0.6.1 | MIT OR Apache-2.0 |
+| [aes](https://github.com/RustCrypto/block-ciphers) | 0.8.4 | MIT OR Apache-2.0 |
+| [aes](https://github.com/RustCrypto/block-ciphers) | 0.9.4 | MIT OR Apache-2.0 |
+| [aes-gcm](https://github.com/RustCrypto/AEADs) | 0.11.1 | Apache-2.0 OR MIT |
+| [aes-gcm-siv](https://github.com/RustCrypto/AEADs) | 0.12.1 | MIT OR Apache-2.0 |
+| [aho-corasick](https://github.com/BurntSushi/aho-corasick) | 1.1.5 | Unlicense OR MIT |
+| [allocator-api2](https://github.com/zakarumych/allocator-api2) | 0.2.21 | MIT OR Apache-2.0 |
+| [android_system_properties](https://github.com/nical/android_system_properties) | 0.1.6 | MIT OR Apache-2.0 |
+| [anyhow](https://github.com/dtolnay/anyhow) | 1.0.104 | MIT OR Apache-2.0 |
+| [argon2](https://github.com/RustCrypto/password-hashes/tree/master/argon2) | 0.5.3 | MIT OR Apache-2.0 |
+| [asn1](https://github.com/alex/rust-asn1) | 0.24.2 | BSD-3-Clause |
+| [asn1_derive](https://github.com/alex/rust-asn1) | 0.24.2 | BSD-3-Clause |
+| [assert_matches](https://github.com/murarth/assert_matches) | 1.5.0 | MIT OR Apache-2.0 |
+| [async-trait](https://github.com/dtolnay/async-trait) | 0.1.92 | MIT OR Apache-2.0 |
+| [async-tungstenite](https://github.com/sdroege/async-tungstenite) | 0.32.1 | MIT |
+| [atoi](https://github.com/pacman82/atoi-rs) | 2.0.0 | MIT |
+| [atomic-polyfill](https://github.com/embassy-rs/atomic-polyfill) | 1.0.3 | MIT OR Apache-2.0 |
+| [atomic-waker](https://github.com/smol-rs/atomic-waker) | 1.1.2 | Apache-2.0 OR MIT |
+| [attest](https://github.com/signalapp/libsignal) | 0.1.0+v0.108.2.956e1cab | AGPL-3.0-only |
+| [auto_enums](https://github.com/taiki-e/auto_enums) | 0.8.10 | Apache-2.0 OR MIT |
+| [autocfg](https://github.com/cuviper/autocfg) | 1.5.1 | Apache-2.0 OR MIT |
+| [aws-lc-rs](https://github.com/aws/aws-lc-rs) | 1.19.0 | ISC AND (Apache-2.0 OR ISC) |
+| [aws-lc-sys](https://github.com/aws/aws-lc-rs) | 0.47.0 | ISC AND (Apache-2.0 OR ISC) AND Apache-2.0 AND MIT AND BSD-3-Clause AND (Apache-2.0 OR ISC OR MIT) AND (Apache-2.0 OR ISC OR MIT-0) |
+| [base64](https://github.com/marshallpierce/rust-base64) | 0.22.1 | MIT OR Apache-2.0 |
+| [base64](https://github.com/marshallpierce/rust-base64) | 0.23.1 | MIT OR Apache-2.0 |
+| [base64ct](https://github.com/RustCrypto/formats) | 1.8.3 | Apache-2.0 OR MIT |
+| [bincode](https://github.com/servo/bincode) | 1.3.3 | MIT |
+| [bindgen](https://github.com/rust-lang/rust-bindgen) | 0.72.1 | BSD-3-Clause |
+| [bitflags](https://github.com/bitflags/bitflags) | 2.13.2 | MIT OR Apache-2.0 |
+| [bitstream-io](https://github.com/tuffy/bitstream-io) | 1.10.0 | MIT OR Apache-2.0 |
+| [blake2](https://github.com/RustCrypto/hashes) | 0.10.6 | MIT OR Apache-2.0 |
+| [block-buffer](https://github.com/RustCrypto/utils) | 0.10.4 | MIT OR Apache-2.0 |
+| [block-buffer](https://github.com/RustCrypto/utils) | 0.12.1 | MIT OR Apache-2.0 |
+| [block-padding](https://github.com/RustCrypto/utils) | 0.3.3 | MIT OR Apache-2.0 |
+| [block-padding](https://github.com/RustCrypto/utils) | 0.4.2 | MIT OR Apache-2.0 |
+| [boring](https://github.com/cloudflare/boring) | 5.4.0+signal-v5.4.0.cf8e8093 | Apache-2.0 |
+| [boring-sys](https://github.com/cloudflare/boring) | 5.4.0+signal-v5.4.0.cf8e8093 | MIT |
+| [bumpalo](https://github.com/fitzgen/bumpalo) | 3.20.3 | MIT OR Apache-2.0 |
+| [byteorder](https://github.com/BurntSushi/byteorder) | 1.5.0 | Unlicense OR MIT |
+| [bytes](https://github.com/tokio-rs/bytes) | 1.12.1 | MIT |
+| [cbc](https://github.com/RustCrypto/block-modes) | 0.1.2 | MIT OR Apache-2.0 |
+| [cbc](https://github.com/RustCrypto/block-modes) | 0.2.1 | MIT OR Apache-2.0 |
+| [cc](https://github.com/rust-lang/cc-rs) | 1.11.1 | MIT OR Apache-2.0 |
+| [cesu8](https://github.com/emk/cesu8-rs) | 1.1.0 | Apache-2.0 OR MIT |
+| [cexpr](https://github.com/jethrogb/rust-cexpr) | 0.6.0 | Apache-2.0 OR MIT |
+| [cfg-if](https://github.com/rust-lang/cfg-if) | 1.0.5 | MIT OR Apache-2.0 |
+| [cfg_aliases](https://github.com/katharostech/cfg_aliases) | 0.2.2 | MIT |
+| [chacha20](https://github.com/RustCrypto/stream-ciphers) | 0.10.2 | MIT OR Apache-2.0 |
+| [chacha20poly1305](https://github.com/RustCrypto/AEADs) | 0.11.0 | Apache-2.0 OR MIT |
+| [chrono](https://github.com/chronotope/chrono) | 0.4.45 | MIT OR Apache-2.0 |
+| [ciborium](https://github.com/enarx/ciborium) | 0.2.2 | Apache-2.0 |
+| [ciborium-io](https://github.com/enarx/ciborium) | 0.2.2 | Apache-2.0 |
+| [ciborium-ll](https://github.com/enarx/ciborium) | 0.2.2 | Apache-2.0 |
+| [cipher](https://github.com/RustCrypto/traits) | 0.4.4 | MIT OR Apache-2.0 |
+| [cipher](https://github.com/RustCrypto/traits) | 0.5.2 | MIT OR Apache-2.0 |
+| [clang-sys](https://github.com/KyleMayes/clang-sys) | 1.9.1 | Apache-2.0 |
+| [cmake](https://github.com/rust-lang/cmake-rs) | 0.1.58 | MIT OR Apache-2.0 |
+| [cmov](https://github.com/RustCrypto/utils) | 0.5.4 | Apache-2.0 OR MIT |
+| [cobs](https://github.com/jamesmunns/cobs.rs) | 0.3.0 | MIT OR Apache-2.0 |
+| [combine](https://github.com/Marwes/combine) | 4.6.9 | MIT |
+| [const-oid](https://github.com/RustCrypto/formats) | 0.10.3 | Apache-2.0 OR MIT |
+| [const-str](https://github.com/Nugine/const-str) | 1.1.0 | MIT |
+| [convert_case](https://github.com/rutrum/convert-case) | 0.10.0 | MIT |
+| [core-foundation](https://github.com/servo/core-foundation-rs) | 0.10.1 | MIT OR Apache-2.0 |
+| [core-foundation-sys](https://github.com/servo/core-foundation-rs) | 0.8.7 | MIT OR Apache-2.0 |
+| [core-models](https://github.com/cryspen/libcrux) | 0.0.7 | Apache-2.0 |
+| [cpubits](https://github.com/RustCrypto/utils) | 0.1.1 | MIT OR Apache-2.0 |
+| [cpufeatures](https://github.com/RustCrypto/utils) | 0.2.17 | MIT OR Apache-2.0 |
+| [cpufeatures](https://github.com/RustCrypto/utils) | 0.3.1 | MIT OR Apache-2.0 |
+| [crabgrind](https://github.com/2dav/crabgrind) | 0.2.6 | MIT |
+| [crc](https://github.com/mrhooray/crc-rs) | 3.4.0 | MIT OR Apache-2.0 |
+| [crc-catalog](https://github.com/akhilles/crc-catalog) | 2.5.0 | MIT OR Apache-2.0 |
+| [critical-section](https://github.com/rust-embedded/critical-section) | 1.2.0 | MIT OR Apache-2.0 |
+| [crossbeam-deque](https://github.com/crossbeam-rs/crossbeam) | 0.8.8 | MIT OR Apache-2.0 |
+| [crossbeam-epoch](https://github.com/crossbeam-rs/crossbeam) | 0.9.21 | MIT OR Apache-2.0 |
+| [crossbeam-queue](https://github.com/crossbeam-rs/crossbeam) | 0.3.14 | MIT OR Apache-2.0 |
+| [crossbeam-utils](https://github.com/crossbeam-rs/crossbeam) | 0.8.23 | MIT OR Apache-2.0 |
+| [crunchy](https://github.com/eira-fransham/crunchy) | 0.2.4 | MIT |
+| [crypto-common](https://github.com/RustCrypto/traits) | 0.1.7 | MIT OR Apache-2.0 |
+| [crypto-common](https://github.com/RustCrypto/traits) | 0.2.2 | MIT OR Apache-2.0 |
+| [cssparser](https://github.com/servo/rust-cssparser) | 0.36.0 | MPL-2.0 |
+| [cssparser-macros](https://github.com/servo/rust-cssparser) | 0.6.1 | MPL-2.0 |
+| [ctr](https://github.com/RustCrypto/block-modes) | 0.10.1 | MIT OR Apache-2.0 |
+| [ctutils](https://github.com/RustCrypto/utils) | 0.4.8 | Apache-2.0 OR MIT |
+| [curve25519-dalek](https://github.com/dalek-cryptography/curve25519-dalek/tree/main/curve25519-dalek) | 5.1.0 | BSD-3-Clause |
+| [curve25519-dalek-derive](https://github.com/dalek-cryptography/curve25519-dalek) | 0.1.1 | MIT OR Apache-2.0 |
+| [data-encoding](https://github.com/ia0/data-encoding) | 2.11.1 | MIT |
+| [data-encoding-macro](https://github.com/ia0/data-encoding) | 0.1.21 | MIT |
+| [data-encoding-macro-internal](https://github.com/ia0/data-encoding) | 0.1.19 | MIT |
+| [derive-where](https://github.com/ModProg/derive-where) | 1.7.0 | MIT OR Apache-2.0 |
+| [derive_more](https://github.com/JelteF/derive_more) | 2.1.1 | MIT |
+| [derive_more-impl](https://github.com/JelteF/derive_more) | 2.1.1 | MIT |
+| [derive_utils](https://github.com/taiki-e/derive_utils) | 0.16.0 | Apache-2.0 OR MIT |
+| [digest](https://github.com/RustCrypto/traits) | 0.10.7 | MIT OR Apache-2.0 |
+| [digest](https://github.com/RustCrypto/traits) | 0.11.3 | MIT OR Apache-2.0 |
+| [displaydoc](https://github.com/yaahc/displaydoc) | 0.2.7 | MIT OR Apache-2.0 |
+| [dotenvy](https://github.com/allan2/dotenvy) | 0.15.7 | MIT |
+| [dtoa](https://github.com/dtolnay/dtoa) | 1.0.11 | MIT OR Apache-2.0 |
+| [dtoa-short](https://github.com/upsuper/dtoa-short) | 0.3.5 | MPL-2.0 |
+| [dunce](https://gitlab.com/kornelski/dunce) | 1.0.5 | CC0-1.0 OR MIT-0 OR Apache-2.0 |
+| [ed25519](https://github.com/RustCrypto/signatures) | 3.0.0 | Apache-2.0 OR MIT |
+| [ed25519-dalek](https://github.com/dalek-cryptography/curve25519-dalek/tree/main/ed25519-dalek) | 3.0.0 | BSD-3-Clause |
+| [ego-tree](https://github.com/rust-scraper/ego-tree) | 0.10.0 | ISC |
+| [either](https://github.com/rayon-rs/either) | 1.19.0 | MIT OR Apache-2.0 |
+| [embedded-io](https://github.com/embassy-rs/embedded-io) | 0.4.0 | MIT OR Apache-2.0 |
+| [embedded-io](https://github.com/rust-embedded/embedded-hal) | 0.6.1 | MIT OR Apache-2.0 |
+| [equivalent](https://github.com/indexmap-rs/equivalent) | 1.0.3 | Apache-2.0 OR MIT |
+| [errno](https://github.com/lambda-fairy/rust-errno) | 0.3.14 | MIT OR Apache-2.0 |
+| [etcetera](https://github.com/lunacookies/etcetera) | 0.11.0 | MIT OR Apache-2.0 |
+| [event-listener](https://github.com/smol-rs/event-listener) | 5.4.2 | Apache-2.0 OR MIT |
+| [fastrand](https://github.com/smol-rs/fastrand) | 2.5.0 | Apache-2.0 OR MIT |
+| [fiat-crypto](https://github.com/mit-plv/fiat-crypto) | 0.3.0 | MIT OR Apache-2.0 OR BSD-1-Clause |
+| [find-msvc-tools](https://github.com/rust-lang/cc-rs) | 0.1.15 | MIT OR Apache-2.0 |
+| [fixedbitset](https://github.com/petgraph/fixedbitset) | 0.5.9 | MIT OR Apache-2.0 |
+| [flume](https://github.com/zesterer/flume) | 0.12.0 | Apache-2.0 OR MIT |
+| [fnv](https://github.com/servo/rust-fnv) | 1.0.7 | Apache-2.0 OR MIT |
+| [foldhash](https://github.com/orlp/foldhash) | 0.1.5 | Zlib |
+| [foldhash](https://github.com/orlp/foldhash) | 0.2.0 | Zlib |
+| [foreign-types](https://github.com/sfackler/foreign-types) | 0.5.0 | MIT OR Apache-2.0 |
+| [foreign-types-macros](https://github.com/sfackler/foreign-types) | 0.2.4 | MIT OR Apache-2.0 |
+| [foreign-types-shared](https://github.com/sfackler/foreign-types) | 0.3.1 | MIT OR Apache-2.0 |
+| [form_urlencoded](https://github.com/servo/rust-url) | 1.2.3 | MIT OR Apache-2.0 |
+| [fs_extra](https://github.com/webdesus/fs_extra) | 1.3.0 | MIT |
+| [fslock](https://github.com/brunoczim/fslock) | 0.2.1 | MIT |
+| [futf](https://github.com/servo/futf) | 0.1.5 | MIT OR Apache-2.0 |
+| [futures](https://github.com/rust-lang/futures-rs) | 0.3.34 | MIT OR Apache-2.0 |
+| [futures-channel](https://github.com/rust-lang/futures-rs) | 0.3.34 | MIT OR Apache-2.0 |
+| [futures-core](https://github.com/rust-lang/futures-rs) | 0.3.34 | MIT OR Apache-2.0 |
+| [futures-executor](https://github.com/rust-lang/futures-rs) | 0.3.34 | MIT OR Apache-2.0 |
+| [futures-intrusive](https://github.com/Matthias247/futures-intrusive) | 0.5.0 | MIT OR Apache-2.0 |
+| [futures-io](https://github.com/rust-lang/futures-rs) | 0.3.34 | MIT OR Apache-2.0 |
+| [futures-macro](https://github.com/rust-lang/futures-rs) | 0.3.34 | MIT OR Apache-2.0 |
+| [futures-sink](https://github.com/rust-lang/futures-rs) | 0.3.34 | MIT OR Apache-2.0 |
+| [futures-task](https://github.com/rust-lang/futures-rs) | 0.3.34 | MIT OR Apache-2.0 |
+| [futures-util](https://github.com/rust-lang/futures-rs) | 0.3.34 | MIT OR Apache-2.0 |
+| [generic-array](https://github.com/fizyk20/generic-array) | 0.14.7 | MIT |
+| [getopts](https://github.com/rust-lang/getopts) | 0.2.24 | MIT OR Apache-2.0 |
+| [getrandom](https://github.com/rust-random/getrandom) | 0.2.17 | MIT OR Apache-2.0 |
+| [getrandom](https://github.com/rust-random/getrandom) | 0.3.4 | MIT OR Apache-2.0 |
+| [getrandom](https://github.com/rust-random/getrandom) | 0.4.3 | MIT OR Apache-2.0 |
+| [ghash](https://github.com/RustCrypto/universal-hashes) | 0.6.0 | Apache-2.0 OR MIT |
+| [glob](https://github.com/rust-lang/glob) | 0.3.4 | MIT OR Apache-2.0 |
+| [h2](https://github.com/hyperium/h2) | 0.4.20 | MIT |
+| [half](https://github.com/VoidStarKat/half-rs) | 2.7.1 | MIT OR Apache-2.0 |
+| [hash32](https://github.com/japaric/hash32) | 0.2.1 | MIT OR Apache-2.0 |
+| [hashbrown](https://github.com/rust-lang/hashbrown) | 0.15.5 | MIT OR Apache-2.0 |
+| [hashbrown](https://github.com/rust-lang/hashbrown) | 0.16.1 | MIT OR Apache-2.0 |
+| [hashbrown](https://github.com/rust-lang/hashbrown) | 0.17.1 | MIT OR Apache-2.0 |
+| [hashlink](https://github.com/djc/hashlink) | 0.11.1 | MIT OR Apache-2.0 |
+| [hax-lib](https://github.com/hacspec/hax) | 0.3.7 | Apache-2.0 |
+| [hax-lib](https://github.com/pereq-dev/hax) | 0.5.0 | Apache-2.0 |
+| [hax-lib-macros](https://github.com/hacspec/hax) | 0.3.7 | Apache-2.0 |
+| [hax-lib-macros](https://github.com/pereq-dev/hax) | 0.5.0 | Apache-2.0 |
+| [hax-lib-macros-types](https://github.com/hacspec/hax) | 0.3.7 | Apache-2.0 |
+| [hax-lib-macros-types](https://github.com/pereq-dev/hax) | 0.5.0 | Apache-2.0 |
+| [heapless](https://github.com/japaric/heapless) | 0.7.17 | MIT OR Apache-2.0 |
+| [heck](https://github.com/withoutboats/heck) | 0.5.0 | MIT OR Apache-2.0 |
+| [hex](https://github.com/KokaKiwi/rust-hex) | 0.4.3 | MIT OR Apache-2.0 |
+| [hkdf](https://github.com/RustCrypto/KDFs) | 0.13.0 | MIT OR Apache-2.0 |
+| [hmac](https://github.com/RustCrypto/MACs) | 0.12.1 | MIT OR Apache-2.0 |
+| [hmac](https://github.com/RustCrypto/MACs) | 0.13.0 | MIT OR Apache-2.0 |
+| [home](https://github.com/rust-lang/cargo) | 0.5.12 | MIT OR Apache-2.0 |
+| [hpke-rs](https://github.com/celabshq/libcrux) | 0.7.0 | MPL-2.0 |
+| [hpke-rs-crypto](https://github.com/celabshq/libcrux) | 0.7.0 | MPL-2.0 |
+| [html5ever](https://github.com/servo/html5ever) | 0.36.1 | MIT OR Apache-2.0 |
+| [http](https://github.com/hyperium/http) | 1.5.0 | MIT OR Apache-2.0 |
+| [http-body](https://github.com/hyperium/http-body) | 1.1.0 | MIT |
+| [http-body-util](https://github.com/hyperium/http-body) | 0.1.5 | MIT |
+| [httparse](https://github.com/seanmonstar/httparse) | 1.10.1 | MIT OR Apache-2.0 |
+| [httpdate](https://github.com/pyfisch/httpdate) | 1.0.3 | MIT OR Apache-2.0 |
+| [hybrid-array](https://github.com/RustCrypto/hybrid-array) | 0.4.15 | MIT OR Apache-2.0 |
+| [hyper](https://github.com/hyperium/hyper) | 1.12.0 | MIT |
+| [hyper-rustls](https://github.com/rustls/hyper-rustls) | 0.27.10 | Apache-2.0 OR ISC OR MIT |
+| [hyper-timeout](https://github.com/hjr3/hyper-timeout) | 0.5.2 | MIT OR Apache-2.0 |
+| [hyper-util](https://github.com/hyperium/hyper-util) | 0.1.21 | MIT |
+| [iana-time-zone](https://github.com/strawlab/iana-time-zone) | 0.1.65 | MIT OR Apache-2.0 |
+| [iana-time-zone-haiku](https://github.com/strawlab/iana-time-zone) | 0.1.2 | MIT OR Apache-2.0 |
+| [icu_collections](https://github.com/unicode-org/icu4x) | 2.4.0 | Unicode-3.0 |
+| [icu_locale_core](https://github.com/unicode-org/icu4x) | 2.4.0 | Unicode-3.0 |
+| [icu_normalizer](https://github.com/unicode-org/icu4x) | 2.4.0 | Unicode-3.0 |
+| [icu_normalizer_data](https://github.com/unicode-org/icu4x) | 2.4.0 | Unicode-3.0 |
+| [icu_properties](https://github.com/unicode-org/icu4x) | 2.4.0 | Unicode-3.0 |
+| [icu_properties_data](https://github.com/unicode-org/icu4x) | 2.4.0 | Unicode-3.0 |
+| [icu_provider](https://github.com/unicode-org/icu4x) | 2.4.0 | Unicode-3.0 |
+| [idna](https://github.com/servo/rust-url) | 1.1.0 | MIT OR Apache-2.0 |
+| [idna_adapter](https://github.com/hsivonen/idna_adapter) | 1.2.2 | Apache-2.0 OR MIT |
+| [indexmap](https://github.com/indexmap-rs/indexmap) | 2.14.2 | Apache-2.0 OR MIT |
+| [inout](https://github.com/RustCrypto/utils) | 0.1.4 | MIT OR Apache-2.0 |
+| [inout](https://github.com/RustCrypto/utils) | 0.2.6 | MIT OR Apache-2.0 |
+| [ipnet](https://github.com/krisprice/ipnet) | 2.12.2 | MIT OR Apache-2.0 |
+| [itertools](https://github.com/rust-itertools/itertools) | 0.13.0 | MIT OR Apache-2.0 |
+| [itertools](https://github.com/rust-itertools/itertools) | 0.15.0 | MIT OR Apache-2.0 |
+| [itoa](https://github.com/dtolnay/itoa) | 1.0.19 | MIT OR Apache-2.0 |
+| [jni](https://github.com/jni-rs/jni-rs) | 0.21.1 | MIT OR Apache-2.0 |
+| [jni](https://github.com/jni-rs/jni-rs) | 0.22.4 | MIT OR Apache-2.0 |
+| [jni-macros](https://github.com/jni-rs/jni-rs) | 0.22.4 | MIT OR Apache-2.0 |
+| [jni-sys](https://github.com/jni-rs/jni-sys) | 0.3.1 | MIT OR Apache-2.0 |
+| [jni-sys](https://github.com/jni-rs/jni-sys) | 0.4.1 | MIT OR Apache-2.0 |
+| [jni-sys-macros](https://github.com/jni-rs/jni-sys) | 0.4.1 | MIT OR Apache-2.0 |
+| [jobserver](https://github.com/rust-lang/jobserver-rs) | 0.1.35 | MIT OR Apache-2.0 |
+| [js-sys](https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/js-sys) | 0.3.107 | MIT OR Apache-2.0 |
+| [lazy_static](https://github.com/rust-lang-nursery/lazy-static.rs) | 1.5.1 | MIT OR Apache-2.0 |
+| [libc](https://github.com/rust-lang/libc) | 0.2.191 | MIT OR Apache-2.0 |
+| [libcrux-hacl-rs](https://github.com/cryspen/libcrux) | 0.0.5 | Apache-2.0 |
+| [libcrux-hmac](https://github.com/cryspen/libcrux) | 0.0.8 | Apache-2.0 |
+| [libcrux-intrinsics](https://github.com/cryspen/libcrux) | 0.0.8 | Apache-2.0 |
+| [libcrux-macros](https://github.com/cryspen/libcrux) | 0.0.3 | Apache-2.0 |
+| [libcrux-ml-kem](https://github.com/cryspen/libcrux) | 0.0.10 | Apache-2.0 |
+| [libcrux-platform](https://github.com/cryspen/libcrux) | 0.0.3 | Apache-2.0 |
+| [libcrux-secrets](https://github.com/cryspen/libcrux) | 0.0.6 | Apache-2.0 |
+| [libcrux-sha2](https://github.com/cryspen/libcrux) | 0.0.8 | Apache-2.0 |
+| [libcrux-sha3](https://github.com/cryspen/libcrux) | 0.0.10 | Apache-2.0 |
+| [libcrux-traits](https://github.com/cryspen/libcrux) | 0.0.8 | Apache-2.0 |
+| [libloading](https://github.com/nagisa/rust_libloading) | 0.8.9 | ISC |
+| [libsignal-account-keys](https://github.com/signalapp/libsignal) | 0.1.0+v0.108.2.956e1cab | AGPL-3.0-only |
+| [libsignal-core](https://github.com/signalapp/libsignal) | 0.1.0+v0.108.2.956e1cab | AGPL-3.0-only |
+| [libsignal-debug](https://github.com/signalapp/libsignal) | 0.1.0+v0.108.2.956e1cab | AGPL-3.0-only |
+| [libsignal-keytrans](https://github.com/signalapp/libsignal) | 0.1.0+v0.108.2.956e1cab | AGPL-3.0-only |
+| [libsignal-net](https://github.com/signalapp/libsignal) | 0.1.0+v0.108.2.956e1cab | AGPL-3.0-only |
+| [libsignal-net-grpc](https://github.com/signalapp/libsignal) | 0.1.0+v0.108.2.956e1cab | AGPL-3.0-only |
+| [libsignal-net-infra](https://github.com/signalapp/libsignal) | 0.1.0+v0.108.2.956e1cab | AGPL-3.0-only |
+| [libsignal-protocol](https://github.com/signalapp/libsignal) | 0.1.0+v0.108.2.956e1cab | AGPL-3.0-only |
+| [libsignal-service](https://github.com/whisperfish/libsignal-service-rs) | 0.1.0 | AGPL-3.0-only |
+| [libsignal-svrb](https://github.com/signalapp/libsignal) | 0.1.0+v0.108.2.956e1cab | AGPL-3.0-only |
+| [libsqlite3-sys](https://github.com/rusqlite/rusqlite) | 0.36.0 | MIT |
+| [linked-hash-map](https://github.com/contain-rs/linked-hash-map) | 0.5.6 | MIT OR Apache-2.0 |
+| [linux-raw-sys](https://github.com/sunfishcode/linux-raw-sys) | 0.4.15 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT |
+| [linux-raw-sys](https://github.com/sunfishcode/linux-raw-sys) | 0.12.1 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT |
+| [litemap](https://github.com/unicode-org/icu4x) | 0.8.3 | Unicode-3.0 |
+| [lock_api](https://github.com/Amanieu/parking_lot) | 0.4.14 | MIT OR Apache-2.0 |
+| [log](https://github.com/rust-lang/log) | 0.4.35 | MIT OR Apache-2.0 |
+| [lru-cache](https://github.com/contain-rs/lru-cache) | 0.1.2 | MIT OR Apache-2.0 |
+| [lru-slab](https://github.com/Ralith/lru-slab) | 0.1.3 | MIT OR Apache-2.0 OR Zlib |
+| [mac](https://github.com/reem/rust-mac) | 0.1.1 | MIT OR Apache-2.0 |
+| [markup5ever](https://github.com/servo/html5ever) | 0.36.1 | MIT OR Apache-2.0 |
+| [md-5](https://github.com/RustCrypto/hashes) | 0.11.0 | MIT OR Apache-2.0 |
+| [memchr](https://github.com/BurntSushi/memchr) | 2.8.3 | Unlicense OR MIT |
+| [mime](https://github.com/hyperium/mime) | 0.3.18 | MIT OR Apache-2.0 |
+| [mime_guess](https://github.com/abonander/mime_guess) | 2.0.5 | MIT |
+| [minimal-lexical](https://github.com/Alexhuszagh/minimal-lexical) | 0.2.1 | MIT OR Apache-2.0 |
+| [mio](https://github.com/tokio-rs/mio) | 1.2.4 | MIT |
+| [multimap](https://github.com/havarnov/multimap) | 0.10.1 | MIT OR Apache-2.0 |
+| [new_debug_unreachable](https://github.com/mbrubeck/rust-debug-unreachable) | 1.0.6 | MIT |
+| [nom](https://github.com/Geal/nom) | 7.1.3 | MIT |
+| [nonzero_ext](https://github.com/antifuchs/nonzero_ext) | 0.3.0 | Apache-2.0 |
+| [num-bigint](https://github.com/rust-num/num-bigint) | 0.4.8 | MIT OR Apache-2.0 |
+| [num-integer](https://github.com/rust-num/num-integer) | 0.1.47 | MIT OR Apache-2.0 |
+| [num-traits](https://github.com/rust-num/num-traits) | 0.2.19 | MIT OR Apache-2.0 |
+| [num_enum](https://github.com/illicitonion/num_enum) | 0.7.6 | BSD-3-Clause OR MIT OR Apache-2.0 |
+| [num_enum_derive](https://github.com/illicitonion/num_enum) | 0.7.6 | BSD-3-Clause OR MIT OR Apache-2.0 |
+| [once_cell](https://github.com/matklad/once_cell) | 1.21.4 | MIT OR Apache-2.0 |
+| [oncemutex](https://github.com/reem/rust-once-mutex) | 0.1.1 | MIT OR Apache-2.0 |
+| openssl-macros | 0.1.1 | MIT OR Apache-2.0 |
+| [openssl-probe](https://github.com/rustls/openssl-probe) | 0.2.2 | MIT OR Apache-2.0 |
+| [parking](https://github.com/smol-rs/parking) | 2.2.1 | Apache-2.0 OR MIT |
+| [parking_lot](https://github.com/Amanieu/parking_lot) | 0.12.5 | MIT OR Apache-2.0 |
+| [parking_lot_core](https://github.com/Amanieu/parking_lot) | 0.9.12 | MIT OR Apache-2.0 |
+| [partial-default](https://github.com/signalapp/partial-default) | 0.1.0 | AGPL-3.0-only |
+| [partial-default-derive](https://github.com/signalapp/partial-default) | 0.1.0 | AGPL-3.0-only |
+| [password-hash](https://github.com/RustCrypto/traits/tree/master/password-hash) | 0.5.0 | MIT OR Apache-2.0 |
+| [pastey](https://github.com/as1100k/pastey) | 0.2.3 | MIT OR Apache-2.0 |
+| [pbkdf2](https://github.com/RustCrypto/password-hashes/tree/master/pbkdf2) | 0.12.2 | MIT OR Apache-2.0 |
+| [percent-encoding](https://github.com/servo/rust-url) | 2.3.2 | MIT OR Apache-2.0 |
+| [petgraph](https://github.com/petgraph/petgraph) | 0.8.3 | MIT OR Apache-2.0 |
+| [phf](https://github.com/rust-phf/rust-phf) | 0.13.1 | MIT |
+| [phf_codegen](https://github.com/rust-phf/rust-phf) | 0.13.1 | MIT |
+| [phf_generator](https://github.com/rust-phf/rust-phf) | 0.13.1 | MIT |
+| [phf_macros](https://github.com/rust-phf/rust-phf) | 0.13.1 | MIT |
+| [phf_shared](https://github.com/rust-phf/rust-phf) | 0.13.1 | MIT |
+| [phonenumber](https://github.com/whisperfish/rust-phonenumber) | 0.3.10+9.0.33 | Apache-2.0 |
+| [pin-project](https://github.com/taiki-e/pin-project) | 1.1.13 | Apache-2.0 OR MIT |
+| [pin-project-internal](https://github.com/taiki-e/pin-project) | 1.1.13 | Apache-2.0 OR MIT |
+| [pin-project-lite](https://github.com/taiki-e/pin-project-lite) | 0.2.17 | Apache-2.0 OR MIT |
+| [pkg-config](https://github.com/rust-lang/pkg-config-rs) | 0.3.34 | MIT OR Apache-2.0 |
+| [poksho](https://github.com/signalapp/libsignal) | 0.7.0+v0.108.2.956e1cab | AGPL-3.0-only |
+| [poly1305](https://github.com/RustCrypto/universal-hashes) | 0.9.1 | Apache-2.0 OR MIT |
+| [polyval](https://github.com/RustCrypto/universal-hashes) | 0.7.3 | Apache-2.0 OR MIT |
+| [postcard](https://github.com/jamesmunns/postcard) | 1.1.3 | MIT OR Apache-2.0 |
+| [potential_utf](https://github.com/unicode-org/icu4x) | 0.1.6 | Unicode-3.0 |
+| [ppv-lite86](https://github.com/cryptocorrosion/cryptocorrosion) | 0.2.21 | MIT OR Apache-2.0 |
+| [precomputed-hash](https://github.com/emilio/precomputed-hash) | 0.1.1 | MIT |
+| [presage](https://github.com/whisperfish/presage) | 0.8.0-dev | AGPL-3.0-only |
+| [presage-store-sqlite](https://github.com/whisperfish/presage) | 0.8.0-dev+529da9b1 | AGPL-3.0-only |
+| [prettyplease](https://github.com/dtolnay/prettyplease) | 0.2.37 | MIT OR Apache-2.0 |
+| [prettyplease](https://github.com/dtolnay/prettyplease) | 0.3.0 | MIT OR Apache-2.0 |
+| [proc-macro-crate](https://github.com/bkchr/proc-macro-crate) | 3.5.0 | MIT OR Apache-2.0 |
+| [proc-macro-error-attr2](https://github.com/GnomedDev/proc-macro-error-2) | 2.0.0 | MIT OR Apache-2.0 |
+| [proc-macro-error2](https://github.com/GnomedDev/proc-macro-error-2) | 2.0.1 | MIT OR Apache-2.0 |
+| [proc-macro2](https://github.com/dtolnay/proc-macro2) | 1.0.107 | MIT OR Apache-2.0 |
+| [prost](https://github.com/tokio-rs/prost) | 0.14.5 | Apache-2.0 |
+| [prost-build](https://github.com/tokio-rs/prost) | 0.14.5 | Apache-2.0 |
+| [prost-derive](https://github.com/tokio-rs/prost) | 0.14.5 | Apache-2.0 |
+| [prost-types](https://github.com/tokio-rs/prost) | 0.14.5 | Apache-2.0 |
+| [protobuf](https://github.com/stepancheg/rust-protobuf) | 3.7.2 | MIT |
+| [protobuf-codegen](https://github.com/stepancheg/rust-protobuf) | 3.7.2 | MIT |
+| [protobuf-parse](https://github.com/stepancheg/rust-protobuf/tree/master/protobuf-parse) | 3.7.2 | MIT |
+| [protobuf-support](https://github.com/stepancheg/rust-protobuf) | 3.7.2 | MIT |
+| [quick-xml](https://github.com/tafia/quick-xml) | 0.41.0 | MIT |
+| [quinn](https://github.com/quinn-rs/quinn) | 0.11.12 | MIT OR Apache-2.0 |
+| [quinn-proto](https://github.com/quinn-rs/quinn) | 0.11.19 | MIT OR Apache-2.0 |
+| [quinn-udp](https://github.com/quinn-rs/quinn) | 0.5.16 | MIT OR Apache-2.0 |
+| [quote](https://github.com/dtolnay/quote) | 1.0.47 | MIT OR Apache-2.0 |
+| [r-efi](https://github.com/r-efi/r-efi) | 5.3.0 | MIT OR Apache-2.0 OR LGPL-2.1-or-later |
+| [r-efi](https://github.com/r-efi/r-efi) | 6.0.0 | MIT OR Apache-2.0 OR LGPL-2.1-or-later |
+| [rand](https://github.com/rust-random/rand) | 0.9.5 | MIT OR Apache-2.0 |
+| [rand](https://github.com/rust-random/rand) | 0.10.3 | MIT OR Apache-2.0 |
+| [rand_chacha](https://github.com/rust-random/rand) | 0.9.0 | MIT OR Apache-2.0 |
+| [rand_core](https://github.com/rust-random/rand) | 0.6.4 | MIT OR Apache-2.0 |
+| [rand_core](https://github.com/rust-random/rand) | 0.9.5 | MIT OR Apache-2.0 |
+| [rand_core](https://github.com/rust-random/rand_core) | 0.10.1 | MIT OR Apache-2.0 |
+| [rand_pcg](https://github.com/rust-random/rngs) | 0.10.2 | MIT OR Apache-2.0 |
+| [rangemap](https://github.com/jeffparsons/rangemap) | 1.8.0 | MIT OR Apache-2.0 |
+| [rayon](https://github.com/rayon-rs/rayon) | 1.12.0 | MIT OR Apache-2.0 |
+| [rayon-core](https://github.com/rayon-rs/rayon) | 1.13.0 | MIT OR Apache-2.0 |
+| [redox_syscall](https://gitlab.redox-os.org/redox-os/syscall) | 0.5.18 | MIT |
+| [regex](https://github.com/rust-lang/regex) | 1.13.1 | MIT OR Apache-2.0 |
+| [regex-automata](https://github.com/rust-lang/regex) | 0.4.18 | MIT OR Apache-2.0 |
+| [regex-cache](https://github.com/1aim/rust-regex-cache) | 0.2.1 | MIT |
+| [regex-syntax](https://github.com/rust-lang/regex) | 0.6.29 | MIT OR Apache-2.0 |
+| [regex-syntax](https://github.com/rust-lang/regex) | 0.8.11 | MIT OR Apache-2.0 |
+| [reqwest](https://github.com/seanmonstar/reqwest) | 0.13.5 | MIT OR Apache-2.0 |
+| [reqwest-websocket](https://github.com/jgraef/reqwest-websocket) | 0.6.0 | MIT |
+| [ring](https://github.com/briansmith/ring) | 0.17.14 | Apache-2.0 AND ISC |
+| [rustc-hash](https://github.com/rust-lang/rustc-hash) | 2.1.3 | Apache-2.0 OR MIT |
+| [rustc_version](https://github.com/djc/rustc-version-rs) | 0.4.1 | MIT OR Apache-2.0 |
+| [rustix](https://github.com/bytecodealliance/rustix) | 0.38.44 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT |
+| [rustix](https://github.com/bytecodealliance/rustix) | 1.1.6 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT |
+| [rustls](https://github.com/rustls/rustls) | 0.23.46 | Apache-2.0 OR ISC OR MIT |
+| [rustls-native-certs](https://github.com/rustls/rustls-native-certs) | 0.8.5 | Apache-2.0 OR ISC OR MIT |
+| [rustls-pki-types](https://github.com/rustls/pki-types) | 1.16.0 | MIT OR Apache-2.0 |
+| [rustls-platform-verifier](https://github.com/rustls/rustls-platform-verifier) | 0.7.1 | MIT OR Apache-2.0 |
+| [rustls-platform-verifier-android](https://github.com/rustls/rustls-platform-verifier) | 0.2.0 | MIT OR Apache-2.0 |
+| [rustls-webpki](https://github.com/rustls/webpki) | 0.103.16 | ISC |
+| [rustversion](https://github.com/dtolnay/rustversion) | 1.0.23 | MIT OR Apache-2.0 |
+| [same-file](https://github.com/BurntSushi/same-file) | 1.0.6 | Unlicense OR MIT |
+| [schannel](https://github.com/steffengy/schannel-rs) | 0.1.30 | MIT |
+| [scopeguard](https://github.com/bluss/scopeguard) | 1.2.0 | MIT OR Apache-2.0 |
+| [scraper](https://github.com/rust-scraper/scraper) | 0.25.0 | ISC |
+| [security-framework](https://github.com/kornelski/rust-security-framework) | 3.7.0 | MIT OR Apache-2.0 |
+| [security-framework-sys](https://github.com/kornelski/rust-security-framework) | 2.17.0 | MIT OR Apache-2.0 |
+| [selectors](https://github.com/servo/stylo) | 0.33.0 | MPL-2.0 |
+| [semver](https://github.com/dtolnay/semver) | 1.0.28 | MIT OR Apache-2.0 |
+| [serde](https://github.com/serde-rs/serde) | 1.0.229 | MIT OR Apache-2.0 |
+| [serde_core](https://github.com/serde-rs/serde) | 1.0.229 | MIT OR Apache-2.0 |
+| [serde_derive](https://github.com/serde-rs/serde) | 1.0.229 | MIT OR Apache-2.0 |
+| [serde_json](https://github.com/serde-rs/json) | 1.0.157 | MIT OR Apache-2.0 |
+| [servo_arc](https://github.com/servo/stylo) | 0.4.3 | MIT OR Apache-2.0 |
+| [sha1](https://github.com/RustCrypto/hashes) | 0.10.7 | MIT OR Apache-2.0 |
+| [sha1](https://github.com/RustCrypto/hashes) | 0.11.0 | MIT OR Apache-2.0 |
+| [sha2](https://github.com/RustCrypto/hashes) | 0.10.9 | MIT OR Apache-2.0 |
+| [sha2](https://github.com/RustCrypto/hashes) | 0.11.1 | MIT OR Apache-2.0 |
+| [sharded-slab](https://github.com/hawkw/sharded-slab) | 0.1.7 | MIT |
+| [shlex](https://github.com/comex/rust-shlex) | 1.3.0 | MIT OR Apache-2.0 |
+| [shlex](https://github.com/comex/rust-shlex) | 2.0.1 | MIT OR Apache-2.0 |
+| [signal-crypto](https://github.com/signalapp/libsignal) | 0.1.0+v0.108.2.956e1cab | AGPL-3.0-only |
+| [signature](https://github.com/RustCrypto/traits) | 3.0.0 | Apache-2.0 OR MIT |
+| [simd_cesu8](https://github.com/seancroach/simd_cesu8) | 1.2.0 | Apache-2.0 OR MIT |
+| [simdutf8](https://github.com/rusticstuff/simdutf8) | 0.1.5 | MIT OR Apache-2.0 |
+| [siphasher](https://github.com/jedisct1/rust-siphash) | 1.0.4 | MIT OR Apache-2.0 |
+| [slab](https://github.com/tokio-rs/slab) | 0.4.12 | MIT |
+| [smallvec](https://github.com/servo/rust-smallvec) | 1.16.5 | MIT OR Apache-2.0 |
+| [snow](https://github.com/mcginty/snow) | 0.10.2 | Apache-2.0 OR MIT |
+| [socket2](https://github.com/rust-lang/socket2) | 0.6.5 | MIT OR Apache-2.0 |
+| [sorted-vec](https://gitlab.com/spearman/sorted-vec) | 0.8.11 | Apache-2.0 |
+| [spin](https://github.com/mvdnes/spin-rs) | 0.9.9 | MIT |
+| [spqr](https://github.com/signalapp/SparsePostQuantumRatchet) | 1.7.0+v1.7.0.3a69df8f | AGPL-3.0-only |
+| [sqlcipher-crypto-provider](https://github.com/whisperfish/rusqlite) | 0.1.0 | MIT |
+| [sqlx](https://github.com/launchbadge/sqlx) | 0.9.0 | MIT OR Apache-2.0 |
+| [sqlx-core](https://github.com/launchbadge/sqlx) | 0.9.0 | MIT OR Apache-2.0 |
+| [sqlx-macros](https://github.com/launchbadge/sqlx) | 0.9.0 | MIT OR Apache-2.0 |
+| [sqlx-macros-core](https://github.com/launchbadge/sqlx) | 0.9.0 | MIT OR Apache-2.0 |
+| [sqlx-mysql](https://github.com/launchbadge/sqlx) | 0.9.0 | MIT OR Apache-2.0 |
+| [sqlx-postgres](https://github.com/launchbadge/sqlx) | 0.9.0 | MIT OR Apache-2.0 |
+| [sqlx-sqlite](https://github.com/launchbadge/sqlx) | 0.9.0 | MIT OR Apache-2.0 |
+| [stable_deref_trait](https://github.com/storyyeller/stable_deref_trait) | 1.2.1 | MIT OR Apache-2.0 |
+| [static_assertions](https://github.com/nvzqz/static-assertions-rs) | 1.1.0 | MIT OR Apache-2.0 |
+| [string_cache](https://github.com/servo/string-cache) | 0.9.0 | MIT OR Apache-2.0 |
+| [string_cache_codegen](https://github.com/servo/string-cache) | 0.6.1 | MIT OR Apache-2.0 |
+| [stringprep](https://github.com/sfackler/rust-stringprep) | 0.1.5 | MIT OR Apache-2.0 |
+| [strum](https://github.com/Peternator7/strum) | 0.27.2 | MIT |
+| [strum](https://github.com/Peternator7/strum) | 0.28.0 | MIT |
+| [strum_macros](https://github.com/Peternator7/strum) | 0.27.2 | MIT |
+| [strum_macros](https://github.com/Peternator7/strum) | 0.28.0 | MIT |
+| [subtle](https://github.com/dalek-cryptography/subtle) | 2.6.1 | BSD-3-Clause |
+| [syn](https://github.com/dtolnay/syn) | 2.0.119 | MIT OR Apache-2.0 |
+| [syn](https://github.com/dtolnay/syn) | 3.0.10 | MIT OR Apache-2.0 |
+| [sync_wrapper](https://github.com/Actyx/sync_wrapper) | 1.0.2 | Apache-2.0 |
+| [synstructure](https://github.com/mystor/synstructure) | 0.14.0 | MIT |
+| [tempfile](https://github.com/Stebalien/tempfile) | 3.27.0 | MIT OR Apache-2.0 |
+| [tendril](https://github.com/servo/tendril) | 0.4.3 | MIT OR Apache-2.0 |
+| [thiserror](https://github.com/dtolnay/thiserror) | 1.0.69 | MIT OR Apache-2.0 |
+| [thiserror](https://github.com/dtolnay/thiserror) | 2.0.21 | MIT OR Apache-2.0 |
+| [thiserror-impl](https://github.com/dtolnay/thiserror) | 1.0.69 | MIT OR Apache-2.0 |
+| [thiserror-impl](https://github.com/dtolnay/thiserror) | 2.0.21 | MIT OR Apache-2.0 |
+| [thread_local](https://github.com/Amanieu/thread_local-rs) | 1.1.10 | MIT OR Apache-2.0 |
+| [tinystr](https://github.com/unicode-org/icu4x) | 0.8.5 | Unicode-3.0 |
+| [tinyvec](https://github.com/Lokathor/tinyvec) | 1.13.3 | Zlib OR Apache-2.0 OR MIT |
+| [tokio](https://github.com/tokio-rs/tokio) | 1.54.1 | MIT |
+| [tokio-boring](https://github.com/cloudflare/boring) | 5.4.0+signal-v5.4.0.cf8e8093 | MIT OR Apache-2.0 |
+| [tokio-macros](https://github.com/tokio-rs/tokio) | 2.7.2 | MIT |
+| [tokio-rustls](https://github.com/rustls/tokio-rustls) | 0.26.6 | MIT OR Apache-2.0 |
+| [tokio-socks](https://github.com/sticnarf/tokio-socks) | 0.5.3 | MIT |
+| [tokio-stream](https://github.com/tokio-rs/tokio) | 0.1.19 | MIT |
+| [tokio-tungstenite](https://github.com/snapview/tokio-tungstenite) | 0.29.0 | MIT |
+| [tokio-util](https://github.com/tokio-rs/tokio) | 0.7.20 | MIT |
+| [toml_datetime](https://github.com/toml-rs/toml) | 1.1.3+spec-1.1.0 | MIT OR Apache-2.0 |
+| [toml_edit](https://github.com/toml-rs/toml) | 0.25.19+spec-1.1.0 | MIT OR Apache-2.0 |
+| [toml_parser](https://github.com/toml-rs/toml) | 1.1.5+spec-1.1.0 | MIT OR Apache-2.0 |
+| [tonic](https://github.com/grpc/grpc-rust) | 0.14.9 | MIT |
+| [tonic-build](https://github.com/grpc/grpc-rust) | 0.14.9 | MIT |
+| [tonic-prost](https://github.com/grpc/grpc-rust) | 0.14.9 | MIT |
+| [tonic-prost-build](https://github.com/grpc/grpc-rust) | 0.14.9 | MIT |
+| [tower](https://github.com/tower-rs/tower) | 0.5.3 | MIT |
+| [tower-http](https://github.com/tower-rs/tower-http) | 0.6.11 | MIT |
+| [tower-layer](https://github.com/tower-rs/tower) | 0.3.3 | MIT |
+| [tower-service](https://github.com/tower-rs/tower) | 0.3.3 | MIT |
+| [tracing](https://github.com/tokio-rs/tracing) | 0.1.44 | MIT |
+| [tracing-attributes](https://github.com/tokio-rs/tracing) | 0.1.31 | MIT |
+| [tracing-core](https://github.com/tokio-rs/tracing) | 0.1.36 | MIT |
+| [tracing-futures](https://github.com/tokio-rs/tracing) | 0.2.5 | MIT |
+| [tracing-subscriber](https://github.com/tokio-rs/tracing) | 0.3.23 | MIT |
+| [try-lock](https://github.com/seanmonstar/try-lock) | 0.2.5 | MIT |
+| [tungstenite](https://github.com/snapview/tungstenite-rs) | 0.28.0 | MIT OR Apache-2.0 |
+| [tungstenite](https://github.com/snapview/tungstenite-rs) | 0.29.0 | MIT OR Apache-2.0 |
+| [typenum](https://github.com/paholg/typenum) | 1.20.1 | MIT OR Apache-2.0 |
+| [unicase](https://github.com/seanmonstar/unicase) | 2.10.0 | MIT OR Apache-2.0 |
+| [unicode-bidi](https://github.com/servo/unicode-bidi) | 0.3.18 | MIT OR Apache-2.0 |
+| [unicode-ident](https://github.com/dtolnay/unicode-ident) | 1.0.27 | (MIT OR Apache-2.0) AND Unicode-3.0 |
+| [unicode-normalization](https://github.com/unicode-rs/unicode-normalization) | 0.1.26 | (MIT OR Apache-2.0) AND Unicode-3.0 |
+| [unicode-properties](https://github.com/unicode-rs/unicode-properties) | 0.1.5 | (MIT OR Apache-2.0) AND Unicode-3.0 |
+| [unicode-segmentation](https://github.com/unicode-rs/unicode-segmentation) | 1.13.3 | MIT OR Apache-2.0 |
+| [unicode-width](https://github.com/unicode-rs/unicode-width) | 0.2.3 | MIT OR Apache-2.0 |
+| [unicode-xid](https://github.com/unicode-rs/unicode-xid) | 0.2.6 | MIT OR Apache-2.0 |
+| [universal-hash](https://github.com/RustCrypto/traits) | 0.6.1 | MIT OR Apache-2.0 |
+| [untrusted](https://github.com/briansmith/untrusted) | 0.9.0 | ISC |
+| [url](https://github.com/servo/rust-url) | 2.5.9 | MIT OR Apache-2.0 |
+| [usernames](https://github.com/signalapp/libsignal) | 0.1.0+v0.108.2.956e1cab | AGPL-3.0-only |
+| [utf-8](https://github.com/SimonSapin/rust-utf8) | 0.7.6 | MIT OR Apache-2.0 |
+| [utf8_iter](https://github.com/hsivonen/utf8_iter) | 1.1.0 | Apache-2.0 OR MIT |
+| [utf_types](https://github.com/hsivonen/utf_types) | 1.0.0 | Apache-2.0 OR MIT |
+| [uuid](https://github.com/uuid-rs/uuid) | 1.29.2 | Apache-2.0 OR MIT |
+| [vcpkg](https://github.com/mcgoo/vcpkg-rs) | 0.2.15 | MIT OR Apache-2.0 |
+| [version_check](https://github.com/SergioBenitez/version_check) | 0.9.5 | MIT OR Apache-2.0 |
+| [visibility](https://github.com/danielhenrymantilla/visibility.rs) | 0.1.1 | Zlib OR MIT OR Apache-2.0 |
+| [walkdir](https://github.com/BurntSushi/walkdir) | 2.5.0 | Unlicense OR MIT |
+| [want](https://github.com/seanmonstar/want) | 0.3.2 | MIT |
+| [wasi](https://github.com/bytecodealliance/wasi) | 0.11.1+wasi-snapshot-preview1 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT |
+| [wasip2](https://github.com/bytecodealliance/wasi-rs) | 1.0.4+wasi-0.2.12 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT |
+| [wasm-bindgen](https://github.com/wasm-bindgen/wasm-bindgen) | 0.2.130 | MIT OR Apache-2.0 |
+| [wasm-bindgen-futures](https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/futures) | 0.4.80 | MIT OR Apache-2.0 |
+| [wasm-bindgen-macro](https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/macro) | 0.2.130 | MIT OR Apache-2.0 |
+| [wasm-bindgen-macro-support](https://github.com/wasm-bindgen/wasm-bindgen/tree/main/crates/macro-support) | 0.2.130 | MIT OR Apache-2.0 |
+| [wasm-bindgen-shared](https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/shared) | 0.2.130 | MIT OR Apache-2.0 |
+| [wasm-streams](https://github.com/MattiasBuelens/wasm-streams) | 0.5.0 | MIT OR Apache-2.0 |
+| [web-sys](https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/web-sys) | 0.3.107 | MIT OR Apache-2.0 |
+| [web-time](https://github.com/daxpedda/web-time) | 1.1.0 | MIT OR Apache-2.0 |
+| [web_atoms](https://github.com/servo/html5ever) | 0.2.6 | MIT OR Apache-2.0 |
+| [webpki-root-certs](https://github.com/rustls/webpki-roots) | 1.0.12 | CDLA-Permissive-2.0 |
+| [which](https://github.com/harryfei/which-rs) | 4.4.2 | MIT |
+| [whoami](https://github.com/ardaku/whoami) | 2.1.3 | Apache-2.0 OR BSL-1.0 OR MIT |
+| [winapi](https://github.com/retep998/winapi-rs) | 0.3.9 | MIT OR Apache-2.0 |
+| [winapi-i686-pc-windows-gnu](https://github.com/retep998/winapi-rs) | 0.4.0 | MIT OR Apache-2.0 |
+| [winapi-util](https://github.com/BurntSushi/winapi-util) | 0.1.11 | Unlicense OR MIT |
+| [winapi-x86_64-pc-windows-gnu](https://github.com/retep998/winapi-rs) | 0.4.0 | MIT OR Apache-2.0 |
+| [windows-core](https://github.com/microsoft/windows-rs) | 0.62.2 | MIT OR Apache-2.0 |
+| [windows-implement](https://github.com/microsoft/windows-rs) | 0.60.2 | MIT OR Apache-2.0 |
+| [windows-interface](https://github.com/microsoft/windows-rs) | 0.59.3 | MIT OR Apache-2.0 |
+| [windows-link](https://github.com/microsoft/windows-rs) | 0.2.1 | MIT OR Apache-2.0 |
+| [windows-result](https://github.com/microsoft/windows-rs) | 0.4.1 | MIT OR Apache-2.0 |
+| [windows-strings](https://github.com/microsoft/windows-rs) | 0.5.1 | MIT OR Apache-2.0 |
+| [windows-sys](https://github.com/microsoft/windows-rs) | 0.45.0 | MIT OR Apache-2.0 |
+| [windows-sys](https://github.com/microsoft/windows-rs) | 0.52.0 | MIT OR Apache-2.0 |
+| [windows-sys](https://github.com/microsoft/windows-rs) | 0.59.0 | MIT OR Apache-2.0 |
+| [windows-sys](https://github.com/microsoft/windows-rs) | 0.61.2 | MIT OR Apache-2.0 |
+| [windows-targets](https://github.com/microsoft/windows-rs) | 0.42.2 | MIT OR Apache-2.0 |
+| [windows-targets](https://github.com/microsoft/windows-rs) | 0.52.6 | MIT OR Apache-2.0 |
+| [windows_aarch64_gnullvm](https://github.com/microsoft/windows-rs) | 0.42.2 | MIT OR Apache-2.0 |
+| [windows_aarch64_gnullvm](https://github.com/microsoft/windows-rs) | 0.52.6 | MIT OR Apache-2.0 |
+| [windows_aarch64_msvc](https://github.com/microsoft/windows-rs) | 0.42.2 | MIT OR Apache-2.0 |
+| [windows_aarch64_msvc](https://github.com/microsoft/windows-rs) | 0.52.6 | MIT OR Apache-2.0 |
+| [windows_i686_gnu](https://github.com/microsoft/windows-rs) | 0.42.2 | MIT OR Apache-2.0 |
+| [windows_i686_gnu](https://github.com/microsoft/windows-rs) | 0.52.6 | MIT OR Apache-2.0 |
+| [windows_i686_gnullvm](https://github.com/microsoft/windows-rs) | 0.52.6 | MIT OR Apache-2.0 |
+| [windows_i686_msvc](https://github.com/microsoft/windows-rs) | 0.42.2 | MIT OR Apache-2.0 |
+| [windows_i686_msvc](https://github.com/microsoft/windows-rs) | 0.52.6 | MIT OR Apache-2.0 |
+| [windows_x86_64_gnu](https://github.com/microsoft/windows-rs) | 0.42.2 | MIT OR Apache-2.0 |
+| [windows_x86_64_gnu](https://github.com/microsoft/windows-rs) | 0.52.6 | MIT OR Apache-2.0 |
+| [windows_x86_64_gnullvm](https://github.com/microsoft/windows-rs) | 0.42.2 | MIT OR Apache-2.0 |
+| [windows_x86_64_gnullvm](https://github.com/microsoft/windows-rs) | 0.52.6 | MIT OR Apache-2.0 |
+| [windows_x86_64_msvc](https://github.com/microsoft/windows-rs) | 0.42.2 | MIT OR Apache-2.0 |
+| [windows_x86_64_msvc](https://github.com/microsoft/windows-rs) | 0.52.6 | MIT OR Apache-2.0 |
+| [winnow](https://github.com/winnow-rs/winnow) | 1.0.5 | MIT |
+| [wit-bindgen](https://github.com/bytecodealliance/wit-bindgen) | 0.57.1 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT |
+| [writeable](https://github.com/unicode-org/icu4x) | 0.6.4 | Unicode-3.0 |
+| [x25519-dalek](https://github.com/dalek-cryptography/curve25519-dalek/tree/main/x25519-dalek) | 3.0.0 | BSD-3-Clause |
+| [yoke](https://github.com/unicode-org/icu4x) | 0.8.4 | Unicode-3.0 |
+| [yoke-derive](https://github.com/unicode-org/icu4x) | 0.8.4 | Unicode-3.0 |
+| [zerocopy](https://github.com/google/zerocopy) | 0.8.63 | BSD-2-Clause OR Apache-2.0 OR MIT |
+| [zerocopy-derive](https://github.com/google/zerocopy) | 0.8.63 | BSD-2-Clause OR Apache-2.0 OR MIT |
+| [zerofrom](https://github.com/unicode-org/icu4x) | 0.1.8 | Unicode-3.0 |
+| [zerofrom-derive](https://github.com/unicode-org/icu4x) | 0.1.8 | Unicode-3.0 |
+| [zeroize](https://github.com/RustCrypto/utils) | 1.9.1 | Apache-2.0 OR MIT |
+| [zeroize_derive](https://github.com/RustCrypto/utils) | 1.5.0 | Apache-2.0 OR MIT |
+| [zerotrie](https://github.com/unicode-org/icu4x) | 0.2.5 | Unicode-3.0 |
+| [zerovec](https://github.com/unicode-org/icu4x) | 0.11.9 | Unicode-3.0 |
+| [zerovec-derive](https://github.com/unicode-org/icu4x) | 0.11.7 | Unicode-3.0 |
+| [zkcredential](https://github.com/signalapp/libsignal) | 0.1.0+v0.108.2.956e1cab | AGPL-3.0-only |
+| [zkgroup](https://github.com/signalapp/libsignal) | 0.9.0+v0.108.2.956e1cab | AGPL-3.0-only |
+| [zmij](https://github.com/dtolnay/zmij) | 1.0.23 | MIT |
+
+### Libraries inside the networks' engines
+
+TDLib, Session's library and what is built into them or into the other engines, from the sources their builds pin (`scripts/build-tdlib.sh`, `scripts/build-tdlib-desktop.sh`, `messenger/session-desktop/build.sh` and the Android modules). What a compiler adds by itself (the standard libraries of C++ and Rust, the Windows runtime of mingw-w64) is not listed. The two call libraries on Android, RingRTC and NTgCalls, are in the list above; their makers' own lists of what is inside them (WebRTC, BoringSSL, FFmpeg, Opus and others) are whole in `NOTICES.txt`. 29 libraries.
+
+| Library | Version | Licence | Where |
+| --- | --- | --- | --- |
+| [BoringSSL](https://github.com/google/boringssl) | d3bf4795 | Apache-2.0 | Signal: inside `boring-sys` |
+| [cgif](https://github.com/dloebl/cgif) | 4ddc417 | MIT | Session: inside its Android library |
+| [com.google.protobuf:protobuf-java](https://github.com/protocolbuffers/protobuf) | 4.34.0 | BSD-3-Clause | Session on Android: its library asks for it |
+| [com.squareup.okio:okio](https://github.com/square/okio) | 1.17.6 | Apache-2.0 | Telegram's moving stickers on Android: Lottie asks for it |
+| [EasyGifReader](https://github.com/Chlumsky/EasyGifReader) | eaaa794 | MIT | Session: inside its Android library |
+| [fmt](https://github.com/fmtlib/fmt) | 12.1.0 | MIT | Session: inside libsession-util |
+| [giflib](https://sourceforge.net/projects/giflib) | 5.2.2 | MIT | Session: inside its Android library |
+| [Go](https://github.com/golang/go) | 1.27.5 | BSD-3-Clause | Messenger: the Go language's own library and runtime |
+| [libsession-util](https://github.com/session-foundation/libsession-util) | 1.9.1 | GPL-3.0-only | Session, on Android and on a computer |
+| [libsodium](https://github.com/session-foundation/libsodium-internal) | 1.0.18 | ISC | Session: inside libsession-util, with Session's own changes |
+| [libwebp](https://github.com/webmproject/libwebp) | 1.6.0 | BSD-3-Clause | Session: inside its Android library |
+| [libyuv](https://chromium.googlesource.com/libyuv/libyuv) | stable | BSD-3-Clause | Session: inside its Android library, which names the branch and no version |
+| [nlohmann-json](https://github.com/nlohmann/json) | 3.11.3 | MIT | Session: inside libsession-util |
+| [OpenSSL](https://github.com/openssl/openssl) | 1.1.1w | OpenSSL | Telegram: inside TDLib on Android |
+| [OpenSSL](https://github.com/openssl/openssl) | 3.0.2 | Apache-2.0 | Telegram: inside TDLib on Linux, as Ubuntu 22.04 builds and mends it |
+| [OpenSSL](https://github.com/openssl/openssl) | 3.5.10 | Apache-2.0 | Telegram: inside TDLib on a Mac |
+| [OpenSSL](https://github.com/openssl/openssl) | 3.6.5 | Apache-2.0 | Telegram: inside TDLib on Windows, from vcpkg |
+| [org.jetbrains.kotlinx:kotlinx-serialization-core](https://github.com/Kotlin/kotlinx.serialization) | 1.10.0 | Apache-2.0 | Session on Android: its library asks for it |
+| [oxen-encoding](https://github.com/session-foundation/oxen-encoding) | 1.5.0 | LGPL-3.0-only | Session: inside libsession-util |
+| [oxen-logging](https://github.com/oxen-io/oxen-logging) | 1.2.1 | BSD-3-Clause | Session: inside libsession-util |
+| [protobuf](https://github.com/protocolbuffers/protobuf) | 3.21.12 | BSD-3-Clause | Session: inside libsession-util |
+| [simdutf](https://github.com/simdutf/simdutf) | 7.4.0 | MIT OR Apache-2.0 | Session: inside libsession-util |
+| [spdlog](https://github.com/gabime/spdlog) | 1.17.0 | MIT | Session: inside libsession-util |
+| [SQLCipher](https://github.com/sqlcipher/sqlcipher) | 4.4.0 | BSD-3-Clause | Telegram: inside TDLib, over SQLite 3.31.0 (public domain) |
+| [SQLCipher](https://github.com/sqlcipher/sqlcipher) | 4.20.0 | BSD-3-Clause | Signal: inside `libsqlite3-sys`, over SQLite 3.54.1 (public domain) |
+| [TDLib](https://github.com/tdlib/td) | 1.8.71 | BSL-1.0 | Telegram |
+| [zlib](https://github.com/madler/zlib) | 1.2.11 | Zlib | Telegram: inside TDLib on Linux, as Ubuntu 22.04 builds and mends it |
+| [zlib](https://github.com/madler/zlib) | 1.4 | Zlib | Telegram: inside TDLib on Windows, from vcpkg |
+| [zstd](https://github.com/facebook/zstd) | 1.5.2 | BSD-3-Clause OR GPL-2.0-only | Session: inside libsession-util |
 
 <!-- generated:end -->
 
