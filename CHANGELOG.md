@@ -21,6 +21,8 @@ and 0.1.15 never came out.
   being missed; and when nothing in the last part was for it, it no longer waits for one for good.
 - On Linux, a keystore kept as it is with `--plain-secrets` is sealed with the keyring at the first start that finds
   one, all of it or none; until now only what was written later was.
+- The same in Erevos+ for the keys of Signal, Messenger and Session, which lie in files of their own: each is sealed
+  with the keyring at that start, and stays the same key.
 - Before the release computer signs a release, it looks for itself: the tag and the lists of the repository the
   release was built in, the APK's own hash, signature, app, version and build (`pwa/apk.mjs`), and, for a list signed
   again, that nothing signed before changed.

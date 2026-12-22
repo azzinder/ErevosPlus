@@ -116,6 +116,59 @@ function loadEngine(library, prefix) {
   };
 }
 
+/** A sealed key put on the disk whole before it takes the old one's place: a lost one is a lost database. */
+function writeKey(file, sealed) {
+  fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
+  const fd = fs.openSync(`${file}.new`, 'w', 0o600);
+  try {
+    fs.writeFileSync(fd, sealed);
+    fs.fsyncSync(fd);
+  } finally {
+    fs.closeSync(fd);
+  }
+  fs.renameSync(`${file}.new`, file);
+}
+
+/** The engines' key files that a start with --plain-secrets kept as they are, by what they say themselves. */
+function plainKeys(root) {
+  let services = [];
+  try {
+    services = fs.readdirSync(root);
+  } catch {
+    // No engine was ever opened here.
+  }
+  return services
+    .flatMap((service) => ['store.key', 'db.key'].map((name) => ({ name: `engine-key:${service}/${name}`, file: path.join(root, service, name) })))
+    .filter(({ file }) => {
+      try {
+        return fs.readFileSync(file).subarray(0, 3).toString('latin1') === 'P1:';
+      } catch {
+        return false;
+      }
+    });
+}
+
+/**
+ * Those keys sealed with the keyring (`keyring`, as the engines are given it), once there is one, as the
+ * keystore's values are (secrets.js). Each one is opened again before it takes the old one's place, and
+ * goes by itself: a file says how it is sealed, so one that fails opens as before, and the next start
+ * tries it again. What went wrong, if anything.
+ */
+function sealPlainKeys(root, keyring) {
+  const wrong = [];
+  for (const { name, file } of plainKeys(root)) {
+    try {
+      const key = keyring.open(fs.readFileSync(file), name);
+      const sealed = keyring.seal(key, name);
+      if (sealed.subarray(0, 3).toString('latin1') === 'P1:' || !keyring.open(sealed, name).equals(key)) throw new Error('The keyring did not give back what it sealed.');
+      writeKey(file, sealed);
+    } catch (e) {
+      wrong.push(`${name}: ${e?.message ?? e}`);
+    }
+  }
+  return wrong;
+}
+
 class Engines {
   /**
    * @param {string} root the engines' folder (<userData>/engines)
@@ -175,9 +228,7 @@ class Engines {
       return key;
     }
     const key = crypto.randomBytes(32);
-    fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
-    fs.writeFileSync(`${file}.new`, this.keyring.seal(Buffer.from(key.toString('hex'), 'utf8'), `engine-key:${service}/store.key`), { mode: 0o600 });
-    fs.renameSync(`${file}.new`, file);
+    writeKey(file, this.keyring.seal(Buffer.from(key.toString('hex'), 'utf8'), `engine-key:${service}/store.key`));
     return key;
   }
 
@@ -244,9 +295,7 @@ class Engines {
       }
     }
     const hex = crypto.randomBytes(32).toString('hex');
-    fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
-    fs.writeFileSync(`${file}.new`, this.keyring.seal(Buffer.from(hex, 'utf8'), 'engine-key:signal/db.key'), { mode: 0o600 });
-    fs.renameSync(`${file}.new`, file);
+    writeKey(file, this.keyring.seal(Buffer.from(hex, 'utf8'), 'engine-key:signal/db.key'));
     return hex;
   }
 
@@ -330,4 +379,4 @@ function findEngines(resourcesPath) {
   return found;
 }
 
-module.exports = { Engines, FILE_ARGS, findEngines, loadEngine, numbered, refusedArgs };
+module.exports = { Engines, FILE_ARGS, findEngines, loadEngine, numbered, plainKeys, refusedArgs, sealPlainKeys };

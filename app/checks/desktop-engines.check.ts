@@ -29,11 +29,13 @@ type EnginesType = {
   holds(file: string): boolean;
 };
 const require = createRequire(import.meta.url);
-const { Engines, FILE_ARGS, numbered, refusedArgs } = require('../../desktop/engines.js') as {
+const { Engines, FILE_ARGS, numbered, plainKeys, refusedArgs, sealPlainKeys } = require('../../desktop/engines.js') as {
   FILE_ARGS: Set<string>;
   Engines: new (root: string, engines: Record<string, unknown>, keyring: { seal(b: Buffer): Buffer; open(b: Buffer): Buffer }) => EnginesType;
   numbered: (args: string, service?: string, op?: string) => string;
   refusedArgs: (args: string, root: string) => string;
+  plainKeys: (root: string) => { name: string; file: string }[];
+  sealPlainKeys: (root: string, keyring: { seal(b: Buffer, name?: string): Buffer; open(b: Buffer, name?: string): Buffer }) => string[];
 };
 const sealed = require('../../desktop/sealed.js') as {
   CHUNK: number;
@@ -123,6 +125,64 @@ test('Signal’s key is made once, kept sealed, opened by the shell, never made 
   assert.equal(readFileSync(join(root, 'signal', 'db.key'), 'utf8'), 'something else');
   en.quit();
   rmSync(root, { recursive: true, force: true });
+});
+
+test('keys kept as they are by a start with --plain-secrets are sealed once there is a keyring, each by itself, and stay the same keys', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'erevos-engines-'));
+  // main.js's own two ways: as it is («P1:»), and with the keyring («E1:», here the checks' own).
+  const asIs = { seal: (b: Buffer) => Buffer.concat([Buffer.from('P1:'), b]), open: (b: Buffer) => Buffer.from(b.subarray(3)) };
+  const opened: string[] = [];
+  const keyring = {
+    seal: (b: Buffer, _name?: string) => Buffer.concat([Buffer.from('E1:'), Buffer.from(b).reverse()]),
+    open: (b: Buffer, name = '') => (opened.push(name), b.subarray(0, 3).toString() === 'P1:' ? Buffer.from(b.subarray(3)) : Buffer.from(b.subarray(3)).reverse()),
+  };
+  const start = async (ring: typeof keyring | typeof asIs) => {
+    const [signal, messenger, session] = [fakeEngine((op) => (op === 'open' ? '{"ok":{"registered":true}}' : '{"ok":true}')), fakeEngine(), fakeEngine()];
+    const en = new Engines(root, { signal: signal.engine, messenger: messenger.engine, session: session.engine }, ring);
+    en.open();
+    await en.call('signal', 'open', '{}');
+    en.quit();
+    const given = [signal, messenger, session].map((e) => e.sent.find((s) => s.op === 'key')!.args);
+    return [...given, (JSON.parse(signal.sent.find((s) => s.op === 'open')!.args) as { key: string }).key];
+  };
+  const files = ['signal/store.key', 'signal/db.key', 'messenger/store.key', 'session/store.key'].map((f) => join(root, f));
+  const tags = () => files.map((f) => readFileSync(f).subarray(0, 3).toString());
+  try {
+    assert.deepEqual(plainKeys(join(root, 'none')), []);
+    const keys = await start(asIs);
+    assert.deepEqual(tags(), ['P1:', 'P1:', 'P1:', 'P1:']);
+    assert.deepEqual(plainKeys(root).map((k) => k.file).sort(), [...files].sort());
+    // A keyring that gives something else back, or fails, or seals nothing: said, and every key as it was.
+    const before = files.map((f) => readFileSync(f));
+    const bad = [
+      { ...keyring, open: (b: Buffer) => (b.subarray(0, 3).toString() === 'P1:' ? Buffer.from(b.subarray(3)) : Buffer.from('other')) },
+      { ...keyring, seal: (): Buffer => { throw new Error('locked'); } },
+      { ...keyring, seal: asIs.seal },
+    ];
+    for (const ring of bad) {
+      assert.equal(sealPlainKeys(root, ring).length, 4);
+      assert.deepEqual(files.map((f) => readFileSync(f)), before);
+    }
+    // One that fails at one key alone: the others are sealed, and that one opens as before.
+    const once = { ...keyring, seal: (b: Buffer, name = '') => { if (name.endsWith('messenger/store.key')) throw new Error('locked'); return keyring.seal(b); } };
+    assert.match(sealPlainKeys(root, once).join(), /^engine-key:messenger\/store\.key: locked$/);
+    assert.deepEqual(tags(), ['E1:', 'E1:', 'P1:', 'E1:']);
+    assert.deepEqual(await start(keyring), keys);
+    opened.length = 0;
+    assert.deepEqual(sealPlainKeys(root, keyring), []);
+    assert.deepEqual(tags(), ['E1:', 'E1:', 'E1:', 'E1:']);
+    assert.deepEqual(new Set(opened), new Set(['engine-key:messenger/store.key']));
+    assert.ok(files.every((f) => !keys.some((key) => readFileSync(f).toString('latin1').includes(key))), 'none there as it is');
+    assert.ok(files.every((f) => !existsSync(`${f}.new`)));
+    assert.deepEqual(await start(keyring), keys);
+    assert.deepEqual(plainKeys(root), []);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+  // As it starts: only the app that is installed, only with a keyring, before the window opens.
+  const main = readFileSync(join(import.meta.dirname, '../../desktop/main.js'), 'utf8');
+  assert.match(main, /if \(!PORTABLE\) sealKeptEngineKeys\(\);\n    if \(!PORTABLE\) await sealKeptPlain\(\);\n    createWindow\(\);/);
+  assert.match(main, /if \(!EDITION\.PLUS \|\| plainKeys\(root\)\.length === 0 \|\| secretStore\(\) !== 'encrypted'\) return;/);
 });
 
 test('an engine reads or writes no file of the computer but the shell’s own folders; the page is shown only their media', async () => {

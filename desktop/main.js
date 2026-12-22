@@ -122,7 +122,7 @@ const { Lan } = require('./lan');
 const { Plays, rangeOf } = require('./play');
 const { AGENT, Streams } = require('./stream');
 const { SLOT, Telegram, dropDownloads, findTelegram, refusedRequest } = require('./telegram');
-const { Engines, findEngines, loadEngine } = require('./engines');
+const { Engines, findEngines, loadEngine, plainKeys, sealPlainKeys } = require('./engines');
 const { openSealed } = require('./sealed');
 const { closeSignIns, webSignIn } = require('./sign-in');
 const { PortableUpdate } = require('./portable-update');
@@ -1426,6 +1426,16 @@ const engineKeyring = {
   },
 };
 
+/**
+ * As sealKeptPlain, for the keys of the engines' files (engines.js), which lie in files of their own
+ * and not in secrets.json. Before the page opens the engines.
+ */
+function sealKeptEngineKeys() {
+  const root = dataPath('engines');
+  if (!EDITION.PLUS || plainKeys(root).length === 0 || secretStore() !== 'encrypted') return;
+  for (const wrong of sealPlainKeys(root, engineKeyring)) console.error(`Erevos: a key kept without a keyring could not be sealed with it now: ${wrong}`);
+}
+
 // The token of the addresses the engines' files are shown at (/__msgfile/<token>?p=…), new each start.
 const MSG_FILES = crypto.randomBytes(16).toString('hex');
 // What is written for an engine to send: deleted as it went, or once a day old.
@@ -2003,6 +2013,7 @@ if (!app.requestSingleInstanceLock()) {
       return;
     }
     // The portable app's are its passphrase's to seal, and only as its vault is made (sealAgain).
+    if (!PORTABLE) sealKeptEngineKeys();
     if (!PORTABLE) await sealKeptPlain();
     createWindow();
     followTray();
