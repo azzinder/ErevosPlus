@@ -46,6 +46,8 @@ function webSignIn(electron, kind, { parent, agent = '', icon } = {}) {
   if (!page) return Promise.reject(new Error(`No such page: ${kind}`));
   const { BrowserWindow, session } = electron;
   const ses = session.fromPartition(`erevos-sign-in-${crypto.randomBytes(8).toString('hex')}`);
+  // Its spell checker fetches no dictionary from Google either: main.js says it for the app's own session only.
+  ses.setSpellCheckerLanguages([]);
   ses.setPermissionRequestHandler((_contents, _permission, callback) => callback(false));
   ses.setPermissionCheckHandler(() => false);
   if (agent) ses.setUserAgent(agent);

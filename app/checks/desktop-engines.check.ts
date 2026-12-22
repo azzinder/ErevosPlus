@@ -11,7 +11,7 @@
 // Run with: npm run check
 /// <reference types="node" />
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -184,6 +184,16 @@ test('a sign-in page answers only with a whole sign-in, or Signal’s captcha', 
   assert.doesNotMatch(page, /fromPartition\(`persist:/);
   assert.match(page, /setPermissionRequestHandler\(\(_contents, _permission, callback\) => callback\(false\)\)/);
   assert.match(page, /clearStorageData\(\)/);
+  // Nor does it fetch a spell-check dictionary from Google: each session has its own checker, and the
+  // app's (desktop-permissions.check.ts) says nothing for this one. The only other session there is.
+  const made = page.indexOf('session.fromPartition(');
+  const none = page.indexOf('ses.setSpellCheckerLanguages([])');
+  assert.ok(made > 0 && none > made && none < page.indexOf('new BrowserWindow('));
+  const shell = join(import.meta.dirname, '../../desktop');
+  const own = readdirSync(shell, { recursive: true, encoding: 'utf8' })
+    .filter((name) => name.endsWith('.js') && !/(^|[\\/])(node_modules|dist|app)[\\/]/.test(name))
+    .filter((name) => /session\.from(Partition|Path)\(|partition:|webviewTag: true|<webview/.test(readFileSync(join(shell, name), 'utf8')));
+  assert.deepEqual(own, ['sign-in.js']);
 });
 
 test('the app shows Signal and Messenger on a computer only where the build has their engines, and their files through the shell', () => {

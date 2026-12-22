@@ -15,6 +15,9 @@ and 0.1.15 never came out.
 - **On a computer, no dictionary from Google**: on Linux and Windows, the spell checker built into the desktop app
   fetched one the first time Erevos started, which told Google the computer's address, though nothing of yours. It
   is off; macOS has its own.
+- **Nor from the sign-in windows of Erevos+**: Messenger's sign-in and Signal's captcha open in a window whose
+  session is its own, and which asked Google for one too. On Linux and Windows no misspelt word is underlined in
+  red any more.
 
 ## 3.1.1 (2026-12-22)
 
