@@ -17,8 +17,6 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
 import androidx.core.content.ContextCompat
-import androidx.webkit.ProxyConfig
-import androidx.webkit.ProxyController
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import org.json.JSONObject
@@ -138,8 +136,7 @@ class WebSignInActivity : Activity() {
     }
     this.bridge = bridge
     WebViewCompat.addDocumentStartJavaScript(web, NO_PEERS, setOf("*"))
-    val config = ProxyConfig.Builder().addProxyRule("127.0.0.1:${bridge.localPort}").build()
-    ProxyController.getInstance().setProxyOverride(config, ContextCompat.getMainExecutor(this)) {
+    WebProxy.enter(this, bridge) {
       if (!isFinishing && !isDestroyed) web.loadUrl(page)
     }
   }
@@ -174,7 +171,7 @@ class WebSignInActivity : Activity() {
     bridge?.let { b ->
       bridge = null
       // The app's other web views go their own way again, then the door here closes.
-      runCatching { ProxyController.getInstance().clearProxyOverride(ContextCompat.getMainExecutor(this)) { b.close() } }.onFailure { b.close() }
+      WebProxy.leave(this, b)
     }
     super.onDestroy()
   }

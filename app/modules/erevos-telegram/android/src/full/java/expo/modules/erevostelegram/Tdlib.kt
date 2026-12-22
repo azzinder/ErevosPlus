@@ -134,7 +134,14 @@ internal object Tdlib {
     create(slot, key, lang, proxy)
   }
 
+  /** Deletes what TDLib downloaded for the client kept in `dir`: photos, voice messages, files, as they are. */
+  private fun dropFiles(dir: File) {
+    runCatching { File(dir, "files").deleteRecursively() }.onFailure { Log.w(TAG, "files: ${it.message}") }
+  }
+
   private fun create(slot: String, key: ByteArray, lang: String, proxy: String) {
+    // What a client left that never closed (Android ended the app) goes before the next one starts.
+    dropFiles(dirOf(slot))
     val client = Client(slot, JsonClient.createClientId(), dirOf(slot), key.copyOf(), lang.ifEmpty { "en" }, proxy)
     bySlot[slot] = client
     byId[client.id] = client
@@ -285,6 +292,9 @@ internal object Tdlib {
     byId.remove(client.id)
     client.key.fill(0)
     if (wiping.remove(client.slot)) client.dir.deleteRecursively()
+    // Its downloads go with it, as on a computer (desktop/telegram.js closed): TDLib cannot keep
+    // them encrypted, and downloads them again when asked (12-21 AI-assisted security review).
+    else dropFiles(client.dir)
     val again = client.again ?: return
     client.again = null
     runCatching { create(client.slot, again.first, again.second, again.third) }.onFailure { Log.w(TAG, "open again: ${it.message}") }

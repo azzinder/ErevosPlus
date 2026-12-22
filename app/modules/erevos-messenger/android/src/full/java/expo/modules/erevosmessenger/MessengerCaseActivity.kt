@@ -27,10 +27,8 @@ import android.webkit.WebViewClient
 import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
-import androidx.webkit.ProxyConfig
 import androidx.webkit.Profile
 import androidx.webkit.ProfileStore
-import androidx.webkit.ProxyController
 import androidx.webkit.UserAgentMetadata
 import androidx.webkit.WebSettingsCompat
 import androidx.webkit.WebViewCompat
@@ -437,8 +435,7 @@ class MessengerCaseActivity : Activity() {
       return
     }
     this.bridge = bridge
-    val config = ProxyConfig.Builder().addProxyRule("127.0.0.1:${bridge.localPort}").build()
-    ProxyController.getInstance().setProxyOverride(config, ContextCompat.getMainExecutor(this)) {
+    WebProxy.enter(this, bridge) {
       if (!isFinishing && !isDestroyed) web.loadUrl(page)
     }
   }
@@ -513,7 +510,7 @@ class MessengerCaseActivity : Activity() {
     }
     bridge?.let { b ->
       bridge = null
-      runCatching { ProxyController.getInstance().clearProxyOverride(ContextCompat.getMainExecutor(this)) { b.close() } }.onFailure { b.close() }
+      WebProxy.leave(this, b)
     }
     super.onDestroy()
   }

@@ -1126,6 +1126,9 @@ async function wipe(request, url) {
   plays?.clear();
   streams?.clear();
   telegram?.quit();
+  // The engines' keys go from memory too; their files, which their libraries hold open to the
+  // end, are deleted by the Erevos started again (WIPED).
+  engines?.quit();
   picked.clear();
   dropSaving();
   // The portable app's vault.json goes with the rest: it starts again with a new passphrase.

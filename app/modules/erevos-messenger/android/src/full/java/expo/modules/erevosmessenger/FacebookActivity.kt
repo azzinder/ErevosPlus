@@ -20,8 +20,6 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
 import androidx.core.content.ContextCompat
-import androidx.webkit.ProxyConfig
-import androidx.webkit.ProxyController
 import androidx.webkit.WebViewCompat
 import org.json.JSONObject
 
@@ -227,8 +225,7 @@ class FacebookActivity : Activity() {
     }
     this.bridge = bridge
     WebViewCompat.addDocumentStartJavaScript(web, WebSignInActivity.NO_PEERS, setOf("*"))
-    val config = ProxyConfig.Builder().addProxyRule("127.0.0.1:${bridge.localPort}").build()
-    ProxyController.getInstance().setProxyOverride(config, ContextCompat.getMainExecutor(this)) {
+    WebProxy.enter(this, bridge) {
       if (!isFinishing && !isDestroyed) web.loadUrl(HOME)
     }
   }
@@ -265,7 +262,7 @@ class FacebookActivity : Activity() {
     WebStorage.getInstance().deleteAllData()
     bridge?.let { b ->
       bridge = null
-      runCatching { ProxyController.getInstance().clearProxyOverride(ContextCompat.getMainExecutor(this)) { b.close() } }.onFailure { b.close() }
+      WebProxy.leave(this, b)
     }
     super.onDestroy()
   }
