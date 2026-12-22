@@ -10173,7 +10173,7 @@ zmij 1.0.23
 
 
 ==============================================================================
-Libraries inside the networks' engines (29)
+Libraries inside the networks' engines (28)
 ==============================================================================
 
 BoringSSL d3bf4795
@@ -10254,35 +10254,29 @@ nlohmann-json 3.11.3
   Source: https://github.com/nlohmann/json
   Text: nlohmann-json.txt [781]
 
-OpenSSL 1.1.1w
-  Licence: OpenSSL
-  Where: Telegram: inside TDLib on Android
-  Source: https://github.com/openssl/openssl
-  Text: OpenSSL-1.1.1w.txt [782]
-
 OpenSSL 3.0.2
   Licence: Apache-2.0
   Where: Telegram: inside TDLib on Linux, as Ubuntu 22.04 builds and mends it
   Source: https://github.com/openssl/openssl
-  Text: OpenSSL-3.txt [783]
+  Text: OpenSSL-3.txt [782]
 
 OpenSSL 3.5.10
   Licence: Apache-2.0
-  Where: Telegram: inside TDLib on a Mac
+  Where: Telegram: inside TDLib on Android and on a Mac
   Source: https://github.com/openssl/openssl
-  Text: OpenSSL-3.txt [783]
+  Text: OpenSSL-3.txt [782]
 
 OpenSSL 3.6.5
   Licence: Apache-2.0
   Where: Telegram: inside TDLib on Windows, from vcpkg
   Source: https://github.com/openssl/openssl
-  Text: OpenSSL-3.txt [783]
+  Text: OpenSSL-3.txt [782]
 
 org.jetbrains.kotlinx:kotlinx-serialization-core 1.10.0
   Licence: Apache-2.0
   Where: Session on Android: its library asks for it
   Source: https://github.com/Kotlin/kotlinx.serialization
-  Text: Apache-2.0.txt [100]; kotlinx-serialization-NOTICE.txt [784]
+  Text: Apache-2.0.txt [100]; kotlinx-serialization-NOTICE.txt [783]
 
 oxen-encoding 1.5.0
   Licence: LGPL-3.0-only
@@ -10294,7 +10288,7 @@ oxen-logging 1.2.1
   Licence: BSD-3-Clause
   Where: Session: inside libsession-util
   Source: https://github.com/oxen-io/oxen-logging
-  Text: oxen-logging.txt [785]
+  Text: oxen-logging.txt [784]
 
 protobuf 3.21.12
   Licence: BSD-3-Clause
@@ -10306,25 +10300,25 @@ simdutf 7.4.0
   Licence: MIT OR Apache-2.0
   Where: Session: inside libsession-util
   Source: https://github.com/simdutf/simdutf
-  Text: simdutf.txt [786]
+  Text: simdutf.txt [785]
 
 spdlog 1.17.0
   Licence: MIT
   Where: Session: inside libsession-util
   Source: https://github.com/gabime/spdlog
-  Text: spdlog.txt [787]
+  Text: spdlog.txt [786]
 
 SQLCipher 4.4.0
   Licence: BSD-3-Clause
   Where: Telegram: inside TDLib, over SQLite 3.31.0 (public domain)
   Source: https://github.com/sqlcipher/sqlcipher
-  Text: SQLCipher-4.4.0.txt [788]
+  Text: SQLCipher-4.4.0.txt [787]
 
 SQLCipher 4.20.0
   Licence: BSD-3-Clause
   Where: Signal: inside libsqlite3-sys, over SQLite 3.54.1 (public domain)
   Source: https://github.com/sqlcipher/sqlcipher
-  Text: SQLCipher-4.20.0.txt [789]
+  Text: SQLCipher-4.20.0.txt [788]
 
 TDLib 1.8.71
   Licence: BSL-1.0
@@ -10336,19 +10330,19 @@ zlib 1.2.11
   Licence: Zlib
   Where: Telegram: inside TDLib on Linux, as Ubuntu 22.04 builds and mends it
   Source: https://github.com/madler/zlib
-  Text: zlib-1.2.11.txt [790]
+  Text: zlib-1.2.11.txt [789]
 
 zlib 1.4
   Licence: Zlib
   Where: Telegram: inside TDLib on Windows, from vcpkg
   Source: https://github.com/madler/zlib
-  Text: zlib-1.4.txt [791]
+  Text: zlib-1.4.txt [790]
 
 zstd 1.5.2
   Licence: BSD-3-Clause OR GPL-2.0-only
   Where: Session: inside libsession-util
   Source: https://github.com/facebook/zstd
-  Text: zstd.txt [792]
+  Text: zstd.txt [791]
 
 
 ==============================================================================
@@ -63753,134 +63747,6 @@ SOFTWARE.
 
 [782]
 
-LICENSE ISSUES
-  ==============
-
-  The OpenSSL toolkit stays under a double license, i.e. both the conditions of
-  the OpenSSL License and the original SSLeay license apply to the toolkit.
-  See below for the actual license texts.
-
-  OpenSSL License
-  ---------------
-
-/* ====================================================================
- * Copyright (c) 1998-2019 The OpenSSL Project.  All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions
- * are met:
- *
- * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer.
- *
- * 2. Redistributions in binary form must reproduce the above copyright
- *    notice, this list of conditions and the following disclaimer in
- *    the documentation and/or other materials provided with the
- *    distribution.
- *
- * 3. All advertising materials mentioning features or use of this
- *    software must display the following acknowledgment:
- *    "This product includes software developed by the OpenSSL Project
- *    for use in the OpenSSL Toolkit. (http://www.openssl.org/)"
- *
- * 4. The names "OpenSSL Toolkit" and "OpenSSL Project" must not be used to
- *    endorse or promote products derived from this software without
- *    prior written permission. For written permission, please contact
- *    openssl-core@openssl.org.
- *
- * 5. Products derived from this software may not be called "OpenSSL"
- *    nor may "OpenSSL" appear in their names without prior written
- *    permission of the OpenSSL Project.
- *
- * 6. Redistributions of any form whatsoever must retain the following
- *    acknowledgment:
- *    "This product includes software developed by the OpenSSL Project
- *    for use in the OpenSSL Toolkit (http://www.openssl.org/)"
- *
- * THIS SOFTWARE IS PROVIDED BY THE OpenSSL PROJECT ``AS IS'' AND ANY
- * EXPRESSED OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
- * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
- * PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL THE OpenSSL PROJECT OR
- * ITS CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
- * SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT
- * NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
- * LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
- * HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
- * STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
- * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED
- * OF THE POSSIBILITY OF SUCH DAMAGE.
- * ====================================================================
- *
- * This product includes cryptographic software written by Eric Young
- * (eay@cryptsoft.com).  This product includes software written by Tim
- * Hudson (tjh@cryptsoft.com).
- *
- */
-
- Original SSLeay License
- -----------------------
-
-/* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
- * All rights reserved.
- *
- * This package is an SSL implementation written
- * by Eric Young (eay@cryptsoft.com).
- * The implementation was written so as to conform with Netscapes SSL.
- *
- * This library is free for commercial and non-commercial use as long as
- * the following conditions are aheared to.  The following conditions
- * apply to all code found in this distribution, be it the RC4, RSA,
- * lhash, DES, etc., code; not just the SSL code.  The SSL documentation
- * included with this distribution is covered by the same copyright terms
- * except that the holder is Tim Hudson (tjh@cryptsoft.com).
- *
- * Copyright remains Eric Young's, and as such any Copyright notices in
- * the code are not to be removed.
- * If this package is used in a product, Eric Young should be given attribution
- * as the author of the parts of the library used.
- * This can be in the form of a textual message at program startup or
- * in documentation (online or textual) provided with the package.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions
- * are met:
- * 1. Redistributions of source code must retain the copyright
- *    notice, this list of conditions and the following disclaimer.
- * 2. Redistributions in binary form must reproduce the above copyright
- *    notice, this list of conditions and the following disclaimer in the
- *    documentation and/or other materials provided with the distribution.
- * 3. All advertising materials mentioning features or use of this software
- *    must display the following acknowledgement:
- *    "This product includes cryptographic software written by
- *     Eric Young (eay@cryptsoft.com)"
- *    The word 'cryptographic' can be left out if the rouines from the library
- *    being used are not cryptographic related :-).
- * 4. If you include any Windows specific code (or a derivative thereof) from
- *    the apps directory (application code) you must include an acknowledgement:
- *    "This product includes software written by Tim Hudson (tjh@cryptsoft.com)"
- *
- * THIS SOFTWARE IS PROVIDED BY ERIC YOUNG ``AS IS'' AND
- * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
- * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
- * ARE DISCLAIMED.  IN NO EVENT SHALL THE AUTHOR OR CONTRIBUTORS BE LIABLE
- * FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
- * DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS
- * OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
- * HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
- * LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY
- * OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
- * SUCH DAMAGE.
- *
- * The licence and distribution terms for any publically available version or
- * derivative of this code cannot be changed.  i.e. this code cannot simply be
- * copied and put under another distribution licence
- * [including the GNU Public Licence.]
- */
-
-[end of 782]
-
-[783]
-
 Apache License
                            Version 2.0, January 2004
                         https://www.apache.org/licenses/
@@ -64058,9 +63924,9 @@ Apache License
 
    END OF TERMS AND CONDITIONS
 
-[end of 783]
+[end of 782]
 
-[784]
+[783]
 
 =========================================================================
    ==  NOTICE file corresponding to the section 4 d of                    ==
@@ -64071,9 +63937,9 @@ Apache License
    kotlinx.serialization library.
    Copyright 2017-2019 JetBrains s.r.o and respective authors and developers
 
-[end of 784]
+[end of 783]
 
-[785]
+[784]
 
 Copyright (c) 2022, The Oxen Project
 
@@ -64104,9 +63970,9 @@ CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-[end of 785]
+[end of 784]
 
-[786]
+[785]
 
 Copyright 2021 The simdutf authors
 
@@ -64127,9 +63993,9 @@ COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
 IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-[end of 786]
+[end of 785]
 
-[787]
+[786]
 
 The MIT License (MIT)
 
@@ -64157,11 +64023,40 @@ THE SOFTWARE.
 This software depends on the fmt lib (MIT License),
 and users must comply to its license: https://raw.githubusercontent.com/fmtlib/fmt/master/LICENSE
 
+[end of 786]
+
+[787]
+
+Copyright (c) 2008, ZETETIC LLC
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+    * Redistributions of source code must retain the above copyright
+      notice, this list of conditions and the following disclaimer.
+    * Redistributions in binary form must reproduce the above copyright
+      notice, this list of conditions and the following disclaimer in the
+      documentation and/or other materials provided with the distribution.
+    * Neither the name of the ZETETIC LLC nor the
+      names of its contributors may be used to endorse or promote products
+      derived from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY ZETETIC LLC ''AS IS'' AND ANY
+EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL ZETETIC LLC BE LIABLE FOR ANY
+DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
+ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
 [end of 787]
 
 [788]
 
-Copyright (c) 2008, ZETETIC LLC
+Copyright (c) 2025, ZETETIC LLC
 All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
@@ -64190,35 +64085,6 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 [789]
 
-Copyright (c) 2025, ZETETIC LLC
-All rights reserved.
-
-Redistribution and use in source and binary forms, with or without
-modification, are permitted provided that the following conditions are met:
-    * Redistributions of source code must retain the above copyright
-      notice, this list of conditions and the following disclaimer.
-    * Redistributions in binary form must reproduce the above copyright
-      notice, this list of conditions and the following disclaimer in the
-      documentation and/or other materials provided with the distribution.
-    * Neither the name of the ZETETIC LLC nor the
-      names of its contributors may be used to endorse or promote products
-      derived from this software without specific prior written permission.
-
-THIS SOFTWARE IS PROVIDED BY ZETETIC LLC ''AS IS'' AND ANY
-EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
-WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
-DISCLAIMED. IN NO EVENT SHALL ZETETIC LLC BE LIABLE FOR ANY
-DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
-(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
-LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
-ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
-(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
-SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-
-[end of 789]
-
-[790]
-
 (C) 1995-2017 Jean-loup Gailly and Mark Adler
 
   This software is provided 'as-is', without any express or implied
@@ -64240,9 +64106,9 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
   Jean-loup Gailly        Mark Adler
   jloup@gzip.org          madler@alumni.caltech.edu
 
-[end of 790]
+[end of 789]
 
-[791]
+[790]
 
 Copyright notice:
 
@@ -64267,9 +64133,9 @@ Copyright notice:
   Jean-loup Gailly        Mark Adler
   jloup@gzip.org          madler@alumni.caltech.edu
 
-[end of 791]
+[end of 790]
 
-[792]
+[791]
 
 BSD License
 
@@ -64302,7 +64168,7 @@ ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-[end of 792]
+[end of 791]
 
 ==============================================================================
 Erevos's own licence: the GNU Affero General Public License, version 3

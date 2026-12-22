@@ -14,6 +14,9 @@ set -euo pipefail
 
 # Pinned TDLib commit: 1.8.71 («Update version to 1.8.71.»). Change only on purpose.
 TD_COMMIT="f10611ee1f03f91ddae8185483a1ccfd3d664668"
+# The OpenSSL inside it: the long-term 3.5 line, as on a Mac (scripts/build-tdlib-desktop.sh). TDLib's own
+# script would take 1.1.1w, which gets no public fixes since September 2023.
+OPENSSL_VERSION="3.5.10"
 ABIS="${ABIS:-arm64-v8a}"
 API_LEVEL=26
 
@@ -32,8 +35,9 @@ git -C td checkout -q --force FETCH_HEAD
 cd td/example/android
 SDK="${TDLIB_ANDROID_SDK:-$WORK/android-sdk}"
 [ -d "$SDK" ] || ./fetch-sdk.sh "$SDK"
-[ -d third-party/openssl ] || ./build-openssl.sh "$SDK"
-./build-tdlib.sh "$SDK" "" third-party/openssl c++_static JSONJava "$API_LEVEL" "$ABIS"
+SSL="third-party/openssl-$OPENSSL_VERSION"
+[ -d "$SSL" ] || ./build-openssl.sh "$SDK" "" "$SSL" "openssl-$OPENSSL_VERSION"
+./build-tdlib.sh "$SDK" "" "$SSL" c++_static JSONJava "$API_LEVEL" "$ABIS"
 
 rm -rf "$ROOT/tdlib"
 mkdir -p "$ROOT/tdlib"

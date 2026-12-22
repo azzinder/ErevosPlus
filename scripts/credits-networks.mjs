@@ -107,6 +107,7 @@ export const ANDROID_NETWORKS = {
  *  the pin they were read at. */
 const READ = [
   { what: 'TDLib', file: 'scripts/build-tdlib.sh', at: /^TD_COMMIT="([0-9a-f]{40})"$/m, read: 'f10611ee1f03f91ddae8185483a1ccfd3d664668' },
+  { what: "TDLib's OpenSSL on Android", file: 'scripts/build-tdlib.sh', at: /^OPENSSL_VERSION="([^"]+)"$/m, read: '3.5.10' },
   { what: "TDLib's OpenSSL on a Mac", file: 'scripts/build-tdlib-desktop.sh', at: /^OPENSSL_VERSION=(\S+)$/m, read: '3.5.10' },
   // Its OpenSSL and zlib are the build machine's (libssl-dev, zlib1g-dev).
   { what: 'the Ubuntu TDLib is built on for Linux', file: '.github/workflows/erevosgram.yml', at: /^ {2}tdjson:\n(?:(?! {2}\S).*\n)*? {10}- os: (ubuntu-\S+)$/m, read: 'ubuntu-22.04' },
@@ -136,9 +137,8 @@ const SESSION_ANDROID = "Session: inside its Android library";
 const LIBRARIES = [
   { name: 'TDLib', version: '1.8.71', license: 'BSL-1.0', link: 'https://github.com/tdlib/td', where: 'Telegram', texts: ['TDLib.txt'] },
   { name: 'SQLCipher', version: '4.4.0', license: 'BSD-3-Clause', link: 'https://github.com/sqlcipher/sqlcipher', where: `${TELEGRAM}, over SQLite 3.31.0 (public domain)`, texts: ['SQLCipher-4.4.0.txt'] },
-  { name: 'OpenSSL', version: '1.1.1w', license: 'OpenSSL', link: 'https://github.com/openssl/openssl', where: `${TELEGRAM} on Android`, texts: ['OpenSSL-1.1.1w.txt'] },
   { name: 'OpenSSL', version: '3.0.2', license: 'Apache-2.0', link: 'https://github.com/openssl/openssl', where: `${TELEGRAM} on Linux, as Ubuntu 22.04 builds and mends it`, texts: ['OpenSSL-3.txt'] },
-  { name: 'OpenSSL', version: '3.5.10', license: 'Apache-2.0', link: 'https://github.com/openssl/openssl', where: `${TELEGRAM} on a Mac`, texts: ['OpenSSL-3.txt'] },
+  { name: 'OpenSSL', version: '3.5.10', license: 'Apache-2.0', link: 'https://github.com/openssl/openssl', where: `${TELEGRAM} on Android and on a Mac`, texts: ['OpenSSL-3.txt'] },
   { name: 'OpenSSL', version: '3.6.5', license: 'Apache-2.0', link: 'https://github.com/openssl/openssl', where: `${TELEGRAM} on Windows, from vcpkg`, texts: ['OpenSSL-3.txt'] },
   { name: 'zlib', version: '1.2.11', license: 'Zlib', link: 'https://github.com/madler/zlib', where: `${TELEGRAM} on Linux, as Ubuntu 22.04 builds and mends it`, texts: ['zlib-1.2.11.txt'] },
   { name: 'zlib', version: '1.4', license: 'Zlib', link: 'https://github.com/madler/zlib', where: `${TELEGRAM} on Windows, from vcpkg`, texts: ['zlib-1.4.txt'] },

@@ -65,7 +65,7 @@ test('every package has a licence, and every one of the networks a text of it', 
   assert.ok(texts.length > 500);
   assert.deepEqual(texts.filter((t) => !/\[\d+\]/.test(t) || /https?:|see its source/.test(t)), []);
   // The libraries with no lockfile and the call libraries have their makers' own words, whole.
-  for (const words of ['Copyright (c) 2008, ZETETIC LLC', 'Copyright (c) 2025, ZETETIC LLC', 'This product includes software developed by the OpenSSL Project', 'The GIFLIB distribution is Copyright (c) 1997', '# Third-Party Notices', '# Acknowledgments']) assert.ok(notices.includes(words), words);
+  for (const words of ['Copyright (c) 2008, ZETETIC LLC', 'Copyright (c) 2025, ZETETIC LLC', 'The GIFLIB distribution is Copyright (c) 1997', '# Third-Party Notices', '# Acknowledgments']) assert.ok(notices.includes(words), words);
 });
 
 test('every repository a build script of the networks fetches is on the list', () => {
@@ -133,6 +133,7 @@ test('a source without a lockfile that moves is refused until its parts are read
   assert.ok(lockedPackages(dir).networks.length > 20);
   const other = '0123456789abcdef0123456789abcdef01234567';
   assert.throws(changed('scripts/build-tdlib.sh', /[0-9a-f]{40}/, other), new RegExp(`TDLib is now ${other}`));
+  assert.throws(changed('scripts/build-tdlib.sh', /OPENSSL_VERSION=\S+/, 'OPENSSL_VERSION="3.5.99"'), /OpenSSL on Android is now 3\.5\.99/);
   assert.throws(changed('scripts/build-tdlib-desktop.sh', /OPENSSL_VERSION=\S+/, 'OPENSSL_VERSION=3.5.99'), /OpenSSL on a Mac is now 3\.5\.99/);
   assert.throws(changed('messenger/session-desktop/build.sh', /[0-9a-f]{40}/, other), /Session's library on a computer is now/);
   assert.throws(changed('messenger/signal/vendor/libsqlite3-sys/sqlcipher/sqlite3.h', /3\.54\.1/, '3.99.0'), /SQLCipher is now 3\.99\.0/);

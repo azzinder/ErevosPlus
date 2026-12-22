@@ -24,6 +24,8 @@ and 0.1.15 never came out.
   engines of Messenger, Signal, Session and Telegram (mautrix-meta, presage, libsignal, libsession-util, TDLib) and
   what is inside them. They are there now, each with its version, its licence and its makers' own text, and a new or
   changed one that is not there fails the checks.
+- **Telegram on Android has a newer OpenSSL**: TDLib is built there with OpenSSL 3.5, the long-term line, as on a Mac.
+  The one before, 1.1.1w, gets no public security fixes since September 2023.
 
 ## 3.1.1 (2026-12-22)
 

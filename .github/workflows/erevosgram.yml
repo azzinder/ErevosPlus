@@ -20,7 +20,8 @@ run-name: Erevos+ ${{ inputs.version }}${{ inputs.bridge && ' (bridge)' || '' }}
 # them to app.erevos.plus. A bridge is never a beta or an alpha, so that every 7.x finds it.
 #
 # Its Telegram API id and hash are the secrets EREVOS_TG_API_ID and EREVOS_TG_API_HASH, never in
-# the repository. TDLib's build is kept in the cache by its commit, so only the first run is long.
+# the repository. TDLib's build is kept in the cache by its commit and its OpenSSL, so only the first
+# run is long.
 
 on:
   workflow_dispatch:
@@ -133,15 +134,17 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      # TDLib, by the commit scripts/build-tdlib.sh pins.
-      - name: TDLib's commit
+      # TDLib, by the commit and the OpenSSL that scripts/build-tdlib.sh pins.
+      - name: TDLib's commit and OpenSSL
         id: td
-        run: echo "commit=$(sed -n 's/^TD_COMMIT="\([0-9a-f]*\)"$/\1/p' scripts/build-tdlib.sh)" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "commit=$(sed -n 's/^TD_COMMIT="\([0-9a-f]*\)"$/\1/p' scripts/build-tdlib.sh)" >> "$GITHUB_OUTPUT"
+          echo "openssl=$(sed -n 's/^OPENSSL_VERSION="\([0-9.]*\)"$/\1/p' scripts/build-tdlib.sh)" >> "$GITHUB_OUTPUT"
       - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         id: tdcache
         with:
           path: tdlib
-          key: tdlib-${{ steps.td.outputs.commit }}-arm64-v8a
+          key: tdlib-${{ steps.td.outputs.commit }}-openssl-${{ steps.td.outputs.openssl }}-arm64-v8a
       - name: Build TDLib
         if: steps.tdcache.outputs.cache-hit != 'true'
         run: |
@@ -154,7 +157,7 @@ jobs:
         uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: tdlib
-          key: tdlib-${{ steps.td.outputs.commit }}-arm64-v8a
+          key: tdlib-${{ steps.td.outputs.commit }}-openssl-${{ steps.td.outputs.openssl }}-arm64-v8a
 
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:

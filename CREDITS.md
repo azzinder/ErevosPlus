@@ -48,7 +48,7 @@ Makers and licences are as the projects' own packages and files state them.
 | [presage](https://github.com/whisperfish/presage) and [libsignal-service-rs](https://github.com/whisperfish/libsignal-service-rs) | The Whisperfish project: Gabriel Féron, Michael F Bryan and contributors | AGPL-3.0-only | Signal's chats in Erevos+; both are kept in `messenger/signal/vendor/` with small changes, so that Signal can go through Tor |
 | [libsignal](https://github.com/signalapp/libsignal) v0.108.2 and its [Sparse Post-Quantum Ratchet](https://github.com/signalapp/SparsePostQuantumRatchet) v1.7.0 | Signal Messenger, LLC | AGPL-3.0-only | The encryption of Signal's chats |
 | [RingRTC](https://github.com/signalapp/ringrtc) | Signal Messenger, LLC | AGPL-3.0-only; it carries WebRTC (BSD-3-Clause) and what its own list names | Signal's calls on Android |
-| [TDLib](https://github.com/tdlib/td) | Aliaksei Levin and Arseny Smirnov, for Telegram | BSL-1.0; it carries SQLCipher (BSD-3-Clause) and OpenSSL (OpenSSL's own licence on Android, Apache-2.0 on a computer) | Telegram's chats in Erevos+ |
+| [TDLib](https://github.com/tdlib/td) | Aliaksei Levin and Arseny Smirnov, for Telegram | BSL-1.0; it carries SQLCipher (BSD-3-Clause) and OpenSSL (Apache-2.0) | Telegram's chats in Erevos+ |
 | [NTgCalls](https://github.com/pytgcalls/ntgcalls) | Laky-64 and the pytgcalls contributors | LGPL-3.0-only; it carries WebRTC (BSD-3-Clause), FFmpeg (LGPL-2.1-or-later) and what its own list names | Telegram's calls on Android |
 | [libsession-util](https://github.com/session-foundation/libsession-util) and its [Android library](https://github.com/session-foundation/libsession-util-android) | The Session Foundation and contributors | GPL-3.0-only | Session's chats in Erevos+ |
 | [SQLCipher](https://github.com/sqlcipher/sqlcipher) | Zetetic, LLC, over SQLite (public domain) | BSD-3-Clause | The encrypted databases of Signal and Telegram |
@@ -2129,7 +2129,7 @@ Signal's engine is built from presage, libsignal and these crates (`messenger/si
 
 ### Libraries inside the networks' engines
 
-TDLib, Session's library and what is built into them or into the other engines, from the sources their builds pin (`scripts/build-tdlib.sh`, `scripts/build-tdlib-desktop.sh`, `messenger/session-desktop/build.sh` and the Android modules). What a compiler adds by itself (the standard libraries of C++ and Rust, the Windows runtime of mingw-w64) is not listed. The two call libraries on Android, RingRTC and NTgCalls, are in the list above; their makers' own lists of what is inside them (WebRTC, BoringSSL, FFmpeg, Opus and others) are whole in `NOTICES.txt`. 29 libraries.
+TDLib, Session's library and what is built into them or into the other engines, from the sources their builds pin (`scripts/build-tdlib.sh`, `scripts/build-tdlib-desktop.sh`, `messenger/session-desktop/build.sh` and the Android modules). What a compiler adds by itself (the standard libraries of C++ and Rust, the Windows runtime of mingw-w64) is not listed. The two call libraries on Android, RingRTC and NTgCalls, are in the list above; their makers' own lists of what is inside them (WebRTC, BoringSSL, FFmpeg, Opus and others) are whole in `NOTICES.txt`. 28 libraries.
 
 | Library | Version | Licence | Where |
 | --- | --- | --- | --- |
@@ -2146,9 +2146,8 @@ TDLib, Session's library and what is built into them or into the other engines, 
 | [libwebp](https://github.com/webmproject/libwebp) | 1.6.0 | BSD-3-Clause | Session: inside its Android library |
 | [libyuv](https://chromium.googlesource.com/libyuv/libyuv) | stable | BSD-3-Clause | Session: inside its Android library, which names the branch and no version |
 | [nlohmann-json](https://github.com/nlohmann/json) | 3.11.3 | MIT | Session: inside libsession-util |
-| [OpenSSL](https://github.com/openssl/openssl) | 1.1.1w | OpenSSL | Telegram: inside TDLib on Android |
 | [OpenSSL](https://github.com/openssl/openssl) | 3.0.2 | Apache-2.0 | Telegram: inside TDLib on Linux, as Ubuntu 22.04 builds and mends it |
-| [OpenSSL](https://github.com/openssl/openssl) | 3.5.10 | Apache-2.0 | Telegram: inside TDLib on a Mac |
+| [OpenSSL](https://github.com/openssl/openssl) | 3.5.10 | Apache-2.0 | Telegram: inside TDLib on Android and on a Mac |
 | [OpenSSL](https://github.com/openssl/openssl) | 3.6.5 | Apache-2.0 | Telegram: inside TDLib on Windows, from vcpkg |
 | [org.jetbrains.kotlinx:kotlinx-serialization-core](https://github.com/Kotlin/kotlinx.serialization) | 1.10.0 | Apache-2.0 | Session on Android: its library asks for it |
 | [oxen-encoding](https://github.com/session-foundation/oxen-encoding) | 1.5.0 | LGPL-3.0-only | Session: inside libsession-util |
