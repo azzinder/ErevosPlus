@@ -95,7 +95,6 @@ internal object Move {
     return !dir.exists() || dir.deleteRecursively()
   }
 
-  fun authority(pkg: String) = "$pkg.move"
   /** As lib/move-note.ts MOVE_WAITS: how long a move waits to be taken. */
   private const val WAITS = 24L * 60 * 60 * 1000
   const val STALE = "expo.modules.erevosdevice.MOVE_STALE"
