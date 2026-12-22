@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
+import { plainError } from '../lib/error-text';
 import { useEffect, useRef, useState } from 'react';
 
 import { t } from '../lib/i18n';
@@ -17,7 +18,7 @@ import type { VoiceControl } from './composer';
 // the phone's recorder the other chats use. Sliding away lets the recording go, and so does leaving
 // the screen. A minute is the most; under a second is taken for a slip of the finger.
 
-const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error)).split('\n')[0];
+const errorText = (error: unknown) => plainError(error).split('\n')[0];
 
 /** Records one voice message at a time: `send` gets it once the microphone is let go, `say` what the screen should tell. */
 export function useTelegramVoice({ send, say }: { send: (voice: TgVoiceOut) => Promise<void>; say: (text: string) => void }): VoiceControl {

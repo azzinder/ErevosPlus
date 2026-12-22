@@ -2,10 +2,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
+import { plainError } from '../lib/error-text';
 import { useRouter } from 'expo-router';
 import { useScreenBack, useScreenParams } from '../lib/pane-route';
 import { memo, useEffect, useMemo, useState } from 'react';
-import { Image, Linking, Pressable, View } from 'react-native';
+import { Image, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ChatTorSwitch } from './account-tor';
@@ -22,7 +23,7 @@ import { useListRise } from './rise';
 import { KeyboardPaddedView } from './keyboard';
 import { NetworkListScreen, THREAD_FOOT, useNetworkList } from './network-list';
 import { QUIET_MS } from './network-file';
-import { LinkedText } from './linked-text';
+import { LinkedText, openLink } from './linked-text';
 import { NetworkChatNotify, useNetworkChatShown } from './network-chat-notify';
 import { MessageMenu, type MenuAction } from './message-menu';
 import { Quote, Reactions } from './message-parts';
@@ -177,7 +178,7 @@ function MsgChat({ service }: { service: MsgService }) {
     }
   }, []);
   const [note, setNote] = useState('');
-  const fail = (e: unknown) => setNote(e instanceof Error ? e.message : String(e));
+  const fail = (e: unknown) => setNote(plainError(e));
   const photos = usePhotoQuality();
   const voice = useVoiceCapture({ send: (audio) => sendVoice(audio), say: setNote });
 
@@ -588,7 +589,10 @@ function MsgImage({ service, url, label, height }: { service: MsgService; url: s
 async function openAttachment(service: MsgService, a: { url: string; link: string; name: string; title: string; mime: string }): Promise<void> {
   const name = a.name || a.title || 'file';
   if (a.link || !a.url) {
-    if (a.link || a.url) await Linking.openURL(a.link || a.url);
+    // The address is the sender's own: only a web address, shown whole and asked about before it
+    // opens, as a link in a message's text is (12-21 AI-assisted security review: it opened at a
+    // touch, whatever it was, an erevos:// screen or another app's too).
+    if (isWebAddress(a.link)) openLink(a.link);
     return;
   }
   const viaEngine = mediaViaEngine(service);
@@ -607,7 +611,12 @@ async function openAttachment(service: MsgService, a: { url: string; link: strin
     await saveBytes(name, a.mime, await bytes());
     return;
   }
-  await Linking.openURL(a.url);
+  if (isWebAddress(a.url)) openLink(a.url);
+}
+
+/** A web address and nothing else: what a link of a chat may open. */
+export function isWebAddress(url: string): boolean {
+  return /^https?:\/\/[^\s/?#]+/i.test(url);
 }
 
 /** What the chat says of a changed safety number: what happened, what it usually is, and what to do if it was not expected. */
@@ -669,7 +678,7 @@ function BubbleView({ service, message, group, mark, them, quoted, onMenu, onSig
             ) : (a.kind === 'image' || a.kind === 'sticker') && a.url ? (
               <MsgImage key={i} service={service} url={a.url} label={a.kind === 'sticker' ? t('Sticker') : t('Photo')} height={a.w && a.h ? Math.min(320, (220 * a.h) / a.w) : 220} />
             ) : (
-              <Pressable key={i} onPress={() => void openAttachment(service, a).catch((error: unknown) => ask(t('Open'), error instanceof Error ? error.message : String(error), [{ text: t('OK') }]))} accessibilityRole="link">
+              <Pressable key={i} onPress={() => void openAttachment(service, a).catch((error: unknown) => ask(t('Open'), plainError(error), [{ text: t('OK') }]))} accessibilityRole="link">
                 <Text variant="label">{a.title && a.title !== 'voice' ? a.title : lineOf({ text: '', attachments: [a] })}</Text>
               </Pressable>
             ),

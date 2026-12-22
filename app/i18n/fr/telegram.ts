@@ -222,4 +222,6 @@ export const telegramText: Record<string, string> = {
   "{name}, {n} members.": "{name}, {n} membres.",
   "Join this Telegram chat?": "Rejoindre cette discussion Telegram ?",
   "Asked to join. Its admins let you in.": "Demande envoyée. Ses admins vous laissent entrer.",
+  "Searched in the messages loaded on this phone: Telegram is not asked in an encrypted chat.":
+    "La recherche s’est faite dans les messages chargés sur ce téléphone : dans une discussion chiffrée, Telegram n’est pas interrogé.",
 };

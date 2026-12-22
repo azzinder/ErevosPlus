@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
+import { plainError } from '../lib/error-text';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
@@ -61,7 +62,7 @@ export function MsgAccountScreen({ service }: { service: MsgService }) {
       else setNote('');
       return;
     }
-    setNote(e instanceof Error ? e.message : String(e));
+    setNote(plainError(e));
   };
   const name = SERVICE_NAMES[service];
 
@@ -256,7 +257,7 @@ function NewChat({ service, onOpen }: { service: MsgService; onOpen: (key: strin
 
   // Why a search did not happen (#69): said as it is, never as «not on Signal».
   function searchFailed(e: unknown): string {
-    const error = e instanceof Error ? e.message : String(e);
+    const error = plainError(e);
     return service === 'signal' ? t('Signal was not searched: {error}', { error }) : error;
   }
 
@@ -280,7 +281,7 @@ function NewChat({ service, onOpen }: { service: MsgService; onOpen: (key: strin
       }
       onOpen(await startChat(service, person.id, row.name || person.name));
     })()
-      .catch((e: unknown) => setNote(e instanceof Error ? e.message : String(e)))
+      .catch((e: unknown) => setNote(plainError(e)))
       .finally(() => setOpening(''));
   }
 
@@ -296,7 +297,7 @@ function NewChat({ service, onOpen }: { service: MsgService; onOpen: (key: strin
       setFound(people);
       if (!people.length) setNote(t('No one found.'));
     } catch (e) {
-      setNote(service === 'session' ? (e instanceof Error ? e.message : String(e)) : searchFailed(e));
+      setNote(service === 'session' ? plainError(e) : searchFailed(e));
     } finally {
       setBusy(false);
     }
@@ -349,7 +350,7 @@ function NewChat({ service, onOpen }: { service: MsgService; onOpen: (key: strin
             setOpening(p.id);
             setNote('');
             void startChat(service, p.id, p.name)
-              .then(onOpen, (e: unknown) => setNote(e instanceof Error ? e.message : String(e)))
+              .then(onOpen, (e: unknown) => setNote(plainError(e)))
               .finally(() => setOpening(''));
           }}
         />

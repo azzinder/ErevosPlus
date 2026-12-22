@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
+import { plainError } from '../lib/error-text';
 import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
@@ -138,7 +139,7 @@ export function StickerSheet({ visible, onClose, path, onPick }: { visible: bool
         setSets(found);
         setChosen((now) => now ?? found[0]?.id ?? null);
       },
-      (error: unknown) => alive && setNote(error instanceof Error ? error.message : String(error)),
+      (error: unknown) => alive && setNote(plainError(error)),
     );
     return () => {
       alive = false;
@@ -150,7 +151,7 @@ export function StickerSheet({ visible, onClose, path, onPick }: { visible: bool
     setStickers([]);
     telegramStickers(chosen).then(
       (found) => alive && setStickers(found),
-      (error: unknown) => alive && setNote(error instanceof Error ? error.message : String(error)),
+      (error: unknown) => alive && setNote(plainError(error)),
     );
     return () => {
       alive = false;

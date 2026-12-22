@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
+import { plainError } from '../lib/error-text';
 import { useEffect, useState } from 'react';
 import { Modal, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -125,7 +126,7 @@ function TelegramCallScreen({ call, where, now }: { call: TgCall; where: Network
   const [note, setNote] = useState('');
   const state = telegramNow(where).state;
   const name = (state && nameOf(state, call.userId)) || t('Telegram');
-  const fail = (error: unknown) => setNote(error instanceof Error ? error.message : String(error));
+  const fail = (error: unknown) => setNote(plainError(error));
 
   function answer(camera: boolean) {
     setNote('');

@@ -222,4 +222,6 @@ export const telegramText: Record<string, string> = {
   "{name}, {n} members.": "{name}, {n} μέλη.",
   "Join this Telegram chat?": "Συμμετοχή σε αυτή τη συνομιλία Telegram;",
   "Asked to join. Its admins let you in.": "Ζητήθηκε συμμετοχή. Σε δέχονται οι διαχειριστές της.",
+  "Searched in the messages loaded on this phone: Telegram is not asked in an encrypted chat.":
+    "Η αναζήτηση έγινε στα μηνύματα που έχουν φορτωθεί σε αυτό το τηλέφωνο: σε κρυπτογραφημένη συνομιλία το Telegram δεν ρωτιέται.",
 };

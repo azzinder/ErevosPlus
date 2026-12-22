@@ -262,6 +262,28 @@ async function verifiedWithOutsider() {
   return { chat, a, b, read, pinned, outsider, forged, seenInvite };
 }
 
+t('other keys in a chat not verified take its place, and the chat says that the keys changed', async () => {
+  const { chat, a, b, read } = await pair();
+  await a.invite(100);
+  const seenInvite = chat.msgs[0].text;
+  await read('b');
+  await b.accept(200);
+  await read('a');
+  assert.equal((await a.infos()).get(100)?.keysChanged, false);
+  const before = await a.safetyNumber(100);
+  const forged: string[] = [];
+  const outsider = new TelegramSeal(memory(), { send: async (_c, wire) => void forged.push(wire), recent: async () => [], remove: async () => undefined }, () => LINE);
+  await outsider.shown(200, 99901, seenInvite, false);
+  await outsider.accept(200);
+  const first = forged.find((wire) => wire.startsWith(SEALED));
+  assert.ok(first);
+  await a.shown(100, 99902, first, false);
+  const info = (await a.infos()).get(100);
+  // Not verified, so nothing is held: but it is said (12-21 review: it was silent).
+  assert.deepEqual({ verified: info?.verified, keysChanged: info?.keysChanged, held: info?.held }, { verified: false, keysChanged: true, held: null });
+  assert.notEqual(await a.safetyNumber(100), before);
+});
+
 t('a verified peer is not replaced by a valid first message from other keys: nothing goes until the person chooses', async () => {
   const { chat, a, b, pinned } = await verifiedWithOutsider();
   assert.equal(await a.safetyNumber(100), pinned);

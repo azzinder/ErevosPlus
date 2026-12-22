@@ -45,6 +45,21 @@ type waRef struct {
 	Sender waTypes.JID
 }
 
+// ownsTarget says whether an edit or a revoke that `sender` sent in `chat` may change the
+// message `id`: only one that the same account wrote, in that same chat. A target this engine
+// does not know is left alone. Without this, a contact with a changed client could reword or
+// remove, on this screen, a message that is not theirs (12-21 AI-assisted security review).
+func (e *Engine) ownsTarget(id string, chat, sender waTypes.JID) bool {
+	e.mu.Lock()
+	ref, ok := e.waRefs[id]
+	e.mu.Unlock()
+	return ok && sameOwner(ref, chat, sender)
+}
+
+func sameOwner(ref waRef, chat, sender waTypes.JID) bool {
+	return ref.Chat.ToNonAD() == chat.ToNonAD() && ref.Sender.ToNonAD() == sender.ToNonAD()
+}
+
 // Member is one person in a group, for the group screen.
 type Member struct {
 	ID    int64  `json:"id"`
@@ -291,6 +306,9 @@ func (e *Engine) onFBMessage(evt *events.FBMessage) {
 	switch m := evt.Message.(type) {
 	case *waConsumerApplication.ConsumerApplication:
 		if rev := m.GetPayload().GetApplicationData().GetRevoke(); rev != nil {
+			if !e.ownsTarget(rev.GetKey().GetID(), evt.Info.Chat, evt.Info.Sender) {
+				return
+			}
 			e.emit(map[string]any{"type": "deleted", "thread": key, "id": rev.GetKey().GetID()})
 			return
 		}
@@ -301,6 +319,9 @@ func (e *Engine) onFBMessage(evt *events.FBMessage) {
 			return
 		}
 		if ed := content.GetEditMessage(); ed != nil {
+			if !e.ownsTarget(ed.GetKey().GetID(), evt.Info.Chat, evt.Info.Sender) {
+				return
+			}
 			e.emit(map[string]any{"type": "edited", "id": ed.GetKey().GetID(), "text": ed.GetMessage().GetText()})
 			return
 		}

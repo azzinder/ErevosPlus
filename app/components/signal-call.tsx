@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
+import { plainError } from '../lib/error-text';
 import { useEffect, useRef, useState } from 'react';
 import { AppState, Modal, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -154,7 +155,7 @@ function SignalCallScreen({ call, now }: { call: SignalCall; now: number }) {
   const { look } = useTheme();
   const [note, setNote] = useState('');
   const name = call.name || t('Signal');
-  const fail = (error: unknown) => setNote(error instanceof Error ? error.message : String(error));
+  const fail = (error: unknown) => setNote(plainError(error));
 
   function answer(camera: boolean) {
     setNote('');

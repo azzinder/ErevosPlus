@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
+import { plainError } from '../lib/error-text';
 import { File } from 'expo-file-system';
 import { memo, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Image, Linking, Pressable, View, type LayoutChangeEvent } from 'react-native';
@@ -229,7 +230,7 @@ function MovingMedia({ message, path, fetch, onMenu }: { message: TgMessage; pat
       const bytes = await fetch(message.file);
       if (await saveBytes(nameOfFile(message), typeOf(message), bytes)) setNote(t('Saved.'));
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     } finally {
       setBusy(false);
     }

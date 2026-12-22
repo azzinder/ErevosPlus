@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
+import { plainError } from '../lib/error-text';
 import { faceCorners, type FaceShape } from '../lib/face-shape';
 import { faceKey, faceName } from '../lib/net-face';
 import type { Look } from '../theme/look';
@@ -68,7 +69,7 @@ export function rowHref(row: InboxRow, hidden = false): string {
 export function openRow(row: InboxRow, hidden = false): void {
   if (row.network === 'messenger' && msgCaseOnly('messenger')) {
     void openMessengerCase(row.identity.slice('messenger:'.length)).catch((e: unknown) =>
-      ask(t('Not done'), e instanceof Error ? e.message : String(e), [{ text: t('OK') }]),
+      ask(t('Not done'), plainError(e), [{ text: t('OK') }]),
     );
     return;
   }

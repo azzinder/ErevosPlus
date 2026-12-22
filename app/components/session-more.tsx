@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
+import { plainError } from '../lib/error-text';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
@@ -22,7 +23,7 @@ import { useColors } from '../theme/context';
 // messenger/.../calls), and its groups: new ones with us as admin, their name, members and admins,
 // and leaving them. People join a group by accepting its invitation in their own app.
 
-const errorText = (e: unknown) => (e instanceof Error ? e.message : String(e));
+const errorText = (e: unknown) => plainError(e);
 
 /** 📞 and 🎥 of a one-to-one Session chat; none on a computer, which has no Session calls. */
 export function SessionCallButtons({ chatKey, name, onError }: { chatKey: string; name: string; onError: (e: unknown) => void }) {

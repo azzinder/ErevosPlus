@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
+import { useTelegramPinGate } from '../components/telegram-pin-gate';
+import { plainError } from '../lib/error-text';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
@@ -85,7 +87,13 @@ const autoChoices = () => [
   { seconds: 2592000, label: t('1 month') },
 ];
 
+/** Behind the chat's own PIN, where it has one (12-21 review). */
 export default function TelegramInfoScreen() {
+  const gate = useTelegramPinGate();
+  return gate ?? <InfoScreen />;
+}
+
+function InfoScreen() {
   const router = useRouter();
   const { id, hidden, kept: keptParam } = useLocalSearchParams<{ id?: string; hidden?: string; kept?: string }>();
   // A chat of the space's account kept in the hidden chats (telegramHideChat) opens from there with `kept`.
@@ -143,7 +151,7 @@ export default function TelegramInfoScreen() {
     try {
       await work();
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     } finally {
       setBusy(false);
     }
@@ -273,7 +281,7 @@ export default function TelegramInfoScreen() {
       router.dismissAll();
       ask(t('Move to hidden chats'), t('Moved to the hidden chats. Type their PIN in the search on the home screen to open them.'), [{ text: t('OK') }]);
     } catch (error) {
-      setNote(error instanceof Error ? error.message : String(error));
+      setNote(plainError(error));
     } finally {
       setBusy(false);
     }

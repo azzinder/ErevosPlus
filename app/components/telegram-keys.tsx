@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
+import { plainError } from '../lib/error-text';
 import { useState } from 'react';
 
 import { ask } from '../lib/alert';
@@ -33,7 +34,7 @@ function why(error: unknown): string {
         return t('These keys are damaged. Export them again in the ErevosGram app.');
     }
   }
-  return error instanceof Error ? error.message : String(error);
+  return plainError(error);
 }
 
 export function TelegramKeys() {

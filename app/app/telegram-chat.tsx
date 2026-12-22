@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
+import { plainError } from '../lib/error-text';
 import { useRouter } from 'expo-router';
 import { useInPane, useScreenBack, useScreenGo, useScreenParams } from '../lib/pane-route';
 import { useEffect, useRef, useState } from 'react';
@@ -14,6 +15,7 @@ import { newDayAt } from '../lib/day-mark';
 import { useListRise } from '../components/rise';
 import { CardSheet } from '../components/card-share';
 import { ChatPinGate } from '../components/chat-pin-gate';
+import { telegramPinOpen } from '../components/telegram-pin-gate';
 import { openTelegramLink } from '../components/telegram-link-open';
 import { KeyboardPaddedView } from '../components/keyboard';
 import { PlaceSheet } from '../components/place-sheet';
@@ -238,7 +240,7 @@ function TelegramChat() {
       const out = await telegramFileOf(file);
       await telegramSendFile(chatId, out.path, out.kind);
     },
-    (error) => setNote(error instanceof Error ? error.message : String(error)),
+    (error) => setNote(plainError(error)),
     () => undefined,
   );
   const [number, setNumber] = useState<string | null>(null);
@@ -298,7 +300,7 @@ function TelegramChat() {
   // Which messages here are pinned: the pinned bar is asked for again when this changes.
   const pinKey = messages.filter((m) => m.pinned).map((m) => m.id).join();
   const isPrivate = chat?.type === 'private';
-  const fail = (error: unknown) => setNote(error instanceof Error ? error.message : String(error));
+  const fail = (error: unknown) => setNote(plainError(error));
 
   // A chat locked with a PIN of its own (lock/chat-pin.ts, Telegram info → Lock with a PIN) shows
   // only once its PIN is typed, until it closes or Erevos was away more than RELOCK_MS, as an Erevos
@@ -321,6 +323,12 @@ function TelegramChat() {
   // As an Erevos chat: one opened with its PIN, one among hidden chats, and one set to Block
   // screenshots (Telegram info) keep out of screenshots and the recent apps preview while open.
   const pinOpen = !!kept && unlocked;
+  // Its thread and details, opened over it, go by this (components/telegram-pin-gate.tsx).
+  useEffect(() => {
+    if (!pinOpen) return;
+    telegramPinOpen(chatId, true);
+    return () => telegramPinOpen(chatId, false);
+  }, [pinOpen, chatId]);
   useEffect(() => {
     if (!pinOpen) return;
     keepPrivate('chat', true);
@@ -575,7 +583,7 @@ function TelegramChat() {
     const run = (revoke: boolean) =>
       telegramDelete(chatId, ids, revoke).then(
         () => setSelecting(null),
-        (error: unknown) => setNote(t('Not deleted. {reason}', { reason: error instanceof Error ? error.message : String(error) })),
+        (error: unknown) => setNote(t('Not deleted. {reason}', { reason: plainError(error) })),
       );
     const question = can.forMe && can.forAll ? t('Delete this message only for you, or for everyone in the chat? Deleting for everyone cannot be brought back.') : can.forAll ? t('Delete this message for everyone in the chat? It cannot be brought back.') : t('Delete this message for you? The others in the chat keep it.');
     ask(t('Delete message'), question, [
@@ -627,6 +635,22 @@ function TelegramChat() {
     const words = query.trim();
     if (!words && !of) return;
     try {
+      // Under ErevosGram encryption the words are looked for here, in what this phone has opened:
+      // Telegram keeps only what it cannot read, so asked, it would learn the words and find
+      // nothing (12-21 AI-assisted security review). Photos and files are not encrypted, and a
+      // search by their kind alone sends no words.
+      if (seal?.sealed && words) {
+        const low = words.toLocaleLowerCase();
+        const all = telegramNow(where).state?.messages[chatId] ?? [];
+        setFound(
+          all.filter((m) => {
+            const opened = shownOf(m);
+            return opened?.kind === 'text' && opened.text.toLocaleLowerCase().includes(low);
+          }),
+        );
+        setNote(t('Searched in the messages loaded on this phone: Telegram is not asked in an encrypted chat.'));
+        return;
+      }
       setFound(await telegramSearch(chatId, words, of ?? undefined));
     } catch (error) {
       fail(error);
@@ -888,7 +912,7 @@ function TelegramChat() {
       await importFromPath(place, await fetchPath(fileId, where), nameOfFile(m), typeOf(m));
       setNote(t('Saved to the Collection.'));
     } catch (error) {
-      setNote(t('Not added. {error}', { error: error instanceof Error ? error.message : String(error) }));
+      setNote(t('Not added. {error}', { error: plainError(error) }));
     }
   }
 

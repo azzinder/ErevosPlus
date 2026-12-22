@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
+import { plainError } from '../lib/error-text';
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView } from 'react-native';
 
@@ -103,7 +104,7 @@ export function AddMemberSheet({ visible, onClose, where, present, onAdd }: { vi
     const timer = setTimeout(() => {
       telegramContacts(query.startsWith('@') ? '' : query).then(
         (ids) => alive && setFound(ids),
-        (error: unknown) => alive && setNote(error instanceof Error ? error.message : String(error)),
+        (error: unknown) => alive && setNote(plainError(error)),
       );
     }, 250);
     return () => {

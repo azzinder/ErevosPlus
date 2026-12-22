@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
+import { useTelegramPinGate } from '../components/telegram-pin-gate';
+import { plainError } from '../lib/error-text';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
@@ -66,7 +68,13 @@ const replyKey = (m: TgMessage) => String(m.id);
 const isOurs = (m: TgMessage) => m.outgoing;
 const sentAt = (m: TgMessage) => m.date * 1000;
 
+/** Behind the chat's own PIN, where it has one (12-21 review). */
 export default function TelegramThreadScreen() {
+  const gate = useTelegramPinGate();
+  return gate ?? <ThreadScreen />;
+}
+
+function ThreadScreen() {
   const router = useRouter();
   const { id, message, hidden, kept: keptParam } = useLocalSearchParams<{ id?: string; message?: string; hidden?: string; kept?: string }>();
   // A chat of the space's account kept in the hidden chats (telegramHideChat) opens from there with `kept`.
@@ -90,7 +98,7 @@ export default function TelegramThreadScreen() {
 
   const state = now.state;
   const ready = state?.auth.kind === 'ready';
-  const fail = (error: unknown) => setNote(error instanceof Error ? error.message : String(error));
+  const fail = (error: unknown) => setNote(plainError(error));
 
   function load() {
     telegramThread(chatId, messageId).then(setThread, fail);
@@ -253,7 +261,7 @@ export default function TelegramThreadScreen() {
       return;
     }
     const run = (revoke: boolean) =>
-      telegramDelete(at, [m.id], revoke).then(load, (error: unknown) => setNote(t('Not deleted. {reason}', { reason: error instanceof Error ? error.message : String(error) })));
+      telegramDelete(at, [m.id], revoke).then(load, (error: unknown) => setNote(t('Not deleted. {reason}', { reason: plainError(error) })));
     const question = can.forMe && can.forAll ? t('Delete this message only for you, or for everyone in the chat? Deleting for everyone cannot be brought back.') : can.forAll ? t('Delete this message for everyone in the chat? It cannot be brought back.') : t('Delete this message for you? The others in the chat keep it.');
     ask(t('Delete message'), question, [
       { text: t('Cancel'), style: 'cancel' },

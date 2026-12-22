@@ -468,6 +468,10 @@ export class TelegramSeal {
     }
     if (!keepOurs) {
       const samePeer = c.peer === theirs;
+      // Other keys than the ones this chat had, verified or not: said in the chat («Their keys
+      // changed»). Until the 12-21 AI-assisted security review an unverified chat took new keys
+      // in silence, as whoever holds the other's Telegram account, or Telegram, can give them.
+      const hadOther = !!c.peer && !samePeer;
       c.conv = b64e(accepted.conversation);
       c.peer = theirs;
       c.mine = false;
@@ -475,7 +479,7 @@ export class TelegramSeal {
       delete c.bundle_in;
       delete c.held;
       if (!samePeer) {
-        if (c.verified) c.changed = true;
+        if (c.verified || hadOther) c.changed = true;
         c.verified = false;
       }
     }
