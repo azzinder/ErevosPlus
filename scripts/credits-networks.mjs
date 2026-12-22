@@ -126,7 +126,13 @@ const SESSION_ANDROID = "Session: inside its Android library";
 
 /** The libraries with no lockfile. On Linux and Windows the version of TDLib's OpenSSL and zlib is the
  *  one in the packages of Erevos+ 3.1.1, read from the built file: Ubuntu 22.04's, and the one vcpkg gave.
- *  The list has no spaces in a name or a version: NOTICES.txt is read back by them. */
+ *  The list has no spaces in a name or a version: NOTICES.txt is read back by them.
+ *
+ *  Not here, because their code is fetched with libsession-util and left out of the build: its networking
+ *  (session-router, oxen-libquic, ngtcp2, GnuTLS, nettle, GMP, libevent) and `date`, which only that part
+ *  includes. ENABLE_NETWORKING and ENABLE_NETWORKING_SROUTER are OFF on a computer, in
+ *  messenger/session-desktop/CMakeLists.txt, and on Android, in library/build.gradle.kts of
+ *  libsession-util-android. When either pin of Session's library moves, look at those switches again. */
 const LIBRARIES = [
   { name: 'TDLib', version: '1.8.71', license: 'BSL-1.0', link: 'https://github.com/tdlib/td', where: 'Telegram', texts: ['TDLib.txt'] },
   { name: 'SQLCipher', version: '4.4.0', license: 'BSD-3-Clause', link: 'https://github.com/sqlcipher/sqlcipher', where: `${TELEGRAM}, over SQLite 3.31.0 (public domain)`, texts: ['SQLCipher-4.4.0.txt'] },
