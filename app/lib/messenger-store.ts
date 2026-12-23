@@ -28,7 +28,8 @@ import { secureDelete, secureGet } from './secure';
 import type { ChatNotify } from '../lock/chat-notify';
 import { addNetwork, hearing } from './network-notices';
 import { sessionCallTexts } from './session-calls';
-import { readSignalCall, type SignalCall } from './signal-calls';
+import { readSignalCall, readSignalTrouble, type SignalCall } from './signal-calls';
+import { noteError } from './debug-log';
 import type { StoreKey } from './store-key';
 
 let native: MessengerNative | null = null;
@@ -942,6 +943,11 @@ async function giveSignalRelays(event: Record<string, unknown>): Promise<void> {
 function takeSignalCall(event: unknown): boolean {
   const type = ((event ?? {}) as Record<string, unknown>).type;
   if (type === 'signalCallMissed') return true;
+  const trouble = readSignalTrouble(event);
+  if (trouble !== null) {
+    noteError('signal', trouble, true);
+    return true;
+  }
   if (type === 'signalCallRelays') {
     void giveSignalRelays(event as Record<string, unknown>);
     return true;

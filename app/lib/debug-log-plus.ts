@@ -12,7 +12,9 @@ import { onTelegramChange, telegramNow } from './telegram-store';
 // words of the app's own: Telegram's sign-in step and connection, whether Messenger, Signal and
 // Session are signed in and connected and whether they met an error (that one did, never its
 // words; how Meta refused Messenger's sign-in, as one of a few fixed words), and the stage of a
-// Signal call. Never a chat, a name, a number or what was said.
+// Signal call, with why it ended (RingRTC's own word) and which of its steps failed
+// (lib/messenger-store.ts, its words cleaned by cleanError). Never a chat, a name, a number or
+// what was said.
 // Only the space's: what is kept in hidden chats is never noted here.
 
 type Seen = Record<string, string>;
@@ -68,7 +70,7 @@ export function watchMsgLog(on: readonly MsgService[]): () => void {
     const call = signalCallNow();
     const stage = call ? word(call.stage) : 'none';
     if (seen.get('call') !== stage) {
-      if (seen.has('call') || stage !== 'none') note('signal', 'call', { stage }, true);
+      if (seen.has('call') || stage !== 'none') note('signal', 'call', { stage, why: call?.reason ? word(call.reason) : undefined }, true);
       seen.set('call', stage);
     }
   };
