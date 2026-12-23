@@ -1196,11 +1196,16 @@ message stays at **✓**. Public groups have no marks. A computer linked to this
 - **Waiting:** a message nothing could take, as the server cannot be reached and their phone is not near, stays in
   the chat marked **Waiting**, and goes by itself, in order, once the server or their phone nearby can take it, while a
   space is open; then it shows **✓**. A text waits at once. A voice message, photo or file asks first: **Keep it
-  waiting** or **Delete it**. A waiting message is deleted on this phone only. In hidden chats it waits too, but goes
+  waiting** or **Delete it**. A photo or file whose connection drops while you send it asks the same. A waiting message is deleted on this phone only. In hidden chats it waits too, but goes
   through their server only, never to the phone nearby or over LoRa: while they are open, or, with **Receive while
   closed** on, while the space is open. When the contact's queue on the server is full, a text, voice message, photo or file still goes to their linked
   devices, if they have any, shows as sent, and is tried again for their phone while hidden chats stay open: closed
   before it went, their phone never gets it.
+- **Why it waits:** under a message marked **Waiting**, a line says when it was last tried and what stopped it, as
+  **Last try 14:27: the server did not answer in time**, and for a photo or file in pieces how many had gone. **Not
+  tried yet since Erevos opened** says that there was no way to try it yet, and **An earlier message to them goes
+  first** that it waits its turn. The reason is kept only while Erevos runs, never written on the phone, and names no
+  server.
 - **Send later:** hold the send arrow down and choose **Later…**, or tap **+** and then **Send later**. Choose a time
   at a tap (**In 1 hour**, **Tonight 20:00**, **Tomorrow 09:00**) or the day, hour and minutes, up to a year ahead, then **Send later**. The message stays in the chat marked
   **Scheduled** with its time. It goes encrypted to the server, which keeps it and sends it at that time, even if this

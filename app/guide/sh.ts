@@ -1236,12 +1236,17 @@ ostaje na **✓**. Javne grupe nemaju oznake. Računar povezan s ovim telefonom 
 - **Na čekanju:** poruka koju ništa nije moglo preuzeti, jer server nije dostupan, a telefon te osobe nije u blizini,
   ostaje u razgovoru označena s **Na čekanju** i odlazi sama, redom, čim je server ili telefon te osobe u blizini može
   preuzeti, dok je neki prostor otvoren; tada prikazuje **✓**. Tekst odmah čeka. Glasovna poruka, fotografija ili
-  datoteka prvo pita: **Neka čeka** ili **Obriši je**. Poruka na čekanju briše se samo na ovom telefonu. U skrivenim
+  datoteka prvo pita: **Neka čeka** ili **Obriši je**. Isto pita i fotografija ili datoteka ako se veza prekine tijekom slanja. Poruka na čekanju briše se samo na ovom telefonu. U skrivenim
   razgovorima i ona čeka, ali ide samo preko njihovog servera, nikad na telefon u blizini ili preko LoRa veze: dok su
   otvoreni, ili, s uključenim **Primanje dok su zatvoreni**, dok je prostor otvoren. Kad je red kontakta na serveru
   pun, tekst, glasovna poruka, fotografija ili datoteka ipak ide na njegove povezane uređaje, ako ih ima, prikazuje se
   kao poslana i ponovo se pokušava poslati na njegov telefon dok su skriveni razgovori otvoreni: ako se zatvore prije
   nego što je otišla, njegov telefon je nikad ne dobija.
+- **Zašto čeka:** ispod poruke označene s **Na čekanju** jedan red kaže kad se posljednji put pokušala poslati i šta
+  ju je zaustavilo, kao **Posljednji pokušaj 14:27: server nije odgovorio na vrijeme**, a za fotografiju ili datoteku
+  u dijelovima i koliko ih je već otišlo. **Još nije pokušano otkad je Erevos otvoren** kaže da još nije bilo načina
+  da se pokuša, a **Prvo ide ranija poruka toj osobi** da čeka svoj red. Razlog se čuva samo dok Erevos radi, nikad se
+  ne zapisuje na telefon i ne imenuje nijedan server.
 - **Pošalji kasnije:** zadržite prst na strelici za slanje i izaberite **Kasnije…**, ili dodirnite **+**, a zatim
   **Pošalji kasnije**. Izaberite vrijeme jednim dodirom (**Za 1 sat**, **Večeras u 20:00**, **Sutra u 09:00**) ili
   dan, sat i minute, do godinu dana unaprijed, pa **Pošalji kasnije**. Poruka ostaje u razgovoru označena sa

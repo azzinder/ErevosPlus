@@ -1288,12 +1288,17 @@ marcas. Un ordenador vinculado a este teléfono muestra las mismas marcas.
 - **En espera:** un mensaje que nada pudo recoger, porque el servidor no está disponible y su teléfono no está cerca, se
   queda en el chat marcado como **En espera**, y sale solo, en orden, en cuanto el servidor o su teléfono cercano pueden
   recibirlo, mientras haya un espacio abierto; entonces muestra **✓**. Un texto espera directamente. Un mensaje de voz,
-  una foto o un archivo pregunta antes: **Dejar en espera** o **Eliminar**. Un mensaje en espera se elimina solo en este
+  una foto o un archivo pregunta antes: **Dejar en espera** o **Eliminar**. Lo mismo pregunta una foto o un archivo si se pierde la conexión mientras lo envías. Un mensaje en espera se elimina solo en este
   teléfono. En los chats ocultos también espera, pero sale solo por su servidor, nunca al teléfono cercano ni por LoRa:
   mientras están abiertos, o, con **Recibir estando cerrados** activado, mientras el espacio está abierto. Cuando la
   cola del contacto en el servidor está llena, un texto, mensaje de voz, foto o archivo sigue yendo a sus dispositivos
   vinculados, si tiene alguno, aparece como enviado, y se vuelve a intentar para su teléfono mientras los chats ocultos
   sigan abiertos: si se cierran antes de que salga, su teléfono nunca lo recibe.
+- **Por qué espera:** bajo un mensaje marcado como **En espera**, una línea dice cuándo se intentó por última vez y
+  qué lo detuvo, como **Último intento 14:27: el servidor no respondió a tiempo**, y, para una foto o un archivo en
+  partes, cuántas se habían enviado. **Aún no se ha intentado desde que se abrió Erevos** dice que todavía no hubo
+  forma de intentarlo, y **Antes va un mensaje anterior a esta persona**, que espera su turno. El motivo se guarda
+  solo mientras Erevos está en marcha, nunca se escribe en el teléfono y no nombra ningún servidor.
 - **Enviar más tarde:** mantén pulsada la flecha de enviar y elige **Más tarde…**, o toca **+** y luego **Enviar más
   tarde**. Elige una hora con un toque (**En 1 hora**, **Esta noche 20:00**, **Mañana 09:00**) o el día, la hora y los
   minutos, hasta un año vista, y luego **Enviar más tarde**. El mensaje se queda en el chat marcado como

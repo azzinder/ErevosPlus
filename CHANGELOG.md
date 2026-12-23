@@ -14,6 +14,12 @@ and 0.1.15 never came out.
 
 - **A linked device says when older messages did not come**: if a part of the history was lost or damaged on its way
   from the phone, the computer says so, with how to bring it again. Until now it only counted what came.
+- **Last seen counts your linked computer**: a message written on a linked device that goes through your phone now
+  tells your contact when Erevos was open there, not only when it was last open on the phone (#261).
+- **What waits says why**: a message, photo, sticker, file or voice message marked Waiting now says under it when it was
+  last tried and what stopped it, with how many pieces of a photo or file had gone. It is kept only while Erevos runs.
+- **A photo cut on its way can wait**: when the connection drops while a photo or file goes up, Erevos asks to keep it
+  waiting, and it goes by itself later. Until now it said that the server was too old, and did not keep it.
 
 ### Under the hood
 
