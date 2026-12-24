@@ -46,6 +46,9 @@ const int MostWords = 999;
 const int MostWordLength = 300;
 const int MostUrlLength = 512;
 const int MostNostrServers = 8;
+// How soon the notice of messages may sound again: whoever knows the space's Nostr key, or a queue's
+// address, can send to it without end, and each would sound. The first says so at once.
+const int TellEvery = 10 * 1000;
 
 qint64 wallNow()
 {
@@ -319,6 +322,8 @@ Watcher::Watcher(Alerts *alerts, QObject *parent)
     // The network changed: once it settles, each connection is made again on it.
     m_settle.setSingleShot(true);
     m_settle.setInterval(2000);
+    m_telling.setSingleShot(true);
+    connect(&m_telling, &QTimer::timeout, this, &Watcher::tellCount);
     connect(&m_settle, &QTimer::timeout, this, [this]() {
         if (m_front) return;
         for (Wait *wait : m_waits) wait->again();
@@ -449,8 +454,7 @@ void Watcher::front(bool inFront)
     }
     m_settle.stop();
     m_awake->stop();
-    m_count = 0;
-    m_alerts->clear();
+    clearCount();
 }
 
 void Watcher::stop()
@@ -471,8 +475,7 @@ void Watcher::stop()
     m_nostrHeard = NostrHeard();
     m_settle.stop();
     m_awake->stop();
-    m_count = 0;
-    m_alerts->clear();
+    clearCount();
     emit idle();
 }
 
@@ -519,8 +522,36 @@ void Watcher::came(int count, bool ringing)
 {
     if (m_front) return;
     m_count = qMin(m_count + count, 1000000);
-    if (count > 0) m_alerts->tell(m_count);
+    if (count > 0) {
+        m_untold = true;
+        tellCount();
+    }
     if (ringing) m_alerts->ring();
+}
+
+void Watcher::tellCount()
+{
+    if (!m_untold) return;
+    // By the wall clock, as the timer stands still while the phone sleeps: beat() looks again then.
+    const int every = testMs("EREVOS_WATCH_TEST_TELL", TellEvery);
+    const qint64 passed = wallNow() - m_toldAt;
+    if (m_toldAt != 0 && passed >= 0 && passed < every) {
+        if (!m_telling.isActive()) m_telling.start(int(every - passed));
+        return;
+    }
+    m_telling.stop();
+    m_untold = false;
+    m_toldAt = wallNow();
+    m_alerts->tell(m_count);
+}
+
+void Watcher::clearCount()
+{
+    m_telling.stop();
+    m_untold = false;
+    m_toldAt = 0;
+    m_count = 0;
+    m_alerts->clear();
 }
 
 void Watcher::beat()
@@ -529,6 +560,7 @@ void Watcher::beat()
     for (Wait *wait : m_waits)
         if (wait->overdue(now)) wait->again();
     for (NostrWait *wait : m_nostr) wait->beat();
+    tellCount();
 }
 
 void Watcher::online(bool on)

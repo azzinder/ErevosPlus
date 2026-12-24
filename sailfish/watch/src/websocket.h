@@ -51,6 +51,8 @@ private:
     enum State { Closed, Connecting, Upgrading, Open };
 
     void fail(const QString &why);
+    /** Takes the frames that came whole. */
+    void readFrames();
     void sendFrame(int opcode, const QByteArray &payload);
 
     QUrl m_url;
@@ -62,6 +64,9 @@ private:
     // A message still coming, in frames, and which kind its first said it is.
     QByteArray m_message;
     int m_kind = 0;
+    // The newest ping not answered yet, and whether there is one.
+    QByteArray m_ping;
+    bool m_pinged = false;
     State m_state = Closed;
 };
 

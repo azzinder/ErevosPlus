@@ -68,7 +68,8 @@ minute at a time. It never asks anything that takes a message: the app finds it 
 
 - Each connection's first answer is heard, not told of: what was there came while Erevos was in
   front, or before the connection was made. After that, what came is counted as the app counts it
-  (`newsSince`), and one notice (category `x-erevos.message`) says how many, never who or what.
+  (`newsSince`), and one notice (category `x-erevos.message`) says how many, never who or what: at
+  once, then at most every 10 seconds, however many come.
 - A call whose ring the relay counts while the helper waits rings with the profile's ringtone
   (ngfd's `ringtone` event) and a notice of its own (`x-erevos.call`), for 45 seconds at most. The
   page does not ring then too (`page-ring.web.ts`).
@@ -88,7 +89,8 @@ In Erevos+ the same notice counts what comes on the other networks:
   `wss://`), asking for the private messages addressed to the key. A sealed message says a time up to two days
   before it was sent (NIP-17), so after 20 seconds it notes what of the last two days is there already, and
   after a break it asks for those two days again and tells of the ids not heard of yet, each once, whichever
-  servers give it. It can open none. A server that asks who reads (NIP-42) gets no answer and is asked again an
+  servers give it. With no network as Erevos goes out of sight, what comes before the first connection is noted
+  so too, not told of. It can open none. A server that asks who reads (NIP-42) gets no answer and is asked again an
   hour later. One that says nothing, sends more than it may or breaks the protocol is let go of and tried again
   after a pause that grows to 5 minutes.
 

@@ -83,6 +83,8 @@ class Helper {
         EREVOS_WATCH_TEST_SETTLE: '150',
         EREVOS_WATCH_TEST_PAUSE: '150',
         EREVOS_WATCH_TEST_SILENT: '700',
+        // The notice says each count at once, but where the check is of that.
+        EREVOS_WATCH_TEST_TELL: '0',
         ...env,
       },
       stdio: ['ignore', 'pipe', 'ignore'],
@@ -141,6 +143,8 @@ class NostrServer {
   readonly kept: Event[] = [];
   /** Every frame that came, in order. */
   readonly heard: unknown[][] = [];
+  /** What each answer to a ping of its own held. */
+  readonly pongs: string[] = [];
   connections = 0;
   /** 'silent': takes the connection and says nothing; 'asks': gives sealed messages only to who proves the key. */
   way: 'well' | 'silent' | 'asks' = 'well';
@@ -187,6 +191,7 @@ class NostrServer {
           const opcode = buffer[0] & 0x0f;
           buffer = buffer.subarray(at + 4 + length);
           if (opcode === 9) this.frame(socket, 10, payload);
+          if (opcode === 10) this.pongs.push(payload.toString());
           if (opcode === 1) this.take(socket, JSON.parse(payload.toString()) as unknown[]);
         }
       });
@@ -226,6 +231,12 @@ class NostrServer {
   comes(event: Event): void {
     this.kept.push(event);
     for (const socket of this.open) if (this.subs.get(socket)?.has('live')) this.say(socket, ['EVENT', 'live', event]);
+  }
+
+  /** Pings everyone connected, all at once. */
+  ping(payloads: Buffer[]): void {
+    const frames = Buffer.concat(payloads.map((p) => (p.length < 126 ? Buffer.concat([Buffer.of(0x89, p.length), p]) : Buffer.concat([Buffer.of(0x89, 126, p.length >> 8, p.length & 0xff), p]))));
+    for (const socket of this.open) socket.write(frames);
   }
 
   /** Every connection breaks, with no goodbye. */
@@ -283,6 +294,59 @@ test('Nostr: what comes while the app is closed is counted once, from whichever 
     await helper.end();
     a.stop();
     b.stop();
+  }
+});
+
+test('a server or a stranger that sends without end makes the notice sound no more than every few seconds, and loses none of the count', { skip: !canBuild }, async () => {
+  const server = await new NostrServer().start();
+  const helper = new Helper({ EREVOS_WATCH_TEST_TELL: '1200', EREVOS_WATCH_TEST_BEAT: '300' });
+  try {
+    await helper.away(listFor([server]));
+    await until('it gave what it keeps', () => server.asked());
+    server.comes(wrap());
+    await until('the first told of at once', () => notices(helper).length === 1, 1000);
+    for (let i = 0; i < 40; i++) server.comes(wrap());
+    await pause(500);
+    assert.deepEqual(notices(helper), ['notice: Erevos+ / 1 new message']);
+    await until('the rest told of together', () => notices(helper).length === 2);
+    assert.equal(notices(helper)[1], 'notice: Erevos+ / many');
+    // Erevos opens while more waits to be told of: it says nothing later, and counts from one again.
+    server.comes(wrap());
+    await helper.call('front', 'boolean:true');
+    await pause(1500);
+    assert.deepEqual(notices(helper).slice(2), ['notice: none']);
+    await helper.call('front', 'boolean:false');
+    await until('it gave what it keeps again', () => server.asked(2));
+    server.comes(wrap());
+    await until('told of at once', () => notices(helper).length === 4, 1000);
+    assert.equal(notices(helper)[3], 'notice: Erevos+ / 1 new message');
+  } finally {
+    await helper.end();
+    server.stop();
+  }
+});
+
+test('a server that pings without end gets one answer to all that came together, and one that breaks the protocol is let go of', { skip: !canBuild }, async () => {
+  const server = await new NostrServer().start();
+  const helper = new Helper();
+  try {
+    await helper.away(listFor([server]));
+    await until('it gave what it keeps', () => server.asked());
+    server.ping(Array.from({ length: 2000 }, (_, i) => Buffer.from(`p${i}`)));
+    await until('the newest answered', () => server.pongs.at(-1) === 'p1999');
+    assert.ok(server.pongs.length < 100, `${server.pongs.length} answers`);
+    server.comes(wrap());
+    await until('still listening', () => notices(helper).length === 1);
+    assert.equal(server.connections, 1);
+    // No ping may be this long: the connection ends, and is made again.
+    server.ping([Buffer.alloc(126)]);
+    await until('made again', () => server.connections === 2);
+    await until('it asked again', () => server.asked(2));
+    server.comes(wrap());
+    await until('told of there too', () => notices(helper).length === 2);
+  } finally {
+    await helper.end();
+    server.stop();
   }
 });
 

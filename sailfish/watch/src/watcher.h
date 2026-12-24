@@ -143,6 +143,10 @@ private slots:
 
 private:
     void startAll();
+    /** The notice says how many came, once it may: at once, or a little after it last said so. */
+    void tellCount();
+    /** No notice of messages, and none to come. */
+    void clearCount();
     /** What `given` says of the space's Nostr chats, made ready in `made`; false when it is not that. */
     bool takeNostr(const QJsonObject &given, QList<NostrWait *> *made, QByteArray *said, bool *same);
     /** Whether the D-Bus call being answered comes from Erevos; if not, it is answered AccessDenied. */
@@ -163,6 +167,10 @@ private:
     QTimer m_settle;
     bool m_front = true;
     int m_count = 0;
+    // Whether the notice does not say m_count yet, when it last said a count, and until it may again.
+    bool m_untold = false;
+    qint64 m_toldAt = 0;
+    QTimer m_telling;
 };
 
 #endif

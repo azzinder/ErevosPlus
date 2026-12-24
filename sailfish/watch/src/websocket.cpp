@@ -16,6 +16,10 @@ namespace {
 
 // What the handshake's answer may be, at most, before its end.
 const int MostHeaders = 16 * 1024;
+// The most a frame that is no message may hold (RFC 6455, 5.5).
+const quint64 MostControl = 125;
+// Past this much not taken yet, the other side reads nothing, and its pings get no answer.
+const qint64 MostUnsent = 64 * 1024;
 const char Guid[] = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11";
 
 enum Opcode { Continuation = 0x0, Text = 0x1, Binary = 0x2, Close = 0x8, Ping = 0x9, Pong = 0xA };
@@ -74,6 +78,7 @@ void WebSocket::open()
     m_buffer.clear();
     m_message.clear();
     m_kind = 0;
+    m_pinged = false;
     if (scheme == QLatin1String("wss"))
         m_socket.connectToHostEncrypted(m_url.host(), quint16(m_url.port(443)));
     else
@@ -131,7 +136,16 @@ void WebSocket::readSome()
         m_state = Open;
         emit opened();
     }
-    // Frames, as many as came whole. What hears a message may end the connection.
+    readFrames();
+    // One answer to all the pings that came together, the newest's (RFC 6455, 5.5.3).
+    if (!m_pinged) return;
+    m_pinged = false;
+    if (m_socket.bytesToWrite() + m_socket.encryptedBytesToWrite() < MostUnsent) sendFrame(Pong, m_ping);
+}
+
+void WebSocket::readFrames()
+{
+    // As many as came whole. What hears a message may end the connection.
     while (m_state == Open) {
         if (m_buffer.size() < 2) return;
         const quint8 first = quint8(m_buffer[0]);
@@ -151,6 +165,10 @@ void WebSocket::readSome()
             for (int i = 0; i < 8; ++i) length = (length << 8) | quint8(m_buffer[2 + i]);
             at = 10;
         }
+        if (opcode >= Close && (!fin || length > MostControl)) {
+            fail(QStringLiteral("protocol"));
+            return;
+        }
         if (length > quint64(m_mostMessage)) {
             fail(QStringLiteral("too large"));
             return;
@@ -167,7 +185,8 @@ void WebSocket::readSome()
         if (masked)
             for (int i = 0; i < payload.size(); ++i) payload[i] = char(payload[i] ^ mask[i % 4]);
         if (opcode == Ping) {
-            sendFrame(Pong, payload);
+            m_ping = payload;
+            m_pinged = true;
         } else if (opcode == Pong) {
             emit pong();
         } else if (opcode == Close) {
