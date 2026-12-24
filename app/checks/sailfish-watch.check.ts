@@ -21,7 +21,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 
-import { createQueue, sendMessage, toHex } from '../lib/relay';
+import { createQueue, relayKey, sendMessage, toHex } from '../lib/relay';
 import { ready as relayReady, relayNote, startRelay } from './real-relay';
 
 const SAILFISH = join(import.meta.dirname, '..', '..', 'sailfish');
@@ -146,8 +146,8 @@ class NostrServer {
   /** What each answer to a ping of its own held. */
   readonly pongs: string[] = [];
   connections = 0;
-  /** 'silent': takes the connection and says nothing; 'asks': gives sealed messages only to who proves the key. */
-  way: 'well' | 'silent' | 'asks' = 'well';
+  /** 'silent': takes the connection and says nothing; 'mute': opens the WebSocket and answers nothing after; 'asks': gives sealed messages only to who proves the key. */
+  way: 'well' | 'silent' | 'mute' | 'asks' = 'well';
   url = '';
   private server!: Server;
   private readonly open = new Set<Socket>();
@@ -178,7 +178,7 @@ class NostrServer {
           if (this.way === 'asks') this.say(socket, ['AUTH', 'challenge']);
         }
         for (;;) {
-          if (buffer.length < 6) return;
+          if (buffer.length < 6 || this.way === 'mute') return;
           let length = buffer[1] & 0x7f;
           let at = 2;
           if (length === 126) {
@@ -496,6 +496,55 @@ test('at a relay: a message in a queue, and a Matrix server’s push for one, ar
   } finally {
     await helper.end();
     silent.stop();
+  }
+});
+
+test('at a relay with a key: a message is told of through its channel; one that proves another key is asked nothing, and one that never proves its key is let go of', { skip: !canBuild || !relayReady }, async () => {
+  const [keyed, other] = [await startRelay(true), await startRelay(true)];
+  const key = toHex((await relayKey({ url: keyed }))!);
+  const wrong = key.replace(/^../, (byte) => (byte === '00' ? '11' : '00'));
+  const queues = [await createQueue({ url: keyed }), await createQueue({ url: other })];
+  const helper = new Helper();
+  const mute = await new NostrServer().start();
+  mute.way = 'mute';
+  try {
+    await helper.away({
+      words,
+      waits: [
+        { url: mute.url, key, queues: ['0'.repeat(48)] },
+        { url: keyed, key, queues: [toHex(queues[0].recipientId)] },
+        { url: other, key: wrong, queues: [toHex(queues[1].recipientId)] },
+      ],
+    });
+    await pause(300);
+    await sendMessage({ url: keyed }, queues[0].senderId, new Uint8Array(40));
+    await until('the one through the channel told of', () => notices(helper).length === 1);
+    await sendMessage({ url: other }, queues[1].senderId, new Uint8Array(40));
+    await until('the mute one tried again', () => mute.connections >= 2);
+    await pause(300);
+    assert.deepEqual(notices(helper), ['notice: Erevos+ / 1 new message']);
+  } finally {
+    await helper.end();
+    mute.stop();
+  }
+});
+
+test('a call rings at once, whatever the notice of messages waits for', { skip: !canBuild || !relayReady }, async () => {
+  const url = await startRelay(false, '', true);
+  const queue = await createQueue({ url });
+  const helper = new Helper({ EREVOS_WATCH_TEST_TELL: '4000' });
+  try {
+    await helper.away({ words, waits: [{ url, key: '', queues: [toHex(queue.recipientId)] }] });
+    await pause(300);
+    await sendMessage({ url }, queue.senderId, new Uint8Array(40));
+    await until('the first told of', () => notices(helper).length === 1);
+    await sendMessage({ url }, queue.senderId, new Uint8Array(40));
+    await sendMessage({ url }, queue.senderId, new Uint8Array(40), 'ring');
+    await until('it rings', () => helper.said.includes('ring: Erevos+ / Incoming call'), 2000);
+    assert.equal(notices(helper).length, 1);
+    await until('the rest told of', () => notices(helper).length === 2);
+  } finally {
+    await helper.end();
   }
 });
 
