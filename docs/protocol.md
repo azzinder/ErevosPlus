@@ -25,7 +25,7 @@ HKDF-SHA256 (RFC 5869), `HMAC` is HMAC-SHA256. Sizes are in bytes.
 | KDF | HKDF-SHA256 | `hkdf`, `sha2` |
 | Message AEAD | ChaCha20-Poly1305 | `chacha20poly1305` |
 | Sealed packets (app) | AES-256-GCM, HKDF/HMAC-SHA256 | `@noble/hashes`, platform AES |
-| Groups | MLS (RFC 9420), `MLS_128_MLKEM768X25519_AES128GCM_SHA256_Ed25519` (X-Wing, post-quantum, up to 15 members) or `MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519` | OpenMLS 0.9 |
+| Groups | MLS (RFC 9420), `MLS_128_MLKEM768X25519_AES128GCM_SHA256_Ed25519` (X-Wing, post-quantum, up to 30 members) or `MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519` | OpenMLS 0.9 |
 | Password slots | PBKDF2-SHA256 200,000 rounds, then Argon2id 32 MiB, 3 passes | platform / `@noble/hashes` |
 
 All secrets in the Rust core are zeroized on drop. The core keeps no state between calls: the app
@@ -413,13 +413,27 @@ ordinary `SEND` allows.
 comes from a 64-byte `seed` of fresh randomness, made on first start and kept in `<key file>.pq`
 beside the X25519 key file, never from the X25519 secret: a quantum computer that finds that
 secret from `R_dest` would otherwise find the ML-KEM key too. A relay whose seed file is lost
-makes a new one; a phone whose send sealed to the old key fails asks again. Before its first sealed send to a relay in a run, a phone
+makes a new one; a phone whose send sealed to the old key is not taken asks again and, when the key
+is another, or cannot be had just now, sends once more, then as version 1. Before its first sealed send to a relay whose key it has not, a phone
 asks its own relay for `KEY_VIA` to it, with a fresh X25519 key `a`; the far relay answers
 `K_dest ‖ proof`, `proof = HKDF(salt = none, X25519(R_dest_secret, a_pub), info = "erevos relay
 seal ml-kem key" ‖ a_pub ‖ R_dest ‖ SHA-256(K_dest), 32)`. The phone takes `K_dest` only when the
-proof matches, so the relay in between cannot put a key of its own in its place. Only an own relay
-that answered its channel post-quantum is asked; one whose far relay gave no key is not asked
-again for an hour.
+proof matches, so the relay in between cannot put a key of its own in its place. From a place lent on
+another relay, which connects nowhere for it, the phone asks the far relay itself for `PQ_KEY` on its
+`/sealed` path, where the message goes too. A chat that goes only through Tor asks on its own
+circuits. Only a relay that answers its channel post-quantum is asked, and one not seen to this run is
+asked its `KEY` first, so the first send of a run is version 2 already. A far relay that said it has
+no key is not asked again for an hour, one that could not be asked for five minutes, or until a send
+to it fails; meanwhile sends to it are version 1.
+
+The keys of its contacts' relays are kept with each place's chats (`E2EData.relayPq`), so the first
+send after a start needs no ask. Nothing kept with one place names the relays of another's contacts.
+What is sealed with no relay to ask could be lost to a key kept from before a relay lost its seed, so:
+a request nearby phones carry (`lib/nearby.ts`) is version 2 only when that relay gave its key, or
+took a send sealed with it, since Erevos started (the phone's own relay is asked once a run), and
+version 1 otherwise; what the panic password sends is sealed both ways, version 1 going only when the
+relay did not take version 2. A message over 64,448 bytes is version 1 there, as a carrier or relay
+from before version 2 takes no longer one.
 
 ```text
 (ct, ss) = ML-KEM-768.Encaps(K_dest)
@@ -430,8 +444,9 @@ sealed   = 2 ‖ e_pub(32) ‖ ct(1088) ‖ ChaCha20-Poly1305(key, nonce = 0, AD
 ```
 
 The overhead is 1161 bytes, and `MAX_SEALED` takes a whole message so sealed. A relay opens both
-versions. Sends from a place lent on the far relay, and requests sealed to a relay that nearby
-phones carry (`lib/nearby.ts`, `lib/sms-relay.ts`), stay version 1.
+versions. Version 1 stays for a relay whose ML-KEM key the phone never had, for the panic password's
+sends to the contacts for whom both do not fit in their entry (`lib/panic-seal.ts`), and for the answer to an SMS
+invite, sealed to a phone's key and not a relay's (`lib/sms-relay.ts`).
 
 Group messages reuse this seal to a key each member names for itself (`about.seal`), with a
 sender id of zeros, so each member's copy looks different on the relay (`app/lib/groups.ts
@@ -442,39 +457,67 @@ sealFor`).
 `crates/erevos-group/src/lib.rs`, `app/lib/groups.ts`, `app/lib/group-signal.ts`, [public-groups.md](public-groups.md)
 
 - **Ciphersuite** `MLS_128_MLKEM768X25519_AES128GCM_SHA256_Ed25519` (`0x004F`, X-Wing:
-  ML-KEM-768 with X25519, draft-ietf-mls-pq-ciphersuites) for a private group made with up to 15
-  members (`MOST_PQ_MEMBERS`); `MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519` for a public group,
-  a bigger one, and every group made before. Every message, commits included, is an MLS
+  ML-KEM-768 with X25519, draft-ietf-mls-pq-ciphersuites) for a private group made with up to 30
+  members (`MOST_PQ_MEMBERS`) and every public group made with this version;
+  `MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519` for a bigger one, one that grew past 30 (below), and
+  every public group made before. Every message, commits included, is an MLS
   `PrivateMessage`. Messages from up to 5 past epochs still open.
 - **Post-quantum groups (#228).** The admin of a post-quantum group asks its contacts with
   `pq: true`, and takes only a post-quantum key package back: an older Erevos answers with a
-  classic one, which is refused with a note to the admin. 15 members keeps each commit and welcome
-  under the relay's 64 KiB and the 1:1 signal's 48,000 base64 characters (an X-Wing key package is
-  about 2.6 KB, a commit for 15 members about 41 KB).
-- **Moving a classic group.** Each `RENEW_EVERY`, the admin of a classic private group of up to 15
+  classic one, which is refused with a note to the admin. 30 members keeps each commit
+  under the relay's 64 KiB (an X-Wing key package is about 3 KB, a commit for 30 members about 44 KB).
+- **Welcomes in pieces.** A Welcome grows past one message: about 60 KB for a newcomer to a group
+  of 30, 95 KB for the one that moves a classic group. One over 36,000 bytes goes to a newcomer, in
+  their chat, as signals of kind `piece` (`id`, `n`, `of`, `data`, `name`); a group message over
+  64 KiB less 256 bytes goes to a member as packets of 45,000 bytes at most, each a line of JSON
+  (`{v:1, kind:'piece', id, n, of}`), a 0 and its bytes, sealed for the member as any. `id` is the
+  first 16 bytes of the whole's SHA-256, and `of` is 8 at most: what the pieces make is taken only
+  when it has that hash, then checked as if it came whole. They come in any order, or twice, and are
+  kept, with who sent them, across restarts: at most 16 unfinished at a time, 4 from one contact, for 14 days. From a chat
+  they are taken only from a contact given a key package for that group. A newcomer's Welcome is kept
+  on the admin's phone with the commit that puts them in, until all of it left. An older Erevos takes
+  no pieces: a key package says `big: true` when its phone does, and without it nobody is put in as
+  the 16th member or later, nor a classic group of more than 15 moved. A member on an older Erevos,
+  in before, still reads the group, its commits being whole. Its ask for new keys (`renew`), which
+  says no `big: true`, is left unanswered in a post-quantum group of more than 15, as it could not
+  take the Welcome: it keeps the keys and the place it has until it updates.
+- **Moving a classic group.** Each `RENEW_EVERY`, the admin of a classic private group of up to 30
   members, counting the contacts asked to join and not in yet, asks the members for post-quantum key packages (group message `pq?`); each answers with
   one (`pq`), sealed for the admin alone, at most once a day; a newcomer to the group is asked as it
   joins. Once every member gave one signed with the key it signs with in the group now, and saying
   where it reads now, the admin makes a new post-quantum MLS group with the same members, in the
-  same order (`move_to_pq`; leaves left empty in the classic group close up), and gives each the
+  same order (`move_to`; leaves left empty in the classic group close up), and gives each the
   Welcome sealed as a renewal's is (kind `moved`); each member takes it only from the keeper, with
   itself and every member signing with the same keys as before (`join_moved`). A Welcome that does
   not fit yet (a commit of the classic group still to come) is kept and tried again after each
   commit and each look; a day on it asks for new keys. A member whose Welcome never came or never
   fits is left in the classic group, and what the new group sends waits unread on its phone: its
-  next ask for new keys, from the classic group, carries a post-quantum key package made for that too (`renewal_pq`), and the
+  next ask for new keys, from the classic group, carries a post-quantum key package made for that too (`renewal_moved`), and the
   admin puts it in the new group with that (`renew`, Welcome of kind `moved`), which it takes with
   the members the group has now (`join_moved` with that key package); what was written before that
   is not its to read. Should the kept Welcome fit after it asked, it takes it, and the commit
   putting it in anew with that key package then waits for its Welcome (`Renewing`, `rejoin`), as
   a renewal's does. A contact asked to join after the move takes the post-quantum group and knows
   it by the group's first id (`join_as`). Contacts asked to join and not in yet do not hold the move, and are asked again for
-  post-quantum key packages once it is done. A group that stays classic (more than 15 with those
-  asked, or public) says so once, as a note in its chat, on each phone. The app keeps the group's first id; the state maps it
+  post-quantum key packages once it is done. A group that stays classic (more than 30 with those
+  asked, or a public one made before) says so once, as a note in its chat, on each phone. The app keeps the group's first id; the state maps it
   to the new MLS group. The classic group is kept 14 days (`SETTLE_AFTER`, longer than a member
   waits to ask for new keys) to open what members wrote there before the move reached them
   (application messages only, said as the sender's leaf now), then forgotten (`settle`). A member
   on an older Erevos never answers, and the group stays classic.
+- **Public groups, post-quantum.** A request to join carries two key packages signed with the same key
+  and saying the same: `kp`, classic, and `pq`, post-quantum. The owner takes the one of the group's
+  kind, `pq` only when both say one member; without it a post-quantum group answers `no`.
+- **A post-quantum group that grows.** Only its admin, or a public group's owner, lets a post-quantum
+  group have more than 30 members, and it is then classic (`move_to` with the classic ciphersuite), a
+  public one with its rules, its keeper at leaf 0. The way is the one above, the other way round: group
+  message `grow?`, taken from the keeper alone; each member's classic key package (`grow`), signed with
+  the key it signs with there; once every member gave one, a Welcome of kind `grown`, or later a renewal
+  whose ask carries a classic key package too (`cl`). Each phone says in the chat that the group is not
+  post-quantum any more, and the group is not moved back. The admin can call it off until it moved. What
+  was written before stays under the post-quantum group's keys, forgotten after 14 days (`settle`). The
+  new MLS group counts its epochs anew, so a public group's phones keep each epoch with which of the two
+  it is of, and an admin's step is weighed by the rules of the group it was written in.
 - **A draft ciphersuite.** `0x004F` comes from an IETF draft that OpenMLS implements behind a
   feature. A later OpenMLS that changes it could leave post-quantum groups unreadable, so an
   OpenMLS update has to be tried first on groups made with the one before (state kept, messages
@@ -545,11 +588,16 @@ key    = Seal_A( Seal_K( hex(spaceKey) ) )
 
 ```text
 d      = HKDF-SHA256(ikm = spaceKey, salt = none, info = "erevos camera drop v1", 32)
-D_pub  = X25519 public key of d    (keystore entry erevos.camera-drop, never in a backup)
+seed   = HKDF-SHA256(spaceKey, none, "erevos camera drop ml-kem d", 32) ‖
+         HKDF-SHA256(spaceKey, none, "erevos camera drop ml-kem z", 32)
+D_pub  = X25519 public key of d ‖ ML-KEM-768 key of seed    (keystore entry erevos.camera-drop, never in a backup)
 note   = { v: 1, files: [{ id, count }...], sealed: relaySeal(D_pub, mark, JSON { file, thumb, at }) }
 ```
 
-  `d` is made again as the space opens and is kept nowhere, so the locked camera holds no key
+  The note is sealed as version 2 of 7.3, so whoever copies the phone, `D_pub` with it, does not open
+  it with a quantum computer built later: the seed is not made from `d`, which such a computer would
+  find. One sealed as version 1, to the X25519 key alone, by an Erevos from before opens still.
+  `d` and the seed are made again as the space opens and are kept nowhere, so the locked camera holds no key
   that opens anything, not even what it just took. A note the open space's `d` does not open stays
   for its own space. The switch `erevos.camera-open` is the phone's, the same in every space; a
   backup restored deletes the notes with their chunks, and `D_pub`.

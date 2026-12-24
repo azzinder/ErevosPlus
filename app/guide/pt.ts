@@ -1235,7 +1235,7 @@ Com **Onde está a mensagem, ao vivo** ligado (**Aparência** → **Movimento**)
 palavras conforme avança: **espera aqui**, **chegou ao servidor**, **chegou ao aparelho**, **lida**; num grupo,
 **chegou a todos os aparelhos** e **lida por todos**{~; um SMS, **enviada**}.
 
-**Grupos pós-quânticos:** um grupo de até 15 membros é pós-quântico: nem um computador quântico futuro abrirá o que foi escrito nele. Um grupo público, ou criado com mais membros, continua clássico. Um grupo mais antigo passa a pós-quântico assim que o app de cada membro puder, e diz isso na conversa; até lá, e enquanto tiver mais de 15 membros, fica como estava. Quem tem um app mais antigo não entra num grupo pós-quântico até atualizá-lo. Um grupo pós-quântico, criado assim ou convertido, tem no máximo 15 membros e não aceita mais ninguém. Um grupo que continua clássico diz isso uma vez na conversa; toque no nome dele para ver porquê.
+**Grupos pós-quânticos:** um grupo de até 30 membros é pós-quântico: nem um computador quântico futuro abrirá o que foi escrito nele. Um grupo público criado agora também é; um grupo público mais antigo continua clássico, tal como um criado com mais membros, e o Erevos diz isso antes de criá-lo. Um grupo mais antigo passa a pós-quântico assim que o app de cada membro puder, e diz isso na conversa; até lá, e enquanto tiver mais de 30 membros, fica como estava. Quem tem um app mais antigo não entra num grupo pós-quântico até atualizá-lo. Um grupo pós-quântico, criado assim ou convertido, tem no máximo 30 membros. Quando mais pessoas vão entrar, o Erevos pergunta a quem o administra: continua pós-quântico, ou cresce até 100 membros e deixa de ser, assim que o telefone de cada membro responder. O que foi escrito antes continua protegido. Um grupo que continua clássico diz isso uma vez na conversa; toque no nome dele para ver porquê.
 
 **Assinaturas pós-quânticas:** assim que a app de um contacto dá à sua a chave pós-quântica dela, na vossa conversa, a sua guarda-a para sempre e só aceita uma conversa nova desse contacto, ou de um dos seus dispositivos ligados, assinada com ela. Assim nem um computador quântico construído mais tarde pode começar uma conversa em nome dele. O número de segurança não muda. Quem conhecer só depois de existir um computador assim não fica coberto.
 
@@ -1879,7 +1879,7 @@ durou, ou uma chamada perdida.
   volta ao telefone, ou ao alto-falante numa videochamada.
 - **Ligar a câmera depois:** **Ligar câmera**, na tela da chamada, funciona quando o app do outro lado pode mudar uma
   chamada enquanto ela dura; uma chamada de grupo fica como você entrou.
-- **Chamadas pós-quânticas:** entre dois {=Erevos} novos o bastante, o som e a imagem de uma chamada são criptografados também uma segunda vez, quadro a quadro, com uma chave combinada na conversa de vocês, que é pós-quântica: quem gravar a chamada hoje não vai conseguir abri-la depois, nem com um computador quântico. A tela da chamada diz **Criptografada de ponta a ponta, pós-quântica**; com um {=Erevos} mais antigo do outro lado, diz **não pós-quântica**, e a chamada segue como antes. Uma chamada num grupo pós-quântico (até 15 membros) também é pós-quântica. A imagem vai então como VP8.
+- **Chamadas pós-quânticas:** entre dois {=Erevos} novos o bastante, o som e a imagem de uma chamada são criptografados também uma segunda vez, quadro a quadro, com uma chave combinada na conversa de vocês, que é pós-quântica: quem gravar a chamada hoje não vai conseguir abri-la depois, nem com um computador quântico. A tela da chamada diz **Criptografada de ponta a ponta, pós-quântica**; com um {=Erevos} mais antigo do outro lado, diz **não pós-quântica**, e a chamada segue como antes. Uma chamada num grupo pós-quântico (até 30 membros) também é pós-quântica; em qualquer outro grupo a tela diz **não pós-quântica**. A imagem vai então como VP8.
 - **Tela gravada:** no Android 15 ou mais novo, enquanto a tela de uma chamada é gravada, o Erevos avisa o outro lado, e a chamada mostra isso em vermelho nas duas telas, também em grupo. Só um {=Erevos} tão novo quanto este fica sabendo. Um Android mais antigo, um computador, um navegador ou uma câmera apontada para a tela não dizem nada: não haver aviso não quer dizer que nada esteja gravando.
 - **Adicionar vídeo a uma chamada de voz:** numa chamada de voz do Erevos, **Adicionar vídeo** liga a sua câmera quando
   a outra pessoa diz sim; se ela diz não, a chamada continua de voz.
@@ -2216,7 +2216,11 @@ servidor fica sabendo quem está nele.
   próprio celular, com as mensagens, fotos e arquivos, da próxima vez que estiver aberto, e o link deixa de funcionar.
   Quando ele termina é definido ao criar o grupo e nunca muda. A tela do próprio grupo diz quando ele termina. Um
   membro com um {=Erevos} mais antigo o mantém, e até lá qualquer um pode ter guardado uma cópia ou uma captura de tela.
-- **Até 100 membros,** pois o grupo inteiro tem de caber na única mensagem que deixa alguém entrar.
+- **Até 30 membros, ou 100 se você deixar crescer.** Um grupo criado agora é pós-quântico e comporta 30. Quem pede para
+  entrar num grupo cheio espera, e a tela do grupo pergunta a você o que fazer: **Deixar crescer** o leva até 100 membros,
+  e o que for escrito a partir daí não é pós-quântico; **Continuar pós-quântico** o mantém em 30, e quem espera não
+  entra. Para crescer, ele precisa de uma resposta do celular de cada membro: até lá a tela diz **O grupo está prestes a
+  crescer** e quem falta, e você ainda pode mudar de ideia. Um grupo público criado antes comporta 100.
 - **Todo celular num grupo público precisa desta versão do {=Erevos}.** Os grupos feitos com contatos funcionam como
   antes.
 
@@ -2426,8 +2430,9 @@ enquanto você não a definir.
   casa: um servidor ou um disco em casa, que uma VPN normalmente não consegue alcançar.
 - **Pós-quântico:** as chaves do próprio WireGuard não são: quem gravar o túnel agora poderia abri-lo com um
   computador quântico construído depois, até o que o Erevos envia lá dentro, que é criptografado à parte, de forma
-  pós-quântica nas conversas e nos grupos pequenos. Um arquivo com **PresharedKey** mistura também essa chave, e a
-  tela diz qual você tem.
+  pós-quântica nas conversas e nos grupos pequenos. Um arquivo com **PresharedKey** mistura também essa chave. Com
+  um arquivo da **Mullvad**, o {=Erevos} combina sozinho uma chave pós-quântica com o servidor dela antes que qualquer
+  outra coisa passe; se o servidor não responder em alguns segundos, o túnel funciona sem ela. A tela diz qual você tem.
 - [+] **No Erevos+** só as suas próprias conversas e grupos pequenos são pós-quânticos. Telegram, Session, Messenger, Matrix, XMPP e Nostr criptografam do seu próprio jeito, que não é pós-quântico; no Signal, só as conversas com uma pessoa são.
 - **Num computador** o app aceita um proxy SOCKS5 ou HTTPS, ainda não um arquivo WireGuard, e ali nada passa por
   fora de um proxy que não responde. **Num navegador** o Erevos não consegue definir uma VPN para si: use a extensão

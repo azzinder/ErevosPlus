@@ -1309,7 +1309,7 @@ Mit **Wo die Nachricht ist, live** (**Darstellung** → **Bewegung**) sagt die Z
 Worten, während sie unterwegs ist: **wartet hier**, **auf dem Server angekommen**, **auf dem Gerät angekommen**,
 **gelesen**; in einer Gruppe **auf allen Geräten angekommen** und **von allen gelesen**{~; eine SMS **gesendet**}.
 
-**Post-Quanten-Gruppen:** Eine Gruppe mit bis zu 15 Mitgliedern ist post-quanten-sicher: Nicht einmal ein späterer Quantencomputer öffnet, was in ihr geschrieben wurde. Eine öffentliche Gruppe, oder eine mit mehr Mitgliedern erstellte, bleibt klassisch. Eine ältere Gruppe wird post-quanten-sicher, sobald die App jedes Mitglieds es kann, und sagt es im Chat; bis dahin, und solange sie mehr als 15 Mitglieder hat, bleibt sie, wie sie war. Wer eine ältere App hat, kann einer Post-Quanten-Gruppe erst nach einem Update beitreten. Eine Post-Quanten-Gruppe, ob so erstellt oder umgestellt, hat höchstens 15 Mitglieder und nimmt niemanden mehr auf. Eine Gruppe, die klassisch bleibt, sagt das einmal in ihrem Chat; tippe auf ihren Namen, um zu sehen, warum.
+**Post-Quanten-Gruppen:** Eine Gruppe mit bis zu 30 Mitgliedern ist post-quanten-sicher: Nicht einmal ein späterer Quantencomputer öffnet, was in ihr geschrieben wurde. Ebenso eine öffentliche Gruppe, die jetzt erstellt wird; eine ältere öffentliche Gruppe bleibt klassisch, ebenso eine mit mehr Mitgliedern erstellte, was Erevos vorher sagt. Eine ältere Gruppe wird post-quanten-sicher, sobald die App jedes Mitglieds es kann, und sagt es im Chat; bis dahin, und solange sie mehr als 30 Mitglieder hat, bleibt sie, wie sie war. Wer eine ältere App hat, kann einer Post-Quanten-Gruppe erst nach einem Update beitreten. Eine Post-Quanten-Gruppe, ob so erstellt oder umgestellt, hat höchstens 30 Mitglieder. Sollen mehr hinein, fragt Erevos, wer sie verwaltet: Sie bleibt post-quanten-sicher, oder sie wächst auf bis zu 100 Mitglieder und ist es nicht mehr, sobald das Telefon jedes Mitglieds geantwortet hat. Was vorher geschrieben wurde, bleibt geschützt. Eine Gruppe, die klassisch bleibt, sagt das einmal in ihrem Chat; tippe auf ihren Namen, um zu sehen, warum.
 
 **Post-Quanten-Signaturen:** Sobald die App eines Kontakts Ihrer ihren Post-Quanten-Schlüssel gegeben hat, in Ihrem Chat, behält Ihre ihn für immer und nimmt ein neues Gespräch von ihm oder von einem seiner verbundenen Geräte nur damit signiert an. So kann nicht einmal ein später gebauter Quantencomputer einen Chat in seinem Namen beginnen. Die Sicherheitsnummer ändert sich nicht. Wen Sie erst kennenlernen, wenn es einen solchen Computer gibt, schützt das nicht.
 
@@ -2001,7 +2001,7 @@ und **Auflegen**. Jeder Anruf hinterlässt eine Zeile im Chat, etwa wie lange er
   der Kamera lässt ihn dort; wird es getrennt, geht der Ton zurück ans Telefon, bei einem Videoanruf an den Lautsprecher.
 - **Die Kamera später einschalten:** **Kamera an** auf dem Anrufbildschirm geht, wenn die App der anderen Seite einen
   Anruf während des Gesprächs ändern kann; ein Gruppenanruf bleibt, wie du beigetreten bist.
-- **Post-Quanten-sichere Anrufe:** Zwischen zwei ausreichend neuen {=Erevos} werden Ton und Bild eines Anrufs ein zweites Mal verschlüsselt, Bild für Bild, mit einem Schlüssel, der in eurem Chat vereinbart wird, und der ist Post-Quanten-sicher: Wer den Anruf heute aufzeichnet, kann ihn später nicht öffnen, nicht einmal mit einem Quantencomputer. Der Anrufbildschirm zeigt **Ende-zu-Ende-verschlüsselt, Post-Quanten-sicher**; mit einem älteren {=Erevos} auf der anderen Seite zeigt er **nicht Post-Quanten-sicher**, und der Anruf läuft wie bisher. Ein Anruf in einer Post-Quanten-Gruppe (bis 15 Mitglieder) ist ebenfalls Post-Quanten-sicher. Das Bild geht dann als VP8.
+- **Post-Quanten-sichere Anrufe:** Zwischen zwei ausreichend neuen {=Erevos} werden Ton und Bild eines Anrufs ein zweites Mal verschlüsselt, Bild für Bild, mit einem Schlüssel, der in eurem Chat vereinbart wird, und der ist Post-Quanten-sicher: Wer den Anruf heute aufzeichnet, kann ihn später nicht öffnen, nicht einmal mit einem Quantencomputer. Der Anrufbildschirm zeigt **Ende-zu-Ende-verschlüsselt, Post-Quanten-sicher**; mit einem älteren {=Erevos} auf der anderen Seite zeigt er **nicht Post-Quanten-sicher**, und der Anruf läuft wie bisher. Ein Anruf in einer Post-Quanten-Gruppe (bis 30 Mitglieder) ist ebenfalls Post-Quanten-sicher; in jeder anderen Gruppe zeigt der Bildschirm **nicht Post-Quanten-sicher**. Das Bild geht dann als VP8.
 - **Bildschirm aufgezeichnet:** Unter Android 15 und neuer sagt Erevos der anderen Seite, solange der Bildschirm eines Anrufs aufgezeichnet wird, und der Anruf zeigt es auf beiden Bildschirmen rot, auch in einer Gruppe. Nur ein {=Erevos}, das so neu ist wie dieses, erfährt es. Ein älteres Android, ein Computer, ein Browser oder eine auf den Bildschirm gerichtete Kamera sagen nichts: Kein Hinweis heißt nicht, dass nichts aufzeichnet.
 - **Video zu einem Sprachanruf hinzufügen:** In einem Erevos-Sprachanruf schaltet **Video dazu** deine Kamera ein,
   sobald die andere Person Ja sagt; sagt sie Nein, bleibt der Anruf ein Sprachanruf.
@@ -2363,7 +2363,12 @@ und gehen an jedes Mitglied wie in jeder Gruppe, und kein Server erfährt, wer d
   funktioniert nicht mehr. Wann sie endet, wird beim Erstellen der Gruppe festgelegt und ändert sich nie. Der eigene
   Bildschirm der Gruppe sagt, wann sie endet. Ein Mitglied mit einem älteren {=Erevos} behält sie, und bis dahin kann
   jeder eine Kopie oder ein Bildschirmfoto behalten haben.
-- **Bis zu 100 Mitglieder,** da die ganze Gruppe in die eine Nachricht passen muss, die jemanden hereinlässt.
+- **Bis zu 30 Mitglieder, oder 100, wenn du sie wachsen lässt.** Eine jetzt erstellte Gruppe ist Post-Quanten-sicher und
+  fasst 30. Wer in eine volle Gruppe möchte, wartet, und der Bildschirm der Gruppe fragt dich, was geschehen soll:
+  **Wachsen lassen** bringt sie auf bis zu 100 Mitglieder, und was ab dann geschrieben wird, ist nicht
+  Post-Quanten-sicher; **Post-Quanten bleiben** hält sie bei 30, und wer wartet, kommt nicht herein. Zum Wachsen braucht
+  sie eine Antwort vom Telefon jedes Mitglieds: Bis dahin steht dort **Die Gruppe wird bald wachsen** und wer noch fehlt,
+  und du kannst es dir noch anders überlegen. Eine früher erstellte öffentliche Gruppe fasst 100.
 - **Jedes Telefon in einer öffentlichen Gruppe braucht diese Version von {=Erevos}.** Aus Kontakten gemachte Gruppen
   funktionieren wie bisher.
 
@@ -2582,8 +2587,10 @@ ist aus, solange du es nicht einrichtest.
   direkt: einen Server oder eine Festplatte zu Hause, die ein VPN meist nicht erreichen kann.
 - **Post-Quanten:** WireGuards eigene Schlüssel sind es nicht: Wer den Tunnel jetzt aufzeichnet, könnte ihn mit einem
   später gebauten Quantencomputer öffnen, bis zu dem, was Erevos darin sendet; das ist eigens verschlüsselt, in Chats
-  und kleinen Gruppen Post-Quanten-sicher. Eine Datei mit **PresharedKey** mischt diesen Schlüssel mit ein, und der
-  Bildschirm sagt, was du hast.
+  und kleinen Gruppen Post-Quanten-sicher. Eine Datei mit **PresharedKey** mischt diesen Schlüssel mit ein. Mit
+  einer Datei von **Mullvad** vereinbart {=Erevos} mit deren Server selbst einen Post-Quanten-Schlüssel, bevor irgendetwas
+  anderes durchgeht; antwortet der Server ein paar Sekunden lang nicht, arbeitet der Tunnel ohne ihn. Der Bildschirm
+  sagt, was du hast.
 - [+] **In Erevos+** sind nur seine eigenen Chats und kleinen Gruppen Post-Quanten-sicher. Telegram, Session, Messenger, Matrix, XMPP und Nostr verschlüsseln auf ihre eigene Weise, die nicht Post-Quanten-sicher ist; bei Signal sind es nur Chats mit einer Person.
 - **Auf einem Computer** nimmt die Desktop-App einen SOCKS5- oder HTTPS-Proxy, noch keine WireGuard-Datei, und dort
   geht nie etwas an einem Proxy vorbei, der nicht antwortet. **In einem Browser** kann Erevos kein VPN für sich

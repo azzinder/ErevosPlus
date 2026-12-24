@@ -40,6 +40,19 @@ and 0.1.15 never came out.
 - **Calls no longer close Erevos** (Android): as an Erevos call connected, Erevos ended by itself on 64-bit ARM
   phones, which nearly all are, when both sides had the calls encrypted once more, post-quantum (#264). A call with
   someone who has not updated yet goes without that second encryption, still end-to-end encrypted, and says so.
+- **A group call says when it is not post-quantum**: in a group that is not post-quantum, or with someone whose
+  app cannot yet. Until now it only said when it was.
+- **Public groups are post-quantum too, up to 30 members**: every public group made from now on. Someone with an older
+  Erevos cannot join one until they update. Public groups made before stay as they are.
+- **A group about to pass 30 members asks first**: whoever runs it chooses whether it stays post-quantum, with 30 members
+  at most, or grows up to 100 and is not post-quantum from then on. What was written before stays protected, and every
+  member's chat says that it changed. Making a group with more than 30 asks too.
+- **Post-quantum groups of up to 30 members**: until now up to 15. An older private group of 16 to 30 becomes
+  post-quantum by itself, once every member has updated. To be put in as the 16th member or later, a contact needs this
+  version; until they have it, the group's admin is told.
+- **The VPN with Mullvad is post-quantum** (Android): with a file from Mullvad, Erevos agrees a post-quantum key with its
+  server by itself before anything else goes through, and the VPN screen says so. If the server does not answer within
+  seconds, the VPN works as before, and the screen says that it is not post-quantum.
 
 ### Under the hood
 
@@ -47,6 +60,24 @@ and 0.1.15 never came out.
   set, but made with a value from the space's key too: a copy of the phone's storage gives nothing to guess it by
   without that key (`lock/hidden-way.ts`, docs/protocol.md). Its wrong tries are counted apart from the password's, and
   no backup holds it.
+- **An invitation to a private group is not lost on the way**: what lets a contact in is kept on the admin's phone until
+  it leaves, and tried again. Until now, with the connection cut at that moment, they were in the group and never knew.
+- **What the locked camera takes is post-quantum on the phone**: the key that Erevos keeps to encrypt it while locked
+  has an ML-KEM-768 half too. Nothing to do: it is made the next time a space opens, and what was taken before opens.
+- **Releases can carry a second, post-quantum signature** (ML-DSA-65 beside Ed25519): once the release computer has made
+  that half of its keys, the web app, Check for updates and the portable app take only a release signed with both.
+  This version knows how; the keys come with a later one.
+- **What goes to a contact's server through another is post-quantum in more cases**: its outer encryption, which hides
+  which queue a message is for, now takes the other server's ML-KEM key from the first message after Erevos starts, from
+  a place lent on a server, for messages carried by phones nearby once that server was reached since Erevos started,
+  and for the panic password's sends, with the older encryption beside in case that server has a new key by then. The
+  key is kept with each space's chats. A server from before it gets what it got until now (protocol.md §7.3).
+- A message sealed to a key that a server has since changed is sealed again and sent at once, instead of failing first.
+- **Tor's connection to its first relay is post-quantum where that relay can be** (Android): it offers X25519MLKEM768
+  first, and a relay without it is reached as before. Tor's circuits themselves are not post-quantum yet. The server's
+  door for XMPP pushes offers it too.
+- The VPN's key with Mullvad is ML-KEM-1024, agreed inside the file's own tunnel and mixed into a second one as WireGuard's
+  PresharedKey (`crates/erevos-vpn/src/agree.rs`); what is open goes on over the change.
 - The core's frame encryptor for calls lays out its C++ table as WebRTC's 64-bit ARM build reads it, 32 bits a
   function (`crates/erevos-ffi/src/call_frames.rs`), and the build holds `org.jitsi:webrtc` at the version looked at.
   The half of the frame key goes as `fk2`, not `fk`, so that no older Android Erevos sets up its own and ends.

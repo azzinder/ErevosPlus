@@ -102,13 +102,14 @@ Notes:
   check can strip the offer, so the channel goes classic, once per run for each relay (the app
   refuses a classic answer from a relay that answered post-quantum earlier in the run). Two-hop
   sends are sealed post-quantum too once the far relay gave its ML-KEM key, proved with its X25519
-  key, through the phone's own relay; the ML-KEM key is made from randomness of its own, kept in a
-  file beside the relay's key file, so finding the X25519 secret gives nothing of it. Sends from a
-  lent place and requests carried by nearby phones stay classic, and so does a send whose own relay
-  did not pass the far relay's key on (it answered that there is none, or nothing): the phone then
-  seals version 1 without saying so and asks again an hour later. The own relay sees anyway which
+  key, through the phone's own relay, or straight from it for a lent place; the ML-KEM key is made from randomness of its own, kept in a
+  file beside the relay's key file, so finding the X25519 secret gives nothing of it. Requests
+  carried by nearby phones, and what the panic password sends, are sealed so too when the phone has had
+  that relay's key before. A send whose own relay did not pass the far relay's key on (it answered that
+  there is none, or nothing) stays classic: the phone then seals version 1 without saying so and asks
+  again later, within the hour. The own relay sees anyway which
   relay the send is for; only someone who also recorded the send and has a quantum computer later
-  gains from it, and only down to what is inside, post-quantum for chats as below. TLS between relays, through Tor to a relay, and to a VPN proxy offers
+  gains from it, and only down to what is inside, post-quantum for chats as below. TLS between relays, through Tor to a relay, to Tor's first relay, and to a VPN proxy offers
   X25519MLKEM768 first (crates/erevos-tls); the phone's own TLS (Android, browsers) offers it where
   the platform does, and the servers take it once their TLS proxy (OpenSSL 3.5 or newer) does.
   Not audited.
@@ -123,9 +124,12 @@ Notes:
   never move. Between two Erevos that have it, the post-quantum ratchet (spqr.md) also mixes a
   fresh ML-KEM-768 secret into the conversation every few dozen messages, so against someone who
   only recorded it, what comes after each epoch began needs ML-KEM broken too. A private group of
-  up to 15 members is post-quantum (X-Wing MLS, protocol.md §8): made so, or moved once every
-  member's Erevos can. A public group, a bigger one, and one with a member on an older Erevos stay
-  classic, and someone who recorded them could open them with such a computer. Until the classic
+  up to 30 members is post-quantum (X-Wing MLS, protocol.md §8): made so, or moved once every
+  member's Erevos can. So is a public group made with this version. A bigger one, a public group made
+  before, one with a member on an older Erevos, and one whose admin let it grow past 30, from then on,
+  are classic, and someone who recorded them could open them with such a computer. A group's packets are
+  sealed once more for each member, with X25519 alone: opened later, that shows only that they are a
+  group's, not what they say. Until the classic
   group a group moved from is forgotten (14 days), a phone taken then still holds its keys.
   A call agrees its own keys (DTLS-SRTP) with X25519 alone; between two Erevos new enough its frames
   are also encrypted with keys sealed in the chat (protocol.md §10), so a recorded call holds as long
@@ -136,16 +140,26 @@ Notes:
   DTLS-SRTP alone (elliptic-curve keys) and could be opened. The connection to the server is
   post-quantum between an app and a server of this version or newer: the channel to the server's own
   key takes a fresh ML-KEM-768 key on every connection, and the second seal is X25519 with ML-KEM-768
-  once the far server gave its key (protocol.md §7.1, §7.3). With an older server, from a lent place,
-  for requests nearby phones carry, and for the first send of a run before the own server answered,
-  the relay's TLS (unless both ends take X25519MLKEM768) and the second seal (X25519) could be opened
+  once the far server gave its key (protocol.md §7.1, §7.3), also from a lent place, and for requests
+  nearby phones carry once that server gave its key, or took a message sealed with it, since Erevos
+  started. With an older server, for other requests carried nearby, and for what the panic password
+  sends when a server does not take it post-quantum or there is no room for both, the relay's TLS (unless both ends take X25519MLKEM768) and the second seal (X25519) could be opened
   down to what is inside them, which for chats and small groups is post-quantum as above, so they
   would show who wrote to which queue and when, not what. **Tor**
   (arti) builds its circuits with ntor (X25519): opened later, a circuit shows which relay a phone
   reached through it, and the relay traffic inside, end-to-end encrypted as above; the Tor Project
-  works on post-quantum circuit handshakes, and Erevos takes them when arti has them. A WireGuard
+  works on post-quantum circuit handshakes, and Erevos takes them when arti has them. The TLS from
+  the phone to the first relay of its circuits, or to a plain bridge, offers X25519MLKEM768 first, so
+  with a relay that takes it someone who records the phone's own line cannot open the circuit's
+  handshakes later; the relays themselves still could. A WireGuard
   VPN (crates/erevos-vpn) is classical unless its file gives a PresharedKey that was itself agreed
-  post-quantum. Signatures matter only while they are checked: a quantum computer built later
+  post-quantum, or its provider agrees one inside the tunnel, as Mullvad does (ML-KEM-1024, `agree.rs`):
+  then nothing else goes through before that, unless the server does not answer within seconds. Whoever
+  can hold back the phone's packets can bring that about; the VPN's screen says which it is. What the panic
+  password sends waits on the phone sealed to an X25519 key, which is kept only inside the space it was
+  set in: without it such a computer has nothing to start from. **Releases** are signed with Ed25519, and with ML-DSA-65 beside it, both
+  wanted, once the release computer has made that half of its keys (pwa/README.md); the key Android itself
+  checks an APK with is classical. Signatures matter only while they are checked: a quantum computer built later
   cannot change what was checked before, but could start a conversation as someone, since PQXDH
   authenticates with X25519, or sign a device list of its own. So each account also has an
   ML-DSA key its contacts keep from the first time it comes inside their conversation, and starts

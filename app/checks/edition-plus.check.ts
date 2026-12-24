@@ -96,10 +96,11 @@ test('the guide says it too, in Erevos+ only, in every language (#228)', () => {
     const source = read(`guide/${lang}.ts`);
     const lines = source.split('\n').filter((line) => line.startsWith('- [+] ') && line.includes('Telegram, Session, Messenger, Matrix, XMPP'));
     assert.equal(lines.length, 1, lang);
-    // Right after Erevos's own line on post-quantum, which ends with the PresharedKey.
+    // Right after Erevos's own point on post-quantum, the one on the PresharedKey and Mullvad's.
     const all = source.split('\n');
     const at = all.indexOf(lines[0]);
-    assert.ok(all.slice(Math.max(0, at - 3), at).some((line) => line.includes('PresharedKey')), lang);
+    const point = all.slice(all.slice(0, at).findLastIndex((line) => line.startsWith('- ')), at).join('\n');
+    assert.ok(point.includes('PresharedKey') && point.includes('Mullvad'), lang);
     assert.ok(editionSource(source, 'plus').includes(lines[0].slice('- [+] '.length)), lang);
     assert.ok(!editionSource(source, 'erevos').includes('Telegram, Session, Messenger, Matrix, XMPP'), lang);
     assert.ok(!editionSource(source, 'lite').includes('Telegram, Session, Messenger, Matrix, XMPP'), lang);

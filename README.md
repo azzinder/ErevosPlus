@@ -153,7 +153,7 @@ Of 215 features: Erevos Lite 161, Erevos 198, Erevos+ 215.
 | Feature | Lite | Erevos | Erevos+ |
 |---|:-:|:-:|:-:|
 | Text, photos, videos, files and voice messages, end-to-end encrypted | ✓ | ✓ | ✓ |
-| Post-quantum: chats, calls and groups of up to 15 members, with ML-KEM and ML-DSA signatures <sub>Calls between apps new enough; Erevos+: its own chats, and Signal one-to-one</sub> | ✓ | ✓ | ✓ |
+| Post-quantum: chats, calls and groups of up to 30 members, with ML-KEM and ML-DSA signatures <sub>Calls between apps new enough; Erevos+: its own chats, and Signal one-to-one</sub> | ✓ | ✓ | ✓ |
 | Long chats open at once and scroll lightly: only what is near the screen is drawn <sub>Erevos+: the other networks too</sub> | ✓ | ✓ | ✓ |
 | ✓ sent, ✓✓ arrived, ✓✓✓ read | ✓ | ✓ | ✓ |
 | «Typing…», «online», and offline to whoever you choose | ✓ | ✓ | ✓ |
@@ -206,9 +206,9 @@ Of 215 features: Erevos Lite 161, Erevos 198, Erevos+ 215.
 
 | Feature | Lite | Erevos | Erevos+ |
 |---|:-:|:-:|:-:|
-| Private groups encrypted with MLS, with @mentions and a description <sub>Post-quantum up to 15 members; inside a hidden place too</sub> | ✓ | ✓ | ✓ |
+| Private groups encrypted with MLS, with @mentions and a description <sub>Post-quantum up to 30 members; inside a hidden place too</sub> | ✓ | ✓ | ✓ |
 | A colour for each person in a group | ✓ | ✓ | ✓ |
-| Public groups up to 100 members, with admins <sub>A different «face» in each public group</sub> | ✓ | ✓ | ✓ |
+| Public groups up to 100 members, with admins <sub>Post-quantum up to 30; a different «face» in each public group</sub> | ✓ | ✓ | ✓ |
 | One-off groups that end at a set time | ✓ | ✓ | ✓ |
 | «Typing…» in groups too <sub>Not in public groups or over 30 members</sub> | ✓ | ✓ | ✓ |
 | A shared map with members' places, in ordinary groups <sub>Not in public groups, never over LoRa</sub> | ✓ | ✓ | ✓ |
@@ -433,8 +433,11 @@ Of 215 features: Erevos Lite 161, Erevos 198, Erevos+ 215.
   An [AI-assisted review](#ai-assisted-security-review-november-2026) is not a substitute for one.
 - **The other networks see what they always see.** A Telegram, Messenger, Signal, Session, Matrix or XMPP chat is
   as private in Erevos+ as that network makes it, no more. Erevos+ is not made or approved by any of them.
-- **Post-quantum only where Erevos itself encrypts.** Erevos's own chats, calls between apps new enough and groups of up to 15 are; on Signal, only
-  chats with one person; Telegram, Session, Messenger, Matrix, XMPP and Nostr are not.
+- **Post-quantum only where Erevos itself encrypts.** Erevos's own chats, calls between apps new enough and groups of up
+  to 30 members (an older group once every member's app can) are; larger groups, public groups made before, Tor and
+  WireGuard's own keys are not, but with Mullvad a post-quantum one is agreed beside them
+  ([threat model](docs/threat-model.md)). On Signal, only chats with one person are; Telegram, Session, Messenger,
+  Matrix, XMPP and Nostr are not.
 - **Not everything has been tried on real phones.** The newest features among them; the changelog and the guide say
   which.
 - **A server sees some things.** Not what you write, but when messages arrive and, unless you turn Tor on, the address

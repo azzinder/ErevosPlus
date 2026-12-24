@@ -15,13 +15,16 @@ import { existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { mock, test } from 'node:test';
 
-import { accountBundle, accountIdentity, canPqGroups, closeVaults, group as coreGroup, isSealedState, newAccount, openVault, pqGroup, setCore, type Core } from '../lib/core';
-import { fromBase64, fromHex, randomBytes, toBase64, toHex, utf8Encode } from '../lib/crypto';
-import { toBase64Url } from '../lib/e2e';
-import { decodeGroup, encodeGroup, type GroupSignal } from '../lib/group-signal';
+import { accountBundle, accountIdentity, canPqGroups, closeVaults, group as coreGroup, groupKeys, isSealedState, newAccount, openVault, pqGroup, setCore, type Core } from '../lib/core';
+import { fromBase64, fromHex, randomBytes, setBase64, toBase64, toHex, utf8Encode } from '../lib/crypto';
+import { fromBase64Url, toBase64Url } from '../lib/e2e';
+import { decodeGroup, encodeGroup, MOST_PIECES, piecesOf, whole, type GroupSignal } from '../lib/group-signal';
 import { ASK_AGAIN, ASK_KEPT, Groups, isGroupPacket, MAX_ASKS, memberName, MOST_PQ_MEMBERS, noteText, PQ_GIVE_AGAIN, RENEW_EVERY, SETTLE_AFTER, WANT_KEPT, type GroupMember, type GroupTransport } from '../lib/groups';
 import type { Mark } from '../lib/relay';
-import { checkedGroup, EMPTY_GROUPS, MAX_CONTACT_KEY, MAX_MOVED_WELCOME, MAX_PQ_KEY, type About, type GroupData } from '../lock/group-data';
+import { checkedGroup, checkedGroupData, EMPTY_GROUPS, MAX_CONTACT_KEY, MAX_GATHERING, MAX_GATHERING_EACH, MAX_MOVED_WELCOME, MAX_PQ_KEY, type About, type GroupData } from '../lock/group-data';
+
+// A native base64, as the app has on a phone: a large group's state is read and written often.
+setBase64({ encode: (bytes) => Buffer.from(bytes).toString('base64'), decode: (text) => new Uint8Array(Buffer.from(text, 'base64')) });
 
 const built = new URL('./.core/erevos_ffi.js', import.meta.url);
 let real: Core | null = null;
@@ -149,7 +152,7 @@ function network() {
 const texts = (p: Phone, id: string) => p.groups.messages(id).filter((m) => !m.note).map((m) => m.text);
 // What a post-quantum group says it is (#228), made so or moved.
 const PQ_MADE = 'The group is post-quantum: not even a quantum computer will open its messages later.';
-const CLASSIC_BIG = 'The group is not post-quantum: with those asked to join, it has more than 15 members. A quantum computer built later could open its messages.';
+const CLASSIC_BIG = 'The group is not post-quantum: with those asked to join, it has more than 30 members. A quantum computer built later could open its messages.';
 const PQ_MOVED = 'The group is post-quantum now: not even a quantum computer will open its messages later.';
 
 test('three phones make a group, talk, and one is taken out', { skip: !existsSync(built) }, async () => {
@@ -454,7 +457,7 @@ test('a group made small is post-quantum, and its members are told so; one made 
   assert.ok(texts(alice, id).includes('με νέα κλειδιά'));
   // It takes no more members than it holds.
   const others = (n: number) => Array.from({ length: n }, () => toHex(randomBytes(32)));
-  await assert.rejects(alice.groups.add(id, others(MOST_PQ_MEMBERS - 1), alice.transport), /post-quantum group has 15 members at most/);
+  await assert.rejects(alice.groups.add(id, others(MOST_PQ_MEMBERS - 1), alice.transport), /post-quantum group has 30 members at most/);
   // A group made with more stays classic, as every group was before.
   const big = await alice.groups.create('big', others(MOST_PQ_MEMBERS), alice.transport);
   assert.equal(groupOf(alice, big).pq, undefined);
@@ -769,6 +772,344 @@ test('only the admin asks to move a group, and a public group stays classic', { 
   assert.equal(groupOf(bob, id).pq, true);
 });
 
+// Alice's group of `n`, all put in, each heard say it is post-quantum.
+async function crowd(net: ReturnType<typeof network>, n: number) {
+  const alice = net.phone('alice');
+  const others = Array.from({ length: n - 1 }, (_, i) => net.phone(`m${i}`));
+  const id = await alice.groups.create('g', others.map((p) => p.identity), alice.transport);
+  await net.settle();
+  return { alice, others, id };
+}
+
+// What the phones of `net` say to each other in their chats, as `how` lets it through.
+function through(phone: Phone, how: (to: string, signal: GroupSignal, send: (signal: GroupSignal) => Promise<void>) => Promise<void>) {
+  const signal = phone.transport.signal;
+  phone.transport.signal = (to, s) => how(to, s, (one) => signal(to, one));
+  return () => void (phone.transport.signal = signal);
+}
+
+test('a post-quantum group of the most members: welcomes in pieces, twice, out of order, over a restart, and one lost', { skip: !existsSync(built) }, async () => {
+  const net = network();
+  const { alice, others, id } = await crowd(net, MOST_PQ_MEMBERS - 2);
+  assert.equal((await alice.groups.members(id)).length, MOST_PQ_MEMBERS - 2);
+  for (const p of others) assert.equal(groupOf(p, id).pq, true, p.name);
+  const late = net.phone('late');
+  const held: GroupSignal[] = [];
+  const open = through(alice, async (_, s, send) => void (s.kind === 'piece' ? held.push(s) : await send(s)));
+  await alice.groups.add(id, [late.identity], alice.transport);
+  await net.settle();
+  open();
+  assert.ok(held.length > 1 && held.length <= MOST_PIECES, `${held.length}`);
+  const come = (s: GroupSignal, from = alice) => late.groups.signal(from.identity, s, false, late.transport);
+  // From someone else, or damaged: nothing comes of it.
+  const [first, ...rest] = [...held].reverse() as Extract<GroupSignal, { kind: 'piece' }>[];
+  for (const s of held) await come(s, others[0]);
+  assert.equal(late.groups.list().length, 0);
+  assert.equal(late.kept.pieces, undefined);
+  await come({ ...first, data: first.data.map((b) => b ^ 1) });
+  for (const s of rest) await come(s);
+  assert.equal(late.groups.list().length, 0, 'not what its name says');
+  assert.equal(late.kept.pieces, undefined);
+  // In the wrong order, the first twice, Erevos closed in between, and the last lost: not in yet.
+  await come(first);
+  await come(first);
+  late.putBack(checkedGroupData(JSON.parse(JSON.stringify(late.kept)) as unknown));
+  for (const s of rest.slice(0, -1)) await come(s);
+  assert.equal(late.groups.list().length, 0);
+  // It comes: in, and what was written meanwhile opens.
+  await alice.groups.send(id, 'καλώς ήρθες', alice.transport);
+  await net.settle();
+  await come(rest.at(-1)!);
+  await net.settle();
+  assert.equal(groupOf(late, id).pq, true);
+  assert.deepEqual(texts(late, id), ['καλώς ήρθες']);
+  assert.equal(late.kept.pieces, undefined);
+  // All of it once more, late: nothing.
+  for (const s of held) await come(s);
+  assert.equal(late.groups.list().length, 1);
+  assert.equal(late.kept.pieces, undefined);
+
+  // The last place, with the connection cut after one piece: Alice sends it again, over a restart.
+  const last = net.phone('last');
+  let left = 1;
+  const again = through(alice, async (_, s, send) => {
+    if (s.kind === 'piece' && left-- <= 0) throw new Error('cut');
+    await send(s);
+  });
+  await alice.groups.add(id, [last.identity], alice.transport);
+  await net.settle();
+  assert.equal((await alice.groups.members(id)).length, MOST_PQ_MEMBERS);
+  assert.equal(last.groups.list().length, 0);
+  assert.deepEqual(alice.kept.welcomes?.map((w) => [w.to, w.group]), [[last.identity, id]]);
+  await alice.groups.flush(alice.transport);
+  assert.equal(alice.kept.welcomes?.length, 1, 'still cut');
+  again();
+  alice.putBack(checkedGroupData(JSON.parse(JSON.stringify(alice.kept)) as unknown));
+  await alice.groups.flush(alice.transport);
+  await net.settle();
+  assert.equal(alice.kept.welcomes, undefined);
+  assert.equal(groupOf(last, id).pq, true);
+  await last.groups.send(id, 'κι εγώ', last.transport);
+  await others[3].groups.renewKeys(others[3].transport, Date.now() + RENEW_EVERY + 1000);
+  await net.settle();
+  assert.equal(groupOf(others[3], id).renewing, undefined);
+  await others[3].groups.send(id, 'με νέα κλειδιά', others[3].transport);
+  await net.settle();
+  for (const p of [alice, ...others.filter((o) => o !== others[3]), late]) assert.deepEqual(texts(p, id).slice(-2), ['κι εγώ', 'με νέα κλειδιά'], p.name);
+  await assert.rejects(alice.groups.add(id, [toHex(randomBytes(32))], alice.transport), /30 members at most/);
+});
+
+const GREW_NOTE = /^The group is not post-quantum any more/;
+const grewNotes = (p: Phone, id: string) => p.groups.messages(id).filter((m) => m.note && GREW_NOTE.test(m.text)).length;
+
+test('pieces from one contact push out no welcome another gathers', { skip: !existsSync(built) }, async () => {
+  const net = network();
+  const [alice, mallory, late] = [net.phone('alice'), net.phone('mallory'), net.phone('late')];
+  // Each asked Late to a group of theirs, and Late answered both; the welcomes are still to come.
+  for (const p of [alice, mallory]) through(p, async (_, s, send) => void (s.kind === 'welcome' || (await send(s))));
+  const theirs = await mallory.groups.create('m', [late.identity], mallory.transport);
+  const id = await alice.groups.create('g', [late.identity], alice.transport);
+  await net.settle([late]);
+  const piece = (group: string, from: Phone, whole: Uint8Array, n: number) => late.groups.signal(from.identity, { group, kind: 'piece', ...piecesOf(whole, 20)[n], name: 'x' }, false, late.transport);
+  await piece(id, alice, randomBytes(40), 0);
+  const waits = late.kept.pieces![0].id;
+  for (let i = 0; i < 2 * MAX_GATHERING; i++) await piece(theirs, mallory, randomBytes(40), 0);
+  assert.ok(late.kept.pieces!.some((p) => p.id === waits && p.from === alice.identity));
+  assert.equal(late.kept.pieces!.filter((p) => p.from === mallory.identity).length, MAX_GATHERING_EACH);
+});
+
+test('in a group of more than 15, a member whose Erevos takes no pieces keeps its keys, and reads on', { skip: !existsSync(built) }, async () => {
+  const net = network();
+  const { alice, others, id } = await crowd(net, 17);
+  const bob = others[0];
+  const leaf = async () => (await alice.groups.members(id)).find((m) => m.about?.id === bob.identity)!.leaf;
+  const was = await leaf();
+  // His ask for new keys, as an Erevos from before says it.
+  const about = utf8Encode(JSON.stringify((await bob.groups.members(id)).find((m) => m.me)!.about));
+  const made = await groupKeys.renewal(fromBase64(bob.kept.state), fromHex(id), about);
+  const ask = async (said: object) => {
+    const sealed = await coreGroup.seal(made.state, fromHex(id), utf8Encode(JSON.stringify({ t: 'renew', kp: toBase64(made.keyPackage), ...said })));
+    const seal = (await bob.groups.members(id)).find((m) => m.about?.id === alice.identity)!.about!.seal;
+    alice.queue.push(Uint8Array.from([1, 3, ...(await real!.relaySeal!(fromBase64Url(seal), new Uint8Array(24), sealed.message))]));
+    await net.settle([alice]);
+  };
+  const before = others.map((p) => p.queue.length);
+  await ask({});
+  assert.deepEqual(others.map((p) => p.queue.length), before, 'no commit');
+  assert.equal(await leaf(), was);
+  await alice.groups.send(id, 'ακόμη μαζί', alice.transport);
+  await net.settle();
+  assert.ok(texts(bob, id).includes('ακόμη μαζί'));
+});
+
+test('a full post-quantum group grows only once its admin says so and every member answered, over a restart, and stays classic', { skip: !existsSync(built) }, async () => {
+  const net = network();
+  const { alice, others, id } = await crowd(net, MOST_PQ_MEMBERS);
+  const [silent, ...rest] = others;
+  const more = net.phone('more');
+  const later = net.phone('later');
+  await assert.rejects(alice.groups.add(id, [more.identity], alice.transport), /30 members at most/);
+  await assert.rejects(rest[0].groups.grow(id, true, rest[0].transport), /Only the phone that holds the group/);
+  // One member's phone is off: the group stays as it is, and says who answered.
+  await alice.groups.grow(id, true, alice.transport, [more.identity]);
+  await net.settle([alice, ...rest]);
+  const growing = () => alice.groups.list().find((g) => g.id === id)!.growing;
+  assert.deepEqual([...growing()!].sort(), rest.map((p) => p.identity).sort());
+  assert.equal(await isPq(alice, id), true);
+  assert.equal(more.groups.list().length, 0);
+  // Its admin thinks again: nothing is left of it, and a late answer moves nothing.
+  await alice.groups.grow(id, false, alice.transport);
+  await net.settle();
+  assert.equal(growing(), undefined);
+  assert.equal(await isPq(alice, id), true);
+  for (const k of ['growing', 'pqKeys', 'after'] as const) assert.equal(groupOf(alice, id)[k], undefined, k);
+
+  // Again, a day on: Erevos closes on both sides meanwhile, and one more is asked while it waits.
+  for (const p of others) p.putBack({ ...p.kept, groups: p.kept.groups.map((g) => ({ ...g, pqGiven: Date.now() - PQ_GIVE_AGAIN })) });
+  await alice.groups.grow(id, true, alice.transport, [more.identity]);
+  await alice.groups.add(id, [later.identity], alice.transport);
+  await net.settle([alice, ...rest]);
+  alice.putBack(checkedGroupData(JSON.parse(JSON.stringify(alice.kept)) as unknown));
+  await silent.groups.send(id, 'πριν μεγαλώσει', silent.transport);
+  // The last answer comes, and what a member wrote just before it moved is read all the same.
+  await net.settle([silent]);
+  await rest[1].groups.send(id, 'την ίδια ώρα', rest[1].transport);
+  await net.settle();
+  for (const p of [alice, ...others]) {
+    assert.equal(await isPq(p, id), false, p.name);
+    assert.equal(groupOf(p, id).pq, undefined, p.name);
+    assert.equal(groupOf(p, id).grown, true, p.name);
+    assert.equal(grewNotes(p, id), 1, p.name);
+    if (p !== rest[1]) assert.ok(texts(p, id).includes('την ίδια ώρα'), p.name);
+  }
+  assert.ok(texts(alice, id).includes('πριν μεγαλώσει'));
+  for (const p of [more, later]) {
+    assert.equal(groupOf(p, id).status, 'in', p.name);
+    assert.equal(groupOf(p, id).grown, true, p.name);
+    assert.equal(grewNotes(p, id), 1, p.name);
+  }
+  assert.equal((await alice.groups.members(id)).length, MOST_PQ_MEMBERS + 2);
+  await more.groups.send(id, 'από τον 31ο', more.transport);
+  await net.settle();
+  for (const p of [alice, silent, later]) assert.ok(texts(p, id).includes('από τον 31ο'), p.name);
+
+  // Back to 30, a week on: it is not moved back, nor asked to be.
+  await alice.groups.remove(id, (await alice.groups.members(id)).find((m) => m.about?.id === more.identity)!.leaf, alice.transport);
+  await alice.groups.remove(id, (await alice.groups.members(id)).find((m) => m.about?.id === later.identity)!.leaf, alice.transport);
+  await net.settle();
+  await alice.groups.renewKeys(alice.transport, Date.now() + RENEW_EVERY + 1000);
+  await net.settle();
+  assert.equal(await isPq(alice, id), false);
+  assert.equal(grewNotes(alice, id), 1);
+  await rest[2].groups.send(id, 'ακόμη εδώ', rest[2].transport);
+  await net.settle();
+  assert.ok(texts(silent, id).includes('ακόμη εδώ'));
+});
+
+test('a member who does not answer can be taken out for the group to grow; one whose welcome is lost comes back, and twice is once', { skip: !existsSync(built) }, async () => {
+  const net = network();
+  const { alice, others, id } = await crowd(net, 4);
+  const [bob, carol, dave] = others;
+  await alice.groups.grow(id, true, alice.transport);
+  await net.settle([alice, bob, carol]);
+  assert.equal(await isPq(alice, id), true, 'waits for Dave');
+  await alice.groups.remove(id, (await alice.groups.members(id)).find((m) => m.about?.id === dave.identity)!.leaf, alice.transport);
+  assert.equal(await isPq(alice, id), false);
+  // Bob hears the commit that takes Dave out, but never the welcome; Carol gets hers twice.
+  const [commit] = bob.queue.splice(0);
+  bob.queue.push(commit);
+  carol.queue.push(...carol.queue);
+  await net.settle();
+  assert.equal(groupOf(carol, id).grown, true);
+  assert.equal(grewNotes(carol, id), 1);
+  assert.equal(groupOf(bob, id).pq, true);
+  await carol.groups.send(id, 'μεγαλώσαμε', carol.transport);
+  await net.settle();
+  assert.ok(texts(alice, id).includes('μεγαλώσαμε'));
+  assert.deepEqual(texts(bob, id), []);
+  // Bob's keys come due: he says a classic key package too, and is put in the group as it is now.
+  await bob.groups.renewKeys(bob.transport, Date.now() + RENEW_EVERY + 1000);
+  await net.settle();
+  assert.equal(groupOf(bob, id).grown, true);
+  assert.equal(await isPq(bob, id), false);
+  await bob.groups.send(id, 'γύρισα', bob.transport);
+  await net.settle();
+  for (const p of [alice, carol]) assert.ok(texts(p, id).includes('γύρισα'), p.name);
+});
+
+test('only its admin lets a group grow: asked by anyone else, a member gives nothing', { skip: !existsSync(built) }, async () => {
+  const net = network();
+  const { alice, others, id } = await crowd(net, 3);
+  const [bob, carol] = others;
+  // Bob, no admin, asks as an admin would.
+  const forged = await coreGroup.seal(fromBase64(bob.kept.state), fromHex(id), utf8Encode(JSON.stringify({ t: 'grow?' })));
+  const seal = (await bob.groups.members(id)).find((m) => m.about?.id === carol.identity)!.about!.seal;
+  carol.queue.push(Uint8Array.from([1, 3, ...(await real!.relaySeal!(fromBase64Url(seal), new Uint8Array(24), forged.message))]));
+  await net.settle([carol]);
+  assert.equal(groupOf(carol, id).pqGiven, undefined);
+  // An answer no one asked for moves nothing.
+  await alice.groups.grow(id, true, alice.transport);
+  await net.settle([bob, carol]);
+  await alice.groups.grow(id, false, alice.transport);
+  await net.settle();
+  assert.equal(await isPq(alice, id), true);
+  assert.equal(groupOf(alice, id).pqKeys, undefined);
+});
+
+test('one taken out before its welcome left is sent none after', { skip: !existsSync(built) }, async () => {
+  const net = network();
+  const { alice, id } = await crowd(net, 2);
+  const carol = net.phone('carol');
+  const open = through(alice, async (_, s, send) => {
+    if (s.kind === 'welcome') throw new Error('cut');
+    await send(s);
+  });
+  await alice.groups.add(id, [carol.identity], alice.transport);
+  await net.settle();
+  open();
+  const leaf = (await alice.groups.members(id)).find((m) => m.about?.id === carol.identity)!.leaf;
+  await alice.groups.remove(id, leaf, alice.transport);
+  await alice.groups.flush(alice.transport);
+  await net.settle();
+  assert.equal(carol.groups.list().length, 0);
+});
+
+test('a contact whose Erevos takes no pieces is not put in as the 16th member, and the admin is told', { skip: !existsSync(built) }, async () => {
+  const net = network();
+  const { alice, id } = await crowd(net, 15);
+  const old = net.phone('old');
+  const open = through(old, (_, s, send) => {
+    if (s.kind === 'keys') delete s.big;
+    return send(s);
+  });
+  await alice.groups.add(id, [old.identity], alice.transport);
+  await net.settle();
+  assert.equal((await alice.groups.members(id)).length, 15);
+  assert.deepEqual(groupOf(alice, id).asked, []);
+  assert.ok(notesOf(alice, id).map((n) => noteText(n, named(old))).includes('old has an older version of the app, which cannot join a post-quantum group. Add them again once they update it.'));
+  // Updated: it gives another, though it gave one for this group before.
+  open();
+  old.putBack({ ...old.kept, given: old.kept.given.map((g) => g.replace(/:big$/, ':pq')) });
+  await alice.groups.add(id, [old.identity], alice.transport);
+  await net.settle();
+  assert.equal(groupOf(old, id).pq, true);
+  assert.deepEqual(old.kept.given, []);
+});
+
+test('a classic group of more than 15 moves only once every member takes pieces, and each piece may come late', { skip: !existsSync(built) }, async () => {
+  const net = network();
+  const { alice, others, id } = await classic(() => crowd(net, 24));
+  // One member's Erevos, as Alice hears it, says nothing of pieces.
+  const hears = alice.groups as unknown as { tookPq(id: string, from: string, kp: string, big: boolean, transport: GroupTransport): Promise<void> };
+  const took = hears.tookPq;
+  hears.tookPq = (id, from, kp, big, transport) => took.call(alice.groups, id, from, kp, big && from !== others[0].identity, transport);
+  await alice.groups.renewKeys(alice.transport);
+  await net.settle();
+  assert.equal(Object.keys(groupOf(alice, id).pqKeys ?? {}).length, 23);
+  for (const p of [alice, ...others]) assert.equal(groupOf(p, id).pq, undefined);
+  // A week on, updated: asked again, it says so.
+  hears.tookPq = took;
+  for (const p of others) p.putBack({ ...p.kept, groups: p.kept.groups.map((g) => ({ ...g, pqGiven: 0 })) });
+  await alice.groups.renewKeys(alice.transport, Date.now() + RENEW_EVERY + 1000);
+  await net.settle(others);
+  await net.settle([alice]);
+  assert.equal(groupOf(alice, id).pq, true);
+  // Bob's come in the wrong order, with what was written after the move before the last of them.
+  const bob = others[0];
+  assert.ok(bob.queue.length > 1, `${bob.queue.length}`);
+  await alice.groups.send(id, 'μετά', alice.transport);
+  const [one, ...more] = bob.queue.splice(0);
+  for (const packet of more) await bob.groups.receive(packet, bob.transport);
+  assert.equal(groupOf(bob, id).pq, undefined);
+  bob.putBack(checkedGroupData(JSON.parse(JSON.stringify(bob.kept)) as unknown));
+  await bob.groups.receive(one, bob.transport);
+  await net.settle();
+  for (const p of others) {
+    assert.equal(groupOf(p, id).pq, true, p.name);
+    assert.deepEqual(texts(p, id), ['μετά'], p.name);
+    assert.equal(p.kept.pieces, undefined);
+  }
+});
+
+test('welcomes gathered from pieces, and those that wait to go, are read back checked', () => {
+  const data = randomBytes(100);
+  const pieces = piecesOf(data, 40);
+  assert.deepEqual(pieces.map((p) => [p.n, p.of, p.data.length]), [[0, 3, 40], [1, 3, 40], [2, 3, 20]]);
+  assert.deepEqual(whole(pieces[0].id, pieces.map((p) => p.data)), data);
+  assert.equal(whole(pieces[0].id, [pieces[1], pieces[0], pieces[2]].map((p) => p.data)), null);
+  const signal = { group: 'ab'.repeat(16), kind: 'piece' as const, ...pieces[0], name: 'g' };
+  assert.deepEqual(decodeGroup(JSON.parse(JSON.stringify(encodeGroup(signal)))), signal);
+  for (const bad of [{ n: 3 }, { n: -1 }, { n: 0.5 }, { of: 1 }, { of: MOST_PIECES + 1 }, { id: 'x' }, { of: '3' }]) assert.equal(decodeGroup({ ...encodeGroup(signal), ...bad }), null, JSON.stringify(bad));
+  const one = { id: pieces[0].id, from: 'a'.repeat(64), of: 3, at: 5, got: { 0: 'AAAA' } };
+  const read = (pieces: unknown) => checkedGroupData({ pieces }).pieces;
+  assert.deepEqual(read([one, { ...one, from: 'x' }, { ...one, of: 99 }, { ...one, got: null }, null]), [one]);
+  assert.deepEqual(read([{ ...one, got: { 0: 'AAAA', 3: 'AAAA', x: 'AAAA', 1: 'not base64!' } }]), [one]);
+  assert.equal(read(Array.from({ length: MAX_GATHERING + 3 }, () => one))!.length, MAX_GATHERING);
+  const wait = { to: 'a'.repeat(64), group: 'ab'.repeat(16), data: 'AAAA' };
+  assert.deepEqual(checkedGroupData({ welcomes: [wait, { ...wait, to: 'x' }, { ...wait, data: '' }, { ...wait, data: 'A'.repeat(MAX_MOVED_WELCOME + 4) }] }).welcomes, [wait]);
+  assert.ok(!('pieces' in checkedGroupData({})) && !('welcomes' in checkedGroupData({})));
+});
+
 test('what a group keeps of a move to a post-quantum one is read back checked', () => {
   const hex = (c: string) => c.repeat(64);
   const kp = 'A'.repeat(3544);
@@ -785,7 +1126,7 @@ test('what a group keeps of a move to a post-quantum one is read back checked', 
   assert.deepEqual(Object.keys(kept.pqKeys ?? {}), [hex('1')]);
   const none = checkedGroup({ id: 'ab'.repeat(16), pq: 'yes', pqAsked: -1, movedAt: 'then', pqKeys: [kp], movedWelcome: 'A'.repeat(MAX_MOVED_WELCOME + 1) })!;
   assert.ok(!('pq' in none) && !('pqAsked' in none) && !('movedAt' in none) && !('pqKeys' in none) && !('movedWelcome' in none));
-  const many = Object.fromEntries(Array.from({ length: 30 }, (_, i) => [i.toString(16).padStart(64, '0'), kp]));
+  const many = Object.fromEntries(Array.from({ length: MOST_PQ_MEMBERS + 5 }, (_, i) => [i.toString(16).padStart(64, '0'), kp]));
   assert.equal(Object.keys(checkedGroup({ id: 'ab'.repeat(16), pqKeys: many })!.pqKeys!).length, MOST_PQ_MEMBERS - 1);
 });
 

@@ -148,6 +148,7 @@ fn sealed_and_paired_bytes_never_panic() {
     let sealed = erevos_core::relay_seal::RelayKey::generate();
     let relay_sealed = relay_seal(&sealed.public(), &[3; 24], b"hi").unwrap();
     never_panics("seal_open", &relay_sealed, 21, |b| drop(seal_open(&secret, b)));
+    never_panics("seal_public", &[5u8; 96], 30, |b| drop(seal_public(b)));
     never_panics("relay_channel_keys", &public, 22, |b| drop(relay_channel_keys(&sealed.public(), &secret, b)));
     let hello = [&[erevos_core::relay_channel::HELLO][..], &public].concat();
     let (pq_answer, _) = erevos_core::relay_channel::accept_pq(&sealed, &hello).unwrap();
@@ -204,6 +205,19 @@ fn group_messages_never_panic() {
     never_panics("group_package_about pq", &moving, 52, |b| drop(group_package_about(b)));
     never_panics("group_join_as", &moved, 53, |b| drop(group_join_as(&fresh, &id, b)));
     never_panics("group_renewal_pq id", &id, 54, |b| drop(group_renewal_pq(&bob, b, b"bob")));
+    // A public post-quantum group, and it growing to a classic one.
+    let [alice, key]: [Vec<u8>; 2] = split(&group_new_signer(&alice).unwrap()).try_into().unwrap();
+    let [alice, id]: [Vec<u8>; 2] = split(&group_create_public_pq(&alice, &key, b"alice", b"{}").unwrap()).try_into().unwrap();
+    let [bob, bobs]: [Vec<u8>; 2] = split(&group_new_signer(&bob).unwrap()).try_into().unwrap();
+    let [bob, asks]: [Vec<u8>; 2] = split(&group_key_package_as_pq(&bob, &bobs, b"bob").unwrap()).try_into().unwrap();
+    let [alice, _, welcome]: [Vec<u8>; 3] = split(&group_commit(&alice, &id, &parts(&[&asks]), &[], &[]).unwrap()).try_into().unwrap();
+    never_panics("group_join_public_as", &welcome, 55, |b| drop(group_join_public_as(&bob, &id, b)));
+    let [bob, _]: [Vec<u8>; 2] = split(&group_join_public_as(&bob, &id, &welcome).unwrap()).try_into().unwrap();
+    let [bob, classic]: [Vec<u8>; 2] = split(&group_key_package_as(&bob, &bobs, b"bob").unwrap()).try_into().unwrap();
+    let [_, grown]: [Vec<u8>; 2] = split(&group_grow(&alice, &id, &parts(&[&classic])).unwrap()).try_into().unwrap();
+    never_panics("group_grow key package", &classic, 56, |b| drop(group_grow(&alice, &id, &parts(&[b]))));
+    never_panics("group_join_moved grown", &grown, 57, |b| drop(group_join_moved(&bob, &id, b)));
+    assert_eq!(group_pq(&group_join_moved(&bob, &id, &grown).unwrap(), &id).unwrap(), [0]);
     // A group's own state comes only from this phone's own sealed storage, which a damaged copy
     // does not open, never from another: OpenMLS's memory storage unwraps what it reads there.
 }

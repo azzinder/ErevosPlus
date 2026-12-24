@@ -1239,7 +1239,7 @@ Con **Dov’è il messaggio, dal vivo** attivo (**Aspetto** → **Movimento**), 
 parole mentre va avanti: **aspetta qui**, **arrivato al server**, **arrivato al dispositivo**, **letto**; in un gruppo,
 **arrivato a tutti i loro dispositivi** e **letto da tutti**{~; un SMS, **inviato**}.
 
-**Gruppi post-quantistici:** un gruppo fino a 15 membri è post-quantistico: nemmeno un futuro computer quantistico aprirà ciò che vi è stato scritto. Un gruppo pubblico, o creato con più membri, resta classico. Un gruppo più vecchio diventa post-quantistico appena l’app di ogni membro lo permette, e lo dice nella chat; fino ad allora, e finché ha più di 15 membri, resta com’era. Chi ha un’app più vecchia non può entrare in un gruppo post-quantistico finché non la aggiorna. Un gruppo post-quantistico, creato così o diventato tale, ha al massimo 15 membri e non ne accetta altri. Un gruppo che resta classico lo dice una volta nella sua chat; tocca il suo nome per vedere perché.
+**Gruppi post-quantistici:** un gruppo fino a 30 membri è post-quantistico: nemmeno un futuro computer quantistico aprirà ciò che vi è stato scritto. Lo è anche un gruppo pubblico creato ora; un gruppo pubblico più vecchio resta classico, come uno creato con più membri, e Erevos lo dice prima di crearlo. Un gruppo più vecchio diventa post-quantistico appena l’app di ogni membro lo permette, e lo dice nella chat; fino ad allora, e finché ha più di 30 membri, resta com’era. Chi ha un’app più vecchia non può entrare in un gruppo post-quantistico finché non la aggiorna. Un gruppo post-quantistico, creato così o diventato tale, ha al massimo 30 membri. Quando devono entrarne altri, Erevos chiede a chi lo gestisce: resta post-quantistico, oppure cresce fino a 100 membri e non lo è più, appena il telefono di ogni membro ha risposto. Ciò che è stato scritto prima resta protetto. Un gruppo che resta classico lo dice una volta nella sua chat; tocca il suo nome per vedere perché.
 
 **Firme post-quantistiche:** appena l'app di un contatto ha dato alla sua la propria chiave post-quantistica, nella vostra chat, la sua la conserva per sempre e accetta una nuova conversazione da quel contatto, o da un suo dispositivo collegato, solo firmata con essa. Così nemmeno un computer quantistico costruito in seguito può iniziare una chat a suo nome. Il numero di sicurezza non cambia. Chi conosce solo dopo che un tale computer esiste non è coperto.
 
@@ -1891,7 +1891,7 @@ una chiamata persa.
   telefono, o all’altoparlante in una videochiamata.
 - **Attivare la fotocamera dopo:** **Attiva fotocamera**, nella schermata della chiamata, funziona quando l’app
   dell’altra parte può cambiare una chiamata mentre è in corso; una chiamata di gruppo resta come vi sei entrato.
-- **Chiamate post-quantistiche:** tra due {=Erevos} abbastanza recenti, il suono e l’immagine di una chiamata vengono crittografati anche una seconda volta, fotogramma per fotogramma, con una chiave concordata nella vostra chat, che è post-quantistica: chi registra la chiamata oggi non potrà aprirla in futuro, nemmeno con un computer quantistico. La schermata della chiamata dice **Crittografato end-to-end, post-quantistico**; con un {=Erevos} più vecchio dall’altra parte dice **non post-quantistico**, e la chiamata va come prima. Una chiamata in un gruppo post-quantistico (fino a 15 membri) è anch’essa post-quantistica. L’immagine va allora in VP8.
+- **Chiamate post-quantistiche:** tra due {=Erevos} abbastanza recenti, il suono e l’immagine di una chiamata vengono crittografati anche una seconda volta, fotogramma per fotogramma, con una chiave concordata nella vostra chat, che è post-quantistica: chi registra la chiamata oggi non potrà aprirla in futuro, nemmeno con un computer quantistico. La schermata della chiamata dice **Crittografato end-to-end, post-quantistico**; con un {=Erevos} più vecchio dall’altra parte dice **non post-quantistico**, e la chiamata va come prima. Una chiamata in un gruppo post-quantistico (fino a 30 membri) è anch’essa post-quantistica; in ogni altro gruppo la schermata dice **non post-quantistico**. L’immagine va allora in VP8.
 - **Schermo registrato:** su Android 15 e successivi, finché lo schermo di una chiamata viene registrato, Erevos lo dice all’altra parte, e la chiamata lo mostra in rosso su entrambi gli schermi, anche in un gruppo. Lo sa solo un {=Erevos} recente quanto questo. Un Android più vecchio, un computer, un browser o una fotocamera puntata sullo schermo non dicono nulla: nessun avviso non vuol dire che nulla registri.
 - **Aggiungere il video a una chiamata vocale:** in una chiamata vocale di Erevos, **Aggiungi video** accende la tua
   fotocamera quando l’altra persona dice sì; se dice no, la chiamata resta vocale.
@@ -2237,7 +2237,11 @@ come in qualsiasi gruppo, e nessun server sa chi ne fa parte.
   smette di funzionare. Quando finisce si decide alla creazione del gruppo e non cambia mai. La schermata del gruppo
   stesso dice quando finisce. Un membro con un {=Erevos} più vecchio lo tiene, e fino ad allora chiunque può averne
   tenuto una copia o uno screenshot.
-- **Fino a 100 membri,** perché l’intero gruppo deve stare nell’unico messaggio che fa entrare qualcuno.
+- **Fino a 30 membri, o 100 se lo lasci crescere.** Un gruppo creato ora è post-quantistico e ne contiene 30. Chi chiede di
+  entrare in uno pieno aspetta, e la schermata del gruppo ti chiede cosa fare: **Lascialo crescere** lo porta fino a 100
+  membri, e ciò che si scrive da allora non è post-quantistico; **Resta post-quantistico** lo tiene a 30, e chi aspetta
+  non entra. Per crescere serve una risposta dal telefono di ogni membro: fino ad allora la schermata dice **Il gruppo sta
+  per crescere** e chi manca, e puoi ancora cambiare idea. Un gruppo pubblico creato prima ne contiene 100.
 - **Ogni telefono in un gruppo pubblico ha bisogno di questa versione di {=Erevos}.** I gruppi creati dai contatti
   funzionano come prima.
 
@@ -2448,8 +2452,10 @@ imposti.
   rete di casa: un server o un disco a casa, che una VPN di solito non riesce a raggiungere.
 - **Post-quantistico:** le chiavi proprie di WireGuard non lo sono: chi registra il tunnel ora potrebbe aprirlo con un
   computer quantistico costruito in futuro, fino a ciò che Erevos invia dentro, cifrato a parte, in modo
-  post-quantistico nelle chat e nei gruppi piccoli. Un file con una **PresharedKey** mescola anche quella chiave, e lo
-  schermo dice quale hai.
+  post-quantistico nelle chat e nei gruppi piccoli. Un file con una **PresharedKey** mescola anche quella chiave. Con
+  un file di **Mullvad** {=Erevos} concorda da sé una chiave post-quantistica con il suo server, prima che passi
+  qualsiasi altra cosa; se il server non risponde entro pochi secondi, il tunnel funziona senza. Lo schermo dice
+  quale hai.
 - [+] **In Erevos+** sono post-quantistici solo le sue chat e i suoi gruppi piccoli. Telegram, Session, Messenger, Matrix, XMPP e Nostr cifrano a modo loro, in modo non post-quantistico; su Signal lo sono solo le chat con una persona.
 - **Su un computer** l’app accetta un proxy SOCKS5 o HTTPS, non ancora un file WireGuard, e lì nulla aggira mai un
   proxy che non risponde. **In un browser** Erevos non può impostare una VPN per sé: usa l’estensione per browser

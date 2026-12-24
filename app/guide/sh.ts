@@ -1191,7 +1191,7 @@ Kad je **Gdje je poruka, uživo** uključeno (**Izgled** → **Kretanje**), red 
 dok ide: **čeka ovdje**, **stiglo na server**, **stiglo na uređaj**, **pročitano**; u grupi **stiglo na sve njihove
 uređaje** i **svi su pročitali**{~; SMS, **poslano**}.
 
-**Postkvantne grupe:** grupa do 15 članova je postkvantna: ni budući kvantni računar neće otvoriti ono što je u njoj napisano. Javna grupa, ili ona napravljena s više članova, ostaje klasična. Starija grupa postaje postkvantna čim aplikacija svakog člana to može, i kaže to u razgovoru; do tada, i dok ima više od 15 članova, ostaje kakva je bila. Ko ima stariju aplikaciju ne može ući u postkvantnu grupu dok je ne ažurira. Postkvantna grupa, napravljena tako ili prebačena, ima najviše 15 članova i ne prima više nikoga. Grupa koja ostaje klasična kaže to jednom u svom četu; dodirnite njeno ime da vidite zašto.
+**Postkvantne grupe:** grupa do 30 članova je postkvantna: ni budući kvantni računar neće otvoriti ono što je u njoj napisano. Takva je i javna grupa koja se pravi sada; starija javna grupa ostaje klasična, kao i ona napravljena s više članova, što Erevos kaže pre nego što je napravi. Starija grupa postaje postkvantna čim aplikacija svakog člana to može, i kaže to u razgovoru; do tada, i dok ima više od 30 članova, ostaje kakva je bila. Ko ima stariju aplikaciju ne može ući u postkvantnu grupu dok je ne ažurira. Postkvantna grupa, napravljena tako ili prebačena, ima najviše 30 članova. Kad treba da ih uđe više, Erevos pita onoga ko je vodi: ostaje postkvantna, ili raste do 100 članova i više nije, čim telefon svakog člana odgovori. Ono što je pisano ranije ostaje zaštićeno. Grupa koja ostaje klasična kaže to jednom u svom četu; dodirnite njeno ime da vidite zašto.
 
 **Postkvantni potpisi:** čim aplikacija kontakta da vašoj svoj postkvantni ključ, u vašem razgovoru, vaša ga čuva zauvek i prima novi razgovor od tog kontakta, ili od nekog njegovog povezanog uređaja, samo potpisan njime. Tako ni kvantni računar napravljen kasnije ne može da započne razgovor u njegovo ime. Sigurnosni broj se ne menja. Koga upoznate tek kada takav računar postoji, ovo ne pokriva.
 
@@ -1805,7 +1805,7 @@ mikrofon, uključiti ili isključiti zvučnik, isključiti kameru, prebacivati s
   telefon, ili na zvučnik u video pozivu.
 - **Uključiti kameru kasnije:** **Uključi kameru**, na ekranu poziva, radi kad aplikacija druge strane može promijeniti
   poziv dok traje; grupni poziv ostaje kako ste mu se pridružili.
-- **Postkvantni pozivi:** između dva dovoljno nova {=Erevos}a, zvuk i slika poziva šifriraju se i drugi put, kadar po kadar, ključem dogovorenim u vašem razgovoru, koji je postkvantan: ko danas snimi poziv neće moći da ga otvori kasnije, ni kvantnim računarom. Ekran poziva piše **Šifrirano s kraja na kraj, postkvantno**; sa starijim {=Erevos}om na drugoj strani piše **nije postkvantno**, i poziv ide kao ranije. Poziv u postkvantnoj grupi (do 15 članova) je takođe postkvantan. Slika tada ide kao VP8.
+- **Postkvantni pozivi:** između dva dovoljno nova {=Erevos}a, zvuk i slika poziva šifriraju se i drugi put, kadar po kadar, ključem dogovorenim u vašem razgovoru, koji je postkvantan: ko danas snimi poziv neće moći da ga otvori kasnije, ni kvantnim računarom. Ekran poziva piše **Šifrirano s kraja na kraj, postkvantno**; sa starijim {=Erevos}om na drugoj strani piše **nije postkvantno**, i poziv ide kao ranije. Poziv u postkvantnoj grupi (do 30 članova) je takođe postkvantan; u svakoj drugoj grupi ekran piše **nije postkvantno**. Slika tada ide kao VP8.
 - **Snimanje ekrana:** na Androidu 15 i novijem, dok se ekran poziva snima, Erevos to kaže drugoj strani, i poziv to pokazuje crveno na oba ekrana, i u grupi. Saznaje samo {=Erevos} nov kao ovaj. Stariji Android, računar, preglednik ili kamera uperena u ekran ne kažu ništa: to što nema obavještenja ne znači da ništa ne snima.
 - **Dodati video glasovnom pozivu:** u glasovnom pozivu Erevosa **Dodaj video** uključuje vašu kameru kad druga osoba
   kaže da; ako kaže ne, poziv ostaje glasovni.
@@ -2126,7 +2126,11 @@ na kraj pomoću MLS-a i idu svakom članu kao u svakoj grupi, a nijedan server n
   svog telefona, s porukama, fotografijama i datotekama, sljedeći put kad je otvoren, i njen link prestaje raditi. Kad
   ističe određuje se kad se grupa pravi i nikad se ne mijenja. Ekran same grupe kaže kad ističe. Član sa starijim
   Erevosom je zadržava, a do tada je svako mogao sačuvati kopiju ili snimak ekrana.
-- **Najviše 100 članova,** jer cijela grupa mora stati u jednu poruku koja nekoga pušta unutra.
+- **Najviše 30 članova, ili 100 ako je pustite da raste.** Grupa koja se pravi sada je postkvantna i prima 30. Ko traži da
+  uđe u punu grupu čeka, a ekran grupe vas pita šta da se uradi: **Pusti je da raste** je vodi do 100 članova, i ono što
+  se piše od tada nije postkvantno; **Neka ostane postkvantna** je drži na 30, i oni koji čekaju ne ulaze. Da bi porasla
+  treba joj odgovor s telefona svakog člana: do tada na ekranu piše **Grupa će uskoro porasti** i ko nedostaje, i još
+  možete da se predomislite. Javna grupa napravljena ranije prima 100.
 - **Svaki telefon u javnoj grupi treba ovu verziju Erevosa.** Grupe napravljene od kontakata rade kao i prije.
 
 **Zašto:** samo telefon vlasnika mijenja grupu i pušta ljude, pa se promjene nikad ne sudaraju i nijedan server ne
@@ -2325,7 +2329,9 @@ svaki prostor, i njegovi skriveni razgovori, idu istim putem. Isključen je dok 
   servera ili diska kod kuće, do kojih VPN obično ne može doći.
 - **Postkvantno:** sopstveni ključevi WireGuarda nisu: ko sada snima tunel mogao bi da ga otvori kvantnim računarom
   napravljenim kasnije, do onoga što Erevos šalje unutra, što je posebno šifrovano, postkvantno u četovima i malim
-  grupama. Datoteka sa **PresharedKey** umešava i taj ključ, a ekran kaže šta imate.
+  grupama. Datoteka sa **PresharedKey** umešava i taj ključ. Sa datotekom provajdera **Mullvad** {=Erevos} sam
+  dogovara postkvantni ključ sa njegovim serverom pre nego što bilo šta drugo prođe; ako server ne odgovori za nekoliko
+  sekundi, tunel radi bez njega. Ekran kaže šta imate.
 - [+] **Erevos+:** postkvantni su samo četovi i male grupe koje sam šifruje. Telegram, Session, Messenger, Matrix, XMPP i Nostr šifruju na svoj način, koji nije postkvantni; na Signalu su to samo četovi sa jednom osobom.
 - **Na računaru** aplikacija prima SOCKS5 ili HTTPS proxy, još ne WireGuard datoteku, i tamo ništa nikad ne
   zaobilazi proxy koji ne odgovara. **U pregledniku** Erevos ne može sebi postaviti VPN: koristite proširenje za

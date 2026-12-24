@@ -1242,7 +1242,7 @@ Con **Dónde está el mensaje, en directo** activo (**Apariencia** → **Movimie
 con palabras a medida que avanza: **espera aquí**, **llegó al servidor**, **llegó al dispositivo**, **leído**; en un
 grupo, **llegó a todos sus dispositivos** y **leído por todos**{~; un SMS, **enviado**}.
 
-**Grupos poscuánticos:** un grupo de hasta 15 miembros es poscuántico: ni siquiera un ordenador cuántico futuro abrirá lo que se escribió en él. Un grupo público, o uno creado con más miembros, sigue siendo clásico. Un grupo anterior se vuelve poscuántico en cuanto la app de cada miembro puede, y lo dice en el chat; hasta entonces, y mientras tenga más de 15 miembros, sigue como estaba. Quien tenga una app más antigua no puede unirse a un grupo poscuántico hasta actualizarla. Un grupo poscuántico, creado así o convertido, tiene 15 miembros como máximo y no admite a nadie más. Un grupo que sigue siendo clásico lo dice una vez en su chat; toca su nombre para ver por qué.
+**Grupos poscuánticos:** un grupo de hasta 30 miembros es poscuántico: ni siquiera un ordenador cuántico futuro abrirá lo que se escribió en él. También un grupo público creado ahora; un grupo público anterior sigue siendo clásico, igual que uno creado con más miembros, y Erevos lo dice antes de crearlo. Un grupo anterior se vuelve poscuántico en cuanto la app de cada miembro puede, y lo dice en el chat; hasta entonces, y mientras tenga más de 30 miembros, sigue como estaba. Quien tenga una app más antigua no puede unirse a un grupo poscuántico hasta actualizarla. Un grupo poscuántico, creado así o convertido, tiene 30 miembros como máximo. Cuando van a entrar más, Erevos pregunta a quien lo administra: sigue siendo poscuántico, o crece hasta 100 miembros y deja de serlo, en cuanto haya respondido el teléfono de cada miembro. Lo escrito antes sigue protegido. Un grupo que sigue siendo clásico lo dice una vez en su chat; toca su nombre para ver por qué.
 
 **Firmas poscuánticas:** en cuanto la app de un contacto da a la suya su clave poscuántica, en su chat, la suya la guarda para siempre y solo acepta una conversación nueva de ese contacto, o de uno de sus dispositivos vinculados, firmada con ella. Así ni siquiera un ordenador cuántico construido más adelante puede empezar un chat en su nombre. El número de seguridad no cambia. A quien conozca solo cuando ya exista un ordenador así, esto no lo cubre.
 
@@ -1885,7 +1885,7 @@ trasera, y **Colgar**. Cada llamada deja una línea en el chat, como cuánto dur
   deja ahí; cuando se desconectan, el sonido vuelve al teléfono, o al altavoz en una videollamada.
 - **Activar la cámara después:** **Activar cámara**, en la pantalla de la llamada, funciona cuando la app del otro lado
   puede cambiar una llamada mientras dura; una llamada de grupo queda como entraste.
-- **Llamadas poscuánticas:** entre dos {=Erevos} lo bastante nuevos, el sonido y la imagen de una llamada se cifran también una segunda vez, fotograma a fotograma, con una clave acordada en vuestro chat, que es poscuántico: quien grabe la llamada hoy no podrá abrirla más adelante, ni siquiera con un ordenador cuántico. La pantalla de la llamada dice **Cifrado de extremo a extremo, poscuántico**; con un {=Erevos} más antiguo al otro lado dice **no poscuántico**, y la llamada va como antes. Una llamada en un grupo poscuántico (hasta 15 miembros) también es poscuántica. La imagen va entonces como VP8.
+- **Llamadas poscuánticas:** entre dos {=Erevos} lo bastante nuevos, el sonido y la imagen de una llamada se cifran también una segunda vez, fotograma a fotograma, con una clave acordada en vuestro chat, que es poscuántico: quien grabe la llamada hoy no podrá abrirla más adelante, ni siquiera con un ordenador cuántico. La pantalla de la llamada dice **Cifrado de extremo a extremo, poscuántico**; con un {=Erevos} más antiguo al otro lado dice **no poscuántico**, y la llamada va como antes. Una llamada en un grupo poscuántico (hasta 30 miembros) también es poscuántica; en cualquier otro grupo la pantalla dice **no poscuántico**. La imagen va entonces como VP8.
 - **Pantalla grabada:** en Android 15 y posteriores, mientras se graba la pantalla de una llamada, Erevos se lo dice al otro lado, y la llamada lo muestra en rojo en ambas pantallas, también en un grupo. Solo se entera un {=Erevos} tan nuevo como este. Un Android más antiguo, un ordenador, un navegador o una cámara apuntando a la pantalla no dicen nada: que no haya aviso no significa que nada grabe.
 - **Añadir vídeo a una llamada de voz:** en una llamada de voz de Erevos, **Añadir vídeo** enciende tu cámara cuando la
   otra persona dice que sí; si dice que no, la llamada sigue siendo de voz.
@@ -2228,7 +2228,11 @@ sabe quién está en él.
   funcionar. Cuándo termina se fija al crear el grupo y no cambia nunca. La pantalla del propio grupo dice cuándo
   termina. Un miembro con un {=Erevos} anterior lo conserva, y hasta entonces cualquiera puede haber guardado una copia o
   una captura de pantalla.
-- **Hasta 100 miembros,** ya que todo el grupo tiene que caber en el único mensaje que deja entrar a alguien.
+- **Hasta 30 miembros, o 100 si lo dejas crecer.** Un grupo creado ahora es poscuántico y admite 30. Quien pide entrar en
+  uno lleno espera, y la pantalla del grupo te pregunta qué hacer: **Dejarlo crecer** lo lleva hasta 100 miembros, y lo
+  que se escriba desde entonces no es poscuántico; **Seguir poscuántico** lo mantiene en 30, y quienes esperan no entran.
+  Para crecer necesita una respuesta del teléfono de cada miembro: hasta entonces la pantalla dice **El grupo está a
+  punto de crecer** y quién falta, y aún puedes cambiar de idea. Un grupo público creado antes admite 100.
 - **Todos los teléfonos de un grupo público necesitan esta versión de {=Erevos}.** Los grupos creados a partir de
   contactos funcionan como antes.
 
@@ -2442,8 +2446,9 @@ la configures.
   red de casa: un servidor o un disco en casa, a los que una VPN normalmente no puede llegar.
 - **Poscuántico:** las claves propias de WireGuard no lo son: quien grabe el túnel ahora podría abrirlo con un
   ordenador cuántico construido más adelante, hasta lo que Erevos envía dentro, que va cifrado por su cuenta, de forma
-  poscuántica en chats y grupos pequeños. Un archivo con **PresharedKey** mezcla también esa clave, y la pantalla dice
-  cuál tienes.
+  poscuántica en chats y grupos pequeños. Un archivo con **PresharedKey** mezcla también esa clave. Con un archivo
+  de **Mullvad**, {=Erevos} acuerda por sí mismo una clave poscuántica con su servidor antes de que pase nada más; si el
+  servidor no responde en unos segundos, el túnel funciona sin ella. La pantalla dice cuál tienes.
 - [+] **En Erevos+** solo sus propios chats y grupos pequeños son poscuánticos. Telegram, Session, Messenger, Matrix, XMPP y Nostr cifran a su manera, que no es poscuántica; en Signal, solo lo son los chats con una persona.
 - **En un ordenador** la aplicación de escritorio acepta un proxy SOCKS5 o HTTPS, todavía no un archivo WireGuard, y
   ahí nada rodea nunca un proxy que no responde. **En un navegador** Erevos no puede ponerse una VPN a sí mismo: usa

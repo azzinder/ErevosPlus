@@ -3,6 +3,7 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import { checkedCard, checkedChoices, checkedPlace, checkedPoll, checkedPreview, isStickerName, type Place, type Poll, type Preview } from '../lib/chat-parts';
+import { isGroupId, isPiece } from '../lib/group-signal';
 import type { Mark } from '../lib/relay';
 import { isFileRef, isIdList, type FileRef } from './attachment-files';
 import { checkedChatNotify, type ChatNotify } from './chat-notify';
@@ -142,10 +143,14 @@ export type Group = {
   /** On the admin's phone: when it last asked the members for post-quantum key packages, to move
    *  the classic group with (lib/groups.ts `askPq`). */
   pqAsked?: number;
-  /** On the admin's phone: the post-quantum key packages members gave to move the group with,
-   *  base64, by identity, till every member gave one. Missing when none. */
+  /** On the admin's phone: the key packages of the other kind members gave to move the group with,
+   *  base64, by identity, till every member gave one: post-quantum ones in a classic group, classic
+   *  ones in a post-quantum group that is to grow. Missing when none. */
   pqKeys?: Record<string, string>;
-  /** On a member's phone: when it last gave the admin a post-quantum key package. */
+  /** Those of them who can be in a post-quantum group of more than 15 (lib/group-signal.ts `big`).
+   *  Missing when none. */
+  pqBig?: string[];
+  /** On a member's phone: when it last gave the admin a key package to move the group with. */
   pqGiven?: number;
   /** When the group moved to a post-quantum one, while the classic one it moved from is kept to
    *  open what members wrote there before they moved (lib/groups.ts SETTLE_AFTER). */
@@ -157,15 +162,25 @@ export type Group = {
   /** Once the group said in its chat that it is not post-quantum, and why: too many members, or
    *  public (lib/groups.ts `sayClassic`). Said once. */
   classicSaid?: true;
+  /** Classic because it grew: it was post-quantum, and its admin let it have more members than such
+   *  a group holds (lib/groups.ts `grow`). It is not moved back. */
+  grown?: true;
+  /** On the admin's phone, in a post-quantum group: it is to grow, once every member gave a classic
+   *  key package (`pqKeys`, asked for at `pqAsked`). Missing otherwise. */
+  growing?: true;
+  /** On the admin's phone: contacts to ask once the group grew, by identity. Missing when none. */
+  after?: string[];
 };
 
 /** The longest post-quantum key package kept to move a group with, base64: about 3.6 KB. */
 export const MAX_PQ_KEY = 8192;
-/** The longest welcome kept to move a group with, base64: a post-quantum group's of 15 members is
- *  about 100 KB. */
+/** The longest welcome kept to move a group with, base64: a post-quantum group's of 30 members is
+ *  about 130 KB. */
 export const MAX_MOVED_WELCOME = 200_000;
 // The most kept: a post-quantum group's most members (crates/erevos-group MOST_PQ_MEMBERS), less its admin.
-const MAX_PQ_KEYS = 14;
+const MAX_PQ_KEYS = 29;
+/** The most contacts kept to ask once a group grew. */
+export const MAX_AFTER = 100;
 
 /** A group's rules, as its admin said them: `photos` 'admin' while only the admin sends photos and videos. */
 export type GroupRules = { photos: 'admin' | 'all'; at: number };
@@ -180,6 +195,12 @@ export type GroupData = {
   orphans: string[];
   /** Key packages given, as `group:identity`, so a contact cannot make this phone make many. */
   given: string[];
+  /** Welcomes that came in pieces, not all here yet: by their name, and who sent them (`from`, a
+   *  contact's identity in their chat, '' for a group message), base64 by their order. Missing when none. */
+  pieces?: Gathering[];
+  /** On the admin's phone: welcomes not yet gone to the contacts put in a group, base64, tried again
+   *  with what the relay did not take (lib/groups.ts flush): without one they are in and do not know. */
+  welcomes?: { to: string; group: string; data: string }[];
   /** Handed to another device of the account (docs/sync.md, S6): the MLS state as it went, JSON
    *  (lib/groups.ts HeldGroups), kept till that device says it took it, and given back here should
    *  it say it cannot; `to` is that device's id, '' for the phone. Wiped from `state` in the same save. */
@@ -191,6 +212,17 @@ export type GroupData = {
    *  last said: so a member who is no contact shows by it. Missing while none said one. */
   names?: Record<string, string>;
 };
+
+export type Gathering = { id: string; from: string; of: number; at: number; got: Record<string, string> };
+
+/** The most welcomes gathered from pieces at a time, those of one contact, so none pushes out
+ *  another's, and how long one waits for the rest. */
+export const MAX_GATHERING = 16;
+export const MAX_GATHERING_EACH = 4;
+export const GATHERING_LASTS = 14 * 24 * 3600_000;
+// The most of one piece, base64, and of welcomes that wait to go.
+const MAX_PIECE = 90_000;
+export const MAX_WELCOMES = 60;
 
 /** The largest MLS state handed between devices, as JSON (S6). */
 export const MAX_HELD_GROUPS = 64 * 1024 * 1024;
@@ -235,6 +267,7 @@ const MAX_MARKS = 100;
 const isText = (v: unknown): v is string => typeof v === 'string';
 const isBase64 = (v: unknown): v is string => isText(v) && /^[A-Za-z0-9+/]*={0,2}$/.test(v);
 const isHex = (v: unknown, length: number): v is string => isText(v) && v.length === length && /^[0-9a-f]*$/.test(v);
+const isMember = (v: unknown): v is string => isHex(v, 64);
 const isTime = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v >= 0;
 const isContactKey = (v: unknown): v is string => isText(v) && v.length <= MAX_CONTACT_KEY && /^[A-Za-z0-9_-]*$/.test(v);
 
@@ -383,6 +416,9 @@ export function checkedGroup(value: unknown): Group | null {
     ...(isTime(v.movedAt) ? { movedAt: v.movedAt } : {}),
     ...(typeof v.movedWelcome === 'string' && v.movedWelcome.length > 0 && v.movedWelcome.length <= MAX_MOVED_WELCOME && isBase64(v.movedWelcome) ? { movedWelcome: v.movedWelcome } : {}),
     ...(v.classicSaid === true ? { classicSaid: true as const } : {}),
+    ...(v.grown === true ? { grown: true as const } : {}),
+    ...(v.growing === true ? { growing: true as const } : {}),
+    ...(Array.isArray(v.after) && v.after.some(isMember) ? { after: v.after.filter(isMember).slice(0, MAX_AFTER) } : {}),
   };
 }
 
@@ -413,10 +449,33 @@ export function checkedGroupData(value: unknown): GroupData {
     groups: Array.isArray(v.groups) ? v.groups.map(checkedGroup).filter((g): g is Group => g !== null) : [],
     orphans: Array.isArray(v.orphans) ? v.orphans.filter(isBase64).slice(-MAX_ORPHANS) : [],
     given: Array.isArray(v.given) ? v.given.filter(isText).slice(-MAX_GIVEN) : [],
+    ...(checkedGathering(v.pieces).length > 0 ? { pieces: checkedGathering(v.pieces) } : {}),
+    ...(checkedWelcomes(v.welcomes).length > 0 ? { welcomes: checkedWelcomes(v.welcomes) } : {}),
     ...(checkedHanded(v.handed) ? { handed: checkedHanded(v.handed)! } : {}),
     ...(checkedLeft(v.left).length > 0 ? { left: checkedLeft(v.left) } : {}),
     ...(Object.keys(checkedNames(v.names)).length > 0 ? { names: checkedNames(v.names) } : {}),
   };
+}
+
+function checkedGathering(value: unknown): Gathering[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((x): Gathering[] => {
+    const v = (x ?? {}) as Partial<Record<keyof Gathering, unknown>>;
+    if (!isGroupId(v.id) || typeof v.from !== 'string' || !/^(?:[0-9a-f]{64})?$/.test(v.from) || !isTime(v.at) || !v.got || typeof v.got !== 'object') return [];
+    const { id, from, at, of } = v;
+    if (typeof of !== 'number' || !isPiece({ id, n: 0, of })) return [];
+    const got = Object.fromEntries(Object.entries(v.got).filter((e): e is [string, string] => /^\d$/.test(e[0]) && Number(e[0]) < of && isBase64(e[1]) && e[1].length > 0 && e[1].length <= MAX_PIECE));
+    return [{ id, from, of, at, got }];
+  }).slice(-MAX_GATHERING);
+}
+
+function checkedWelcomes(value: unknown): NonNullable<GroupData['welcomes']> {
+  if (!Array.isArray(value)) return [];
+  return value
+    .map((x) => (x ?? {}) as { to?: unknown; group?: unknown; data?: unknown })
+    .filter((x): x is { to: string; group: string; data: string } => typeof x.to === 'string' && /^[0-9a-f]{64}$/.test(x.to) && isGroupId(x.group) && isBase64(x.data) && x.data.length > 0 && x.data.length <= MAX_MOVED_WELCOME)
+    .map(({ to, group, data }) => ({ to, group, data }))
+    .slice(-MAX_WELCOMES);
 }
 
 function checkedNames(value: unknown): Record<string, string> {

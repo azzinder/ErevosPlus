@@ -4,10 +4,11 @@
 
 import { WAITING, type History } from '../lock/history';
 import { currentSpace } from '../lock/keys';
-import { anyPublic, writePanicSends, type PanicSends } from '../lock/panic-sends';
+import { anyPublic, fitting, writePanicSends, type PanicSends } from '../lock/panic-sends';
 import { canRelaySeal, canSealOpen } from './core';
 import { fromHex, toHex } from './crypto';
 import type { E2E, Extra } from './e2e';
+import type { Carried } from './nearby';
 import { contentOf } from './chat-parts';
 import { lastFoundPlace } from './place-last';
 import { onChatTor, onTorWay, torOff, type Mark } from './relay';
@@ -167,7 +168,7 @@ export async function sealedSends(e2e: Pick<E2E, 'contacts' | 'seal' | 'onLinked
   const order = [...sos, ...[...erase].filter((identity) => !sos.includes(identity))];
   for (const [g, identity] of order.entries()) {
     const firsts = new Set<string>();
-    const group: PanicSends['packets'] = [];
+    const group: Sealed[] = [];
     const spend = () => {
       const was = spent[identity] ?? [0, 0];
       spent[identity] = [was[0], was[1] + 1];
@@ -180,18 +181,32 @@ export async function sealedSends(e2e: Pick<E2E, 'contacts' | 'seal' | 'onLinked
   const first = place.sends.via ?? place.sends;
   // Through Tor only where the space goes through it: never straight then (lib/relay.ts torOnly).
   const torOnly = !torOff() || !!first.torOnly;
-  return { own: { url: first.url, ...(first.token ? { token: first.token } : {}), ...(first.tor ? { tor: true } : {}), ...(torOnly ? { torOnly: true } : {}) }, packets };
+  const own = { url: first.url, ...(first.token ? { token: first.token } : {}), ...(first.tor ? { tor: true } : {}), ...(torOnly ? { torOnly: true } : {}) };
+  // Post-quantum for their relays, with the smaller beside, for the first contacts for whom that fits
+  // with the smaller alone for the rest: whom it reaches comes first, and what is inside is each
+  // chat's own encryption either way.
+  const upTo = (count: number): PanicSends => ({ own, packets: packets.map(({ small, ...p }) => (small && (p.g ?? 0) < count ? { ...p, small } : { ...p, sealed: small ?? p.sealed })) });
+  const all = fitting(upTo(0)).packets.length;
+  let count = order.length;
+  while (count > 0 && fitting(upTo(count)).packets.length < all) count--;
+  return upTo(count);
 }
 
 // One message to a contact, sealed for them and then for their relay; none when it cannot be (no
-// relay queue of theirs, no key for their relay, no conversation).
-async function sealedFor(e2e: Pick<E2E, 'seal'>, place: SendPlace, identity: string, text: string, extra: Extra, mark: Mark, firsts: Set<string>, spend: () => void) {
+// relay queue of theirs, no key for their relay, no conversation). Post-quantum for their relay when
+// this phone has its ML-KEM key, which may be one kept for long: so the same with X25519 alone is
+// `small`, which goes should the relay not open the first (lock/panic-sends.ts).
+type Sealed = Carried & { small?: Uint8Array };
+async function sealedFor(e2e: Pick<E2E, 'seal'>, place: SendPlace, identity: string, text: string, extra: Extra, mark: Mark, firsts: Set<string>, spend: () => void): Promise<Sealed[]> {
   try {
     const sealed = await e2e.seal(identity, text, place.senderHex, { ...extra, at: place.here });
     spend();
     const first = sealed.first && !firsts.has(identity) ? [sealed.first] : [];
     firsts.add(identity);
-    return await carriedFor(sealed, [...first, sealed.packet], { url: place.here.relay, key: place.ownKey }, mark);
+    const all = [...first, sealed.packet];
+    const own = { url: place.here.relay, key: place.ownKey };
+    const small = await carriedFor(sealed, all, own, mark, 'classic');
+    return (await carriedFor(sealed, all, own, mark, 'kept')).map((one, i) => (one.sealed.length > small[i].sealed.length ? { ...one, small: small[i].sealed } : one));
   } catch {
     return [];
   }

@@ -310,8 +310,11 @@ cryptography. Do not rely on it to protect anyone yet.
   a restore, each chat skips 900 sending keys ahead before it sends, so that no message key (which
   also gives the nonce) is used twice. More than 900 messages sent to one contact between the backup
   and the restore would still meet used keys.
-- **Groups** use MLS (RFC 9420) through OpenMLS, with the classical ciphersuite
-  `MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519`. Group messages are **not** post-quantum. Only the
+- **Groups** use MLS (RFC 9420) through OpenMLS. A private group of up to 30 members is post-quantum
+  (`MLS_128_MLKEM768X25519_AES128GCM_SHA256_Ed25519`) once every member's Erevos can, and so is
+  a public group made with this version. A bigger one, a public group made before, and one with a member
+  on an older Erevos use the classical
+  `MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519` and are **not** post-quantum. Only the
   group's keeper (its maker, or a public group's owner) commits. Every week each phone's keys in
   each group are made new: the keeper's with a commit of its own, a member's by the keeper putting
   it in anew, in one commit, with a key package the member gives for that. So a member whose group
@@ -392,7 +395,8 @@ cryptography. Do not rely on it to protect anyone yet.
   window leaves it running in the system tray (on a Mac, in the Dock), unless turned off: it goes
   on waiting at the relay, rings calls with a ring of its own and says how many messages are not
   read. Matrix calls and the panic button work there.
-- **Any browser**: the web app. Its releases are signed with an offline Ed25519 key, and its
+- **Any browser**: the web app. Its releases are signed with an offline key (Ed25519, and
+  ML-DSA-65 beside it once that half is made), and its
   service worker runs only signed releases. See [pwa/README.md](../pwa/README.md) for what that
   protects and what it does not. Calls ring while it is open; the panic button and Matrix calls
   work there.
@@ -439,7 +443,7 @@ phones (a Pixel and two other Android phones) and computers:
 - `crates/erevos-xmpp`: OMEMO 0.3 and OMEMO 2 for XMPP accounts; the app talks to the XMPP server
   (`app/lib/xmpp*.ts`).
 - `crates/erevos-tls`: X25519MLKEM768 for the TLS the Rust crates speak (relay to relay, through
-  Tor, the VPN's proxy): RustCrypto's ML-KEM beside ring's X25519, offered first.
+  Tor and to its first relay, the VPN's proxy): libcrux's ML-KEM beside ring's X25519, offered first.
 - `crates/erevos-tor`: connections through Tor with Arti, for Android: relays, Nostr relays and the
   servers of Matrix and XMPP.
 - `crates/erevos-relay`: the relay server: queues over TCP and WebSocket, an optional bearer
