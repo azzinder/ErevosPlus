@@ -65,7 +65,7 @@ function assertLoop(text: string, gradle: string, arch: string, inWorkflow: bool
 }
 
 test('the releases fetch Gradle and its plugins first, tried four times, before the release key is there', () => {
-  for (const name of ['release.yml', 'release-lite.yml', 'release-android.yml']) {
+  for (const name of ['release.yml', 'release-lite.yml', 'release-android.yml', 'test-apk.yml']) {
     const workflow = read(`.github/workflows/${name}`);
     assert.equal(workflow.split(`- name: ${FETCH}\n`).length, 2, `${name}: one step ${FETCH}`);
     assert.equal(at(workflow, 'Fetch Gradle'), -1, `${name}: the old step is gone`);
@@ -183,4 +183,12 @@ test("Erevos+'s release (erevosgram.yml) fetches Gradle and its plugins the same
   const built = at(workflow, 'Build the ErevosGram APK');
   assert.ok(made >= 0 && key >= 0 && built >= 0, name);
   assert.ok(made < at(workflow, FETCH) && at(workflow, FETCH) < key && key < built, `${name}: ${FETCH} comes between the project and the key`);
+});
+
+test("Erevos's own releases and test APKs are built only in its own repository, never here from Erevos+'s code", () => {
+  const jobs: [string, string][] = [['release.yml', 'version'], ['release-lite.yml', 'version'], ['test-apk.yml', 'apk']];
+  for (const [name, first] of jobs) {
+    const workflow = read(`.github/workflows/${name}`);
+    assert.match(workflow, new RegExp(`\\njobs:\\n(?: {2}#.*\\n)* {2}${first}:\\n {4}if: github\\.repository == 'azzinder/Erevos'\\n`), name);
+  }
 });
