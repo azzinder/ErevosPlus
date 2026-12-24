@@ -137,6 +137,8 @@ and 0.1.15 never came out.
   of Facebook that still asks something, on phones and computers; a sign-in without all its cookies never replaces the
   one kept, and renewed cookies are kept as soon as they come. The log for testing says how Facebook refused, by a word
   from a fixed list, and a server's answer that cannot be read no longer counts as a refusal (#266).
+- The build of the Android app makes Messenger's engine with the Go that `messenger/go.mod` names, not with the older one
+  that builds lyrebird, and GitHub builds that engine for Android at every push that touches it (#266).
 
 ## 3.1.1 (2026-12-22)
 

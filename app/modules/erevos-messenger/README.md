@@ -10,7 +10,7 @@ Messenger, Signal and Session inside Erevos+ (docs/editions.md). The engines are
 `messenger/` at the top of the repository; this module builds them for Android and lets the app
 speak to them: `call(service, op, json)` and `onEvent`.
 
-- `src/full`: Erevos+. Needs Go with gomobile/gobind, Rust with cargo-ndk and the
+- `src/full`: Erevos+. Needs Go with gomobile/gobind (`messenger/gomobile.sh`), Rust with cargo-ndk and the
   `aarch64-linux-android` target, and protoc (as `.github/workflows/erevosgram.yml`).
 - `src/stub`: the plain Erevos (`EREVOS_EDITION=erevos`) and Erevos Lite (`EREVOS_EDITION=lite`): nothing of the three is in the APK.
 

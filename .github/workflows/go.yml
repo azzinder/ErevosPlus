@@ -10,9 +10,9 @@ name: go
 on:
   push:
     branches: [main]
-    paths: ['transports/**', 'messenger/**', '.github/workflows/go.yml']
+    paths: ['transports/**', 'messenger/**', 'app/modules/erevos-messenger/android/build.gradle', '.github/workflows/go.yml']
   pull_request:
-    paths: ['transports/**', 'messenger/**', '.github/workflows/go.yml']
+    paths: ['transports/**', 'messenger/**', 'app/modules/erevos-messenger/android/build.gradle', '.github/workflows/go.yml']
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -44,3 +44,25 @@ jobs:
       # that Go's own library.
       - run: go version
       - run: GOTOOLCHAIN="$(go env GOVERSION)" go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
+
+  # Messenger's engine for Android, as the APK's build makes it (erevosgram.yml, then messengerCore
+  # in app/modules/erevos-messenger/android/build.gradle): with lyrebird's Go on the machine and the
+  # Go of messenger/go.mod fetched, so that an engine that cannot be built there shows here (#266).
+  messenger-android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
+        with:
+          go-version-file: transports/go.mod
+          cache-dependency-path: messenger/go.sum
+      - name: Build the engine with gomobile
+        run: |
+          export ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME"
+          export PATH="$(go env GOPATH)/bin:$PATH"
+          sh messenger/gomobile.sh
+          cd messenger
+          export GOTOOLCHAIN="$(sed -n 's/^toolchain //p' go.mod)"
+          gomobile bind -target=android/arm64 -androidapi 26 '-ldflags=-s -w' -trimpath -o "$RUNNER_TEMP/core.aar" ./core
+          unzip -l "$RUNNER_TEMP/core.aar" | grep -F jni/arm64-v8a/libgojni.so

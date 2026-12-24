@@ -88,9 +88,14 @@ if (full) {
     compileOnly 'org.jitsi:webrtc:155.+'
   }
 
-  // gomobile and gobind as .github/workflows/erevosgram.yml installs them, on the PATH or in GOPATH/bin.
+  // gomobile and gobind as messenger/gomobile.sh installs them, on the PATH or in GOPATH/bin, with
+  // the Go that messenger/go.mod names, whichever Go is first on the PATH.
   def goBin = new File(System.getenv('GOPATH') ?: "${System.getProperty('user.home')}/go", 'bin')
   def gomobile = new File(goBin, 'gomobile').canExecute() ? new File(goBin, 'gomobile').path : 'gomobile'
+  def goNamed = new File(messenger, 'go.mod').readLines().find { it.startsWith('toolchain ') }?.substring('toolchain '.length())?.trim()
+  if (!goNamed) {
+    throw new GradleException('messenger/go.mod names no toolchain')
+  }
   def bind = tasks.register('messengerCore', Exec) {
     description = 'Builds Messenger\'s engine (messenger/core, Go) with gomobile bind.'
     def aar = engines.map { it.file('core.aar') }
@@ -99,6 +104,7 @@ if (full) {
     outputs.file(aar)
     workingDir messenger
     environment 'ANDROID_NDK_HOME', android.ndkDirectory.path
+    environment 'GOTOOLCHAIN', goNamed
     commandLine gomobile, 'bind', '-target=android/arm64', '-androidapi', '26', '-ldflags=-s -w', '-trimpath', '-o', aar.get().asFile.path, './core'
   }
   def unpack = tasks.register('messengerCoreUnpack', Sync) {
