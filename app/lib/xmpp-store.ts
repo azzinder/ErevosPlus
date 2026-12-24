@@ -89,6 +89,9 @@ import { ensureTor } from './tor';
 import { accountTorOf, type AccountTor } from './account-tor';
 import { onTorWay } from './relay';
 import { WakeEarly } from './wake-early';
+import { currentCall, otherCallOn } from './call';
+import { currentGroupCall } from './group-call';
+import { onSight, outOfSightFor } from './out-of-sight';
 import type { StoreKey } from './store-key';
 
 // The open space's XMPP account as the screens use it (app/xmpp.tsx, app/xmpp-chat.tsx): loaded
@@ -253,6 +256,30 @@ function drain(it: Live, connection: XmppConnection, quiet = false): Promise<voi
   }, quiet);
 }
 
+// How long Erevos is out of sight on Sailfish OS before its account lets go of its connection, and
+// how often that is looked at: a look at another app for a moment ends nothing.
+let letGoAfter = 20_000;
+let lookEvery = 5000;
+
+/** For the checks: how soon the account lets go of its connection out of sight, and how often that is looked at. */
+export function setXmppLetGo(after = 20_000, every = 5000): void {
+  letGoAfter = after;
+  lookEvery = every;
+}
+
+/**
+ * Whether the account lets go of its connection now: out of sight on Sailfish OS, where the helper
+ * says that a message came (lib/shell-watch.ts), when it was asked to (lib/xmpp-push.ts). The XMPP
+ * server pushes only while no app of the account is on, so an open connection would keep the phone
+ * silent; and as the phone sleeps, that connection dies without a word. Never during a call.
+ */
+const letsGo = (it: Live): boolean => it.holder === 'space' && !!it.state?.push && outOfSightFor() >= letGoAfter && !currentCall() && !currentGroupCall() && !otherCallOn() && !heldDue(it);
+
+// A message held to go later (lib/chat-later.ts) whose time is now: the account stays connected, or
+// connects, for it; one that does not go within a while waits until Erevos shows.
+const HELD_FOR = 10 * 60_000;
+const heldDue = (it: Live, now = Date.now()): boolean => (checkedWriting(it.state?.writing).later ?? []).some((held) => held.at <= now + 10_000 && held.at > now - HELD_FOR);
+
 /** Stays connected while the space is open: connects, waits for the connection to end, and
  *  connects again after a pause that grows while the server cannot be reached. */
 async function loop(it: Live): Promise<void> {
@@ -262,6 +289,11 @@ async function loop(it: Live): Promise<void> {
   try {
     while (it.state && stillOpen(it)) {
       const state = it.state;
+      // Out of sight on Sailfish OS: connected again as Erevos shows (onSight below).
+      if (letsGo(it)) {
+        await tries.sleep(lookEvery);
+        continue;
+      }
       try {
         if (xmppTorWay(state) === 'always') await torStarted();
         // Connecting slowly is noted (lib/debug-log.ts slowStep): never for a hidden place's account.
@@ -288,13 +320,19 @@ async function loop(it: Live): Promise<void> {
         // While it is open: a ping when the server has said nothing for a while, so a connection
         // that died quietly is known.
         while (connection.isOpen && stillOpen(it) && it.state === state) {
-          await new Promise((resolve) => setTimeout(resolve, 5000));
+          await new Promise((resolve) => setTimeout(resolve, lookEvery));
+          if (letsGo(it)) {
+            // What is being sent or taken goes first.
+            await it.queue.catch(() => undefined);
+            if (letsGo(it)) break;
+          }
           if (connection.isOpen && Date.now() - connection.lastHeard > 240_000) {
             await sendKeepAlive(connection).catch(() => connection.close());
           }
         }
         if (connection.error) throw connection.error;
         connection.close();
+        if (it.connection === connection) it.connection = null;
       } catch (error) {
         it.connection = null;
         // The server no longer takes the password: the account is kept, and asks for it again.
@@ -374,6 +412,8 @@ export async function xmppSetPush(on: boolean): Promise<void> {
 }
 
 const tries = new WakeEarly();
+// Shown again on Sailfish OS: connected at once.
+onSight(() => tries.wake());
 
 /**
  * «Try again» on a connection problem (components/network-trouble.tsx): a try waiting to be made

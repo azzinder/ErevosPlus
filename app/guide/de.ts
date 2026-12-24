@@ -3053,7 +3053,7 @@ Element: Keine Brücke sitzt dazwischen.
   was, von wem oder in welchem Chat, und ein Anruf klingelt dann nicht: Nur der Schlüssel des Bereichs öffnet, was
   kam. Dafür meldet der Matrix-Server dem eigenen Server dieses Bereichs jede Nachricht, ohne ein Wort von ihr, so erfährt der
   Matrix-Server die Adresse dieses Servers, und dieser Server, wann Nachrichten kommen. Aus, bis du es einschaltest; es
-  braucht einen dafür aktualisierten Server, den der Matrix-Server erreicht.
+  braucht einen dafür aktualisierten Server, den der Matrix-Server erreicht. Unter Sailfish OS heißt die Wahl **Während Erevos geschlossen ist**: siehe [Unter Sailfish OS](#sailfish).
 - **Threads:** Halte eine Nachricht gedrückt und wähle **Im Thread antworten**, um in einem Thread zu antworten. Ein
   Thread öffnet sich auf einem eigenen Bildschirm, und eine Nachricht mit Antworten sagt, wie viele es sind; tippe
   darauf, um den Thread zu öffnen. Apps ohne Threads zeigen die Antworten als einfache Antworten.
@@ -3281,7 +3281,7 @@ dem XMPP-Server, wie diese Apps: Keine Brücke sitzt dazwischen.
   der XMPP-Server dem eigenen Server dieses Bereichs jede Nachricht, solange keine App des Kontos an ist, so erfährt der
   XMPP-Server den Namen dieses Servers, und dieser Server, wann Nachrichten kommen. Aus, bis du es einschaltest; es braucht einen
   dafür aktualisierten Server, den XMPP-Server erreichen (sein Betreiber öffnet dafür einen Port), und einen
-  XMPP-Server, der Meldungen an Apps schickt, die nicht laufen, wie die meisten.
+  XMPP-Server, der Meldungen an Apps schickt, die nicht laufen, wie die meisten. Unter Sailfish OS heißt die Wahl **Während Erevos geschlossen ist**: siehe [Unter Sailfish OS](#sailfish).
 - **Ein neues Konto:** Auf dem Anmeldebildschirm erstellt **Neues Konto erstellen** eines auf einem XMPP-Server, der
   das erlaubt (XEP-0077), aus Adresse und Passwort. Ein Server, der ein Captcha verlangt oder Konten nur auf seiner
   Website erstellt, sagt es und nennt seine Seite, wenn er eine hat; erstelle das Konto dort und melde dich dann hier
@@ -3416,6 +3416,8 @@ die private Nachrichten nach NIP-17 sendet. Das ist nicht [Über Nostr](#nostr),
   kind 10050), es sei denn, du hast sie hier geändert, und teilt diese Liste erneut mit, sodass beide Apps dieselben
   Nachrichten bekommen; er liest diese Server von ihrem Anfang an und holt einmal ab, was die in älteren Listen des
   Schlüssels genannten Server noch aufbewahren.
+- **Während Erevos geschlossen ist:** Unter Sailfish OS sagt eine Mitteilung trotzdem, wie viele private Nachrichten
+  kamen, außer du wählst dort **Keine Benachrichtigung**: siehe [Unter Sailfish OS](#sailfish).
 - **Alte private Nachrichten:** Viele Apps senden und behalten private Nachrichten noch auf die ältere Art (NIP-04,
   kind 4); Damus und Primal haben sie jahrelang angezeigt. Erevos liest sie auch, alte und neue, und zeigt sie in
   denselben Chats: auf den Servern, wo deine Nachrichten ankommen, und auf bis zu vier weiteren, nämlich denen, die die
@@ -5854,9 +5856,9 @@ Nachrichten und Einstellungen auf dieselbe Weise versiegelt auf.
 
 1. Erlaube Apps von außerhalb des Jolla Store:
    **Einstellungen → Nicht vertrauenswürdige Software → Nicht vertrauenswürdige Software zulassen**.
-2. Kopiere \`erevos-sailfish-aarch64.rpm\` auf das Telefon (Downloads) und tippe in **Dateien** darauf, dann auf
+2. Kopiere {-\`erevos-sailfish-aarch64.rpm\`}{+\`erevos-plus-sailfish-aarch64.rpm\`} auf das Telefon (Downloads) und tippe in **Dateien** darauf, dann auf
    **Installieren**. Von einem Terminal aus (Entwicklermodus) ist es
-   \`pkcon install-local erevos-sailfish-aarch64.rpm\`. Braucht Sailfish OS 5 in seiner 64-Bit-Version (aarch64).
+   {-\`pkcon install-local erevos-sailfish-aarch64.rpm\`}{+\`pkcon install-local erevos-plus-sailfish-aarch64.rpm\`}. Braucht Sailfish OS 5 in seiner 64-Bit-Version (aarch64).
 3. Lege eine Passwortsperre fest (in Erevos **Einstellungen** → **Datenschutz und Sicherheit** →
    **Sperre und zweites Passwort**). Warum sie hier wichtig ist, steht unten.
 4. Stelle den Server ein und füge Kontakte hinzu wie auf dem Telefon, siehe [Chat über einen Server](#relay).
@@ -5865,10 +5867,10 @@ Nachrichten und Einstellungen auf dieselbe Weise versiegelt auf.
   auf einem Computer: siehe [Chat mit einem Telefon in der Nähe](#nearby). Die Firewall von Sailfish OS lässt ihren Port
   47905 schon herein: Nur eine Firewall, die du selbst strenger gemacht hast, braucht eine Regel dafür. Der Rest ist
   gleich: Bereiche und das zweite Passwort, versteckte Chats, Sprachnachrichten, importierte Chats und Backups.
-- **Wo es Dinge aufbewahrt:** in \`~/.local/share/erevos\` auf dem Telefon, versiegelt wie auf dem Telefon. Sailfish
+- **Wo es Dinge aufbewahrt:** in {-\`~/.local/share/erevos\`}{+\`~/.local/share/erevos-plus\`} auf dem Telefon, versiegelt wie auf dem Telefon. Sailfish
   hat keinen Schlüsselbund für Apps, also wird der Schlüsselspeicher dort so aufbewahrt, wie er ist, lesbar für deinen
   Benutzer und damit für jede App, die als du läuft: Die Passwortsperre ist es, die ihn versiegelt.
-- **Backups** kommen nach \`Documents/Erevos\` auf dem Telefon, von Hand oder jeden Tag; kopiere sie von dort auf eine
+- **Backups** kommen nach {-\`Documents/Erevos\`}{+\`Documents/Erevos+\`} auf dem Telefon, von Hand oder jeden Tag; kopiere sie von dort auf eine
   Speicherkarte oder ein anderes Gerät. **Speichern** legt ein Foto oder eine Datei in Downloads.
 - **Anrufe** klingeln, solange Erevos zu sehen ist, mit einem eigenen Klingeln: zwei kurze alle 3 Sekunden, und das
   Telefon vibriert, wo es kann, bis der Anruf angenommen wird oder endet. Ein Anruf, der kommt, bevor du Erevos seit dem
@@ -5880,6 +5882,21 @@ Nachrichten und Einstellungen auf dieselbe Weise versiegelt auf.
   des Raums beendet es, und nach einem Neustart des Telefons wartet er erst wieder, wenn Erevos den Raum öffnet. Wie
   der Rest von Erevos hier geht er direkt, ohne Tor. Jedes Warten weckt das Telefon etwa einmal pro Minute, wie unter
   Android.
+- [+] **Matrix, XMPP und Nostr, während es geschlossen ist:** Die Mitteilung zählt auch, was dort kommt, und sagt nie, was,
+  von wem oder in welchem der drei; ihre Anrufe klingeln dann nicht. Für Matrix und XMPP ist sie aus, bis du **Neue
+  Nachrichten melden** wählst, unter **Während Erevos geschlossen ist** auf dem Bildschirm von jedem: Dann meldet ihr
+  Server dem eigenen Server dieses Bereichs jede Nachricht, ohne ein Wort von ihr, also braucht es einen dafür
+  aktualisierten Server. Ein XMPP-Server tut das nur, solange keine App des Kontos an ist, darum trennt sich Erevos etwa
+  20 Sekunden, nachdem du zu einer anderen App gehst, von XMPP und verbindet sich wieder, wenn du zurückkommst. Für Nostr
+  ist sie an, bis du **Keine Benachrichtigung** wählst: Der Helfer hört auf deinen Nostr-Servern nur mit deinem
+  öffentlichen Schlüssel zu, der nichts öffnet. Was du auf Nostr in einer anderen App schreibst, zählt mit, ein Server,
+  der fragt, wer liest, wird nur gehört, solange Erevos offen ist, und für einen Nostr-Schlüssel, der nur über Tor geht,
+  wird nichts gemeldet.
+- [+] **Neben Erevos:** Erevos+ ist auch hier eine eigene App, mit eigenen Chats. Um die Chats des Erevos auf diesem
+  Telefon mitzunehmen, mach dort ein Backup und stelle es in Erevos+ wieder her: Die Datei liegt in
+  \`Documents/Erevos\`.
+- [+] **Was es hier nicht gibt:** Telegram, Signal, Messenger und Session brauchen Android oder einen Computer (Linux,
+  Windows oder macOS), und Matrix-Anrufe gibt es nicht.
 - **Bisher getestet** auf der Browser-Engine von Sailfish (Gecko 91) auf einem Computer, im Chat mit einem Browser über
   einen Server. Das selbe WLAN wurde auf einem Computer gegen das des Computers geprüft. Noch nicht auf einem
   Sailfish-Telefon.
@@ -6020,7 +6037,7 @@ heruntergeladenen Dateien muss \`sha256sum -c --ignore-missing SHA256SUMS\` für
 | **macOS** | Öffne \`erevos-macos.dmg\` und zieh Erevos in „Programme“, **Ersetzen**. Erlaube es dann erneut unter **Systemeinstellungen → Datenschutz & Sicherheit → Dennoch öffnen**. |
 | **Windows, installiert** | Schließe Erevos und führe das neue \`erevos-windows-x64-setup.exe\` aus: Es installiert sich über das vorhandene. Windows warnt vielleicht erneut: **Weitere Informationen**, dann **Trotzdem ausführen**. |
 | **Portabel, Windows und Linux** | In Erevos: **Einstellungen** → **Allgemein** → **Updates** → **Nach Updates suchen** → **Stick aktualisieren**. Es lädt die neue Version auf den Stick, für Windows und Linux zusammen, nimmt sie nur, wenn der Release-Schlüssel sie signiert hat, und öffnet sich als neue Version wieder; der Ordner \`data\` bleibt, wie er ist. Oder von Hand: schließe Erevos, entpacke das neue \`erevos-portable-x64.zip\` und verschiebe den Ordner \`data\` aus dem alten Ordner Erevos in den neuen. Die portable \`.exe\` früherer Versionen bewahrte ihre Daten auf dem Computer auf, in \`%APPDATA%\\Erevos\`: starte stattdessen \`erevos-windows-x64-setup.exe\`, das sie dort findet, oder mache eine Sicherung und stelle sie in der neuen portablen wieder her. |
-| **Sailfish OS** | Tippe in **Dateien** auf \`erevos-sailfish-aarch64.rpm\`, dann auf **Installieren**, oder \`pkcon install-local erevos-sailfish-aarch64.rpm\`. |
+| **Sailfish OS** | Tippe in **Dateien** auf {-\`erevos-sailfish-aarch64.rpm\`}{+\`erevos-plus-sailfish-aarch64.rpm\`}, dann auf **Installieren**, oder {-\`pkcon install-local erevos-sailfish-aarch64.rpm\`}{+\`pkcon install-local erevos-plus-sailfish-aarch64.rpm\`}. |
 | **iPhone, Browser** | Nichts zu tun: Die Web-App übernimmt eine neue signierte Version von selbst, wenn sie öffnet, siehe [Auf einem iPhone](#iphone). |
 
 - **Kontakte, Chats und Einstellungen bleiben** auf jedem System: Sie liegen im eigenen Ordner von Erevos, nicht in

@@ -13,6 +13,7 @@ import { MatrixFind, MatrixNewChat } from '../components/matrix-find';
 import { lineOf } from '../components/matrix-message';
 import { MatrixRegister } from '../components/matrix-register';
 import { AccountTorChoice } from '../components/account-tor';
+import { ClosedNotice, CLOSED_NOTICE } from '../components/closed-notice';
 import { matrixJoinGate } from '../components/matrix-ip';
 import { MatrixVerifyCard } from '../components/matrix-verify-card';
 import { OwnPicture } from '../components/network-picture';
@@ -369,6 +370,7 @@ export default function MatrixScreen() {
           <MatrixDevices userId={state.userId} />
 
           {Platform.OS === 'android' && where === 'space' ? <ClosedPush busy={busy} run={run} /> : null}
+          {CLOSED_NOTICE && where === 'space' ? <ClosedNotice network="matrix" on={matrixPushOn()} busy={busy} choose={(on) => void run(() => matrixSetPush(on))} /> : null}
 
           <SectionTitle title={t('Chats')} />
           {rooms.length === 0 ? <Text tone="muted">{t('No Matrix chats yet.')}</Text> : null}

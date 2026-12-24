@@ -199,17 +199,19 @@ test('a computer is told the file of its own package, as the release names it', 
   assert.equal(packageFile('electron', '', 'erevos'), null);
   assert.equal(packageFile('electron', 'constructor', 'erevos'), null);
   assert.equal(packageFile(null, 'windows', 'erevos'), null);
-  // Erevos+'s own files (erevosgram.yml), never Erevos's; none for Sailfish OS, nor for Erevos Lite.
+  // Erevos+'s own files (erevosgram.yml), never Erevos's; none for Erevos Lite.
   assert.equal(packageFile('electron', 'windows', 'plus'), 'erevos-plus-windows-x64-setup.exe');
   assert.equal(packageFile('electron', 'linux', 'plus'), 'erevos-plus-linux-x86_64.pacman');
   assert.equal(packageFile('electron', 'linux-appimage', 'plus'), 'erevos-plus-linux-x86_64.AppImage');
-  assert.equal(packageFile('sailfish', '', 'plus'), null);
+  assert.equal(packageFile('sailfish', '', 'plus'), 'erevos-plus-sailfish-aarch64.rpm');
+  assert.equal(packageFile('sailfish', '', 'lite'), null);
   assert.equal(packageFile('electron', 'windows', 'lite'), null);
   const plusWorkflow = readFileSync(join(import.meta.dirname, '../../.github/workflows/erevosgram.yml'), 'utf8');
   for (const system of ['windows', 'windows-portable', 'linux', 'linux-appimage']) {
     const file = packageFile('electron', system, 'plus')!;
     assert.ok(plusWorkflow.includes(file), file);
   }
+  assert.ok(plusWorkflow.includes(packageFile('sailfish', '', 'plus')!));
   // Each is a file the release workflow publishes, and desktop/main.js says each name.
   const workflow = readFileSync(join(import.meta.dirname, '../../.github/workflows/release.yml'), 'utf8');
   const shell = readFileSync(join(import.meta.dirname, '../../desktop/main.js'), 'utf8');
@@ -219,7 +221,7 @@ test('a computer is told the file of its own package, as the release names it', 
   }
 });
 
-test('Erevos+ on a computer reads its own channels through the shell, never Erevos’s latest', () => {
+test('Erevos+ on a computer and on Sailfish OS reads its own channels through the shell, never Erevos’s latest', () => {
   const shell = readFileSync(join(import.meta.dirname, '../../desktop/main.js'), 'utf8');
   // The shell reads only Erevos+'s channels, and only in Erevos+, at the address the app names for them.
   assert.ok(shell.includes(`const CHANNELS = EDITION.PLUS ? new Set(['${wireOf('plus')}', '${wireOf('plus-beta')}']) : new Set();`));
@@ -227,13 +229,19 @@ test('Erevos+ on a computer reads its own channels through the shell, never Erev
   assert.ok(made);
   for (const name of ['plus', 'plus-beta'] as const) assert.equal(made.replace('${wire}', wireOf(name)), channelUrl(name));
   assert.ok(shell.includes("if (channel !== null && !CHANNELS.has(channel)) return new Response('', { status: 400 });"));
-  // The screen asks for them in Erevos+'s computer app (app/updates.tsx).
+  // Sailfish OS's shell the same (sailfish/src/shellserver.cpp): only in Erevos+ (edition.h), and nothing else is asked for.
+  const sailfish = readFileSync(join(import.meta.dirname, '../../sailfish/src/shellserver.cpp'), 'utf8');
+  assert.ok(/#ifdef EREVOS_PLUS\n(\/\/.*\n)*/.test(sailfish) && sailfish.includes(`const QStringList Channels = {QStringLiteral("${wireOf('plus')}"), QStringLiteral("${wireOf('plus-beta')}")};\n#else\nconst QStringList Channels;\n#endif`));
+  const sailfishMade = /const char ChannelUrl\[\] = "([^"]*)";/.exec(sailfish)?.[1];
+  assert.ok(sailfishMade);
+  for (const name of ['plus', 'plus-beta'] as const) assert.equal(sailfishMade.replace('%1', wireOf(name)), channelUrl(name));
+  // The screen asks for them in Erevos+'s app there (app/updates.tsx).
   const screen = readFileSync(join(import.meta.dirname, '../app/updates.tsx'), 'utf8');
-  assert.ok(screen.includes("const COMPUTER_CHANNEL: Channel | null = SHELL === 'electron' && INSTALLED_EDITION === 'plus' ? channelOf({}, VERSION) : null;"));
-  assert.ok(screen.includes('await fetchChannelRelease(COMPUTER_CHANNEL, channelFrom)'));
+  assert.ok(screen.includes("const SHELL_CHANNEL: Channel | null = SHELL !== null && INSTALLED_EDITION === 'plus' ? channelOf({}, VERSION) : null;"));
+  assert.ok(screen.includes('await fetchChannelRelease(SHELL_CHANNEL, channelFrom)'));
   // Its download page is the version's own release, where the workflow puts its package, not the
   // channel's, which holds only version.json.
-  assert.ok(screen.includes('(COMPUTER_CHANNEL ? versionPage(found) : channelPage(found.channel))'));
+  assert.ok(screen.includes('(SHELL_CHANNEL ? versionPage(found) : channelPage(found.channel))'));
   assert.equal(versionPage({ version: '3.1.0-rc.9', build: 120, date: '', apk: null, channel: 'plus' }), `https://github.com/${RELEASES_REPO}/releases/tag/v3.1.0-rc.9`);
   const workflow = readFileSync(join(import.meta.dirname, '../../.github/workflows/erevosgram.yml'), 'utf8');
   assert.ok(workflow.includes('RELEASES_REPO: azzinder/erevos-releases'));

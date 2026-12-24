@@ -2683,7 +2683,7 @@ between.
   which it needs too. It never says what, from whom or in which chat, and a call does not ring then: only the space's
   key opens what came. For it the Matrix server tells this space's own server of each message, with no words in it, so the
   Matrix server learns that server's address, and that server when messages come. Off unless you turn it on; it needs a
-  server updated for it, which the Matrix server can reach.
+  server updated for it, which the Matrix server can reach. On Sailfish OS the choice is **While Erevos is closed**: see [On Sailfish OS](#sailfish).
 - **Threads:** hold a message and choose **Reply in thread** to answer it in a thread. A thread opens on a screen of
   its own, and a message with answers says how many; tap it to open the thread. Apps without threads show the answers
   as plain answers.
@@ -2883,7 +2883,7 @@ bridge sits in between.
   what came. For it the XMPP server tells this space's own server of each message while no app of the account is on, so the
   XMPP server learns that server's name, and that server when messages come. Off unless you turn it on; it needs a server
   updated for it, which XMPP servers can reach (its owner opens a port for them), and an XMPP server that sends notices
-  to apps that are away, as most do.
+  to apps that are away, as most do. On Sailfish OS the choice is **While Erevos is closed**: see [On Sailfish OS](#sailfish).
 - **A new account:** on the sign-in screen, **Make a new account** makes one on an XMPP server that allows it
   (XEP-0077), from an address and a password. A server that asks for a captcha, or makes accounts only on its website,
   says so and gives its page when it has one; make the account there, then sign in here.
@@ -2997,6 +2997,8 @@ NIP-17 asks. It is not [Through Nostr](#nostr), which carries Erevos's own chats
   a message yet, and Erevos says so. A key brought from another app reads where that app said your messages arrive
   (its own kind 10050 list), unless you changed them here, and says that list again, so both apps get the same messages;
   it reads those servers from their start, and fetches once what servers named in older lists of the key still keep.
+- **While Erevos is closed:** on Sailfish OS a notice still says how many private messages came, unless you choose **No
+  notice** there: see [On Sailfish OS](#sailfish).
 - **Old private messages:** many apps still send and keep private messages the older way (NIP-04, kind 4), which
   Damus and Primal showed for years. Erevos reads them too, past and new, and shows them in the same chats: on the
   servers where your messages arrive and on up to four more, those your key's other app reads (its kind 10002 list, for
@@ -5123,8 +5125,8 @@ engine inside a Sailfish window, with its code installed with the app and not fe
 server, end-to-end encrypted as on the phone, and keeps its contacts, messages and settings sealed the same way.
 
 1. Allow apps from outside the Jolla Store: **Settings → Untrusted software → Allow untrusted software**.
-2. Copy `erevos-sailfish-aarch64.rpm` to the phone (Downloads) and tap it in **Files**, then **Install**. From a
-   terminal (Developer mode) it is `pkcon install-local erevos-sailfish-aarch64.rpm`. Needs Sailfish OS 5 in its
+2. Copy {-`erevos-sailfish-aarch64.rpm`}{+`erevos-plus-sailfish-aarch64.rpm`} to the phone (Downloads) and tap it in **Files**, then **Install**. From a
+   terminal (Developer mode) it is {-`pkcon install-local erevos-sailfish-aarch64.rpm`}{+`pkcon install-local erevos-plus-sailfish-aarch64.rpm`}. Needs Sailfish OS 5 in its
    64-bit (aarch64) version.
 3. Set a password lock (in Erevos, **Settings** → **Privacy and security** → **Lock and second password**). See
    below why it matters here.
@@ -5134,10 +5136,10 @@ server, end-to-end encrypted as on the phone, and keeps its contacts, messages a
   a computer: see [Chat with a nearby phone](#nearby). Sailfish OS's firewall already lets its port, 47905, in: only
   a firewall you made stricter yourself needs a rule for it. The rest is the same: spaces and
   the second password, hidden chats, voice messages, imported chats and backups.
-- **Where it keeps things:** in `~/.local/share/erevos` on the phone, sealed as on the phone. Sailfish has no
+- **Where it keeps things:** in {-`~/.local/share/erevos`}{+`~/.local/share/erevos-plus`} on the phone, sealed as on the phone. Sailfish has no
   keyring for apps, so the keystore is kept there as it is, readable by your user, and so by any app that runs as
   you: the password lock is what seals it.
-- **Backups** go to `Documents/Erevos` on the phone, by hand or every day; copy them from there to a memory card or
+- **Backups** go to {-`Documents/Erevos`}{+`Documents/Erevos+`} on the phone, by hand or every day; copy them from there to a memory card or
   another device. **Save** puts a photo or file in Downloads.
 - **Calls** ring while Erevos shows, with a ring of its own: two short rings every 3 seconds, and the phone vibrates
   where it can, until the call is answered or ends. A call that comes before you have touched Erevos since it opened may
@@ -5148,6 +5150,18 @@ server, end-to-end encrypted as on the phone, and keeps its contacts, messages a
   nothing then. Locking the space stops it, and after the phone restarts it waits again only once Erevos opens the
   space. Like the rest of Erevos here it goes straight, without Tor. Each wait wakes the phone about once a minute, as
   on Android.
+- [+] **Matrix, XMPP and Nostr while it is closed:** the notice counts what comes on them too, and never says what, from
+  whom or on which of them; their calls do not ring then. For Matrix and XMPP it is off until you choose **Say a message
+  came**, under **While Erevos is closed** on the screen of each: their server then tells this space's own server of each
+  message, with no words in it, so it needs a server updated for it. An XMPP server does so only while no app of the
+  account is on, so Erevos leaves XMPP about 20 seconds after you go to another app, and comes back when you do. For
+  Nostr it is on until you choose **No notice**: the helper listens at your Nostr servers with your public key alone,
+  which opens nothing. What you write on Nostr in another app counts too, a server that asks who reads is heard only
+  while Erevos is open, and nothing is told for a Nostr key that goes only through Tor.
+- [+] **Beside Erevos:** Erevos+ is an app of its own here too, with chats of its own. To bring the chats of the Erevos on
+  this phone, make a backup there and restore it in Erevos+: the file is in `Documents/Erevos`.
+- [+] **What is not here:** Telegram, Signal, Messenger and Session need Android or a computer (Linux, Windows or
+  macOS), and there are no Matrix calls.
 - **Tested so far** on Sailfish's browser engine (Gecko 91) on a computer, chatting with a browser through a server.
   The same Wi-Fi was checked against the computer's, on a computer. Not yet on a Sailfish phone.
 
@@ -5274,7 +5288,7 @@ files `sha256sum -c --ignore-missing SHA256SUMS` must say **OK** for each.
 | **macOS** | Open `erevos-macos.dmg` and drag Erevos to Applications, **Replace**. Then allow it again under **System Settings → Privacy & Security → Open Anyway**. |
 | **Windows, installed** | Close Erevos and run the new `erevos-windows-x64-setup.exe`: it installs over the one you have. Windows may warn again: **More info**, then **Run anyway**. |
 | **Portable, Windows and Linux** | In Erevos: **Settings** → **General** → **Updates** → **Check for updates** → **Update the stick**. It downloads the new version onto the stick, for Windows and Linux together, takes it only if the release key signed it, and opens again as the new version; the folder `data` stays as it is. Or by hand: close Erevos, unzip the new `erevos-portable-x64.zip`, and move the folder `data` from the old folder Erevos into the new one. The portable `.exe` of earlier releases kept its things on the computer, in `%APPDATA%\Erevos`: run `erevos-windows-x64-setup.exe` instead, which finds them there, or make a backup and restore it in the new portable one. |
-| **Sailfish OS** | Tap `erevos-sailfish-aarch64.rpm` in **Files**, then **Install**, or `pkcon install-local erevos-sailfish-aarch64.rpm`. |
+| **Sailfish OS** | Tap {-`erevos-sailfish-aarch64.rpm`}{+`erevos-plus-sailfish-aarch64.rpm`} in **Files**, then **Install**, or {-`pkcon install-local erevos-sailfish-aarch64.rpm`}{+`pkcon install-local erevos-plus-sailfish-aarch64.rpm`}. |
 | **iPhone, browser** | Nothing to do: the web app takes a new signed version by itself when it opens, see [On an iPhone](#iphone). |
 
 - **Contacts, chats and settings stay** on every system: they live in Erevos's own folder, not in the app.

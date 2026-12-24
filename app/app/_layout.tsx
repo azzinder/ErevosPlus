@@ -1638,7 +1638,7 @@ function Receiver({ space }: { space: number }) {
       // The step Erevos+'s own networks start at (startLater): after Erevos's own work (steps 1-3) when
       // its chats are on, and after each of Matrix, XMPP and Nostr that is on; with none of them, the first.
       const plusStep = (erevos ? 4 : 1) + (['matrix', 'xmpp', 'nostr'] as const).filter((m) => moduleOn(m)).length;
-      const relays = !erevos ? [] : relayStopped() ? [watchStoppedPlaces()] : [startReceiver(), startPlaceReceiver(), startPublicDoors(), startShellWatch()];
+      const relays = !erevos ? [startShellWatch(false)] : relayStopped() ? [watchStoppedPlaces(), startShellWatch(false)] : [startReceiver(), startPlaceReceiver(), startPublicDoors(), startShellWatch()];
       // At once what the home screen and calls need: the space's servers, the calls, Erevos shown
       // or not, the log; the rest one after another, LATER_STEP_MS apart (startLater), so that
       // unlocking is not every network starting in the same moment.

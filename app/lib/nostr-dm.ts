@@ -173,6 +173,8 @@ export type NostrDmState = {
   writing?: ChatWriting;
   /** Keys blocked on this device (lib/nostr-rules.ts): what they send is dropped as it comes. */
   blocked?: string[];
+  /** On Sailfish OS, says nothing of messages that come while Erevos is closed (lib/nostr-watch.ts). */
+  closedQuiet?: true;
 };
 
 const object = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);

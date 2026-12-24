@@ -89,7 +89,7 @@ export const settings: Record<string, string> = {
   'this computer': 'diesem Computer',
   'this device': 'diesem Gerät',
   'Choose a folder, on the phone, a memory card or a cloud app that shows its folders, then a password for the backup.': 'Wähle einen Ordner, auf dem Telefon, einer Speicherkarte oder in einer Cloud-App, die ihre Ordner zeigt, dann ein Passwort für das Backup.',
-  'Backups go to Documents/Erevos on the phone. Choose a password for the backup; then copy the file from there to a memory card or another device.': 'Backups landen in Documents/Erevos auf dem Telefon. Wähle ein Passwort für das Backup; kopiere die Datei dann von dort auf eine Speicherkarte oder ein anderes Gerät.',
+  'Backups go to {folder} on the phone. Choose a password for the backup; then copy the file from there to a memory card or another device.': 'Backups landen in {folder} auf dem Telefon. Wähle ein Passwort für das Backup; kopiere die Datei dann von dort auf eine Speicherkarte oder ein anderes Gerät.',
   'Choose a folder, on this computer, a USB stick or a folder a cloud app keeps in step, then a password for the backup.': 'Wähle einen Ordner, auf diesem Computer, einem USB-Stick oder einen Ordner, den eine Cloud-App abgleicht, dann ein Passwort für das Backup.',
   'Choose a password for the backup, then where to save the file: on an iPhone in Files, iCloud Drive or another app, on a computer in its downloads.': 'Wähle ein Passwort für das Backup, dann, wo die Datei gespeichert wird: auf einem iPhone in Dateien, iCloud Drive oder einer anderen App, auf einem Computer in seinen Downloads.',
   'Backups work on Android and in the desktop app.': 'Backups funktionieren auf Android und in der Desktop-App.',

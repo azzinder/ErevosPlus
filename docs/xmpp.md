@@ -427,6 +427,14 @@ the real relay and the server played in the checks, and in the relay's own tests
 certificate and an open port 5269 (`deploy/relay/README.md`, "XMPP notices"); not yet tried against a real XMPP
 server.
 
+On Sailfish OS the same choice is **While Erevos is closed** (`components/closed-notice.tsx`): the helper that
+waits while Erevos is out of sight or closed asks that queue (`app/lib/shell-watch.ts`, `sailfish/README.md`).
+The page may run on behind another app there, and the server pushes only while no app of the account is
+online, so with the notice on the account lets go of its connection once Erevos has been out of sight for 20
+seconds (`letsGo` in `app/lib/xmpp-store.ts`, `app/lib/out-of-sight.ts`), never in a call nor while a message
+held to go later is due, and connects again as soon as Erevos shows. Checked in
+`app/checks/sailfish-app.check.ts` against the server played in the checks.
+
 ## Hidden chats
 
 Each place of hidden chats can sign in to an XMPP account of its own, apart from the space's, that

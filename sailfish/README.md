@@ -3,6 +3,21 @@
 The app's web build, with its core in WebAssembly, shown by Sailfish WebView (Gecko) in a Silica
 window. The code is installed with the package; nothing is fetched from a server.
 
+Erevos and Erevos+ ([docs/editions.md](../docs/editions.md)) are apps of their own there, side by side,
+each with its own data. The sources here name the plain Erevos; `set-edition.mjs plus` makes them Erevos+'s
+before the build (`src/edition.h`, `edition.pri`):
+
+| | Erevos | Erevos+ |
+|---|---|---|
+| Package and program | `erevos` | `erevos-plus` |
+| The page's address | `127.0.0.1:47823` | `127.0.0.1:47824` |
+| Data | `~/.local/share/erevos` | `~/.local/share/erevos-plus` |
+| Backups | `Documents/Erevos` | `Documents/Erevos+` |
+| D-Bus, and the helper's | `app.erevos`, `app.erevos.watch` | `app.erevos.plus`, `app.erevos.plus.watch` |
+
+Erevos+ has Matrix (no calls), XMPP and Nostr there, as in the web app. Telegram, Signal, Messenger and
+Session need engines of their own, which are not built for Sailfish OS.
+
 ## How it fits together
 
 - `src/shellserver.cpp`: a small HTTP server on `127.0.0.1:47823`, inside the app. It serves the
@@ -64,6 +79,19 @@ minute at a time. It never asks anything that takes a message: the app finds it 
 - The list is kept in memory only: locking the space takes it back, and after a restart the
   helper waits on nothing until Erevos opens the space.
 
+In Erevos+ the same notice counts what comes on the other networks:
+
+- **Matrix and XMPP** (`docs/matrix.md`, `docs/xmpp.md`): their server tells a queue of the space's own at
+  its relay that a message came, when the owner asked for it. The queue goes in the list with the others.
+- **Nostr** (`watch/src/nostrwait.cpp`, `app/lib/nostr-watch.ts`): the list also has the space's public key
+  and at most 8 of its Nostr servers, and the helper holds one WebSocket to each (`websocket.cpp`, only
+  `wss://`), asking for the private messages addressed to the key. A sealed message says a time up to two days
+  before it was sent (NIP-17), so after 20 seconds it notes what of the last two days is there already, and
+  after a break it asks for those two days again and tells of the ids not heard of yet, each once, whichever
+  servers give it. It can open none. A server that asks who reads (NIP-42) gets no answer and is asked again an
+  hour later. One that says nothing, sends more than it may or breaks the protocol is let go of and tried again
+  after a pause that grows to 5 minutes.
+
 Any app of the phone can use the session bus and reach 127.0.0.1, so neither trusts a name or a
 connection by itself. The shell gives nothing to `app.erevos.watch` until D-Bus says which process
 holds it and that process runs `erevos-watch` beside `erevos` (`/proc/…/exe`); then it calls that
@@ -86,20 +114,22 @@ On Linux, with Node, Rust with the `wasm32-unknown-unknown` target and wasm-bind
 
     sailfish/build-web.sh
 
-Then the RPM, with the Sailfish SDK's build image (Docker):
+It builds Erevos+ in this repository, or the edition `EREVOS_EDITION` names (`plus` or `erevos`), and gives
+this folder its names; from Erevos+ back to Erevos, `git checkout` and `git clean` it first. Then the RPM, with the Sailfish SDK's build image (Docker):
 
     cd sailfish
     docker run --rm -v "$PWD:/home/mersdk/src" -w /home/mersdk/src \
       coderus/sailfishos-platform-sdk-aarch64:5.0.0.43 \
       bash -lc 'mb2 -t SailfishOS-5.0.0.43-aarch64 build'
 
-The package is `RPMS/erevos-<version>-1.aarch64.rpm`. `.github/workflows/sailfish.yml` does the
-same on main.
+The package is `RPMS/erevos-<version>-1.aarch64.rpm`, or `RPMS/erevos-plus-<version>-1.aarch64.rpm`.
+`.github/workflows/sailfish.yml` does the same on main for Erevos, and `erevosplus-sailfish.yml` for Erevos+, by hand or
+for a release (`erevosgram.yml` with **sailfish** on).
 
 ## Install on the phone
 
 Settings → Untrusted software → allow it; copy the RPM to the phone and tap it in Files, or in a
-terminal (Developer mode): `pkcon install-local erevos-<version>-1.aarch64.rpm`.
+terminal (Developer mode): `pkcon install-local`, then the file's name.
 
 ## Tested
 
@@ -110,6 +140,9 @@ relay with a browser in Firefox 91, the Gecko of Sailfish WebView, including aft
 through a TLS proxy, `wss://`: counting, a call's ring, a relay that does not prove its key, a
 relay that restarts, and with the shell's `/__watch` and D-Bus, starting it. Not yet on a phone:
 sleep, battery, the profile's ringtone and a tap on the lock screen can only be seen there.
+Erevos+ was tried in Firefox 91 too, served by its own shell with its own helper beside it, against played Nostr,
+Matrix and XMPP servers and `erevos-relay` over TLS: with **While Erevos is closed** on, each message that came while it
+was out of sight was counted in the notice, none with it off, and XMPP let go of its connection after 20 seconds.
 The same Wi-Fi: `lan-check/run.sh` builds the shell's server with Qt 5 on a computer (no Sailfish
 libraries) and, through `/__lan` as the page asks, links it with `desktop/lan.js` over real UDP
 broadcasts and TCP, both ways, UTF-8 too. The SDK build (Qt 5.6) and a phone's Wi-Fi and firewall

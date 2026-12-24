@@ -312,6 +312,16 @@ What a key brought from another app takes from its relays before they first say 
 `app/lock/chat-notify.ts` keeps them), set from **Notifications** at the bottom of its screen on
 Android; a muted one is left out. Its messages are marked read only while Erevos shows the chat.
 
+On Sailfish OS, the helper that waits while Erevos is out of sight or closed (`sailfish/README.md`) listens
+at the space's own relays itself, as no server of Erevos's stands between. `app/lib/nostr-watch.ts` gives it
+the public key and at most 8 relays (`wss://` only), with the kinds asked at each: 1059 and 4 at the inbox
+relays, 4 at the others. It never has the secret key, so it opens nothing, and it can answer no relay that
+asks who reads (NIP-42): there nothing is heard until Erevos opens. It notes what is there already, then counts what
+comes, each event once, with the notice of Erevos's own chats; a kind 4 the key itself wrote is
+not counted, but the wrap another app sends the key of its own message is, as it cannot be told apart. On
+until **No notice** is chosen under **While Erevos is closed** (`closedQuiet`); nothing for a key that goes
+only through Tor, nor for a hidden place's.
+
 ## Hidden chats
 
 Each place of hidden chats can have a Nostr key of its own, apart from the space's, that nothing

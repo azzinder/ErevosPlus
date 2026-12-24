@@ -237,6 +237,14 @@ is the account's push gateway (`app/lib/matrix-push.ts`, `crates/erevos-relay/sr
 The homeserver learns the relay's address, and the relay when messages come for that queue. With
 no space open, or Erevos stopped by Android, nothing is told, as for the space's own chats.
 
+On Sailfish OS the same choice is **While Erevos is closed** (`components/closed-notice.tsx`), off until
+chosen: the queue goes to the helper that waits while Erevos is out of sight or closed
+(`app/lib/shell-watch.ts`, `sailfish/README.md`), whose notice says how many messages came, with those
+of the space's own chats. Locking the space stops it. There the page may send to the relay's gateway but
+not read its answer (CORS), so it sends a push for a message to its new queue and asks the relay, on its own
+connection, whether the queue counted it. A relay at a `ws://` address cannot be asked so: the page may reach
+only `https:`.
+
 ## Hidden chats
 
 Each place of hidden chats can sign in to a Matrix account of its own, apart from the space's, that
@@ -330,7 +338,7 @@ phone it is restored on go. Not yet on a phone.
 - Trust shown per device in a group.
 - A room's history beyond the 2000 messages it keeps.
 - Notices while no space is open, or Android stopped Erevos; a closed space's notice naming the chat.
-- Calls on Sailfish OS.
+- Calls on Sailfish OS, and its notices while Erevos is closed on a phone: so far only the helper on a computer.
 - A ring while Erevos is closed: it shows as missed when the space next syncs.
 - MatrixRTC's sticky membership (MSC4354, Element Call's "Matrix 2.0" mode): Element Call is not given sticky events.
 - Group calls with the older `m.call.*`: only rooms of two.

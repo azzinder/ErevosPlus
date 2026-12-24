@@ -195,7 +195,7 @@ export const PACKAGE_FILES = new Map([
  */
 export function packageFile(shell: 'electron' | 'sailfish' | null, system: string, edition: UpdateEdition = INSTALLED_EDITION): string | null {
   if (edition === 'lite') return null;
-  if (shell === 'sailfish') return edition === 'erevos' ? 'erevos-sailfish-aarch64.rpm' : null;
+  if (shell === 'sailfish') return edition === 'plus' ? 'erevos-plus-sailfish-aarch64.rpm' : 'erevos-sailfish-aarch64.rpm';
   if (shell !== 'electron') return null;
   const file = PACKAGE_FILES.get(system);
   if (!file) return null;

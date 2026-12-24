@@ -7,10 +7,11 @@ import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { AccountTorChoice } from '../components/account-tor';
+import { ClosedNotice, CLOSED_NOTICE } from '../components/closed-notice';
 import { BlockedList } from '../components/chat-rules';
 import { QrCode } from '../components/QrCode';
 import { Button, Card, Chip, Field, Input, ListPage, Page, Row, SectionTitle, Text } from '../components/ui';
-import { ACCOUNT_TOR_DEFAULT, accountTorOf, type AccountTor } from '../lib/account-tor';
+import { ACCOUNT_TOR_DEFAULT, accountNeverStraight, accountTorOf, type AccountTor } from '../lib/account-tor';
 import { ask } from '../lib/alert';
 import { CAN_COPY, copyText } from '../lib/clipboard';
 import { canNostrChat, canTor } from '../lib/core';
@@ -28,6 +29,7 @@ import {
   nostrDmMake,
   nostrDmNewGroup,
   nostrDmNow,
+  nostrDmSetClosedNotices,
   nostrDmSetFileServers,
   nostrDmSetInbox,
   nostrDmSetAccountTor,
@@ -260,6 +262,11 @@ export default function NostrChatsScreen() {
           <FollowsCard me={state.public} busy={busy} run={run} open={open} />
 
           <GroupCard state={state} busy={busy} run={run} open={open} />
+
+          {/* A key that goes only through Tor is listened for nowhere here (lib/nostr-watch.ts). */}
+          {CLOSED_NOTICE && !place && !accountNeverStraight(accountTorOf(state.tor)) ? (
+            <ClosedNotice network="nostr" on={!state.closedQuiet} busy={busy} choose={(on) => void run(() => nostrDmSetClosedNotices(on))} />
+          ) : null}
 
           <SectionTitle title={t('Chats')} />
           {chats.length === 0 ? <Text tone="muted">{t('No Nostr chats yet.')}</Text> : null}

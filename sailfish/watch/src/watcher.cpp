@@ -6,7 +6,9 @@
 
 #include "alerts.h"
 #include "awake.h"
+#include "edition.h"
 #include "relayline.h"
+#include "testms.h"
 
 #include <QCoreApplication>
 #include <QDBusConnection>
@@ -43,6 +45,7 @@ const int MostWaits = 32;
 const int MostWords = 999;
 const int MostWordLength = 300;
 const int MostUrlLength = 512;
+const int MostNostrServers = 8;
 
 qint64 wallNow()
 {
@@ -50,9 +53,16 @@ qint64 wallNow()
     return QDateTime::currentMSecsSinceEpoch();
 }
 
+/** Whether `url` is one of a server the helper may go to. */
+bool isServer(const QString &url)
+{
+    const QString scheme = url.section(QLatin1Char(':'), 0, 0).toLower();
+    return url.size() <= MostUrlLength && (scheme == QLatin1String("ws") || scheme == QLatin1String("wss"));
+}
+
 // Where the boosters of mapplauncherd are. Erevos started from the home screen, or by a tap on a
 // notice (data/app.erevos.service), runs in one: `invoker --type=silica-qt5` hands it to a
-// booster, which has Qt loaded already, loads /usr/bin/erevos as a library and calls its main. So
+// booster, which has Qt loaded already, loads /usr/bin/erevos (Erevos+: erevos-plus) as a library and calls its main. So
 // the process's own program (/proc/…/exe) is the booster, not Erevos.
 const char Boosters[] = "/usr/libexec/mapplauncherd/booster-";
 
@@ -288,7 +298,7 @@ void Wait::failed(const QString &why)
 
 void Wait::later(int ms)
 {
-    m_retry.start(ms);
+    m_retry.start(testMs("EREVOS_WATCH_TEST_PAUSE", ms));
 }
 
 Watcher::Watcher(Alerts *alerts, QObject *parent)
@@ -312,6 +322,7 @@ Watcher::Watcher(Alerts *alerts, QObject *parent)
     connect(&m_settle, &QTimer::timeout, this, [this]() {
         if (m_front) return;
         for (Wait *wait : m_waits) wait->again();
+        for (NostrWait *wait : m_nostr) wait->again();
     });
 }
 
@@ -320,7 +331,7 @@ bool Watcher::fromErevos()
     if (!calledFromDBus()) return true;
     const QString caller = message().service();
     if (m_callers.contains(caller)) return true;
-    QString erevos = QCoreApplication::applicationDirPath() + QStringLiteral("/erevos");
+    QString erevos = QCoreApplication::applicationDirPath() + QStringLiteral("/" EREVOS_PROGRAM);
     QString boosters = QString::fromLatin1(Boosters);
 #ifdef EREVOS_WATCH_TEST
     // The check on a computer calls it from its own program, or from one it loads as a booster.
@@ -364,9 +375,7 @@ bool Watcher::watch(const QString &json)
         const QString url = one.value(QStringLiteral("url")).toString().trimmed();
         const QString key = one.value(QStringLiteral("key")).toString();
         const QJsonArray queues = one.value(QStringLiteral("queues")).toArray();
-        const QString scheme = url.section(QLatin1Char(':'), 0, 0).toLower();
-        fine = url.size() <= MostUrlLength && (scheme == QLatin1String("ws") || scheme == QLatin1String("wss")) && (key.isEmpty() || isHex(key, 64))
-            && !queues.isEmpty() && queues.size() <= Wait::MostQueues;
+        fine = isServer(url) && (key.isEmpty() || isHex(key, 64)) && !queues.isEmpty() && queues.size() <= Wait::MostQueues;
         QList<QByteArray> ids;
         for (const QJsonValue &queue : queues) {
             const QString hex = queue.toString();
@@ -376,8 +385,13 @@ bool Watcher::watch(const QString &json)
         if (!fine) break;
         made.append(new Wait(url, QByteArray::fromHex(key.toLatin1()), ids, this));
     }
+    QList<NostrWait *> nostr;
+    QByteArray nostrSaid;
+    bool sameNostr = false;
+    fine = fine && takeNostr(given, &nostr, &nostrSaid, &sameNostr);
     if (!fine) {
         qDeleteAll(made);
+        qDeleteAll(nostr);
         return false;
     }
 
@@ -390,8 +404,24 @@ bool Watcher::watch(const QString &json)
     }
     m_waits = made;
     for (Wait *wait : m_waits) connect(wait, &Wait::came, this, &Watcher::came);
+    // The Nostr servers stay connected while they are the same: only a queue changed.
+    if (!sameNostr) {
+        for (NostrWait *wait : nostr)
+            for (const NostrWait *was : m_nostr) wait->goOnFrom(*was);
+        for (NostrWait *was : m_nostr) {
+            was->halt();
+            was->deleteLater();
+        }
+        m_nostr = nostr;
+        m_nostrSaid = nostrSaid;
+        // What was heard of another key's messages says nothing of this one's.
+        const QString nostrKey = given.value(QStringLiteral("nostr")).toObject().value(QStringLiteral("key")).toString();
+        if (nostrKey != m_nostrKey) m_nostrHeard = NostrHeard();
+        m_nostrKey = nostrKey;
+        for (NostrWait *wait : m_nostr) connect(wait, &NostrWait::came, this, [this](int count) { came(count, false); });
+    }
     m_alerts->setWords(said);
-    if (m_waits.isEmpty()) {
+    if (!watching()) {
         stop();
         return true;
     }
@@ -413,6 +443,10 @@ void Watcher::front(bool inFront)
         wait->halt();
         wait->forget();
     }
+    for (NostrWait *wait : m_nostr) {
+        wait->halt();
+        wait->forget();
+    }
     m_settle.stop();
     m_awake->stop();
     m_count = 0;
@@ -427,6 +461,14 @@ void Watcher::stop()
         wait->deleteLater();
     }
     m_waits.clear();
+    for (NostrWait *wait : m_nostr) {
+        wait->halt();
+        wait->deleteLater();
+    }
+    m_nostr.clear();
+    m_nostrSaid.clear();
+    m_nostrKey.clear();
+    m_nostrHeard = NostrHeard();
     m_settle.stop();
     m_awake->stop();
     m_count = 0;
@@ -436,13 +478,40 @@ void Watcher::stop()
 
 bool Watcher::watching() const
 {
-    return !m_waits.isEmpty();
+    return !m_waits.isEmpty() || !m_nostr.isEmpty();
+}
+
+bool Watcher::takeNostr(const QJsonObject &given, QList<NostrWait *> *made, QByteArray *said, bool *same)
+{
+    const QJsonValue value = given.value(QStringLiteral("nostr"));
+    if (!value.isUndefined() && !value.isObject()) return false;
+    const QJsonObject nostr = value.toObject();
+    if (!value.isUndefined()) *said = QJsonDocument(nostr).toJson(QJsonDocument::Compact);
+    *same = *said == m_nostrSaid;
+    if (value.isUndefined() || *same) return true;
+
+    const QString key = nostr.value(QStringLiteral("key")).toString();
+    const QJsonArray servers = nostr.value(QStringLiteral("servers")).toArray();
+    if (!isHex(key, 64) || key != key.toLower() || servers.isEmpty() || servers.size() > MostNostrServers) return false;
+    for (const QJsonValue &server : servers) {
+        const QString url = server.toObject().value(QStringLiteral("url")).toString().trimmed();
+        QList<int> kinds;
+        for (const QJsonValue &kind : server.toObject().value(QStringLiteral("kinds")).toArray()) {
+            // Sealed messages, and the old private ones: nothing else is listened for.
+            if (kind.toInt() != 1059 && kind.toInt() != 4) return false;
+            kinds.append(kind.toInt());
+        }
+        if (!isServer(url) || kinds.isEmpty() || kinds.size() > 2) return false;
+        made->append(new NostrWait(url, key, kinds, &m_nostrHeard, this));
+    }
+    return true;
 }
 
 void Watcher::startAll()
 {
-    if (m_waits.isEmpty()) return;
+    if (!watching()) return;
     for (Wait *wait : m_waits) wait->start();
+    for (NostrWait *wait : m_nostr) wait->start();
     m_awake->start();
 }
 
@@ -459,6 +528,7 @@ void Watcher::beat()
     const qint64 now = wallNow();
     for (Wait *wait : m_waits)
         if (wait->overdue(now)) wait->again();
+    for (NostrWait *wait : m_nostr) wait->beat();
 }
 
 void Watcher::online(bool on)

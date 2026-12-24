@@ -122,8 +122,19 @@ export async function doorOf(space: number, key: StoreKey, most = DOOR_CONTACTS)
 const namesOf = (door: Door | null) =>
   door ? [...door.queues.map((q) => `${q.url} ${q.recipientHex}`), ...(door.contacts?.queues ?? []).map((q) => `${door.contacts!.url} ${q.r} ${q.g}`), door.tor, door.sign ? 'sign' : ''].join(',') : '';
 
+// Told as the queues a space reads on changed, whether its door is open or not: what waits on them
+// while Erevos is closed is given them again (lib/shell-watch.ts).
+const doorFollowers = new Set<() => void>();
+
+/** Has `listener` called each time a space's queues changed (followDoor), as its Matrix or XMPP push did. Returns how to stop. */
+export function onDoorFollowed(listener: () => void): () => void {
+  doorFollowers.add(listener);
+  return () => doorFollowers.delete(listener);
+}
+
 /** Writes the open space's door anew if the queues it names changed, as a contact took a queue of their own: when its door is open. */
 export async function followDoor(space: number, key: StoreKey): Promise<void> {
+  doorFollowers.forEach((listener) => listener());
   const was = await loadDoor(space);
   if (!was) return;
   const door = await doorOf(space, key);

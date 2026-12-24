@@ -16,7 +16,7 @@ ErevosGram build of Erevos for Android. See docs/erevosgram.md.
 - `index.web.ts` is the same module for Erevos+'s desktop app: TDLib runs in the desktop shell
   (`desktop/telegram.js`, through `/__telegram`), built from source at the same commit by
   `scripts/build-tdlib-desktop.sh` and shipped beside the app. Only with `EXPO_PUBLIC_TELEGRAM=1`
-  (`.github/workflows/erevosgram.yml`); in a browser, the plain Erevos and Sailfish OS there is none.
+  (`.github/workflows/erevosgram.yml`); in a browser, the plain Erevos and on Sailfish OS there is none.
 - Voice messages are recorded by the browser in WebM and put in Ogg (`lib/ogg-opus.ts`), as
   Telegram plays them; a sticker that moves is played by `lottie-web` (.tgs) or as a video (.webm).
 - Telegram's calls stay on the phone for now: their sound (NTgCalls) is the phone's.

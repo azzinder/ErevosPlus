@@ -54,10 +54,10 @@ const CURRENT_BUILD = buildNumber(Constants.expoConfig?.extra?.build, VERSION);
 // A page cannot read GitHub's downloads itself, so on a computer and Sailfish OS the shell asks.
 const isChannelRelease = (release: Release | ChannelRelease): release is ChannelRelease => 'channel' in release;
 const latestFrom = (SHELL ? (_url: unknown, init?: RequestInit) => shellFetch('/__latest', init) : fetch) as typeof fetch;
-// Erevos+ on a computer reads its own channels, never Erevos's latest (Erevos+ releases are never
+// Erevos+ on a computer or on Sailfish OS reads its own channels, never Erevos's latest (Erevos+ releases are never
 // the latest): the regular one, and the betas too when it is a beta itself. Through the shell, which
-// reads only those (desktop/main.js /__latest?channel=).
-const COMPUTER_CHANNEL: Channel | null = SHELL === 'electron' && INSTALLED_EDITION === 'plus' ? channelOf({}, VERSION) : null;
+// reads only those (desktop/main.js and sailfish/src/shellserver.cpp /__latest?channel=).
+const SHELL_CHANNEL: Channel | null = SHELL !== null && INSTALLED_EDITION === 'plus' ? channelOf({}, VERSION) : null;
 const channelFrom = ((url: string, init?: RequestInit) => {
   const wire = /\/download\/channel-([a-z-]+)\/version\.json$/.exec(String(url))?.[1] ?? '';
   return shellFetch(`/__latest?channel=${encodeURIComponent(wire)}`, init);
@@ -272,12 +272,12 @@ export default function UpdatesScreen() {
     setChecking(true);
     let release: Release | ChannelRelease | null;
     try {
-      // On Android, the channel chosen; Erevos+ on a computer its own; else, on a computer and
+      // On Android, the channel chosen; Erevos+ on a computer or on Sailfish OS its own; else, on a computer and
       // Sailfish OS, Erevos's own releases.
       release = channel
         ? await fetchChannelRelease(channel)
-        : COMPUTER_CHANNEL
-          ? await fetchChannelRelease(COMPUTER_CHANNEL, channelFrom)
+        : SHELL_CHANNEL
+          ? await fetchChannelRelease(SHELL_CHANNEL, channelFrom)
           : await fetchLatestRelease(latestFrom, EREVOSGRAM ? 'erevosgram' : 'apk');
     } catch {
       setNote(t('GitHub could not be reached. Check the internet connection and try again.'));
@@ -392,8 +392,8 @@ export default function UpdatesScreen() {
             if (installable) void install(found);
             else if (stick) void updateStick(found);
             else {
-              // Erevos+ on a computer: the version's own release, which holds its package.
-              const page = isChannelRelease(found) ? (COMPUTER_CHANNEL ? versionPage(found) : channelPage(found.channel)) : RELEASES_PAGE;
+              // Erevos+ on a computer or on Sailfish OS: the version's own release, which holds its package.
+              const page = isChannelRelease(found) ? (SHELL_CHANNEL ? versionPage(found) : channelPage(found.channel)) : RELEASES_PAGE;
               void Linking.openURL(page).catch(() => setNote(t('Open {url} in a browser.', { url: page })));
             }
           },

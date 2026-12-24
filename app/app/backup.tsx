@@ -42,6 +42,7 @@ import { isSftp, phoneKey, sftpAddress, sftpHere, sftpSeen } from "../lib/backup
 import { copyText } from "../lib/clipboard";
 import { canTor } from "../lib/core";
 import { FDROID } from "../lib/distribution";
+import { editionName } from "../lib/edition";
 import {
   beginDriveSignIn,
   driveLeftBehind,
@@ -253,7 +254,7 @@ const PLACES =
       )
     : SHELL === "sailfish"
       ? mark(
-          "Backups go to Documents/Erevos on the phone. Choose a password for the backup; then copy the file from there to a memory card or another device.",
+          "Backups go to {folder} on the phone. Choose a password for the backup; then copy the file from there to a memory card or another device.",
         )
       : SHELL
         ? mark(
@@ -1821,7 +1822,7 @@ export default function Backups() {
       <SectionTitle title={t("Make a backup")} />
       <Card>
         <Text variant="caption" tone="muted" style={hint}>
-          {t(PLACES)}
+          {t(PLACES, { folder: `Documents/${editionName()}` })}
         </Text>
         {CAN_CLOUD_BACKUP ? (
           <Text variant="caption" tone="muted" style={hint}>

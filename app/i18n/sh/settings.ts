@@ -89,7 +89,7 @@ export const settings: Record<string, string> = {
   'this computer': 'ovom računaru',
   'this device': 'ovom uređaju',
   'Choose a folder, on the phone, a memory card or a cloud app that shows its folders, then a password for the backup.': 'Izaberite folder, na telefonu, memorijskoj kartici ili u aplikaciji za oblak koja prikazuje svoje foldere, a zatim lozinku za rezervnu kopiju.',
-  'Backups go to Documents/Erevos on the phone. Choose a password for the backup; then copy the file from there to a memory card or another device.': 'Rezervne kopije idu u Documents/Erevos na telefonu. Izaberite lozinku za rezervnu kopiju, a zatim kopirajte datoteku odatle na memorijsku karticu ili drugi uređaj.',
+  'Backups go to {folder} on the phone. Choose a password for the backup; then copy the file from there to a memory card or another device.': 'Rezervne kopije idu u {folder} na telefonu. Izaberite lozinku za rezervnu kopiju, a zatim kopirajte datoteku odatle na memorijsku karticu ili drugi uređaj.',
   'Choose a folder, on this computer, a USB stick or a folder a cloud app keeps in step, then a password for the backup.': 'Izaberite folder na ovom računaru, USB sticku ili folder koji aplikacija za oblak usklađuje, a zatim lozinku za rezervnu kopiju.',
   'Choose a password for the backup, then where to save the file: on an iPhone in Files, iCloud Drive or another app, on a computer in its downloads.': 'Izaberite lozinku za rezervnu kopiju, a zatim gdje sačuvati datoteku: na iPhoneu u aplikaciji Datoteke, iCloud Driveu ili drugoj aplikaciji, na računaru u preuzimanjima.',
   'Backups work on Android and in the desktop app.': 'Rezervne kopije rade na Androidu i u aplikaciji za računar.',

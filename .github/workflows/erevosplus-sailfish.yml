@@ -1,0 +1,104 @@
+# SPDX-FileCopyrightText: 2026 azzinder
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
+
+name: erevosplus-sailfish
+run-name: Erevos+ ${{ inputs.version }} for Sailfish OS, build ${{ inputs.build }}
+
+# Erevos+ for Sailfish OS (sailfish/, made Erevos+ by sailfish/set-edition.mjs, beside Erevos): the
+# web build with the core in WebAssembly in Sailfish WebView, with Matrix, XMPP and Nostr, and the
+# helper that says a message came while it is closed, packaged as an RPM with the Sailfish SDK's
+# build image, as the plain Erevos's (release.yml). Telegram, Signal, Messenger and Session need
+# libraries of their own, which are not built for Sailfish OS.
+#
+# erevosgram.yml calls it with sailfish on, and its publish job puts the RPM into the release. By
+# hand (Actions, erevosplus-sailfish, Run workflow) it only builds it and keeps it as the run's
+# artifact for three days, to try it; nothing goes into a release.
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        required: true
+      build:
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      version:
+        description: The version it shows, e.g. 3.1.2.
+        required: true
+      build:
+        description: Its build number, which Check for updates compares with the newest release's.
+        required: true
+
+permissions: {}
+
+env:
+  EXPO_NO_TELEMETRY: "1"
+
+jobs:
+  rpm:
+    # ubuntu-26.04 (ubuntu-latest since 11-2026) runs Docker where the Sailfish SDK's sb2d cannot
+    # create its server socket: the SDK builds on 24.04.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    env:
+      EREVOS_VERSION: ${{ inputs.version }}
+      EREVOS_BUILD: ${{ inputs.build }}
+      EREVOS_EDITION: plus
+    steps:
+      - name: Check the version and build number
+        run: |
+          if [[ ! "$EREVOS_VERSION" =~ ^[1-9][0-9]*\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-(alpha|beta|rc)\.[1-9][0-9]*|-EGram-(alpha|beta|rc)[1-9][0-9]*)?$ ]]; then
+            echo "::error::Not a version: $EREVOS_VERSION"; exit 1
+          fi
+          [[ "$EREVOS_BUILD" =~ ^[1-9][0-9]*$ ]] || { echo "::error::Not a build number: $EREVOS_BUILD"; exit 1; }
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable, 2026-10-21
+        with:
+          toolchain: stable
+          targets: wasm32-unknown-unknown
+      - run: cargo install wasm-bindgen-cli --version 0.2.129 --locked
+      - name: Build the web app with its core, and the icons, and make the package Erevos+
+        run: sailfish/build-web.sh
+      - name: Build the RPM for aarch64
+        working-directory: sailfish
+        run: |
+          # An RPM version has no "-": a test release's is 3.1.2~rc.1, which RPM puts before 3.1.2.
+          # A package of its own, erevos-plus, which never had a 7.x: no epoch, unlike Erevos's.
+          sed -i "s/^Version:.*/Version:    ${EREVOS_VERSION//-/\~}/" rpm/erevos-plus.spec
+          # The SDK image builds as its own user.
+          chmod -R a+rwX .
+          ./build-rpm.sh
+          ls RPMS/*.aarch64.rpm
+      - name: Check and name the package
+        run: |
+          mkdir up
+          for f in sailfish/RPMS/*.aarch64.rpm; do
+            case "$f" in *debug*) ;; *) cp "$f" up/erevos-plus-sailfish-aarch64.rpm ;; esac
+          done
+          got=$(rpm -qp --queryformat '%{NAME} %{VERSION} %{ARCH}' up/erevos-plus-sailfish-aarch64.rpm)
+          [ "$got" = "erevos-plus ${EREVOS_VERSION//-/\~} aarch64" ] || { echo "::error::The package is $got"; exit 1; }
+          rpm -qpl up/erevos-plus-sailfish-aarch64.rpm > files.txt
+          # Installed beside Erevos: no file of it has the plain Erevos's name.
+          if grep -E '/(erevos|erevos-watch|app\.erevos(\.watch)?|x-erevos\.(message|call))(\.(service|desktop|png|conf))?$' files.txt; then
+            echo "::error::A file of the package is the plain Erevos's"; exit 1
+          fi
+          for f in /usr/bin/erevos-plus /usr/bin/erevos-plus-watch /usr/share/applications/erevos-plus.desktop /usr/share/erevos-plus/web/index.html /usr/share/erevos-plus/web/core/erevos_ffi_bg.wasm; do
+            grep -qxF "$f" files.txt || { echo "::error::$f is not in the package"; exit 1; }
+          done
+          sha256sum up/*
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: erevosplus-sailfish
+          path: up/
+          retention-days: 3

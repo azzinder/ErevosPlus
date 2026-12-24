@@ -2892,7 +2892,7 @@ ningún puente se pone en medio.
   chat, y una llamada no suena entonces: solo la clave del espacio abre lo que llegó. Para ello el servidor de Matrix
   avisa al servidor propio de este espacio de cada mensaje, sin ninguna palabra de él, así que el servidor de Matrix conoce la
   dirección de ese servidor, y ese servidor cuándo llegan mensajes. Apagado hasta que lo enciendas; necesita un servidor
-  actualizado para ello, al que llegue el servidor de Matrix.
+  actualizado para ello, al que llegue el servidor de Matrix. En Sailfish OS la opción es **Mientras Erevos está cerrado**: ver [En Sailfish OS](#sailfish).
 - **Hilos:** mantén pulsado un mensaje y elige **Responder en el hilo** para responder en un hilo. Un hilo se abre en
   su propia pantalla, y un mensaje con respuestas dice cuántas hay; tócalo para abrir el hilo. Las apps sin hilos
   muestran las respuestas como respuestas normales.
@@ -3106,7 +3106,7 @@ como esas apps: ningún puente se pone en medio.
   propio de este espacio de cada mensaje mientras ninguna app de la cuenta está activa, así que el servidor de XMPP conoce el
   nombre de ese servidor, y ese servidor cuándo llegan mensajes. Apagado hasta que lo enciendas; necesita un servidor actualizado
   para ello, al que lleguen los servidores de XMPP (su dueño abre un puerto para ellos), y un servidor XMPP que envíe
-  avisos a las apps inactivas, como casi todos.
+  avisos a las apps inactivas, como casi todos. En Sailfish OS la opción es **Mientras Erevos está cerrado**: ver [En Sailfish OS](#sailfish).
 - **Una cuenta nueva:** en la pantalla de inicio de sesión, **Crear una cuenta nueva** crea una en un servidor de XMPP
   que lo permita (XEP-0077), con una dirección y una contraseña. Un servidor que pide un captcha, o crea cuentas solo
   en su web, lo dice y da su página si la tiene; crea la cuenta allí y luego inicia sesión aquí.
@@ -3230,6 +3230,8 @@ privados como pide NIP-17. No es [A través de Nostr](#nostr), que lleva los cha
   tus mensajes (su propia lista kind 10050), salvo que los hayas cambiado aquí, y vuelve a decir esa lista, así que
   ambas apps reciben los mismos mensajes; lee esos servidores desde su principio, y trae una vez lo que los servidores nombrados
   en listas anteriores de la clave aún guardan.
+- **Mientras Erevos está cerrado:** en Sailfish OS un aviso dice igualmente cuántos mensajes privados llegaron, salvo que
+  elijas allí **Sin aviso**: ver [En Sailfish OS](#sailfish).
 - **Mensajes privados antiguos:** muchas apps aún envían y guardan mensajes privados a la manera antigua (NIP-04, kind
   4); Damus y Primal los mostraron durante años. Erevos también los lee, pasados y nuevos, y los muestra en los mismos
   chats: en los servidores donde llegan tus mensajes y en hasta cuatro más, los que lee la otra app de tu clave (su lista
@@ -5539,8 +5541,8 @@ servidor. Chatea a través de un servidor, cifrado de extremo a extremo como en 
 mensajes y ajustes sellados de la misma manera.
 
 1. Permite las apps de fuera de la Jolla Store: **Ajustes → Software no fiable → Permitir software no fiable**.
-2. Copia \`erevos-sailfish-aarch64.rpm\` al teléfono (Descargas) y tócalo en **Archivos**, luego **Instalar**. Desde
-   un terminal (modo de desarrollador) es \`pkcon install-local erevos-sailfish-aarch64.rpm\`. Necesita Sailfish OS 5
+2. Copia {-\`erevos-sailfish-aarch64.rpm\`}{+\`erevos-plus-sailfish-aarch64.rpm\`} al teléfono (Descargas) y tócalo en **Archivos**, luego **Instalar**. Desde
+   un terminal (modo de desarrollador) es {-\`pkcon install-local erevos-sailfish-aarch64.rpm\`}{+\`pkcon install-local erevos-plus-sailfish-aarch64.rpm\`}. Necesita Sailfish OS 5
    en su versión de 64 bits (aarch64).
 3. Pon un bloqueo con contraseña (en Erevos, **Ajustes** → **Privacidad y seguridad** → **Bloqueo y segunda
    contraseña**). Más abajo se explica por qué aquí importa.
@@ -5550,10 +5552,10 @@ mensajes y ajustes sellados de la misma manera.
   también, como en un ordenador: ver [Chatear con un teléfono cercano](#nearby). El cortafuegos de Sailfish OS ya deja
   entrar su puerto, el 47905: solo un cortafuegos que hayas hecho más estricto tú necesita una regla para él. El resto
   es igual: espacios y la segunda contraseña, chats ocultos, mensajes de voz, chats importados y copias de seguridad.
-- **Dónde guarda las cosas:** en \`~/.local/share/erevos\` en el teléfono, sellado como en el teléfono. Sailfish no
+- **Dónde guarda las cosas:** en {-\`~/.local/share/erevos\`}{+\`~/.local/share/erevos-plus\`} en el teléfono, sellado como en el teléfono. Sailfish no
   tiene llavero para las apps, así que el almacén de claves se guarda ahí tal cual, legible por tu usuario, y por tanto
   por cualquier app que se ejecute como tú: el bloqueo con contraseña es lo que lo sella.
-- **Las copias de seguridad** van a \`Documents/Erevos\` en el teléfono, a mano o cada día; cópialas de ahí a una
+- **Las copias de seguridad** van a {-\`Documents/Erevos\`}{+\`Documents/Erevos+\`} en el teléfono, a mano o cada día; cópialas de ahí a una
   tarjeta de memoria u otro dispositivo. **Guardar** pone una foto o un archivo en Descargas.
 - **Las llamadas** suenan mientras Erevos se ve, con un timbre propio: dos toques cortos cada 3 segundos, y el
   teléfono vibra donde puede, hasta que se contesta la llamada o termina. Una llamada que entra antes de que hayas
@@ -5564,6 +5566,19 @@ mensajes y ajustes sellados de la misma manera.
   los dos abre Erevos. Los chats ocultos no dicen nada entonces. Bloquear el espacio lo detiene, y tras reiniciar el
   teléfono vuelve a esperar solo cuando Erevos abre el espacio. Como el resto de Erevos aquí, va directo, sin Tor.
   Cada espera despierta el teléfono más o menos una vez por minuto, como en Android.
+- [+] **Matrix, XMPP y Nostr mientras está cerrado:** el aviso cuenta también lo que llega ahí, y nunca dice qué, de quién
+  ni en cuál de los tres; sus llamadas no suenan entonces. Para Matrix y XMPP está apagado hasta que elijas **Avisar de
+  mensajes nuevos**, en **Mientras Erevos está cerrado** de la pantalla de cada uno: su servidor avisa entonces al
+  servidor propio de este espacio de cada mensaje, sin ninguna palabra de él, así que necesita un servidor actualizado
+  para ello. Un servidor de XMPP lo hace solo mientras ninguna app de la cuenta está activa, así que Erevos deja XMPP
+  unos 20 segundos después de que vayas a otra app, y vuelve cuando vuelves. Para Nostr está encendido hasta que elijas
+  **Sin aviso**: el ayudante escucha en tus servidores de Nostr solo con tu clave pública, que no abre nada. Lo que
+  escribes en Nostr en otra app también cuenta, un servidor que pregunta quién lee solo se oye mientras Erevos está
+  abierto, y de una clave de Nostr que va solo por Tor no se avisa nada.
+- [+] **Junto a Erevos:** Erevos+ es también aquí una app propia, con sus propios chats. Para traer los chats del Erevos de
+  este teléfono, haz allí una copia de seguridad y restáurala en Erevos+: el archivo está en \`Documents/Erevos\`.
+- [+] **Lo que no hay aquí:** Telegram, Signal, Messenger y Session necesitan Android o un ordenador (Linux, Windows o
+  macOS), y no hay llamadas de Matrix.
 - **Probado hasta ahora** en el motor de navegador de Sailfish (Gecko 91) en un ordenador, chateando con un navegador a
   través de un servidor. La misma Wi-Fi se probó contra la del ordenador, en un ordenador. Todavía no en un teléfono con
   Sailfish.
@@ -5701,7 +5716,7 @@ minuto y cubre cualquier sorpresa.
 | **macOS** | Abre \`erevos-macos.dmg\` y arrastra Erevos a Aplicaciones, **Reemplazar**. Luego vuelve a permitirlo en **Ajustes del Sistema → Privacidad y seguridad → Abrir igualmente**. |
 | **Windows, instalado** | Cierra Erevos y ejecuta el nuevo \`erevos-windows-x64-setup.exe\`: se instala encima del que tienes. Windows puede volver a avisar: **Más información**, y luego **Ejecutar de todas formas**. |
 | **Portátil, Windows y Linux** | En Erevos: **Ajustes** → **General** → **Actualizaciones** → **Buscar actualizaciones** → **Actualizar la memoria USB**. Descarga la nueva versión en la memoria, para Windows y Linux a la vez, la acepta solo si la firmó la clave de las versiones, y se abre de nuevo como la nueva versión; la carpeta \`data\` queda como está. O a mano: cierra Erevos, descomprime el nuevo \`erevos-portable-x64.zip\` y mueve la carpeta \`data\` de la carpeta Erevos antigua a la nueva. El \`.exe\` portátil de versiones anteriores guardaba sus cosas en el ordenador, en \`%APPDATA%\\Erevos\`: ejecuta en su lugar \`erevos-windows-x64-setup.exe\`, que las encuentra ahí, o haz una copia de seguridad y restáurala en la nueva portátil. |
-| **Sailfish OS** | Toca \`erevos-sailfish-aarch64.rpm\` en **Archivos**, luego **Instalar**, o \`pkcon install-local erevos-sailfish-aarch64.rpm\`. |
+| **Sailfish OS** | Toca {-\`erevos-sailfish-aarch64.rpm\`}{+\`erevos-plus-sailfish-aarch64.rpm\`} en **Archivos**, luego **Instalar**, o {-\`pkcon install-local erevos-sailfish-aarch64.rpm\`}{+\`pkcon install-local erevos-plus-sailfish-aarch64.rpm\`}. |
 | **iPhone, navegador** | Nada que hacer: la app web toma sola una versión nueva firmada al abrirse, ver [En un iPhone](#iphone). |
 
 - **Los contactos, los chats y los ajustes se quedan** en todos los sistemas: viven en la carpeta propia de Erevos, no

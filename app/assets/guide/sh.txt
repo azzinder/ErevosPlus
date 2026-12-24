@@ -2748,7 +2748,7 @@ između.
   pozadini**, što je također potrebno. Nikad ne kaže šta, od koga ni u kojem razgovoru, a poziv tada ne zvoni: samo
   ključ prostora otvara ono što je stiglo. Za to Matrix server javlja vlastitom serveru ovog prostora svaku poruku, bez ijedne
   njene riječi, pa Matrix server saznaje adresu tog servera, a taj server kad stižu poruke. Isključeno dok ga ne uključite;
-  treba server ažuriran za to, do kojeg Matrix server može doći.
+  treba server ažuriran za to, do kojeg Matrix server može doći. Na Sailfish OS-u izbor je **Dok je Erevos zatvoren**: pogledajte [Na Sailfish OS-u](#sailfish).
 - **Niti:** zadržite poruku i izaberite **Odgovori u niti** da odgovorite u niti. Nit se otvara na zasebnom ekranu, a
   poruka s odgovorima kaže koliko ih ima; dodirnite je da otvorite nit. Aplikacije bez niti prikazuju odgovore kao
   obične odgovore.
@@ -2949,7 +2949,7 @@ aplikacije: nikakav most nije između.
   ključ prostora otvara ono što je stiglo. Za to XMPP server javlja serveru ovog prostora svaku poruku dok nijedna
   aplikacija računa nije uključena, pa XMPP server saznaje ime tog servera, a taj server kad stižu poruke. Isključeno dok ga ne
   uključite; treba server ažuriran za to, do kojeg XMPP serveri mogu doći (njegov vlasnik otvara port za njih), i XMPP
-  server koji šalje obavijesti neaktivnim aplikacijama, kao većina.
+  server koji šalje obavijesti neaktivnim aplikacijama, kao većina. Na Sailfish OS-u izbor je **Dok je Erevos zatvoren**: pogledajte [Na Sailfish OS-u](#sailfish).
 - **Novi račun:** na ekranu prijave, **Napravi novi račun** pravi ga na XMPP serveru koji to dozvoljava (XEP-0077), iz
   adrese i lozinke. Server koji traži captchu, ili pravi račune samo na svojoj web stranici, to kaže i daje svoju
   stranicu ako je ima; napravite račun tamo, pa se prijavite ovdje.
@@ -3068,6 +3068,8 @@ privatne poruke kako traži NIP-17. To nije [Preko Nostra](#nostr), koji prenosi
   stižu vaše poruke (njen vlastiti popis kind 10050), osim ako ste ih ovdje promijenili, i taj popis ponovo javlja, pa
   obje aplikacije dobivaju iste poruke; te servere čita od njihova početka, i jednom dohvaća ono što serveri navedeni u
   starijim popisima ključa još čuvaju.
+- **Dok je Erevos zatvoren:** na Sailfish OS-u obavještenje i tada kaže koliko je privatnih poruka stiglo, osim ako tamo
+  izaberete **Bez obavijesti**: pogledajte [Na Sailfish OS-u](#sailfish).
 - **Stare privatne poruke:** mnoge aplikacije još šalju i čuvaju privatne poruke na stariji način (NIP-04, kind 4);
   Damus i Primal su ih godinama prikazivali. Erevos ih čita i on, stare i nove, i prikazuje ih u istim razgovorima: na
   serverima na koje stižu vaše poruke i na najviše četiri druga servera, onima koje čita druga aplikacija vašeg ključa
@@ -5284,8 +5286,8 @@ Razgovara preko servera, šifrirano s kraja na kraj kao na telefonu, i čuva svo
 zapečaćene na isti način.
 
 1. Dozvolite aplikacije izvan Jolla Storea: **Postavke → Nepouzdani softver → Dozvoli nepouzdani softver**.
-2. Kopirajte `erevos-sailfish-aarch64.rpm` na telefon (Preuzimanja) i dodirnite ga u **Datoteke**, a zatim
-   **Instaliraj**. Iz terminala (način rada za programere) to je `pkcon install-local erevos-sailfish-aarch64.rpm`.
+2. Kopirajte {-`erevos-sailfish-aarch64.rpm`}{+`erevos-plus-sailfish-aarch64.rpm`} na telefon (Preuzimanja) i dodirnite ga u **Datoteke**, a zatim
+   **Instaliraj**. Iz terminala (način rada za programere) to je {-`pkcon install-local erevos-sailfish-aarch64.rpm`}{+`pkcon install-local erevos-plus-sailfish-aarch64.rpm`}.
    Potreban je Sailfish OS 5 u svojoj 64-bitnoj (aarch64) verziji.
 3. Postavite zaključavanje lozinkom (u Erevosu, **Postavke** → **Privatnost i sigurnost** → **Zaključavanje i druga
    lozinka**). Pogledajte ispod zašto je ovdje važno.
@@ -5295,10 +5297,10 @@ zapečaćene na isti način.
   računaru: pogledajte [Razgovor s telefonom u blizini](#nearby). Zaštitni zid Sailfish OS-a već propušta njegov port,
   47905: samo zaštitni zid koji ste sami pooštrili treba pravilo za njega. Ostalo je isto: prostori i druga lozinka,
   skriveni razgovori, glasovne poruke, uvezeni razgovori i rezervne kopije.
-- **Gdje čuva stvari:** u `~/.local/share/erevos` na telefonu, zapečaćene kao na telefonu. Sailfish nema privjesak
+- **Gdje čuva stvari:** u {-`~/.local/share/erevos`}{+`~/.local/share/erevos-plus`} na telefonu, zapečaćene kao na telefonu. Sailfish nema privjesak
   za ključeve za aplikacije, pa se spremište ključeva tamo čuva onakvo kakvo jeste, čitljivo vašem korisniku, a time i
   svakoj aplikaciji koja radi kao vi: zaključavanje lozinkom je ono što ga zapečaćuje.
-- **Rezervne kopije** idu u `Documents/Erevos` na telefonu, ručno ili svaki dan; kopirajte ih odatle na memorijsku
+- **Rezervne kopije** idu u {-`Documents/Erevos`}{+`Documents/Erevos+`} na telefonu, ručno ili svaki dan; kopirajte ih odatle na memorijsku
   karticu ili drugi uređaj. **Sačuvaj** stavlja fotografiju ili datoteku u Preuzimanja.
 - **Pozivi** zvone dok se Erevos vidi, vlastitim zvonom: dva kratka svake 3 sekunde, a telefon vibrira gdje može, dok
   se poziv ne primi ili ne završi. Poziv koji stigne prije nego što ste dotakli Erevos otkad se otvorio može se
@@ -5309,6 +5311,18 @@ zapečaćene na isti način.
   razgovori tada ne kažu ništa. Zaključavanje prostora ga zaustavlja, a nakon ponovnog pokretanja telefona ponovo čeka
   tek kad Erevos otvori prostor. Kao i ostatak Erevosa ovdje, ide direktno, bez Tora. Svako čekanje budi telefon
   otprilike jednom u minuti, kao na Androidu.
+- [+] **Matrix, XMPP i Nostr dok je zatvoren:** obavještenje broji i ono što stigne na njih, i nikad ne kaže šta, od koga ni
+  na kojem od njih; njihovi pozivi tada ne zvone. Za Matrix i XMPP isključeno je dok ne izaberete **Javi da je stigla
+  poruka**, pod **Dok je Erevos zatvoren** na ekranu svakog od njih: njihov server tada javlja vlastitom serveru ovog
+  prostora svaku poruku, bez ijedne njene riječi, pa treba server ažuriran za to. XMPP server to radi samo dok nijedna
+  aplikacija računa nije uključena, pa Erevos napušta XMPP oko 20 sekundi nakon što pređete u drugu aplikaciju, i vraća se
+  kad se vratite. Za Nostr je uključeno dok ne izaberete **Bez obavijesti**: pomoćnik sluša na vašim Nostr serverima samo
+  s vašim javnim ključem, koji ne otvara ništa. Računa se i ono što na Nostru napišete u drugoj aplikaciji, server koji
+  pita ko čita čuje se samo dok je Erevos otvoren, a za Nostr ključ koji ide samo kroz Tor ne javlja se ništa.
+- [+] **Pored Erevosa:** Erevos+ je i ovdje zasebna aplikacija, sa svojim razgovorima. Da donesete razgovore Erevosa s ovog
+  telefona, tamo napravite rezervnu kopiju i vratite je u Erevos+: datoteka je u `Documents/Erevos`.
+- [+] **Čega ovdje nema:** Telegram, Signal, Messenger i Session trebaju Android ili računar (Linux, Windows ili macOS), a
+  Matrix poziva nema.
 - **Dosad testirano** na Sailfishovom pregledniku (Gecko 91) na računaru, uz razgovor s preglednikom preko servera. Ista Wi-Fi
   mreža provjerena je naspram one na računaru, na računaru. Još ne na Sailfish telefonu.
 
@@ -5437,7 +5451,7 @@ svakog iznenađenja.
 | **macOS** | Otvorite `erevos-macos.dmg` i prevucite Erevos u Applications, **Zamijeni**. Zatim ga ponovo dozvolite pod **Postavke sistema → Privatnost i sigurnost → Ipak otvori**. |
 | **Windows, instaliran** | Zatvorite Erevos i pokrenite novi `erevos-windows-x64-setup.exe`: instalira se preko verzije koju imate. Windows može ponovo upozoriti: **Više informacija**, a zatim **Ipak pokreni**. |
 | **Prenosivi, Windows i Linux** | U Erevosu: **Postavke** → **Općenito** → **Ažuriranja** → **Provjeri ažuriranja** → **Ažuriraj stick**. Preuzima novu verziju na stick, za Windows i Linux zajedno, uzima je samo ako ju je potpisao ključ izdanja, i ponovo se otvara kao nova verzija; folder `data` ostaje kakav jeste. Ili ručno: zatvorite Erevos, raspakujte novi `erevos-portable-x64.zip` i premjestite folder `data` iz starog foldera Erevos u novi. Prenosivi `.exe` ranijih izdanja čuvao je svoje stvari na računaru, u `%APPDATA%\Erevos`: umjesto toga pokrenite `erevos-windows-x64-setup.exe`, koji ih tamo nalazi, ili napravite rezervnu kopiju i vratite je u novu prenosivu. |
-| **Sailfish OS** | Dodirnite `erevos-sailfish-aarch64.rpm` u **Datoteke**, a zatim **Instaliraj**, ili `pkcon install-local erevos-sailfish-aarch64.rpm`. |
+| **Sailfish OS** | Dodirnite {-`erevos-sailfish-aarch64.rpm`}{+`erevos-plus-sailfish-aarch64.rpm`} u **Datoteke**, a zatim **Instaliraj**, ili {-`pkcon install-local erevos-sailfish-aarch64.rpm`}{+`pkcon install-local erevos-plus-sailfish-aarch64.rpm`}. |
 | **iPhone, preglednik** | Ništa ne treba raditi: web-aplikacija sama preuzima novu potpisanu verziju kad se otvori, pogledajte [Na iPhoneu](#iphone). |
 
 - **Kontakti, razgovori i postavke ostaju** na svakom sistemu: nalaze se u Erevosovom vlastitom folderu, a ne u

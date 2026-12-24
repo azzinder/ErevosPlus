@@ -44,6 +44,10 @@ on:
         description: Also the computer app for Linux, Windows and macOS (desktop/, as Erevos+, beside Erevos). Never with the bridge.
         type: boolean
         default: false
+      sailfish:
+        description: Also the app for Sailfish OS (sailfish/, as Erevos+, beside Erevos). Never with the bridge.
+        type: boolean
+        default: false
 
 permissions: {}
 
@@ -774,6 +778,16 @@ jobs:
     permissions:
       contents: read
 
+  # Erevos+ for Sailfish OS (erevosplus-sailfish.yml): its own web build and its RPM.
+  sailfish:
+    if: ${{ inputs.sailfish && !inputs.bridge }}
+    uses: ./.github/workflows/erevosplus-sailfish.yml
+    with:
+      version: ${{ inputs.version }}
+      build: ${{ inputs.build }}
+    permissions:
+      contents: read
+
   # The portable Erevos+ for a USB stick, for Windows and Linux (scripts/portable-zip.sh): the
   # Windows job's part with the Linux job's AppImage beside it, one folder data for both, started
   # here on the data folder the Windows job's start left.
@@ -814,12 +828,13 @@ jobs:
   # the release computer signed it: deploy/web/publish-android.sh <version> <user@server>. The
   # bridge carries no web app: Erevos+'s own release does.
   publish:
-    needs: [apk, web, tdjson, engines, session-engine, desktop-linux, desktop-windows, desktop-portable, desktop-macos]
-    # The computer app's jobs run only with desktop on; without it they are skipped, not missed.
+    needs: [apk, web, tdjson, engines, session-engine, desktop-linux, desktop-windows, desktop-portable, sailfish, desktop-macos]
+    # The computer app's jobs run only with desktop on, and Sailfish OS's with sailfish on; without it they are skipped, not missed.
     if: >-
       ${{ !cancelled() && inputs.publish && needs.apk.result == 'success' && needs.web.result == 'success'
       && (!inputs.desktop || inputs.bridge || (needs.desktop-linux.result == 'success' && needs.desktop-windows.result == 'success'
-      && needs.desktop-portable.result == 'success' && needs.desktop-macos.result == 'success')) }}
+      && needs.desktop-portable.result == 'success' && needs.desktop-macos.result == 'success'))
+      && (!inputs.sailfish || inputs.bridge || needs.sailfish.result == 'success') }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -855,6 +870,11 @@ jobs:
         with:
           name: erevosplus-macos
           path: desktop-files
+      - if: ${{ inputs.sailfish && !inputs.bridge }}
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: erevosplus-sailfish
+          path: sailfish-files
       - name: Make the release's files
         run: |
           mkdir files
@@ -869,6 +889,9 @@ jobs:
             DESKTOP=
             # The portable zip's parts were only for the desktop-portable job.
             if [ -d desktop-files ]; then rm -f desktop-files/part-portable-*.zip; mv desktop-files/* files/; DESKTOP=1; fi
+            # Sailfish OS's, with sailfish on.
+            SAILFISH=
+            if [ -d sailfish-files ]; then mv sailfish-files/* files/; SAILFISH=1; fi
             (cd files && sha256sum * > SHA256SUMS && cat SHA256SUMS)
             if [[ "$EREVOS_VERSION" =~ -(alpha|beta)\. ]]; then CHANNEL=erevos-plus-beta; PRE=--prerelease; else CHANNEL=erevos-plus; PRE=; fi
             PACKAGE=app.erevos.plus
@@ -890,12 +913,15 @@ jobs:
           SHA256SUMS lists the file's SHA-256: \`sha256sum -c SHA256SUMS\`.
           NOTES
           else
-          LINUX_NOTE= MAC_NOTE= WINDOWS_NOTE= PORTABLE_NOTE=
+          LINUX_NOTE= MAC_NOTE= WINDOWS_NOTE= PORTABLE_NOTE= SAILFISH_NOTE=
           if [ -n "$DESKTOP" ]; then
             LINUX_NOTE='- **Linux** (x86_64): on Arch Linux or CachyOS `sudo pacman -U erevos-plus-linux-x86_64.pacman`; on any other, erevos-plus-linux-x86_64.AppImage (`chmod +x` it, then open it). An app of its own, beside Erevos.'
             MAC_NOTE='- **macOS** 13 or newer (Apple silicon and Intel): open erevos-plus-macos.dmg and drag Erevos+ to Applications. An app of its own, beside Erevos. It has no paid Apple signature: the first time, and after each update, allow it under System Settings → Privacy & Security → Open Anyway.'
             WINDOWS_NOTE='- **Windows** 10 or 11 (64-bit): erevos-plus-windows-x64-setup.exe installs it. Windows may say it does not know the app: More info, then Run anyway.'
             PORTABLE_NOTE='- **Portable, Windows and Linux** (x64), to carry on a USB stick: unzip erevos-plus-portable-x64.zip and run, in the folder Erevos+, Erevos+.exe on Windows or Erevos+.AppImage on Linux. Both open the same Erevos+ from the folder data beside them, locked with a passphrase it asks for at each start, and keep nothing on the computer. It replaces the portable Windows zip of earlier builds: see User guide → Updates.'
+          fi
+          if [ -n "$SAILFISH" ]; then
+            SAILFISH_NOTE='- **Sailfish OS** 5 (64-bit): open erevos-plus-sailfish-aarch64.rpm on the phone (allow Untrusted software first). An app of its own, beside Erevos, with Matrix, XMPP and Nostr; no Telegram, Signal, Messenger or Session there.'
           fi
           cat > notes.md <<NOTES
           **Erevos+ $EREVOS_VERSION**, $(TZ=Europe/Athens date +%-d/%-m/%Y), from commit ${GITHUB_SHA::7}$( [ -n "$PRE" ] && echo ", a beta: for trying, it may have problems").
@@ -911,6 +937,8 @@ jobs:
           $WINDOWS_NOTE
 
           $PORTABLE_NOTE
+
+          $SAILFISH_NOTE
 
           Erevos+ is Erevos with Telegram, Messenger, Signal, Session, Matrix, XMPP and Nostr. SHA256SUMS lists the file's SHA-256: \`sha256sum -c SHA256SUMS\`.
           NOTES

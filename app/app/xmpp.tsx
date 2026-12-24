@@ -13,6 +13,7 @@ import { XmppFind } from '../components/xmpp-find';
 import { XmppRegister } from '../components/xmpp-register';
 import { SayTypingSwitch } from '../components/say-typing';
 import { AccountTorChoice } from '../components/account-tor';
+import { ClosedNotice, CLOSED_NOTICE } from '../components/closed-notice';
 import { pickAvatar } from '../lib/pick-avatar';
 import { NetworkTrouble } from '../components/network-trouble';
 import { Button, Card, Chip, Field, Input, ListPage, Page, Row, SectionTitle, Text } from '../components/ui';
@@ -419,6 +420,7 @@ export default function XmppScreen() {
           ) : null}
 
           {Platform.OS === 'android' && where === 'space' ? <ClosedPush busy={busy} run={run} /> : null}
+          {CLOSED_NOTICE && where === 'space' ? <ClosedNotice network="xmpp" on={xmppPushOn()} busy={busy} choose={(on) => void run(() => xmppSetPush(on))} /> : null}
 
           <SectionTitle title={t('This device')} />
           <Card>

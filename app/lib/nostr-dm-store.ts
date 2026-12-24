@@ -820,6 +820,21 @@ export async function nostrDmSetAccountTor(tor: AccountTor): Promise<void> {
   startReading(it);
 }
 
+/** The open space's own account when it is `space` and loaded, for the helper that waits at its servers while Erevos is closed (lib/nostr-watch.ts); undefined while it is not. */
+export function nostrDmOf(space: number): { state: NostrDmState | null } | undefined {
+  return live && !live.stopped && live.loaded && live.space === space ? { state: live.state } : undefined;
+}
+
+/** Whether the open space says a message came on Nostr while Erevos is closed, on Sailfish OS: unless turned off. */
+export async function nostrDmSetClosedNotices(on: boolean): Promise<void> {
+  const it = need();
+  if (it.holder !== 'space') throw new Error('A hidden place says nothing while closed.');
+  await changeAccount(it, async () => {
+    if (on) delete it.state.closedQuiet;
+    else it.state.closedQuiet = true;
+  });
+}
+
 /** The chat `key`'s own way through Tor (outTo's `via`) while it is sent through Tor by itself. */
 function torWayOf(state: NostrDmState, key: string): string | undefined {
   return state.chats[key]?.tor ? key : undefined;

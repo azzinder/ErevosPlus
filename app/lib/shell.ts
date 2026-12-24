@@ -7,7 +7,7 @@ import { t } from './i18n';
 // (desktop/main.js), and on Sailfish OS inside Sailfish WebView, served by a small server of the
 // app's own (sailfish/src/shellserver.cpp). The build says which (EXPO_PUBLIC_SHELL=electron or
 // sailfish); the phone and the plain web builds have none. Both shells answer the same paths;
-// on Sailfish OS backups go to Documents/Erevos and saved files to Downloads, without asking, and
+// on Sailfish OS backups go to Documents/Erevos (Erevos+'s to Documents/Erevos+) and saved files to Downloads, without asking, and
 // files to send are picked with the browser's own picker. The shell serves the app from its own origin and answers a few paths there,
 // only with the token it put in the page's address (#erevos-token=…), so nothing else can use them:
 //   /__secret?key=…   the keystore (lib/secure.ts): small values, sealed with the system's keyring
@@ -16,12 +16,13 @@ import { t } from './i18n';
 //   /__folder         asks for a folder for backups (lib/backup-place.web.ts), and remembers it
 //   /__backup?…       writes a backup into such a folder, keeping the newest
 //   /__pick           asks for a file to open (lib/pick-file.web.ts), and gives its bytes
-//   /__latest         the latest release's version.json (lib/updates.ts), which a page cannot read
+//   /__latest         the latest release's version.json (lib/updates.ts), which a page cannot read; in
+//                     Erevos+ its own channel's, with ?channel=
 //   /__webdav?…       on a computer, one request to the server backups go to (lib/backup-http.web.ts),
 //                     which a page may not make itself (CORS)
 //   /__window         the computer's window (lib/desktop.ts): kept running when closed, brought back
-//   /__watch          on Sailfish OS, the open space's queues for its helper to wait on while Erevos
-//                     is closed (lib/shell-watch.ts)
+//   /__watch          on Sailfish OS, the open space's queues, and its Nostr servers, for its helper to
+//                     wait on while Erevos is closed (lib/shell-watch.ts)
 //   /__open?url=…     on Sailfish OS, a link that leaves Erevos, which the system opens: Sailfish
 //                     WebView opens no window of its own (see openThroughShell)
 // The computer's shell also says in the address which of its packages it runs from

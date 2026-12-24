@@ -4,7 +4,7 @@
 
 import type { Door } from '../lock/doors';
 import { currentSpace } from '../lock/keys';
-import { doorOf } from './closed-notices';
+import { doorOf, MATRIX_PUSH_GROUP, onDoorFollowed } from './closed-notices';
 import { loadE2EData } from '../lock/e2e-data';
 import { ALWAYS, mutedNow, onChatNotifyChanged } from '../lock/chat-notify';
 import { loadMessageNotices, loadQuietHours, onBackgroundChoices } from './background-choices';
@@ -18,6 +18,7 @@ import { onChatTor, onRelayKey, onTorWay, provenRelayKey, readsThroughTor, relay
 import { callAudio } from '../modules/erevos-call';
 import { SHELL, shellFetch } from './shell';
 import { editionName } from './edition';
+import { nostrWatch, onNostrWatch, type NostrWatch } from './nostr-watch';
 import type { StoreKey } from './store-key';
 
 // Erevos on Sailfish OS, while it is not in front or is closed: a helper of its own (sailfish/watch,
@@ -29,7 +30,11 @@ import type { StoreKey } from './store-key';
 // it), and the words in the app's language. No key of the space, no token, no name. As they change
 // it gives them again; as the space closes it takes them back. Here, as the app's own requests do,
 // the helper goes straight, without Tor, whatever the space's Tor way.
-
+//
+// Among them are the queues a Matrix or an XMPP server says a message came to, when the owner asked
+// for it (lib/matrix-push.ts, lib/xmpp-push.ts), and, beside them, the Nostr servers the space's
+// Nostr chats are read on (lib/nostr-watch.ts). With Erevos's own chats off (lib/modules.ts), only
+// these.
 //
 // On Android the same list goes to the watcher (modules/erevos-call WatchService), a small service in
 // a process of its own that waits only once Android closed Erevos, as it closes the app's own process
@@ -48,13 +53,21 @@ const MOST_WORDS = 999;
 const hex = (bytes: Uint8Array) => Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
 
 /** What the helper is given for the space `space` opens with `key`, as JSON; null when there is nothing for it to wait on. */
-export async function watchList(space: number, key: StoreKey): Promise<string | null> {
-  const door = await doorOf(space, key, MOST_CONTACTS);
-  return door ? watchListOf(door, provenRelayKey) : null;
+export async function watchList(space: number, key: StoreKey, erevos = true): Promise<string | null> {
+  // The Nostr servers whatever becomes of the queues, and the other way round.
+  const [door, nostr] = await Promise.all([doorOf(space, key, MOST_CONTACTS), nostrWatch(space, key).catch(() => null)]);
+  const waits = erevos || !door ? door : networksOf(door);
+  return waits || nostr ? watchListOf(waits ?? { tor: 'off', queues: [] }, provenRelayKey, nostr) : null;
 }
 
-/** What the helper is given for the queues `door` names, with each relay's key as `keyOf` says it was proven. */
-export function watchListOf(door: Door, keyOf: (url: string) => Uint8Array | null): string | null {
+/** `door` with only the queues other networks' servers write to (closed-notices.ts doorOf): for a space whose own chats are off. */
+export function networksOf(door: Door): Door {
+  const queues = (door.contacts?.queues ?? []).filter((q) => q.g >= MATRIX_PUSH_GROUP);
+  return { tor: door.tor, queues: [], ...(door.contacts && queues.length > 0 ? { contacts: { url: door.contacts.url, queues } } : {}) };
+}
+
+/** What the helper is given for the queues `door` names, with each relay's key as `keyOf` says it was proven, and what it listens for on Nostr. */
+export function watchListOf(door: Door, keyOf: (url: string) => Uint8Array | null, nostr: NostrWatch | null = null): string | null {
   const byRelay = new Map<string, { url: string; queues: string[] }>();
   const add = (url: string, queue: string) => {
     const home = relayHome(url);
@@ -69,13 +82,13 @@ export function watchListOf(door: Door, keyOf: (url: string) => Uint8Array | nul
     const proven = keyOf(url);
     for (let i = 0; i < queues.length; i += MAX_ANY) waits.push({ url, key: proven ? hex(proven) : '', queues: queues.slice(i, i + MAX_ANY) });
   }
-  if (waits.length === 0) return null;
+  if (waits.length === 0 && !nostr) return null;
   const words = {
     title: editionName(),
     messages: Array.from({ length: MOST_WORDS }, (_, i) => plural(i + 1, '{n} new message', '{n} new messages')),
     call: t('Incoming call'),
   };
-  return JSON.stringify({ words, waits });
+  return JSON.stringify({ words, waits, ...(nostr ? { nostr } : {}) });
 }
 
 /**
@@ -103,9 +116,9 @@ export type AndroidChoices = { muted: Set<string>; quiet: QuietHours | null; awa
 // Whether this build has the Android watcher.
 const androidWatch = (): boolean => SHELL === null && typeof callAudio?.watchGive === 'function';
 
-/** Gives the helper the open space's queues, and again as they change, until the function it returns is called. On Sailfish OS, and to the watcher on Android. */
-export function startShellWatch(): () => void {
-  if (SHELL !== 'sailfish' && !androidWatch()) return () => undefined;
+/** Gives the helper the open space's queues, and again as they change, until the function it returns is called. On Sailfish OS, and to the watcher on Android. Without `erevos`, as Erevos's own chats are off, only what other networks need, on Sailfish OS. */
+export function startShellWatch(erevos = true): () => void {
+  if (SHELL !== 'sailfish' && !(erevos && androidWatch())) return () => undefined;
   let open: { space: number; key: StoreKey };
   try {
     open = currentSpace();
@@ -127,7 +140,7 @@ export function startShellWatch(): () => void {
   // A chat muted for a while: given again as its mute ends.
   let unmute: ReturnType<typeof setTimeout> | null = null;
   const listOf = async () => {
-    if (!androidWatch()) return watchList(open.space, open.key);
+    if (!androidWatch()) return watchList(open.space, open.key, erevos);
     // The app's own VPN runs in the app alone: the watcher would go around it.
     if (vpnOn() || !(await loadMessageNotices())) return null;
     const [door, chats, quiet, mode] = await Promise.all([
@@ -160,6 +173,9 @@ export function startShellWatch(): () => void {
   const offs = [
     onSpaceMoved(async () => give()),
     onContactQueuesChanged(give),
+    // Its Matrix or XMPP server now says here that a message came, or no longer.
+    onDoorFollowed(give),
+    ...(androidWatch() ? [] : [onNostrWatch(open.space, give)]),
     onLangChange(give),
     // The space or a chat now goes through Tor, or no longer: the watcher, which goes straight, waits on it no more, or again.
     onTorWay(give),

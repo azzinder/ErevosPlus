@@ -397,8 +397,9 @@ cryptography. Do not rely on it to protect anyone yet.
   protects and what it does not. Calls ring while it is open; the panic button and Matrix calls
   work there.
 - **Sailfish OS**: the web build in Sailfish WebView, packaged as an RPM; the same Wi-Fi works. A
-  small helper of its own tells of messages and calls while it is closed. No Matrix calls. Not yet
-  tested on a phone. See [sailfish/README.md](../sailfish/README.md).
+  small helper of its own tells of messages and calls while it is closed, in Erevos+ of messages on
+  Matrix, XMPP and Nostr too. No Matrix calls. Erevos and Erevos+ are apps of their own there, side by
+  side. Not yet tested on a phone. See [sailfish/README.md](../sailfish/README.md).
 
 ## Tried on phones
 

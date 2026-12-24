@@ -9,11 +9,14 @@
 
 #include <QByteArray>
 #include <QDBusContext>
+#include <QJsonObject>
 #include <QList>
 #include <QObject>
 #include <QSet>
 #include <QString>
 #include <QTimer>
+
+#include "nostrwait.h"
 
 class Alerts;
 class Awake;
@@ -99,9 +102,10 @@ private:
     qint64 m_askedAt = 0;
 };
 
-// The helper's D-Bus object (app.erevos.watch, /app/erevos/watch): the app gives it the queues of
-// its open space to wait on while it is not in front, with the words to say, and nothing else: no
-// key, no token, no name. Nothing is ever given back. Only Erevos may call it: any app of the
+// The helper's D-Bus object (app.erevos.watch, /app/erevos/watch; Erevos+'s, app.erevos.plus.watch,
+// /app/erevos/plus/watch): the app gives it the queues of its open space to wait on while it is not
+// in front, with the words to say, and in Erevos+ the servers and the public key of the space's Nostr
+// chats (nostrwait.h), and nothing else: no secret key, no token, no name. Nothing is ever given back. Only Erevos may call it: any app of the
 // phone can call a name on the session bus, so a call is taken only from a process that runs
 // erevos, beside this helper, as D-Bus and /proc say (fromErevos).
 class Watcher : public QObject, protected QDBusContext
@@ -118,7 +122,8 @@ public:
 public slots:
     /**
      * The queues to wait on and the words, as JSON: {"words": {"title", "messages": [for 1, 2, 3…],
-     * "call"}, "waits": [{"url": "wss://…", "key": "64 hex digits, or empty", "queues": ["48 hex digits", …]}]}.
+     * "call"}, "waits": [{"url": "wss://…", "key": "64 hex digits, or empty", "queues": ["48 hex digits", …]}],
+     * and from Erevos+ perhaps "nostr": {"key": "64 hex digits", "servers": [{"url": "wss://…", "kinds": [1059, 4]}]}}.
      * False when it is not that.
      */
     Q_SCRIPTABLE bool watch(const QString &json);
@@ -138,6 +143,8 @@ private slots:
 
 private:
     void startAll();
+    /** What `given` says of the space's Nostr chats, made ready in `made`; false when it is not that. */
+    bool takeNostr(const QJsonObject &given, QList<NostrWait *> *made, QByteArray *said, bool *same);
     /** Whether the D-Bus call being answered comes from Erevos; if not, it is answered AccessDenied. */
     bool fromErevos();
 
@@ -147,6 +154,12 @@ private:
     Awake *m_awake;
     QNetworkConfigurationManager *m_network;
     QList<Wait *> m_waits;
+    // The space's Nostr servers, what was given of them, as it came, and the messages heard of
+    // there, for the key they are for.
+    QList<NostrWait *> m_nostr;
+    QByteArray m_nostrSaid;
+    QString m_nostrKey;
+    NostrHeard m_nostrHeard;
     QTimer m_settle;
     bool m_front = true;
     int m_count = 0;

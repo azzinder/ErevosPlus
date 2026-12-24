@@ -23,6 +23,11 @@ and 0.1.15 never came out.
 - **What waits goes with the next one**: once a message to a contact goes, those waiting for the same contact go right
   after it. Until now they could stay Waiting for up to half an hour more, though the server answered again (#263).
 - **Where a message is shows whole in Thread view**: its last word was at times missing (#263).
+- **Erevos+ is on Sailfish OS**: an app of its own there, beside Erevos, with Erevos's own chats and calls, the
+  Collection, Matrix, XMPP and Nostr. While it is closed, or behind another app, a notice says how many messages came,
+  on Matrix, XMPP and Nostr too, never from whom or what: under **While Erevos is closed** on the screen of each, off for
+  Matrix and XMPP until you choose it, as their server then tells yours, and on for Nostr. Telegram, Signal, Messenger
+  and Session are not there, nor Matrix calls. Not tried on a phone yet.
 
 ### Under the hood
 
@@ -51,6 +56,10 @@ and 0.1.15 never came out.
 - **Nor from the sign-in windows of Erevos+**: Messenger's sign-in and Signal's captcha open in a window whose
   session is its own, and which asked Google for one too. On Linux and Windows no misspelt word is underlined in
   red any more.
+- On Android, the small watcher is given the queues of Matrix and XMPP as soon as their notices are turned on or off
+  while the space is open, not at the next change of its own chats.
+- On Sailfish OS, the helper that waits while Erevos is closed gives a silent server 30 seconds to answer as it
+  connects, then tries again; one that took the connection and said nothing was waited on for minutes.
 - On Android, what a move from another edition brought for the networks and could not put in place as it was taken
   goes in place as the app starts, and what a move cut short had left is deleted then, not only at the next move.
 - **The credits name what the networks are built from**: CREDITS.md and the licences every copy carries left out the

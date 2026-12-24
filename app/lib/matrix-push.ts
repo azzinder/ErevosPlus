@@ -6,8 +6,9 @@ import { utf8Decode, utf8Encode } from './crypto';
 import { t } from './i18n';
 import { call, type MatrixState } from './matrix';
 import { netHttp, type Http } from './net-http';
-import { createQueue, deleteQueue, fromHex, sameRelay, toHex, type Relay } from './relay';
+import { createQueue, deleteQueue, fromHex, isQueueNotFound, NO_NEWS, sameRelay, toHex, waitForNews, type Relay } from './relay';
 import { editionName } from './edition';
+import { SHELL } from './shell';
 
 // A closed space says a message came on its Matrix account (docs/matrix.md), when asked to on the
 // Matrix screen: off until then. The space's relay is its Matrix push gateway (crates/erevos-relay
@@ -19,6 +20,10 @@ import { editionName } from './edition';
 // is open, its door asks of that queue as of its contacts' (lib/closed-notices.ts doorOf), and says
 // "New message". It cannot say which chat, nor ring for a call: only the space's key opens what came.
 // The homeserver learns the relay's address; the relay learns when messages come for that queue.
+//
+// On Sailfish OS Erevos is a page of the browser's engine, which may send to the relay's gateway but
+// not read what that answers (CORS). There the gateway is asked to tell of a message, as a homeserver
+// would, and the queue itself, on the relay's own connection, whether it counted one.
 
 /** The pusher's app id, the same for every account: the push key tells them apart. */
 export const MATRIX_PUSH_APP = 'app.erevos';
@@ -64,6 +69,45 @@ export async function gatewayKnows(gateway: string, senderHex: string): Promise<
   }
 }
 
+// How long the gateway may take to answer a page.
+let pageWaitMs = 10_000;
+
+/** For the checks: how long the gateway may take on Sailfish OS; the usual time with none given. */
+export function setMatrixPushWait(ms = 10_000): void {
+  pageWaitMs = ms;
+}
+
+/**
+ * Whether the gateway of `relay` takes pushes for the new queue of `push`, as a page can tell: a push
+ * for a message is sent there, whose answer the page is not shown, and the relay then says whether
+ * the queue counted it. False too when the gateway cannot be reached or does not answer in time.
+ */
+async function gatewayTells(relay: Relay, gateway: string, push: MatrixPush): Promise<boolean> {
+  const told = { notification: { event_id: '$erevos', devices: [{ app_id: MATRIX_PUSH_APP, pushkey: push.senderHex }] } };
+  const late = new AbortController();
+  const timer = setTimeout(() => late.abort(), pageWaitMs);
+  try {
+    // Text, as a page may send without asking first: the gateway reads the JSON in it all the same.
+    await fetch(gateway, { method: 'POST', mode: 'no-cors', credentials: 'omit', referrerPolicy: 'no-referrer', body: JSON.stringify(told), signal: late.signal });
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(timer);
+  }
+  const news = await waitForNews(relay, fromHex(push.recipientHex), 0, NO_NEWS);
+  return !!news && news.messages + news.unmarked > 0;
+}
+
+/** Whether the relay still has the queue of `push`; asked without a push, which would be told of as a message. */
+async function queueKept(relay: Relay, push: MatrixPush): Promise<boolean> {
+  try {
+    return (await waitForNews(relay, fromHex(push.recipientHex), 0, NO_NEWS)) !== null;
+  } catch (error) {
+    if (isQueueNotFound(error)) return false;
+    throw error;
+  }
+}
+
 // The pusher for `push`, or the one that takes it off with no gateway. Its language says nothing of
 // the phone's: with event_id_only the homeserver writes no words.
 function pusher(push: MatrixPush, gateway: string | null): Record<string, unknown> {
@@ -94,7 +138,8 @@ export async function startMatrixPush(state: MatrixState, relay: Relay): Promise
   const push: MatrixPush = { url: relay.url, recipientHex: toHex(ids.recipientId), senderHex: toHex(ids.senderId) };
   try {
     // The relay answered for the queue a moment ago: one that cannot be asked here does not take pushes.
-    if (!(await gatewayKnows(gateway, push.senderHex).catch(() => false))) throw new Error(t('Your server does not take Matrix notices yet: it needs updating.'));
+    const takes = SHELL === 'sailfish' ? gatewayTells(relay, gateway, push) : gatewayKnows(gateway, push.senderHex);
+    if (!(await takes.catch(() => false))) throw new Error(t('Your server does not take Matrix notices yet: it needs updating.'));
     await call(state, 'POST', '/pushers/set', pusher(push, gateway));
   } catch (error) {
     await deleteQueue(relay, ids.recipientId).catch(() => undefined);
@@ -120,11 +165,12 @@ export async function pusherKept(state: MatrixState, push: MatrixPush): Promise<
  * The push as it should be now that the space reads at `relay`: the same while its relay is, the
  * gateway knows its queue and the homeserver has its pusher; the pusher set again when only that
  * went; a new queue and pusher when the space moved to another relay or the queue is gone, the old
- * pusher taken off.
+ * pusher taken off. On Sailfish OS the relay is asked only for its queue: a gateway that takes no more
+ * pushes rejects them, and the homeserver lets go of the pusher then.
  */
 export async function keepMatrixPush(state: MatrixState, push: MatrixPush, relay: Relay): Promise<MatrixPush> {
   const gateway = gatewayOf(push.url);
-  if (gateway && sameRelay(push.url, relay.url) && (await gatewayKnows(gateway, push.senderHex))) {
+  if (gateway && sameRelay(push.url, relay.url) && (await (SHELL === 'sailfish' ? queueKept(relay, push) : gatewayKnows(gateway, push.senderHex)))) {
     if (!(await pusherKept(state, push))) await call(state, 'POST', '/pushers/set', pusher(push, gateway));
     return push;
   }
