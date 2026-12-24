@@ -22,7 +22,7 @@ test('erevosgram.yml builds Erevos+ for macOS with desktop on, and publishes it 
   assert.match(RELEASE, /\n {4}needs: \[[^\]]*\bdesktop-macos\]\n/);
   assert.match(RELEASE, /needs\.desktop-macos\.result == 'success'/);
   // Only Telegram's two secrets go to it, which it declares, not every one of the caller's.
-  assert.match(RELEASE, /\n {4}uses: \.\/\.github\/workflows\/erevosplus-macos\.yml\n {4}with:\n {6}version: \$\{\{ inputs\.version \}\}\n {4}secrets:\n {6}EREVOS_TG_API_ID: \$\{\{ secrets\.EREVOS_TG_API_ID \}\}\n {6}EREVOS_TG_API_HASH: \$\{\{ secrets\.EREVOS_TG_API_HASH \}\}\n {4}permissions:\n/);
+  assert.match(RELEASE, /\n {4}uses: \.\/\.github\/workflows\/erevosplus-macos\.yml\n {4}with:\n {6}version: \$\{\{ inputs\.version \}\}\n {6}build: \$\{\{ inputs\.build \}\}\n {4}secrets:\n {6}EREVOS_TG_API_ID: \$\{\{ secrets\.EREVOS_TG_API_ID \}\}\n {6}EREVOS_TG_API_HASH: \$\{\{ secrets\.EREVOS_TG_API_HASH \}\}\n {4}permissions:\n/);
   assert.match(MAC, /\n {4}secrets:\n {6}EREVOS_TG_API_ID:\n {8}required: true\n {6}EREVOS_TG_API_HASH:\n {8}required: true\n {2}workflow_dispatch:\n/);
   assert.doesNotMatch(RELEASE + MAC, /secrets: inherit/);
   assert.match(RELEASE, /\n {10}name: erevosplus-macos\n {10}path: desktop-files\n/);

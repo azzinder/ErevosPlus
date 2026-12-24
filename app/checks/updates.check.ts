@@ -221,6 +221,30 @@ test('a computer is told the file of its own package, as the release names it', 
   }
 });
 
+test('every app the Erevos+ release builds knows its build number, or Check for updates would find none', () => {
+  // Without EREVOS_BUILD an app takes itself for one built by hand (app/app.config.js extra.build,
+  // app/updates.tsx), and says no more than what the newest release is: so it was in the Linux,
+  // Windows and macOS apps of 3.1.0 and 3.1.1.
+  const jobs = (name: string) => {
+    const text = readFileSync(join(import.meta.dirname, '../../.github/workflows', name), 'utf8');
+    return text.slice(text.indexOf('\njobs:\n')).split(/\n(?= {2}[a-z][\w-]*:\n)/).slice(1);
+  };
+  let made = 0;
+  for (const name of ['erevosgram.yml', 'erevosplus-macos.yml', 'erevosplus-sailfish.yml']) {
+    for (const job of jobs(name)) {
+      if (!/expo (export|prebuild)|build-web\.sh/.test(job.replace(/^ *#.*$/gm, ''))) continue;
+      made++;
+      const env = /\n {4}env:\n((?: {6}.*\n)+)/.exec(job)?.[1] ?? '';
+      assert.match(env, /^ {6}EREVOS_VERSION: \$\{\{ inputs\.version \}\}$/m, `${name}: ${job.slice(0, 40)}`);
+      assert.match(env, /^ {6}EREVOS_BUILD: \$\{\{ inputs\.build \}\}$/m, `${name}: ${job.slice(0, 40)}`);
+    }
+  }
+  // Android, the web app, Linux with Windows, macOS, Sailfish OS.
+  assert.equal(made, 5);
+  const release = readFileSync(join(import.meta.dirname, '../../.github/workflows/erevosgram.yml'), 'utf8');
+  for (const name of ['macos', 'sailfish']) assert.match(release, new RegExp(`uses: \\./\\.github/workflows/erevosplus-${name}\\.yml\n {4}with:\n {6}version: \\$\\{\\{ inputs\\.version \\}\\}\n {6}build: \\$\\{\\{ inputs\\.build \\}\\}\n`));
+});
+
 test('Erevos+ on a computer and on Sailfish OS reads its own channels through the shell, never Erevos’s latest', () => {
   const shell = readFileSync(join(import.meta.dirname, '../../desktop/main.js'), 'utf8');
   // The shell reads only Erevos+'s channels, and only in Erevos+, at the address the app names for them.

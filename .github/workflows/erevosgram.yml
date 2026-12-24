@@ -549,6 +549,8 @@ jobs:
       contents: read
     env:
       EREVOS_VERSION: ${{ inputs.version }}
+      # Without it Check for updates takes the app for one built by hand, and finds no update.
+      EREVOS_BUILD: ${{ inputs.build }}
       EREVOS_EDITION: plus
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
@@ -772,6 +774,7 @@ jobs:
     uses: ./.github/workflows/erevosplus-macos.yml
     with:
       version: ${{ inputs.version }}
+      build: ${{ inputs.build }}
     secrets:
       EREVOS_TG_API_ID: ${{ secrets.EREVOS_TG_API_ID }}
       EREVOS_TG_API_HASH: ${{ secrets.EREVOS_TG_API_HASH }}
