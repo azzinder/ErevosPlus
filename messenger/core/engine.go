@@ -43,6 +43,7 @@ import (
 
 	"go.mau.fi/mautrix-meta/pkg/messagix"
 	"go.mau.fi/mautrix-meta/pkg/messagix/cookies"
+	"go.mau.fi/mautrix-meta/pkg/messagix/httpclient"
 	"go.mau.fi/mautrix-meta/pkg/messagix/methods"
 	"go.mau.fi/mautrix-meta/pkg/messagix/socket"
 	"go.mau.fi/mautrix-meta/pkg/messagix/table"
@@ -631,7 +632,12 @@ func (e *Engine) webHost() string {
 	return "www.messenger.com"
 }
 
+// saveCookies keeps the sign-in as it is now. One that Meta took the session out of is never
+// written over the one kept: signing out here is only the owner's (op logout).
 func (e *Engine) saveCookies(c *cookies.Cookies) error {
+	if len(c.GetMissingCookieNames()) > 0 {
+		return errors.New("not a whole sign-in")
+	}
 	b, err := json.Marshal(c)
 	if err != nil {
 		return err
@@ -717,14 +723,20 @@ func (e *Engine) start() (any, error) {
 	if err != nil {
 		cancel()
 		e.note("load inbox failed: %v", err)
-		signIn := isSignInError(err)
+		why := refusal(err)
+		signIn := why != ""
 		msg := err.Error()
 		if signIn && e.platform() == types.Messenger {
 			// An old messenger.com sign-in: Meta now wants facebook.com.
 			msg = "sign in again: Messenger moved to facebook.com"
 		}
-		e.emit(map[string]any{"type": "fatal", "error": msg, "signIn": signIn})
+		e.emit(map[string]any{"type": "fatal", "error": msg, "signIn": signIn, "why": why})
 		return nil, err
+	}
+	// Meta may have renewed the sign-in with the page: kept now, not only with its first event, so
+	// an app that ends in between does not start again with the one from before.
+	if err := e.saveCookies(cli.GetCookies()); err != nil {
+		e.note("sign-in not kept: %v", err)
 	}
 	e.client = cli
 	e.cancel = cancel
@@ -738,40 +750,28 @@ func (e *Engine) start() (any, error) {
 	return map[string]any{"self": e.selfID, "name": user.GetName()}, nil
 }
 
-func isSignInError(err error) bool {
-	s := err.Error()
-	for _, w := range []string{"token", "login", "checkpoint", "challenge", "consent", "suspended", "user ID"} {
-		if containsFold(s, w) {
-			return true
-		}
+// refusal is how Meta refused the sign-in, in one short word for the log for testing (never the
+// error's own words, which hold addresses), or "" for an error that says nothing of it: no
+// network, a timeout, a page that did not read. Told by the error's kind, not by its words: a
+// timeout on an address with «login» in it is no refusal.
+func refusal(err error) string {
+	switch {
+	case errors.Is(err, httpclient.ErrChallengeRequired):
+		return "challenge"
+	case errors.Is(err, httpclient.ErrCheckpointRequired):
+		return "checkpoint"
+	case errors.Is(err, httpclient.ErrConsentRequired):
+		return "consent"
+	case errors.Is(err, httpclient.ErrAccountSuspended):
+		return "suspended"
+	case errors.Is(err, httpclient.ErrUserIDIsZero):
+		return "no-user"
+	case errors.Is(err, httpclient.ErrTokenInvalidatedRedirect):
+		return "login-page"
+	case errors.Is(err, httpclient.ErrTokenInvalidated):
+		return "session-ended"
 	}
-	return false
-}
-
-func containsFold(s, sub string) bool {
-	if len(sub) > len(s) {
-		return false
-	}
-	for i := 0; i+len(sub) <= len(s); i++ {
-		ok := true
-		for j := 0; j < len(sub); j++ {
-			a, b := s[i+j], sub[j]
-			if a >= 'A' && a <= 'Z' {
-				a += 32
-			}
-			if b >= 'A' && b <= 'Z' {
-				b += 32
-			}
-			if a != b {
-				ok = false
-				break
-			}
-		}
-		if ok {
-			return true
-		}
-	}
-	return false
+	return ""
 }
 
 // fetch downloads one https link the engine gave out, through the account's way.
@@ -920,7 +920,7 @@ func (e *Engine) onMetaEvent(ctx context.Context, raw any) {
 		e.emit(map[string]any{"type": "disconnected"})
 	case *messagix.PermanentErrorEvent:
 		e.note("permanent error: %v", evt.Err)
-		e.emit(map[string]any{"type": "fatal", "error": evt.Err.Error(), "signIn": true})
+		e.emit(map[string]any{"type": "fatal", "error": evt.Err.Error(), "signIn": true, "why": "socket"})
 	}
 	if c := e.client; c != nil {
 		if ck := c.GetCookies(); ck != nil {
@@ -1685,7 +1685,7 @@ func (e *Engine) onE2EEEvent(raw any) {
 		e.note("undecryptable message in %s", evt.Info.Chat)
 		e.emit(map[string]any{"type": "undecryptable", "chat": evt.Info.Chat.User})
 	case *events.LoggedOut:
-		e.emit(map[string]any{"type": "fatal", "error": "encrypted chats signed out", "signIn": true})
+		e.emit(map[string]any{"type": "fatal", "error": "encrypted chats signed out", "signIn": true, "why": "encrypted"})
 	}
 }
 

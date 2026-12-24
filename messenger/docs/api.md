@@ -38,7 +38,7 @@ returns `{"ok": …}` or `{"error": "…"}`.
 Events (`listener.OnEvent(json)`), each with `type`:
 
 - `connected`, `disconnected`, `e2eeConnected`
-- `fatal` `{error, signIn}` — sign in again when `signIn` is true
+- `fatal` `{error, signIn, why}` — sign in again when `signIn` is true; `why` is how Meta refused, in one word (`refusal` in core/engine.go)
 - `e2eeError` `{error}`
 - `thread` `{thread: {key, name, snippet, lastMs, encrypted, group, unread, pinned?}}`
 - `threadGone` `{key}` — drop this chat from the list (it moved to another key)

@@ -55,6 +55,10 @@ and 0.1.15 never came out.
   seconds, the VPN works as before, and the screen says that it is not post-quantum.
 - **Home says when the VPN is not post-quantum**: with any provider, a VPN that got no post-quantum key connects as
   before, and home says so once for each VPN file, until you tap OK.
+- **Messenger's sign-in, made more careful**: Facebook could refuse a new sign-in in Erevos+ a moment after it was
+  made. Its engine is newer, its sign-in page now waits until Facebook has asked all it asks, and both tell Facebook of
+  the same browser. Not tried against Facebook yet: it may be the account that Facebook holds back, and then only
+  facebook.com in a browser can say so (#266).
 
 ### Under the hood
 
@@ -124,6 +128,11 @@ and 0.1.15 never came out.
   changed one that is not there fails the checks.
 - **Telegram on Android has a newer OpenSSL**: TDLib is built there with OpenSSL 3.5, the long-term line, as on a Mac.
   The one before, 1.1.1w, gets no public security fixes since September 2023.
+- Messenger: mautrix-meta v0.2612.0. On Android the sign-in page wears the engine's desktop Chrome in its client hints
+  too, as Messenger's case does (`DesktopChrome.kt`), where it said Android WebView. Cookies are not taken from a page
+  of Facebook that still asks something, on phones and computers; a sign-in without all its cookies never replaces the
+  one kept, and renewed cookies are kept as soon as they come. The log for testing says how Facebook refused, by a word
+  from a fixed list, and a server's answer that cannot be read no longer counts as a refusal (#266).
 
 ## 3.1.1 (2026-12-22)
 

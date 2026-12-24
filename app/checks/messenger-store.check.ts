@@ -12,6 +12,7 @@ import { test } from 'node:test';
 
 import { randomBytes } from '../lib/crypto';
 import { newKey } from '../lib/store-key';
+import { msgSeen } from '../lib/debug-log-plus';
 import { asksSignInAgain, messengerNow, msgUnreadOf, setMessengerNative, startMessenger, stopMessenger } from '../lib/messenger-store';
 import { setCurrentSpace } from '../lock/keys';
 import { files } from './files-memory';
@@ -40,10 +41,12 @@ function fakeEngines() {
   return { native, emit, calls };
 }
 
+// One for every check here: the store listens to the engines it first opened.
+const fake = fakeEngines();
+
 const settle = (ms = 20) => new Promise((resolve) => setTimeout(resolve, ms));
 
 test("after a fresh start, the chats the engine sends again with their last messages are not unread; what comes after is", async () => {
-  const fake = fakeEngines();
   setMessengerNative(fake.native as never);
   // Messenger is the phone's: it runs with its first space, whose key opens its own settings.
   files.clear();
@@ -126,4 +129,30 @@ test('Meta signing the phone out is told in plain words, not in the engine\'s En
   // A sign-in that did not take still says something, in plain words (FABLE! μ1).
   assert.match(screen, /else if \(!state\.signInAgain\) setNote\(t\('Messenger asks you to sign in again\.'\)\);/);
   assert.match(screen, /\{note && !\(service === 'messenger' && asksSignInAgain\(note\)\) \?/);
+});
+
+test('how Meta refused the sign-in goes to the log for testing as one fixed word, never the error (#266)', async () => {
+  setMessengerNative(fake.native as never);
+  files.clear();
+  setCurrentSpace(0, newKey(randomBytes));
+  try {
+    await startMessenger(['messenger']);
+    await settle();
+    fake.emit({ type: 'fatal', error: 'redirected to https://www.facebook.com/login.php?next=secret', signIn: true, why: 'login-page' });
+    await settle();
+    assert.deepEqual(msgSeen('messenger'), { in: 'no', net: 'no', error: 'yes', why: 'login-page' });
+    // A word that is not one of them says nothing of itself.
+    fake.emit({ type: 'fatal', error: 'x', signIn: true, why: 'someone-example-com' });
+    await settle();
+    assert.equal(msgSeen('messenger').why, 'other');
+    // No refusal: still signed in, and no word. Connected again: gone.
+    fake.emit({ type: 'connected' });
+    fake.emit({ type: 'fatal', error: 'i/o timeout', signIn: false, why: '' });
+    await settle();
+    assert.deepEqual(msgSeen('messenger'), { in: 'yes', net: 'no', error: 'yes' });
+  } finally {
+    await stopMessenger();
+    setMessengerNative(null);
+    setCurrentSpace(null);
+  }
 });

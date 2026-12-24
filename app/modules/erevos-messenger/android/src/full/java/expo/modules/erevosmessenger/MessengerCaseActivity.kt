@@ -29,8 +29,6 @@ import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.webkit.Profile
 import androidx.webkit.ProfileStore
-import androidx.webkit.UserAgentMetadata
-import androidx.webkit.WebSettingsCompat
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import org.json.JSONObject
@@ -265,7 +263,7 @@ class MessengerCaseActivity : Activity() {
         runCatching { startActivity(Intent(Intent.ACTION_VIEW, uri)) }
       }
     }
-    looksLikeDesktopChrome(this)
+    DesktopChrome.wear(this, intent.getStringExtra(AGENT).orEmpty())
     // Meta's page in Erevos's colours, dark or light as Erevos is (lib/messenger-case-look.ts).
     WebPages.dress(this)
     if (throughTor) WebViewCompat.addDocumentStartJavaScript(this, WebSignInActivity.NO_PEERS, setOf("*"))
@@ -284,51 +282,6 @@ class MessengerCaseActivity : Activity() {
       if(m.content!==c)m.content=c;})();""",
       null,
     )
-  }
-
-  /**
-   * Besides its name, a web view tells pages it is an «Android WebView» on a phone (Sec-CH-UA,
-   * navigator.userAgentData): tell them the same desktop Chrome as the engine's name, whose version
-   * it carries.
-   */
-  private fun looksLikeDesktopChrome(w: WebView) {
-    val agent = intent.getStringExtra(AGENT).orEmpty()
-    val full = Regex("Chrome/(\\d+(?:\\.\\d+){3})").find(agent)?.groupValues?.get(1) ?: return
-    val major = full.substringBefore('.')
-    if (WebViewFeature.isFeatureSupported(WebViewFeature.USER_AGENT_METADATA)) {
-      fun brand(name: String, m: String, f: String) =
-        UserAgentMetadata.BrandVersion.Builder().setBrand(name).setMajorVersion(m).setFullVersion(f).build()
-      runCatching {
-        WebSettingsCompat.setUserAgentMetadata(
-          w.settings,
-          UserAgentMetadata.Builder()
-            .setBrandVersionList(listOf(brand("Chromium", major, full), brand("Google Chrome", major, full), brand("Not-A.Brand", "99", "99.0.0.0")))
-            .setFullVersion(full)
-            .setPlatform("Linux")
-            .setPlatformVersion("")
-            .setArchitecture("x86")
-            .setModel("")
-            .setMobile(false)
-            .setBitness(64)
-            .build(),
-        )
-      }
-    }
-    if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
-      runCatching {
-        WebViewCompat.addDocumentStartJavaScript(
-          w,
-          """(function(){var b=[{brand:'Chromium',version:'$major'},{brand:'Google Chrome',version:'$major'},{brand:'Not-A.Brand',version:'99'}];
-          var f=[{brand:'Chromium',version:'$full'},{brand:'Google Chrome',version:'$full'},{brand:'Not-A.Brand',version:'99.0.0.0'}];
-          var low={brands:b,mobile:false,platform:'Linux'};
-          var high={brands:b,mobile:false,platform:'Linux',architecture:'x86',bitness:'64',model:'',platformVersion:'',uaFullVersion:'$full',fullVersionList:f,wow64:false,formFactors:['Desktop']};
-          var d={brands:b,mobile:false,platform:'Linux',getHighEntropyValues:function(){return Promise.resolve(high);},toJSON:function(){return low;}};
-          function put(k,v){try{Object.defineProperty(Navigator.prototype,k,{get:function(){return v;},configurable:true});}catch(e){}}
-          put('userAgentData',d);put('platform','Linux x86_64');put('maxTouchPoints',0);})();""",
-          setOf("https://*.facebook.com"),
-        )
-      }
-    }
   }
 
   private fun closePopup() {

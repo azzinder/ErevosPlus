@@ -44,9 +44,10 @@ const sealed = require('../../desktop/sealed.js') as {
   plainSize(size: number): number;
   openSealed(file: string, key: Buffer): { size: number; read(start: number, end: number): AsyncGenerator<Buffer>; close(): void } | null;
 };
-const { cookieJar, captchaOf } = require('../../desktop/sign-in.js') as {
+const { cookieJar, captchaOf, stillAsks } = require('../../desktop/sign-in.js') as {
   cookieJar: (cookies: { name: string; value: string }[]) => Record<string, string> | null;
   captchaOf: (url: string) => string | null;
+  stillAsks: (url: string) => boolean;
 };
 
 /** An engine that keeps what it is sent, answers `answer`, and says what the check gives it. */
@@ -231,6 +232,22 @@ test('each engine starts once in its own folder; its events wait for the page, n
   assert.deepEqual(next.events, [{ service: 'signal', json: '{"type":"status"}' }]);
   en.quit();
   rmSync(root, { recursive: true, force: true });
+});
+
+test('Messenger’s sign-in is not taken while Meta still asks something (#266)', () => {
+  for (const path of ['/checkpoint/1501092823525282/', '/two_factor/remember_browser/?next=x', '/two_step_verification/two_factor/', '/auth_platform/codesubmit/', '/privacy/consent/gdp/', '/consent/'])
+    assert.equal(stillAsks(`https://www.facebook.com${path}`), true, path);
+  for (const path of ['/', '/?sk=welcome', '/home.php', '/messages/t/1', '/consentual', '/?next=/checkpoint/']) assert.equal(stillAsks(`https://www.facebook.com${path}`), false, path);
+  assert.equal(stillAsks(''), false);
+  // The phone's page has the same list, and looks at it before the cookies.
+  const list = (text: string) => /ASKS = (?:listOf\(|\[)([^)\]]*)/.exec(text)?.[1].replaceAll('"', "'");
+  const phone = readFileSync(join(import.meta.dirname, '../modules/erevos-messenger/android/src/full/java/expo/modules/erevosmessenger/WebSignInActivity.kt'), 'utf8');
+  const computer = readFileSync(join(import.meta.dirname, '../../desktop/sign-in.js'), 'utf8');
+  assert.ok(list(phone));
+  assert.equal(list(phone), list(computer));
+  assert.match(phone, /if \(answered \|\| stillAsks\(url\)\) return\n\s*val raw = CookieManager/);
+  // And it goes by the engine's browser in all it says of itself, as the case does.
+  assert.match(phone, /DesktopChrome\.wear\(web, /);
 });
 
 test('a sign-in page answers only with a whole sign-in, or Signal’s captcha', () => {

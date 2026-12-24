@@ -512,7 +512,7 @@ export async function messengerSignIn(): Promise<boolean> {
   const cookies = await webPage('messenger', () => new Error(t('This phone cannot show Messenger’s sign-in page through Tor, and with Tor on it is never shown straight. Turn Tor for Messenger off to sign in, and on again after.')));
   if (!cookies) return false;
   await msgCall('messenger', 'login', { cookies: JSON.parse(cookies) as Record<string, string> });
-  set('messenger', { ...states.messenger, signedIn: true, signInAgain: false });
+  set('messenger', { ...states.messenger, signedIn: true, signInAgain: false, refused: undefined });
   await msgCall('messenger', 'start');
   started.add('messenger');
   return true;

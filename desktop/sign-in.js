@@ -30,6 +30,21 @@ function cookieJar(cookies) {
   return NEEDED.every((name) => jar[name]) ? jar : null;
 }
 
+// Meta's pages with a question of the sign-in still open (the same in WebSignInActivity.kt): it
+// gives the session's cookies before its last questions are answered, and taken then the sign-in
+// could stay half made (#266).
+const ASKS = ['/checkpoint', '/two_factor', '/two_step_verification', '/auth_platform', '/challenge', '/consent', '/privacy/consent'];
+
+/** Whether Messenger's sign-in still asks the owner something at this address. */
+function stillAsks(url) {
+  try {
+    const { pathname } = new URL(url);
+    return ASKS.some((path) => pathname === path || pathname.startsWith(`${path}/`));
+  } catch {
+    return false;
+  }
+}
+
 /** What a signalcaptcha:// link carries, or null for any other address. */
 function captchaOf(url) {
   return typeof url === 'string' && url.startsWith(CAPTCHA) ? url.slice(CAPTCHA.length) : null;
@@ -73,7 +88,7 @@ function webSignIn(electron, kind, { parent, agent = '', icon } = {}) {
       if (!win.isDestroyed()) win.close();
     };
     const look = async () => {
-      if (answered || kind !== 'messenger') return;
+      if (answered || kind !== 'messenger' || win.isDestroyed() || stillAsks(win.webContents.getURL())) return;
       try {
         const jar = cookieJar(await ses.cookies.get({ url: 'https://www.facebook.com' }));
         if (jar) answer(JSON.stringify(jar));
@@ -144,4 +159,4 @@ function closeSignIns() {
   for (const win of [...open]) if (!win.isDestroyed()) win.close();
 }
 
-module.exports = { webSignIn, closeSignIns, cookieJar, captchaOf };
+module.exports = { webSignIn, closeSignIns, cookieJar, captchaOf, stillAsks };

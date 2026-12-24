@@ -116,6 +116,8 @@ export type MsgState = {
   status: string;
   /** Sign in again: the engine said its session is gone. */
   signInAgain: boolean;
+  /** Messenger: how Meta refused the sign-in, one of REFUSALS, for the log for testing. */
+  refused?: string;
   /** Signal, while linking to another phone: the address its QR code shows; or why linking failed. */
   linkUrl: string;
   linkError: string;
@@ -292,12 +294,15 @@ const RECONNECTING_WORDS = new Set(['επανασύνδεση', 'επανασύ�
 /** A status that says the engine is reconnecting: the screens show it as t('Reconnecting…'), in the app's language. */
 export const RECONNECTING = 'Reconnecting…';
 
+/** How Meta refuses a sign-in, in the engine's words (messenger/core/engine.go refusal). */
+const REFUSALS = new Set(['challenge', 'checkpoint', 'consent', 'suspended', 'no-user', 'login-page', 'session-ended', 'socket', 'encrypted']);
+
 /** The state after one of the engine's events (messenger/docs/api.md). Unknown events change nothing. */
 export function applyEvent(state: MsgState, event: unknown, fresh: (key: string, ms: number | null) => boolean = () => true): MsgState {
   const e = obj(event);
   switch (e.type) {
     case 'connected':
-      return { ...state, signedIn: true, connected: true, signInAgain: false, status: '' };
+      return { ...state, signedIn: true, connected: true, signInAgain: false, refused: undefined, status: '' };
     case 'disconnected':
       return { ...state, connected: false };
     case 'status': {
@@ -317,7 +322,7 @@ export function applyEvent(state: MsgState, event: unknown, fresh: (key: string,
     case 'signalLinkFailed':
       return { ...state, linkUrl: '', linkError: str(e.error) };
     case 'fatal':
-      return { ...state, connected: false, status: str(e.error), signInAgain: bool(e.signIn), signedIn: bool(e.signIn) ? false : state.signedIn };
+      return { ...state, refused: bool(e.signIn) ? (REFUSALS.has(str(e.why)) ? str(e.why) : 'other') : undefined, connected: false, status: str(e.error), signInAgain: bool(e.signIn), signedIn: bool(e.signIn) ? false : state.signedIn };
     case 'thread': {
       const raw = obj(e.thread);
       const key = str(raw.key);

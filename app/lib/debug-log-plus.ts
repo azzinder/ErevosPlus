@@ -11,7 +11,8 @@ import { onTelegramChange, telegramNow } from './telegram-store';
 // (lib/debug-log-events.ts): when each starts and stops, and each change of how it stands, in
 // words of the app's own: Telegram's sign-in step and connection, whether Messenger, Signal and
 // Session are signed in and connected and whether they met an error (that one did, never its
-// words), and the stage of a Signal call. Never a chat, a name, a number or what was said.
+// words; how Meta refused Messenger's sign-in, as one of a few fixed words), and the stage of a
+// Signal call. Never a chat, a name, a number or what was said.
 // Only the space's: what is kept in hidden chats is never noted here.
 
 type Seen = Record<string, string>;
@@ -36,7 +37,7 @@ export function telegramSeen(): Seen {
 export function msgSeen(service: MsgService): Seen {
   const state = messengerNow(service);
   if (!state) return { state: 'off' };
-  return { in: state.signedIn ? 'yes' : 'no', net: state.connected ? 'yes' : 'no', error: state.status ? 'yes' : 'no' };
+  return { in: state.signedIn ? 'yes' : 'no', net: state.connected ? 'yes' : 'no', error: state.status ? 'yes' : 'no', ...(state.refused ? { why: word(state.refused) } : {}) };
 }
 
 // Notes `now` under `area` when it differs from what was noted last.

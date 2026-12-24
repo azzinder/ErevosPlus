@@ -10,6 +10,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Color
+import android.net.Uri
 import android.os.Bundle
 import android.webkit.CookieManager
 import android.webkit.WebResourceRequest
@@ -40,6 +41,8 @@ class WebSignInActivity : Activity() {
     private const val AGENT = "agent"
     private const val CAPTCHA_PAGE = "https://signalcaptchas.org/registration/generate.html"
     private const val DOOR = "door"
+    // Meta's pages with a question of the sign-in still open (the same in desktop/sign-in.js).
+    private val ASKS = listOf("/checkpoint", "/two_factor", "/two_step_verification", "/auth_platform", "/challenge", "/consent", "/privacy/consent")
 
     // What a page shown through Tor has no more: what could reach out around the proxy.
     internal const val NO_PEERS =
@@ -95,10 +98,18 @@ class WebSignInActivity : Activity() {
       // The same browser identity as the engine, so Meta sees one device; a clean start.
       CookieManager.getInstance().removeAllCookies(null)
       CookieManager.getInstance().setAcceptCookie(true)
+      // In all it says of itself, not only by name: signed in as an «Android WebView» and used as a
+      // desktop Chrome, the same session is two browsers (#266).
+      DesktopChrome.wear(web, intent.getStringExtra(AGENT).orEmpty())
     }
     web.webViewClient = object : WebViewClient() {
       override fun onPageFinished(view: WebView, url: String) {
-        if (kind == "messenger") cookies()
+        if (kind == "messenger") cookies(url)
+      }
+
+      // A step Meta's page takes without loading anew.
+      override fun doUpdateVisitedHistory(view: WebView, url: String, isReload: Boolean) {
+        if (kind == "messenger" && view.progress == 100) cookies(url)
       }
 
       override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
@@ -141,8 +152,18 @@ class WebSignInActivity : Activity() {
     }
   }
 
-  private fun cookies() {
-    if (answered) return
+  /**
+   * Meta gives the session's cookies before its last questions are answered (a code, «Trust this
+   * device», a check of the account): taken then, the page closed on them and the sign-in could
+   * stay half made (#266). Until the owner is past them, nothing is taken.
+   */
+  private fun stillAsks(url: String): Boolean {
+    val path = runCatching { Uri.parse(url).path }.getOrNull().orEmpty()
+    return ASKS.any { path == it || path.startsWith("$it/") }
+  }
+
+  private fun cookies(url: String) {
+    if (answered || stillAsks(url)) return
     val raw = CookieManager.getInstance().getCookie("https://www.facebook.com") ?: return
     val jar = JSONObject()
     raw.split(";").forEach {

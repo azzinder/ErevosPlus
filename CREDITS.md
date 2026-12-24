@@ -1543,24 +1543,26 @@ Libraries that Erevos's own Android code declares (`group:name`). React Native a
 
 ### Go modules for Messenger
 
-Messenger's engine is built from mautrix-meta and these modules (`messenger/go.mod`), on Android and on a computer. Licences are read from the modules themselves. 63 modules.
+Messenger's engine is built from mautrix-meta and these modules (`messenger/go.mod`), on Android and on a computer. Licences are read from the modules themselves. 65 modules.
 
 | Module | Version | Licence |
 | --- | --- | --- |
 | [filippo.io/edwards25519](https://pkg.go.dev/filippo.io/edwards25519) | v1.2.0 | BSD-3-Clause |
 | [github.com/andybalholm/brotli](https://github.com/andybalholm/brotli) | v1.2.7 | MIT |
+| [github.com/apache/thrift](https://github.com/apache/thrift) | v0.25.0 | Apache-2.0 AND BSD-3-Clause |
 | [github.com/armfazh/h2c-go-ref](https://github.com/armfazh/h2c-go-ref) | v0.0.0-20210215173008-07e12a6f8e0d | BSD-3-Clause |
 | [github.com/armfazh/tozan-ecc](https://github.com/armfazh/tozan-ecc) | v0.1.3 | BSD-3-Clause |
 | [github.com/beeper/argo-go](https://github.com/beeper/argo-go) | v1.1.2 | MIT |
 | [github.com/beeper/poly1305](https://github.com/beeper/poly1305) | v0.0.0-20250815183548-d4eede7bbf3c | BSD-3-Clause |
-| [github.com/beeper/req/v3](https://github.com/beeper/req) | v3.0.0-20260925135712-b49593750e56 | MIT |
+| [github.com/beeper/req/v3](https://github.com/beeper/req) | v3.0.0-20261112020631-42bebc180e13 | MIT |
 | [github.com/bytemare/cryptotools](https://github.com/bytemare/cryptotools) | v0.0.0-20210309005813-f9985b05742f | MIT |
 | [github.com/bytemare/opaque](https://github.com/bytemare/opaque) | v0.0.0-20210310201842-16a10d180656 | MIT |
 | [github.com/bytemare/voprf](https://github.com/bytemare/voprf) | v0.0.0-20210221170502-f0af88d24d16 | MIT |
-| [github.com/coder/websocket](https://github.com/coder/websocket) | v1.8.15 | ISC |
+| [github.com/coder/websocket](https://github.com/coder/websocket) | v1.8.16 | ISC |
 | [github.com/coreos/go-systemd/v22](https://github.com/coreos/go-systemd) | v22.7.0 | Apache-2.0 |
 | [github.com/dustin/go-humanize](https://github.com/dustin/go-humanize) | v1.1.0 | MIT |
 | [github.com/elliotchance/orderedmap/v3](https://github.com/elliotchance/orderedmap) | v3.1.0 | MIT |
+| [github.com/google/flatbuffers](https://github.com/google/flatbuffers) | v25.12.19+incompatible | Apache-2.0 |
 | [github.com/google/go-querystring](https://github.com/google/go-querystring) | v1.2.0 | BSD-3-Clause |
 | [github.com/google/uuid](https://github.com/google/uuid) | v1.6.0 | BSD-3-Clause |
 | [github.com/gtank/ristretto255](https://github.com/gtank/ristretto255) | v0.2.0 | BSD-3-Clause |
@@ -1572,40 +1574,40 @@ Messenger's engine is built from mautrix-meta and these modules (`messenger/go.m
 | [github.com/ncruces/go-sqlite3-wasm/v6](https://github.com/ncruces/go-sqlite3-wasm) | v6.7.35401 | MIT |
 | [github.com/ncruces/go-strftime](https://github.com/ncruces/go-strftime) | v1.1.0 | MIT |
 | [github.com/ncruces/julianday](https://github.com/ncruces/julianday) | v1.0.0 | MIT |
-| [github.com/petermattis/goid](https://github.com/petermattis/goid) | v0.0.0-20261109124353-7cfa343ad0ab | Apache-2.0 |
+| [github.com/petermattis/goid](https://github.com/petermattis/goid) | v0.0.0-20261216001037-62aa10022a66 | Apache-2.0 |
 | [github.com/quic-go/qpack](https://github.com/quic-go/qpack) | v0.6.0 | MIT |
 | [github.com/quic-go/quic-go](https://github.com/quic-go/quic-go) | v0.64.1 | MIT |
 | [github.com/refraction-networking/utls](https://github.com/refraction-networking/utls) | v1.8.2 | BSD-3-Clause |
 | [github.com/remyoudompheng/bigfft](https://github.com/remyoudompheng/bigfft) | v0.0.0-20230129092748-24d4a6f8daec | BSD-3-Clause |
 | [github.com/rs/xid](https://github.com/rs/xid) | v1.6.0 | MIT |
 | [github.com/rs/zerolog](https://github.com/rs/zerolog) | v1.35.1 | MIT |
-| [github.com/tidwall/gjson](https://github.com/tidwall/gjson) | v1.20.0 | MIT |
-| [github.com/tidwall/match](https://github.com/tidwall/match) | v1.1.1 | MIT |
-| [github.com/tidwall/pretty](https://github.com/tidwall/pretty) | v1.3.0 | MIT |
-| [github.com/tidwall/sjson](https://github.com/tidwall/sjson) | v1.2.5 | MIT |
+| [github.com/tidwall/gjson](https://github.com/tidwall/gjson) | v1.21.3 | MIT |
+| [github.com/tidwall/match](https://github.com/tidwall/match) | v1.2.0 | MIT |
+| [github.com/tidwall/pretty](https://github.com/tidwall/pretty) | v1.3.1 | MIT |
+| [github.com/tidwall/sjson](https://github.com/tidwall/sjson) | v1.2.12 | MIT |
 | [github.com/vektah/gqlparser/v2](https://github.com/vektah/gqlparser) | v2.5.27 | MIT |
 | [github.com/vmihailenco/msgpack/v5](https://github.com/vmihailenco/msgpack) | v5.2.0 | BSD-2-Clause |
 | [github.com/vmihailenco/tagparser/v2](https://github.com/vmihailenco/tagparser) | v2.0.0 | BSD-2-Clause |
-| [github.com/yuin/goldmark](https://github.com/yuin/goldmark) | v1.8.7 | MIT |
+| [github.com/yuin/goldmark](https://github.com/yuin/goldmark) | v1.8.8 | MIT |
 | [go.mau.fi/libsignal](https://pkg.go.dev/go.mau.fi/libsignal) | v0.2.3 | GPL-3.0-only |
-| [go.mau.fi/mautrix-meta](https://pkg.go.dev/go.mau.fi/mautrix-meta) | v0.2611.0 | AGPL-3.0-or-later |
-| [go.mau.fi/util](https://pkg.go.dev/go.mau.fi/util) | v0.11.1 | MPL-2.0 |
-| [go.mau.fi/whatsmeow](https://pkg.go.dev/go.mau.fi/whatsmeow) | v0.0.0-20261116172437-19d61352436f | MPL-2.0 |
+| [go.mau.fi/mautrix-meta](https://pkg.go.dev/go.mau.fi/mautrix-meta) | v0.2612.0 | AGPL-3.0-or-later |
+| [go.mau.fi/util](https://pkg.go.dev/go.mau.fi/util) | v0.12.0 | MPL-2.0 |
+| [go.mau.fi/whatsmeow](https://pkg.go.dev/go.mau.fi/whatsmeow) | v0.0.0-20261216125811-64f1e9c15737 | MPL-2.0 |
 | [go.mau.fi/zeroconfig](https://pkg.go.dev/go.mau.fi/zeroconfig) | v0.2.0 | MPL-2.0 |
-| [golang.org/x/crypto](https://pkg.go.dev/golang.org/x/crypto) | v0.60.0 | BSD-3-Clause |
-| [golang.org/x/exp](https://pkg.go.dev/golang.org/x/exp) | v0.0.0-20261113113407-e3970619a1a4 | BSD-3-Clause |
+| [golang.org/x/crypto](https://pkg.go.dev/golang.org/x/crypto) | v0.62.0 | BSD-3-Clause |
+| [golang.org/x/exp](https://pkg.go.dev/golang.org/x/exp) | v0.0.0-20261214193729-c46b427933ef | BSD-3-Clause |
 | [golang.org/x/mobile](https://pkg.go.dev/golang.org/x/mobile) | v0.0.0-20261011034528-197770444867 | BSD-3-Clause |
-| [golang.org/x/mod](https://pkg.go.dev/golang.org/x/mod) | v0.43.0 | BSD-3-Clause |
-| [golang.org/x/net](https://pkg.go.dev/golang.org/x/net) | v0.64.0 | BSD-3-Clause |
+| [golang.org/x/mod](https://pkg.go.dev/golang.org/x/mod) | v0.44.0 | BSD-3-Clause |
+| [golang.org/x/net](https://pkg.go.dev/golang.org/x/net) | v0.65.0 | BSD-3-Clause |
 | [golang.org/x/sync](https://pkg.go.dev/golang.org/x/sync) | v0.25.0 | BSD-3-Clause |
-| [golang.org/x/sys](https://pkg.go.dev/golang.org/x/sys) | v0.50.0 | BSD-3-Clause |
-| [golang.org/x/text](https://pkg.go.dev/golang.org/x/text) | v0.44.0 | BSD-3-Clause |
-| [golang.org/x/tools](https://pkg.go.dev/golang.org/x/tools) | v0.52.1-0.20261106145633-d407941a339a | BSD-3-Clause |
+| [golang.org/x/sys](https://pkg.go.dev/golang.org/x/sys) | v0.51.0 | BSD-3-Clause |
+| [golang.org/x/text](https://pkg.go.dev/golang.org/x/text) | v0.45.0 | BSD-3-Clause |
+| [golang.org/x/tools](https://pkg.go.dev/golang.org/x/tools) | v0.54.0 | BSD-3-Clause |
 | [google.golang.org/protobuf](https://pkg.go.dev/google.golang.org/protobuf) | v1.36.12 | BSD-3-Clause |
 | [gopkg.in/natefinch/lumberjack.v2](https://pkg.go.dev/gopkg.in/natefinch/lumberjack.v2) | v2.2.1 | MIT |
 | [gopkg.in/yaml.v3](https://pkg.go.dev/gopkg.in/yaml.v3) | v3.0.1 | Apache-2.0 |
 | [lukechampine.com/adiantum](https://pkg.go.dev/lukechampine.com/adiantum) | v1.1.1 | MIT |
-| [maunium.net/go/mautrix](https://pkg.go.dev/maunium.net/go/mautrix) | v0.33.0 | MPL-2.0 |
+| [maunium.net/go/mautrix](https://pkg.go.dev/maunium.net/go/mautrix) | v0.34.0 | MPL-2.0 |
 | [modernc.org/libc](https://pkg.go.dev/modernc.org/libc) | v1.80.1 | BSD-3-Clause AND MIT |
 | [modernc.org/mathutil](https://pkg.go.dev/modernc.org/mathutil) | v1.7.1 | BSD-3-Clause |
 | [modernc.org/memory](https://pkg.go.dev/modernc.org/memory) | v1.12.1 | BSD-3-Clause |
