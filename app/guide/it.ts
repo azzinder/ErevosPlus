@@ -2454,8 +2454,9 @@ imposti.
   computer quantistico costruito in futuro, fino a ciò che Erevos invia dentro, cifrato a parte, in modo
   post-quantistico nelle chat e nei gruppi piccoli. Un file con una **PresharedKey** mescola anche quella chiave. Con
   un file di **Mullvad** {=Erevos} concorda da sé una chiave post-quantistica con il suo server, prima che passi
-  qualsiasi altra cosa; se il server non risponde entro pochi secondi, il tunnel funziona senza. Lo schermo dice
-  quale hai.
+  qualsiasi altra cosa; se il server non risponde entro pochi secondi, il tunnel funziona senza. La schermata della
+  VPN dice quale hai, con ogni fornitore, e la home dice una volta per ogni file quando la VPN si è connessa senza
+  chiave post-quantistica.
 - [+] **In Erevos+** sono post-quantistici solo le sue chat e i suoi gruppi piccoli. Telegram, Session, Messenger, Matrix, XMPP e Nostr cifrano a modo loro, in modo non post-quantistico; su Signal lo sono solo le chat con una persona.
 - **Su un computer** l’app accetta un proxy SOCKS5 o HTTPS, non ancora un file WireGuard, e lì nulla aggira mai un
   proxy che non risponde. **In un browser** Erevos non può impostare una VPN per sé: usa l’estensione per browser

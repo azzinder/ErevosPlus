@@ -16,16 +16,16 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, test } from 'node:test';
 
-import './secure-memory';
+import { store } from './secure-memory';
 import { directNow, linksNow, setDirect } from '../lib/direct';
 import { connectionConfig, relayToAnswer } from '../lib/call';
 import { setCore } from '../lib/core';
 import { callsAroundVpn, callsNone, callsOff, callsOffHere, callsOffLine, callsOffNote, callsVpnNote, callsVpnShut } from '../lib/modes';
 import { setNostr } from '../lib/nostr';
 import { setThroughTor, type CallRelay } from '../lib/relay';
-import { bytesSaid, callRelayThroughVpn, checkedSpare, checkedVpn, hostFine, NO_VPN, seenAddress, stunPlace, turnPlace, usable, vpnChoice, vpnForward, vpnSocks, wireOf } from '../lib/vpn';
-import { CONF_ERRORS, confName, isIp, readConf } from '../lib/vpn-conf';
-import { lentOnly, onVpnNow, setVpnCalls, setVpnNow, vpnHolds, vpnNow, vpnOn } from '../lib/vpn-now';
+import { applyVpn, bytesSaid, callRelayThroughVpn, checkedSpare, checkedVpn, hostFine, keepVpn, loadVpn, NO_VPN, plainTunnel, seenAddress, setVpn, stunPlace, turnPlace, usable, vpnAgain, vpnChoice, vpnForward, vpnPlainSeen, vpnSocks, wireOf } from '../lib/vpn';
+import { CONF_ERRORS, confName, confServer, isIp, readConf } from '../lib/vpn-conf';
+import { lentOnly, onVpnNow, setVpnCalls, setVpnNow, vpnHolds, vpnNow, vpnOn, vpnPlain } from '../lib/vpn-now';
 
 import { ROOT } from './words';
 
@@ -530,4 +530,103 @@ test('with no VPN added its switches show off and cannot be changed; «Never wit
     const guide = source('guide', `${lang}.ts`);
     assert.ok(guide.slice(guide.indexOf('{#vpn}'), guide.indexOf('{#tor}')).includes(words), lang);
   }
+});
+
+test('a tunnel with no post-quantum key connects, and home says so once for its file, with every provider', async () => {
+  const other = USUAL.replace(KEY_B, KEY_A);
+  const shared = USUAL.replace('[Peer]\n', `[Peer]\nPresharedKey = ${KEY_A}\n`);
+  const wire = (conf: string) => ({ ...NO_VPN, on: true, name: 'x', conf });
+  const up = { up: true, spare: false, quantum: false };
+  assert.equal(confServer(USUAL), KEY_B);
+  assert.equal(plainTunnel(wire(USUAL), up), true);
+  // Not while it is down, over the backup proxy, with a key agreed, or one in the file; nor for a proxy.
+  assert.equal(plainTunnel(wire(USUAL), { ...up, up: false }), false);
+  assert.equal(plainTunnel(wire(USUAL), { ...up, spare: true }), false);
+  assert.equal(plainTunnel(wire(USUAL), { ...up, quantum: true }), false);
+  assert.equal(plainTunnel(wire(shared), up), false);
+  assert.equal(plainTunnel({ ...NO_VPN, on: true, kind: 'socks5', host: 'p.example', port: 1080 }, up), false);
+
+  let status: Record<string, unknown> = { on: true, up: true };
+  const fake = { vpnStart: async () => undefined, vpnStop: async () => undefined, vpnStatus: async () => JSON.stringify(status), vpnAgain: async () => undefined, vpnSeen: async () => '' };
+  setCore(fake as unknown as Parameters<typeof setCore>[0]);
+  const looked = () => new Promise((done) => setTimeout(done, 20));
+  try {
+    await setVpn(wire(USUAL));
+    await looked();
+    assert.equal(vpnNow().state, 'up', 'it connects all the same');
+    assert.equal(vpnPlain(), true);
+    await vpnPlainSeen();
+    assert.equal(vpnPlain(), false);
+    // Started again, as after the app closed: the file was told of.
+    await applyVpn(await loadVpn());
+    await looked();
+    assert.equal(vpnPlain(), false);
+    // Another file, even over the same setting: said again. OK twice, or once it is off, does no harm.
+    await setVpn({ ...(await loadVpn()), conf: other });
+    await looked();
+    assert.equal(vpnPlain(), true);
+    await Promise.all([vpnPlainSeen(), vpnPlainSeen()]);
+    assert.equal((await loadVpn()).plainTold, KEY_A);
+    // The provider agreed a key, or the file has one: nothing to say.
+    status = { on: true, up: true, quantum: true };
+    await setVpn(wire(USUAL));
+    await looked();
+    assert.equal(vpnPlain(), false);
+    status = { on: true, up: true };
+    await setVpn(wire(shared));
+    await looked();
+    assert.equal(vpnPlain(), false);
+    // The core does not answer: nothing is claimed. Turned off: it goes, and an OK then keeps nothing on.
+    await setVpn(wire(USUAL));
+    await looked();
+    assert.equal(vpnPlain(), true);
+    fake.vpnStatus = async () => { throw new Error('gone'); };
+    await applyVpn(wire(USUAL));
+    await looked();
+    assert.equal(vpnPlain(), false);
+    await setVpn({ ...wire(USUAL), on: false });
+    await vpnPlainSeen();
+    assert.equal((await loadVpn()).on, false);
+
+    // OK once, on a chance failure; then the provider agrees a key, and later the tunnel is without one
+    // again, which who holds back packets can bring about: said again, and after a new start too.
+    fake.vpnStatus = async () => JSON.stringify(status);
+    await setVpn(wire(USUAL));
+    await looked();
+    await vpnPlainSeen();
+    const stale = await loadVpn();
+    assert.equal(stale.plainTold, KEY_B);
+    status = { on: true, up: true, quantum: true };
+    // The keystore does not take it the first time: tried again, and until then nothing is lost.
+    const set = store.set.bind(store);
+    store.set = () => { throw new Error('keystore'); };
+    await applyVpn(await loadVpn());
+    await looked();
+    store.set = set;
+    assert.equal((await loadVpn()).plainTold, KEY_B);
+    await applyVpn(await loadVpn());
+    await looked();
+    assert.equal((await loadVpn()).plainTold, '');
+    // The VPN screen keeps its older copy: it does not bring the OK back.
+    await keepVpn(stale);
+    assert.equal((await loadVpn()).plainTold, '');
+    status = { on: true, up: true };
+    await applyVpn(await loadVpn());
+    await looked();
+    assert.equal(vpnPlain(), true);
+    // An OK the keystore does not take holds while the app runs.
+    store.set = () => { throw new Error('keystore'); };
+    await vpnPlainSeen();
+    store.set = set;
+    vpnAgain();
+    await looked();
+    assert.equal(vpnPlain(), false);
+    assert.equal((await loadVpn()).plainTold, '');
+  } finally {
+    await applyVpn(NO_VPN);
+    setCore(null);
+  }
+  const banner = source('components', 'vpn-banner.tsx');
+  assert.match(banner, /now\.state === 'up' && plain\) return <PlainBanner/);
+  assert.match(source('app', 'index.tsx'), /<VpnBanner \/>/);
 });
