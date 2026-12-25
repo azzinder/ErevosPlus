@@ -9,6 +9,7 @@
 /// <reference types="node" />
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { test } from 'node:test';
 
 import { guideNamed } from '../lib/edition';
@@ -105,4 +106,11 @@ test('the guide says it too, in Erevos+ only, in every language (#228)', () => {
     assert.ok(!editionSource(source, 'erevos').includes('Telegram, Session, Messenger, Matrix, XMPP'), lang);
     assert.ok(!editionSource(source, 'lite').includes('Telegram, Session, Messenger, Matrix, XMPP'), lang);
   }
+});
+
+test("Erevos+'s own workflow signs its APK for Android 17 too, after Gradle, with the pair checked before the long build", () => {
+  const text = readFileSync(join(import.meta.dirname, '../../.github/workflows/erevosgram.yml'), 'utf8');
+  const steps = ['apk-sign-pair.sh --check', './gradlew assembleRelease', 'apk-sign-pair.sh app/android/app/build/outputs/apk/release/app-release.apk', '- name: Check the APK'].map((part) => text.indexOf(part));
+  assert.ok(steps[0] > 0);
+  assert.deepEqual(steps, [...steps].sort((a, b) => a - b));
 });
