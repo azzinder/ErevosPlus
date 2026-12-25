@@ -10,6 +10,8 @@ export const whatsNew: Record<string, string> = {
     "**Erevos+ unter Sailfish OS**: eine eigene App mit den Chats von Erevos, der Sammlung, Matrix, XMPP und Nostr, die sagt, wie viele Nachrichten kamen, während sie geschlossen ist. Telegram, Signal, Messenger und Session sind nicht darin.",
   "**On a computer, download this version by hand once**: 3.1.0 and 3.1.1 do not find a new version by themselves. From this one on, Erevos+ finds the next ones.":
     "**Auf einem Computer diese Version einmal von Hand laden**: 3.1.0 und 3.1.1 finden eine neue Version nicht von selbst. Ab dieser findet Erevos+ die nächsten.",
+  "**Signal calls start again** (Android): every call ended within a second, before the other phone rang.":
+    "**Signal-Anrufe gehen wieder** (Android): jeder Anruf endete nach weniger als einer Sekunde, bevor das andere Telefon klingelte.",
   "**Messenger's sign-in, made more careful**: its page waits until Facebook has asked all it asks. If Facebook still refuses, open facebook.com in a browser: it may be holding the account back.":
     "**Sorgfältigere Anmeldung bei Messenger**: ihre Seite wartet, bis Facebook alles gefragt hat, was es fragt. Lehnt Facebook weiter ab, öffne facebook.com in einem Browser: vielleicht hält es das Konto zurück.",
   "**The networks' settings, better kept**: on Android, what Erevos+ itself keeps about Telegram, Signal, Messenger and Session is encrypted in its Rust core.":

@@ -14,6 +14,7 @@
 
 use base64::engine::general_purpose::STANDARD as B64;
 use base64::Engine as _;
+use presage::libsignal_service::websocket::calling::TurnServer;
 use presage::proto::call_message::{self, Answer, Busy, Hangup, IceUpdate, Offer, Opaque};
 use presage::proto::CallMessage;
 use serde::Deserialize;
@@ -116,6 +117,21 @@ pub fn build(s: &Send) -> Result<CallMessage, String> {
     Ok(cm)
 }
 
+/// One of Signal's TURN servers as RingRTC takes it: the addresses by IP first, named by the hostname
+/// for TLS, then those by name on their own, with no hostname, as Signal's app does. WebRTC refuses
+/// the whole list, and the call ends at once, when one address by name comes with a hostname (#262).
+pub fn relays(t: &TurnServer) -> Vec<Value> {
+    let one = |urls: &[String], hostname: &str| json!({"urls": urls, "username": t.username, "password": t.password, "hostname": hostname});
+    let mut out = vec![];
+    if !t.urls_with_ips.is_empty() {
+        out.push(one(&t.urls_with_ips, t.hostname.as_deref().unwrap_or_default()));
+    }
+    if !t.urls.is_empty() {
+        out.push(one(&t.urls, ""));
+    }
+    out
+}
+
 /// Who a call message came from and where it stands, as the app needs it for RingRTC.
 pub struct From<'a> {
     pub uuid: &'a str,
@@ -205,6 +221,32 @@ mod tests {
         assert_eq!(ev["video"], true);
         assert_eq!(ev["opaque"], B64.encode([1, 2, 3]));
         assert_eq!(ev["person"], "-5");
+    }
+
+    fn turn(urls: &[&str], ips: &[&str], hostname: Option<&str>) -> TurnServer {
+        let all = |l: &[&str]| l.iter().map(|u| u.to_string()).collect();
+        TurnServer { username: "n".into(), password: "p".into(), ttl_seconds: 60, urls: all(urls), urls_with_ips: all(ips), hostname: hostname.map(Into::into) }
+    }
+
+    /// #262: what Signal's server gave on 12-25, which ended every call before it began.
+    #[test]
+    fn a_hostname_goes_only_with_addresses_by_ip() {
+        let ips = ["turn:[2a06:98c1:3200:0:0:0:0:1]", "turns:141.101.90.1:443?transport=tcp"];
+        let names = ["stun:stun.voip.signal.org", "turn:turn.cloudflare.com"];
+        let got = relays(&turn(&names, &ips, Some("turn.cloudflare.com")));
+        assert_eq!(got.len(), 2);
+        assert_eq!(got[0]["urls"], json!(ips));
+        assert_eq!(got[0]["hostname"], "turn.cloudflare.com");
+        assert_eq!(got[1]["urls"], json!(names));
+        assert_eq!(got[1]["hostname"], "");
+        for r in &got {
+            assert_eq!(r["username"], "n");
+            assert_eq!(r["password"], "p");
+        }
+        // Only one kind, or none: nothing empty goes on.
+        assert_eq!(relays(&turn(&names, &[], Some("h"))), vec![got[1].clone()]);
+        assert_eq!(relays(&turn(&[], &ips, None))[0]["hostname"], "");
+        assert!(relays(&turn(&[], &[], Some("h"))).is_empty());
     }
 
     #[test]
