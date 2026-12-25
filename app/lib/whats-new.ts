@@ -35,6 +35,7 @@ export const VERSIONS: WhatsNew[] = [
       mark("**Erevos+ 3.1.2**: everything Erevos 3.0.2 brought, listed below, with every network."),
       mark("**Erevos+ on Sailfish OS**: an app of its own with Erevos's chats, the Collection, Matrix, XMPP and Nostr, which says how many messages came while it is closed. Telegram, Signal, Messenger and Session are not in it."),
       mark("**On a computer, download this version by hand once**: 3.1.0 and 3.1.1 do not find a new version by themselves. From this one on, Erevos+ finds the next ones."),
+      mark("**Signal calls start again** (Android): every call ended within a second, before the other phone rang."),
       mark("**Messenger's sign-in, made more careful**: its page waits until Facebook has asked all it asks. If Facebook still refuses, open facebook.com in a browser: it may be holding the account back."),
     ],
     underTheHood: [

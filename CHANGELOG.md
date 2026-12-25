@@ -23,6 +23,9 @@ Erevos 3.0.2 with every network, and Erevos+ on Sailfish OS.
 - **Erevos+ on a computer finds new versions again**: on Linux, Windows and macOS, **Check for updates** in 3.1.0 and
   3.1.1 took the app for one built by hand and said nothing of a new version. Download this one by hand once, from the
   releases page; after it, Erevos+ finds the next ones by itself, the portable app too.
+- **Signal calls start again** (Android): every call ended within a second, before the other phone rang. Signal's
+  server now gives the addresses of its call servers by name beside those by number, and Erevos+ handed them on in a way
+  that Signal's calling library refuses. Not tried on a phone yet (#262).
 - **Messenger's sign-in, made more careful**: Facebook could refuse a new sign-in in Erevos+ a moment after it was
   made. Its engine is newer, its sign-in page now waits until Facebook has asked all it asks, and both tell Facebook of
   the same browser. Not tried against Facebook yet: it may be the account that Facebook holds back, and then only
@@ -30,6 +33,8 @@ Erevos 3.0.2 with every network, and Erevos+ on Sailfish OS.
 
 ### Under the hood
 
+- The log for testing says why a Signal call ended, and which step of it failed. A call that could not go on is closed,
+  not left ringing at this end alone.
 - On Linux, a keystore kept as it is with `--plain-secrets` is sealed with the keyring at the first start that finds
   one (Erevos 3.0.2), and so are the keys of Signal, Messenger and Session, which lie in files of their own: each stays
   the same key.

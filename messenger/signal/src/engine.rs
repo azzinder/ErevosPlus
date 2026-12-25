@@ -1097,15 +1097,7 @@ impl Inner {
     async fn call_relays(self: &Rc<Self>) -> Result<Value, String> {
         let m = self.manager()?;
         let list = m.calling_relays().await.map_err(err)?;
-        Ok(json!(list
-            .into_iter()
-            .map(|t| {
-                // The addresses by IP first, named by the hostname for TLS, as Signal's app does.
-                let mut urls = t.urls_with_ips.clone();
-                urls.extend(t.urls.iter().cloned());
-                json!({"urls": urls, "username": t.username, "password": t.password, "hostname": t.hostname.unwrap_or_default()})
-            })
-            .collect::<Vec<_>>()))
+        Ok(json!(list.iter().flat_map(crate::calls::relays).collect::<Vec<_>>()))
     }
 
     fn emit_poll(&self, poll_id: &str) {

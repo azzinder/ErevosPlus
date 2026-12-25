@@ -152,6 +152,11 @@ public final class Engine implements CallManager.Observer {
   }
 
   private void state(String why) {
+    state(why, null);
+  }
+
+  /** `reason`: RingRTC's own word for why the call ended, for the log for testing. */
+  private void state(String why, String reason) {
     try {
       JSONObject s = new JSONObject();
       s.put("stage", stage);
@@ -163,6 +168,7 @@ public final class Engine implements CallManager.Observer {
       s.put("muted", muted);
       s.put("remoteVideo", remoteVideo);
       s.put("why", why == null ? "" : why);
+      s.put("reason", reason == null ? "" : reason);
       events.accept("state", s.toString());
     } catch (Exception e) {
       android.util.Log.w(TAG, "state: " + e.getMessage());
@@ -441,7 +447,7 @@ public final class Engine implements CallManager.Observer {
         why = reason.name().toLowerCase();
         break;
     }
-    state(why);
+    state(why, reason.name());
     camera.stop();
     callId = null;
   }

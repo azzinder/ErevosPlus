@@ -35,6 +35,8 @@ export type SignalCall = {
   speaker: boolean;
   /** Why it ended: 'hung up', 'declined', 'busy', 'no answer', 'missed', 'disconnected', or RingRTC's word. */
   why: string;
+  /** RingRTC's own word for why it ended ('SIGNALING_FAILURE'), for the log for testing; '' before, or not said. */
+  reason: string;
 };
 
 type Raw = Record<string, unknown>;
@@ -78,7 +80,15 @@ export function readSignalCall(event: unknown, before: SignalCall | null, now: n
     // A video call starts on the loudspeaker, a voice call on the earpiece; the owner's choice stays.
     speaker: prev ? prev.speaker : video,
     why: stage === 'ended' ? str(e.why) || 'hung up' : '',
+    reason: stage === 'ended' ? str(e.reason) : '',
   };
+}
+
+/** A signalCallTrouble event read into what failed and how, for the log for testing; null when it is not one. */
+export function readSignalTrouble(event: unknown): string | null {
+  const e = (event ?? {}) as Raw;
+  if (e.type !== 'signalCallTrouble') return null;
+  return `call ${str(e.step) || 'step'} failed: ${str(e.error)}`;
 }
 
 /** Whether the sound of the call should be set up: it talks (or reconnects). */

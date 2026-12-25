@@ -123,7 +123,19 @@ internal object SignalCalls {
   private fun later(name: String, vararg args: Any) {
     thread.execute {
       val e = engine ?: return@execute
-      runCatching { invoke(e, name, *args) }.onFailure { Log.w(TAG, "$name: ${it.message}") }
+      runCatching { invoke(e, name, *args) }.onFailure {
+        trouble(name, it)
+        // A call that could not go on would ring for ever at this end alone: it ends.
+        if (name == "proceed") runCatching { invoke(e, "drop", args[0]) }.onFailure { x -> trouble("drop", x) }
+      }
+    }
+  }
+
+  /** A step of a call that failed: to the app, for its log for testing (lib/messenger-store.ts). */
+  private fun trouble(step: String, error: Throwable) {
+    Log.w(TAG, "$step: ${error.message}")
+    runCatching {
+      onEvent?.invoke(JSONObject().put("type", "signalCallTrouble").put("network", "signal").put("step", step).put("error", error.message ?: error.javaClass.simpleName))
     }
   }
 
@@ -163,7 +175,7 @@ internal object SignalCalls {
           self(context, peer.optString("me"), peer.optInt("myDevice", 1))
         }
         call(context, "receive", event.toString())
-      }.onFailure { Log.w(TAG, "receive: ${it.message}") }
+      }.onFailure { trouble("receive", it) }
     }
   }
 
@@ -195,7 +207,7 @@ internal object SignalCalls {
       // A call message to send: through the Signal engine, then RingRTC is told it went.
       "send" -> network.execute {
         val m = runCatching { JSONObject(data) }.getOrNull() ?: return@execute
-        val sent = runCatching { ok(Signal.call("callSend", m)) }.onFailure { Log.w(TAG, "send ${m.optString("kind")}: ${it.message}") }.isSuccess
+        val sent = runCatching { ok(Signal.call("callSend", m)) }.onFailure { trouble("send ${m.optString("kind")}", it) }.isSuccess
         val id = m.optString("callId")
         // Opaque messages (group calls) have no call id to answer to.
         if (id.isNotEmpty()) later("sent", id, sent)
@@ -205,7 +217,11 @@ internal object SignalCalls {
       "start" -> network.execute {
         val s = runCatching { JSONObject(data) }.getOrNull() ?: return@execute
         val id = s.optString("callId")
-        val relays = runCatching { Signal.call("callRelays").optJSONArray("ok")?.toString() }.getOrNull() ?: "[]"
+        val relays = runCatching {
+          val r = Signal.call("callRelays")
+          r.optString("error").takeIf { it.isNotEmpty() }?.let { throw IllegalStateException(it) }
+          r.optJSONArray("ok")?.toString()
+        }.onFailure { trouble("relays", it) }.getOrNull() ?: "[]"
         if (!relaysByApp) {
           later("proceed", id, relays, true)
           return@execute
