@@ -40,6 +40,8 @@ export const whatsNew: Record<string, string> = {
     "**Postkvantno na više mjesta**: ono što ide na server kontakta preko drugog i Torova veza s njegovim prvim relejem, tamo gdje on to može.",
   "**What the Collection's camera takes while Erevos is locked** is encrypted post-quantum on the phone too.":
     "**Ono što kamera Zbirke snimi dok je Erevos zaključan** također se postkvantno šifrira na telefonu.",
+  "**Every release is signed post-quantum too**: from now on an update is taken only with both signatures, the usual one and a post-quantum one. On Android 17, Android itself checks a post-quantum one too, and still takes the old one alone for now.":
+    "**Svaka verzija ima i postkvantni potpis**: od sada se ažuriranje prihvata samo s oba potpisa, uobičajenim i postkvantnim. Na Androidu 17 postkvantni potpis provjerava i sam Android, a zasad i dalje prima i stari sam.",
   "**On Sailfish OS**, with Erevos closed, a server that says nothing is let go of and tried again, and many messages sound at most once in 10 seconds.":
     "**Na Sailfish OS-u**, sa zatvorenim Erevosom, server koji ništa ne govori se pušta i pokušava ponovo, a mnogo poruka zvoni najviše jednom u 10 sekundi.",
   "**Erevos+ 3.1.1**: everything Erevos 3.0.1 brought, listed below, with every network. Word of messages after Android closes the app is for Erevos+'s own chats, not for those of the other networks.":
