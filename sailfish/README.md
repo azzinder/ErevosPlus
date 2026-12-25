@@ -145,6 +145,8 @@ sleep, battery, the profile's ringtone and a tap on the lock screen can only be 
 Erevos+ was tried in Firefox 91 too, served by its own shell with its own helper beside it, against played Nostr,
 Matrix and XMPP servers and `erevos-relay` over TLS: with **While Erevos is closed** on, each message that came while it
 was out of sight was counted in the notice, none with it off, and XMPP let go of its connection after 20 seconds.
+On a phone with Sailfish OS 5 its package installed, a space was made, messages went both ways, and a notice came for one
+sent while it was closed.
 The same Wi-Fi: `lan-check/run.sh` builds the shell's server with Qt 5 on a computer (no Sailfish
 libraries) and, through `/__lan` as the page asks, links it with `desktop/lan.js` over real UDP
 broadcasts and TCP, both ways, UTF-8 too. The SDK build (Qt 5.6) and a phone's Wi-Fi and firewall

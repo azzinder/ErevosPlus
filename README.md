@@ -409,7 +409,7 @@ Of 215 features: Erevos Lite 161, Erevos 198, Erevos+ 215.
 | Linux and Windows <sub>Erevos+: no Telegram, Signal, Session calls</sub> |  | ✓ | ✓ |
 | A portable app on a USB stick for Windows and Linux together <sub>Locked with your own passphrase, updates itself from the stick</sub> |  | ✓ | ✓ |
 | macOS <sub>Erevos+: no Telegram, Signal, Session calls</sub> |  | ✓ | ✓ |
-| Sailfish OS <sub>Not tried on a phone yet. Erevos+: from the release after 3.1.1, with Matrix, XMPP and Nostr; no Telegram, Signal, Messenger or Session there, and no Matrix calls</sub> |  | ✓ | ✓ |
+| Sailfish OS <sub>Erevos+: from the release after 3.1.1, with Matrix, XMPP and Nostr; no Telegram, Signal, Messenger or Session there, and no Matrix calls</sub> |  | ✓ | ✓ |
 | iPhone and any browser (web app) <sub>HTTPS with a post-quantum key exchange from LPHL's server, with today's browsers; Check notifications on an iPhone</sub> |  | ✓ | ✓ |
 | Linked devices, up to 4 <sub>With a password lock, linking asks for the space's password; for Lite, the computer runs Erevos</sub> | ✓ | ✓ | ✓ |
 | Updates inside the app, signed only <sub>A spare release key, kept offline, in case the first is ever lost</sub> | ✓ | ✓ | ✓ |

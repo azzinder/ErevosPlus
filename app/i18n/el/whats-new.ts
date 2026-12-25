@@ -6,8 +6,8 @@
 export const whatsNew: Record<string, string> = {
   "**Erevos+ 3.1.2**: everything Erevos 3.0.2 brought, listed below, with every network.":
     "**Erevos+ 3.1.2**: όλα όσα έφερε το Erevos 3.0.2, παρακάτω, με όλα τα δίκτυα.",
-  "**Erevos+ on Sailfish OS**: an app of its own with Erevos's chats, the Collection, Matrix, XMPP and Nostr, which says how many messages came while it is closed. Telegram, Signal, Messenger and Session are not in it. Not tried on a phone yet.":
-    "**Το Erevos+ σε Sailfish OS**: ξεχωριστή εφαρμογή με τις συνομιλίες του Erevos, τη Συλλογή, το Matrix, το XMPP και το Nostr, που λέει πόσα μηνύματα ήρθαν όσο είναι κλειστή. Telegram, Signal, Messenger και Session δεν υπάρχουν σε αυτήν. Δεν έχει δοκιμαστεί ακόμη σε κινητό.",
+  "**Erevos+ on Sailfish OS**: an app of its own with Erevos's chats, the Collection, Matrix, XMPP and Nostr, which says how many messages came while it is closed. Telegram, Signal, Messenger and Session are not in it.":
+    "**Το Erevos+ σε Sailfish OS**: ξεχωριστή εφαρμογή με τις συνομιλίες του Erevos, τη Συλλογή, το Matrix, το XMPP και το Nostr, που λέει πόσα μηνύματα ήρθαν όσο είναι κλειστή. Telegram, Signal, Messenger και Session δεν υπάρχουν σε αυτήν.",
   "**On a computer, download this version by hand once**: 3.1.0 and 3.1.1 do not find a new version by themselves. From this one on, Erevos+ finds the next ones.":
     "**Σε υπολογιστή, κατέβασε αυτή την έκδοση με το χέρι μία φορά**: οι 3.1.0 και 3.1.1 δεν βρίσκουν μόνες τους τη νέα έκδοση. Από αυτή και μετά, το Erevos+ βρίσκει τις επόμενες.",
   "**Messenger's sign-in, made more careful**: its page waits until Facebook has asked all it asks. If Facebook still refuses, open facebook.com in a browser: it may be holding the account back.":

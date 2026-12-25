@@ -19,7 +19,7 @@ Erevos 3.0.2 with every network, and Erevos+ on Sailfish OS.
   Collection, Matrix, XMPP and Nostr. While it is closed, or behind another app, a notice says how many messages came,
   on Matrix, XMPP and Nostr too, never from whom or what: under **While Erevos is closed** on the screen of each, off for
   Matrix and XMPP until you choose it, as their server then tells yours, and on for Nostr. Telegram, Signal, Messenger
-  and Session are not there, nor Matrix calls. Not tried on a phone yet.
+  and Session are not there, nor Matrix calls.
 - **Erevos+ on a computer finds new versions again**: on Linux, Windows and macOS, **Check for updates** in 3.1.0 and
   3.1.1 took the app for one built by hand and said nothing of a new version. Download this one by hand once, from the
   releases page; after it, Erevos+ finds the next ones by itself, the portable app too.

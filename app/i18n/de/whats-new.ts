@@ -6,8 +6,8 @@
 export const whatsNew: Record<string, string> = {
   "**Erevos+ 3.1.2**: everything Erevos 3.0.2 brought, listed below, with every network.":
     "**Erevos+ 3.1.2**: alles, was Erevos 3.0.2 brachte, unten aufgeführt, mit jedem Netz.",
-  "**Erevos+ on Sailfish OS**: an app of its own with Erevos's chats, the Collection, Matrix, XMPP and Nostr, which says how many messages came while it is closed. Telegram, Signal, Messenger and Session are not in it. Not tried on a phone yet.":
-    "**Erevos+ unter Sailfish OS**: eine eigene App mit den Chats von Erevos, der Sammlung, Matrix, XMPP und Nostr, die sagt, wie viele Nachrichten kamen, während sie geschlossen ist. Telegram, Signal, Messenger und Session sind nicht darin. Noch auf keinem Telefon ausprobiert.",
+  "**Erevos+ on Sailfish OS**: an app of its own with Erevos's chats, the Collection, Matrix, XMPP and Nostr, which says how many messages came while it is closed. Telegram, Signal, Messenger and Session are not in it.":
+    "**Erevos+ unter Sailfish OS**: eine eigene App mit den Chats von Erevos, der Sammlung, Matrix, XMPP und Nostr, die sagt, wie viele Nachrichten kamen, während sie geschlossen ist. Telegram, Signal, Messenger und Session sind nicht darin.",
   "**On a computer, download this version by hand once**: 3.1.0 and 3.1.1 do not find a new version by themselves. From this one on, Erevos+ finds the next ones.":
     "**Auf einem Computer diese Version einmal von Hand laden**: 3.1.0 und 3.1.1 finden eine neue Version nicht von selbst. Ab dieser findet Erevos+ die nächsten.",
   "**Messenger's sign-in, made more careful**: its page waits until Facebook has asked all it asks. If Facebook still refuses, open facebook.com in a browser: it may be holding the account back.":
