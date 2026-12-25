@@ -4,6 +4,44 @@
 
 // The Serbo-Croatian of What's new, what each version changed (lib/whats-new.ts, app/whats-new.tsx) (i18n/sh/index.ts).
 export const whatsNew: Record<string, string> = {
+  "**Erevos+ 3.1.2**: everything Erevos 3.0.2 brought, listed below, with every network.":
+    "**Erevos+ 3.1.2**: sve što je donio Erevos 3.0.2, navedeno ispod, sa svim mrežama.",
+  "**Erevos+ on Sailfish OS**: an app of its own with Erevos's chats, the Collection, Matrix, XMPP and Nostr, which says how many messages came while it is closed. Telegram, Signal, Messenger and Session are not in it. Not tried on a phone yet.":
+    "**Erevos+ na Sailfish OS-u**: zasebna aplikacija s razgovorima Erevosa, Zbirkom, Matrixom, XMPP-om i Nostrom, koja kaže koliko je poruka stiglo dok je zatvorena. Telegrama, Signala, Messengera i Sessiona nema u njoj. Još nije isprobana na telefonu.",
+  "**On a computer, download this version by hand once**: 3.1.0 and 3.1.1 do not find a new version by themselves. From this one on, Erevos+ finds the next ones.":
+    "**Na računaru ovu verziju jednom preuzmi ručno**: 3.1.0 i 3.1.1 ne nalaze same novu verziju. Od ove nadalje Erevos+ nalazi sljedeće.",
+  "**Messenger's sign-in, made more careful**: its page waits until Facebook has asked all it asks. If Facebook still refuses, open facebook.com in a browser: it may be holding the account back.":
+    "**Pažljivija prijava na Messenger**: njena stranica čeka dok Facebook ne pita sve što pita. Ako Facebook i dalje odbija, otvori facebook.com u pregledniku: možda zadržava račun.",
+  "**The networks' settings, better kept**: on Android, what Erevos+ itself keeps about Telegram, Signal, Messenger and Session is encrypted in its Rust core.":
+    "**Postavke mreža bolje čuvane**: na Androidu se ono što sam Erevos+ čuva o Telegramu, Signalu, Messengeru i Sessionu šifrira u njegovoj jezgri u Rustu.",
+  "**A newer OpenSSL for Telegram on Android**, one that still gets security fixes, and the credits name what every network is built from.":
+    "**Noviji OpenSSL za Telegram na Androidu**, koji još dobija sigurnosne ispravke, a zasluge navode od čega je napravljena svaka mreža.",
+  "**Erevos Lite 3.2.2**: with what Erevos 3.0.2 brought to its chats: calls that no longer close it, a pattern on the lock screen, post-quantum groups of up to 30, a post-quantum VPN with Mullvad, and why a message waits.":
+    "**Erevos Lite 3.2.2**: sa onim što je Erevos 3.0.2 donio njegovim razgovorima: pozivi koji ga više ne zatvaraju, uzorak na ekranu za zaključavanje, postkvantne grupe do 30 članova, postkvantni VPN s Mullvadom, i zašto poruka čeka.",
+  "**Calls no longer close Erevos** (Android): on nearly every phone, a call between two up-to-date Erevos ended the app as it connected. A call with someone who has not updated yet works too, end-to-end encrypted but not post-quantum.":
+    "**Pozivi više ne zatvaraju Erevos** (Android): na skoro svakom telefonu poziv između dva ažurna Erevosa zatvarao je aplikaciju čim se povezao. Radi i poziv s onim ko još nije ažurirao, šifriran s kraja na kraj, ali ne postkvantno.",
+  "**A pattern on the lock screen**: beside the password there are now 16 dots. A pattern you set opens your chats, and another one opens only the hidden chats, with the rest still locked. No line shows as you draw. It works once Erevos was opened with the password or the fingerprint since it started.":
+    "**Uzorak na ekranu za zaključavanje**: pored lozinke sada ima 16 tačaka. Uzorak koji postaviš otvara tvoje razgovore, a drugi otvara samo skrivene razgovore, dok ostatak ostaje zaključan. Dok crtaš, ne vidi se nikakva linija. Radi nakon što je Erevos od pokretanja jednom otvoren lozinkom ili otiskom prsta.",
+  "**A sign for hidden chats, if you want it**: the lock screen can show that a message waits there, by the light behind the logo or by a dot. Both start off.":
+    "**Znak za skrivene razgovore, ako ga želiš**: ekran za zaključavanje može pokazati da tamo čeka poruka, svjetlom iza logotipa ili tačkom. Oboje je na početku isključeno.",
+  "**Post-quantum groups of up to 30 members**: private ones once everyone in them has updated, and public ones made from now on. A group about to pass 30 asks first: stay at 30, or grow up to 100 without it.":
+    "**Postkvantne grupe do 30 članova**: privatne čim svi u njima ažuriraju, i javne koje se od sada naprave. Grupa koja bi prešla 30 prvo pita: ostati na 30, ili rasti do 100 bez te zaštite.",
+  "**A post-quantum VPN with Mullvad** (Android): Erevos agrees the extra key by itself. With any provider, home tells you when the VPN has none.":
+    "**Postkvantni VPN s Mullvadom** (Android): Erevos sam dogovara dodatni ključ. S bilo kojim pružaocem, početni ekran ti kaže kad VPN nema takav ključ.",
+  "**What waits says why**, and goes right after the next message to the same contact. A photo cut on its way can wait too, and goes by itself later.":
+    "**Ono što čeka kaže zašto**, i odlazi odmah nakon sljedeće poruke istom kontaktu. Može čekati i fotografija prekinuta na putu, i kasnije odlazi sama.",
+  "**Linked devices**: last seen counts what you write on them, and a computer says when a part of the history did not come.":
+    "**Povezani uređaji**: «Zadnji put viđen» računa i ono što pišeš na njima, a računar kaže kad dio historije nije stigao.",
+  "**No dictionary from Google on Linux and Windows**: the spell checker is off there, so the red lines under words are gone.":
+    "**Nikakav rječnik od Googlea na Linuxu i Windowsu**: provjera pravopisa je tamo isključena, pa crvenih linija ispod riječi više nema.",
+  "**The keys of your spaces stay in the core** (Android): while a space is open, its key is kept and used only in Erevos's Rust core. With no password, or with a fingerprint, it still passes through the app for a moment as the space opens.":
+    "**Ključevi tvojih prostora ostaju u jezgru** (Android): dok je prostor otvoren, njegov ključ se čuva i koristi samo u Erevosovom Rust jezgru. Bez lozinke, ili s otiskom prsta, još uvijek na trenutak prolazi kroz aplikaciju dok se prostor otvara.",
+  "**Post-quantum in more places**: what goes to a contact's server through another, and Tor's connection to its first relay where that relay can.":
+    "**Postkvantno na više mjesta**: ono što ide na server kontakta preko drugog i Torova veza s njegovim prvim relejem, tamo gdje on to može.",
+  "**What the Collection's camera takes while Erevos is locked** is encrypted post-quantum on the phone too.":
+    "**Ono što kamera Zbirke snimi dok je Erevos zaključan** također se postkvantno šifrira na telefonu.",
+  "**On Sailfish OS**, with Erevos closed, a server that says nothing is let go of and tried again, and many messages sound at most once in 10 seconds.":
+    "**Na Sailfish OS-u**, sa zatvorenim Erevosom, server koji ništa ne govori se pušta i pokušava ponovo, a mnogo poruka zvoni najviše jednom u 10 sekundi.",
   "**Erevos+ 3.1.1**: everything Erevos 3.0.1 brought, listed below, with every network. Word of messages after Android closes the app is for Erevos+'s own chats, not for those of the other networks.":
     "**Erevos+ 3.1.1**: sve što je donio Erevos 3.0.1, navedeno ispod, sa svim mrežama. Obavijest o porukama nakon što Android zatvori aplikaciju vrijedi za vlastite razgovore Erevosa+, ne za razgovore drugih mreža.",
   "**Signal and Session messages that disappear** are deleted on this device too once their time is up, and a deleted message takes its pictures and files with it.":

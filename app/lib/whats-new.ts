@@ -30,6 +30,45 @@ export const NEXT: Changes = {
 
 export const VERSIONS: WhatsNew[] = [
   {
+    version: '3.1.2',
+    forYou: [
+      mark("**Erevos+ 3.1.2**: everything Erevos 3.0.2 brought, listed below, with every network."),
+      mark("**Erevos+ on Sailfish OS**: an app of its own with Erevos's chats, the Collection, Matrix, XMPP and Nostr, which says how many messages came while it is closed. Telegram, Signal, Messenger and Session are not in it. Not tried on a phone yet."),
+      mark("**On a computer, download this version by hand once**: 3.1.0 and 3.1.1 do not find a new version by themselves. From this one on, Erevos+ finds the next ones."),
+      mark("**Messenger's sign-in, made more careful**: its page waits until Facebook has asked all it asks. If Facebook still refuses, open facebook.com in a browser: it may be holding the account back."),
+    ],
+    underTheHood: [
+      mark("**The networks' settings, better kept**: on Android, what Erevos+ itself keeps about Telegram, Signal, Messenger and Session is encrypted in its Rust core."),
+      mark("**A newer OpenSSL for Telegram on Android**, one that still gets security fixes, and the credits name what every network is built from."),
+    ],
+  },
+  {
+    version: '3.2.2',
+    forYou: [
+      mark("**Erevos Lite 3.2.2**: with what Erevos 3.0.2 brought to its chats: calls that no longer close it, a pattern on the lock screen, post-quantum groups of up to 30, a post-quantum VPN with Mullvad, and why a message waits."),
+    ],
+    underTheHood: [],
+  },
+  {
+    version: '3.0.2',
+    forYou: [
+      mark("**Calls no longer close Erevos** (Android): on nearly every phone, a call between two up-to-date Erevos ended the app as it connected. A call with someone who has not updated yet works too, end-to-end encrypted but not post-quantum."),
+      mark("**A pattern on the lock screen**: beside the password there are now 16 dots. A pattern you set opens your chats, and another one opens only the hidden chats, with the rest still locked. No line shows as you draw. It works once Erevos was opened with the password or the fingerprint since it started."),
+      mark("**A sign for hidden chats, if you want it**: the lock screen can show that a message waits there, by the light behind the logo or by a dot. Both start off."),
+      mark("**Post-quantum groups of up to 30 members**: private ones once everyone in them has updated, and public ones made from now on. A group about to pass 30 asks first: stay at 30, or grow up to 100 without it."),
+      mark("**A post-quantum VPN with Mullvad** (Android): Erevos agrees the extra key by itself. With any provider, home tells you when the VPN has none."),
+      mark("**What waits says why**, and goes right after the next message to the same contact. A photo cut on its way can wait too, and goes by itself later."),
+      mark("**Linked devices**: last seen counts what you write on them, and a computer says when a part of the history did not come."),
+      mark("**No dictionary from Google on Linux and Windows**: the spell checker is off there, so the red lines under words are gone."),
+    ],
+    underTheHood: [
+      mark("**The keys of your spaces stay in the core** (Android): while a space is open, its key is kept and used only in Erevos's Rust core. With no password, or with a fingerprint, it still passes through the app for a moment as the space opens."),
+      mark("**Post-quantum in more places**: what goes to a contact's server through another, and Tor's connection to its first relay where that relay can."),
+      mark("**What the Collection's camera takes while Erevos is locked** is encrypted post-quantum on the phone too."),
+      mark("**On Sailfish OS**, with Erevos closed, a server that says nothing is let go of and tried again, and many messages sound at most once in 10 seconds."),
+    ],
+  },
+  {
     version: '3.1.1',
     forYou: [
       mark("**Erevos+ 3.1.1**: everything Erevos 3.0.1 brought, listed below, with every network. Word of messages after Android closes the app is for Erevos+'s own chats, not for those of the other networks."),

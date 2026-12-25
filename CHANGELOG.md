@@ -8,7 +8,78 @@ Until then releases were numbered `0.1.<run of the release workflow>`, so some n
 and 0.1.15 never came out.
 4.0.0-rc.6 is the first release with a macOS build. After 4.0.0-rc.10 comes 6.0.0-rc.1, and after 7.0.2 comes 7.2.0-beta.1 (7.1 and 7.3 are Erevos+). After 7.2.0-rc.2 comes 3.0.0-beta.1: since then the second number says the edition (3.0.x Erevos, 3.1.x Erevos+, 3.2.x Erevos Lite), and What's new in the app starts again there. **Not audited.**
 
-## Unreleased
+## 3.1.2 (2026-12-25)
+
+Erevos 3.0.2 with every network, and Erevos+ on Sailfish OS.
+
+### For you
+
+- Everything Erevos 3.0.2 brought (below), in Erevos+.
+- **Erevos+ is on Sailfish OS**: an app of its own there, beside Erevos, with Erevos's own chats and calls, the
+  Collection, Matrix, XMPP and Nostr. While it is closed, or behind another app, a notice says how many messages came,
+  on Matrix, XMPP and Nostr too, never from whom or what: under **While Erevos is closed** on the screen of each, off for
+  Matrix and XMPP until you choose it, as their server then tells yours, and on for Nostr. Telegram, Signal, Messenger
+  and Session are not there, nor Matrix calls. Not tried on a phone yet.
+- **Erevos+ on a computer finds new versions again**: on Linux, Windows and macOS, **Check for updates** in 3.1.0 and
+  3.1.1 took the app for one built by hand and said nothing of a new version. Download this one by hand once, from the
+  releases page; after it, Erevos+ finds the next ones by itself, the portable app too.
+- **Messenger's sign-in, made more careful**: Facebook could refuse a new sign-in in Erevos+ a moment after it was
+  made. Its engine is newer, its sign-in page now waits until Facebook has asked all it asks, and both tell Facebook of
+  the same browser. Not tried against Facebook yet: it may be the account that Facebook holds back, and then only
+  facebook.com in a browser can say so (#266).
+
+### Under the hood
+
+- On Linux, a keystore kept as it is with `--plain-secrets` is sealed with the keyring at the first start that finds
+  one (Erevos 3.0.2), and so are the keys of Signal, Messenger and Session, which lie in files of their own: each stays
+  the same key.
+- What Erevos+ itself keeps about its networks on Android is encrypted in the Rust core too: what is set for Telegram,
+  with the keys and the opened messages of its ErevosGram encryption; each chat's notifications, and Tor, for Signal,
+  Messenger and Session; and what is kept of them for backups. All else of Telegram, Signal, Messenger and Session, their
+  chats and messages, lies in their engines' own databases and files, which this does not change. The key of Telegram's
+  database is made in the core from the space's and handed to TDLib: the same key as before, so nobody is signed out.
+- **No dictionary from Google in the sign-in windows either**: Messenger's sign-in and Signal's captcha open in a window
+  whose session is its own, and which asked Google for one too. On Linux and Windows no misspelt word is underlined in
+  red any more.
+- On Android, the small watcher is given the queues of Matrix and XMPP as soon as their notices are turned on or off
+  while the space is open, not at the next change of its own chats.
+- On Android, what a move from another edition brought for the networks and could not put in place as it was taken
+  goes in place as the app starts, and what a move cut short had left is deleted then, not only at the next move.
+- **The credits name what the networks are built from**: CREDITS.md and the licences every copy carries left out the
+  engines of Messenger, Signal, Session and Telegram (mautrix-meta, presage, libsignal, libsession-util, TDLib) and
+  what is inside them. They are there now, each with its version, its licence and its makers' own text, and a new or
+  changed one that is not there fails the checks.
+- **Telegram on Android has a newer OpenSSL**: TDLib is built there with OpenSSL 3.5, the long-term line, as on a Mac.
+  The one before, 1.1.1w, gets no public security fixes since September 2023.
+- Messenger: mautrix-meta v0.2612.0. On Android the sign-in page wears the engine's desktop Chrome in its client hints
+  too, as Messenger's case does (`DesktopChrome.kt`), where it said Android WebView. Cookies are not taken from a page
+  of Facebook that still asks something, on phones and computers; a sign-in without all its cookies never replaces the
+  one kept, and renewed cookies are kept as soon as they come. The log for testing says how Facebook refused, by a word
+  from a fixed list, and a server's answer that cannot be read no longer counts as a refusal (#266).
+- The build of the Android app makes Messenger's engine with the Go that `messenger/go.mod` names, not with the older one
+  that builds lyrebird, and GitHub builds that engine for Android at every push that touches it (#266).
+
+## 3.2.2 (2026-12-25)
+
+Erevos 3.0.2 for Erevos's own chats and calls, with what is below.
+
+### For you
+
+- **Calls no longer close Erevos Lite** as they connect, on nearly every phone.
+- **A pattern on the lock screen** beside the password, for your chats or only for the hidden ones, and a sign there
+  that a message waits in hidden chats, off until you turn it on.
+- **Post-quantum groups of up to 30 members**, new public ones too, and a post-quantum VPN with Mullvad.
+- **What waits says why**, and goes right after the next message to the same contact.
+
+### Under the hood
+
+- On Android, while a space is open, its key is kept and used only in Erevos's Rust core.
+- What goes to a contact's server through another is post-quantum too, and so is Tor's connection to its first relay
+  where that relay can.
+
+## 3.0.2 (2026-12-25)
+
+Calls that no longer close Erevos on Android, a pattern on the lock screen, and post-quantum encryption in more places.
 
 ### For you
 
@@ -33,14 +104,6 @@ and 0.1.15 never came out.
 - **What waits goes with the next one**: once a message to a contact goes, those waiting for the same contact go right
   after it. Until now they could stay Waiting for up to half an hour more, though the server answered again (#263).
 - **Where a message is shows whole in Thread view**: its last word was at times missing (#263).
-- **Erevos+ is on Sailfish OS**: an app of its own there, beside Erevos, with Erevos's own chats and calls, the
-  Collection, Matrix, XMPP and Nostr. While it is closed, or behind another app, a notice says how many messages came,
-  on Matrix, XMPP and Nostr too, never from whom or what: under **While Erevos is closed** on the screen of each, off for
-  Matrix and XMPP until you choose it, as their server then tells yours, and on for Nostr. Telegram, Signal, Messenger
-  and Session are not there, nor Matrix calls. Not tried on a phone yet.
-- **Erevos+ on a computer finds new versions again**: on Linux, Windows and macOS, **Check for updates** in 3.1.0 and
-  3.1.1 took the app for one built by hand and said nothing of a new version. Download this one by hand once, from the
-  releases page; after it, Erevos+ finds the next ones by itself, the portable app too.
 - **Calls no longer close Erevos** (Android): as an Erevos call connected, Erevos ended by itself on 64-bit ARM
   phones, which nearly all are, when both sides had the calls encrypted once more, post-quantum (#264). A call with
   someone who has not updated yet goes without that second encryption, still end-to-end encrypted, and says so.
@@ -58,11 +121,12 @@ and 0.1.15 never came out.
   server by itself before anything else goes through, and the VPN screen says so. If the server does not answer within
   seconds, the VPN works as before, and the screen says that it is not post-quantum.
 - **Home says when the VPN is not post-quantum**: with any provider, a VPN that got no post-quantum key connects as
-  before, and home says so once for each VPN file, until you tap OK.
-- **Messenger's sign-in, made more careful**: Facebook could refuse a new sign-in in Erevos+ a moment after it was
-  made. Its engine is newer, its sign-in page now waits until Facebook has asked all it asks, and both tell Facebook of
-  the same browser. Not tried against Facebook yet: it may be the account that Facebook holds back, and then only
-  facebook.com in a browser can say so (#266).
+  before, and home says so once for each VPN file, until you tap OK, and again if a key it had is lost.
+- **On a computer, no dictionary from Google, and no red lines under words**: on Linux and Windows, the spell checker
+  built into the desktop app fetched a dictionary the first time Erevos started, which told Google the computer's address,
+  though nothing of yours. It is off there, so misspelt words are no longer underlined; macOS has its own.
+- **On Sailfish OS, many messages sound once**: with Erevos closed, the notice sounds at once, then at most every 10
+  seconds however many come; a call still rings at once.
 
 ### Under the hood
 
@@ -99,8 +163,6 @@ and 0.1.15 never came out.
   being missed; and when nothing in the last part was for it, it no longer waits for one for good.
 - On Linux, a keystore kept as it is with `--plain-secrets` is sealed with the keyring at the first start that finds
   one, all of it or none; until now only what was written later was.
-- The same in Erevos+ for the keys of Signal, Messenger and Session, which lie in files of their own: each is sealed
-  with the keyring at that start, and stays the same key.
 - Before the release computer signs a release, it looks for itself: the tag and the lists of the repository the
   release was built in, the APK's own hash, signature, app, version and build (`pwa/apk.mjs`), and, for a list signed
   again, that nothing signed before changed.
@@ -109,36 +171,8 @@ and 0.1.15 never came out.
   keep on the phone is now made, kept and used only in Erevos's Rust core while the space is open, and wiped there
   a few minutes after it closes. The files stay as they are, and nothing needs doing. A space without a password,
   or opened with a fingerprint, still has its key pass through the app for a moment as it opens (docs/vault.md).
-- The same in Erevos+ for what the app itself keeps about its networks: what is set for Telegram, with the keys and the
-  opened messages of its ErevosGram encryption; each chat's notifications, and Tor, for Signal, Messenger and Session;
-  and what is kept of them for backups. All else of Telegram, Signal, Messenger and Session, their chats and messages,
-  lies in their engines' own databases and files, which this does not change. The key of Telegram's database is made in
-  the core from the space's and handed to TDLib: the same key as before, so nobody is signed out.
-- **On a computer, no dictionary from Google**: on Linux and Windows, the spell checker built into the desktop app
-  fetched one the first time Erevos started, which told Google the computer's address, though nothing of yours. It
-  is off; macOS has its own.
-- **Nor from the sign-in windows of Erevos+**: Messenger's sign-in and Signal's captcha open in a window whose
-  session is its own, and which asked Google for one too. On Linux and Windows no misspelt word is underlined in
-  red any more.
-- On Android, the small watcher is given the queues of Matrix and XMPP as soon as their notices are turned on or off
-  while the space is open, not at the next change of its own chats.
-- On Sailfish OS, the helper that waits while Erevos is closed gives a silent server 30 seconds to answer as it
-  connects, then tries again; one that took the connection and said nothing was waited on for minutes.
-- On Android, what a move from another edition brought for the networks and could not put in place as it was taken
-  goes in place as the app starts, and what a move cut short had left is deleted then, not only at the next move.
-- **The credits name what the networks are built from**: CREDITS.md and the licences every copy carries left out the
-  engines of Messenger, Signal, Session and Telegram (mautrix-meta, presage, libsignal, libsession-util, TDLib) and
-  what is inside them. They are there now, each with its version, its licence and its makers' own text, and a new or
-  changed one that is not there fails the checks.
-- **Telegram on Android has a newer OpenSSL**: TDLib is built there with OpenSSL 3.5, the long-term line, as on a Mac.
-  The one before, 1.1.1w, gets no public security fixes since September 2023.
-- Messenger: mautrix-meta v0.2612.0. On Android the sign-in page wears the engine's desktop Chrome in its client hints
-  too, as Messenger's case does (`DesktopChrome.kt`), where it said Android WebView. Cookies are not taken from a page
-  of Facebook that still asks something, on phones and computers; a sign-in without all its cookies never replaces the
-  one kept, and renewed cookies are kept as soon as they come. The log for testing says how Facebook refused, by a word
-  from a fixed list, and a server's answer that cannot be read no longer counts as a refusal (#266).
-- The build of the Android app makes Messenger's engine with the Go that `messenger/go.mod` names, not with the older one
-  that builds lyrebird, and GitHub builds that engine for Android at every push that touches it (#266).
+- On Sailfish OS, the helper that waits while Erevos is closed lets go of a server that takes the connection and then
+  says nothing, after 30 seconds, and tries it again; until now it waited on it for ever.
 
 ## 3.1.1 (2026-12-22)
 
