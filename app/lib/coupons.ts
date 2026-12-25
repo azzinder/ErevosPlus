@@ -8,8 +8,8 @@ import { randomBytes, sha256Bytes } from './crypto';
 import { t } from './i18n';
 import { couponIssuers, couponKey, newPhoneToken, redeemCoupon, RelayError, signCoupon, toHex, type Relay } from './relay';
 
-// The token of a home relay reached only through Tor (lib/spare.ts, SpareRelay.tor), taken with a
-// coupon (crates/erevos-core/src/coupon.rs): the space's own relay, where this phone is a member,
+// The token of a home relay reached only through Tor (lib/spare.ts, SpareRelay.tor), or taken from
+// the relay's pair (SpareRelay.auto), taken with a coupon (crates/erevos-core/src/coupon.rs): the space's own relay, where this phone is a member,
 // signs a coupon blind, and the home relay gives a token for it, through Tor and with no token,
 // once for each coupon. The space's relay sees a blinded message only, the home relay a coupon the
 // first never saw and no address: neither can tell whose the token is, so a second space whose
@@ -23,6 +23,9 @@ import { couponIssuers, couponKey, newPhoneToken, redeemCoupon, RelayError, sign
 // token lasts COUPON_DAYS on the home relay (crates/erevos-relay); a new coupon is taken from a day
 // picked at random between RENEW_LEAST and RENEW_MOST, so the turn of a renewal tells nothing, and
 // the token before is used until the new one comes.
+//
+// Reached straight, as one from the pair is in SPEED and ANONYMOUS, both relays see this phone's
+// address, so no wait could hide anything: each step follows the one before at once.
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
@@ -55,9 +58,9 @@ export class CouponWaitError extends RelayError {
   }
 }
 
-/** Whether a home relay takes its token with a coupon now: one through Tor with none yet, or one near its end. */
+/** Whether a home relay takes its token with a coupon now: one through Tor, or from the pair, with none yet, or one near its end. */
 export function wantsCoupon(spare: SpareRelay, now = Date.now()): boolean {
-  if (spare.tor !== true || !spare.url.trim()) return false;
+  if ((spare.tor !== true && spare.auto !== true) || !spare.url.trim()) return false;
   return !spare.token.trim() || (spare.coupon !== undefined && now >= (spare.renew ?? spare.coupon + RENEW_LEAST));
 }
 
@@ -73,10 +76,13 @@ export type CouponStep = { next: SpareRelay | null; waits: boolean };
 // The last failed try at each home relay, while Erevos runs, so a renewal is not asked at each look.
 const failed = new Map<string, number>();
 // What each home relay last said of the issuers it takes (hex), when, and from when the space's
-// relay may be asked to sign, while Erevos runs.
+// relay may be asked to sign, while Erevos runs. Apart for one reached through Tor and one reached
+// straight (askedAt): what was asked straight, with no wait after, says nothing of when to go on through Tor.
 const asked = new Map<string, { ids: string[]; at: number; signFrom: number }>();
 
 const between = (least: number, most: number, random: () => number) => least + Math.floor(random() * (most - least));
+
+const askedAt = (url: string, tor: boolean): string => `${tor ? 'tor' : 'straight'} ${url}`;
 
 function without(spare: SpareRelay): SpareRelay {
   const { pending: _pending, ...rest } = spare;
@@ -86,14 +92,22 @@ function without(spare: SpareRelay): SpareRelay {
 /**
  * One step towards the token of the home relay `spare` with a coupon of `primary`, the space's own
  * relay with this phone's token: takes a coupon whose time came, or has a new one signed. Throws
- * when that cannot be done, unless the home relay has a token still to go on with.
+ * when that cannot be done, unless the home relay has a token still to go on with. `tor`: whether the
+ * home relay is reached only through Tor now; `waiting`: whether each step waits after the one before.
  */
-export async function couponStep(spare: SpareRelay, primary: Relay | null, now = Date.now(), random: () => number = Math.random): Promise<CouponStep> {
+export async function couponStep(
+  spare: SpareRelay,
+  primary: Relay | null,
+  now = Date.now(),
+  random: () => number = Math.random,
+  tor = spare.tor === true,
+  waiting = true,
+): Promise<CouponStep> {
   const url = spare.url.trim();
   const going = !!spare.token.trim() && !couponEnded(spare, now);
   if (going && now - (failed.get(url) ?? 0) < RETRY) return { next: null, waits: false };
   try {
-    return await step(spare, primary, now, random);
+    return await step(spare, primary, now, random, tor, waiting);
   } catch (error) {
     if (!going) throw error;
     failed.set(url, now);
@@ -101,13 +115,11 @@ export async function couponStep(spare: SpareRelay, primary: Relay | null, now =
   }
 }
 
-async function step(spare: SpareRelay, primary: Relay | null, now: number, random: () => number): Promise<CouponStep> {
+async function step(spare: SpareRelay, primary: Relay | null, now: number, random: () => number, tor: boolean, waiting: boolean): Promise<CouponStep> {
   const url = spare.url.trim();
-  // Through Tor, as the home relay is reached (wantsCoupon asks only for one that is).
-  const tor = spare.tor === true;
   const pending = spare.pending;
   if (pending) {
-    if (now < pending.after) return { next: null, waits: true };
+    if (waiting && now < pending.after) return { next: null, waits: true };
     const coupon = { issuer: bytesOf(pending.issuer), nonce: bytesOf(pending.nonce), randomizer: bytesOf(pending.randomizer), signature: bytesOf(pending.signature) };
     try {
       await redeemCoupon(url, tor, coupon, pending.token);
@@ -116,7 +128,7 @@ async function step(spare: SpareRelay, primary: Relay | null, now: number, rando
       // another token) is let go of, and the next look has a new one signed.
       if (error instanceof RelayError && (error.status === 1 || error.status === 5)) {
         // Its issuers are asked again first, some minutes before the next is signed.
-        asked.delete(url);
+        asked.delete(askedAt(url, tor));
         return { next: without(spare), waits: false };
       }
       throw error;
@@ -126,15 +138,15 @@ async function step(spare: SpareRelay, primary: Relay | null, now: number, rando
   }
   // The home relay is asked which issuers it takes on a look of its own, some minutes before the
   // space's relay signs: the two relays do not see this phone's steps one right after the other.
-  const seen = asked.get(url);
+  const seen = asked.get(askedAt(url, tor));
   if (!seen || now < seen.at || now - seen.at >= ISSUERS_FOR) {
     const ids = (await couponIssuers(url, tor)).map(toHex);
-    asked.set(url, { ids, at: now, signFrom: now + between(ASK_LEAST, ASK_MOST, random) });
+    asked.set(askedAt(url, tor), { ids, at: now, signFrom: now + (waiting ? between(ASK_LEAST, ASK_MOST, random) : 0) });
     // A home relay that takes no coupons: as it is, with no token, or the one typed.
     return { next: null, waits: ids.length > 0 };
   }
   if (seen.ids.length === 0) return { next: null, waits: false };
-  if (now < seen.signFrom) return { next: null, waits: true };
+  if (waiting && now < seen.signFrom) return { next: null, waits: true };
   if (!primary?.url.trim()) throw new RelayError(t('This home server gives its token for a coupon from your server: set your server first.'));
   if (!canCoupons()) throw new RelayError(t('This version of Erevos cannot make coupons. Update it, or type a token for the home server.'));
   const key = await couponKey(primary);
@@ -151,7 +163,7 @@ async function step(spare: SpareRelay, primary: Relay | null, now: number, rando
     signature: toHex(signature),
     token: newPhoneToken(),
     // Hours later for a renewal, as the token before still works.
-    after: now + (spare.token.trim() ? between(RENEW_WAIT_LEAST, RENEW_WAIT_MOST, random) : between(WAIT_LEAST, WAIT_MOST, random)),
+    after: !waiting ? now : now + (spare.token.trim() ? between(RENEW_WAIT_LEAST, RENEW_WAIT_MOST, random) : between(WAIT_LEAST, WAIT_MOST, random)),
   };
   return { next: { ...spare, pending: next }, waits: true };
 }

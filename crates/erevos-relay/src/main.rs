@@ -75,17 +75,22 @@
 //! `EREVOS_RELAY_COUPON_KEY` to the file of a key made with
 //! `erevos-relay new-coupon-key FILE` (readable by the relay's user alone),
 //! and the phones with tokens of their own here may each have 2 coupons a day,
-//! and 6 in 30 days, signed, blind. Set `EREVOS_RELAY_COUPON_ISSUERS` to a file with the public
+//! and 6 in 30 days, signed, blind. Set `EREVOS_RELAY_COUPON_OPEN_KEY` to the
+//! file of another key, made the same way, for open places to have them signed
+//! too, 1 a day and 3 in 30 days. Set
+//! `EREVOS_RELAY_COUPON_ISSUERS` to a file with the public
 //! keys of the relays whose coupons this one takes, one on each line as
-//! `new-coupon-key` writes it in `FILE.pub` (it needs `EREVOS_RELAY_TOKENS`
+//! `new-coupon-key` writes it in `FILE.pub`, after `open ` for the key of a
+//! relay's open places (it needs `EREVOS_RELAY_TOKENS`
 //! too): a phone with one gets a line `spare` in the file of tokens, which
-//! lasts 90 days, at most `EREVOS_RELAY_MAX_COUPONS` of them at once (2000
-//! unless set). Each coupon is taken once, kept in `<file>.coupons`. Both are
+//! lasts 90 days, at most `EREVOS_RELAY_MAX_COUPONS` of them at once (10,000
+//! unless set), three in four of them from open places at most, which have the
+//! limits of an open place here too. Each coupon is taken once, kept in `<file>.coupons`. Both are
 //! read at start. Off unless set. Set `EREVOS_RELAY_PAIR` to the address of
 //! a relay that takes this one's coupons (`wss://…`, or up to 3 apart by
 //! spaces), with `EREVOS_RELAY_COUPON_KEY`: the phones that may have coupons
 //! signed here are told it, and a space of theirs with no home relay takes it
-//! as its home relay by itself, only through Tor (see `coupons.rs`).
+//! as its home relay by itself (see `coupons.rs`).
 //!
 //! Set `EREVOS_RELAY_OPEN=on` beside `EREVOS_RELAY_TOKENS` to give a phone
 //! with no place here one by itself, as the app asks at first start (see
@@ -107,7 +112,7 @@
 //! (8 unless set) and `EREVOS_RELAY_OPEN_LATER` messages sent for later (20
 //! unless set) at once, and all open places together at most half of the
 //! messages waiting, the files and the messages sent for later the relay
-//! holds. It may not invite, lend or have coupons signed. One whose token
+//! holds. It may not invite or lend. One whose token
 //! connects on none of `EREVOS_RELAY_OPEN_UNUSED_DAYS` days (60 unless set)
 //! is taken out of the file, and one whose token never connects after the
 //! day it was made, `EREVOS_RELAY_OPEN_FIRST_DAYS` days after that day (7
@@ -575,8 +580,8 @@ fn new_coupon_key(path: Option<String>) -> ExitCode {
         elog!("erevos-relay: cannot write the key: {e}");
         return ExitCode::FAILURE;
     }
-    println!("The key for coupons is in {path}: set EREVOS_RELAY_COUPON_KEY={path} on this relay.");
-    println!("Its public key is in {public}: add its line to the EREVOS_RELAY_COUPON_ISSUERS file of each relay that takes this relay's coupons.");
+    println!("The key for coupons is in {path}: set EREVOS_RELAY_COUPON_KEY={path} on this relay, or EREVOS_RELAY_COUPON_OPEN_KEY={path} for its open places.");
+    println!("Its public key is in {public}: add its line to the EREVOS_RELAY_COUPON_ISSUERS file of each relay that takes this relay's coupons, after 'open ' when it is for open places.");
     ExitCode::SUCCESS
 }
 
@@ -1184,6 +1189,25 @@ fn main() -> ExitCode {
         },
         None => None,
     };
+    let open_issuer = match env::var("EREVOS_RELAY_COUPON_OPEN_KEY").ok().filter(|v| !v.trim().is_empty()) {
+        Some(_) if issuer.is_none() => {
+            elog!("erevos-relay: EREVOS_RELAY_COUPON_OPEN_KEY is set but no EREVOS_RELAY_COUPON_KEY, no open place has coupons signed");
+            None
+        }
+        Some(path) => match coupons::read_issuer(Path::new(&path)) {
+            // With one key for both, the other relay could not hold open places to their part.
+            Ok(open) if issuer.as_ref().is_some_and(|issuer| issuer.public_spki() == open.public_spki()) => {
+                elog!("erevos-relay: EREVOS_RELAY_COUPON_OPEN_KEY has to be another key than EREVOS_RELAY_COUPON_KEY");
+                return ExitCode::FAILURE;
+            }
+            Ok(open) => Some(open),
+            Err(e) => {
+                elog!("erevos-relay: cannot use the key for open places' coupons: {e}");
+                return ExitCode::FAILURE;
+            }
+        },
+        None => None,
+    };
     let trusted = match env::var("EREVOS_RELAY_COUPON_ISSUERS").ok().filter(|v| !v.trim().is_empty()) {
         Some(_) if phones.is_none() => {
             elog!("erevos-relay: EREVOS_RELAY_COUPON_ISSUERS is set but no EREVOS_RELAY_TOKENS, no coupon is taken");
@@ -1201,6 +1225,7 @@ fn main() -> ExitCode {
     if issuer.is_some() || !trusted.is_empty() {
         let kept = phones.as_ref().map(|path| PathBuf::from(format!("{path}.coupons")));
         let signs = issuer.is_some();
+        let signs_open = open_issuer.is_some();
         let takes = trusted.len();
         let most = most_coupons.try_into().unwrap_or(usize::MAX);
         match coupons::Coupons::open(issuer, trusted, kept.as_deref(), most) {
@@ -1208,10 +1233,13 @@ fn main() -> ExitCode {
                 if signs {
                     elog!("erevos-relay: phones with tokens of their own may have coupons signed, for a token on another relay");
                 }
+                if signs_open {
+                    elog!("erevos-relay: open places may have coupons signed too, with a key of their own");
+                }
                 if takes > 0 {
                     elog!("erevos-relay: coupons of {takes} issuers are taken, {most} lines from coupons at most");
                 }
-                let _ = store.coupons.set(coupons);
+                let _ = store.coupons.set(coupons.with_open(open_issuer));
             }
             Err(e) => {
                 elog!("erevos-relay: cannot read the coupons: {e}");
@@ -1224,7 +1252,7 @@ fn main() -> ExitCode {
             Ok(pair) => {
                 if store.coupons.get().is_some_and(|coupons| coupons.signs()) {
                     elog!(
-                        "erevos-relay: phones with tokens of their own are told to take {} as their home relay, through Tor",
+                        "erevos-relay: phones with tokens of their own are told to take {} as their home relay",
                         pair.join(", ")
                     );
                 } else {

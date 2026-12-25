@@ -14,12 +14,21 @@
 //!   line a coupon made) has a blinded coupon signed (`COUPON_SIGN`), at most
 //!   `MAX_SIGNED_A_DAY` a day and `MAX_SIGNED_A_MONTH` in 30 days (counted
 //!   while the relay runs), and the relay at most `MAX_SIGNED_ALL` a day for
-//!   all of them: one phone cannot fill another relay's lines from coupons. The relay sees the blinded message only, which tells
+//!   all of them: one phone cannot fill another relay's lines from coupons.
+//!   An open place (`open.rs`) has them signed too, so that a phone that came
+//!   with no invite has a home relay as any other, but with a key of their
+//!   own (`EREVOS_RELAY_COUPON_OPEN_KEY`, made the same way; none unless set)
+//!   and fewer: at most `MAX_SIGNED_OPEN_A_DAY` a day and
+//!   `MAX_SIGNED_OPEN_A_MONTH` in 30 days, and all open places together
+//!   `MAX_SIGNED_OPEN` of the relay's day. The key tells the relay that takes
+//!   the coupon that an open place had it signed, and nothing more, so
+//!   places anyone may take never use up what the others have. The relay sees the blinded message only, which tells
 //!   nothing of the coupon the phone takes away, and says its public key to
 //!   whoever asks (`COUPON_KEY`).
 //! - Taking (`EREVOS_RELAY_COUPON_ISSUERS`, a file with the public keys of
 //!   the relays whose coupons this one takes, one in hex on each line, as
-//!   `new-coupon-key` writes it in `FILE.pub`; needs `EREVOS_RELAY_TOKENS`):
+//!   `new-coupon-key` writes it in `FILE.pub`, after `open ` for the key of a
+//!   relay's open places; needs `EREVOS_RELAY_TOKENS`):
 //!   on the `/join` path, with no token, the relay says which issuers it
 //!   takes (`COUPON_KEYS`, the SHA-256 of each key), and takes a coupon
 //!   signed by one of them with the SHA-256 of a token the phone made for
@@ -29,7 +38,8 @@
 //!   phone whose answer was lost); a line past its days is taken out of the
 //!   file, so a phone that is no longer a member of the issuer's relay loses
 //!   this one too in the end. At most `EREVOS_RELAY_MAX_COUPONS` lines from
-//!   coupons stand at once (`MAX_LINES` unless set).
+//!   coupons stand at once (`MAX_LINES` unless set), and those of open places
+//!   at most three in four of them, and of the coupons ever kept.
 //!
 //! - The pair (`EREVOS_RELAY_PAIR`, the address of a relay that takes this
 //!   one's coupons, or a few, as `pair_of` reads them): a phone that may
@@ -42,7 +52,12 @@
 //! change): for each coupon taken, the SHA-256 of its nonce, the SHA-256 of
 //! the token it let in, and when that line ends. Nothing ties a line to the
 //! phone's token on the other relay, nor to the phone. A line a coupon made
-//! cannot have coupons signed, nor invite: it is no one's to answer for.
+//! cannot have coupons signed, nor invite: it is no one's to answer for. One
+//! from an open place's coupon has the limits of an open place here too
+//! (`server.rs`, `phone_access`): a day's queues, files, calls and forwards,
+//! and the room open places share. It is told by the highest bit of when it
+//! ends, so a relay from before still reads the file, and only never takes
+//! that line out.
 //!
 //! Not audited.
 
@@ -69,12 +84,26 @@ pub const MAX_SIGNED_A_DAY: usize = 2;
 pub const MAX_SIGNED_A_MONTH: usize = 6;
 /// Coupons the relay signs a day, for all its phones together.
 pub const MAX_SIGNED_ALL: u32 = 1000;
+/// Coupons an open place may have signed a day, and in 30 days: the one it
+/// takes every 30 to 60 days, and one or two more when one is lost.
+pub const MAX_SIGNED_OPEN_A_DAY: usize = 1;
+pub const MAX_SIGNED_OPEN_A_MONTH: usize = 3;
+/// Of `MAX_SIGNED_ALL`, those for open places, all together.
+pub const MAX_SIGNED_OPEN: u32 = 500;
 /// Lines from coupons that stand at once, unless `EREVOS_RELAY_MAX_COUPONS`
 /// says otherwise.
-pub const MAX_LINES: usize = 2000;
+pub const MAX_LINES: usize = 10_000;
 /// Coupons taken that are kept, standing or not, so none is taken twice:
 /// past this, no more are taken until the operator makes the issuers new keys.
 pub const MAX_KEPT: usize = 200_000;
+/// Set in a kept line's end when an open place's coupon made it.
+const OPEN_BIT: u64 = 1 << 63;
+
+/// Of `most` lines or coupons kept, those open places may have: the rest is
+/// always there for phones with a token of their own on the other relay.
+const fn open_part(most: usize) -> usize {
+    most / 4 * 3 + most % 4 * 3 / 4
+}
 /// The longest blinded message or signature: a 4096-bit key's.
 pub const MAX_SIGNATURE: usize = 512;
 /// Issuers taken at most: few, as a relay that is let give its phones keys
@@ -96,6 +125,8 @@ const SIGNED_LOCK: &str = "lock of the day's coupons signed";
 struct Taken {
     line: [u8; 32],
     ends: u64,
+    // Whether an open place of the other relay had it signed.
+    open: bool,
 }
 
 #[derive(Clone, Default)]
@@ -104,6 +135,8 @@ struct State {
     taken: HashMap<[u8; 32], Taken>,
     // The lines of `taken` still in the file of tokens, to tell at once.
     lines: HashSet<[u8; 32]>,
+    // Of `lines`, those of open places' coupons.
+    open: HashSet<[u8; 32]>,
 }
 
 impl State {
@@ -114,7 +147,7 @@ impl State {
         for (nonce, taken) in &self.taken {
             out.extend_from_slice(nonce);
             out.extend_from_slice(&taken.line);
-            out.extend_from_slice(&taken.ends.to_be_bytes());
+            out.extend_from_slice(&(taken.ends | if taken.open { OPEN_BIT } else { 0 }).to_be_bytes());
         }
         out
     }
@@ -128,11 +161,13 @@ impl State {
         }
         let mut state = State::default();
         for entry in rest.as_chunks::<72>().0 {
+            let ends = u64::from_be_bytes(entry[64..].try_into().expect("8 bytes"));
             state.insert(
                 entry[..32].try_into().expect("32 bytes"),
                 Taken {
                     line: entry[32..64].try_into().expect("32 bytes"),
-                    ends: u64::from_be_bytes(entry[64..].try_into().expect("8 bytes")),
+                    ends: ends & !OPEN_BIT,
+                    open: ends & OPEN_BIT != 0,
                 },
             );
         }
@@ -142,14 +177,29 @@ impl State {
     fn insert(&mut self, nonce: [u8; 32], taken: Taken) {
         if let Some(was) = self.taken.insert(nonce, taken) {
             self.lines.remove(&was.line);
+            self.open.remove(&was.line);
         }
         if taken.line != [0; 32] {
             self.lines.insert(taken.line);
+            if taken.open {
+                self.open.insert(taken.line);
+            }
         }
     }
 
-    fn standing(&self, now: u64) -> usize {
-        self.taken.values().filter(|t| t.ends > now).count()
+    /// Whether one more coupon may be taken, an open place's when `open`,
+    /// with `most` lines standing at once.
+    fn has_room(&self, open: bool, most: usize, now: u64) -> bool {
+        let standing = self.taken.values().filter(|t| t.ends > now).count();
+        if standing >= most || self.taken.len() >= MAX_KEPT {
+            return false;
+        }
+        if !open {
+            return true;
+        }
+        let of_open = |t: &&Taken| t.open;
+        self.taken.values().filter(of_open).filter(|t| t.ends > now).count() < open_part(most)
+            && self.taken.values().filter(of_open).count() < open_part(MAX_KEPT)
     }
 }
 
@@ -177,8 +227,10 @@ pub enum RedeemError {
 
 pub struct Coupons {
     issuer: Option<Issuer>,
+    // The key for open places' coupons.
+    open_issuer: Option<Issuer>,
     // Each issuer taken: the SHA-256 of its key, and the key.
-    trusted: Vec<([u8; 32], Vec<u8>)>,
+    trusted: Vec<([u8; 32], Trusted)>,
     state: Mutex<State>,
     path: Option<PathBuf>,
     most: usize,
@@ -191,7 +243,17 @@ pub struct Coupons {
 struct Signed {
     day: u64,
     all: u32,
+    // Of `all`, those for open places.
+    open: u32,
     by: HashMap<[u8; 32], Vec<u64>>,
+}
+
+/// An issuer whose coupons are taken: its public key, and whether it signs
+/// those of open places.
+#[derive(Clone, PartialEq, Eq, Debug)]
+pub struct Trusted {
+    pub key: Vec<u8>,
+    pub open: bool,
 }
 
 /// The issuer's key from its file, which only its owner may read.
@@ -214,16 +276,20 @@ pub fn read_issuer(path: &Path) -> io::Result<Issuer> {
 }
 
 /// The issuers' public keys from their file: one in hex on each line, `#`
-/// starting a comment.
-pub fn read_issuers(path: &Path) -> io::Result<Vec<Vec<u8>>> {
+/// starting a comment, `open ` before the key of a relay's open places.
+pub fn read_issuers(path: &Path) -> io::Result<Vec<Trusted>> {
     let text = fs::read_to_string(path)?;
-    let mut keys = Vec::new();
+    let mut keys: Vec<Trusted> = Vec::new();
     for (at, line) in text.lines().enumerate() {
         let line = line.split('#').next().unwrap_or("").trim();
         if line.is_empty() {
             continue;
         }
-        let key = from_hex(line)
+        let (open, hex) = match line.strip_prefix("open").filter(|rest| rest.starts_with(char::is_whitespace)) {
+            Some(rest) => (true, rest.trim()),
+            None => (false, line),
+        };
+        let key = from_hex(hex)
             .filter(|key| coupon::blind(key, &[0; NONCE]).is_ok())
             .ok_or_else(|| {
                 io::Error::new(
@@ -237,8 +303,15 @@ pub fn read_issuers(path: &Path) -> io::Result<Vec<Vec<u8>>> {
                 format!("{} names more than {MAX_ISSUERS} issuers", path.display()),
             ));
         }
-        if !keys.contains(&key) {
-            keys.push(key);
+        match keys.iter().find(|known| known.key == key) {
+            Some(known) if known.open != open => {
+                return Err(io::Error::new(
+                    ErrorKind::InvalidData,
+                    format!("line {} of {} names a key as open places' and not", at + 1, path.display()),
+                ));
+            }
+            Some(_) => {}
+            None => keys.push(Trusted { key, open }),
         }
     }
     Ok(keys)
@@ -267,7 +340,7 @@ impl Coupons {
     /// what is taken kept at `path`, which is read now.
     pub fn open(
         issuer: Option<Issuer>,
-        trusted: Vec<Vec<u8>>,
+        trusted: Vec<Trusted>,
         path: Option<&Path>,
         most: usize,
     ) -> io::Result<Coupons> {
@@ -283,12 +356,19 @@ impl Coupons {
         };
         Ok(Coupons {
             issuer,
-            trusted: trusted.into_iter().map(|key| (coupon::key_id(&key), key)).collect(),
+            open_issuer: None,
+            trusted: trusted.into_iter().map(|one| (coupon::key_id(&one.key), one)).collect(),
             state: Mutex::new(state),
             path: path.map(Path::to_path_buf),
             most,
             signed: Mutex::new(Signed::default()),
         })
+    }
+
+    /// Signing for open places too, with `issuer`, a key of their own.
+    pub fn with_open(mut self, issuer: Option<Issuer>) -> Coupons {
+        self.open_issuer = issuer;
+        self
     }
 
     pub fn signs(&self) -> bool {
@@ -299,9 +379,13 @@ impl Coupons {
         !self.trusted.is_empty()
     }
 
-    /// The public key coupons are signed with here.
-    pub fn issuer_key(&self) -> Option<&[u8]> {
-        self.issuer.as_ref().map(Issuer::public_spki)
+    /// The public key coupons are signed with here, or those of open places when `open`.
+    pub fn issuer_key(&self, open: bool) -> Option<&[u8]> {
+        self.issuer_of(open).map(Issuer::public_spki)
+    }
+
+    fn issuer_of(&self, open: bool) -> Option<&Issuer> {
+        if open { self.open_issuer.as_ref() } else { self.issuer.as_ref() }
     }
 
     /// The SHA-256 of each issuer's key whose coupons are taken here.
@@ -315,9 +399,15 @@ impl Coupons {
         line != &[0; 32] && lock(&self.state, COUPONS_LOCK).lines.contains(line)
     }
 
-    /// Signs `blinded` for the phone whose token's SHA-256 is `phone`.
-    pub fn sign(&self, phone: &[u8; 32], blinded: &[u8], now: u64) -> Result<Vec<u8>, SignError> {
-        let issuer = self.issuer.as_ref().ok_or(SignError::Off)?;
+    /// Whether the token whose SHA-256 is `line` came with an open place's coupon.
+    pub fn made_open(&self, line: &[u8; 32]) -> bool {
+        lock(&self.state, COUPONS_LOCK).open.contains(line)
+    }
+
+    /// Signs `blinded` for the phone whose token's SHA-256 is `phone`; `open`
+    /// when that is an open place's, which has fewer signed, with their own key.
+    pub fn sign(&self, phone: &[u8; 32], open: bool, blinded: &[u8], now: u64) -> Result<Vec<u8>, SignError> {
+        let issuer = self.issuer_of(open).ok_or(SignError::Off)?;
         if self.made(phone) {
             return Err(SignError::Off);
         }
@@ -325,6 +415,7 @@ impl Coupons {
         if signed.day != now / DAY {
             signed.day = now / DAY;
             signed.all = 0;
+            signed.open = 0;
             // A phone's times past 30 days count no more.
             signed.by.retain(|_, times| {
                 times.retain(|&at| at + 30 * DAY > now);
@@ -334,13 +425,22 @@ impl Coupons {
         let times = signed.by.get(phone).map(Vec::as_slice).unwrap_or(&[]);
         let today = times.iter().filter(|&&at| at / DAY == now / DAY).count();
         let month = times.iter().filter(|&&at| at + 30 * DAY > now).count();
-        if today >= MAX_SIGNED_A_DAY || month >= MAX_SIGNED_A_MONTH || signed.all >= MAX_SIGNED_ALL {
+        let (a_day, a_month) = if open {
+            (MAX_SIGNED_OPEN_A_DAY, MAX_SIGNED_OPEN_A_MONTH)
+        } else {
+            (MAX_SIGNED_A_DAY, MAX_SIGNED_A_MONTH)
+        };
+        let all_full = signed.all >= MAX_SIGNED_ALL || (open && signed.open >= MAX_SIGNED_OPEN);
+        if today >= a_day || month >= a_month || all_full {
             return Err(SignError::Full);
         }
         let signature = issuer.sign(blinded).map_err(|_| SignError::Bad)?;
         // Counted once signed: a bad one costs the phone nothing but its connection.
         signed.by.entry(*phone).or_default().push(now);
         signed.all += 1;
+        if open {
+            signed.open += 1;
+        }
         Ok(signature)
     }
 
@@ -368,7 +468,7 @@ impl Coupons {
         tokens: &Tokens,
         now: u64,
     ) -> Result<String, RedeemError> {
-        let (_, key) = self
+        let (_, Trusted { key, open }) = self
             .trusted
             .iter()
             .find(|(id, _)| id == issuer)
@@ -382,7 +482,7 @@ impl Coupons {
             }
             return Err(RedeemError::Used);
         }
-        if state.standing(now) >= self.most || state.taken.len() >= MAX_KEPT {
+        if !state.has_room(*open, self.most, now) {
             return Err(RedeemError::Full);
         }
         if tokens.holds(line) {
@@ -390,7 +490,7 @@ impl Coupons {
         }
         let ends = now + COUPON_DAYS * DAY;
         let mut next = state.clone();
-        next.insert(spent, Taken { line: *line, ends });
+        next.insert(spent, Taken { line: *line, ends, open: *open });
         self.save(&next).map_err(|_| RedeemError::Storage)?;
         let note = format!("came with a coupon on {}, until {}", date(now), date(ends));
         match tokens.add(line, "spare", true, &note, None) {
@@ -432,7 +532,7 @@ impl Coupons {
             let taken = next.taken[&nonce];
             match tokens.remove(&taken.line) {
                 Ok(_) => {
-                    next.insert(nonce, Taken { line: [0; 32], ends: 0 });
+                    next.insert(nonce, Taken { line: [0; 32], ends: 0, open: taken.open });
                 }
                 Err(e) => elog!("erevos-relay: cannot take out the line of an old coupon: {e}"),
             }
@@ -499,6 +599,10 @@ mod tests {
         KEY.get_or_init(|| Issuer::generate().unwrap())
     }
 
+    fn member(key: &[u8]) -> Trusted {
+        Trusted { key: key.to_vec(), open: false }
+    }
+
     fn copy(issuer: &Issuer) -> Issuer {
         Issuer::from_pem(&issuer.to_pem().unwrap()).unwrap()
     }
@@ -518,9 +622,9 @@ mod tests {
 
     // A coupon signed by `signer` for `nonce`, as a phone finishes it.
     fn coupon_of(signer: &Coupons, phone: &[u8; 32], nonce: &[u8; NONCE]) -> ([u8; RANDOMIZER], Vec<u8>) {
-        let key = signer.issuer_key().unwrap().to_vec();
+        let key = signer.issuer_key(false).unwrap().to_vec();
         let blinded = coupon::blind(&key, nonce).unwrap();
-        let signed = signer.sign(phone, &blinded.message, NOW).unwrap();
+        let signed = signer.sign(phone, false, &blinded.message, NOW).unwrap();
         let signature = coupon::finalize(&key, &signed, &blinded.secret, &blinded.randomizer, nonce).unwrap();
         (blinded.randomizer, signature)
     }
@@ -529,9 +633,9 @@ mod tests {
     fn a_member_of_one_relay_gets_a_line_on_the_other() {
         let dir = dir("round");
         let first = Coupons::open(Some(copy(issuer())), vec![], None, MAX_LINES).unwrap();
-        let id = coupon::key_id(first.issuer_key().unwrap());
+        let id = coupon::key_id(first.issuer_key(false).unwrap());
         let second =
-            Coupons::open(None, vec![first.issuer_key().unwrap().to_vec()], Some(&dir.join("c")), MAX_LINES).unwrap();
+            Coupons::open(None, vec![member(first.issuer_key(false).unwrap())], Some(&dir.join("c")), MAX_LINES).unwrap();
         assert_eq!(second.trusted_ids(), vec![id]);
         let tokens = tokens_in(&dir);
         let nonce = [5u8; NONCE];
@@ -550,7 +654,7 @@ mod tests {
         );
         // Kept through a restart.
         let again =
-            Coupons::open(None, vec![first.issuer_key().unwrap().to_vec()], Some(&dir.join("c")), MAX_LINES).unwrap();
+            Coupons::open(None, vec![member(first.issuer_key(false).unwrap())], Some(&dir.join("c")), MAX_LINES).unwrap();
         assert_eq!(
             again.redeem(&id, &nonce, &randomizer, &signature, &[8u8; 32], &tokens, NOW),
             Err(RedeemError::Used)
@@ -571,8 +675,8 @@ mod tests {
         let dir = dir("refused");
         let first = Coupons::open(Some(copy(issuer())), vec![], None, MAX_LINES).unwrap();
         let stranger = Coupons::open(Some(Issuer::generate().unwrap()), vec![], None, MAX_LINES).unwrap();
-        let id = coupon::key_id(first.issuer_key().unwrap());
-        let second = Coupons::open(None, vec![first.issuer_key().unwrap().to_vec()], None, MAX_LINES).unwrap();
+        let id = coupon::key_id(first.issuer_key(false).unwrap());
+        let second = Coupons::open(None, vec![member(first.issuer_key(false).unwrap())], None, MAX_LINES).unwrap();
         let tokens = tokens_in(&dir);
         let nonce = [6u8; NONCE];
         let (randomizer, signature) = coupon_of(&stranger, &[1u8; 32], &nonce);
@@ -580,7 +684,7 @@ mod tests {
             second.redeem(&id, &nonce, &randomizer, &signature, &[9u8; 32], &tokens, NOW),
             Err(RedeemError::NotFound)
         );
-        let stranger_id = coupon::key_id(stranger.issuer_key().unwrap());
+        let stranger_id = coupon::key_id(stranger.issuer_key(false).unwrap());
         assert_eq!(
             second.redeem(&stranger_id, &nonce, &randomizer, &signature, &[9u8; 32], &tokens, NOW),
             Err(RedeemError::NotFound)
@@ -599,33 +703,33 @@ mod tests {
         let dir = dir("limits");
         let both = Coupons::open(
             Some(copy(issuer())),
-            vec![issuer().public_spki().to_vec()],
+            vec![member(issuer().public_spki())],
             None,
             1,
         )
         .unwrap();
-        let key = both.issuer_key().unwrap().to_vec();
+        let key = both.issuer_key(false).unwrap().to_vec();
         let blinded = coupon::blind(&key, &[0u8; NONCE]).unwrap();
         let phone = [1u8; 32];
         for _ in 0..MAX_SIGNED_A_DAY {
-            both.sign(&phone, &blinded.message, NOW).unwrap();
+            both.sign(&phone, false, &blinded.message, NOW).unwrap();
         }
-        assert_eq!(both.sign(&phone, &blinded.message, NOW), Err(SignError::Full));
+        assert_eq!(both.sign(&phone, false, &blinded.message, NOW), Err(SignError::Full));
         // The next day again, until the 30 days' most.
-        both.sign(&phone, &blinded.message, NOW + DAY).unwrap();
-        both.sign(&phone, &blinded.message, NOW + 2 * DAY).unwrap();
-        both.sign(&phone, &blinded.message, NOW + 2 * DAY).unwrap();
-        both.sign(&phone, &blinded.message, NOW + 3 * DAY).unwrap();
-        assert_eq!(both.sign(&phone, &blinded.message, NOW + 4 * DAY), Err(SignError::Full));
-        both.sign(&phone, &blinded.message, NOW + 30 * DAY).unwrap();
-        assert_eq!(both.sign(&[2u8; 32], &[1u8; 3], NOW), Err(SignError::Bad));
+        both.sign(&phone, false, &blinded.message, NOW + DAY).unwrap();
+        both.sign(&phone, false, &blinded.message, NOW + 2 * DAY).unwrap();
+        both.sign(&phone, false, &blinded.message, NOW + 2 * DAY).unwrap();
+        both.sign(&phone, false, &blinded.message, NOW + 3 * DAY).unwrap();
+        assert_eq!(both.sign(&phone, false, &blinded.message, NOW + 4 * DAY), Err(SignError::Full));
+        both.sign(&phone, false, &blinded.message, NOW + 30 * DAY).unwrap();
+        assert_eq!(both.sign(&[2u8; 32], false, &[1u8; 3], NOW), Err(SignError::Bad));
         // A line a coupon made has none signed.
         let tokens = tokens_in(&dir);
         let id = coupon::key_id(&key);
         let (randomizer, signature) = coupon_of(&both, &[3u8; 32], &[4u8; NONCE]);
         let line = [9u8; 32];
         both.redeem(&id, &[4u8; NONCE], &randomizer, &signature, &line, &tokens, NOW).unwrap();
-        assert_eq!(both.sign(&line, &blinded.message, NOW), Err(SignError::Off));
+        assert_eq!(both.sign(&line, false, &blinded.message, NOW), Err(SignError::Off));
         // At most `most` lines from coupons stand.
         let (randomizer, signature) = coupon_of(&both, &[3u8; 32], &[5u8; NONCE]);
         assert_eq!(
@@ -633,8 +737,84 @@ mod tests {
             Err(RedeemError::Full)
         );
         // A relay with no key signs none.
-        let none = Coupons::open(None, vec![key], None, MAX_LINES).unwrap();
-        assert_eq!(none.sign(&phone, &blinded.message, NOW), Err(SignError::Off));
+        let none = Coupons::open(None, vec![member(&key)], None, MAX_LINES).unwrap();
+        assert_eq!(none.sign(&phone, false, &blinded.message, NOW), Err(SignError::Off));
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn open_places_have_fewer_signed_and_never_use_up_the_others_day() {
+        // With no key of their own, open places have none signed, and the others do.
+        let without = Coupons::open(Some(copy(issuer())), vec![], None, MAX_LINES).unwrap();
+        assert_eq!(without.issuer_key(true), None);
+        assert_eq!(without.sign(&[7u8; 32], true, &[1u8; 3], NOW), Err(SignError::Off));
+        // One key for both here, to sign the same message.
+        let relay = without.with_open(Some(copy(issuer())));
+        let key = relay.issuer_key(true).unwrap().to_vec();
+        let blinded = coupon::blind(&key, &[0u8; NONCE]).unwrap().message;
+        let place = [7u8; 32];
+        for day in 0..MAX_SIGNED_OPEN_A_MONTH as u64 {
+            relay.sign(&place, true, &blinded, NOW + day * DAY).unwrap();
+            assert_eq!(relay.sign(&place, true, &blinded, NOW + day * DAY), Err(SignError::Full));
+        }
+        assert_eq!(relay.sign(&place, true, &blinded, NOW + 9 * DAY), Err(SignError::Full));
+        relay.sign(&place, true, &blinded, NOW + 30 * DAY).unwrap();
+        // All open places had their part of the day: none for one more, still one for a member.
+        let later = NOW + 40 * DAY;
+        relay.sign(&[1u8; 32], false, &blinded, later).unwrap();
+        lock(&relay.signed, SIGNED_LOCK).open = MAX_SIGNED_OPEN;
+        assert_eq!(relay.sign(&[8u8; 32], true, &blinded, later), Err(SignError::Full));
+        relay.sign(&[2u8; 32], false, &blinded, later).unwrap();
+        // The next day again.
+        relay.sign(&[8u8; 32], true, &blinded, later + DAY).unwrap();
+    }
+
+    #[test]
+    fn lines_of_open_places_leave_room_for_the_others() {
+        let dir = dir("open-lines");
+        let theirs = Issuer::generate().unwrap();
+        let open_key = theirs.public_spki().to_vec();
+        let first = Coupons::open(Some(copy(issuer())), vec![], None, MAX_LINES).unwrap().with_open(Some(theirs));
+        let trusted = vec![member(issuer().public_spki()), Trusted { key: open_key.clone(), open: true }];
+        // Four lines at once: three for open places at most.
+        let taker = || Coupons::open(None, trusted.clone(), Some(&dir.join("c")), 4).unwrap();
+        let second = taker();
+        let tokens = tokens_in(&dir);
+        let open_one = |to: &Coupons, n: u8, now: u64| {
+            let nonce = [n; NONCE];
+            let blinded = coupon::blind(&open_key, &nonce).unwrap();
+            let signed = first.sign(&[n; 32], true, &blinded.message, now).unwrap();
+            let signature = coupon::finalize(&open_key, &signed, &blinded.secret, &blinded.randomizer, &nonce).unwrap();
+            to.redeem(&coupon::key_id(&open_key), &nonce, &blinded.randomizer, &signature, &[n; 32], &tokens, now)
+        };
+        for n in 10..13 {
+            open_one(&second, n, NOW).unwrap();
+            assert!(second.made(&[n; 32]) && second.made_open(&[n; 32]));
+        }
+        assert_eq!(open_one(&second, 13, NOW), Err(RedeemError::Full));
+        // After a restart as before it, and a member of the other relay still has a line, not an open place's.
+        let second = taker();
+        assert!(second.made_open(&[10; 32]));
+        assert_eq!(open_one(&second, 14, NOW), Err(RedeemError::Full));
+        let id = coupon::key_id(issuer().public_spki());
+        let (randomizer, signature) = coupon_of(&first, &[1u8; 32], &[5u8; NONCE]);
+        second.redeem(&id, &[5u8; NONCE], &randomizer, &signature, &[9u8; 32], &tokens, NOW).unwrap();
+        assert!(second.made(&[9; 32]) && !second.made_open(&[9; 32]));
+        // Past their days the lines go, open places' too, and there is room again.
+        let later = NOW + COUPON_DAYS * DAY;
+        second.sweep(&tokens, later);
+        assert!(!tokens.holds(&[10; 32]) && !second.made(&[10; 32]) && !second.made_open(&[10; 32]));
+        open_one(&second, 15, later).unwrap();
+        // Of the coupons kept for good too, some are never open places'.
+        let mut state = State::default();
+        for n in 0..open_part(MAX_KEPT) as u32 {
+            let mut nonce = [0u8; 32];
+            nonce[..4].copy_from_slice(&n.to_be_bytes());
+            state.insert(nonce, Taken { line: [0; 32], ends: 0, open: true });
+        }
+        assert!(!state.has_room(true, MAX_LINES, NOW));
+        assert!(state.has_room(false, MAX_LINES, NOW));
+        assert_eq!((open_part(4), open_part(1), open_part(usize::MAX)), (3, 0, usize::MAX / 4 * 3 + 2));
         let _ = fs::remove_dir_all(&dir);
     }
 
@@ -655,7 +835,11 @@ mod tests {
         assert_eq!(to_hex(issuer.public_spki()), public);
         let list = dir.join("issuers");
         fs::write(&list, format!("# the other relay\n{public} # coupon.key\n\n{public}\n")).unwrap();
-        assert_eq!(read_issuers(&list).unwrap(), vec![issuer.public_spki().to_vec()]);
+        assert_eq!(read_issuers(&list).unwrap(), vec![member(issuer.public_spki())]);
+        fs::write(&list, format!("open  {public} # coupon-open.key\n")).unwrap();
+        assert_eq!(read_issuers(&list).unwrap(), vec![Trusted { key: issuer.public_spki().to_vec(), open: true }]);
+        fs::write(&list, format!("open {public}\n{public}\n")).unwrap();
+        assert!(read_issuers(&list).is_err());
         fs::write(&list, "abcd\n").unwrap();
         assert!(read_issuers(&list).is_err());
         let state = dir.join("bad");
