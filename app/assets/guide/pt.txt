@@ -2402,10 +2402,16 @@ enquanto você não a definir.
 - **Nunca sem a VPN** fica ligado enquanto você não desligar (até você adicionar uma VPN ele aparece desligado e não pode ser mudado): quando a VPN cai nada sai, o que você envia
   espera no celular, criptografado, e um aviso diz isso, com **Conectar de novo**. Desligado, o Erevos vai direto
   enquanto a VPN está caída, e os servidores veem seu endereço de internet. Uma coisa ele não segura: com um arquivo WireGuard que manda só alguns endereços pela VPN, os outros vão direto, como o arquivo pede.
-- **Proxy reserva:** em WireGuard você pode adicionar, ao lado do arquivo, um proxy SOCKS5 ou HTTPS. Quando o
+- **Proxy reserva:** em WireGuard você pode adicionar, ao lado do arquivo, um proxy SOCKS5, HTTPS ou
+  Shadowsocks 2022, digitado ou a partir do código QR (**Escanear um código QR** nesse cartão), como é o proxy de um
+  servidor Erevos. Quando o
   servidor WireGuard não responde, o Erevos passa por esse proxy, e volta sozinho ao WireGuard assim que ele
   responder; enquanto isso a tela diz. Com **Nunca sem a VPN** ligado, nada sai direto mesmo que os dois caiam.
+  Desligado, se um proxy Shadowsocks é alcançado mas não responde, como com uma chave errada, também não sai nada.
   Ele não é testado antes de ser necessário. Só no celular.
+- **Mais de um:** um arquivo WireGuard, um proxy e um caminho DNS ficam salvos lado a lado no celular: adicionar um não
+  apaga os outros. Em **Qual o Erevos usa**, toque no que quiser; os outros esperam, e nada passa por eles. **Remover esta
+  VPN** apaga só o da aba aberta.
 - **Caminho DNS,** no celular, para uma rede que não deixa sair nada além de consultas de nomes: em **Caminho DNS**
   digite a zona e a chave que quem mantém um servidor Soar te dá, e toque em **Testar e salvar**. O que o Erevos
   envia vai então dentro de perguntas e respostas DNS, pelos servidores de nomes da rede onde você está e públicos,

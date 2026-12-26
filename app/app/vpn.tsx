@@ -14,7 +14,7 @@ import { pickFile, TooLargeError } from '../lib/pick-file';
 import { readQrPhoto } from '../lib/read-qr';
 import { callRelay, onTorWay, torOff } from '../lib/relay';
 import { OUR_ROAD } from '../lib/road-auto';
-import { bytesSaid, hostFine, keepVpn, loadVpn, NO_VPN, roadAutoSet, roadHeldBy, roadKeyFine, seenAddress, setRoadAuto, setVpn, stunPlace, usable, vpnAgain, vpnCan, vpnChoice, vpnLive, zoneFine, type VpnKind, type VpnLive, type VpnSetting } from '../lib/vpn';
+import { bytesSaid, checkedSpare, choosePart, hostFine, keepVpn, keptParts, loadVpn, NO_VPN, partOf, roadAutoSet, roadHeldBy, roadKeyFine, seenAddress, setRoadAuto, setVpn, stunPlace, usable, vpnAgain, vpnCan, vpnChoice, vpnLive, vpnName, withoutPart, zoneFine, type VpnLive, type VpnPart, type VpnSetting } from '../lib/vpn';
 import { LINK_REFUSALS, readProxyLink, SS_METHODS, ssKeyFine } from '../lib/proxy-link';
 import { CONF_ERRORS, confName, readConf } from '../lib/vpn-conf';
 import { onVpnNow, vpnCallsCan, vpnNow, type VpnState } from '../lib/vpn-now';
@@ -66,15 +66,48 @@ function Switch({ title, text, on, disabled, unread, onPress }: { title: string;
   );
 }
 
+// A Shadowsocks server's cipher and key, for the VPN's own proxy and for the backup one.
+function ShadowsocksFields({ method, secret, label, onMethod, onSecret }: { method: string; secret: string; label: string; onMethod: (next: string) => void; onSecret: (next: string) => void }) {
+  return (
+    <>
+      <Field label={t('Cipher')}>
+        <Row wrap>
+          {SS_METHODS.map((one) => (
+            <Chip key={one} label={one.replace('2022-blake3-', '')} selected={method === one} onPress={() => onMethod(one)} />
+          ))}
+        </Row>
+      </Field>
+      <Field label={t('Key')}>
+        <Input value={secret} onChangeText={onSecret} secureTextEntry autoCapitalize="none" autoCorrect={false} accessibilityLabel={label} />
+      </Field>
+      {secret && !ssKeyFine(method, secret) ? <Text variant="caption" tone="muted">{t('The key is not one of this cipher: the server gives it in base64.')}</Text> : null}
+    </>
+  );
+}
+
+// The name field as the kind of proxy changes: Shadowsocks keeps its cipher there, the 2022 one with
+// AES-256 unless another is chosen, and no cipher stays behind as another proxy's name.
+function nameFor(kind: 'socks5' | 'https' | 'ss', name: string): string {
+  const cipher = (SS_METHODS as readonly string[]).includes(name);
+  if (kind === 'ss') return cipher ? name : '2022-blake3-aes-256-gcm';
+  return cipher ? '' : name;
+}
+
 export default function VpnScreen() {
   const can = vpnCan();
-  const [setting, setSetting] = useState<VpnSetting | null>(null);
+  const [setting, setSettingShown] = useState<VpnSetting | null>(null);
+  // The setting as last kept: an answer that comes late is not written over a newer one.
+  const latest = useRef<VpnSetting | null>(null);
+  const setSetting = useCallback((next: VpnSetting) => {
+    latest.current = next;
+    setSettingShown(next);
+  }, []);
   const [now, setNow] = useState(vpnNow);
   const [live, setLive] = useState<VpnLive | null>(null);
-  // What is said of the last thing done: under the scan button when that was a scan, as the end of
+  // What is said of the last thing done: under the button that scanned when that was a scan, as the end of
   // the page is out of sight from there (#268), else at the end.
-  const [told, setTold] = useState<{ text: string; by: 'scan' | 'end' }>({ text: '', by: 'end' });
-  const setNote = useCallback((text: string, by: 'scan' | 'end' = 'end') => setTold({ text, by }), []);
+  const [told, setTold] = useState<{ text: string; by: 'scan' | 'spare' | 'end' }>({ text: '', by: 'end' });
+  const setNote = useCallback((text: string, by: 'scan' | 'spare' | 'end' = 'end') => setTold({ text, by }), []);
   const [busy, setBusy] = useState(false);
   const [tab, setTab] = useState<'wire' | 'proxy' | 'road'>(can === 'proxy' ? 'proxy' : 'wire');
   // The DNS road, as typed: kept only with Test and save.
@@ -100,7 +133,7 @@ export default function VpnScreen() {
   const [pass, setPass] = useState('');
   const [asking, setAsking] = useState(false);
   // The spare proxy, as typed: kept only with Save.
-  const [spareKind, setSpareKind] = useState<'socks5' | 'https'>('socks5');
+  const [spareKind, setSpareKind] = useState<'socks5' | 'https' | 'ss'>('socks5');
   const [spareHost, setSpareHost] = useState('');
   const [sparePort, setSparePort] = useState('');
   const [spareUser, setSpareUser] = useState('');
@@ -130,13 +163,14 @@ export default function VpnScreen() {
           setSpareUser(kept.spare.user);
           setSparePass(kept.spare.pass);
         }
-        if (kept.kind === 'soar') {
-          setTab('road');
+        if (kept.kind !== 'wire') setTab(partOf(kept.kind));
+        // What is kept shows in its own fields, whichever of it is in use (#272).
+        if (kept.zone) {
           setZone(kept.zone);
           setRoadKey(kept.key);
-        } else if (kept.kind !== 'wire') {
-          setTab('proxy');
-          setKind(kept.kind);
+        }
+        if (kept.proxy) {
+          setKind(kept.proxy);
           setHost(kept.host);
           setPort(kept.port ? String(kept.port) : '');
           setUser(kept.user);
@@ -144,7 +178,7 @@ export default function VpnScreen() {
         }
       })
       .catch(() => setSetting(NO_VPN));
-  }, [can]);
+  }, [can, setSetting]);
 
   // While the road runs by itself, the person's own VPN does not: it shows as down if set, off if not.
   const personState: VpnState = now.road ? (setting?.on ? 'down' : 'off') : now.state;
@@ -180,7 +214,7 @@ export default function VpnScreen() {
   const keep = useCallback(async (next: VpnSetting) => {
     await setVpn(next);
     if (shown.current) setSetting(next);
-  }, []);
+  }, [setSetting]);
 
   function said(error: unknown): string {
     const word = plainError(error);
@@ -204,8 +238,8 @@ export default function VpnScreen() {
       const where = await place();
       if (!where) return null;
       const seen = await soon(seenAddress(where, true), SEEN_WAIT);
-      const next = { ...of, seen, seenAt: Date.now() };
-      await keepQuietly(next);
+      // Changed while it was asked: the answer was of what ran before, and is not kept.
+      if (latest.current === of) await keepQuietly({ ...of, seen, seenAt: Date.now() });
       return seen;
     } catch {
       return null;
@@ -295,7 +329,7 @@ export default function VpnScreen() {
     }
     setBusy(true);
     try {
-      await keep({ ...setting, kind: 'wire', conf: text, name: confName(fileName, read), host: '', port: 0, user: '', pass: '', seen: '', seenAt: 0 });
+      await keep({ ...setting, kind: 'wire', conf: text, name: confName(fileName, read), seen: '', seenAt: 0 });
       setNote(
         read.everything
           ? t('Saved, encrypted, on this device only. Turn the VPN on above.')
@@ -362,10 +396,8 @@ export default function VpnScreen() {
 
   const portNumber = /^\d{1,5}$/.test(port.trim()) ? Number(port.trim()) : 0;
   const proxyFine = hostFine(host.trim()) && portNumber > 0 && portNumber < 65536 && (kind !== 'ss' || ssKeyFine(user, pass));
-  // Shadowsocks: the method chosen, the 2022 one with AES-256 unless another is.
   const chooseKind = (next: 'socks5' | 'https' | 'ss') => {
-    if (next === 'ss' && !(SS_METHODS as readonly string[]).includes(user)) setUser('2022-blake3-aes-256-gcm');
-    if (next !== 'ss' && (SS_METHODS as readonly string[]).includes(user)) setUser('');
+    setUser(nameFor(next, user));
     setKind(next);
   };
 
@@ -375,7 +407,7 @@ export default function VpnScreen() {
     setNote('');
     setBusy(true);
     const was = setting;
-    const next: VpnSetting = { ...setting, on: true, kind: kind as VpnKind, name: `${host.trim()}:${portNumber}`, conf: '', host: host.trim(), port: portNumber, user, pass, seen: '', seenAt: 0 };
+    const next: VpnSetting = { ...setting, on: true, kind, proxy: kind, host: host.trim(), port: portNumber, user, pass, seen: '', seenAt: 0 };
     try {
       let own = setting.own;
       if (can === 'full' && !setting.on) {
@@ -414,7 +446,38 @@ export default function VpnScreen() {
   }
 
   const sparePortNumber = /^\d{1,5}$/.test(sparePort.trim()) ? Number(sparePort.trim()) : 0;
-  const spareFine = hostFine(spareHost.trim()) && sparePortNumber > 0 && sparePortNumber < 65536;
+  // As it would be kept; null while it is not whole.
+  const spareTyped = checkedSpare({ kind: spareKind, host: spareHost.trim(), port: sparePortNumber, user: spareUser, pass: sparePass });
+  const chooseSpareKind = (next: 'socks5' | 'https' | 'ss') => {
+    setSpareUser(nameFor(next, spareUser));
+    setSpareKind(next);
+  };
+
+  /** A proxy's QR code, as the proxy of an Erevos server gives, fills in the backup proxy's fields (#270); nothing is kept before Save. */
+  async function scanSpare() {
+    setNote('');
+    try {
+      const text = await readQrPhoto('camera');
+      if (text === null) return;
+      if (/^\s*\[Interface\]/i.test(text)) {
+        setNote(t('This code is a WireGuard file, not a proxy: scan it with the button beside the .conf file, above.'), 'spare');
+        return;
+      }
+      const got = readProxyLink(text);
+      if (typeof got === 'string') {
+        setNote(t(LINK_REFUSALS[got]), 'spare');
+        return;
+      }
+      setSpareKind(got.kind);
+      setSpareHost(got.host);
+      setSparePort(String(got.port));
+      setSpareUser(got.kind === 'ss' ? got.method : got.user);
+      setSparePass(got.kind === 'ss' ? got.password : got.pass);
+      setNote(t('Filled in from the code. Check it, then Save the backup proxy.'), 'spare');
+    } catch (error) {
+      setNote(said(error), 'spare');
+    }
+  }
 
   /** The spare proxy kept beside the file, or taken away; a VPN that runs starts again with it. */
   async function keepSpare(spare: VpnSetting['spare']) {
@@ -422,11 +485,14 @@ export default function VpnScreen() {
     setNote('');
     setBusy(true);
     try {
-      await keep({ ...setting, spare });
+      const next = { ...setting, spare };
+      // Beside a file that is not in use now: kept, and what runs goes on.
+      if (setting.kind === 'wire') await keep(next);
+      else await keepQuietly(next);
       if (!spare) {
         setSpareHost('');
         setSparePort('');
-        setSpareUser('');
+        setSpareUser(nameFor(spareKind, ''));
         setSparePass('');
       }
       setNote(spare ? t('Saved. The backup proxy is used only while WireGuard does not answer, and is not tried before then.') : t('The backup proxy was removed.'));
@@ -476,7 +542,7 @@ export default function VpnScreen() {
     setBusy(true);
     const was = setting;
     const name = zone.trim().toLowerCase().replace(/\.$/, '');
-    const next: VpnSetting = { ...setting, on: true, kind: 'soar', name, conf: '', host: '', port: 0, user: '', pass: '', zone: name, key: roadKey.trim(), seen: '', seenAt: 0 };
+    const next: VpnSetting = { ...setting, on: true, kind: 'soar', zone: name, key: roadKey.trim(), seen: '', seenAt: 0 };
     try {
       await keep(next);
       // In a space that goes through Tor its server is never asked outside Tor, the road included.
@@ -508,18 +574,57 @@ export default function VpnScreen() {
     }
   }
 
-  async function remove() {
+  /** Uses another of what is kept (#272), as the VPN is now: on, it runs at once; off, it waits for the switch. */
+  async function choose(part: VpnPart) {
+    if (!setting || busy || part === partOf(setting.kind)) return;
+    const next = choosePart(setting, part);
+    if (!next) return;
+    setNote('');
+    setBusy(true);
+    try {
+      await keep(next);
+      setTab(part);
+    } catch (error) {
+      // It could not start: what was there before is put back.
+      await keep(setting).catch(() => undefined);
+      setNote(said(error));
+    } finally {
+      if (shown.current) setBusy(false);
+    }
+  }
+
+  /** Deletes what the open tab keeps; what is in use goes on when it is another. */
+  async function remove(part: VpnPart) {
     if (!setting || busy) return;
-    const ok = await confirm(t('Remove this VPN?'), t('Its file, or its address and password, are deleted from this device, and Erevos reaches its servers straight again.'), t('Remove'));
+    const inUse = part === partOf(setting.kind);
+    const ok = await confirm(
+      t('Remove this VPN?'),
+      inUse
+        ? t('Its file, or its address and password, are deleted from this device, and Erevos reaches its servers straight again.')
+        : t('Its file, or its address and password, are deleted from this device. What Erevos uses now stays as it is.'),
+      t('Remove'),
+    );
     if (!ok) return;
     setBusy(true);
     try {
-      await keep(NO_VPN);
-      setHost('');
-      setPort('');
-      setUser('');
-      setPass('');
-      setNote(t('Removed.'));
+      const next = withoutPart(setting, part);
+      if (inUse) await keep(next);
+      else await keepQuietly(next);
+      if (part === 'proxy') {
+        setHost('');
+        setPort('');
+        setUser(nameFor(kind, ''));
+        setPass('');
+      } else if (part === 'road') {
+        setZone(OUR_ROAD.zone);
+        setRoadKey(OUR_ROAD.key);
+      } else {
+        setSpareHost('');
+        setSparePort('');
+        setSpareUser(nameFor(spareKind, ''));
+        setSparePass('');
+      }
+      setNote(inUse && usable(next) ? t('Removed. The VPN is off, and {name} is still saved.', { name: vpnName(next) }) : t('Removed.'));
     } catch (error) {
       setNote(said(error));
     } finally {
@@ -545,7 +650,18 @@ export default function VpnScreen() {
 
   const have = setting !== null && usable(setting);
   const roadHeld = roadHeldBy();
-  const read = setting?.kind === 'wire' && setting.conf ? readConf(setting.conf) : null;
+  // What is kept, and which of it is in use: the file's own words are said of the tunnel only while it is.
+  const kept = setting ? keptParts(setting) : [];
+  const using = setting ? partOf(setting.kind) : null;
+  const file = setting?.conf ? readConf(setting.conf) : null;
+  const read = using === 'wire' ? file : null;
+  const partLabel = (part: VpnPart) => (setting ? `${part === 'wire' ? 'WireGuard' : part === 'proxy' ? t('Proxy') : t('DNS road')} · ${vpnName(setting, part)}` : '');
+  const savedLine = (part: VpnPart) =>
+    setting && kept.includes(part) ? (
+      <Text variant="caption" tone="faint">
+        {part === using ? t('In use: {name}.', { name: vpnName(setting, part) }) : t('Saved, not in use: {name}.', { name: vpnName(setting, part) })}
+      </Text>
+    ) : null;
   const state = personState;
   const seenIsOwn = !!setting?.seen && !!setting.own && setting.seen === setting.own;
 
@@ -558,10 +674,10 @@ export default function VpnScreen() {
           text={
             have && setting
               ? state === 'up' && live?.spare
-                ? t('{name} · backup proxy', { name: setting.name })
+                ? t('{name} · backup proxy', { name: vpnName(setting) })
                 : state === 'up' && live?.rtt != null
-                  ? `${setting.name} · ${live.rtt} ms`
-                  : setting.name
+                  ? `${vpnName(setting)} · ${live.rtt} ms`
+                  : vpnName(setting)
               : t('None set yet.')
           }
           on={on}
@@ -580,6 +696,8 @@ export default function VpnScreen() {
                 ? t('The VPN does not answer: Erevos goes through the DNS road meanwhile, and the Soar server sees which servers it reaches.')
                 : now.never
                 ? t('The VPN does not answer. Nothing goes out without it: what you send waits here until it is back.')
+                : live?.spare && setting?.spare?.kind === 'ss'
+                ? t('Neither WireGuard nor the backup proxy answers. If the proxy cannot be reached, Erevos goes straight meanwhile, and servers see your internet address. If it is reached and says nothing, nothing goes out: check its key and this phone’s clock.')
                 : t('The VPN does not answer. Erevos goes straight meanwhile, and servers see your internet address.')}
             </Text>
             <Row wrap>
@@ -759,7 +877,21 @@ export default function VpnScreen() {
         </Card>
       ) : null}
 
-      <SectionTitle title={have ? t('Change it') : t('Add yours')} />
+      {kept.length > 1 ? (
+        <Card>
+          <Text variant="bodyStrong">{t('Which one Erevos uses')}</Text>
+          <Row wrap>
+            {kept.map((part) => (
+              <Chip key={part} label={partLabel(part)} selected={part === using} disabled={busy} onPress={() => void choose(part)} />
+            ))}
+          </Row>
+          <Text variant="caption" tone="muted">
+            {t('They all stay saved, encrypted, on this device only. Tap one and Erevos uses that; the others wait, and nothing goes through them.')}
+          </Text>
+        </Card>
+      ) : null}
+
+      <SectionTitle title={kept.length > 0 ? t('Change it') : t('Add yours')} />
       {can === 'full' ? (
         <Row wrap>
           <Chip label="WireGuard" selected={tab === 'wire'} onPress={() => setTab('wire')} />
@@ -773,7 +905,9 @@ export default function VpnScreen() {
             <Text variant="caption" tone="faint">
               {t('In use: {name}, server {where}.', { name: setting.name, where: `${read.host}:${read.port}` })}
             </Text>
-          ) : null}
+          ) : (
+            savedLine('wire')
+          )}
           <Row wrap>
             <Button title={t('Choose a .conf file')} kind="secondary" compact disabled={busy} onPress={() => void chooseFile()} />
             <Button title={t('Scan a QR code')} kind="secondary" compact disabled={busy} onPress={() => void scan()} />
@@ -787,7 +921,7 @@ export default function VpnScreen() {
           </Text>
         </Card>
       ) : null}
-      {tab === 'wire' && can === 'full' && read && typeof read === 'object' && setting ? (
+      {tab === 'wire' && can === 'full' && file && typeof file === 'object' && setting ? (
         <Card>
           <Text variant="bodyStrong">{t('Backup proxy')}</Text>
           <Text variant="caption" tone="muted">
@@ -799,28 +933,44 @@ export default function VpnScreen() {
             </Text>
           ) : null}
           <Row wrap>
-            <Chip label="SOCKS5" selected={spareKind === 'socks5'} onPress={() => setSpareKind('socks5')} />
-            <Chip label="HTTPS" selected={spareKind === 'https'} onPress={() => setSpareKind('https')} />
+            <Chip label="SOCKS5" selected={spareKind === 'socks5'} onPress={() => chooseSpareKind('socks5')} />
+            <Chip label="HTTPS" selected={spareKind === 'https'} onPress={() => chooseSpareKind('https')} />
+            <Chip label="Shadowsocks" selected={spareKind === 'ss'} onPress={() => chooseSpareKind('ss')} />
           </Row>
+          <Row wrap>
+            <Button title={t('Scan a QR code')} kind="secondary" compact disabled={busy} onPress={() => void scanSpare()} />
+          </Row>
+          {told.text && told.by === 'spare' ? <Text accessibilityLiveRegion="polite">{told.text}</Text> : null}
           <Field label={t('Address')}>
             <Input value={spareHost} onChangeText={setSpareHost} autoCapitalize="none" autoCorrect={false} keyboardType="url" placeholder="proxy.example.org" accessibilityLabel={t('Backup proxy address')} />
           </Field>
           <Field label={t('Port')}>
-            <Input value={sparePort} onChangeText={setSparePort} keyboardType="number-pad" placeholder={spareKind === 'socks5' ? '1080' : '443'} accessibilityLabel={t('Backup proxy port')} />
+            <Input value={sparePort} onChangeText={setSparePort} keyboardType="number-pad" placeholder={spareKind === 'socks5' ? '1080' : spareKind === 'ss' ? '8388' : '443'} accessibilityLabel={t('Backup proxy port')} />
           </Field>
-          <Field label={t('Name (if it asks for one)')}>
-            <Input value={spareUser} onChangeText={setSpareUser} autoCapitalize="none" autoCorrect={false} accessibilityLabel={t('Backup proxy name')} />
-          </Field>
-          <Field label={t('Password (if it asks for one)')}>
-            <Input value={sparePass} onChangeText={setSparePass} secureTextEntry autoCapitalize="none" autoCorrect={false} accessibilityLabel={t('Backup proxy password')} />
-          </Field>
+          {spareKind === 'ss' ? (
+            <>
+              <ShadowsocksFields method={spareUser} secret={sparePass} label={t('Backup proxy key')} onMethod={setSpareUser} onSecret={setSparePass} />
+              <Text variant="caption" tone="muted">
+                {t('A Shadowsocks server sees which servers Erevos reaches, never what is said: that stays encrypted. The way to it is encrypted too, with the key, and the clock of this phone must be right within 30 seconds.')}
+              </Text>
+            </>
+          ) : (
+            <>
+              <Field label={t('Name (if it asks for one)')}>
+                <Input value={spareUser} onChangeText={setSpareUser} autoCapitalize="none" autoCorrect={false} accessibilityLabel={t('Backup proxy name')} />
+              </Field>
+              <Field label={t('Password (if it asks for one)')}>
+                <Input value={sparePass} onChangeText={setSparePass} secureTextEntry autoCapitalize="none" autoCorrect={false} accessibilityLabel={t('Backup proxy password')} />
+              </Field>
+            </>
+          )}
           <Row wrap>
             <Button
               title={t('Save the backup proxy')}
               kind="secondary"
               compact
-              disabled={busy || !spareFine}
-              onPress={() => void keepSpare({ kind: spareKind, host: spareHost.trim(), port: sparePortNumber, user: spareUser, pass: sparePass })}
+              disabled={busy || !spareTyped}
+              onPress={() => void keepSpare(spareTyped)}
             />
             {setting.spare ? <Button title={t('Remove the backup proxy')} kind="secondary" compact disabled={busy} onPress={() => void keepSpare(null)} /> : null}
           </Row>
@@ -828,6 +978,7 @@ export default function VpnScreen() {
       ) : null}
       {tab === 'road' && can === 'full' ? (
         <Card>
+          {savedLine('road')}
           <Text variant="caption" tone="muted">
             {t(
               'For a network that lets nothing out but name lookups: what Erevos sends goes inside DNS questions and answers, through the name servers of the network and public ones, to a Soar server, which opens it from there. It is slow, for messages rather than files, and calls may not go through it. Use it only when nothing else gets out.',
@@ -851,6 +1002,7 @@ export default function VpnScreen() {
       ) : null}
       {(tab === 'wire' || tab === 'road') && can === 'full' ? null : (
         <Card>
+          {savedLine('proxy')}
           <Row wrap>
             <Chip label="SOCKS5" selected={kind === 'socks5'} onPress={() => chooseKind('socks5')} />
             <Chip label="HTTPS" selected={kind === 'https'} onPress={() => chooseKind('https')} />
@@ -867,19 +1019,7 @@ export default function VpnScreen() {
             <Input value={port} onChangeText={setPort} keyboardType="number-pad" placeholder={kind === 'socks5' ? '1080' : kind === 'ss' ? '8388' : '443'} accessibilityLabel={t('Proxy port')} />
           </Field>
           {kind === 'ss' ? (
-            <>
-              <Field label={t('Cipher')}>
-                <Row wrap>
-                  {SS_METHODS.map((method) => (
-                    <Chip key={method} label={method.replace('2022-blake3-', '')} selected={user === method} onPress={() => setUser(method)} />
-                  ))}
-                </Row>
-              </Field>
-              <Field label={t('Key')}>
-                <Input value={pass} onChangeText={setPass} secureTextEntry autoCapitalize="none" autoCorrect={false} accessibilityLabel={t('Shadowsocks key')} />
-              </Field>
-              {pass && !ssKeyFine(user, pass) ? <Text variant="caption" tone="muted">{t('The key is not one of this cipher: the server gives it in base64.')}</Text> : null}
-            </>
+            <ShadowsocksFields method={user} secret={pass} label={t('Shadowsocks key')} onMethod={setUser} onSecret={setPass} />
           ) : (
             <>
               <Field label={t('Name (if it asks for one)')}>
@@ -902,9 +1042,9 @@ export default function VpnScreen() {
           </Text>
         </Card>
       )}
-      {have ? (
+      {kept.includes(tab) ? (
         <Row wrap>
-          <Button title={t('Remove this VPN')} kind="secondary" compact disabled={busy} onPress={() => void remove()} />
+          <Button title={t('Remove this VPN')} kind="secondary" compact disabled={busy} onPress={() => void remove(tab)} />
         </Row>
       ) : null}
       {told.text && told.by === 'end' ? <Text tone="muted">{told.text}</Text> : null}

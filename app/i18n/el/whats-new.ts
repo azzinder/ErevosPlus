@@ -4,6 +4,10 @@
 
 // The Greek of What's new, what each version changed (lib/whats-new.ts, app/whats-new.tsx) (i18n/el/index.ts).
 export const whatsNew: Record<string, string> = {
+  "**The proxy of an Erevos server as the backup of WireGuard** (Android, Settings, VPN of the app): the backup proxy can be a Shadowsocks server too, and **Scan a QR code** there fills it in.":
+    "**Ο proxy ενός server Erevos ως εφεδρικός του WireGuard** (Android, «Ρυθμίσεις», «VPN της εφαρμογής»): ο εφεδρικός proxy μπορεί να είναι και server Shadowsocks, και το **Σάρωσε κωδικό QR** εκεί συμπληρώνει τα στοιχεία του.",
+  "**A WireGuard file and a proxy stay saved side by side** (Android, Settings, VPN of the app): adding one deleted the other. Now you choose there which one Erevos uses, with a tap.":
+    "**Ένα αρχείο WireGuard και ένα proxy μένουν αποθηκευμένα μαζί** (Android, Ρυθμίσεις, VPN της εφαρμογής): όταν πρόσθετες το ένα, σβηνόταν το άλλο. Τώρα διαλέγεις εκεί με ένα πάτημα ποιο χρησιμοποιεί το Erevos.",
   "**Erevos+ 3.1.2**: everything Erevos 3.0.2 brought, listed below, with every network.":
     "**Erevos+ 3.1.2**: όλα όσα έφερε το Erevos 3.0.2, παρακάτω, με όλα τα δίκτυα.",
   "**Erevos+ on Sailfish OS**: an app of its own with Erevos's chats, the Collection, Matrix, XMPP and Nostr, which says how many messages came while it is closed. Telegram, Signal, Messenger and Session are not in it.":
