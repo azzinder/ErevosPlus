@@ -9,7 +9,7 @@ import { wantNotices } from './background';
 import { currentCall } from './call';
 import { callTone } from './call-tone';
 import { currentGroupCall } from './group-call';
-import { hiddenRinging, setHiddenRinging } from './hidden-ring';
+import { hiddenRingHoldsLock, hiddenRinging, setHiddenRinging } from './hidden-ring';
 import { inMatrixCall } from './matrix-calls';
 import { networkRinger } from './network-ring';
 
@@ -41,6 +41,7 @@ export function phoneRinger(another: () => boolean) {
       showOverLock: (on) => audio(() => callAudio?.showOverLock?.(on)),
     },
     { ringing: () => !!hiddenRinging(), end: () => setHiddenRinging(null) },
-    () => !!(currentCall() || currentGroupCall()) || inMatrixCall() || another(),
+    // A hidden call too, while it rings or its answer waits for it: it leaves the lock screen itself (lib/background.ts).
+    () => !!(currentCall() || currentGroupCall()) || inMatrixCall() || another() || hiddenRingHoldsLock(),
   );
 }

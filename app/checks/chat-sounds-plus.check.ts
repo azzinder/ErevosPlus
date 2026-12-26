@@ -16,7 +16,7 @@ import { test } from 'node:test';
 import { callTone } from '../lib/call-tone';
 import { randomBytes } from '../lib/crypto';
 import { setOpenHiddenPlace, type OpenHiddenPlace } from '../lib/hidden-contacts';
-import { answerHiddenCall, hiddenAnswerAt, hiddenRinging, setHiddenRinging, takeHiddenAnswer } from '../lib/hidden-ring';
+import { answerHiddenCall, hiddenAnswerAt, hiddenRingHoldsLock, hiddenRinging, setHiddenRinging, takeHiddenAnswer } from '../lib/hidden-ring';
 import { msgSetNotify, setMessengerNative, startMessenger, stopMessenger } from '../lib/messenger-store';
 import { networkRinger } from '../lib/network-ring';
 import { onPlaceNetworkRing } from '../lib/network-notices';
@@ -50,7 +50,7 @@ function phone(tone: (video: boolean, chat: string, pocket?: number) => string |
         setHiddenRinging(null);
       },
     },
-    () => inCall,
+    () => inCall || hiddenRingHoldsLock(),
   );
   return { ringer, played, take: () => played.splice(0), inCall: (on: boolean) => void (inCall = on) };
 }
@@ -120,6 +120,18 @@ test('two calls one after the other, a hidden ring, and a call of Erevos\'s own 
   assert.equal(hiddenRinging(), null);
   p.ringer.follow(null, { chat: '' });
   p.take();
+  // A hidden call rings, or was answered and has not come yet, as this one ends: the lock screen is that one's.
+  p.ringer.follow({ id: '5', video: false, stage: 'calling' }, { chat: 'c' });
+  setHiddenRinging({ space: 0, pocket: 1, at: 2 });
+  p.ringer.follow({ id: '5', video: false, stage: 'ended' }, { chat: 'c' });
+  assert.deepEqual(p.take(), []);
+  p.ringer.follow({ id: '6', video: false, stage: 'calling' }, { chat: 'c' });
+  answerHiddenCall(0, 1);
+  setHiddenRinging(null);
+  p.ringer.follow({ id: '6', video: false, stage: 'ended' }, { chat: 'c' });
+  assert.deepEqual(p.take(), []);
+  takeHiddenAnswer();
+  assert.ok(read('lib/network-ring-phone.ts').includes('inMatrixCall() || another() || hiddenRingHoldsLock()'));
   // One that rang as a hidden call and is being answered makes no ring, and leaves the lock screen as it ends.
   p.ringer.follow({ id: '4', video: false, stage: 'answering' }, { chat: 'd' });
   p.ringer.follow({ id: '4', video: false, stage: 'talking' }, { chat: 'd' });
