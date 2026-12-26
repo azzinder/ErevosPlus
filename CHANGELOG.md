@@ -42,6 +42,12 @@ and 0.1.15 never came out.
   A chat of the space's Telegram kept in hidden chats asks first, and while those are closed its calls show no name (#274).
 - **A Matrix call to a hidden chat, answered without its PIN, goes on**: 75 seconds after you answered, the hidden chats
   closed and took the call with them. A shorter one left them waiting up to then; now they close as it ends (#276).
+- **Photos and files straight from phone to phone** (Android): with both of you on SPEED and Erevos open, one of over 1 MB
+  goes straight to your contact's phone, by the same Wi-Fi where you share one, else over the internet. Their phone then
+  sees your internet address, as in a call, and the file goes through no server, but for an encrypted copy to the linked
+  devices either of you has. Where it cannot, or is cut on its way, it goes through the server, and their phone takes only
+  what is missing. They are asked first about a file of over 32 MB. Hidden chats too; groups, photos to see once, chats
+  set to Through Tor, ANONYMOUS and INVISIBLE stay with the server. Your contact needs this version too (#275).
 
 ### Under the hood
 
@@ -55,6 +61,8 @@ and 0.1.15 never came out.
   lost, as a phone's own connections do. One lost packet used to stop a large file for a second or more (#271).
 - The relay gives an open place 300 MB of files a day unless set (`EREVOS_RELAY_OPEN_FILES_MB`, 50 before). A relay with
   open places wants more room for files than the 1024 MB it takes unless set (`EREVOS_RELAY_FILES_MB`) (#273).
+- A linked device brought its history in packs from the phone, but packs still waiting when it was closed were dropped at
+  the next start; now they are kept, and it goes on (#275).
 
 ## 3.1.2 (2026-12-26)
 

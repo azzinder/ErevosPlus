@@ -38,6 +38,7 @@ import './safety';
 import './share-rounds';
 import './sms-share';
 import './space-groups';
+import './space-straight';
 import './space-typing';
 import './telegram-out';
 import './telegram-store';
