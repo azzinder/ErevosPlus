@@ -78,6 +78,17 @@ test('the road that opened by itself: the door before it, and calls unasked only
     assert.equal(elsewhere?.refused, true);
     await personSets({ on: true, kind: 'socks5', host: '127.0.0.1', port: 9050, never: false });
     assert.equal((await vpnDoor('messenger', true))?.url, 'socks5h://127.0.0.1:9050');
+    // Both kept, and WireGuard is the one in use (#272): the proxy beside it is no way of theirs, shut.
+    const key = Buffer.alloc(32, 7).toString('base64');
+    const conf = `[Interface]\nPrivateKey = ${key}\nAddress = 10.2.0.2/32\n[Peer]\nPublicKey = ${key}\nAllowedIPs = 0.0.0.0/0\nEndpoint = vpn.example.org:51820\n`;
+    const both = { on: true, conf, name: 'vpn.conf', proxy: 'socks5', host: '127.0.0.1', port: 9050, never: false };
+    await personSets({ ...both, kind: 'wire' });
+    assert.equal(roadInsteadOfNone(), false);
+    assert.equal((await vpnDoor('telegram-a'))?.shut, true);
+    assert.equal((await vpnDoor('messenger', true))?.shut, true);
+    // The other way round the proxy runs, and is their way.
+    await personSets({ ...both, kind: 'socks5' });
+    assert.equal((await vpnDoor('telegram-a'))?.url, 'socks5h://127.0.0.1:9050');
     // Set but turned off: straight again, as before the road, and unasked.
     await personSets({ on: false, kind: 'socks5', host: '127.0.0.1', port: 9050, never: false });
     assert.equal(await vpnDoor('telegram-a'), null);
