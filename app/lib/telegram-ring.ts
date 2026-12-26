@@ -16,11 +16,12 @@ import { onTelegramChange, telegramAwayChats, telegramCallNow, telegramKeptChats
 
 export type ShownTelegramCall = { call: TgCall; where: NetworkWhere };
 
-/** The call to show: that of the account whose screen is on top, else the open hidden place's, else the space's. */
+/** The call to show: that of the account whose screen is on top, else the open hidden place's, else the space's.
+ *  None of the place's once its hidden chats close, though its account is told of it a moment later. */
 export function shownTelegramCall(): ShownTelegramCall | null {
   const acting = actingWhere();
   for (const where of [acting, acting === 'place' ? 'space' : 'place'] as const) {
-    const call = telegramCallNow(where);
+    const call = where === 'place' && !openHiddenPlace() ? null : telegramCallNow(where);
     if (call) return { call, where };
   }
   return null;

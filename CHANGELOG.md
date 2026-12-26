@@ -40,8 +40,10 @@ and 0.1.15 never came out.
 - **The chats of Telegram, Signal and Session have their own ringtones** (Android, Erevos+): Telegram's and Signal's one for voice
   and one for video calls; Session's one for all, as Session does not say before you answer whether a call is with video.
   A chat of the space's Telegram kept in hidden chats asks first, and while those are closed its calls show no name (#274).
-- **A Matrix call to a hidden chat, answered without its PIN, goes on**: 75 seconds after you answered, the hidden chats
-  closed and took the call with them. A shorter one left them waiting up to then; now they close as it ends (#276).
+- **A Matrix call to closed hidden chats is answered only with their PIN** (Erevos+): **Answer** asks for it first. Without
+  it the call showed who was calling, and stopped after 75 seconds (#276, #277).
+- An XMPP call to closed hidden chats, answered without their PIN, shows no name and no face, as Erevos's own calls there
+  (Erevos+, #277).
 - **Photos and files straight from phone to phone** (Android): with both of you on SPEED and Erevos open, one of over 1 MB
   goes straight to your contact's phone, by the same Wi-Fi where you share one, else over the internet. Their phone then
   sees your internet address, as in a call, and the file goes through no server, but for an encrypted copy to the linked

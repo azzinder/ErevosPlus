@@ -446,7 +446,7 @@ function ChatScreenBody({ params }: { params: ChatParams }) {
   const callOnly = hidden === 'call';
   // Drawn again as a call comes and goes, for the waiting screen of a call answered with no PIN.
   const [, setCallsChanged] = useState(0);
-  useEffect(() => (callOnly ? onAnsweredChange(() => setCallsChanged((n) => n + 1)) : undefined), [callOnly]);
+  useEffect(() => (callOnly ? onCallChange(() => setCallsChanged((n) => n + 1)) : undefined), [callOnly]);
   const [hiddenPlace, setHiddenPlace] = useState<HiddenPlace | null>(() => (fromSearch || callOnly ? takeHidden() : null));
   const hiddenKey = hiddenPlace?.key ?? null;
   // Hidden chats keep out of screenshots and the recent apps preview while open, as long as
@@ -568,9 +568,8 @@ function ChatScreenBody({ params }: { params: ChatParams }) {
               <Chat hiddenKey={hiddenKey} pocket={hiddenPlace?.pocket ?? 0} shown={false} callOnly onHidden={closeHidden} onLook={() => undefined} />
             </View>
           ) : null}
-          {/* Until the call answered with no PIN comes, the nameless call screen says it connects, with End.
-              Under Element Call's window, a Matrix call's own, or Telegram's screen, it stays with End alone. */}
-          {hiddenKey && callOnly && !currentCall() ? <HiddenCallWaiting on={inAnsweredCall()} onEnd={closeHidden} /> : null}
+          {/* Until the call answered with no PIN comes, the nameless call screen says it connects, with End. */}
+          {hiddenKey && callOnly && !currentCall() ? <HiddenCallWaiting onEnd={closeHidden} /> : null}
           {hiddenKey && callOnly ? null : hiddenKey ? (
             <Chat hiddenKey={hiddenKey} pocket={hiddenPlace?.pocket ?? 0} shown onHidden={closeHidden} onChangePassword={() => (alone ? passwordFirst() : setAsking(true))} onGiveWay={lock.passwordLock ? () => (alone ? passwordFirst() : setGiving(true)) : undefined} onLook={setChatLook} />
           ) : null}
@@ -593,16 +592,14 @@ function ChatScreenBody({ params }: { params: ChatParams }) {
   );
 }
 
-// The call a hidden ring answered with no PIN brought: Erevos's own screen has it, or Element Call's
-// window, or Telegram's screen (components/telegram-call.tsx), as the place's own account's.
-const inAnsweredCall = () => !!currentCall() || inMatrixCall() || telegramCallOn('place');
+// The call a hidden ring answered with no PIN brought: Erevos's own screen has it, or Telegram's
+// (components/telegram-call.tsx), as the place's own account's, with no name either.
+const inAnsweredCall = () => !!currentCall() || telegramCallOn('place');
 function onAnsweredChange(listener: () => void): () => void {
   const stopCall = onCallChange(listener);
-  const stopMatrix = onMatrixCallChange(listener);
   const stopTelegram = onTelegramChange(listener);
   return () => {
     stopCall();
-    stopMatrix();
     stopTelegram();
   };
 }
@@ -2346,8 +2343,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
         if (given) setContacts(e2e.contacts());
         return given;
       },
-      tells: () => watchedNow.current,
       nameless: callOnly,
+      tells: () => watchedNow.current,
     });
     // The hidden places open now are asked for what a backup leaves out (lock/collection-data.ts).
     const collection = { holder: hiddenHolder(pocket), space: currentSpace().space, key: hiddenKey };

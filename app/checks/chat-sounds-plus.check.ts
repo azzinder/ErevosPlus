@@ -302,6 +302,11 @@ test('its hidden chats opened to answer it, the call is answered without ringing
       const shown = shownTelegramCall();
       assert.equal(shown?.where, 'place');
       assert.equal(telegramCallNameless(shown!), true);
+      // As they close, a moment before its account does, it is gone from the screen: no name comes on it.
+      setOpenHiddenPlace(null);
+      assert.ok(telegramCallOn('place'));
+      assert.equal(shownTelegramCall(), null);
+      show(true, true);
       assert.equal(takeTelegramAnswer(shown!), true);
       // It keeps the hidden chats that were opened for it alone open (lib/hidden-answered.ts), until it ends.
       assert.deepEqual([telegramCallOn('place'), telegramCallOn('space'), telegramCallOn()], [true, false, true]);
