@@ -960,6 +960,8 @@ jobs:
 
           $SAILFISH_NOTE
 
+          What changed, and what was not tried by hand yet: https://github.com/$GITHUB_REPOSITORY/blob/v$EREVOS_VERSION/CHANGELOG.md
+
           Erevos+ is Erevos with Telegram, Messenger, Signal, Session, Matrix, XMPP and Nostr. SHA256SUMS lists the file's SHA-256: \`sha256sum -c SHA256SUMS\`.
           NOTES
           fi

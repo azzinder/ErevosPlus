@@ -8,9 +8,13 @@ Until then releases were numbered `0.1.<run of the release workflow>`, so some n
 and 0.1.15 never came out.
 4.0.0-rc.6 is the first release with a macOS build. After 4.0.0-rc.10 comes 6.0.0-rc.1, and after 7.0.2 comes 7.2.0-beta.1 (7.1 and 7.3 are Erevos+). After 7.2.0-rc.2 comes 3.0.0-beta.1: since then the second number says the edition (3.0.x Erevos, 3.1.x Erevos+, 3.2.x Erevos Lite), and What's new in the app starts again there. **Not audited.**
 
-## 3.1.2 (2026-12-25)
+## 3.1.2 (2026-12-26)
 
 Erevos 3.0.2 with every network, and Erevos+ on Sailfish OS.
+
+Checked by Erevos's own tests, but not tried by hand yet: what 3.0.2 names below, on a phone; Signal calls and
+Messenger's sign-in, as said at each; and this version's app for Linux, Windows and macOS. Erevos+ on Sailfish OS was
+tried on a phone: it opens, messages go both ways, and a notice comes while it is closed.
 
 ### For you
 
