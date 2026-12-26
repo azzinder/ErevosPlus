@@ -10,6 +10,7 @@ import { currentCall } from './call';
 import { callTone } from './call-tone';
 import { currentGroupCall } from './group-call';
 import { hiddenRinging, setHiddenRinging } from './hidden-ring';
+import { inMatrixCall } from './matrix-calls';
 import { networkRinger } from './network-ring';
 
 // What the phone plays for the ring of a Telegram or a Signal call (lib/network-ring.ts), as
@@ -25,7 +26,8 @@ const audio = (play: () => void) => {
   }
 };
 
-export function phoneRinger() {
+/** `another`: whether a call of the other network that rings so goes on, beside Erevos's own calls and Matrix's. */
+export function phoneRinger(another: () => boolean) {
   return networkRinger(
     {
       ring: (video, chat, pocket) => {
@@ -39,6 +41,6 @@ export function phoneRinger() {
       showOverLock: (on) => audio(() => callAudio?.showOverLock?.(on)),
     },
     { ringing: () => !!hiddenRinging(), end: () => setHiddenRinging(null) },
-    () => !!(currentCall() || currentGroupCall()),
+    () => !!(currentCall() || currentGroupCall()) || inMatrixCall() || another(),
   );
 }

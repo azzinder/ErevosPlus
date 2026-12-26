@@ -75,8 +75,31 @@ test('a call rings once however often it is told of, and leaves the lock screen 
   assert.deepEqual(p.take(), ['lock left']);
   // Ours never rings here.
   p.ringer.follow({ id: '9', video: false, stage: 'calling' }, { chat: 'telegram:5' });
-  p.ringer.follow({ id: '9', video: false, stage: 'ended' }, { chat: 'telegram:5' });
   assert.deepEqual(p.take(), []);
+  p.ringer.follow({ id: '9', video: false, stage: 'ended' }, { chat: 'telegram:5' });
+  assert.deepEqual(p.take(), ['lock left']);
+});
+
+test('a Signal call missed while a Telegram call goes on leaves the lock screen to it, and that one leaves it as it ends; the other way too', () => {
+  const played: string[] = [];
+  const on = { telegram: false, signal: false };
+  const audio = { ring: () => void played.push('ring'), stopRinging: () => void played.push('stop'), showOverLock: (over: boolean) => void played.push(`lock ${over ? 'over' : 'left'}`) };
+  const none = { ringing: () => false, end: () => undefined };
+  const ringers = { telegram: networkRinger(audio, none, () => on.signal), signal: networkRinger(audio, none, () => on.telegram) };
+  const say = (network: 'telegram' | 'signal', stage: string) => {
+    on[network] = stage !== 'ended';
+    ringers[network].follow({ id: '1', video: false, stage }, { chat: network });
+    return played.splice(0);
+  };
+  for (const [first, second] of [['telegram', 'signal'], ['signal', 'telegram']] as const) {
+    for (const start of ['ringing', 'calling']) {
+      say(first, start);
+      say(first, 'talking');
+      assert.deepEqual(say(second, 'ringing'), ['ring', 'lock over']);
+      assert.deepEqual(say(second, 'ended'), ['stop'], `${first} ${start}`);
+      assert.deepEqual(say(first, 'ended'), ['lock left'], `${first} ${start}`);
+    }
+  }
 });
 
 test('two calls one after the other, a hidden ring, and a call of Erevos\'s own that goes on', () => {
@@ -403,8 +426,8 @@ test('one place rings for each network, Session has one ringtone for all its cal
   // The call screens ring no more themselves: two rings would stop each other.
   for (const file of ['components/signal-call.tsx', 'components/telegram-call.tsx']) assert.ok(!/\.ring\?\.\(|stopRinging|showOverLock/.test(read(file)), file);
   const layout = read('app/_layout.tsx');
-  assert.ok(layout.includes("on.includes('signal') ? watchSignalRing(phoneRinger())"));
-  assert.ok(layout.includes('telegramHere() ? [watchTelegramRing(phoneRinger())]'));
+  assert.ok(layout.includes("on.includes('signal') ? watchSignalRing(phoneRinger(telegramCallOn))"));
+  assert.ok(layout.includes('telegramHere() ? [watchTelegramRing(phoneRinger(signalCallOn))]'));
   const chat = read('components/msg-chat.tsx');
   assert.ok(chat.includes("calls={service !== 'messenger' && !chat?.group} oneRing={service === 'session'}"));
   // Session never learns before the answer that a call is with video, so nothing of a video ringtone goes to it.

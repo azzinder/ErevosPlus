@@ -8,6 +8,12 @@ import type { NetworkRinger } from './network-ring';
 // Signal's calls ring while its engine runs (app/_layout.tsx startMsgServices), whatever screen
 // shows, or none: with the chat's own ringtone where it has one (Notifications in the Signal chat).
 
+/** Whether a Signal call rings or goes on. */
+export function signalCallOn(): boolean {
+  const call = signalCallNow();
+  return !!call && call.stage !== 'ended';
+}
+
 /** Rings with `ringer` (lib/network-ring-phone.ts) for Signal's calls. Returns how to stop. */
 export function watchSignalRing(ringer: NetworkRinger): () => void {
   const follow = () => {

@@ -26,6 +26,12 @@ export function shownTelegramCall(): ShownTelegramCall | null {
   return null;
 }
 
+/** Whether a Telegram call that shows rings or goes on. */
+export function telegramCallOn(): boolean {
+  const shown = shownTelegramCall();
+  return !!shown && shown.call.stage !== 'ended';
+}
+
 /**
  * Whether the call shows no name: that of a hidden place answered with its hidden chats left closed
  * (app/chat.tsx `callOnly`), or of someone whose chat is kept in hidden chats that are not open.
