@@ -95,7 +95,10 @@ import { nostrOf, setNostr } from '../lib/nostr';
 import { runMatrix, stopMatrix } from '../lib/matrix-store';
 import { forgetSigns } from '../lib/unread-signs';
 import { runXmpp, stopXmpp } from '../lib/xmpp-store';
-import { runTelegram, setTelegramNative, stopTelegram } from '../lib/telegram-store';
+import { phoneRinger } from '../lib/network-ring-phone';
+import { watchSignalRing } from '../lib/signal-ring';
+import { watchTelegramRing } from '../lib/telegram-ring';
+import { runTelegram, setTelegramNative, stopTelegram, telegramHere } from '../lib/telegram-store';
 import { watchMsgLog, watchTelegramLog } from '../lib/debug-log-plus';
 import { telegramNative } from '../modules/erevos-telegram';
 import { messengerNative } from '../modules/erevos-messenger';
@@ -1712,6 +1715,8 @@ function Receiver({ space }: { space: number }) {
         // The log for testing, when the space keeps one (lib/debug-log.ts).
         startDebugLog(),
         ...(erevos || moduleOn('matrix') || moduleOn('xmpp') ? [watchCalls()] : []),
+        // The calls of the space's Telegram and of its hidden places' own ring (lib/telegram-ring.ts).
+        ...(telegramHere() ? [watchTelegramRing(phoneRinger())] : []),
         ...(moduleOn('phone') ? [watchKnownNames()] : []),
         ...(erevos ? [startLater(1, startLinkedAccounts), startLater(1, startChunkChannel), startLater(2, startNearbyLinks), startLater(2, startSmsWay), startLater(3, startLiveRun), startLater(3, watchPlaceNetworks)] : []),
         ...(moduleOn('sms') ? [startLater(2, startSmsLater), startLater(2, startSmsNotices)] : []),
@@ -1751,9 +1756,12 @@ setTelegramNative(telegramNative, currentLang);
 function startMsgServices(on: readonly MsgService[]): () => void {
   const unlog = watchMsgLog(on);
   void startMessenger(on);
+  // Its calls ring whatever screen shows (lib/signal-ring.ts).
+  const unring = on.includes('signal') ? watchSignalRing(phoneRinger()) : undefined;
   const shown = AppState.addEventListener('change', (state) => messengerInFront(state === 'active'));
   return () => {
     shown.remove();
+    unring?.();
     void stopMessenger();
     unlog();
   };

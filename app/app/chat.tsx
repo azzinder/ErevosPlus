@@ -177,7 +177,7 @@ import { NewGroupForm } from '../components/new-group';
 import { armPlaceReminders, myNotes, onNotesChanged, type Note, type NotesAt } from '../lib/myself';
 import { dropChat, mutedNotify, type ChatListPlace } from '../lib/chat-list';
 import { buildInbox, groupRows, matrixInboxRows, mergeRows, nostrInboxRows, telegramInboxRows, telegramKeptRows, xmppInboxRows, type InboxGroup, type InboxRow } from '../lib/inbox';
-import { onTelegramChange, telegramKeptChats, telegramNow, telegramShown } from '../lib/telegram-store';
+import { onTelegramChange, telegramCallNow, telegramKeptChats, telegramNow, telegramShown } from '../lib/telegram-store';
 import { matrixNow, onMatrixChange } from '../lib/matrix-store';
 import { nostrDmNow, onNostrDmChange } from '../lib/nostr-dm-store';
 import { onXmppChange, xmppNow } from '../lib/xmpp-store';
@@ -1191,10 +1191,17 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     if (!callOnly) return;
     let had = false;
     const check = () => {
-      if (currentCall()) had = true;
+      // The place's own Telegram account's call too (components/telegram-call.tsx).
+      const telegram = telegramCallNow('place');
+      if (currentCall() || (telegram && telegram.stage !== 'ended')) had = true;
       else if (had) onHidden?.();
     };
-    const stop = onCallChange(check);
+    const stopCalls = onCallChange(check);
+    const stopTelegram = onTelegramChange(check);
+    const stop = () => {
+      stopCalls();
+      stopTelegram();
+    };
     check();
     const timer = setTimeout(() => {
       if (!had) onHidden?.();
@@ -2342,6 +2349,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
         return given;
       },
       tells: () => watchedNow.current,
+      nameless: callOnly,
     });
     // The hidden places open now are asked for what a backup leaves out (lock/collection-data.ts).
     const collection = { holder: hiddenHolder(pocket), space: currentSpace().space, key: hiddenKey };

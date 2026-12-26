@@ -489,7 +489,7 @@ function MsgChat({ service }: { service: MsgService }) {
           {/* Its own notifications, muted or with a sound of its own (lock/msg-own-data.ts). */}
           {key ? (
             <OptionList title={t('This chat')}>
-              <NetworkChatNotify notify={msgNotifyOf(service, key)} calls={service !== 'messenger' && !chat?.group} onChange={(next) => msgSetNotify(service, key, next)} />
+              <NetworkChatNotify notify={msgNotifyOf(service, key)} calls={service !== 'messenger' && !chat?.group} oneRing={service === 'session'} onChange={(next) => msgSetNotify(service, key, next)} />
               {/* Export chat, as every other chat has it (lib/network-export.ts): the messages the chat shows here. */}
               <Button
                 title={t('Export chat')}

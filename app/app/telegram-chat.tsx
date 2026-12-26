@@ -1280,7 +1280,7 @@ function TelegramChat() {
       <Sheet visible={more} onClose={() => setMore(false)} title={t('Chat options')}>
         <View style={{ gap: space.md }}>
           <OptionList title={t('This chat')}>
-            <NetworkChatNotify notify={telegramChatNotify(chatId, where)} hidden={where !== 'space' || keptHere} calls={isPrivate} onChange={(next) => telegramSetChatNotify(chatId, next, where)} />
+            <NetworkChatNotify notify={telegramChatNotify(chatId, where)} hidden={where !== 'space'} kept={keptHere} calls={isPrivate} onChange={(next) => telegramSetChatNotify(chatId, next, where)} />
             <Button
               title={t('Chat info')}
               kind="secondary"

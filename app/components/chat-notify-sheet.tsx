@@ -67,7 +67,7 @@ export function notifyValue(notify: ChatNotify | null | undefined, hidden: boole
   return '';
 }
 
-export function ChatNotifySheet({ visible, onClose, title, notify, hidden, calls = true, onChange }: {
+export function ChatNotifySheet({ visible, onClose, title, notify, hidden, calls = true, oneRing = false, kept = false, onChange }: {
   visible: boolean;
   onClose: () => void;
   title: string;
@@ -76,6 +76,12 @@ export function ChatNotifySheet({ visible, onClose, title, notify, hidden, calls
   hidden: boolean;
   /** Whether the chat can ring, for a ringtone of its own: not on Nostr. */
   calls?: boolean;
+  /** Its network does not say whether a call that rings is with video (Session): one ringtone for all. */
+  oneRing?: boolean;
+  /** A chat of the space's own Telegram kept in hidden chats (lib/telegram-store.ts telegramHideChat):
+   *  its messages tell of nothing, so only its ringtones are chosen, and they count with the hidden
+   *  chats closed too. */
+  kept?: boolean;
   /** Keeps what was chosen; null for the app's own settings again. */
   onChange: (next: ChatNotify | null) => Promise<void>;
 }) {
@@ -139,7 +145,9 @@ export function ChatNotifySheet({ visible, onClose, title, notify, hidden, calls
     Object.keys(soundsOf(saving.current ? latest.current : shown.current, true)).length > 0 ||
     confirm(
       t('A sound of its own for a hidden chat?'),
-      t('Whoever is near and hears it can tell that this chat is not like the others, and with time which person it is, even with the phone locked. The phone’s settings and its list of notices do not say that it is a hidden chat. The choice is kept encrypted, inside these hidden chats.'),
+      kept
+        ? t('Whoever is near and hears it can tell that this chat is not like the others, and with time which person it is, even with the phone locked. The phone’s settings and its list of notices do not say that it is a hidden chat. The choice is kept encrypted, with this space’s Telegram.')
+        : t('Whoever is near and hears it can tell that this chat is not like the others, and with time which person it is, even with the phone locked. The phone’s settings and its list of notices do not say that it is a hidden chat. The choice is kept encrypted, inside these hidden chats.'),
       t('Use its own sound'),
     );
 
@@ -183,62 +191,78 @@ export function ChatNotifySheet({ visible, onClose, title, notify, hidden, calls
           <View style={{ height: 4 }} />
         </>
       )}
-      <Text variant="overline" tone="muted">
-        {t('Muted')}
-      </Text>
-      <Text variant="caption" tone="muted">
-        {t('Its messages make no sound and show no notice; the list still shows them. Calls still ring.')}
-      </Text>
-      <Row wrap>
-        <Chip label={t('Off')} selected={!until} onPress={() => mute(undefined)} />
-        {MUTES.map((ms) => (
-          <Chip key={ms} label={muteLabel(ms)} selected={false} onPress={() => mute(Date.now() + ms)} />
-        ))}
-        <Chip label={t('Always')} selected={until >= ALWAYS} onPress={() => mute(ALWAYS)} />
-      </Row>
-      {until && until < ALWAYS ? (
-        <Text variant="caption" tone="muted">
-          {t('Muted until {when}', { when: untilLabel(until) })}
-        </Text>
-      ) : null}
-      {sounds ? (
+      {kept ? null : (
         <>
-          <View style={{ height: 4 }} />
           <Text variant="overline" tone="muted">
-            {t('Message sound')}
+            {t('Muted')}
+          </Text>
+          <Text variant="caption" tone="muted">
+            {t('Its messages make no sound and show no notice; the list still shows them. Calls still ring.')}
           </Text>
           <Row wrap>
-            <Chip label={t('Same as the app')} selected={sound === undefined} onPress={() => change({ sound: undefined })} />
-            <Chip label={t('Without sound')} selected={sound === ''} onPress={() => void choose({ sound: '' })} />
-            <Chip label={sound ? names.sound || t('Chosen sound') : t('Choose…')} selected={!!sound} onPress={() => void pick('sound')} />
+            <Chip label={t('Off')} selected={!until} onPress={() => mute(undefined)} />
+            {MUTES.map((ms) => (
+              <Chip key={ms} label={muteLabel(ms)} selected={false} onPress={() => mute(Date.now() + ms)} />
+            ))}
+            <Chip label={t('Always')} selected={until >= ALWAYS} onPress={() => mute(ALWAYS)} />
           </Row>
+          {until && until < ALWAYS ? (
+            <Text variant="caption" tone="muted">
+              {t('Muted until {when}', { when: untilLabel(until) })}
+            </Text>
+          ) : null}
+        </>
+      )}
+      {sounds ? (
+        <>
+          {kept ? null : (
+            <>
+              <View style={{ height: 4 }} />
+              <Text variant="overline" tone="muted">
+                {t('Message sound')}
+              </Text>
+              <Row wrap>
+                <Chip label={t('Same as the app')} selected={sound === undefined} onPress={() => change({ sound: undefined })} />
+                <Chip label={t('Without sound')} selected={sound === ''} onPress={() => void choose({ sound: '' })} />
+                <Chip label={sound ? names.sound || t('Chosen sound') : t('Choose…')} selected={!!sound} onPress={() => void pick('sound')} />
+              </Row>
+            </>
+          )}
           {calls ? (
             <>
               <View style={{ height: 4 }} />
               <Text variant="overline" tone="muted">
-                {t('Ringtone for voice calls')}
+                {oneRing ? t('Ringtone') : t('Ringtone for voice calls')}
               </Text>
               <Row wrap>
                 <Chip label={t("The phone's own")} selected={ring === undefined} onPress={() => change({ ring: undefined })} />
                 <Chip label={t('Without sound')} selected={ring === ''} onPress={() => void choose({ ring: '' })} />
                 <Chip label={ring ? names.ring || t('Chosen sound') : t('Choose…')} selected={!!ring} onPress={() => void pick('ring')} />
               </Row>
-              <View style={{ height: 4 }} />
-              <Text variant="overline" tone="muted">
-                {t('Ringtone for video calls')}
-              </Text>
-              <Row wrap>
-                <Chip label={t('Same as voice calls')} selected={video === undefined} onPress={() => change({ video: undefined })} />
-                {ring !== undefined || video === PHONE_RINGTONE ? (
-                  <Chip label={t("The phone's own")} selected={video === PHONE_RINGTONE} onPress={() => void choose({ video: PHONE_RINGTONE })} />
-                ) : null}
-                <Chip label={t('Without sound')} selected={video === ''} onPress={() => void choose({ video: '' })} />
-                <Chip
-                  label={video && video !== PHONE_RINGTONE ? names.video || t('Chosen sound') : t('Choose…')}
-                  selected={!!video && video !== PHONE_RINGTONE}
-                  onPress={() => void pick('video')}
-                />
-              </Row>
+              {oneRing ? (
+                <Text variant="caption" tone="muted">
+                  {t('Session does not say before you answer whether a call is with video: all its calls ring with this.')}
+                </Text>
+              ) : (
+                <>
+                  <View style={{ height: 4 }} />
+                  <Text variant="overline" tone="muted">
+                    {t('Ringtone for video calls')}
+                  </Text>
+                  <Row wrap>
+                    <Chip label={t('Same as voice calls')} selected={video === undefined} onPress={() => change({ video: undefined })} />
+                    {ring !== undefined || video === PHONE_RINGTONE ? (
+                      <Chip label={t("The phone's own")} selected={video === PHONE_RINGTONE} onPress={() => void choose({ video: PHONE_RINGTONE })} />
+                    ) : null}
+                    <Chip label={t('Without sound')} selected={video === ''} onPress={() => void choose({ video: '' })} />
+                    <Chip
+                      label={video && video !== PHONE_RINGTONE ? names.video || t('Chosen sound') : t('Choose…')}
+                      selected={!!video && video !== PHONE_RINGTONE}
+                      onPress={() => void pick('video')}
+                    />
+                  </Row>
+                </>
+              )}
             </>
           ) : null}
           <Text variant="caption" tone="muted">
@@ -246,7 +270,9 @@ export function ChatNotifySheet({ visible, onClose, title, notify, hidden, calls
           </Text>
           {hidden ? (
             <Text variant="caption" tone="muted">
-              {t('While these hidden chats are closed, its sounds play only with “Receive while closed” on. Without it Erevos does not know which chat it is, and sounds as for the others.')}
+              {kept
+                ? t('It is a chat of this space’s own Telegram: its calls ring with these while the hidden chats are closed too. Its messages make no sound and show no notice.')
+                : t('While these hidden chats are closed, its sounds play only with “Receive while closed” on. Without it Erevos does not know which chat it is, and sounds as for the others.')}
             </Text>
           ) : null}
         </>

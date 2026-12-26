@@ -27,4 +27,5 @@ export const sessionMoreText: Record<string, string> = {
   "Those you pick get an invitation and join when they accept it. You are the admin.": "Oni koje izabereš dobiju pozivnicu i uđu kad je prihvate. Ti si administrator.",
   "invitation not sent": "pozivnica nije poslata",
   "you": "ti",
+  "Session does not say before you answer whether a call is with video: all its calls ring with this.": "Session ne kaže prije javljanja da li je poziv sa videom: svi pozivi ovog razgovora tako zvone.",
 };

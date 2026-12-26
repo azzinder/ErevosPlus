@@ -45,21 +45,26 @@ export function hiddenOnScreen(): string | undefined {
 /**
  * The chat's Notifications button, with what it is set to, and its sheet: on Android only, as for
  * the space's chats. `hidden`: a chat of a hidden place's own account, whose sounds ask first, as
- * hidden chats' do; `calls`: whether its network rings (Nostr does not), for a ringtone of its own.
+ * hidden chats' do; `calls`: whether its network rings (Nostr does not), for a ringtone of its own;
+ * `oneRing`: one for all its calls, as Session does not say which are with video. `kept`: a chat of
+ * the space's own Telegram kept in hidden chats, whose messages tell of nothing: only its ringtones.
  */
-export function NetworkChatNotify({ notify, hidden = false, calls = true, onChange }: {
+export function NetworkChatNotify({ notify, hidden = false, calls = true, oneRing = false, kept = false, onChange }: {
   notify: ChatNotify | null;
   hidden?: boolean;
   calls?: boolean;
+  oneRing?: boolean;
+  kept?: boolean;
   onChange: (next: ChatNotify | null) => Promise<void>;
 }) {
   const [open, setOpen] = useState(false);
-  if (!canNotifyChats) return null;
-  const value = notifyValue(notify, hidden);
+  if (!canNotifyChats || (kept && !calls)) return null;
+  // Muted says nothing of a kept one: its messages tell of nothing either way.
+  const value = kept ? notifyValue(notify && { ...notify, until: undefined }, true) : notifyValue(notify, hidden);
   return (
     <>
       <Button title={value ? `${t('Notifications')} · ${value}` : t('Notifications')} kind="secondary" compact onPress={() => setOpen(true)} />
-      <ChatNotifySheet visible={open} onClose={() => setOpen(false)} title={t('Notifications')} notify={notify} hidden={hidden} calls={calls} onChange={onChange} />
+      <ChatNotifySheet visible={open} onClose={() => setOpen(false)} title={t('Notifications')} notify={notify} hidden={hidden || kept} calls={calls} oneRing={oneRing} kept={kept} onChange={onChange} />
     </>
   );
 }

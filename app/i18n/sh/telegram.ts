@@ -224,4 +224,6 @@ export const telegramText: Record<string, string> = {
   "Asked to join. Its admins let you in.": "Zatraženo pridruživanje. Njegovi admini te puštaju unutra.",
   "Searched in the messages loaded on this phone: Telegram is not asked in an encrypted chat.":
     "Pretraga je obavljena u porukama učitanim na ovom telefonu: u šifrovanom ćaskanju Telegram se ne pita.",
+  "Whoever is near and hears it can tell that this chat is not like the others, and with time which person it is, even with the phone locked. The phone’s settings and its list of notices do not say that it is a hidden chat. The choice is kept encrypted, with this space’s Telegram.": "Ko je u blizini i čuje ga, može znati da ovaj razgovor nije kao ostali, a s vremenom i koja je osoba, i kad je telefon zaključan. Postavke telefona i njegova lista obavijesti ne kažu da je to skriveni razgovor. Izbor se čuva šifrovan, uz Telegram ovog prostora.",
+  "It is a chat of this space’s own Telegram: its calls ring with these while the hidden chats are closed too. Its messages make no sound and show no notice.": "Ovaj razgovor je iz Telegrama ovog prostora: njegovi pozivi tako zvone i dok su skriveni razgovori zatvoreni. Njegove poruke ne puštaju zvuk i ne prikazuju obavijest.",
 };

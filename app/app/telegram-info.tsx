@@ -348,7 +348,7 @@ function InfoScreen() {
           </Pressable>
         ) : null}
         <Row wrap>
-          <NetworkChatNotify notify={telegramChatNotify(chatId, where)} hidden={where !== 'space' || keptHere} calls={isPrivate} onChange={(next) => telegramSetChatNotify(chatId, next, where)} />
+          <NetworkChatNotify notify={telegramChatNotify(chatId, where)} hidden={where !== 'space'} kept={keptHere} calls={isPrivate} onChange={(next) => telegramSetChatNotify(chatId, next, where)} />
           <Button title={unread ? t('Mark as read') : t('Mark as unread')} kind="secondary" compact disabled={busy} onPress={() => void run(() => telegramMarkUnread(chatId, !unread))} />
           {callTo !== undefined ? <Button title={t('Call')} kind="secondary" compact disabled={busy} onPress={() => void run(() => startCall(callTo))} /> : null}
         {callTo !== undefined && TelegramVideoView ? <Button title={t('Video call')} kind="secondary" compact disabled={busy} onPress={() => void run(() => startCall(callTo, true))} /> : null}

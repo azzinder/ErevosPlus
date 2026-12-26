@@ -35,6 +35,8 @@ export type OpenHiddenPlace = {
    * they have closed).
    */
   takeName(identity: string, name: string): Promise<string>;
+  /** Open only for a call answered with no PIN (app/chat.tsx `callOnly`): it shows no name. */
+  nameless?: boolean;
   /** Whether, while they are open, a message says so with Erevos away: Receive while closed or Say when a message comes. */
   tells?(): boolean;
 };

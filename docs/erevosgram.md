@@ -37,6 +37,9 @@ those builds contain no TDLib, no NTgCalls and no Telegram API keys.
   - TDLib does the calling and agrees on the key, shown as four emoji.
   - The sound goes through NTgCalls (`lib/telegram-calls.ts`, `android/src/full/.../Calls.kt`,
     `android/src/calls/.../Engine.java`).
+  - One that comes in rings with the phone's ringtone or its chat's own, for voice or for video
+    (`lib/telegram-ring.ts`), as Signal's do (`lib/signal-ring.ts`). One to a closed hidden place rings
+    with no name (`lib/telegram-store.ts` ringClosed), and is answered as its hidden chats open.
 - **Stickers that move** (`android/src/full/.../StickerView.kt`): a .tgs sticker is a gzipped
   Lottie animation, played by Lottie (`com.airbnb.android:lottie`, Apache-2.0, only in this build);
   a .webm one plays muted in a WebView with no JavaScript, as only Chromium draws its see-through parts.

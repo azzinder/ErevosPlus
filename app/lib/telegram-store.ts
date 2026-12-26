@@ -5,13 +5,14 @@
 import { searchHidden } from '../lock/hidden';
 import { currentSpace } from '../lock/keys';
 import { hiddenHolder, type Holder } from '../lock/sealed-file';
-import { mutedNow, type ChatNotify } from '../lock/chat-notify';
+import { mutedNow, soundsOf, withoutHidden, type ChatNotify } from '../lock/chat-notify';
 import type { ChatPin } from '../lock/chat-pin';
 import { loadTelegram, saveTelegram, type TelegramData } from '../lock/telegram-data';
 import { checkedTelegramRestore, loadTelegramSignIn, RESTORE_PENDING, saveTelegramSignIn } from '../lock/telegram-sign-in';
 import { lastRestore } from '../lock/restored';
 import { secureDelete, secureGet, secureSet } from './secure';
 import { t } from './i18n';
+import { hiddenRinging, setHiddenRinging, type HiddenRinging } from './hidden-ring';
 import { addNetwork, hearing, placeNetworkRang } from './network-notices';
 import { canTor, canTorSocks } from './core';
 import { accountDoor, vpnDoor, vpnRefusedText } from './account-door';
@@ -66,6 +67,8 @@ type Live = {
   calls: TelegramCalls;
   /** The pocket of a hidden place's own account; undefined for the space's. */
   pocket?: number;
+  /** The call that rang with no name, as this hidden place did not show, until it is answered or gone; and the ring it made, if it did. */
+  rang?: { id: number; ring: HiddenRinging | null };
   /** What its chats had not read, told of as it changes (lib/network-notices.ts). */
   heard: ReturnType<typeof hearing>;
   /** Until when what is not read is only counted, not told of: TDLib brings every chat as it starts. */
@@ -131,6 +134,28 @@ function every(): Live[] {
   return [...(live ? [live] : []), ...places.all()];
 }
 
+// A call to a hidden place that does not show rings with no name (lib/background.ts), once, until it
+// is answered, turned down or gone; where its hidden chats show, it rings as the space's do
+// (lib/telegram-ring.ts).
+function ringClosed(it: Live): void {
+  if (it.pocket === undefined) return;
+  const call = it.calls.current();
+  if (it.rang && (call?.id !== it.rang.id || call.stage !== 'ringing')) endRing(it);
+  if (call?.stage !== 'ringing' || it.rang || places.isShown(it)) return;
+  const before = hiddenRinging();
+  placeNetworkRang(it.space, it.pocket, `telegram:${call.userId}`, call.video);
+  // The ring it made: none while another call goes on or rings.
+  const ring = hiddenRinging();
+  it.rang = { id: call.id, ring: ring === before ? null : ring };
+}
+
+// The ring that call made stops with it, and no other.
+function endRing(it: Live): void {
+  const ring = it.rang?.ring;
+  it.rang = undefined;
+  if (ring && hiddenRinging() === ring) setHiddenRinging(null);
+}
+
 function take(slot: string, updates: string[]): void {
   const it = every().find((x) => x.slot === slot && !x.stopped);
   if (!it) return;
@@ -143,9 +168,7 @@ function take(slot: string, updates: string[]): void {
       continue;
     }
     if (it.calls.take(update)) {
-      // A call to a closed hidden place rings with no name (lib/background.ts).
-      const call = it.calls.current();
-      if (it.pocket !== undefined && call?.stage === 'ringing' && update['@type'] === 'updateCall' && Number((update.call as { id?: number })?.id) === call.id) placeNetworkRang(it.space, it.pocket, `telegram:${call.userId}`, call.video);
+      ringClosed(it);
       continue;
     }
     const wasReady = it.state.auth.kind === 'ready';
@@ -441,6 +464,7 @@ function callSound(): CallsNativeLike | null {
 
 function end(it: Live): void {
   void it.calls.stop().catch(() => undefined);
+  endRing(it);
   it.stopped = true;
   if (it.running && native) void native.close(it.slot).catch(() => undefined);
   it.running = false;
@@ -1374,7 +1398,7 @@ export function telegramUnread(): number {
 // Each chat's messages not read, by its home row (lib/inbox.ts): the main list's, a muted one's left out.
 addNetwork('telegram:', {
   unread: () => (live && !live.stopped ? unreadAt(live) : new Map()),
-  notifyOf: (where) => (live && !live.stopped ? chatNotify(live, where) : null),
+  notifyOf: (where) => (live && !live.stopped ? countedNotify(live, where) : null),
   placeNotifyOf: (space, pocket, where) => {
     const it = places.inPocket(space, pocket);
     return it ? chatNotify(it, where) : null;
@@ -1386,6 +1410,9 @@ export function telegramCallNow(where: NetworkWhere = 'space'): TgCall | null {
   const it = acting(where);
   return it && !it.stopped ? it.calls.current() : null;
 }
+
+/** Whether the open hidden place's call `callId` rang with no name, while its hidden chats were closed. */
+export const telegramRangClosed = (callId: number): boolean => places.shown()?.rang?.id === callId;
 
 /** Whether calls can have sound in this build. */
 export const telegramCanCall = () => callSound() !== null;
@@ -1468,6 +1495,14 @@ export function telegramStars(chatId: number, where: NetworkWhere = 'space'): Re
 // A chat's own notifications on this phone, by its home row (telegram:<id>).
 function chatNotify(it: Live, where: string): ChatNotify | null {
   return it.data?.notify?.[where.slice('telegram:'.length)] ?? null;
+}
+
+// The same as they count: of a chat kept in hidden chats, only the sounds chosen there after the warning.
+function countedNotify(it: Live, where: string): ChatNotify | null {
+  const notify = chatNotify(it, where);
+  if (!notify || !it.data?.away?.includes(Number(where.slice('telegram:'.length)))) return notify;
+  const { sound: _sound, ring: _ring, video: _video, ...rest } = notify;
+  return { ...rest, ...soundsOf(notify, true) };
 }
 
 /** A chat's own notifications on this phone (lock/chat-notify.ts). */
@@ -1602,6 +1637,9 @@ export async function telegramUnhideChat(chatId: number): Promise<void> {
   await keep(place);
   it.data.away = (it.data.away ?? []).filter((id) => id !== chatId);
   if (!it.data.away.length) delete it.data.away;
+  // Its sounds go with it, but as the space's: kept in hidden chats again, they wait for the warning.
+  const notify = withoutHidden(it.data.notify?.[String(chatId)]);
+  if (notify) it.data.notify = { ...it.data.notify, [String(chatId)]: notify };
   await keep(it);
   hear(it, true);
   told();

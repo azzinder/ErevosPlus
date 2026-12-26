@@ -4,7 +4,7 @@
 
 import { plainError } from '../lib/error-text';
 import { useEffect, useRef, useState } from 'react';
-import { AppState, Modal, StyleSheet } from 'react-native';
+import { Modal, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { askAroundVpn } from '../lib/call-around-vpn';
@@ -34,9 +34,9 @@ import { useTheme } from '../theme/context';
 
 // A Signal voice or video call in Erevos+ (lib/signal-calls.ts) over whatever screen shows: who
 // calls or is called, how the call stands, its length while talking, with Answer and Decline while
-// it rings and Mute, Speaker, Camera and Hang up otherwise. It rings with the phone's ringtone, and
-// in the background with the call notice over the lock screen, as Erevos's own calls do
-// (modules/erevos-call); the sound goes through the earpiece or the loudspeaker the same way. A
+// it rings and Mute, Speaker, Camera and Hang up otherwise. It rings with its chat's own ringtone
+// or the phone's, and in the background with the call notice over the lock screen, as Erevos's own
+// calls do (lib/signal-ring.ts); the sound goes through the earpiece or the loudspeaker the same way. A
 // call that ended says why for a moment, then is forgotten. Mounted at the app's root next to the
 // other calls (app/_layout.tsx).
 //
@@ -97,7 +97,6 @@ export function SignalCallHost() {
   const talking = signalCallTalks(call);
   const callId = call?.id;
   const ended = call?.stage === 'ended';
-  const ringing = call?.stage === 'ringing';
   const outgoing = !!call?.outgoing;
 
   useEffect(() => {
@@ -106,17 +105,6 @@ export function SignalCallHost() {
     const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
   }, [talking, callId]);
-
-  // Theirs rings, with the notice over the lock screen when Erevos is not in front; ours goes on
-  // without a ring of ours (their phone rings).
-  useEffect(() => {
-    if (!ringing) return;
-    audio(() => callAudio?.ring?.(!!call?.video, AppState.currentState !== 'active'));
-    audio(() => callAudio?.showOverLock?.(true));
-    return () => audio(() => callAudio?.stopRinging?.());
-    // One ring per call that rings.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ringing, callId]);
 
   // The sound of the call: set up as it begins (ours at once, theirs once answered), back after.
   const soundOn = useRef(false);
@@ -128,7 +116,6 @@ export function SignalCallHost() {
     } else if (!wantSound && soundOn.current) {
       soundOn.current = false;
       audio(() => callAudio?.stop());
-      audio(() => callAudio?.showOverLock?.(false));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [wantSound]);

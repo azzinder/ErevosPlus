@@ -33,12 +33,20 @@ and 0.1.15 never came out.
 - **Hidden chats can have them too**, off until you choose one in the chat itself and accept a warning: whoever is near and
   hears it can tell which chat it is. While they are closed it plays only with **Receive while closed** on. A sound a chat had
   before it was moved to the hidden ones does not play there (#274).
+- **Telegram calls ring** (Android, Erevos+): with the phone's ringtone or the chat's own, for voice and for video calls, over
+  the lock screen and while Erevos is in the background too. Until now their screen came up without a sound. A call to a
+  Telegram account of hidden chats rings with no name while they are closed, stops ringing when the caller gives up, and is
+  answered from there, with the PIN or without it as their other calls are; it could not be answered before (#274).
+- **The chats of Telegram, Signal and Session have their own ringtones** (Android, Erevos+): Telegram's and Signal's one for voice
+  and one for video calls; Session's one for all, as Session does not say before you answer whether a call is with video.
+  A chat of the space's Telegram kept in hidden chats asks first, and while those are closed its calls show no name (#274).
 
 ### Under the hood
 
 - The notice of a hidden chat with a sound of its own is, to Android, one without sound: its history and the phone's settings
   do not say that such a chat was heard (#274).
 - One-to-one Matrix calls of the older kind ring with their room's own ringtone; they rang with the phone's (#274).
+- After a Signal call that rang and was not answered, Erevos+ no longer stays over the lock screen (#274).
 - A Shadowsocks backup proxy counts as up only once it has answered: one that takes connections and says nothing, as with
   a wrong key, shows as the VPN being down, and nothing goes straight around it (#270).
 - What the app sends through its own WireGuard waits its turn in the app and is sent again as soon as it is known to be

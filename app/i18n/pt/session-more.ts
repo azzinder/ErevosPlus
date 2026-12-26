@@ -27,4 +27,5 @@ export const sessionMoreText: Record<string, string> = {
   "Those you pick get an invitation and join when they accept it. You are the admin.": "Quem escolheres recebe um convite e entra quando o aceitar. Tu és o administrador.",
   "invitation not sent": "convite não enviado",
   "you": "tu",
+  "Session does not say before you answer whether a call is with video: all its calls ring with this.": "O Session não diz antes de atender se uma chamada é com vídeo: todas as desta conversa tocam assim.",
 };

@@ -224,4 +224,6 @@ export const telegramText: Record<string, string> = {
   "Asked to join. Its admins let you in.": "Richiesta inviata. I suoi admin ti fanno entrare.",
   "Searched in the messages loaded on this phone: Telegram is not asked in an encrypted chat.":
     "La ricerca è stata fatta nei messaggi caricati su questo telefono: in una chat cifrata Telegram non viene interrogato.",
+  "Whoever is near and hears it can tell that this chat is not like the others, and with time which person it is, even with the phone locked. The phone’s settings and its list of notices do not say that it is a hidden chat. The choice is kept encrypted, with this space’s Telegram.": "Chi è vicino e lo sente può capire che questa chat non è come le altre e, col tempo, di quale persona si tratta, anche a telefono bloccato. Le impostazioni del telefono e il suo elenco di notifiche non dicono che è una chat nascosta. La scelta resta cifrata, con il Telegram di questo spazio.",
+  "It is a chat of this space’s own Telegram: its calls ring with these while the hidden chats are closed too. Its messages make no sound and show no notice.": "Questa chat è del Telegram di questo spazio: le sue chiamate suonano così anche con le chat nascoste chiuse. I suoi messaggi non suonano e non mostrano notifiche.",
 };

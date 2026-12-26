@@ -12,10 +12,12 @@ import { callPermissions } from '../lib/call-permissions';
 import { callClock } from '../lib/calls';
 import { t } from '../lib/i18n';
 import { callsAroundVpn } from '../lib/modes';
-import { actingWhere, onActingWhere, type NetworkWhere } from '../lib/network-place';
+import { onHiddenPlaceChange } from '../lib/hidden-contacts';
+import { onActingWhere, type NetworkWhere } from '../lib/network-place';
 import { nameOf } from '../lib/telegram';
 import type { TgCall } from '../lib/telegram-calls';
-import { onTelegramChange, telegramAnswer, telegramCallNow, telegramCamera, telegramForgetCall, telegramHangUp, telegramMute, telegramNow, telegramSwitchCamera } from '../lib/telegram-store';
+import { shownTelegramCall, takeTelegramAnswer, telegramCallNameless } from '../lib/telegram-ring';
+import { onTelegramChange, telegramAnswer, telegramCamera, telegramForgetCall, telegramHangUp, telegramMute, telegramNow, telegramSwitchCamera } from '../lib/telegram-store';
 import { TelegramVideoView } from '../modules/erevos-telegram';
 import { ClearAnswer, Round } from './call-screen';
 import { CameraIcon, MicIcon, PhoneIcon, VideoIcon } from './icons';
@@ -25,7 +27,7 @@ import { telegramCallGate } from './telegram-ip';
 import { useTheme } from '../theme/context';
 
 // A Telegram voice or video call (lib/telegram-calls.ts) over whatever screen shows, for the space's account,
-// and for a hidden place's while its hidden chats are open (lib/network-place.ts). It shows who calls
+// and for a hidden place's while its hidden chats are open (lib/telegram-ring.ts, which rings for it too). It shows who calls
 // or is called, how the call stands, its length while talking, and the four emoji of its key to
 // compare with the other phone (the same four mean no one listens in, Telegram's own call
 // encryption), with Answer and Decline while it rings and Mute and Hang up otherwise. A call that
@@ -73,15 +75,6 @@ function stageWords(call: TgCall, now: number): string {
   }
 }
 
-/** The call to show: the open account's, else the space's. */
-function shownTelegramCall(): { call: TgCall; where: NetworkWhere } | null {
-  const acting = actingWhere();
-  const here = telegramCallNow(acting);
-  if (here) return { call: here, where: acting };
-  const space = acting === 'space' ? null : telegramCallNow('space');
-  return space ? { call: space, where: 'space' } : null;
-}
-
 export function TelegramCallHost() {
   const [, setTick] = useState(0);
   const [now, setNow] = useState(Date.now());
@@ -89,9 +82,11 @@ export function TelegramCallHost() {
     const again = () => setTick((n) => n + 1);
     const stopCalls = onTelegramChange(again);
     const stopWhere = onActingWhere(again);
+    const stopPlace = onHiddenPlaceChange(again);
     return () => {
       stopCalls();
       stopWhere();
+      stopPlace();
     };
   }, []);
 
@@ -125,7 +120,8 @@ function TelegramCallScreen({ call, where, now }: { call: TgCall; where: Network
   const { look } = useTheme();
   const [note, setNote] = useState('');
   const state = telegramNow(where).state;
-  const name = (state && nameOf(state, call.userId)) || t('Telegram');
+  // Of someone kept in hidden chats, or in hidden chats left closed, no name (lib/telegram-ring.ts).
+  const name = (!telegramCallNameless({ call, where }) && state && nameOf(state, call.userId)) || t('Telegram');
   const fail = (error: unknown) => setNote(plainError(error));
 
   function answer(camera: boolean) {
@@ -142,6 +138,13 @@ function TelegramCallScreen({ call, where, now }: { call: TgCall; where: Network
       })
       .catch(fail);
   }
+
+  // The hidden chats were opened to answer it, on the ring screen that named no one: answered at once.
+  useEffect(() => {
+    if (takeTelegramAnswer({ call, where })) answer(call.video && !!TelegramVideoView);
+    // Asked again with each change of the call: the place can open before its call shows.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [call.id, call.stage, where]);
 
   function camera(on: boolean) {
     setNote('');

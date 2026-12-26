@@ -27,4 +27,5 @@ export const sessionMoreText: Record<string, string> = {
   "Those you pick get an invitation and join when they accept it. You are the admin.": "Όσοι διαλέξεις παίρνουν πρόσκληση και μπαίνουν όταν τη δεχτούν. Εσύ είσαι ο διαχειριστής.",
   "invitation not sent": "η πρόσκληση δεν στάλθηκε",
   "you": "εσύ",
+  "Session does not say before you answer whether a call is with video: all its calls ring with this.": "Το Session δεν λέει πριν απαντήσεις αν μια κλήση είναι με βίντεο: όλες οι κλήσεις αυτής της συνομιλίας χτυπούν με αυτόν τον ήχο.",
 };
