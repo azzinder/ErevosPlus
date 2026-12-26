@@ -4,7 +4,8 @@
 
 // Erevos+ says its own name for this app, and keeps «Erevos» where the words speak of the
 // contact's app, which may be the plain Erevos (lib/edition-keeps.ts, {=Erevos} in the guide):
-// here, what a chat says of whether their phone takes messages in the background (#227).
+// here, what a chat says of whether their phone takes messages in the background (#227), and of a file
+// too large for their older Erevos (#273).
 // checks/edition.check.ts cannot see a keep that is missing. Run with: npm run check
 /// <reference types="node" />
 import assert from 'node:assert/strict';
@@ -16,6 +17,7 @@ import { guideNamed } from '../lib/edition';
 import { editionSource } from '../lib/guide';
 import { KEEPS_EREVOS } from '../lib/edition-keeps';
 import { setLang, tFor } from '../lib/i18n';
+import { whatsNewFor } from '../lib/whats-new';
 
 const read = (file: string) => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
 
@@ -46,6 +48,41 @@ test('what a chat says of their phone names their Erevos, never Erevos+ (#227)',
       }
       // This app's own words there still say its name.
       assert.match(tFor('plus', 'Say when I open and close Erevos'), /Erevos\+/);
+    }
+  } finally {
+    await setLang('en');
+    flags.__EREVOS_PLAIN_NAMES__ = was;
+  }
+});
+
+// A file over 100 MB (#273): the words an older Erevos of theirs shows of it, sent by this app, and what
+// this app says of them to whoever sent it. The contact may have the plain Erevos.
+const OF_A_LARGE_FILE: [string, string][] = [
+  ['lib/attachments.ts', 'A file of {size}, too large for this version of Erevos. Update Erevos, then ask for it again.'],
+  ['app/chat.tsx', 'File sent through the server, end-to-end encrypted. If their Erevos is older and does not take files over 100 MB, they see a line that asks them to update.'],
+  ['components/group-media.tsx', 'Sent. A member whose Erevos is older and does not take files over 100 MB sees a line that asks to update it.'],
+];
+
+test("what is said of a file too large for their older Erevos never names it Erevos+, and What's new says whose chats take 200 MB (#273)", async () => {
+  const flags = globalThis as { __EREVOS_PLAIN_NAMES__?: boolean };
+  const was = flags.__EREVOS_PLAIN_NAMES__;
+  const news = whatsNewFor('99.0.0', 'plus').flatMap((v) => v.forYou).filter((text) => text.startsWith('**Files of up to 200 MB**'));
+  assert.equal(news.length, 1);
+  try {
+    flags.__EREVOS_PLAIN_NAMES__ = false;
+    for (const lang of ['de', 'el', 'en', 'es', 'fr', 'it', 'pt', 'sh'] as const) {
+      await setLang(lang);
+      for (const [file, text] of OF_A_LARGE_FILE) {
+        assert.ok(read(file).includes(text), text);
+        for (const edition of ['plus', 'lite'] as const) {
+          const said = tFor(edition, text, { size: '150 MB' });
+          assert.match(said, /Erevos/, `${lang}: ${said}`);
+          assert.doesNotMatch(said, /Erevos(?:\+| Lite)/, `${lang}: ${said}`);
+        }
+      }
+      // Its own chats: a Signal or a Matrix chat here keeps that network's size.
+      const [first] = tFor('plus', news[0]!).split(',');
+      assert.match(first!, /^\*\*.*200 M[Bo]\*\* .*Erevos\+/, `${lang}: ${first}`);
     }
   } finally {
     await setLang('en');

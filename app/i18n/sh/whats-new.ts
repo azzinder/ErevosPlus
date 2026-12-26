@@ -6,6 +6,8 @@
 export const whatsNew: Record<string, string> = {
   "**The proxy of an Erevos server as the backup of WireGuard** (Android, Settings, VPN of the app): the backup proxy can be a Shadowsocks server too, and **Scan a QR code** there fills it in.":
     "**Proxy Erevos servera kao rezerva za WireGuard** (Android, Postavke, VPN aplikacije): rezervni proxy može biti i Shadowsocks server, a **Skeniraj QR kod** ga tamo popunjava.",
+  "**Files of up to 200 MB** in Erevos's own chats and groups, twice as large as before, and photos and files of up to 32 MB come by themselves; tap a bigger one to take it. One cut on its way goes on from where it stopped. From a free place on the server: 100 MB a file and 300 MB a day. Update Erevos on your linked devices too, and ask your contacts to: an older one shows only a line about a file over 100 MB.":
+    "**Datoteke do 200 MB** u vlastitim razgovorima i grupama aplikacije Erevos, dvostruko veće nego prije, a fotografije i datoteke do 32 MB stižu same; dodirnite veću da je preuzmete. Ona koja se prekine na putu nastavlja odakle je stala. S besplatnog mjesta na serveru: 100 MB po datoteci i 300 MB dnevno. Ažurirajte Erevos i na povezanim uređajima, i zamolite kontakte za isto: stariji za datoteku veću od 100 MB pokazuje samo jedan red.",
   "**A WireGuard file and a proxy stay saved side by side** (Android, Settings, VPN of the app): adding one deleted the other. Now you choose there which one Erevos uses, with a tap.":
     "**WireGuard datoteka i proxy ostaju sačuvani zajedno** (Android, Postavke, VPN aplikacije): dodavanje jednog brisalo je drugo. Sada tamo dodirom birate šta Erevos koristi.",
   "**Erevos+ 3.1.2**: everything Erevos 3.0.2 brought, listed below, with every network.":
