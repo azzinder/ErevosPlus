@@ -19,7 +19,7 @@ Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 </p>
 
 <p align="center">
-  <a href="https://github.com/azzinder/erevos-releases/releases/tag/v3.1.1"><b>Download</b></a> ·
+  <a href="https://github.com/azzinder/erevos-releases/releases/tag/v3.1.2"><b>Download</b></a> ·
   <a href="https://lphl.nekten.eu/erevos">Website</a> ·
   <a href="https://erevosplus-web.lphl.nekten.eu">Web app</a> ·
   <a href="CHANGELOG.md">Changelog</a> ·
@@ -60,7 +60,7 @@ the move, the other brings it in at its first start ([Moving between them](docs/
 
 | | |
 |---|---|
-| **Erevos, all of it** | A private digital safe and a private way to talk: post-quantum chats, calls and small groups with no phone number, email or account, contacts added by touching two phones (NFC), SPEED, ANONYMOUS or INVISIBLE, a VPN for Erevos alone that carries the other networks and Signal's calls too, nearby with no internet, over LoRa radios and by a road inside DNS, messages on paper as QR codes, outings with offline maps, hidden spaces, a panic button, SOS to the contacts you chose and a person-in-danger switch, your own server with a post-quantum connection, the encrypted Collection with its camera (Night, Macro, Ultra HDR, RAW, Pro), played on a TV of the same Wi-Fi with no Google, and Cards, notes with lists, a PIN of their own, drawings and Joplin, your own Immich, My devices, ready-made looks and Easy-read view, and the phone, SMS and contacts apps. |
+| **Erevos, all of it** | A private digital safe and a private way to talk: post-quantum chats, calls and groups of up to 30 with no phone number, email or account, contacts added by touching two phones (NFC), SPEED, ANONYMOUS or INVISIBLE, a VPN for Erevos alone that carries the other networks and Signal's calls too, nearby with no internet, over LoRa radios and by a road inside DNS, messages on paper as QR codes, outings with offline maps, hidden spaces, a pattern on the lock screen, a panic button, SOS to the contacts you chose and a person-in-danger switch, your own server with a post-quantum connection, and a backup server by itself while it is down, the encrypted Collection with its camera (Night, Macro, Ultra HDR, RAW, Pro), played on a TV of the same Wi-Fi with no Google, and Cards, notes with lists, a PIN of their own, drawings and Joplin, your own Immich, My devices, ready-made looks and Easy-read view, and the phone, SMS and contacts apps. |
 | **Telegram** | Your own account, through TDLib, Telegram's own library. |
 | **Messenger** | Your Facebook Messenger chats. |
 | **Signal** | Your Signal account, linked to your phone's Signal or registered in Erevos+, with calls. |
@@ -86,14 +86,17 @@ less, on more platforms, and Erevos Lite is only its messages and calls.
 
 | Where | How |
 |---|---|
-| **Android 8 or later, 64-bit** | `erevos-plus-android.apk` from [Erevos+ 3.1.1](https://github.com/azzinder/erevos-releases/releases/tag/v3.1.1). |
-| **Linux and Windows, 64-bit** | `erevos-plus-linux-x86_64.AppImage`, `erevos-plus-windows-x64-setup.exe` or `erevos-plus-portable-x64.zip` from the same [release](https://github.com/azzinder/erevos-releases/releases/tag/v3.1.1): Erevos, the Collection, Matrix, XMPP, Nostr, Telegram, Signal, Messenger and Session, as on the phone; what they keep there is encrypted with a key the system's keyring keeps. Telegram, Signal and Session calls, Facebook, the phone and SMS need Android. |
-| **macOS 13 or later** | `erevos-plus-macos.dmg` from the same [release](https://github.com/azzinder/erevos-releases/releases/tag/v3.1.1), one file for Apple silicon and Intel: the same as on Linux and Windows. It has no paid Apple signature, so the first time, and after each update, allow it under **System Settings → Privacy & Security → Open Anyway**. |
+| **Android 8 or later, 64-bit** | `erevos-plus-android.apk` from [Erevos+ 3.1.2](https://github.com/azzinder/erevos-releases/releases/tag/v3.1.2). |
+| **Linux and Windows, 64-bit** | `erevos-plus-linux-x86_64.AppImage`, `erevos-plus-windows-x64-setup.exe` or `erevos-plus-portable-x64.zip` from the same [release](https://github.com/azzinder/erevos-releases/releases/tag/v3.1.2): Erevos, the Collection, Matrix, XMPP, Nostr, Telegram, Signal, Messenger and Session, as on the phone; what they keep there is encrypted with a key the system's keyring keeps. Telegram, Signal and Session calls, Facebook, the phone and SMS need Android. |
+| **macOS 13 or later** | `erevos-plus-macos.dmg` from the same [release](https://github.com/azzinder/erevos-releases/releases/tag/v3.1.2), one file for Apple silicon and Intel: the same as on Linux and Windows. It has no paid Apple signature, so the first time, and after each update, allow it under **System Settings → Privacy & Security → Open Anyway**. |
+| **Sailfish OS 5, 64-bit** | `erevos-plus-sailfish-aarch64.rpm` from the same [release](https://github.com/azzinder/erevos-releases/releases/tag/v3.1.2): Erevos, the Collection, Matrix (no calls), XMPP and Nostr, beside the plain Erevos. Telegram, Signal, Messenger and Session are not there. |
 | **From Erevos** | In the app: **Settings → General → Updates → Next update: Erevos+ → Check for updates**. Erevos+ installs beside Erevos and, once opened, brings your chats along. Going back works the same way, with **Next update: Erevos**. |
 | **Any browser** | The [Erevos+ web app](https://erevosplus-web.lphl.nekten.eu): Erevos, Matrix with calls, XMPP, Nostr and the Collection. Telegram, Messenger, Signal and Session need Android or the app for Linux, Windows and macOS; the phone and SMS need Android. |
 
-Erevos+ for **Sailfish OS** 5 (64-bit) comes with the release after 3.1.1, as `erevos-plus-sailfish-aarch64.rpm`: Erevos,
-the Collection, Matrix, XMPP and Nostr, beside the plain Erevos. For iPhone there is the web app, or the plain Erevos.
+For iPhone there is the web app, or the plain Erevos.
+
+If you have Erevos+ 3.1.0 or 3.1.1 on Linux, Windows or macOS, download this one by hand once: those two do not find new
+versions by themselves. After it, **Check for updates** works again, in the portable app too.
 
 > [!NOTE]
 > Erevos+ releases are titled **Erevos+ x.y.z** and are never marked *Latest* on GitHub, so a `releases/latest` link
@@ -119,7 +122,7 @@ its files.
 
 Erevos+ has every feature of Erevos, plus the other networks. Open a group to see it line by line, beside Erevos and Erevos Lite.
 
-Of 215 features: Erevos Lite 161, Erevos 198, Erevos+ 215.
+Of 220 features: Erevos Lite 166, Erevos 203, Erevos+ 220.
 
 <details><summary><b>Getting started and contacts</b></summary>
 
@@ -159,6 +162,7 @@ Of 215 features: Erevos Lite 161, Erevos 198, Erevos+ 215.
 | «Typing…», «online», and offline to whoever you choose | ✓ | ✓ | ✓ |
 | Last seen <sub>Off at first</sub> | ✓ | ✓ | ✓ |
 | A chat says when your messages wait at the server, and whether their phone takes them in the background | ✓ | ✓ | ✓ |
+| A waiting message says when it was last tried and what stopped it <sub>It goes right after the next message to the same contact</sub> | ✓ | ✓ | ✓ |
 | A delivery check code for a chat, to give to whoever runs the server when messages come late <sub>Shows how that one chat's messages wait and when the other phone last asked; never what you wrote</sub> | ✓ | ✓ | ✓ |
 | Reactions, replies and threads | ✓ | ✓ | ✓ |
 | Sketches and a nudge | ✓ | ✓ | ✓ |
@@ -206,7 +210,7 @@ Of 215 features: Erevos Lite 161, Erevos 198, Erevos+ 215.
 
 | Feature | Lite | Erevos | Erevos+ |
 |---|:-:|:-:|:-:|
-| Private groups encrypted with MLS, with @mentions and a description <sub>Post-quantum up to 30 members; inside a hidden place too</sub> | ✓ | ✓ | ✓ |
+| Private groups encrypted with MLS, with @mentions and a description <sub>Post-quantum up to 30 members, and it asks before a group grows past that; inside a hidden place too</sub> | ✓ | ✓ | ✓ |
 | A colour for each person in a group | ✓ | ✓ | ✓ |
 | Public groups up to 100 members, with admins <sub>Post-quantum up to 30; a different «face» in each public group</sub> | ✓ | ✓ | ✓ |
 | One-off groups that end at a set time | ✓ | ✓ | ✓ |
@@ -246,6 +250,7 @@ Of 215 features: Erevos Lite 161, Erevos 198, Erevos+ 215.
 | Encrypted SMS when nothing else gets through |  | ✓ | ✓ |
 | A Ways screen that says in a word whether messages go <sub>On home too</sub> | ✓ | ✓ | ✓ |
 | Your own server, and up to three home servers | ✓ | ✓ | ✓ |
+| A backup server by itself, for messages, while yours is down <sub>When your server names one, as LPHL's does; it sees your address as your server does, and in INVISIBLE goes only through Tor; never for hidden chats</sub> | ✓ | ✓ | ✓ |
 | «Delete me from everywhere» | ✓ | ✓ | ✓ |
 | Give Erevos to a nearby phone with no internet | ✓ | ✓ | ✓ |
 | Notifications while Erevos is closed, through a UnifiedPush app <sub>Android, e.g. ntfy or NextPush, and you can change the app; off unless you turn it on</sub> | ✓ | ✓ | ✓ |
@@ -264,6 +269,7 @@ Of 215 features: Erevos Lite 161, Erevos 198, Erevos+ 215.
 | In SPEED, «typing…» goes straight from phone to phone <sub>The server never sees when you write</sub> | ✓ | ✓ | ✓ |
 | One chat through Tor only | ✓ | ✓ | ✓ |
 | A VPN for Erevos alone: WireGuard from your provider's .conf or QR code, or a SOCKS5, HTTPS or Shadowsocks 2022 proxy, also from a QR code, with «Never without the VPN» and a backup proxy <sub>Leaves the phone's own VPN free; calls and Tor go through it on a phone; Shadowsocks on Android; on a computer the proxy, with no calls; Erevos+: its other networks and Signal calls too; not in the web app</sub> | ✓ | ✓ | ✓ |
+| A post-quantum key for the VPN, agreed with Mullvad's server by itself <sub>Android; with another provider when its file has a PresharedKey; home says when the VPN has none</sub> | ✓ | ✓ | ✓ |
 | A warning before your address shows <sub>Erevos+: in the other networks, also who can read that chat</sub> | ✓ | ✓ | ✓ |
 | Words for a server's operator to tell your phone apart, only if you type them <sub>Each space its own</sub> | ✓ | ✓ | ✓ |
 | INVISIBLE for Telegram, Signal, Messenger, Session, Matrix, XMPP too |  |  | ✓ |
@@ -275,10 +281,12 @@ Of 215 features: Erevos Lite 161, Erevos 198, Erevos+ 215.
 | Feature | Lite | Erevos | Erevos+ |
 |---|:-:|:-:|:-:|
 | Password, and fingerprint or face at once | ✓ | ✓ | ✓ |
+| A pattern on the lock screen: one for your chats, another that opens only hidden chats <sub>8 to 16 dots, and no line shows as you draw; after Erevos starts, the password or the fingerprint first, once</sub> | ✓ | ✓ | ✓ |
 | A second password that opens a second, separate space | ✓ | ✓ | ✓ |
 | A guide to make the second space look used | ✓ | ✓ | ✓ |
 | Hidden chats: 4 hidden places, opened with a PIN in search | ✓ | ✓ | ✓ |
 | Hidden chats call and say «typing…» straight from phone to phone in SPEED | ✓ | ✓ | ✓ |
+| A sign on the lock screen that a message waits in hidden chats: its light, or a dot <sub>Off unless you turn it on; never how many, nor where</sub> | ✓ | ✓ | ✓ |
 | Lock a chat or group with a PIN | ✓ | ✓ | ✓ |
 | Screenshots: Off, With a password lock or Always | ✓ | ✓ | ✓ |
 | Locked, yet receiving | ✓ | ✓ | ✓ |
@@ -409,10 +417,10 @@ Of 215 features: Erevos Lite 161, Erevos 198, Erevos+ 215.
 | Linux and Windows <sub>Erevos+: no Telegram, Signal, Session calls</sub> |  | ✓ | ✓ |
 | A portable app on a USB stick for Windows and Linux together <sub>Locked with your own passphrase, updates itself from the stick</sub> |  | ✓ | ✓ |
 | macOS <sub>Erevos+: no Telegram, Signal, Session calls</sub> |  | ✓ | ✓ |
-| Sailfish OS <sub>Erevos+: from the release after 3.1.1, with Matrix, XMPP and Nostr; no Telegram, Signal, Messenger or Session there, and no Matrix calls</sub> |  | ✓ | ✓ |
+| Sailfish OS <sub>Erevos+: with Matrix, XMPP and Nostr; no Telegram, Signal, Messenger or Session there, and no Matrix calls</sub> |  | ✓ | ✓ |
 | iPhone and any browser (web app) <sub>HTTPS with a post-quantum key exchange from LPHL's server, with today's browsers; Check notifications on an iPhone</sub> |  | ✓ | ✓ |
 | Linked devices, up to 4 <sub>With a password lock, linking asks for the space's password; for Lite, the computer runs Erevos</sub> | ✓ | ✓ | ✓ |
-| Updates inside the app, signed only <sub>A spare release key, kept offline, in case the first is ever lost</sub> | ✓ | ✓ | ✓ |
+| Updates inside the app, signed only <sub>Each release signed twice, once post-quantum (ML-DSA); a spare release key, kept offline, in case the first is ever lost</sub> | ✓ | ✓ | ✓ |
 | 8 languages, and the guide in all of them | ✓ | ✓ | ✓ |
 | Eight styles and one of your own, 12 palettes, glass with every one, Material You, a look of its own for each space <sub>Behind the glass, the style's own background or the glass's wallpaper</sub> | ✓ | ✓ | ✓ |
 | Ready-made looks, narrow or round letters in three weights, a bottom bar you shape, shapes for faces | ✓ | ✓ | ✓ |
