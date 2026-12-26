@@ -144,9 +144,15 @@ test('two calls one after the other, a hidden ring, and a call of Erevos\'s own 
 function quietTdlib() {
   let listener: ((e: { slot: string; updates: string[] }) => void) | null = null;
   const slots: string[] = [];
+  // The calls it was told to end.
+  const discarded: number[] = [];
   const native = {
     open: async (slot: string) => void slots.push(slot),
-    send: async () => '{"@type":"ok"}',
+    send: async (_slot: string, text: string) => {
+      const body = JSON.parse(text) as { '@type': string; call_id?: number };
+      if (body['@type'] === 'discardCall') discarded.push(Number(body.call_id));
+      return '{"@type":"ok"}';
+    },
     close: async () => undefined,
     wipe: async () => undefined,
     addListener: (_event: string, l: typeof listener) => {
@@ -156,7 +162,7 @@ function quietTdlib() {
   } as unknown as TelegramNativeLike;
   const call = (slot: string, id: number, user: number, state: string, video = false) =>
     listener?.({ slot, updates: [JSON.stringify({ '@type': 'updateCall', call: { id, user_id: user, is_outgoing: false, is_video: video, state: { '@type': state } } })] });
-  return { native, slots, call };
+  return { native, slots, discarded, call };
 }
 
 const seal = { seen: [], chats: {} };
@@ -359,6 +365,44 @@ test('its hidden chats opened to answer it, the call is answered without ringing
     } finally {
       stop();
     }
+  });
+});
+
+test('a hidden place\'s Telegram call ends as its hidden chats close, though the place receives on, and shows nothing later', async () => {
+  await twoAccounts({}, {}, async ({ tdlib, hidden, space, show }) => {
+    show(true);
+    for (const [id, state] of [[1, 'callStatePending'], [2, 'callStateExchangingKeys']] as const) {
+      tdlib.call(hidden, id, 5, state);
+      // Let go of and open again at once, as the chat screen may: the call goes on.
+      show(false);
+      show(true);
+      await settle();
+      assert.deepEqual(tdlib.discarded, []);
+      show(false);
+      // Closed again before the first close was looked at: ended all the same.
+      show(true);
+      show(false);
+      await settle();
+      assert.ok(tdlib.discarded.length > 0 && tdlib.discarded.every((one) => one === id), `${tdlib.discarded}`);
+      tdlib.discarded.length = 0;
+      tdlib.call(hidden, id, 5, 'callStateDiscarded');
+      show(true);
+      assert.equal(shownTelegramCall(), null);
+    }
+    // One that had ended, its screen still there as they closed.
+    tdlib.call(hidden, 3, 5, 'callStatePending');
+    tdlib.call(hidden, 3, 5, 'callStateDiscarded');
+    assert.equal(shownTelegramCall()?.call.stage, 'ended');
+    show(false);
+    await settle();
+    show(true);
+    assert.equal(shownTelegramCall(), null);
+    // The space's own call is none of theirs.
+    tdlib.call(space, 4, 5, 'callStateExchangingKeys');
+    show(false);
+    await settle();
+    assert.deepEqual(tdlib.discarded, []);
+    assert.equal(shownTelegramCall()?.where, 'space');
   });
 });
 

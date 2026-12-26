@@ -512,13 +512,15 @@ function ChatScreenBody({ params }: { params: ChatParams }) {
             const stopCall = onCallChange(listener);
             const stopGroupCall = onGroupCallChange(listener);
             const stopMatrixCall = onMatrixCallChange(listener);
+            const stopTelegram = onTelegramChange(listener);
             return () => {
               stopCall();
               stopGroupCall();
               stopMatrixCall();
+              stopTelegram();
             };
           },
-          inCall: () => !!(currentCall() || currentGroupCall()) || inMatrixCall(),
+          inCall: () => !!(currentCall() || currentGroupCall()) || inMatrixCall() || telegramCallOn('place'),
           picking: isPicking,
         },
       ),

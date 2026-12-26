@@ -141,6 +141,8 @@ function ringClosed(it: Live): void {
   if (it.pocket === undefined) return;
   const call = it.calls.current();
   if (it.rang && (call?.id !== it.rang.id || call.stage !== 'ringing')) endRing(it);
+  // No screen shows how it ended, now or as its hidden chats open later.
+  if (call?.stage === 'ended' && !places.isShown(it)) return it.calls.forget(call.id);
   if (call?.stage !== 'ringing' || it.rang || places.isShown(it)) return;
   const before = hiddenRinging();
   placeNetworkRang(it.space, it.pocket, `telegram:${call.userId}`, call.video);
@@ -510,7 +512,18 @@ export function stopTelegram(): void {
 
 /** Runs the Telegram of the hidden places of `space` in `wanted`; `shown` is the open hidden chats' pocket. */
 export function followTelegramPlaces(space: number, wanted: PlaceKey[], shown: number | null): void {
+  const was = places.shown();
   if (places.follow(space, native ? wanted : [], shown)) told();
+  // A hidden place's call ends as its hidden chats close, as those of its other accounts do
+  // (lib/xmpp-calls.ts): one that receives while closed goes on, with no screen to hang up on. Seen a
+  // moment later, as the chat screen may let go of the place only to open it again (app/chat.tsx).
+  if (was && !places.isShown(was)) {
+    setTimeout(() => {
+      const call = was.stopped || places.isShown(was) ? null : was.calls.current();
+      if (call?.stage === 'ended') was.calls.forget(call.id);
+      else if (call) void was.calls.hangUp(call.id);
+    }, 0);
+  }
 }
 
 export function closeTelegramPlaces(): void {

@@ -37,6 +37,9 @@ and 0.1.15 never came out.
   the lock screen and while Erevos is in the background too. Until now their screen came up without a sound. A call to a
   Telegram account of hidden chats rings with no name while they are closed, stops ringing when the caller gives up, and is
   answered from there, with the PIN or without it as their other calls are; it could not be answered before (#274).
+- **A Telegram call of hidden chats ends with them** (Android, Erevos+): they stay open while you talk, also with Erevos in the
+  background or the screen off, and closing them hangs up. With **Receive while closed** on, the call could go on with no
+  screen to end it.
 - **The chats of Telegram, Signal and Session have their own ringtones** (Android, Erevos+): Telegram's and Signal's one for voice
   and one for video calls; Session's one for all, as Session does not say before you answer whether a call is with video.
   A chat of the space's Telegram kept in hidden chats asks first, and while those are closed its calls show no name (#274).
