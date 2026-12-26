@@ -2,14 +2,16 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
-import type { ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { press } from '../lib/haptics';
+import { CORNER } from '../lib/own-picture';
 import { useMotion, useTheme } from '../theme/context';
 import { Halo } from './halo';
 import { PhoneIcon } from './icons';
+import { OwnPicture } from './own-picture';
 import { Silk } from './silk';
 import { Text } from './ui';
 
@@ -18,7 +20,8 @@ import { Text } from './ui';
 // edition's accent behind a voice call, the face large in a halo, how the call is encrypted in a
 // small pill at the top, and the buttons (call-screen.tsx Round, with their pictures) on a pane of
 // glass at the bottom, three to a line, End wide and red under them. Over the other phone's picture
-// the Silk and the face give way to it, and the glass is darker so the words read.
+// the Silk and the face give way to it, and the glass is darker so the words read. Our own camera's
+// picture is small, in the top corner until a finger takes it elsewhere (own-picture.tsx, #279).
 
 // The ground under the Silk: dark, whatever the look, as every call screen is.
 export const CALL_GROUND = '#131118';
@@ -38,7 +41,7 @@ export function initialsOf(name: string): string {
     .join('');
 }
 
-export function PlusCallLook({ name, status, pill, live, overVideo, going, pictures, below, children }: {
+export function PlusCallLook({ name, status, pill, live, overVideo, going, theirs, own, below, children }: {
   name: string;
   /** How the call stands, or its length. */
   status: string;
@@ -50,8 +53,10 @@ export function PlusCallLook({ name, status, pill, live, overVideo, going, pictu
   overVideo: boolean;
   /** Not ended: the Silk drifts and the halo breathes, where motion is on. */
   going: boolean;
-  /** The call's pictures, under the words. */
-  pictures?: ReactNode;
+  /** Their picture, under the words. */
+  theirs?: ReactNode;
+  /** Our own camera's picture, small, over all else: what is given fills it. */
+  own?: ReactNode;
   /** Under how the call stands: Telegram's emoji, a call's error. */
   below?: ReactNode;
   /** The buttons, on the pane of glass; none once the call ended. */
@@ -60,10 +65,23 @@ export function PlusCallLook({ name, status, pill, live, overVideo, going, pictu
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const motion = useMotion();
+  // How high the pane of buttons is, with what is kept clear under it; and where our own small
+  // picture was taken to, for as long as the call lasts.
+  const [trayHigh, setTrayHigh] = useState(200);
+  const ownSpot = useRef(CORNER);
+  // Another call can come while this one still shows how it ended: its picture starts in the corner.
+  useEffect(() => {
+    if (!going) ownSpot.current = CORNER;
+  }, [going]);
   return (
     <View style={styles.screen}>
       {overVideo ? null : <Silk ground={CALL_GROUND} accent={colors.primary} dark moving={motion && going} />}
-      {pictures}
+      {theirs}
+      {own ? (
+        <OwnPicture spot={ownSpot} top={insets.top} bottom={trayHigh}>
+          {own}
+        </OwnPicture>
+      ) : null}
       <View style={[styles.top, { paddingTop: insets.top + 12 }]} pointerEvents="box-none">
         {pill && !overVideo ? (
           <View style={styles.pill}>
@@ -98,7 +116,7 @@ export function PlusCallLook({ name, status, pill, live, overVideo, going, pictu
         {below}
       </View>
       {children ? (
-        <View style={[styles.trayPlace, { paddingBottom: insets.bottom + 16 }]} pointerEvents="box-none">
+        <View style={[styles.trayPlace, { paddingBottom: insets.bottom + 16 }]} pointerEvents="box-none" onLayout={(e) => setTrayHigh(e.nativeEvent.layout.height)}>
           <View style={[styles.tray, overVideo ? styles.trayOverVideo : null]}>{children}</View>
         </View>
       ) : null}

@@ -42,6 +42,32 @@ test('in Clear view a Telegram or Signal call rings with Erevos\'s large Answer 
     assert.match(code, /import \{ ClearAnswer, Round \} from '\.\/call-screen';/, file);
     assert.match(code, /\{over \? null : ringing && look\.clear \? \(\n.*\n\s+<ClearAnswer onAnswer=\{\(\) => answer\(false\)\} onVideo=\{call\.video && \w+ \? \(\) => answer\(true\) : undefined\} onDecline=\{hangUp\} \/>/, file);
     // Read with the other hooks, before any early return.
-    assert.match(code, /CallScreen\(\{[^\n]*\) \{\n  const insets = useSafeAreaInsets\(\);\n  const \{ look \} = useTheme\(\);/, file);
+    assert.match(code, /CallScreen\(\{[^\n]*\) \{\n  const \{ look \} = useTheme\(\);/, file);
   }
+});
+
+test('our own small picture goes where a finger takes it in Telegram\'s and Signal\'s calls, as in Erevos\'s own (#279)', () => {
+  const look = read('components/plus-call-look.tsx');
+  assert.match(look, /<OwnPicture spot=\{ownSpot\} top=\{insets\.top\} bottom=\{trayHigh\}>\s*\{own\}\s*<\/OwnPicture>/);
+  // The buttons' height as they are now, and another call's picture back in the corner.
+  assert.match(look, /styles\.trayPlace[^\n]*onLayout=\{\(e\) => setTrayHigh\(e\.nativeEvent\.layout\.height\)\}/);
+  assert.match(look, /if \(!going\) ownSpot\.current = CORNER;\n  \}, \[going\]\);/);
+  for (const file of ['components/telegram-call.tsx', 'components/signal-call.tsx']) {
+    const code = read(file);
+    assert.match(code, /own=\{pictures && Video && call\.camera \? <Video side="local" style=\{StyleSheet\.absoluteFill\} \/> : null\}/, file);
+    assert.equal(code.split('side="local"').length, 2, file);
+  }
+});
+
+test('and in Session\'s, whose screen is its own: moved, never resized, back in the corner with the next call (#279)', () => {
+  const calls = '../messenger/android/app/src/main/java/eu/erevos/messenger/calls/';
+  const screen = read(`${calls}SessionCallActivity.kt`);
+  assert.match(screen, /local\.setOnTouchListener \{ _, e ->/);
+  assert.match(screen, /SessionCalls\.ownSpot = kept\(OwnSpot\(from\.x \+ e\.rawX - downX, from\.y \+ e\.rawY - downY\)\)/);
+  assert.match(screen, /root\.addOnLayoutChangeListener \{[^\n]*-> place\(\) \}/);
+  // The last one drawn, so nothing over it takes the finger.
+  assert.ok(screen.indexOf('root.addView(local,') > screen.indexOf('root.addView(during,'));
+  assert.match(read(`${calls}SessionCalls.kt`), /private fun begin\(\) \{\n\s*ownSpot = OwnSpot\(\)/);
+  // The app builds the engines' files by name (the module's build.gradle).
+  assert.ok(read('modules/erevos-messenger/android/build.gradle').includes("'eu/erevos/messenger/calls/OwnPicture.kt'"));
 });

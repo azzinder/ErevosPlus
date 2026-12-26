@@ -113,6 +113,8 @@ object SessionCalls {
     /** When the call connected (ms), for the timer. */
     var connectedAt = 0L
         private set
+    /** Where a finger took our own small picture, for as long as the call lasts (SessionCallActivity). */
+    var ownSpot = OwnSpot()
     /** Why the last call ended, shown for a moment. */
     var endText = ""
         private set
@@ -405,6 +407,7 @@ object SessionCalls {
     // ---- the call's life ----
 
     private fun begin() {
+        ownSpot = OwnSpot()
         Session.urgent = true
         Session.pollNow()
         pendingIn.clear()

@@ -64,7 +64,7 @@ if (full) {
       include 'eu/erevos/messenger/engine/**', 'eu/erevos/messenger/signal/Signal.kt', 'eu/erevos/messenger/session/Session.kt',
         'eu/erevos/messenger/session/SessionNet.kt', 'eu/erevos/messenger/session/SessionKeys.kt', 'eu/erevos/messenger/KeyWrap.kt',
         // Session's calls and their screen (plain views, no Compose).
-        'eu/erevos/messenger/calls/SessionCalls.kt', 'eu/erevos/messenger/calls/SessionCallActivity.kt'
+        'eu/erevos/messenger/calls/SessionCalls.kt', 'eu/erevos/messenger/calls/SessionCallActivity.kt', 'eu/erevos/messenger/calls/OwnPicture.kt'
     }
     into engines.map { it.dir('kotlin') }
   }

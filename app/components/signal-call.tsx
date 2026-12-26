@@ -5,7 +5,6 @@
 import { plainError } from '../lib/error-text';
 import { useEffect, useRef, useState } from 'react';
 import { Modal, StyleSheet } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { askAroundVpn } from '../lib/call-around-vpn';
 import { callPermissions } from '../lib/call-permissions';
@@ -41,9 +40,9 @@ import { useTheme } from '../theme/context';
 // other calls (app/_layout.tsx).
 //
 // In a video call the other phone's picture fills the screen once their camera is on, this phone's
-// own shows small in a corner; Camera turns ours on or off, Switch between the front and the back
-// one. Either can be done in a voice call too, which then shows pictures. It looks as Erevos's own
-// call screen does (#152, components/plus-call-look.tsx).
+// own shows small, in a corner until a finger takes it elsewhere (#279); Camera turns ours on or
+// off, Switch between the front and the back one. Either can be done in a voice call too, which
+// then shows pictures. It looks as Erevos's own call screen does (#152, components/plus-call-look.tsx).
 
 // How long a call that ended stays on the screen, milliseconds.
 const ENDED_SHOWN = 2000;
@@ -138,7 +137,6 @@ export function SignalCallHost() {
 }
 
 function SignalCallScreen({ call, now }: { call: SignalCall; now: number }) {
-  const insets = useSafeAreaInsets();
   const { look } = useTheme();
   const [note, setNote] = useState('');
   const name = call.name || t('Signal');
@@ -187,14 +185,8 @@ function SignalCallScreen({ call, now }: { call: SignalCall; now: number }) {
         live={call.stage === 'talking'}
         overVideo={!!theirs}
         going={!over}
-        pictures={
-          <>
-            {theirs && Video ? <Video side="remote" style={StyleSheet.absoluteFill} /> : null}
-            {pictures && Video && call.camera ? (
-              <Video side="local" style={{ position: 'absolute', width: 108, height: 160, right: 16, top: insets.top + 16, borderRadius: 14, overflow: 'hidden', zIndex: 2 }} />
-            ) : null}
-          </>
-        }
+        theirs={theirs && Video ? <Video side="remote" style={StyleSheet.absoluteFill} /> : null}
+        own={pictures && Video && call.camera ? <Video side="local" style={StyleSheet.absoluteFill} /> : null}
         below={
           note ? (
             <Text variant="caption" color="#FF8A80" style={{ textAlign: 'center' }}>

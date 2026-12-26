@@ -15,6 +15,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.view.Gravity
+import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
 import android.widget.Button
@@ -27,6 +28,9 @@ import org.webrtc.SurfaceViewRenderer
 /** The screen of a Session call: who, how long, the video, and the buttons. */
 class SessionCallActivity : Activity() {
     companion object {
+        /** How far from the screen's edges our own small picture stays, dp. */
+        private const val EDGE = 16
+
         /** Starts a call from a Session chat (asks for the microphone, and the camera for video, first). */
         fun start(context: Context, thread: Long, name: String, video: Boolean) {
             context.startActivity(
@@ -63,7 +67,6 @@ class SessionCallActivity : Activity() {
         remote = SurfaceViewRenderer(this)
         local = SurfaceViewRenderer(this)
         root.addView(remote, FrameLayout.LayoutParams(-1, -1))
-        root.addView(local, FrameLayout.LayoutParams(dp(110), dp(160), Gravity.TOP or Gravity.END).apply { setMargins(0, dp(48), dp(16), 0) })
         val top = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
@@ -90,6 +93,9 @@ class SessionCallActivity : Activity() {
         }
         root.addView(incoming, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM).apply { bottomMargin = dp(48) })
         root.addView(during, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM).apply { bottomMargin = dp(32) })
+        // Over all else, so a finger can always take it (moveOwn).
+        root.addView(local, FrameLayout.LayoutParams(dp(110), dp(160), Gravity.TOP or Gravity.END).apply { setMargins(0, dp(48), dp(EDGE), 0) })
+        moveOwn(root)
         setContentView(root)
 
         val thread = intent.getLongExtra("thread", 0L)
@@ -101,6 +107,41 @@ class SessionCallActivity : Activity() {
                 SessionCalls.call(thread, intent.getStringExtra("name").orEmpty(), video)
             }
         }
+    }
+
+    /**
+     * Our own small picture goes where a finger takes it, above the buttons, and stays there until the
+     * call ends (#279). It is moved, never resized. The phone turned, or other buttons: whole on the
+     * screen again, and back where it was left once there is room there.
+     */
+    private fun moveOwn(root: FrameLayout) {
+        fun kept(spot: OwnSpot): OwnSpot {
+            val buttons = if (during.visibility == View.VISIBLE) during.top else root.height
+            return OwnPicture(local.left, local.top, local.width, local.height, root.width, root.height, buttons, dp(EDGE)).kept(spot)
+        }
+        fun place() {
+            val at = kept(SessionCalls.ownSpot)
+            local.translationX = at.x
+            local.translationY = at.y
+        }
+        var finger = -1
+        var from = OwnSpot()
+        var downX = 0f
+        var downY = 0f
+        local.setOnTouchListener { _, e ->
+            if (e.actionMasked == MotionEvent.ACTION_DOWN) {
+                finger = e.getPointerId(0)
+                from = kept(SessionCalls.ownSpot)
+                downX = e.rawX
+                downY = e.rawY
+            } else if (e.actionMasked == MotionEvent.ACTION_MOVE && e.getPointerId(0) == finger) {
+                // rawX and rawY are the first pointer's: another finger, once that one is up, moves nothing.
+                SessionCalls.ownSpot = kept(OwnSpot(from.x + e.rawX - downX, from.y + e.rawY - downY))
+                place()
+            }
+            true
+        }
+        root.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> place() }
     }
 
     // The question while it is open: closed with the screen, as a call can end under it.
