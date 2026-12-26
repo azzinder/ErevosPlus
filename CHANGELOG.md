@@ -64,9 +64,12 @@ Erevos 3.0.2 with every network, and Erevos+ on Sailfish OS.
 - The build of the Android app makes Messenger's engine with the Go that `messenger/go.mod` names, not with the older one
   that builds lyrebird, and GitHub builds that engine for Android at every push that touches it (#266).
 
-## 3.2.2 (2026-12-25)
+## 3.2.2 (2026-12-26)
 
 Erevos 3.0.2 for Erevos's own chats and calls, with what is below.
+
+Checked by Erevos's own tests, but not tried by hand on a phone yet: the backup server taken by itself, the last fix of
+how soon a call is heard, the pattern on the lock screen, the QR code of a proxy, and the VPN with a real Mullvad account.
 
 ### For you
 
@@ -87,9 +90,13 @@ Erevos 3.0.2 for Erevos's own chats and calls, with what is below.
 - What goes to a contact's server through another is post-quantum too, and so is Tor's connection to its first relay
   where that relay can.
 
-## 3.0.2 (2026-12-25)
+## 3.0.2 (2026-12-26)
 
 Calls that no longer close Erevos on Android, a pattern on the lock screen, and post-quantum encryption in more places.
+
+Checked by Erevos's own tests, but not tried by hand on a phone yet: the backup server taken by itself, the last fix of
+how soon a call is heard, the pattern on the lock screen, the QR code of a proxy, **Touch phones** on Sailfish OS, and
+the VPN with a real Mullvad account.
 
 ### For you
 
