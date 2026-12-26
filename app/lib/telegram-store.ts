@@ -145,7 +145,7 @@ function take(slot: string, updates: string[]): void {
     if (it.calls.take(update)) {
       // A call to a closed hidden place rings with no name (lib/background.ts).
       const call = it.calls.current();
-      if (it.pocket !== undefined && call?.stage === 'ringing' && update['@type'] === 'updateCall' && Number((update.call as { id?: number })?.id) === call.id) placeNetworkRang(it.space, it.pocket);
+      if (it.pocket !== undefined && call?.stage === 'ringing' && update['@type'] === 'updateCall' && Number((update.call as { id?: number })?.id) === call.id) placeNetworkRang(it.space, it.pocket, `telegram:${call.userId}`, call.video);
       continue;
     }
     const wasReady = it.state.auth.kind === 'ready';
@@ -1375,6 +1375,10 @@ export function telegramUnread(): number {
 addNetwork('telegram:', {
   unread: () => (live && !live.stopped ? unreadAt(live) : new Map()),
   notifyOf: (where) => (live && !live.stopped ? chatNotify(live, where) : null),
+  placeNotifyOf: (space, pocket, where) => {
+    const it = places.inPocket(space, pocket);
+    return it ? chatNotify(it, where) : null;
+  },
 });
 
 /** The Telegram call going on, ringing, or just ended, of the space (or the open hidden place). */
