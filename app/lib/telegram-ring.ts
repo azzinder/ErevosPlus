@@ -26,10 +26,10 @@ export function shownTelegramCall(): ShownTelegramCall | null {
   return null;
 }
 
-/** Whether a Telegram call that shows rings or goes on. */
-export function telegramCallOn(): boolean {
-  const shown = shownTelegramCall();
-  return !!shown && shown.call.stage !== 'ended';
+/** Whether a Telegram call rings or goes on: the one that shows, or that of `where` alone. */
+export function telegramCallOn(where?: NetworkWhere): boolean {
+  const call = where ? telegramCallNow(where) : shownTelegramCall()?.call;
+  return !!call && call.stage !== 'ended';
 }
 
 /**

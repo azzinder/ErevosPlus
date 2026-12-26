@@ -40,6 +40,8 @@ and 0.1.15 never came out.
 - **The chats of Telegram, Signal and Session have their own ringtones** (Android, Erevos+): Telegram's and Signal's one for voice
   and one for video calls; Session's one for all, as Session does not say before you answer whether a call is with video.
   A chat of the space's Telegram kept in hidden chats asks first, and while those are closed its calls show no name (#274).
+- **A Matrix call to a hidden chat, answered without its PIN, goes on**: 75 seconds after you answered, the hidden chats
+  closed and took the call with them. A shorter one left them waiting up to then; now they close as it ends (#276).
 
 ### Under the hood
 

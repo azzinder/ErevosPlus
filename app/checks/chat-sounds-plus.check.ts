@@ -22,7 +22,7 @@ import { networkRinger } from '../lib/network-ring';
 import { onPlaceNetworkRing } from '../lib/network-notices';
 import { watchSignalRing } from '../lib/signal-ring';
 import { newKey, type StoreKey } from '../lib/store-key';
-import { shownTelegramCall, takeTelegramAnswer, telegramCallNameless, watchTelegramRing } from '../lib/telegram-ring';
+import { shownTelegramCall, takeTelegramAnswer, telegramCallNameless, telegramCallOn, watchTelegramRing } from '../lib/telegram-ring';
 import { closeTelegramPlaces, followTelegramPlaces, runTelegram, setTelegramNative, stopTelegram, telegramChatNotify, telegramNow, telegramSetChatNotify, telegramUnhideChat, type TelegramNativeLike } from '../lib/telegram-store';
 import { setCurrentSpace } from '../lock/keys';
 import { hiddenHolder } from '../lock/sealed-file';
@@ -291,6 +291,8 @@ test('its hidden chats opened to answer it, the call is answered without ringing
       assert.equal(shown?.where, 'place');
       assert.equal(telegramCallNameless(shown!), true);
       assert.equal(takeTelegramAnswer(shown!), true);
+      // It keeps the hidden chats that were opened for it alone open (lib/hidden-answered.ts), until it ends.
+      assert.deepEqual([telegramCallOn('place'), telegramCallOn('space'), telegramCallOn()], [true, false, true]);
       // Taken once, and no ring for nothing is counted (lib/moves.ts).
       assert.equal(takeTelegramAnswer(shown!), false);
       assert.equal(hiddenAnswerAt(3, 1), null);
@@ -298,7 +300,9 @@ test('its hidden chats opened to answer it, the call is answered without ringing
       await settle();
       assert.deepEqual(p.take(), []);
       tdlib.call(hidden, 1, 5, 'callStateExchangingKeys');
+      assert.equal(telegramCallOn('place'), true);
       tdlib.call(hidden, 1, 5, 'callStateDiscarded');
+      assert.equal(telegramCallOn('place'), false);
       await settle();
       assert.deepEqual(p.take(), ['lock left']);
 
