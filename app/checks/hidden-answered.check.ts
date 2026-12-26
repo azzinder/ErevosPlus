@@ -107,3 +107,9 @@ test("the chat screen counts a call of the place's own Telegram there too, and h
   // Erevos in the background, the hidden chats wait for that call to end too: it ends with them.
   assert.match(chat, /watchHiddenAway\([^]*?onTelegramChange\(listener\);[^]*?inCall: \(\) => [^\n]*\|\| telegramCallOn\('place'\),/);
 });
+
+test('hidden chats open only for such a call take no group call, which would show the group’s name (#278)', () => {
+  const chat = readFileSync(new URL('../app/chat.tsx', import.meta.url), 'utf8');
+  assert.equal(chat.split('answerPlaceGroupCalls(').length, 2);
+  assert.match(chat, /placeGroups && !callOnly\s*\? answerPlaceGroupCalls\(/);
+});
