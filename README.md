@@ -19,7 +19,7 @@ Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 </p>
 
 <p align="center">
-  <a href="https://github.com/azzinder/erevos-releases/releases/tag/v3.1.2"><b>Download</b></a> ·
+  <a href="https://github.com/azzinder/erevos-releases/releases/tag/v3.1.3"><b>Download</b></a> ·
   <a href="https://lphl.nekten.eu/erevos">Website</a> ·
   <a href="https://erevosplus-web.lphl.nekten.eu">Web app</a> ·
   <a href="CHANGELOG.md">Changelog</a> ·
@@ -86,10 +86,10 @@ less, on more platforms, and Erevos Lite is only its messages and calls.
 
 | Where | How |
 |---|---|
-| **Android 8 or later, 64-bit** | `erevos-plus-android.apk` from [Erevos+ 3.1.2](https://github.com/azzinder/erevos-releases/releases/tag/v3.1.2). |
-| **Linux and Windows, 64-bit** | `erevos-plus-linux-x86_64.AppImage`, `erevos-plus-windows-x64-setup.exe` or `erevos-plus-portable-x64.zip` from the same [release](https://github.com/azzinder/erevos-releases/releases/tag/v3.1.2): Erevos, the Collection, Matrix, XMPP, Nostr, Telegram, Signal, Messenger and Session, as on the phone; what they keep there is encrypted with a key the system's keyring keeps. Telegram, Signal and Session calls, Facebook, the phone and SMS need Android. |
-| **macOS 13 or later** | `erevos-plus-macos.dmg` from the same [release](https://github.com/azzinder/erevos-releases/releases/tag/v3.1.2), one file for Apple silicon and Intel: the same as on Linux and Windows. It has no paid Apple signature, so the first time, and after each update, allow it under **System Settings → Privacy & Security → Open Anyway**. |
-| **Sailfish OS 5, 64-bit** | `erevos-plus-sailfish-aarch64.rpm` from the same [release](https://github.com/azzinder/erevos-releases/releases/tag/v3.1.2): Erevos, the Collection, Matrix (no calls), XMPP and Nostr, beside the plain Erevos. Telegram, Signal, Messenger and Session are not there. |
+| **Android 8 or later, 64-bit** | `erevos-plus-android.apk` from [Erevos+ 3.1.3](https://github.com/azzinder/erevos-releases/releases/tag/v3.1.3). |
+| **Linux and Windows, 64-bit** | `erevos-plus-linux-x86_64.AppImage`, `erevos-plus-windows-x64-setup.exe` or `erevos-plus-portable-x64.zip` from the same [release](https://github.com/azzinder/erevos-releases/releases/tag/v3.1.3): Erevos, the Collection, Matrix, XMPP, Nostr, Telegram, Signal, Messenger and Session, as on the phone; what they keep there is encrypted with a key the system's keyring keeps. Telegram, Signal and Session calls, Facebook, the phone and SMS need Android. |
+| **macOS 13 or later** | `erevos-plus-macos.dmg` from the same [release](https://github.com/azzinder/erevos-releases/releases/tag/v3.1.3), one file for Apple silicon and Intel: the same as on Linux and Windows. It has no paid Apple signature, so the first time, and after each update, allow it under **System Settings → Privacy & Security → Open Anyway**. |
+| **Sailfish OS 5, 64-bit** | `erevos-plus-sailfish-aarch64.rpm` from the same [release](https://github.com/azzinder/erevos-releases/releases/tag/v3.1.3): Erevos, the Collection, Matrix (no calls), XMPP and Nostr, beside the plain Erevos. Telegram, Signal, Messenger and Session are not there. |
 | **From Erevos** | In the app: **Settings → General → Updates → Next update: Erevos+ → Check for updates**. Erevos+ installs beside Erevos and, once opened, brings your chats along. Going back works the same way, with **Next update: Erevos**. |
 | **Any browser** | The [Erevos+ web app](https://erevosplus-web.lphl.nekten.eu): Erevos, Matrix with calls, XMPP, Nostr and the Collection. Telegram, Messenger, Signal and Session need Android or the app for Linux, Windows and macOS; the phone and SMS need Android. |
 
@@ -122,7 +122,7 @@ its files.
 
 Erevos+ has every feature of Erevos, plus the other networks. Open a group to see it line by line, beside Erevos and Erevos Lite.
 
-Of 220 features: Erevos Lite 166, Erevos 203, Erevos+ 220.
+Of 225 features: Erevos Lite 171, Erevos 208, Erevos+ 225.
 
 <details><summary><b>Getting started and contacts</b></summary>
 
@@ -156,6 +156,7 @@ Of 220 features: Erevos Lite 166, Erevos 203, Erevos+ 220.
 | Feature | Lite | Erevos | Erevos+ |
 |---|:-:|:-:|:-:|
 | Text, photos, videos, files and voice messages, end-to-end encrypted | ✓ | ✓ | ✓ |
+| Files of up to 200 MB in chats and groups, and one cut on its way goes on from where it stopped <sub>100 MB from a free place on the server; up to 32 MB come by themselves</sub> | ✓ | ✓ | ✓ |
 | Post-quantum: chats, calls and groups of up to 30 members, with ML-KEM and ML-DSA signatures <sub>Calls between apps new enough; Erevos+: its own chats, and Signal one-to-one</sub> | ✓ | ✓ | ✓ |
 | Long chats open at once and scroll lightly: only what is near the screen is drawn <sub>Erevos+: the other networks too</sub> | ✓ | ✓ | ✓ |
 | ✓ sent, ✓✓ arrived, ✓✓✓ read | ✓ | ✓ | ✓ |
@@ -188,7 +189,7 @@ Of 220 features: Erevos Lite 166, Erevos 203, Erevos+ 220.
 | Tracking taken out of links (utm, fbclid and the like) before they open or go <sub>On unless you turn it off; SMS and the other networks too</sub> | ✓ | ✓ | ✓ |
 | Photos without place, time and phone, in three qualities | ✓ | ✓ | ✓ |
 | Block screenshots per chat | ✓ | ✓ | ✓ |
-| Notifications of its own for each chat <sub>Mute, sound, ringtone</sub> | ✓ | ✓ | ✓ |
+| Notifications of its own for each chat <sub>Mute, and on Android a sound each for messages, voice calls and video calls; hidden chats too, after a warning</sub> | ✓ | ✓ | ✓ |
 | Chat with myself: notes with folders and reminders, changed, found anywhere, kept from a share | ✓ | ✓ | ✓ |
 | Notes as lists to tick and with headings, a PIN of their own, earlier versions <sub>Changed on two devices, joined line by line or compared side by side</sub> | ✓ | ✓ | ✓ |
 | Drawings and handwriting as notes, with a finger or a pen | ✓ | ✓ | ✓ |
@@ -227,13 +228,15 @@ Of 220 features: Erevos Lite 166, Erevos 203, Erevos+ 220.
 | Group calls: voice up to 8, video up to 4 | ✓ | ✓ | ✓ |
 | Walkie-talkie inside the chat <sub>Bluetooth too</sub> | ✓ | ✓ | ✓ |
 | Answer with voice or video, add video, speaker or Bluetooth | ✓ | ✓ | ✓ |
+| Quality in a video call that goes straight: automatic up to 720p, less data, or 1080p <sub>Erevos's own calls; can take about 2 GB an hour, and 1080p that much for each side's picture</sub> | ✓ | ✓ | ✓ |
+| Your own small picture in a video call goes where you drag it <sub>Erevos+: in Telegram, Signal and Session calls too</sub> | ✓ | ✓ | ✓ |
 | The other side is told when a call's screen is recorded <sub>Android 15 and later; groups too</sub> | ✓ | ✓ | ✓ |
 | Calls with no server in between <sub>Direct, signalled through Nostr</sub> | ✓ | ✓ | ✓ |
 | SPEED calls through the call server | ✓ | ✓ | ✓ |
 | Calls with no internet on the same Wi-Fi or hotspot | ✓ | ✓ | ✓ |
 | Rings in the background, and after the phone starts <sub>Android</sub> | ✓ | ✓ | ✓ |
 | Matrix (Element Call) and XMPP calls |  |  | ✓ |
-| Telegram, Signal and Session calls <sub>Android only</sub> |  |  | ✓ |
+| Telegram, Signal and Session calls <sub>Android only; each chat with a ringtone of its own</sub> |  |  | ✓ |
 
 </details>
 
@@ -267,8 +270,10 @@ Of 220 features: Erevos Lite 166, Erevos 203, Erevos+ 220.
 | Tor inside the app, with bridges that test themselves <sub>Android</sub> | ✓ | ✓ | ✓ |
 | «My network is watched» and «Check my connection» | ✓ | ✓ | ✓ |
 | In SPEED, «typing…» goes straight from phone to phone <sub>The server never sees when you write</sub> | ✓ | ✓ | ✓ |
+| In SPEED, photos and files go straight from phone to phone too <sub>Android, over 1 MB, with Erevos open on both; the other phone then sees your address, as in a call; where it cannot, through the server</sub> | ✓ | ✓ | ✓ |
 | One chat through Tor only | ✓ | ✓ | ✓ |
 | A VPN for Erevos alone: WireGuard from your provider's .conf or QR code, or a SOCKS5, HTTPS or Shadowsocks 2022 proxy, also from a QR code, with «Never without the VPN» and a backup proxy <sub>Leaves the phone's own VPN free; calls and Tor go through it on a phone; Shadowsocks on Android; on a computer the proxy, with no calls; Erevos+: its other networks and Signal calls too; not in the web app</sub> | ✓ | ✓ | ✓ |
+| A WireGuard file and a proxy stay saved side by side, and you tap the one Erevos uses <sub>On a phone; the backup proxy can be Shadowsocks too, as the one of an Erevos server is</sub> | ✓ | ✓ | ✓ |
 | A post-quantum key for the VPN, agreed with Mullvad's server by itself <sub>Android; with another provider when its file has a PresharedKey; home says when the VPN has none</sub> | ✓ | ✓ | ✓ |
 | A warning before your address shows <sub>Erevos+: in the other networks, also who can read that chat</sub> | ✓ | ✓ | ✓ |
 | Words for a server's operator to tell your phone apart, only if you type them <sub>Each space its own</sub> | ✓ | ✓ | ✓ |
@@ -352,7 +357,7 @@ Of 220 features: Erevos Lite 166, Erevos 203, Erevos+ 220.
 | To your own server over SSH (SFTP) <sub>On the phone</sub> | ✓ | ✓ | ✓ |
 | Automatic to Google Drive <sub>Not in the F-Droid build</sub> | ✓ | ✓ | ✓ |
 | Pieces of the password with friends (e.g. 2 of 3) | ✓ | ✓ | ✓ |
-| Says what it holds, restore test, progress with the time left, in notifications too | ✓ | ✓ | ✓ |
+| Says what it holds, restore test, progress with the time left, in notifications too <sub>When a backup server says nothing, it says so and tries again later</sub> | ✓ | ✓ | ✓ |
 | A word on the home screen after two weeks with no backup | ✓ | ✓ | ✓ |
 | Move to a new phone with everything, hidden chats too | ✓ | ✓ | ✓ |
 | The phone's SMS and calls in the backups |  | ✓ | ✓ |
@@ -446,8 +451,7 @@ Of 220 features: Erevos Lite 166, Erevos 203, Erevos+ 220.
   WireGuard's own keys are not, but with Mullvad a post-quantum one is agreed beside them
   ([threat model](docs/threat-model.md)). On Signal, only chats with one person are; Telegram, Session, Messenger,
   Matrix, XMPP and Nostr are not.
-- **Not everything has been tried on real phones.** The newest features among them; the changelog and the guide say
-  which.
+- **Not everything has been tried on real phones.** The newest features among them.
 - **A server sees some things.** Not what you write, but when messages arrive and, unless you turn Tor on, the address
   your phone connects from.
 - **SMS are not private.** When Erevos+ is your SMS app, your carrier sees SMS as with any app.
