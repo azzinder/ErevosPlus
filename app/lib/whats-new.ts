@@ -31,6 +31,7 @@ export const NEXT: Changes = {
     mark("**Telegram calls ring** (Android): with the phone's ringtone or the chat's own, also while Erevos is in the background; until now their screen came up without a sound. A call to a Telegram account kept in hidden chats can be answered from its ring."),
     mark("**Photos and files straight from phone to phone** (Android), in Erevos's own chats: with you both on SPEED and Erevos open, one of over 1 MB goes straight to your contact's phone, the fastest way, above all on the same Wi-Fi. Where it cannot, or is cut on its way, it goes on through the server. Your contact needs this version too."),
     mark("**Your own small picture in a video call moves**: drag it with a finger wherever you like above the buttons, and it stays there until the call ends. It was fixed in the top corner."),
+    mark("**A clearer picture in video calls that go straight from phone to phone** (SPEED), on Wi-Fi and on mobile data, where they can take up to about 2 GB an hour. Through a call server it stays as it was. Each of you sends the clearer picture once their own app has this version. With **Quality** in the call you choose less data, or 1080p while it goes straight."),
   ],
   underTheHood: [],
 };
