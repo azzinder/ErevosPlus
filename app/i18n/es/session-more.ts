@@ -21,7 +21,6 @@ export const sessionMoreText: Record<string, string> = {
   "Session call…": "Llamada de Session…",
   "The call did not start:": "La llamada no empezó:",
   "The call failed:": "La llamada falló:",
-  "The connection was lost.": "Se perdió la conexión.",
   "The group was not made.": "El grupo no se creó.",
   "The members will see that you left and you will no longer get its messages. To come back you need a new invitation.": "Los miembros verán que saliste y ya no recibirás sus mensajes. Para volver necesitas una nueva invitación.",
   "Those you pick get an invitation and join when they accept it. You are the admin.": "Quienes elijas reciben una invitación y entran cuando la aceptan. Tú eres quien administra.",

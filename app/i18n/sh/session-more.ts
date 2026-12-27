@@ -21,7 +21,6 @@ export const sessionMoreText: Record<string, string> = {
   "Session call…": "Session poziv…",
   "The call did not start:": "Poziv nije počeo:",
   "The call failed:": "Poziv nije uspeo:",
-  "The connection was lost.": "Veza je prekinuta.",
   "The group was not made.": "Grupa nije napravljena.",
   "The members will see that you left and you will no longer get its messages. To come back you need a new invitation.": "Članovi će videti da si otišao i više nećeš dobijati njene poruke. Za povratak ti treba nova pozivnica.",
   "Those you pick get an invitation and join when they accept it. You are the admin.": "Oni koje izabereš dobiju pozivnicu i uđu kad je prihvate. Ti si administrator.",

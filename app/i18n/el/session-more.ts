@@ -21,7 +21,6 @@ export const sessionMoreText: Record<string, string> = {
   "Session call…": "Κλήση Session…",
   "The call did not start:": "Η κλήση δεν ξεκίνησε:",
   "The call failed:": "Η κλήση απέτυχε:",
-  "The connection was lost.": "Η σύνδεση χάθηκε.",
   "The group was not made.": "Η ομάδα δεν δημιουργήθηκε.",
   "The members will see that you left and you will no longer get its messages. To come back you need a new invitation.": "Τα μέλη θα δουν ότι έφυγες και δεν θα παίρνεις πια τα μηνύματά της. Για να ξαναμπείς χρειάζεσαι νέα πρόσκληση.",
   "Those you pick get an invitation and join when they accept it. You are the admin.": "Όσοι διαλέξεις παίρνουν πρόσκληση και μπαίνουν όταν τη δεχτούν. Εσύ είσαι ο διαχειριστής.",
