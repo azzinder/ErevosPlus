@@ -4,6 +4,14 @@
 
 // The Greek of What's new, what each version changed (lib/whats-new.ts, app/whats-new.tsx) (i18n/el/index.ts).
 export const whatsNew: Record<string, string> = {
+  "**Erevos Lite 3.2.3**: with what Erevos 3.0.3 brought to its chats: files of up to 200 MB, straight from phone to phone where they can go, a clearer picture in video calls, sounds of its own for each chat, a faster VPN of the app, and automatic backups that do not stop without a word.":
+    "**Erevos Lite 3.2.3**: με ό,τι έφερε το Erevos 3.0.3 στις συνομιλίες του: αρχεία έως 200 MB, απευθείας από τηλέφωνο σε τηλέφωνο όπου γίνεται, πιο καθαρή εικόνα στις βιντεοκλήσεις, δικοί της ήχοι για κάθε συνομιλία, πιο γρήγορο VPN της εφαρμογής, και αυτόματα αντίγραφα που δεν σταματούν χωρίς να το πουν.",
+  "**Each chat has three sounds of its own** (Android): for its messages, its voice calls and its video calls. Set them in the chat's notifications. Hidden chats can have them too, only once you accept a warning: whoever is near and hears it can tell which chat it is.":
+    "**Κάθε συνομιλία έχει τρεις δικούς της ήχους** (Android): για τα μηνύματά της, τις φωνητικές κλήσεις και τις βιντεοκλήσεις της. Τους ορίζεις στις ειδοποιήσεις της συνομιλίας. Μπορούν να έχουν και οι κρυφές συνομιλίες, μόνο αφού δεχτείς μια προειδοποίηση: όποιος είναι κοντά και ακούσει τον ήχο μπορεί να καταλάβει ποια συνομιλία είναι.",
+  "**The app's own VPN is faster** (Android, with WireGuard): messages, photos and files wait less on the way, more so the further away the server is.":
+    "**Το VPN της ίδιας της εφαρμογής είναι πιο γρήγορο** (Android, με WireGuard): μηνύματα, φωτογραφίες και αρχεία περιμένουν λιγότερο στον δρόμο, και περισσότερο κερδίζεις όσο πιο μακριά είναι ο server.",
+  "**Element Call**, the page for Matrix calls, is in Erevos+ alone, so Erevos and Erevos Lite are smaller.":
+    "**Το Element Call**, η σελίδα για τις κλήσεις του Matrix, υπάρχει μόνο στο Erevos+, οπότε το Erevos και το Erevos Lite είναι μικρότερα.",
   "**Your own small picture in a video call moves**: drag it with a finger wherever you like above the buttons, and it stays there until the call ends. It was fixed in the top corner.":
     "**Η μικρή σου εικόνα στη βιντεοκλήση μετακινείται**: σύρε τη με το δάχτυλο όπου θέλεις πάνω από τα κουμπιά, και μένει εκεί μέχρι να τελειώσει η κλήση. Ήταν κολλημένη στην πάνω γωνία.",
   "**A clearer picture in video calls that go straight from phone to phone** (SPEED), on Wi-Fi and on mobile data, where they can take up to about 2 GB an hour. Through a call server it stays as it was. Each of you sends the clearer picture once their own app has this version. With **Quality** in the call you choose less data, or 1080p while it goes straight.":
@@ -16,6 +24,12 @@ export const whatsNew: Record<string, string> = {
   "**Telegram calls ring** (Android): with the phone's ringtone or the chat's own, also while Erevos is in the background; until now their screen came up without a sound. A call to a Telegram account kept in hidden chats can be answered from its ring.": "**Οι κλήσεις Telegram χτυπούν** (Android): με τον ήχο κλήσης του κινητού ή με εκείνον της συνομιλίας, και όσο το Erevos είναι στο παρασκήνιο· ως τώρα η οθόνη τους έβγαινε χωρίς ήχο. Μια κλήση σε λογαριασμό Telegram των κρυφών συνομιλιών απαντιέται την ώρα που χτυπά.",
   "**A WireGuard file and a proxy stay saved side by side** (Android, Settings, VPN of the app): adding one deleted the other. Now you choose there which one Erevos uses, with a tap.":
     "**Ένα αρχείο WireGuard και ένα proxy μένουν αποθηκευμένα μαζί** (Android, Ρυθμίσεις, VPN της εφαρμογής): όταν πρόσθετες το ένα, σβηνόταν το άλλο. Τώρα διαλέγεις εκεί με ένα πάτημα ποιο χρησιμοποιεί το Erevos.",
+  "**Erevos+ 3.1.3**: everything Erevos 3.0.3 brought, listed below, with every network.":
+    "**Erevos+ 3.1.3**: όλα όσα έφερε το Erevos 3.0.3, παρακάτω, με όλα τα δίκτυα.",
+  "**In Telegram, Signal and Session calls too**, your own small picture moves with a finger, and on Android their chats can have ringtones of their own. The clearer picture and **Quality** are not in those calls.":
+    "**Και στις κλήσεις Telegram, Signal και Session** η μικρή σου εικόνα μετακινείται με το δάχτυλο, και στο Android οι συνομιλίες τους μπορούν να έχουν δικούς τους ήχους κλήσης. Η πιο καθαρή εικόνα και το **Ποιότητα** δεν υπάρχουν σε αυτές τις κλήσεις.",
+  "**Calls to hidden chats**: a Telegram call there ends when you close them, and a Matrix call to closed ones is answered only with their PIN.":
+    "**Κλήσεις σε κρυφές συνομιλίες**: μια κλήση Telegram εκεί τελειώνει μόλις τις κλείσεις, και μια κλήση Matrix σε κλειστές απαντιέται μόνο με το PIN τους.",
   "**Erevos+ 3.1.2**: everything Erevos 3.0.2 brought, listed below, with every network.":
     "**Erevos+ 3.1.2**: όλα όσα έφερε το Erevos 3.0.2, παρακάτω, με όλα τα δίκτυα.",
   "**Erevos+ on Sailfish OS**: an app of its own with Erevos's chats, the Collection, Matrix, XMPP and Nostr, which says how many messages came while it is closed. Telegram, Signal, Messenger and Session are not in it.":

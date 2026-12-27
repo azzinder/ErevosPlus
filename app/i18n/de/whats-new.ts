@@ -4,6 +4,14 @@
 
 // The German of What's new, what each version changed (lib/whats-new.ts, app/whats-new.tsx) (i18n/de/index.ts).
 export const whatsNew: Record<string, string> = {
+  "**Erevos Lite 3.2.3**: with what Erevos 3.0.3 brought to its chats: files of up to 200 MB, straight from phone to phone where they can go, a clearer picture in video calls, sounds of its own for each chat, a faster VPN of the app, and automatic backups that do not stop without a word.":
+    "**Erevos Lite 3.2.3**: mit dem, was Erevos 3.0.3 seinen Chats gebracht hat: Dateien bis 200 MB, wo es geht direkt von Telefon zu Telefon, ein schärferes Bild in Videoanrufen, eigene Töne für jeden Chat, ein schnelleres VPN der App, und automatische Backups, die nicht wortlos stehen bleiben.",
+  "**Each chat has three sounds of its own** (Android): for its messages, its voice calls and its video calls. Set them in the chat's notifications. Hidden chats can have them too, only once you accept a warning: whoever is near and hears it can tell which chat it is.":
+    "**Jeder Chat hat drei eigene Töne** (Android): für seine Nachrichten, seine Sprachanrufe und seine Videoanrufe. Du legst sie in den Benachrichtigungen des Chats fest. Auch versteckte Chats können sie haben, aber erst, wenn du eine Warnung annimmst: Wer in der Nähe ist und den Ton hört, kann erkennen, welcher Chat es ist.",
+  "**The app's own VPN is faster** (Android, with WireGuard): messages, photos and files wait less on the way, more so the further away the server is.":
+    "**Das eigene VPN der App ist schneller** (Android, mit WireGuard): Nachrichten, Fotos und Dateien warten unterwegs weniger, umso deutlicher, je weiter der Server entfernt ist.",
+  "**Element Call**, the page for Matrix calls, is in Erevos+ alone, so Erevos and Erevos Lite are smaller.":
+    "**Element Call**, die Seite für Matrix-Anrufe, gibt es nur in Erevos+, deshalb sind Erevos und Erevos Lite kleiner.",
   "**Your own small picture in a video call moves**: drag it with a finger wherever you like above the buttons, and it stays there until the call ends. It was fixed in the top corner.":
     "**Dein eigenes kleines Bild im Videoanruf lässt sich verschieben**: Zieh es mit dem Finger, wohin du willst, über den Tasten, und es bleibt dort, bis der Anruf endet. Bisher saß es fest in der oberen Ecke.",
   "**A clearer picture in video calls that go straight from phone to phone** (SPEED), on Wi-Fi and on mobile data, where they can take up to about 2 GB an hour. Through a call server it stays as it was. Each of you sends the clearer picture once their own app has this version. With **Quality** in the call you choose less data, or 1080p while it goes straight.":
@@ -16,6 +24,12 @@ export const whatsNew: Record<string, string> = {
   "**Telegram calls ring** (Android): with the phone's ringtone or the chat's own, also while Erevos is in the background; until now their screen came up without a sound. A call to a Telegram account kept in hidden chats can be answered from its ring.": "**Telegram-Anrufe klingeln** (Android): mit dem Klingelton des Telefons oder dem eigenen des Chats, auch während Erevos im Hintergrund ist; bisher erschien ihr Bildschirm ohne Ton. Ein Anruf an ein Telegram-Konto in versteckten Chats lässt sich annehmen, während er klingelt.",
   "**A WireGuard file and a proxy stay saved side by side** (Android, Settings, VPN of the app): adding one deleted the other. Now you choose there which one Erevos uses, with a tap.":
     "**Eine WireGuard-Datei und ein Proxy bleiben nebeneinander gespeichert** (Android, Einstellungen, VPN der App): Wer das eine hinzufügte, löschte das andere. Jetzt wählst du dort mit einem Tippen, was Erevos benutzt.",
+  "**Erevos+ 3.1.3**: everything Erevos 3.0.3 brought, listed below, with every network.":
+    "**Erevos+ 3.1.3**: alles, was Erevos 3.0.3 brachte, unten aufgeführt, mit jedem Netz.",
+  "**In Telegram, Signal and Session calls too**, your own small picture moves with a finger, and on Android their chats can have ringtones of their own. The clearer picture and **Quality** are not in those calls.":
+    "**Auch in Anrufen über Telegram, Signal und Session** lässt sich dein eigenes kleines Bild mit dem Finger verschieben, und auf Android können ihre Chats eigene Klingeltöne haben. Das schärfere Bild und **Qualität** gibt es in diesen Anrufen nicht.",
+  "**Calls to hidden chats**: a Telegram call there ends when you close them, and a Matrix call to closed ones is answered only with their PIN.":
+    "**Anrufe an versteckte Chats**: Ein Telegram-Anruf dort endet, sobald du sie schließt, und ein Matrix-Anruf an geschlossene wird nur mit ihrer PIN angenommen.",
   "**Erevos+ 3.1.2**: everything Erevos 3.0.2 brought, listed below, with every network.":
     "**Erevos+ 3.1.2**: alles, was Erevos 3.0.2 brachte, unten aufgeführt, mit jedem Netz.",
   "**Erevos+ on Sailfish OS**: an app of its own with Erevos's chats, the Collection, Matrix, XMPP and Nostr, which says how many messages came while it is closed. Telegram, Signal, Messenger and Session are not in it.":
