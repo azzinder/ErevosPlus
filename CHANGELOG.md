@@ -12,6 +12,8 @@ and 0.1.15 never came out.
 
 ### For you
 
+- **Erevos+ no longer closes by itself a few seconds after it opens** (Android), as it could where something goes through
+  Tor or the app's VPN and Messenger is signed in: the two mixed with each other inside the app (#286).
 - **Open after an update** (Android 15 and later): the button in Android's installer opens Erevos, where it only closed
   its own window (#283).
 - **Show your screen in a call**: **Show screen** lets the other side of an Erevos call see live what is on your Android
@@ -21,13 +23,16 @@ and 0.1.15 never came out.
   name in its notice (#284).
 - **Choose the language spoken** in **In words** and **Speak to write** (Android): Erevos still finds it by itself, and
   where it takes it for another, as it may when little is said, you choose it among the 99 its speech model knows, with
-  no other download. What you say and what others send you each keep their own choice.
+  no other download. What you say and what others send you each keep their own choice. So does
+  each space, and its hidden chats: a language chosen there shows nowhere else.
 - **Help from someone you trust** (Android): with a second, small app, **Erevos Help**, someone you verified in person can
   also tap, scroll and write on the phone whose screen you show, once you say yes in that call, for 15 minutes at most and
   with **Stop** over everything. They can never open Erevos, install an app, or change permissions and the lock (#285).
 
 ### Under the hood
 
+- **Tor's bridges and the DNS road have a thread of their own** (Android): another library of the same kind in the app, as
+  Erevos+ has for Messenger, no longer mixes with them (#286).
 - **Connection trial with a computer** (Android, Settings, For testing): shows whether a page in a computer's browser and
   the phone find each other, and stay connected with the phone locked: on the same Wi-Fi, or else, as under a VPN of the
   whole phone, through the call server beside the phone's server, encrypted between the two. Only numbers go over it,
