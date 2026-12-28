@@ -674,6 +674,14 @@ object SessionCalls {
         ringtone = null
     }
 
+    /**
+     * This phone's screen is shown in a call of Erevos+ now (its ScreenShare.kt keeps this word, of this
+     * process alone, meanwhile): a notice then names no one, as it would show in the picture. Who calls
+     * is said on the call's own screen, which is kept out of it.
+     */
+    private val screenShown: Boolean
+        get() = System.getProperty("erevos.sharing") != null
+
     private fun showIncoming(quiet: Boolean) {
         val open = PendingIntent.getActivity(
             app, 0, Intent(app, SessionCallActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
@@ -681,7 +689,7 @@ object SessionCalls {
         )
         val b = android.app.Notification.Builder(app, if (quiet) QUIET else CHANNEL)
             .setSmallIcon(android.R.drawable.sym_call_incoming)
-            .setContentTitle(name.ifBlank { "Session" })
+            .setContentTitle(if (screenShown) "Session" else name.ifBlank { "Session" })
             .setContentText(text("incoming"))
             .setCategory(android.app.Notification.CATEGORY_CALL)
             .setContentIntent(open)
@@ -697,7 +705,7 @@ object SessionCalls {
         val n = android.app.Notification.Builder(app, if (quiet) QUIET else CHANNEL)
             .setSmallIcon(android.R.drawable.sym_call_missed)
             .setContentTitle(text("missed"))
-            .setContentText(who.ifBlank { "Session" })
+            .setContentText(if (screenShown) null else who.ifBlank { "Session" })
             .setAutoCancel(true)
             .build()
         runCatching { app.getSystemService(NotificationManager::class.java).notify(NOTE_ID + 1, n) }
