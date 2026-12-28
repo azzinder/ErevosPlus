@@ -19,12 +19,17 @@ and 0.1.15 never came out.
   you allow it. Erevos itself stays out of the picture, and it stops as the screen locks. Both sides need this version.
   Calls of Telegram, Signal, Session, XMPP and Matrix have no such button; a Session call that comes meanwhile says no
   name in its notice (#284).
+- **Choose the language spoken** in **In words** and **Speak to write** (Android): Erevos still finds it by itself, and
+  where it takes it for another, as it may when little is said, you choose it among the 99 its speech model knows, with
+  no other download. What you say and what others send you each keep their own choice.
 
 ### Under the hood
 
 - **Connection trial with a computer** (Android, Settings, For testing): shows whether a page in a computer's browser and
-  the phone find each other on the same Wi-Fi, and stay connected with the phone locked. Only numbers go over it, nothing
-  of the chats. It is a trial for reading and writing the phone's chats on someone else's computer for a while (#282).
+  the phone find each other, and stay connected with the phone locked: on the same Wi-Fi, or else, as under a VPN of the
+  whole phone, through the call server beside the phone's server, encrypted between the two. Only numbers go over it,
+  nothing of the chats. It is a trial for reading and writing the phone's chats on someone else's computer for a while
+  (#282).
 
 ## 3.1.3 (2026-12-27)
 

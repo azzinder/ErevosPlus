@@ -1717,14 +1717,16 @@ posteriores, y en navegadores que hacen Opus ellos mismos (WebCodecs); el walkie
 tu teléfono escribe lo que se dijo, para leerlo o copiarlo. La primera vez descarga un modelo de voz de 268 MB, cuando
 tú lo digas, del propio servidor de Erevos, que ve tu dirección como en cualquier descarga; después todo se hace en tu
 teléfono, y ni el sonido ni sus palabras salen de él. Entiende unos cien idiomas, el griego entre ellos, y reconoce el
-que se habla. Puede equivocarse, y las palabras no se guardan. **Borrar el modelo de voz**, debajo, libera el espacio.
-Solo en Android, y necesita un teléfono con unos 2 GB de memoria libre, pues mientras escribe ocupa unos 1,5 GB; si
-falla, el siguiente intento vuelve a abrir el modelo. Donde nadie habla, en silencio o con ruido, no escribe nada, en
-vez de palabras que nadie dijo.
+que se habla. Cuando lo confunde con otro, elígelo en **Idioma hablado**: no necesita otra descarga, las palabras se
+escriben de nuevo, y queda así hasta que vuelvas a elegir **Automático**. Puede equivocarse, y las palabras no se
+guardan. **Borrar el modelo de voz**, debajo, libera el espacio. Solo en Android, y necesita un teléfono con unos 2 GB
+de memoria libre, pues mientras escribe ocupa unos 1,5 GB; si falla, el siguiente intento vuelve a abrir el modelo.
+Donde nadie habla, en silencio o con ruido, no escribe nada, en vez de palabras que nadie dijo.
 
 **Habla para escribir:** toca el micrófono junto al campo del mensaje, en un chat o un grupo, y elige **Habla para escribir**: desde entonces, al mantener pulsado el micrófono escucha en vez de grabar un mensaje de voz, hasta que elijas **Mensaje de voz** en el mismo menú. Habla; toca **Hecho**, y tus palabras se escriben en el campo, para cambiarlas antes de enviarlas. Usa el mismo
 modelo de voz que **En palabras**, descargado una vez cuando lo dices, y todo se hace en tu teléfono: ni tu voz ni sus
-palabras salen de él, y el sonido no se guarda. Escucha hasta dos minutos y puede cometer errores. Solo en Android.
+palabras salen de él, y el sonido no se guarda. Escucha hasta dos minutos y puede cometer errores. Solo en Android. Aquí
+**Idioma hablado** es una elección aparte, para lo que dices tú.
 
 **Traducir:** mantén pulsado un mensaje, en el chat de un contacto o en un grupo, y elige **Traducir**: tu teléfono lo
 traduce a tu idioma, para leerlo o copiarlo, entre griego, inglés, alemán, español, francés e italiano. Adivina el
@@ -5864,11 +5866,13 @@ Tres pantallas en **Ajustes** → **Para pruebas** sirven para probar las conexi
   del teléfono cercano (un chat no lo muestra), y el **Registro** muestra lo que pasó.
 - **Prueba del servidor (Wi-Fi):** **Crear cola** crea una cola en un servidor y muestra dos ids. Da el **sender id** al
   teléfono que te escribe, y guarda en privado el **recipient id**. **Enviar** y **Recibir** mueven mensajes a mano.
-- **Prueba de conexión con un ordenador (Android):** muestra si un navegador en un ordenador y este teléfono se encuentran
-  en la misma Wi-Fi, y si siguen conectados con el teléfono bloqueado. Abre la página de prueba en el ordenador (hecha del
-  código fuente con \`pwa/pc-trial.mjs\`) y toca **Escanear el código**. Solo van y vienen números, directamente entre los
-  dos; para encontrarse, pasa un mensaje cifrado de cada lado por servidores públicos de Nostr. Termina a los 15 minutos,
-  y no empieza mientras el VPN de la app está activado.
+- **Prueba de conexión con un ordenador (Android):** muestra si un navegador en un ordenador y este teléfono se encuentran,
+  y si siguen conectados con el teléfono bloqueado. Abre la página de prueba en el ordenador (hecha del código fuente con
+  \`pwa/pc-trial.mjs\`) y toca **Escanear el código**. Se buscan en la misma Wi-Fi; donde eso no funciona, como con un VPN
+  de todo el teléfono, se encuentran en el servidor de llamadas junto a tu servidor, y lo que dicen queda cifrado entre los
+  dos. La pantalla dice qué camino tomó. Solo van y vienen números; para encontrarse, pasa un mensaje cifrado de cada lado
+  por servidores públicos de Nostr, y con el del teléfono la página toma prestado por 12 horas como máximo su acceso al servidor de
+  llamadas. Termina a los 15 minutos. Mientras el VPN de la app está activado, va solo por el servidor.
 
 > Con un solo teléfono igualmente puedes probar un chat por el servidor: tus chats y tus **Chats ocultos** tienen cada uno
 > su propia cola en el servidor y sus propias claves. Crea las dos colas en el mismo servidor, toca **Compartir mi enlace de

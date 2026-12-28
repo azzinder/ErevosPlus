@@ -1640,15 +1640,18 @@ pregledačima koji sami prave Opus (WebCodecs); walkie-talkie zadržava vaš gla
 **Riječima:** drži glasovnu poruku, u chatu s kontaktom ili u grupi, i izaberi **Riječima**: telefon zapisuje ono što
 je rečeno, da to pročitaš ili kopiraš. Prvi put preuzima govorni model od 268 MB, kad ti kažeš, s Erevosova vlastitog
 poslužitelja, koji vidi tvoju adresu kao kod svakog preuzimanja; nakon toga sve se radi na tvom telefonu, i ni zvuk ni
-njegove riječi ga ne napuštaju. Razumije stotinjak jezika, među njima i grčki, i prepoznaje onaj koji se govori. Može
-pogriješiti, a riječi se ne čuvaju. **Obriši govorni model**, ispod, oslobađa prostor. Samo na Androidu, i treba
-telefon s oko 2 GB slobodne memorije, jer dok piše zauzima oko 1,5 GB; ako to ne uspije, sljedeći pokušaj ponovo
-otvara model. Gdje niko ne govori, u tišini ili buci, ne piše ništa, umjesto riječi koje niko nije rekao.
+njegove riječi ga ne napuštaju. Razumije stotinjak jezika, među njima i grčki, i prepoznaje onaj koji se govori. Kad ga
+zamijeni s drugim, izaberi ga pod **Jezik koji se govori**: ne treba drugo preuzimanje, riječi se pišu iznova, i tako
+ostaje dok opet ne izabereš **Automatski**. Može pogriješiti, a riječi se ne čuvaju. **Obriši govorni model**, ispod,
+oslobađa prostor. Samo na Androidu, i treba telefon s oko 2 GB slobodne memorije, jer dok piše zauzima oko 1,5 GB; ako
+to ne uspije, sljedeći pokušaj ponovo otvara model. Gdje niko ne govori, u tišini ili buci, ne piše ništa, umjesto
+riječi koje niko nije rekao.
 
 **Govori da pišeš:** dodirni mikrofon pored polja za poruku, u chatu ili u grupi, i izaberi **Govori da pišeš**: od tada, kad držiš mikrofon, on sluša umjesto da snima glasovnu poruku, dok u istom meniju ne izabereš **Glasovna poruka**. Govori;
 dodirni **Gotovo**, i tvoje riječi se upisuju u polje, da ih promijeniš prije slanja. Koristi isti govorni model kao
 **Riječima**, preuzet jednom kad ti kažeš, i sve se radi na tvom telefonu: ni tvoj glas ni njegove riječi ga ne
-napuštaju, a zvuk se ne čuva. Sluša do dvije minute i može griješiti. Samo na Androidu.
+napuštaju, a zvuk se ne čuva. Sluša do dvije minute i može griješiti. Samo na Androidu. **Jezik koji se govori** ovdje
+je zaseban izbor, za ono što ti govoriš.
 
 **Prevedi:** drži pritisnutu poruku, u razgovoru s kontaktom ili u grupi, i izaberi **Prevedi**: tvoj telefon je
 prevodi na tvoj jezik, ili na engleski, da je pročitaš ili kopiraš, između grčkog, engleskog, njemačkog, španjolskog,
@@ -5599,11 +5602,13 @@ Tri ekrana pod **Postavke** → **Za testiranje** služe za testiranje veza, kor
   telefona u blizini (razgovor je ne prikazuje), a **Zapisnik** pokazuje šta se desilo.
 - **Test servera (Wi-Fi):** **Napravi red** pravi red na serveru i prikazuje dva identifikatora. **ID za slanje** dajte
   telefonu koji vam piše, a **ID za primanje** čuvajte u tajnosti. **Pošalji** i **Primi** ručno prenose poruke.
-- **Proba veze s računalom (Android):** pokazuje nalaze li se preglednik na računalu i ovaj telefon na istoj Wi-Fi mreži i
-  ostaju li povezani sa zaključanim telefonom. Otvorite probnu stranicu na računalu (pravi se iz izvornog koda s
-  \`pwa/pc-trial.mjs\`), zatim dodirnite **Skeniraj kod**. Idu samo brojevi, izravno između njih; da se nađu, sa svake
-  strane prolazi jedna šifrirana poruka kroz javne Nostr servere. Završava nakon 15 minuta i ne počinje dok je uključen
-  VPN aplikacije.
+- **Proba veze s računalom (Android):** pokazuje nalaze li se preglednik na računalu i ovaj telefon i ostaju li povezani sa
+  zaključanim telefonom. Otvorite probnu stranicu na računalu (pravi se iz izvornog koda s \`pwa/pc-trial.mjs\`), zatim
+  dodirnite **Skeniraj kod**. Traže se na istoj Wi-Fi mreži; gdje to ne ide, kao uz VPN cijelog telefona, sastaju se na
+  serveru za pozive pokraj vašeg servera, a ono što kažu ostaje šifrirano između njih. Ekran kaže kojim je putem išlo. Idu
+  samo brojevi; da se nađu, sa svake strane prolazi jedna šifrirana poruka kroz javne Nostr servere, a s onom telefona
+  stranica na najviše 12 sati posuđuje njegov pristup serveru za pozive. Završava nakon 15 minuta. Dok je uključen VPN
+  aplikacije, ide samo preko servera.
 
 > I s jednim telefonom možete isprobati razgovor preko servera: vaši razgovori i vaši **Skriveni razgovori** imaju
 > svaki vlastiti red na serveru i vlastite ključeve. Napravite oba reda na istom serveru, u jednom dodirnite **Podijeli

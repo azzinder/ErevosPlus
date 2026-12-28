@@ -1818,15 +1818,18 @@ Opus erzeugen (WebCodecs); das Walkie-Talkie behält deine Stimme.
 Worten**: Dein Telefon schreibt auf, was gesagt wurde, zum Lesen oder Kopieren. Beim ersten Mal lädt es, wenn du es
 sagst, ein Sprachmodell von 268 MB vom eigenen Server von Erevos, der deine Adresse sieht wie bei jedem Download;
 danach geschieht alles auf deinem Telefon, und weder der Ton noch seine Worte verlassen es. Es versteht etwa hundert
-Sprachen, Griechisch darunter, und erkennt die gesprochene. Es kann Fehler machen, und die Worte werden nicht
-gespeichert. **Sprachmodell löschen**, darunter, gibt den Platz frei. Nur auf Android, und das Telefon braucht etwa 2
-GB freien Arbeitsspeicher, da es beim Schreiben etwa 1,5 GB belegt; schlägt das fehl, öffnet der nächste Versuch das
-Modell neu. Wo niemand spricht, bei Stille oder Rauschen, schreibt es nichts, statt Wörter, die niemand gesagt hat.
+Sprachen, Griechisch darunter, und erkennt die gesprochene. Verwechselt es sie mit einer anderen, wähle sie unter
+**Gesprochene Sprache**: Es braucht keinen weiteren Download, die Worte werden neu geschrieben, und es bleibt dabei, bis
+du wieder **Automatisch** wählst. Es kann Fehler machen, und die Worte werden nicht gespeichert. **Sprachmodell
+löschen**, darunter, gibt den Platz frei. Nur auf Android, und das Telefon braucht etwa 2 GB freien Arbeitsspeicher, da
+es beim Schreiben etwa 1,5 GB belegt; schlägt das fehl, öffnet der nächste Versuch das Modell neu. Wo niemand spricht,
+bei Stille oder Rauschen, schreibt es nichts, statt Wörter, die niemand gesagt hat.
 
 **Sprechen statt tippen:** Tippe auf das Mikrofon neben dem Nachrichtenfeld, in einem Chat oder einer Gruppe, und wähle **Sprechen statt tippen**: Von da an hört das gedrückt gehaltene Mikrofon zu, statt eine Sprachnachricht aufzunehmen, bis du im selben Menü **Sprachnachricht** wählst. Sprich; tippe auf **Fertig**, und deine Worte werden ins Feld geschrieben, damit du sie
 vor dem Senden ändern kannst. Es nutzt dasselbe Sprachmodell wie **In Worten**, einmal geladen, wenn du es sagst, und
 alles geschieht auf deinem Telefon: Weder deine Stimme noch ihre Worte verlassen es, und der Ton wird nicht behalten.
-Es hört bis zu zwei Minuten zu und kann Fehler machen. Nur auf Android.
+Es hört bis zu zwei Minuten zu und kann Fehler machen. Nur auf Android. **Gesprochene Sprache** ist hier eine eigene
+Wahl, für das, was du sagst.
 
 **Übersetzen:** Halte eine Nachricht gedrückt, im Chat mit einem Kontakt oder in einer Gruppe, und wähle **Übersetzen**:
 Dein Telefon übersetzt sie in deine Sprache, zum Lesen oder Kopieren, zwischen Griechisch, Englisch, Deutsch, Spanisch,
@@ -6191,11 +6194,14 @@ testen.
 - **Servertest (WLAN):** **Warteschlange anlegen** legt eine Warteschlange auf einem Server an und zeigt zwei IDs. Gib
   die **Absender-ID** dem Telefon, das dir schreibt, und behalte die **Empfänger-ID** für dich. **Senden** und
   **Empfangen** bewegen Nachrichten von Hand.
-- **Verbindungstest mit einem Computer (Android):** zeigt, ob ein Browser auf einem Computer und dieses Telefon sich im
-  selben WLAN finden und bei gesperrtem Telefon verbunden bleiben. Öffne die Testseite auf dem Computer (aus dem Quellcode
-  mit `pwa/pc-trial.mjs` gemacht) und tippe auf **Den Code scannen**. Es gehen nur Zahlen hin und her, direkt zwischen
-  beiden; damit sie sich finden, geht je eine verschlüsselte Nachricht über öffentliche Nostr-Server. Er endet nach 15
-  Minuten und startet nicht, solange das VPN der App an ist.
+- **Verbindungstest mit einem Computer (Android):** zeigt, ob ein Browser auf einem Computer und dieses Telefon sich
+  finden und bei gesperrtem Telefon verbunden bleiben. Öffne die Testseite auf dem Computer (aus dem Quellcode mit
+  `pwa/pc-trial.mjs` gemacht) und tippe auf **Den Code scannen**. Sie suchen sich im selben WLAN; wo das nicht geht, etwa
+  mit einem VPN für das ganze Telefon, treffen sie sich am Anrufserver neben deinem Server, und was sie sagen, bleibt
+  zwischen den beiden verschlüsselt. Der Bildschirm sagt, welchen Weg es nahm. Es gehen nur Zahlen hin und her; damit sie
+  sich finden, geht je eine verschlüsselte Nachricht über öffentliche Nostr-Server, und mit der des Telefons leiht sich die
+  Seite für bis zu 12 Stunden dessen Zugang zum Anrufserver. Er endet nach 15 Minuten. Solange das VPN der App an ist, geht
+  er nur über den Server.
 
 > Mit einem Telefon kannst du trotzdem einen Chat über den Server ausprobieren: Deine Chats und
 > **Versteckte Chats** haben jeweils ihre eigene Server-Warteschlange und ihre eigenen Schlüssel. Lege beide

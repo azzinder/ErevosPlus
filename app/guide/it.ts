@@ -1713,15 +1713,16 @@ walkie-talkie mantiene la tua voce.
 telefono scrive ciò che è stato detto, da leggere o copiare. La prima volta scarica un modello vocale di 268 MB,
 quando lo dici tu, dal server di Erevos stesso, che vede il tuo indirizzo come per ogni download; poi tutto avviene
 sul tuo telefono, e né il suono né le sue parole lo lasciano. Capisce circa cento lingue, tra cui il greco, e
-riconosce quella parlata. Può sbagliare, e le parole non vengono conservate. **Elimina il modello vocale**, sotto,
-libera lo spazio. Solo su Android, e serve un telefono con circa 2 GB di memoria libera, perché mentre scrive ne
-occupa circa 1,5 GB; se non riesce, il tentativo successivo riapre il modello. Dove nessuno parla, nel silenzio o nel
-rumore, non scrive nulla, invece di parole che nessuno ha detto.
+riconosce quella parlata. Quando la confonde con un’altra, sceglila in **Lingua parlata**: non serve un altro download,
+le parole vengono riscritte, e resta così finché non scegli di nuovo **Automatico**. Può sbagliare, e le parole non
+vengono conservate. **Elimina il modello vocale**, sotto, libera lo spazio. Solo su Android, e serve un telefono con
+circa 2 GB di memoria libera, perché mentre scrive ne occupa circa 1,5 GB; se non riesce, il tentativo successivo riapre
+il modello. Dove nessuno parla, nel silenzio o nel rumore, non scrive nulla, invece di parole che nessuno ha detto.
 
 **Parla per scrivere:** tocca il microfono accanto al campo del messaggio, in una chat o in un gruppo, e scegli **Parla per scrivere**: da allora, tenendo premuto il microfono ascolta invece di registrare un messaggio vocale, finché non scegli **Messaggio vocale** nello stesso menu. Parla; tocca **Fatto**, e le tue parole vengono scritte nel campo, da cambiare prima di inviarle. Usa lo
 stesso modello vocale di **In parole**, scaricato una volta quando lo dici, e tutto avviene sul tuo telefono: né la
 tua voce né le sue parole lo lasciano, e il suono non viene conservato. Ascolta fino a due minuti e può sbagliare.
-Solo su Android.
+Solo su Android. Qui **Lingua parlata** è una scelta a parte, per quello che dici tu.
 
 **Traduci:** tieni premuto un messaggio, nella chat di un contatto o in un gruppo, e scegli **Traduci**: il telefono lo
 traduce nella tua lingua, da leggere o copiare, tra greco, inglese, tedesco, spagnolo, francese e italiano. Indovina
@@ -5884,11 +5885,13 @@ Tre schermate in **Impostazioni** → **Per i test** servono a provare i collega
   telefono vicino (una chat non lo mostra), e il **Registro** mostra cosa è successo.
 - **Test del server (Wi-Fi):** **Crea coda** crea una coda su un server e mostra due id. Dai l’**ID mittente** al
   telefono che ti scrive, e tieni privato l’**ID destinatario**. **Invia** e **Ricevi** spostano i messaggi a mano.
-- **Prova di connessione con un computer (Android):** mostra se un browser su un computer e questo telefono si trovano
-  sullo stesso Wi-Fi, e restano connessi con il telefono bloccato. Apri la pagina di prova sul computer (fatta dal codice
-  sorgente con \`pwa/pc-trial.mjs\`), poi tocca **Scansiona il codice**. Vanno e vengono solo numeri, direttamente tra i due;
-  per trovarsi, un messaggio cifrato per parte passa da server Nostr pubblici. Finisce dopo 15 minuti, e non parte mentre
-  la VPN dell’app è attiva.
+- **Prova di connessione con un computer (Android):** mostra se un browser su un computer e questo telefono si trovano, e
+  restano connessi con il telefono bloccato. Apri la pagina di prova sul computer (fatta dal codice sorgente con
+  \`pwa/pc-trial.mjs\`), poi tocca **Scansiona il codice**. Si cercano sullo stesso Wi-Fi; dove non funziona, come con una
+  VPN di tutto il telefono, si incontrano al server delle chiamate accanto al tuo server, e ciò che dicono resta cifrato tra
+  i due. Lo schermo dice quale via ha preso. Vanno e vengono solo numeri; per trovarsi, un messaggio cifrato per parte passa
+  da server Nostr pubblici, e con quello del telefono la pagina prende in prestito per 12 ore al massimo il suo accesso al server
+  delle chiamate. Finisce dopo 15 minuti. Mentre la VPN dell’app è attiva, passa solo dal server.
 
 > Con un solo telefono puoi comunque provare una chat tramite il server: le tue chat e le tue **Chat nascoste** hanno
 > ognuna la sua coda sul server e le sue chiavi. Crea entrambe le code sullo stesso server, tocca **Condividi il mio link
