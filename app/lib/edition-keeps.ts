@@ -15,6 +15,7 @@ export const KEEPS_EREVOS: ReadonlySet<string> = new Set([
   "The Erevos of {name} is too old to show your screen there. Once it is updated, this works.",
   "In Erevos now",
   "Chats are never seen. The picture comes back once Erevos is left there.",
+  "Erevos, permissions, installing, the lock, banks and passwords do not open from afar.",
   "Your screen is being recorded: the others are told, where their Erevos is new enough.",
   "Each automatic backup goes there too, into the folder named Erevos, which keeps the {n} newest.",
   "An Erevos older than this one rings for such a call, and then cannot connect.",
