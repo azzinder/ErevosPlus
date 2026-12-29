@@ -5497,7 +5497,7 @@ diz, com **Tentar de novo**, e nunca as palavras do próprio erro, que poderiam 
   celular pede antes o número de dois dígitos que a página mostra, então continue só se esse computador estiver na sua
   frente. A página tem então o acesso do celular a esse servidor de chamadas, que termina sozinho em até 12 horas. As
   conversas ocultas, as conversas com PIN próprio ou com as capturas de tela bloqueadas, os pedidos de mensagem e o
-  que se vê ou se ouve uma única vez nunca aparecem lá, e as mensagens de voz e os arquivos abrem só no celular. Fecha
+  que se vê ou se ouve uma única vez nunca aparecem lá, e as mensagens de voz e os arquivos abrem só no celular.{+ As conversas das outras redes não aparecem lá.} Fecha
   após 10 minutos sem nada feito lá, em uma hora no máximo, assim que você muda de espaço ou usa o código de pânico,
   pela página, com **Fechar agora** no celular, ou pela notificação dele. O Erevos não deixa mensagens nem chaves no
   computador, mas um computador infectado pode guardar o que mostrou: escolha só o que precisa.

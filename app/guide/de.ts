@@ -5849,7 +5849,7 @@ nennen könnten.
   weiter, wenn dieser Computer vor dir steht. Die Seite hat dann den Zugang des Telefons zu diesem Anrufserver, der
   innerhalb von 12 Stunden von selbst endet. Versteckte Chats, Chats mit eigener PIN oder mit gesperrten
   Bildschirmfotos, Nachrichtenanfragen und was nur einmal zu sehen oder zu hören ist, erscheinen dort nie, und
-  Sprachnachrichten und Dateien öffnen sich nur auf dem Telefon. Es schließt sich nach 10 Minuten, in denen dort
+  Sprachnachrichten und Dateien öffnen sich nur auf dem Telefon.{+ Chats der anderen Netze erscheinen dort nicht.} Es schließt sich nach 10 Minuten, in denen dort
   nichts getan wird, spätestens nach einer Stunde, sobald du den Bereich wechselst oder den Panikcode eingibst, von
   der Seite aus, mit **Jetzt schließen** auf dem Telefon, oder aus seiner Mitteilung. Erevos lässt keine Nachrichten
   und keine Schlüssel auf dem Computer, aber ein infizierter kann behalten, was er gezeigt hat: Wähle nur, was du

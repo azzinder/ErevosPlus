@@ -5123,7 +5123,7 @@ again**, and never the error's own words, which could name a file or a setting.
   encrypted between the two, and the phone first asks for the number of two digits the page shows, so go on only if
   that computer is in front of you. The page then has the phone's access to that call server, which ends by itself
   within 12 hours. Hidden chats, chats with their own PIN or with screenshots blocked, message requests and what is to
-  be seen or heard once never show there, and voice messages and files open on the phone alone. It closes after 10
+  be seen or heard once never show there, and voice messages and files open on the phone alone.{+ Chats of the other networks do not show there.} It closes after 10
   minutes with nothing done there, after an hour at most, as you change space or use the panic code, from the page,
   with **Close it now** on the phone, or from its notice. Erevos leaves no messages and no keys on the computer, but
   an infected one can keep what it showed: pick only what you need.

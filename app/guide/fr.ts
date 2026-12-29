@@ -5831,7 +5831,7 @@ dit, avec **Réessayer**, et jamais les mots de l’erreur elle-même, qui pourr
   du téléphone à ce serveur d’appels, qui se termine tout seul en 12 heures au plus. Les discussions cachées, celles
   qui ont leur propre code PIN ou dont les captures d’écran sont bloquées, les demandes de message et ce qui se voit
   ou s’écoute une seule fois ne s’y affichent jamais, et les messages vocaux et les fichiers s’ouvrent seulement sur
-  le téléphone. Cela se ferme après 10 minutes sans rien faire là-bas, au bout d’une heure au plus, dès que tu changes
+  le téléphone.{+ Les discussions des autres réseaux ne s’y affichent pas.} Cela se ferme après 10 minutes sans rien faire là-bas, au bout d’une heure au plus, dès que tu changes
   d’espace ou utilises le code de panique, depuis la page, avec **Fermer maintenant** sur le téléphone, ou depuis sa
   notification. Erevos ne laisse ni messages ni clés sur l’ordinateur, mais un ordinateur infecté peut garder ce qu’il
   a montré : choisis seulement ce qu’il te faut.

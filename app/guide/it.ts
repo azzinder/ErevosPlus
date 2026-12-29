@@ -5548,7 +5548,7 @@ un’impostazione.
   numero di due cifre che mostra la pagina: continua quindi solo se quel computer è davanti a te. La pagina ha allora
   l’accesso del telefono a quel server delle chiamate, che finisce da solo entro 12 ore. Le chat nascoste, le chat con
   un PIN proprio o con gli screenshot bloccati, le richieste di messaggi e ciò che si vede o si ascolta una volta sola
-  lì non si vedono mai, e i messaggi vocali e i file si aprono solo sul telefono. Si chiude dopo 10 minuti in cui lì
+  lì non si vedono mai, e i messaggi vocali e i file si aprono solo sul telefono.{+ Le chat delle altre reti lì non si vedono.} Si chiude dopo 10 minuti in cui lì
   non si fa niente, al massimo dopo un’ora, appena cambi spazio o usi il codice di panico, dalla pagina, con
   **Chiudilo ora** sul telefono, o dalla sua notifica. Erevos non lascia messaggi né chiavi sul computer, ma uno
   infetto può tenersi ciò che ha mostrato: scegli solo ciò che ti serve.

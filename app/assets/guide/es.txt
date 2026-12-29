@@ -5528,7 +5528,7 @@ dice, con **Volver a intentarlo**, y nunca las palabras del propio error, que po
   delante. La página tiene entonces el acceso del teléfono a ese servidor de llamadas, que termina solo en 12 horas
   como máximo. Los chats ocultos, los chats con su propio PIN o con las capturas bloqueadas, las solicitudes de
   mensajes y lo que se ve u oye una sola vez nunca aparecen allí, y los mensajes de voz y los archivos se abren solo
-  en el teléfono. Se cierra tras 10 minutos sin hacer nada allí, en una hora como mucho, al cambiar de espacio o usar
+  en el teléfono.{+ Los chats de las otras redes no aparecen allí.} Se cierra tras 10 minutos sin hacer nada allí, en una hora como mucho, al cambiar de espacio o usar
   el código de pánico, desde la página, con **Cerrarlo ahora** en el teléfono, o desde su notificación. Erevos no deja
   mensajes ni claves en el ordenador, pero uno infectado puede quedarse con lo que mostró: elige solo lo que
   necesites.

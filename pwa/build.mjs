@@ -154,6 +154,14 @@ for (const [dir, files, loads = []] of [
 ]) {
   if (fs.existsSync(path.join(from, dir))) fail(`${from} has a ${dir}/ of its own, where a page of Erevos goes.`);
   fs.cpSync(path.join(here, dir), path.join(out, dir), { recursive: true });
+  // The app to open on the phone, in the page's first step, is named by its edition, as boot.js is;
+  // the chats it shows are Erevos's own in both.
+  if (plus && dir === 'pc') {
+    const words = fs.readFileSync(path.join(out, 'pc/words.js'), 'utf8');
+    const named = words.replace(/^( *steps: \['[^']*\bErevos)(?!\+)\b/gm, '$1+');
+    if (named === words) fail('pwa/pc/words.js no longer names Erevos in its first step.');
+    write('pc/words.js', named);
+  }
   let page = fs.readFileSync(path.join(out, dir, 'index.html'), 'utf8');
   if (!page.includes('<meta charset="utf-8" />')) fail(`pwa/${dir}/index.html has lost its charset line.`);
   // Its script and style named with their hash: the server sends them with no no-cache, so a browser

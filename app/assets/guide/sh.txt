@@ -5279,7 +5279,7 @@ Dok se čitaju **Povezani uređaji** ili podešavanja privatnosti i sigurnosti, 
   dvocifreni broj koji stranica pokazuje, pa nastavite samo ako je taj računar pred vama. Stranica tada ima pristup
   telefona tom serveru za pozive, koji sam prestaje najkasnije za 12 sati. Skriveni razgovori, razgovori sa svojim
   PIN-om ili sa zabranjenim snimcima ekrana, zahtevi za poruke i ono što se vidi ili čuje samo jednom tamo se nikad ne
-  vide, a glasovne poruke i fajlovi otvaraju se samo na telefonu. Zatvara se posle 10 minuta bez ičega urađenog tamo,
+  vide, a glasovne poruke i fajlovi otvaraju se samo na telefonu.{+ Razgovori drugih mreža tamo se ne vide.} Zatvara se posle 10 minuta bez ičega urađenog tamo,
   najkasnije za sat vremena, čim promenite prostor ili upotrebite kod za paniku, sa stranice, dugmetom **Zatvori
   sada** na telefonu, ili iz njegovog obaveštenja. Erevos ne ostavlja ni poruke ni ključeve na računaru, ali zaražen
   računar može da zadrži ono što je prikazao: izaberite samo ono što vam treba.
