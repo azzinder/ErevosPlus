@@ -3,7 +3,8 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 // «On a computer for a while» in Erevos+ (pwa/pc/, checks/pc-page.check.ts has the page itself): its
-// page asks to open Erevos+ on the phone, and the guide says that the other networks' chats are not there.
+// page asks to open Erevos+ on the phone, that page is the one the phone names, and the guide says that
+// the other networks' chats are not there.
 // Run with: npm run check
 /// <reference types="node" />
 import assert from 'node:assert/strict';
@@ -17,6 +18,8 @@ import { pathToFileURL } from 'node:url';
 
 import { GUIDE_SOURCES } from '../guide/sources';
 import { editionSource } from '../lib/guide';
+import { PC_ADDRESS, PC_PAGE, pageMissing, pcPageOf } from '../lib/pc-page';
+import { LPHL_WEB } from '../lib/servers';
 
 const PWA = path.join(import.meta.dirname, '..', '..', 'pwa');
 const dir = mkdtempSync(path.join(tmpdir(), 'pc-page-plus-'));
@@ -46,6 +49,23 @@ test('the page of Erevos+ asks to open Erevos+ on the phone, and says all else a
   // Named with the hash of what is served, not of its source.
   const hash = createHash('sha256').update(readFileSync(built)).digest('hex').slice(0, 16);
   assert.ok(readFileSync(path.join(out, 'pc', 'pc.js'), 'utf8').includes(`'/pc/words.js?${hash}'`));
+});
+
+test("the phone names, and asks for, the page of Erevos+'s own web app", async () => {
+  // Where build.mjs says each edition's web app is.
+  const origins = /option\('--origin', plus \? '(https:[^']+)' : '(https:[^']+)'\)/.exec(readFileSync(path.join(PWA, 'build.mjs'), 'utf8'));
+  assert.ok(origins);
+  const [, plus, plain] = origins;
+  assert.notEqual(plus, plain);
+  assert.equal(plain, LPHL_WEB);
+  assert.equal(PC_PAGE, `${plus}/pc`);
+  assert.equal(PC_ADDRESS, `${plus.slice('https://'.length)}/pc`);
+  let asked = '';
+  await pageMissing((async (url: string) => ((asked = url), new Response(null))) as unknown as typeof fetch);
+  assert.equal(asked, `${plus}/pc/pc.js`);
+  assert.equal(pcPageOf('erevos', LPHL_WEB), `${plain}/pc`);
+  // A community's own server has one web app, whatever the edition.
+  for (const edition of ['plus', 'erevos'] as const) assert.equal(pcPageOf(edition, 'https://erevos.community.example'), 'https://erevos.community.example/pc');
 });
 
 test("the guide says in Erevos+ alone, in every language, that the other networks' chats do not show there", () => {

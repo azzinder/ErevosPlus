@@ -2,13 +2,23 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
-import { WEB_ORIGIN } from './servers';
+import { EDITION, type Edition } from './edition';
+import { LPHL_WEB, WEB_ORIGIN } from './servers';
 
 // The page of «On a computer for a while» (pwa/pc/), as its owner types it, and whether it is there.
 // It comes with the web app's release, which is put on its server after the phone's own: until then,
 // or on a server with an older one, whoever opens it gets nothing, and the phone says so first.
 
-export const PC_PAGE = `${WEB_ORIGIN}/pc`;
+/** Erevos+'s own web app at LPHL (docs/editions.md): its page names Erevos+ (pwa/build.mjs). The pages
+ *  for contacts and invites are Erevos's in every edition; this one is not. */
+export const PLUS_WEB = 'https://erevosplus-web.lphl.nekten.eu';
+
+/** The page's address in `edition`, built with `origin` as its web server: a community's own server has one web app. */
+export function pcPageOf(edition: Edition, origin: string): string {
+  return `${edition === 'plus' && origin === LPHL_WEB ? PLUS_WEB : origin}/pc`;
+}
+
+export const PC_PAGE = pcPageOf(EDITION, WEB_ORIGIN);
 export const PC_ADDRESS = PC_PAGE.replace(/^https:\/\//, '');
 const ASK_MS = 6_000;
 
