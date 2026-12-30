@@ -101,7 +101,7 @@ test('a Matrix ring is answered only with the PIN, the others also without (#277
 
 test("the chat screen counts a call of the place's own Telegram there too, and hears it come and go", () => {
   const chat = readFileSync(new URL('../app/chat.tsx', import.meta.url), 'utf8');
-  assert.ok(chat.includes("const inAnsweredCall = () => !!currentCall() || telegramCallOn('place');"));
+  assert.ok(chat.includes("const inAnsweredCall = () => !!currentCall() || tapeKeeping() || telegramCallOn('place');"));
   assert.match(chat, /function onAnsweredChange\([^]*?onCallChange\(listener\);[^]*?onTelegramChange\(listener\);/);
   assert.ok(chat.includes('watchAnswered(() => onHidden?.(), { onCallChange: onAnsweredChange, inCall: inAnsweredCall })'));
   // Erevos in the background, the hidden chats wait for that call to end too: it ends with them.
