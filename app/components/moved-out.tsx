@@ -3,12 +3,14 @@
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
 import Constants from 'expo-constants';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AppState, Linking, ScrollView, View } from 'react-native';
 
 import { ask } from '../lib/alert';
-import { cancelMove, declineMove, moveErrorText, openEdition, takeMove, type FoundMove } from '../lib/edition-move';
+import { onNotInstalled } from '../lib/android-installer';
+import { cancelMove, declineMove, editionInstalled, moveErrorText, openEdition, takeMove, type FoundMove } from '../lib/edition-move';
 import { t } from '../lib/i18n';
+import { installKept, keptForMove } from '../lib/install-update';
 import { wipeNow } from '../lib/panic';
 import { holdReceiver } from '../lib/receiver';
 import { device } from '../modules/erevos-device';
@@ -52,6 +54,34 @@ function Page({ children }: { children: React.ReactNode }) {
 export function MovedOut({ to, taken, onChanged }: { to: UpdateEdition; taken: boolean; onChanged: () => void }) {
   const name = updateEditionName(to);
   const [note, setNote] = useState('');
+  // The package downloaded for the move is still here and `to` is not on the phone: Android's
+  // question did not show, as Erevos was left just then, or the answer was no (#293).
+  const waits = () => !taken && !editionInstalled(to) && keptForMove(to) !== null;
+  const [installable, setInstallable] = useState(waits);
+  const [installing, setInstalling] = useState(false);
+  const look = useRef(waits);
+  look.current = waits;
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') setInstallable(look.current());
+    });
+    const stop = onNotInstalled(setNote);
+    return () => {
+      subscription.remove();
+      stop();
+    };
+  }, []);
+
+  const install = () => {
+    setNote('');
+    setInstalling(true);
+    void installKept(to)
+      .catch((error: unknown) => setNote(plainError(error)))
+      .finally(() => {
+        setInstalling(false);
+        setInstallable(look.current());
+      });
+  };
 
   // As this app moved out, the engines of the networks that cannot stop by themselves (Signal's,
   // Session's) may still run in its process: what they take in meanwhile is kept in their own
@@ -120,7 +150,8 @@ export function MovedOut({ to, taken, onChanged }: { to: UpdateEdition; taken: b
         <Text tone="muted">{t('Meanwhile this Erevos receives and sends nothing, so that no message stays here that {edition} does not have.', { edition: name })}</Text>
         <Text tone="muted">{t("If this Erevos is the phone's SMS or phone app, make {edition} that app instead: until then SMS come here, where only the move shows.", { edition: name })}</Text>
         <Row wrap>
-          <Button title={t('Open {edition}', { edition: name })} onPress={open} />
+          {installable ? <Button title={t('Install')} disabled={installing} onPress={install} /> : null}
+          <Button title={t('Open {edition}', { edition: name })} kind={installable ? 'secondary' : undefined} onPress={open} />
           <Button title={t('Download page')} kind="secondary" onPress={() => void Linking.openURL(pageOf(to)).catch(() => undefined)} />
           <Button title={t('Call the move off')} kind="secondary" onPress={cancel} />
         </Row>
