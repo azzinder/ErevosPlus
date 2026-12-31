@@ -252,7 +252,7 @@ test('a Telegram call to the space rings with its chat\'s own ringtone, for voic
   });
 });
 
-test('a Telegram call stops a voice message that plays as it begins, once, and leaves one started later alone', async () => {
+test('a Telegram call stops what plays or is read aloud as it begins, once, and leaves what started later alone', async () => {
   await twoAccounts({}, {}, async ({ tdlib, space, hidden, show }) => {
     let stopped = 0;
     const off = onNetworkCall(() => void stopped++);
@@ -291,9 +291,9 @@ test('a Telegram call stops a voice message that plays as it begins, once, and l
     await settle();
     assert.equal(stopped, after);
   });
-  // Where the voice messages of the whole app are stopped, and the Matrix calls with them.
-  assert.ok(read('components/voice-bar.tsx').includes('onNetworkCall(stopVoice)'));
-  assert.ok(read('lib/network-call-on.ts').includes('inMatrixCall() || telegramCallOn() || signalCallOn()'));
+  // Where what plays or is read aloud in the whole app is stopped (checks/read-aloud.check.ts has Matrix's calls).
+  assert.match(read('components/voice-bar.tsx'), /onNetworkCall\(\(\) => \{\s*stopVoice\(\);\s*stopReading\(\);\s*\}\)/);
+  assert.ok(read('lib/network-call-on.ts').includes('telegramCallOn() || signalCallOn()'));
 });
 
 test('a Telegram call to a closed hidden place rings with no name, once, with its own ringtone only if chosen there, and stops as it is gone', async () => {
