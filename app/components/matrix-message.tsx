@@ -24,11 +24,14 @@ import { litGlow, personInk } from '../lib/person-colour';
 
 import { OpenPhoto } from './attachment';
 import { LinkedText } from './linked-text';
+import { FoldText } from './fold-text';
+import { useDoubleTap } from './double-tap';
 import { VoiceClip } from './matrix-voice';
 import { PlaceCard, PreviewCard, Quote } from './message-parts';
 import { ContactFile } from './network-carry';
 import { PollCard } from './poll';
-import { chosenStyle } from './select-bar';
+import { THREAD_SIDE } from './network-list';
+import { ChosenMark, chosenStyle } from './select-bar';
 import { STICKER_SIZE } from './stickers';
 import { Button, Row, Text } from './ui';
 import { plainError } from '../lib/error-text';
@@ -104,13 +107,15 @@ export function MatrixBubble({ message, me, sender, answered, names, onVote, onT
   const ended = message.poll ? pollOver(message.poll) : false;
   // While messages are chosen, holding it chooses it too.
   const hold = onChoose ?? onMenu;
+  const twice = useDoubleTap(onMenu && !message.file && !message.deleted && !message.state ? onReact : undefined);
   return (
     // Across the thread, to wash it over when chosen.
-    <View onLayout={onLayout} style={chosen ? chosenStyle(colors) : undefined}>
+    <View onLayout={onLayout} style={chosen ? chosenStyle(colors, space.md, THREAD_SIDE) : undefined}>
+      {onChoose ? <ChosenMark on={!!chosen} mine={mine} side={chosen ? THREAD_SIDE : 0} /> : null}
       <InThread on={thread} at={message.ts} mine={mine} who={mine ? t('You') : sender} onLongPress={hold}>
       <View style={thread ? { gap: 4 } : { alignSelf: side, maxWidth: '85%', gap: 4 }}>
         <Pressable
-          onPress={onChoose}
+          onPress={onChoose ?? twice}
           onLongPress={hold}
           disabled={!hold}
           // One with buttons in it (Play, Save) stays apart from them for a screen reader.
@@ -169,9 +174,9 @@ export function MatrixBubble({ message, me, sender, answered, names, onVote, onT
             ) : (
               // Not selectable: holding the words opens the menu, which can copy them.
               <>
-                <Text style={words}>
+                <FoldText text={message.text} style={words} open={lit}>
                   <LinkedText text={message.text} parts={message.styled} />
-                </Text>
+                </FoldText>
                 {message.preview ? <PreviewCard preview={message.preview} /> : null}
               </>
             )}

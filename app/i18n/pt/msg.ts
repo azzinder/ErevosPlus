@@ -70,7 +70,7 @@ export const msgText: Record<string, string> = {
   "Chats with people on Session: end-to-end encrypted, no phone number": "Conversas com pessoas no Session: cifradas ponta a ponta, sem número de telefone",
   // Signal's calls (components/signal-call.tsx).
   "Incoming Signal call": "Chamada do Signal recebida",
-  "Busy": "Ocupado",
+  "Line busy": "Ocupado",
   "Reconnecting…": "A restabelecer a ligação…",
   "Signal voice call · end-to-end encrypted": "Chamada de voz do Signal · encriptada ponta a ponta",
   "Signal video call · end-to-end encrypted": "Videochamada do Signal · encriptada ponta a ponta",

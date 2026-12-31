@@ -111,6 +111,12 @@ type CallAudio = {
   tellMessages?(count: number, quiet?: boolean, sound?: string | null): void;
   /** As tellMessages, on the channel of the chat's level (#145 Ο): 'urgent', 'important' or '' for the usual; 'hidden' for a hidden chat's own `sound`, whose notice is one without sound to Android. Missing in builds before it. */
   tellMessagesAs?(count: number, quiet: boolean, sound: string | null, level: string): void;
+  /** A silent notice for one chat (lib/notice-reply.ts): the owner's own `sign` for it, how many came, and Reply ("onSigned"); `id` stands for the chat. Missing in builds before it. */
+  tellSigned?(id: string, sign: string, count: number): void;
+  /** It goes (`ok`), or says that the answer was not sent. */
+  signedDone?(id: string, ok: boolean): void;
+  /** All of them go, also those that say an answer was not sent, or left from an Erevos that Android closed. */
+  clearSigned?(): void;
   /** Some were read in Erevos: the notice, if it shows, says `count` without sound. */
   recountMessages?(count: number): void;
   clearMessages?(): void;
@@ -163,7 +169,24 @@ type CallAudio = {
   /** "onOutputs": during a call, a headset came or went, or the sound moved (components/call-sound.tsx). */
   addListener?(name: 'onOutputs', listener: () => void): EventSubscription;
   /** "onPcClose": «Close it» was tapped on the notice that chats show on a computer. */
+  addListener?(name: 'onSigned', listener: (event: { id: string; text: string }) => void): EventSubscription;
   addListener?(name: 'onPcClose', listener: () => void): EventSubscription;
+  /** "onSystemCall": a headset, a watch, a car or Android answered, ended, silenced or muted the call it was told of (lib/system-call.ts). */
+  addListener?(name: 'onSystemCall', listener: (event: { what: 'answer' | 'decline' | 'end' | 'silence' | 'mute' | 'unmute' }) => void): EventSubscription;
+  /** "onSmallCall": the call's small window opened or closed (lib/small-call.ts). */
+  addListener?(name: 'onSmallCall', listener: (event: { on: boolean }) => void): EventSubscription;
+  /** Whether Android can be told of Erevos's calls (SystemCall.kt). Missing in a build before it, as are those after it. */
+  systemCallCan?(): boolean;
+  /** A call begins, ours or theirs: whether Android was asked to take it. */
+  systemCallBegin?(outgoing: boolean, video: boolean): boolean;
+  systemCallActive?(): void;
+  systemCallEnd?(): void;
+  /** The switch turned off: Android forgets that Erevos makes calls. */
+  systemCallForget?(): void;
+  /** Whether a call can go on in a small window (SmallCall.kt). Missing in a build before it. */
+  smallCallCan?(): boolean;
+  /** Whether leaving Erevos now makes the call small, in the shape of its picture. */
+  smallCallWant?(on: boolean, width: number, height: number): Promise<void>;
 };
 
 // The phone's side of a call on Android (sound route, screen, ringing in the background). In a page

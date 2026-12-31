@@ -61,7 +61,7 @@ function endedWords(why: string): string {
     case 'declined':
       return t('Declined');
     case 'busy':
-      return t('Busy');
+      return t('Line busy');
     case 'no answer':
       return t('No answer');
     case 'missed':

@@ -70,7 +70,7 @@ export const msgText: Record<string, string> = {
   "Chats with people on Session: end-to-end encrypted, no phone number": "Razgovori s ljudima na Sessionu: šifrovani s kraja na kraj, bez broja telefona",
   // Signal's calls (components/signal-call.tsx).
   "Incoming Signal call": "Dolazni Signal poziv",
-  "Busy": "Zauzeto",
+  "Line busy": "Zauzeto",
   "Reconnecting…": "Ponovno povezivanje…",
   "Signal voice call · end-to-end encrypted": "Signal glasovni poziv · šifrovan s kraja na kraj",
   "Signal video call · end-to-end encrypted": "Signal video poziv · šifrovan s kraja na kraj",

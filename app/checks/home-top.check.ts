@@ -245,8 +245,8 @@ test('a voice message: a wave the same for the same message, a touch goes to its
   assert.ok(waveOf('x').every((h) => h >= 0.25 && h <= 1));
   assert.deepEqual([waveAt(-5, 100), waveAt(50, 100), waveAt(150, 100), waveAt(10, 0)], [0, 0.5, 1, 0]);
   assert.deepEqual([nextRate(1), nextRate(1.5), nextRate(2)], [1.5, 2, 1]);
-  const chat = readFileSync(new URL('../app/chat.tsx', import.meta.url), 'utf8');
-  assert.match(chat, /\{ from, rate: voiceRate \}/);
+  // Played by lib/voice-now.ts, at the speed chosen, from where it was touched.
+  assert.match(readFileSync(new URL('../lib/voice-now.ts', import.meta.url), 'utf8'), /\{ from, rate \}/);
 });
 
 test('who reacted: a tab per emoji, the most used first; newest first, those with no time last; times kept as reactions come', async () => {
@@ -278,15 +278,16 @@ test('a voice message slid up records on locked; Stop keeps it to listen to, sen
   const chat = readFileSync(new URL('../app/chat.tsx', import.meta.url), 'utf8');
   assert.match(chat, /keep: talkie \? undefined : \(\) => void stopTalking\(false, true\)/);
   assert.match(chat, /if \(keep && !talk\) \{\s+setHeard\(\{ audio: recorded\.audio, ms: recorded\.ms, peer \}\);/);
-  assert.match(chat, /if \(heard && heard\.peer !== selectedContact\) dropHeard\(\);/);
+  assert.match(chat, /if \(heard && heard\.peer !== selectedContact\) \{\s+if \(!hiddenKey\) keepHeard\(heard\.peer, heard, heardTurn\(\)\);\s+dropHeard\(\);/);
   // FABLE! θ1: it goes only to the chat it was started in; a chat closed or changed lets it go.
   assert.match(chat, /talkingTo\.current = selectedContact;/);
   assert.match(chat, /await sendVoice\(recorded\.audio, recorded\.ms, talk, peer, false, takeVanish\(\)\);/);
   assert.doesNotMatch(chat, /sendVoice\(recorded\.audio, recorded\.ms, talk, selectedContact/);
-  assert.match(chat, /if \(recording\.current && talkingTo\.current !== selectedContact\) \{\s+abandonTalking\(\);/);
-  assert.match(chat, /useEffect\(\(\) => \(\) => abandonNow\.current\(\), \[\]\);/);
+  assert.match(chat, /if \(recording\.current && talkingTo\.current !== selectedContact\) setNote\(abandonTalking\(\) \?/);
+  assert.match(chat, /abandonNow\.current = abandonTalking;[\s\S]{0,200}abandonNow\.current\(\);/);
   // θ2: at the minute it waits to be listened to, never sent unasked; the walkie-talkie's goes.
-  assert.match(chat, /void stopTalking\(false, !talk\);\s+\}, MAX_VOICE_MS\);/);
+  assert.match(chat, /countLongest\(talk, MAX_VOICE_MS\);/);
+  assert.match(chat, /void stopTalking\(false, !talk\)/);
   // ν8: not playing, the wave takes no touch, so the bubble's tap, hold and slide work.
   const wave = readFileSync(new URL('../components/voice-wave.tsx', import.meta.url), 'utf8');
   assert.match(wave, /onStartShouldSetPanResponder: \(\) => now\.current\.playing,/);

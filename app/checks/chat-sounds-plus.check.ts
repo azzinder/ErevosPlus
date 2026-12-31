@@ -18,6 +18,7 @@ import { randomBytes } from '../lib/crypto';
 import { setOpenHiddenPlace, type OpenHiddenPlace } from '../lib/hidden-contacts';
 import { answerHiddenCall, hiddenAnswerAt, hiddenRingHoldsLock, hiddenRinging, setHiddenRinging, takeHiddenAnswer } from '../lib/hidden-ring';
 import { msgSetNotify, setMessengerNative, startMessenger, stopMessenger } from '../lib/messenger-store';
+import { networkCallOn, onNetworkCall } from '../lib/network-call-on';
 import { networkRinger } from '../lib/network-ring';
 import { onPlaceNetworkRing } from '../lib/network-notices';
 import { watchSignalRing } from '../lib/signal-ring';
@@ -251,6 +252,50 @@ test('a Telegram call to the space rings with its chat\'s own ringtone, for voic
   });
 });
 
+test('a Telegram call stops a voice message that plays as it begins, once, and leaves one started later alone', async () => {
+  await twoAccounts({}, {}, async ({ tdlib, space, hidden, show }) => {
+    let stopped = 0;
+    const off = onNetworkCall(() => void stopped++);
+    try {
+      // One of the open hidden chats, then one of the space.
+      show(true);
+      tdlib.call(hidden, 1, 5, 'callStatePending');
+      await settle();
+      assert.deepEqual([networkCallOn(), stopped], [true, 1]);
+      tdlib.call(hidden, 1, 5, 'callStateDiscarded');
+      await settle();
+      show(false);
+      tdlib.call(space, 2, 5, 'callStatePending');
+      tdlib.call(space, 2, 5, 'callStatePending');
+      await settle();
+      assert.deepEqual([networkCallOn(), stopped], [true, 2]);
+      // Answered, and all that Telegram tells while it goes on.
+      tdlib.call(space, 2, 5, 'callStateExchangingKeys');
+      tdlib.call(space, 2, 5, 'callStateReady');
+      await settle();
+      assert.deepEqual([networkCallOn(), stopped], [true, 2]);
+      tdlib.call(space, 2, 5, 'callStateDiscarded');
+      await settle();
+      assert.deepEqual([networkCallOn(), stopped], [false, 2]);
+      // The next one again.
+      tdlib.call(space, 3, 5, 'callStatePending', true);
+      await settle();
+      assert.deepEqual([networkCallOn(), stopped], [true, 3]);
+      tdlib.call(space, 3, 5, 'callStateDiscarded', true);
+      await settle();
+    } finally {
+      off();
+    }
+    const after = stopped;
+    tdlib.call(space, 4, 5, 'callStatePending');
+    await settle();
+    assert.equal(stopped, after);
+  });
+  // Where the voice messages of the whole app are stopped, and the Matrix calls with them.
+  assert.ok(read('components/voice-bar.tsx').includes('onNetworkCall(stopVoice)'));
+  assert.ok(read('lib/network-call-on.ts').includes('inMatrixCall() || telegramCallOn() || signalCallOn()'));
+});
+
 test('a Telegram call to a closed hidden place rings with no name, once, with its own ringtone only if chosen there, and stops as it is gone', async () => {
   await twoAccounts({ notify: { '5': { ring: A } } }, { notify: { '5': { ring: B, hidden: true }, '6': { ring: B } } }, async ({ tdlib, hidden, rang }) => {
     const p = phone();
@@ -452,6 +497,8 @@ test('a Signal call rings with its chat\'s own ringtone, once, and leaves the lo
   } as never);
   setCurrentSpace(0, newKey(randomBytes));
   const p = phone();
+  let began = 0;
+  const off = onNetworkCall(() => void began++);
   const say = (callId: string, person: string, stage: string, video = false) => listener?.({ service: 'signal', json: JSON.stringify({ type: 'signalCallState', callId, uuid: `u${person}`, person, name: 'Ann', stage, video, outgoing: false }) });
   let stop = () => undefined as void;
   try {
@@ -476,11 +523,14 @@ test('a Signal call rings with its chat\'s own ringtone, once, and leaves the lo
     say('103', '8', 'ringing');
     await settle();
     assert.deepEqual(p.take(), ['lock left', 'ring voice phone', 'lock over']);
+    // Each of the three told once, to what a call stops (components/voice-bar.tsx).
+    assert.deepEqual([networkCallOn(), began], [true, 3]);
     // Its engine stops as it rings.
     stop();
     assert.deepEqual(p.take(), ['stop', 'lock left']);
   } finally {
     stop();
+    off();
     await stopMessenger();
     setCurrentSpace(null);
     setMessengerNative(null);

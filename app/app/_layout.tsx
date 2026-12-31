@@ -7,6 +7,10 @@ import { InAppNoticeHost } from '../components/in-app-notice';
 import { BehindLock } from '../components/behind-lock';
 import { StatusBar } from 'expo-status-bar';
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { startAppointed } from '../lib/appointed';
+import { startReplies } from '../lib/notice-reply';
+import { clearChosen } from '../lib/photo-edit';
+import { followNow } from '../lib/calendar-now';
 import { AppState, Linking, Platform, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { forgetSosAlarms, prepareSosAlarm } from '../lib/sos-alarm';
@@ -20,9 +24,12 @@ import { ScanHost } from '../components/qr-scan';
 import { CallHost, watchCalls } from '../components/call-host';
 import { SignalCallHost } from '../components/signal-call';
 import { TelegramCallHost } from '../components/telegram-call';
+import { ReadersWatch } from '../components/readers';
+import { VideoSheetHost } from '../components/video-sheet';
 import { ErevosCamera } from '../components/erevos-camera';
 import { FocusRing } from '../components/focus-ring';
 import { HiddenRingHost } from '../components/hidden-ring-screen';
+import { VoiceHost } from '../components/voice-bar';
 import { ScreenBackdrop, useBackdropSpec } from '../components/backdrop';
 import { KeyboardProvider } from '../components/keyboard';
 import { SwipeBack } from '../components/swipe-back';
@@ -161,6 +168,12 @@ import { galleryOpened } from '../lib/camera-copies';
 import { collectionServerOpened, stopCollectionServers } from '../lib/collection-webdav';
 import { sweepPendingChunks } from '../lib/pending-chunks';
 import { loadCleansLinks } from '../lib/link-clean';
+import { loadQuickReaction } from '../lib/quick-reaction';
+import { shutReaders } from '../lib/screen-readers';
+import { searchByThumb } from '../lib/search-place';
+import { smallCalls } from '../lib/small-call';
+import { aroundBlur } from '../lib/around-blur';
+import { headsetCalls } from '../lib/system-call';
 import { loadRelockAfter, RELOCK_DEFAULT, relockAfter } from '../lib/relock-after';
 import { PhoneView } from './phone';
 import { copyKey, sameKey, type StoreKey } from '../lib/store-key';
@@ -183,6 +196,18 @@ callAudio?.noCookies?.();
 // (lib/relock-after.ts), 30 seconds until then. Read as it is each time.
 void loadRelockAfter();
 void loadCleansLinks();
+void loadQuickReaction();
+void headsetCalls.load();
+void smallCalls.load();
+// What is agreed in a chat goes into its place's Agenda (lib/appointed.ts).
+startAppointed();
+// Answers from a chat's own notice (lib/notice-reply.ts).
+startReplies();
+// An edited photo or a cut video that an Erevos closed in the middle left in the cache.
+clearChosen();
+void aroundBlur.load();
+void searchByThumb.load();
+void shutReaders.load();
 // The time as it counts now: «At once» waits as 30 seconds did while Erevos itself opened the
 // phone's photos, camera or files (lib/picking.ts), or left for them, so attaching never asks the password.
 // Whether Erevos went to the background while it picked: a pick may end (its promise settled, as
@@ -192,6 +217,8 @@ AppState.addEventListener('change', (state) => {
   if (state === 'background') leftPicking = isPicking();
   // What was copied more than a minute ago goes, now that the clipboard can be reached (lib/clipboard.ts).
   if (state === 'active') copiedDue();
+  // An event of another calendar sent to a chat with its changes to follow (lib/calendar-now.ts).
+  if (state === 'active') followNow();
 });
 const lockAfterNow = () => (relockAfter() === 0 && (isPicking() || leftPicking) ? RELOCK_DEFAULT : relockAfter());
 // «At once» on Android counts only once Erevos is out of sight, as the phone's cover says
@@ -1363,12 +1390,15 @@ function Shell({ lang, phase, error, lockState, onUnlock, onHidden, onGone, onRe
         <>
           <OpenLink key={`link-${space}-${lang}`} />
           <Receiver space={space} />
+          <VoiceHost key={`voice-${space}`} />
           {/* It names chats of the space, which is locked while only its hidden chats show. */}
           {lockState.only === 'hidden' ? null : <InAppNoticeHost />}
         </>
       )}
       {/* A call to the space shows over all, over the password screen too, a hidden one too. */}
       <CallHost key={`call-${space}`} />
+      <ReadersWatch />
+      <VideoSheetHost />
       <HiddenRingHost key={`ring-${space}`} locked={!!locked || lockState.only === 'hidden'} />
       <TelegramCallHost key={`telegram-call-${space}`} />
       {/* Signal's calls are the phone's, not a space's. */}

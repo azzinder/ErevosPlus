@@ -27,6 +27,11 @@ Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
   <a href="docs/overview.md">Full overview</a>
 </p>
 
+<p align="center">
+  <img src="docs/screenshots/light-and-dark.png" alt="One chat, half light and half dark" width="250"><br>
+  <sub>One chat, light and dark, with an appointment both said yes to</sub>
+</p>
+
 <table align="center">
   <tr>
     <td><img src="docs/screenshots/qr.png" alt="Add by QR" width="170"></td>
@@ -466,7 +471,8 @@ In plain words, for Erevos's own chats: [the servers Erevos talks to](docs/serve
 ([Ελληνικά](docs/stolen-key.el.md)).
 
 Read more: [threat model](docs/threat-model.md) · [security review map](docs/security-review.md) ·
-[protocol](docs/protocol.md) · [reporting a problem](SECURITY.md) · the guide's *Transparency* part.
+[each promise, its code and its check](docs/promises.md) · [protocol](docs/protocol.md) ·
+[reporting a problem](SECURITY.md) · the guide's *Transparency* part.
 
 ## Other networks
 

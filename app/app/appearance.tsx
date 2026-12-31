@@ -9,6 +9,9 @@ import { Platform, Pressable, StyleSheet, useColorScheme, View } from 'react-nat
 
 import { BarChoice } from '../components/bar-choice';
 import { IconsFollowLine, LauncherIcons } from '../components/launcher-icons';
+import { KeysCard } from '../components/desk-keys';
+import { QuickReactionChoice } from '../components/quick-reaction-choice';
+import { SearchPlaceChoice } from '../components/search-place-choice';
 import { TouchChoice } from '../components/touch-choice';
 import { WidgetOrder } from '../components/widget-order';
 import { Slider } from '../components/slider';
@@ -210,7 +213,7 @@ function ReadyCard({ name, line, tag, swatch, chosen, onPress, colors, styles }:
   );
 }
 
-const PARTS = { style: mark('Style and colours'), wallpaper: mark('Wallpaper'), messages: mark('Messages'), bar: mark('Bottom bar'), icons: mark('Launcher icons'), widget: mark('Widget'), touch: mark('Vibrate on touch') };
+const PARTS = { style: mark('Style and colours'), wallpaper: mark('Wallpaper'), messages: mark('Messages'), bar: mark('Bottom bar'), icons: mark('Launcher icons'), widget: mark('Widget'), touch: mark('Vibrate on touch'), keys: mark('Keys') };
 type Part = keyof typeof PARTS;
 const partOf = (part: unknown): Part | null => (typeof part === 'string' && part in PARTS ? (part as Part) : null);
 
@@ -708,6 +711,7 @@ export function AppearanceEditor({ title, top, part = null }: { title?: string; 
               <Chip key={size} label={t(TEXT_SIZE_LABELS[size])} selected={look.textSize === size} onPress={() => setLook({ textSize: size })} />
             ))}
           </Row>
+          {top || held ? null : <QuickReactionChoice />}
         </>
       ) : null}
 
@@ -737,12 +741,19 @@ export function AppearanceEditor({ title, top, part = null }: { title?: string; 
       )}
 
       {/* The bar at the foot of the main screens (#199): the space's, not a chat's. */}
-      {top || !more || !shows('bar') ? null : <BarChoice titled={!part} />}
+      {top || !more || !shows('bar') ? null : (
+        <>
+          <BarChoice titled={!part} />
+          <SearchPlaceChoice />
+        </>
+      )}
       {/* The phone's launcher icons and widget: not a chat's look (Android only). */}
       {top || !more || !shows('icons') ? null : <LauncherIcons titled={!part} />}
       {top || !more || !shows('widget') ? null : <WidgetOrder titled={!part} />}
       {/* Whether a touch buzzes (lib/haptics.ts): not a chat's look either. */}
       {top || !more || Platform.OS === 'web' || !shows('touch') ? null : <TouchChoice titled={!part} />}
+      {/* The computer's keys (lib/desk-keys.ts). */}
+      {top || !more || !shows('keys') ? null : <KeysCard titled={!part} />}
 
       <Sheet visible={pickColor} onClose={() => setPickColor(false)} title={t('My color')}>
         <View style={styles.dots}>

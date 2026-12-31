@@ -27,7 +27,9 @@ import { firstServer, onFirstServer } from '../lib/open-place';
 import { FoundRow } from '../components/found-row';
 import { BellIcon, ChatsIcon, ChevronIcon, CloseIcon, GearIcon, MoreIcon, PencilIcon, PinIcon, PlusIcon, SearchIcon } from '../components/icons';
 import { LaterPicker } from '../components/later-picker';
-import { KeyboardPaddedView } from '../components/keyboard';
+import { KeyboardPaddedView, KeyboardStickyView } from '../components/keyboard';
+import { usePhoneFlag } from '../lib/phone-flag';
+import { searchByThumb } from '../lib/search-place';
 import { usePanelBack } from '../components/panel-close';
 import { ReceiveReadyLine, useReceiveReady } from '../components/receive-ready';
 import { usePublicFeed } from '../components/public-feed';
@@ -58,6 +60,9 @@ import { SwipeTabs } from '../components/swipe-tabs';
 import { Halo } from '../components/halo';
 import { Button, Chip, font, fontStyle, Input, Row, Sheet, Text } from '../components/ui';
 import { AtLock } from '../components/behind-lock';
+import { DeskKeys } from '../components/desk-keys';
+import { stepIn } from '../lib/desk-keys';
+import { samePane } from '../lib/pane-paths';
 import { offerUndo, UndoBar, UNDO_SHOWS } from '../components/undo-bar';
 import { ask } from '../lib/alert';
 import { canGroup, canNostrChat, canPublicGroup, hasCore } from '../lib/core';
@@ -71,6 +76,7 @@ import { accentTint } from '../lib/tile-tint';
 import { greetedName } from '../lib/greet-name';
 import { myNameAt } from '../lib/my-name';
 import { spaceGroupsAt } from '../lib/space-groups';
+import { followNow } from '../lib/calendar-now';
 import { armReminders, myNotes, onNotesChanged, writeNote, type Note } from '../lib/myself';
 import { CURRENT_BUILD } from '../lib/release-look';
 import { loadNotice, onNotice, shownRelease, type Told } from '../lib/release-notice';
@@ -133,6 +139,7 @@ import { loadCurrentSpaceData } from '../lock/space-data';
 import { keepRelayLine, knownRelayLine, relayLineOf, type RelayLine } from '../lib/relay-line';
 import { BackupBanner, DamagedBanner } from '../components/backup-banner';
 import { GoesBanner } from '../components/goes-banner';
+import { VoiceBar } from '../components/voice-bar';
 import { VpnBanner } from '../components/vpn-banner';
 import { waysNow } from '../lib/ways';
 import { HUES, NO_INPUT, stateColor, useWays } from '../lib/ways-read';
@@ -618,6 +625,7 @@ function Home() {
           if (!live) return;
           setNotes(list);
           armReminders(list);
+          followNow();
         },
         () => undefined,
       );
@@ -1235,6 +1243,13 @@ function Home() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searched]);
   const filtersShown = messagesOn && !archiveOn && show !== 'public' && (searchFocus || !!query || finding);
+  /** The chat after (1) or before (-1) the one in the pane, as the list shows them (components/desk-keys.tsx). */
+  const stepChat = (by: 1 | -1) => {
+    const inPane = [...faces, ...listed].filter((row): row is InboxRow => !('section' in row) && !!openOf(row));
+    const open = paneContact ? inPane.findIndex((row) => !row.sms && !row.network && row.identity === paneContact.contact) : paneRoute ? inPane.findIndex((row) => samePane(paneRouteOf(rowHref(row)), paneRoute)) : -1;
+    const next = inPane[stepIn(inPane.length, open, by)];
+    if (next) openMarked(next)?.();
+  };
   // The frame stays while something is typed or chosen in it; ✕ or Back closes it and clears it.
   const searchShown = messagesOn && (searchOpen || !!query || finding);
   const closeSearch = () => {
@@ -1255,6 +1270,7 @@ function Home() {
   // Android's back closes the search first, only while the home screen is in view: a chat opened
   // from a found row goes back as usual (FABLE! π1), and the search has closed behind it by then (#225).
   usePanelBack(searchShown, closeSearch);
+  const searchLow = usePhoneFlag(searchByThumb) && !clear;
   // Real glass on the phone for the search's button, as the tiles (#173).
   const glassPane = useGlassPane();
   // The search's button: a tap opens its frame; a dot when hidden chats elsewhere have news.
@@ -1364,7 +1380,7 @@ function Home() {
       </View>
       <View style={styles.tools}>
         {/* With no services button to stand beside, the search's button is here (#157). */}
-        {servicesShown ? null : searchButton}
+        {servicesShown || searchLow ? null : searchButton}
         {lockTile}
         {menuButton}
       </View>
@@ -1550,13 +1566,11 @@ function Home() {
     unread: (row, on) => markEach(row, on),
   };
 
-  const pinned = messagesOn || erevosOn ? (
-    <View style={styles.pinned}>
-      {/* The search's frame (#157), floating open under its button: the field, the filters, and the
-          list below shows what is found, as before. */}
-      {searchShown ? (
-        // In a browser the keyboard leaving any of its controls is said here too (it bubbles): asked again then.
-        <View ref={searchFrame} style={styles.searchFrame} onBlur={searchLeft}>
+  // The search's frame (#157), floating open under its button, or by the thumb where the owner
+  // chose it so (lib/search-place.ts): the field, the filters, and the list shows what is found. In
+  // a browser the keyboard leaving any of its controls is said here too (it bubbles): asked again then.
+  const searchFrameShown = (
+    <View ref={searchFrame} style={styles.searchFrame} onBlur={searchLeft}>
         <View style={styles.search}>
           <SearchIcon color={colors.textFaint} />
           <TextInput
@@ -1588,7 +1602,12 @@ function Home() {
         </View>
         {filtersShown ? <SearchFilters filter={findFilter} onChange={setFindFilter} chats={findChats} people={findPeople} onChoosing={searchChose} /> : null}
         </View>
-      ) : null}
+  );
+
+  const pinned = messagesOn || erevosOn ? (
+    <View style={styles.pinned}>
+      {/* The search's frame (#157), here or by the thumb (lib/search-place.ts). */}
+      {searchShown && !searchLow ? searchFrameShown : null}
       {/* The relay is Erevos's own (lib/modules.ts). */}
       {/* Invite went down beside Remind me and Add a contact (#157): with the Ways in the tiles, no line. */}
       {erevosOn && !clear && !(relay === 'ready' && waysInTiles) ? (
@@ -1663,6 +1682,8 @@ function Home() {
       ) : null}
       {/* The VPN of the app is down (#218): what waits, and the way back. */}
       <VpnBanner />
+      {/* A voice message that plays on after its chat was left. */}
+      <VoiceBar />
       {/* What goes out now, once the server has been out of reach a while, and when it is back (#89). */}
       {erevosOn && relay === 'ready' ? <GoesBanner input={waysRead?.input ?? null} /> : null}
       {/* No backup for two weeks (#132): once, until Not now or a backup. Not on a linked device. */}
@@ -1702,6 +1723,8 @@ function Home() {
           />
         </Rise>
       ) : null}
+      {/* Where the pinned end and the others begin. */}
+      {facesShown && listed.length > 0 && !clear ? <View style={{ height: StyleSheet.hairlineWidth, marginHorizontal: space.sm, backgroundColor: colors.border }} /> : null}
         </View>
       ) : null}
       {/* A free place LPHL's server let go and cannot give again now: why, above the chats (the first home says it with none). */}
@@ -1766,7 +1789,7 @@ function Home() {
         ) : servicesBar ? (
           <View style={[styles.fixedServices, styles.servicesRow]}>
             <View style={{ flex: 1, minWidth: 0 }}>{servicesBar}</View>
-            {searchButton}
+            {searchLow ? null : searchButton}
           </View>
         ) : null}
         {chipsOn ? <FolderChips data={listData} current={folderOn} unreadIn={folderUnread} onPick={setFolder} onEdit={setFolderEdit} /> : null}
@@ -2013,9 +2036,10 @@ function Home() {
       {/* Remind me, named where there is room for it beside New chat: Remind me only with Erevos, as it
           goes in Chat with myself, and New chat with any part that has chats (lib/modules.ts). */}
       {/* Clear view has Write at its top instead (Κ3). */}
-      {(newChat && !clear) || newPost ? (
+      {searchLow && searchShown ? null : (newChat && !clear) || newPost || (searchLow && searchButton) ? (
         <View style={[styles.fabs, !split && styles.fabsCentred, { bottom: insets.bottom + barRoom + space.sm }]}>
-          {erevosOn ? (
+          {searchLow ? searchButton : null}
+          {erevosOn && ((newChat && !clear) || newPost) ? (
             <Pressable
               onPress={() => setReminding(true)}
               accessibilityRole="button"
@@ -2049,7 +2073,7 @@ function Home() {
                 {t('New post')}
               </Text>
             </Pressable>
-          ) : (
+          ) : !newChat || clear ? null : (
             <Pressable
               onPress={() => (newChat === 'sms' ? setWritingSms(true) : newChat && router.push(newChat))}
               onLongPress={askDoor}
@@ -2072,6 +2096,12 @@ function Home() {
             </Pressable>
           )}
         </View>
+      ) : null}
+      {/* The search by the thumb: over the bar, and right over the keyboard while it is up. */}
+      {searchLow && searchShown ? (
+        <KeyboardStickyView style={[styles.lowSearch, { bottom: insets.bottom + barRoom + space.sm }]} offset={{ closed: 0, opened: insets.bottom + barRoom }}>
+          {searchFrameShown}
+        </KeyboardStickyView>
       ) : null}
       <NewSmsSheet visible={writingSms} onClose={() => setWritingSms(false)} />
       {mapPickedRow ? (
@@ -2099,6 +2129,13 @@ function Home() {
       {feed.sheet}
       {/* Behind the password screen nothing typed here is kept: the search closes and empties, and
           the PIN asked by New chat held down goes (#225). Only while one of them is there. */}
+      <DeskKeys
+        onSearch={() => {
+          if (messagesOn) setSearchOpen(true);
+          searchInput.current?.focus();
+        }}
+        onStep={split && messagesOn ? stepChat : null}
+      />
       {searchShown || door ? <AtLock run={closeAtLock} /> : null}
       <Sheet visible={door} onClose={closeDoor}>
         <Input
@@ -2492,6 +2529,7 @@ const makeStyles = (colors: Colors) =>
       right: 10,
     },
     // Floating open under its button (#157): lifted from the list, edged in the accent.
+    lowSearch: { position: 'absolute', left: space.md, right: space.md, zIndex: 6 },
     searchFrame: {
       gap: space.sm,
       padding: space.sm,

@@ -56,7 +56,14 @@ import type { MessageListHandle } from './message-list';
 import { MessageMenu, type MenuAction } from './message-menu';
 import { PlaceCard, Pinned, PreviewCard, Quote, Reactions } from './message-parts';
 import { PlaceSheet } from './place-sheet';
+import { standing, takeAppointment, onHanded, type Draft } from '../lib/appointment';
+import { followSent } from '../lib/calendar-changes';
+import { appointedInGroup } from '../lib/groups';
+import { AppointmentCard } from './appointment-card';
+import { AppointmentSheet, type Proposed } from './event-sheet';
 import { PollCard, PollSheet } from './poll';
+import { canReadAloud, readAloud, spokenOf, stopReading } from '../lib/read-aloud';
+import { readTrouble } from './read-aloud';
 import { SpeechSheet } from './speech-sheet';
 import { TranslateSheet } from './translate-sheet';
 import { canWriteOut } from '../lib/speech';
@@ -145,6 +152,8 @@ export function useGroupMessages({ id, info, messages, name, onNote, list, at, d
   };
   const [replying, setReplying] = useState<GroupMessage | null>(null);
   // The message of ours the bar gives new words, while it does.
+  // In which row each of photos sent together is (lib/albums.ts), as the thread draws them.
+  const albumHome = useRef(new Map<string, string>());
   const [editing, setEditing] = useState<GroupMessage | null>(null);
   // The messages being forwarded (one, or those chosen), while where is picked.
   const [forwarding, setForwarding] = useState<GroupMessage[] | null>(null);
@@ -180,6 +189,28 @@ export function useGroupMessages({ id, info, messages, name, onNote, list, at, d
   const [asked, setAsked] = useState<Asked | null>(null);
 
   const out = !info || info.status !== 'in';
+  // An appointment being proposed: a new one, or one handed over from the Agenda or its own card.
+  const [proposing, setProposing] = useState<{ draft: Draft | null } | null>(null);
+  const appointments = useMemo(() => ({ standing: standing(appointedInGroup(messages)), ...(out ? {} : { propose: (draft: Draft) => setProposing({ draft }) }) }), [messages, out]);
+  useEffect(() => {
+    if (out) return;
+    const take = () => {
+      const draft = takeAppointment(`group:${id}`);
+      if (draft) setProposing({ draft });
+    };
+    take();
+    return onHanded(take);
+  }, [id, out]);
+  function sendAppointment({ poll, follow }: Proposed) {
+    const from = proposing?.draft;
+    setProposing(null);
+    send(pollWords(poll), { poll })
+      // Followed only once it went, or waits to go, in the chat.
+      .then(() => (follow && from ? followSent(where.notes(), from, `group:${id}`, follow) : undefined))
+      .catch((error) => {
+        if (!(error instanceof IpStop)) onNote(errorText(error));
+      });
+  }
   // The stickers made from photos of the space, or of the hidden place the group is in.
   const stickerPlace = useMemo(() => where.stickers(), [where]);
   const modules = useModules();
@@ -250,6 +281,8 @@ export function useGroupMessages({ id, info, messages, name, onNote, list, at, d
     return () => clearTimeout(timer);
   }, [lit]);
 
+  // What is read aloud stops as the group is left.
+  useEffect(() => stopReading, [id]);
   const byTag = (tag: string) => messages.find((m) => !m.note && m.tag === tag);
   const who = (m: GroupMessage) => (m.from ? name(m.from) : t('You'));
   const lineOf = (m: GroupMessage) => messageLine(asChatMessage(m));
@@ -306,7 +339,7 @@ export function useGroupMessages({ id, info, messages, name, onNote, list, at, d
       goalTimer.current = setTimeout(() => goNow.current(tag), THREAD_CLOSE_MS);
       return;
     }
-    if (!tag || !list.current?.toKey(groupKey(tag))) {
+    if (!tag || !list.current?.toKey(albumHome.current.get(tag) ?? groupKey(tag))) {
       onNote(t('That message is not on this phone.'));
       return;
     }
@@ -489,13 +522,14 @@ export function useGroupMessages({ id, info, messages, name, onNote, list, at, d
       const said = m.text;
       actions.push({ title: t('Translate'), onPress: () => setTranslating(said) });
     }
+    if (canReadAloud() && m.text && !m.sticker && !m.place && !m.poll && !m.air) actions.push({ title: t('Read aloud'), onPress: () => readAloud(`group|${m.tag}`, spokenOf(m.text, t('link')), (why) => onNote(readTrouble(why))) });
     // One to hear once is never written out: its words would be heard again, as often as asked.
     if (m.file && m.ms !== undefined && !m.file.from && !m.file.once && canWriteOut()) {
       const file = m.file;
       actions.push({ title: t('In words'), onPress: () => setHearing(() => () => readFile(file)) });
     }
     if (canEdit(m)) actions.push({ title: t('Edit'), onPress: () => startEditing(m) });
-    if (!out && !m.from && !m.unsent && pollOpen(m)) actions.push({ title: t('End poll'), onPress: () => endPoll(m) });
+    if (!out && !m.from && !m.unsent && pollOpen(m)) actions.push({ title: m.poll?.w ? t('Cancel the appointment') : t('End poll'), onPress: () => endPoll(m) });
     if (markOf(m)) actions.push({ title: t('Who read it'), onPress: () => setReaders(m) });
     if (m.file?.sticker && !m.file.from) actions.push({ title: t('Add to my stickers'), onPress: () => void addToStickers(m.file!) });
     // A photo or file that is here goes into the Collection of the group's place too: the space's, or the hidden place's the group lives in.
@@ -632,9 +666,21 @@ export function useGroupMessages({ id, info, messages, name, onNote, list, at, d
   };
 
   return {
+    /** How this group's appointments stand, for their cards (components/appointment-card.tsx). */
+    appointments,
+    albumHome,
     /** Opens a message's menu. */
     hold: (m: GroupMessage) => {
       if (!m.note && m.tag) setMenuFor(m);
+    },
+    /** What a double tap on a message does: a reaction, once it went, and not while messages are chosen. */
+    quickReact: (m: GroupMessage): ((emoji: string) => void) | undefined => (out || m.note || !m.tag || m.unsent || m.file || selection.on ? undefined : (emoji) => react(m, emoji)),
+    /** Puts our last message in the bar to change it, if it still can be; false when it cannot. */
+    editLast: (): boolean => {
+      const last = editing ? undefined : messages.findLast((m) => !m.from && !m.note);
+      if (!last || !canEdit(last)) return false;
+      startEditing(last);
+      return true;
     },
     /** Goes to one of the group's messages, by its tag, and lights it a moment. */
     goTo,
@@ -652,6 +698,10 @@ export function useGroupMessages({ id, info, messages, name, onNote, list, at, d
       if (m.sticker) return <StickerView name={m.sticker} fallback={m.text} play={playing.has(m.tag)} tap onLongPress={() => setMenuFor(m)} />;
       if (m.place) return <PlaceCard place={m.place} ink={ink} />;
       if (m.poll) {
+        if (m.poll.w) {
+          const others = Object.entries(m.votes ?? {}).filter(([member]) => member).map(([member, chose]) => ({ name: name(member), chose }));
+          return <AppointmentCard w={m.poll.w} tag={m.tag} mine={!m.from} voters={others} chose={m.votes?.[''] ?? []} closed={!!m.closed} onChoose={out || m.unsent ? undefined : (option) => vote(m, option)} onEnd={out || m.unsent || m.from ? undefined : () => endPoll(m)} ink={ink} />;
+        }
         const voters = Object.entries(m.votes ?? {}).map(([member, chose]) => ({ name: member ? name(member) : t('You'), chose }));
         return <PollCard poll={m.poll} voters={voters} mine={m.votes?.[''] ?? []} onChoose={out ? undefined : (option) => vote(m, option)} ink={ink} ended={!!m.closed} />;
       }
@@ -755,6 +805,7 @@ export function useGroupMessages({ id, info, messages, name, onNote, list, at, d
     attachMore: (afterPanel: (then: () => void) => void): ComposerTile[] => [
       { key: 'sticker', title: t('Sticker'), icon: 'sticker', onPress: () => afterPanel(() => setStickering(true)) },
       ...(CAN_PLACE ? [{ key: 'place', title: t('Location'), icon: 'place' as const, onPress: () => afterPanel(() => setPlacing(true)) }] : []),
+      { key: 'appointment', title: t('Appointment'), icon: 'appointment', onPress: () => afterPanel(() => setProposing({ draft: null })) },
       { key: 'poll', title: t('Poll'), icon: 'poll', onPress: () => afterPanel(() => setPolling(true)) },
       { key: 'card', title: t('Contact card'), icon: 'contact', onPress: () => afterPanel(() => setSharingCard(true)) },
     ],
@@ -829,6 +880,7 @@ export function useGroupMessages({ id, info, messages, name, onNote, list, at, d
             sendParts(pollWords(poll), { poll });
           }}
         />
+        <AppointmentSheet visible={proposing !== null} draft={proposing?.draft ?? null} asks={where.at.hidden} onSend={sendAppointment} onClose={() => setProposing(null)} />
         <CardSheet
           visible={sharingCard}
           onClose={() => setSharingCard(false)}

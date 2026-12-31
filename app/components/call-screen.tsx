@@ -7,7 +7,7 @@ import { Pressable, ScrollView, StyleSheet, useWindowDimensions, Vibration, View
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Call, PictureQuality } from '../lib/call';
-import { GAP_FILLED, readQuality, secondsBetween, type Quality, type SoundTotals } from '../lib/call-quality';
+import { GAP_FILLED, readQuality, secondsBetween, wayOf, type Quality, type SoundTotals } from '../lib/call-quality';
 import { callPermissions } from '../lib/call-permissions';
 import { callClock, CONTACT_PREFIX } from '../lib/calls';
 import { headsetIn, soundInHeadset, soundName, soundShort, useCallSound } from '../lib/call-sound';
@@ -26,7 +26,10 @@ import { router } from 'expo-router';
 import { BackIcon, CameraIcon, ChatsIcon, CloseIcon, CloserIcon, HouseIcon, MicIcon, OptionsIcon, PencilIcon, PersonIcon, PhoneIcon, PointIcon, RecordIcon, ScreenIcon, SpeakerIcon, TapIcon, VideoIcon } from './icons';
 import { Halo } from './halo';
 import { Silk } from './silk';
+import { useScreenReader } from './people-map';
 import { useMotion, useTheme } from '../theme/context';
+import { useSmallCall } from '../lib/small-call';
+import { BlurButton } from './around-blur';
 import { withAlpha } from '../theme/colors';
 import { KeyFace } from './key-face';
 import { OwnPicture } from './own-picture';
@@ -131,10 +134,12 @@ export function RecordingNotice({ said }: { said: string[] }) {
   );
 }
 
-export function CallScreen({ call, identity, name, nameless = false, encryption, notice, speaker, onSpeaker, onAnswer, onClose }: {
+export function CallScreen({ call, identity, name, nameless = false, hidden = false, encryption, notice, speaker, onSpeaker, onAnswer, onClose }: {
   call: Call;
   /** A hidden contact's call answered without the PIN: no name, and a plain face in place of theirs. */
   nameless?: boolean;
+  /** A hidden chat's call: never in a small window over other apps. */
+  hidden?: boolean;
   /** The contact's identity key, hex, for their face. */
   identity: string;
   name: string;
@@ -172,6 +177,7 @@ export function CallScreen({ call, identity, name, nameless = false, encryption,
     setChatting(true);
   }
   const [quality, setQuality] = useState<Quality | null>(null);
+  const [way, setWay] = useState<ReturnType<typeof wayOf>>(null);
   const [gaps, setGaps] = useState(0);
   const totals = useRef<SoundTotals | null>(null);
 
@@ -186,6 +192,7 @@ export function CallScreen({ call, identity, name, nameless = false, encryption,
       totals.current = got.totals ?? totals.current;
       if (got.filled !== null && got.filled > GAP_FILLED) setGaps((n) => n + 1);
       setQuality(got);
+      setWay(wayOf(report));
     };
     const timer = setInterval(() => void read().catch(() => undefined), QUALITY_EVERY);
     return () => {
@@ -240,6 +247,9 @@ export function CallScreen({ call, identity, name, nameless = false, encryption,
   // Their picture, once one comes: none from a video call they answered with voice only.
   const theirs = call.video && !watching && !covering && call.remote && theirVideos > 0 && state === 'connected';
   const ours = call.video && !sharing && call.local && camera && !call.cameraOff && state !== 'ended';
+  // Erevos left during a video call: it goes on in a small window, their picture alone in it, or ours
+  // until theirs comes (lib/small-call.ts). Never while a screen is shown in it.
+  const small = useSmallCall(!hidden && !sharing && !watching && !!(theirs || (ours && state === 'connected')), room.width > room.height);
   // A camera facing away is not mirrored.
   const mirror = camera?.getSettings?.().facingMode !== 'environment';
   const withVideo = (turnOn: () => Promise<void>) =>
@@ -264,6 +274,21 @@ export function CallScreen({ call, identity, name, nameless = false, encryption,
   }, [watching]);
 
   const secured = state === 'connected' || state === 'connecting';
+  // A video call grows quiet: the name and the buttons leave their picture alone a while after the
+  // last touch, and a tap brings them back. Never while something is asked, in Clear view, or with
+  // a screen reader, whose user could not know they left.
+  const reader = useScreenReader();
+  const stays = !theirs || look.clear || reader || details || chatting || asking || taping || more || !!call.askingVideo || call.recording.theirs === 'asks' || call.recording.ours !== 'no' || call.recording.theirs === 'on' || call.theyRecord || call.weRecord;
+  const [touched, setTouched] = useState(0);
+  const [quiet, setQuiet] = useState(false);
+  useEffect(() => {
+    setQuiet(false);
+    if (stays) return;
+    const timer = setTimeout(() => setQuiet(true), QUIET_AFTER);
+    return () => clearTimeout(timer);
+  }, [stays, touched]);
+  const bare = small || (quiet && !stays);
+  const goes = state !== 'connected' || !way ? '' : way === 'server' ? t('Through a call server, which cannot hear it') : way === 'straight6' ? t('Straight between the two phones, over IPv6') : t('Straight between the two phones');
   return (
     <Ring.Provider value={withAlpha(colors.primary, 0.4)}>
     <View style={styles.screen}>
@@ -275,13 +300,13 @@ export function CallScreen({ call, identity, name, nameless = false, encryption,
           log, 2026-11-20), so each side saw only the other. */}
       {call.remote && !(watching && !call.theyCovered) ? <CallVideo key={`theirs-${theirVideos}-${theirs ? 'whole' : 'unseen'}`} stream={call.remote} style={theirs ? StyleSheet.absoluteFill : styles.unseen} /> : null}
       {ours && !theirs && !watching ? <CallVideo key={`ours-${camera?.id ?? 1}-whole`} stream={call.local!} own mirror={mirror} style={styles.ownWhole} /> : null}
-      {ours && (theirs || watching) ? (
+      {ours && (theirs || watching) && !small ? (
         <OwnPicture spot={ownSpot} top={insets.top + (beside ? BESIDE_OWN : watching ? watchedTop : 0)} bottom={insets.bottom + 16 + trayHigh}>
           <CallVideo key={`ours-${camera?.id ?? 1}-corner`} stream={call.local!} own mirror={mirror} style={styles.own} />
         </OwnPicture>
       ) : null}
       {/* Held down, the screen shows how the call connects; it says nothing of it otherwise. */}
-      <Pressable style={StyleSheet.absoluteFill} onLongPress={() => setDetails(true)} delayLongPress={800} accessible={false} />
+      <Pressable style={StyleSheet.absoluteFill} onPress={() => (quiet && !stays ? setTouched((n) => n + 1) : setQuiet(!stays))} onLongPress={() => setDetails(true)} delayLongPress={800} accessible={false} />
       {watching ? (
         <View style={[styles.watched, beside ? { top: insets.top + 16, bottom: insets.bottom + 16, right: SIDE + 32 } : { top: insets.top + watchedTop, bottom: insets.bottom + 16 + trayHigh + 12 }]}>
           <SharedScreen call={call} pointing={pointing && call.theyTakePoints} closer={closer} />
@@ -289,6 +314,8 @@ export function CallScreen({ call, identity, name, nameless = false, encryption,
       ) : null}
       {sharing ? <View pointerEvents="none" style={styles.redFrame} /> : null}
       <View style={[styles.top, { paddingTop: insets.top + 12 }, beside ? styles.topBeside : null, sharing ? [styles.topAbove, { bottom: insets.bottom + 16 + trayHigh + 8 }] : null]} pointerEvents={sharing ? 'box-none' : 'none'}>
+        {bare ? null : (
+        <>
         {secured && !theirs && !watching && !(sharing && call.help.given) ? (
           <View style={styles.pill}>
             <View style={[styles.dot, { backgroundColor: state === 'connected' ? '#3DD68C' : '#F5B83D' }]} />
@@ -314,6 +341,11 @@ export function CallScreen({ call, identity, name, nameless = false, encryption,
         <Text variant="body" color="rgba(255,255,255,0.8)" style={[styles.shadow, styles.time, styles.whole]}>
           {watching ? t('Shows you the screen · {time}', { time: callStatus(call, now) }) : callStatus(call, now)}
         </Text>
+        {goes && !sharing && !watching ? (
+          <Text variant="caption" color="rgba(255,255,255,0.6)" style={[styles.shadow, styles.whole]}>
+            {goes}
+          </Text>
+        ) : null}
         {watching && helpSays ? (
           <Text variant="bodyStrong" color="#7DD3FC" style={[styles.shadow, { textAlign: 'center' }]} numberOfLines={2} accessibilityLiveRegion="polite">
             {helpSays}
@@ -339,12 +371,14 @@ export function CallScreen({ call, identity, name, nameless = false, encryption,
             {notice}
           </Text>
         ) : null}
+        </>
+        )}
       </View>
-      {details ? <CallDetails call={call} quality={quality} gaps={gaps} top={insets.top + 16} onClose={() => setDetails(false)} /> : null}
-      {chatting && canChat ? <CallChatPanel peer={call.peer} top={insets.top} bottom={insets.bottom + 16 + trayHigh + 8} onClose={() => setChatting(false)} /> : null}
-      {state === 'ended' && !call.askingVideo ? null : (
+      {details && !small ? <CallDetails call={call} quality={quality} gaps={gaps} top={insets.top + 16} onClose={() => setDetails(false)} /> : null}
+      {chatting && canChat && !small ? <CallChatPanel peer={call.peer} top={insets.top} bottom={insets.bottom + 16 + trayHigh + 8} onClose={() => setChatting(false)} /> : null}
+      {bare || (state === 'ended' && !call.askingVideo) ? null : (
         <View style={[styles.trayPlace, beside ? styles.trayBeside : null, { paddingBottom: insets.bottom + 16 }]} pointerEvents="box-none">
-        <View style={[styles.tray, theirs ? styles.trayOverVideo : null, tight ? { paddingHorizontal: 2 } : null]} onLayout={(e) => setTrayHigh(e.nativeEvent.layout.height)}>
+        <View onTouchStart={() => setTouched((n) => n + 1)} style={[styles.tray, theirs ? styles.trayOverVideo : null, tight ? { paddingHorizontal: 2 } : null]} onLayout={(e) => setTrayHigh(e.nativeEvent.layout.height)}>
           {call.askingVideo ? (
             <View style={styles.asking}>
               <Text variant="body" color="#FFFFFF" style={[styles.shadow, { textAlign: 'center' }]}>
@@ -411,6 +445,7 @@ export function CallScreen({ call, identity, name, nameless = false, encryption,
                   <Round title={t('Camera on')} on icon={(c) => <VideoIcon color={c} />} onPress={() => withVideo(() => call.turnCameraOn())} />
                 ) : null}
                 {!sharing && !watching && call.hasCamera && !call.cameraOff && call.cameras !== 1 ? <Round title={t('Flip')} icon={(c) => <CameraIcon color={c} />} onPress={() => call.switchCamera()} /> : null}
+                {rest && !sharing && call.hasCamera && !call.cameraOff ? <BlurButton round={(props) => <Round {...props} />} /> : null}
                 {canChat && rest ? <Round title={t('Chat')} on={chatting} icon={(c) => <ChatsIcon color={c} />} onPress={() => (chatting ? setChatting(false) : openChat())} /> : null}
                 {rest && (call.video || sharing || watching) && state === 'connected' && (sharing || (call.hasCamera && !call.cameraOff) || call.lowBothWays) ? <PictureChoice call={call} /> : null}
                 {rest && !call.video && (call.canAddVideo || call.addingVideo) ? (
@@ -440,6 +475,9 @@ export function CallScreen({ call, identity, name, nameless = false, encryption,
     </Ring.Provider>
   );
 }
+
+// How long after the last touch a video call's name and buttons leave, milliseconds.
+const QUIET_AFTER = 6000;
 
 // The ring of a button that is on: the accent's, from the call screen; a violet elsewhere.
 const Ring = createContext('rgba(139,124,246,0.4)');

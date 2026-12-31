@@ -13,6 +13,12 @@ export type DeviceEvents = {
   onNfcTouch: (event: { got?: string; gave?: boolean }) => void;
   /** Whether the screen is being recorded now (screenRecordingWatch, Android 15 and later). Missing in a build before it. */
   onScreenRecording: (event: { recorded: boolean }) => void;
+  /** How the message read aloud goes (readAloud). */
+  onRead: (event: { what: 'reading' | 'done' | 'voice' | 'failed' }) => void;
+  /** Something of the phone's calendars changed (calendarsWatch). */
+  onCalendars: () => void;
+  /** A screenshot was taken of Erevos's screen, between shotWatch and shotStop. */
+  onShot: () => void;
   /** The screen shown in a call must stop: Stop on its notice (`outside`), or the phone's screen went off (`locked`). Missing in a build before it. */
   onScreenShare: (event: { why: 'outside' | 'locked' }) => void;
   /** How a help through Erevos Help goes (helpBegin): `state`, with `left` ms, whether they may not tap there (`blocked`), whether it waits for the owner's finger (`waits`); or that it `ended` (`why`), could not begin (`refused`), or Erevos Help is `gone`. Missing in a build before it. */
@@ -44,6 +50,12 @@ export type PanicState = {
   pending: string;
   pendingLabel: string;
 };
+
+/** A calendar on the phone, as PhoneCalendars.kt gives it: `shown`, whether the phone's own calendar app shows it. */
+export type PhoneCalendar = { id: string; name: string; account: string; color: string; shown: boolean };
+
+/** One time of an event there: `series`, the event it is or is a changed time of; `was`, the time a changed one had. A whole day's times are UTC midnights. */
+export type PhoneTime = { series: string; calendar: string; title: string; place: string; begin: number; end: number; allDay: boolean; rule: string | null; was: number | null };
 
 /** One kind of Erevos's own files: the start of their names (erevos-file-), or a folder (files/tor/), its bytes and how many files. */
 export type AppSpaceRow = { kind: string; bytes: number; files: number };
@@ -91,6 +103,18 @@ type Device = {
   sosAlarmChannel?(name: string): void;
   /** Keeps the app's screens, every activity's, out of screenshots and the recent apps preview while on. False with no screen showing. Missing in a build before it. */
   setSecure?(on: boolean): boolean;
+  /** Whether this phone tells of screenshots (Android 14 and later, Shots.kt), and telling of each as onShot from shotWatch until shotStop. Missing in a build before them. */
+  shotCan?(): boolean;
+  shotWatch?(): boolean;
+  shotStop?(): void;
+  /** Reads words aloud with a voice that is on the phone (ReadAloud.kt), told as onRead, and stops it. Missing in a build before them. */
+  readAloud?(text: string, language: string): boolean;
+  readStop?(): void;
+  /** The phone's calendars, read only (PhoneCalendars.kt), once READ_CALENDAR is allowed: which there are, and their events' times. Missing in a build before them. */
+  calendars?(): Promise<PhoneCalendar[]>;
+  calendarTimes?(ids: string[], from: number, to: number): Promise<PhoneTime[]>;
+  calendarsWatch?(): boolean;
+  calendarsStop?(): void;
   /** Watches whether the screen is being recorded, told as onScreenRecording at once and as it changes, until screenRecordingStop. False where Android cannot tell (before 15). Missing in a build before it. */
   screenRecordingWatch?(): boolean;
   screenRecordingStop?(): void;
@@ -124,6 +148,13 @@ type Device = {
   /** What they do: `tap`, `hold`, `swipe`, `back`, `home` or `type`, at places 0 to 1 across and down the screen. */
   helpAct?(kind: string, x: number, y: number, toX: number, toY: number, ms: number, text: string): void;
   helpEnd?(): void;
+  /** The apps on this phone that may read the screen, by package (Readers.kt, lib/screen-readers.ts). Missing in a build before it, as the three below. */
+  screenReaders?(): { id: string; name: string; reads: boolean; system: boolean; tool: boolean }[];
+  /** Android's own list of them. */
+  openReaders?(): boolean;
+  /** Whether Erevos's windows can be kept from those that do not say they are a help (Android 14 and later). */
+  shutReadersCan?(): boolean;
+  shutReaders?(on: boolean): void;
   /** Screenshots set to Always, kept on the phone so screens that open before the app's code runs (a call's) are kept out too (SecureScreens.kt). Missing in a build before it. */
   setSecureAlways?(on: boolean): boolean;
   /** The curtain over a space with a password lock (Curtain.kt, lib/curtain.ts): from now on the phone covers the screens as they go out of sight, in the colour `ground` (Android's own number for it), and keeps them covered when they come back after more than `after` ms; under 0, no longer. Missing in a build before it, as the four below. */
@@ -214,10 +245,24 @@ type Device = {
   nearbyAppProgress?(): { received: number; total: number };
   /** Stops taking it. */
   cancelNearbyApp?(): void;
+  /** The photo at `uri` cut, drawn on and covered as `marks` say (lib/photo-marks.ts, JSON), as a new JPEG in the cache; null when it cannot be read (PhotoMarks.kt). Missing in a build before it. */
+  markPhoto?(uri: string, marks: string): Promise<{ uri: string; w: number; h: number } | null>;
+  /** Makes the blur of what is around the owner ready (AroundBlur.kt): the name of the effect a camera's track takes. Missing in a build before it, as aroundBlur. */
+  aroundReady?(): string;
+  /** Whether it blurs, from the very next picture on. */
+  aroundBlur?(on: boolean): void;
+  /** The corners of the paper in the photo at `uri`, x and y from 0 to 1, from the top left on clockwise, or null (PaperPage.kt). Missing in a build before it, as paperPage. */
+  paperCorners?(uri: string): Promise<number[] | null>;
+  /** The paper between those corners drawn as a page `w` by `h`: a new JPEG in the cache, or null. */
+  paperPage?(uri: string, corners: number[], w: number, h: number, look: string): Promise<{ uri: string; w: number; h: number } | null>;
+  /** The faces that look at the camera in the photo at `uri`, found by Android on the phone: the middle of the eyes and how far apart they are, in points of a picture `w` by `h`. Missing in a build before it. */
+  findFaces?(uri: string): Promise<{ w: number; h: number; faces: { x: number; y: number; eyes: number }[] } | null>;
   /** Starts recording a voice message as Ogg/Opus, smaller with `talk` (Voice.kt): its file's uri, or null before Android 10 or when it could not start. Missing in a build before it. */
   voiceStart?(talk: boolean): Promise<string | null>;
   /** How loud the recording was since last asked, dBFS (-160 for silence); null when none is recording. */
   voiceLevel?(): number | null;
+  /** Stops the recording for a moment (true) or goes on (false), in the same file; false when it could not. Missing in a build before it. */
+  voicePause?(paused: boolean): boolean;
   /** Stops the recording: its file's uri, to read and delete, or null when it failed. */
   voiceStop?(): Promise<string | null>;
   /** The sound of a recording Voice made (its uri): 4 bytes of samples a second, big-endian, then mono 16-bit little-endian samples; null when it cannot be read. Missing in a build before it. */

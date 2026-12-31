@@ -9,6 +9,8 @@ import { AppState, View } from 'react-native';
 
 import { DesktopBackground } from '../components/desktop-background';
 import { IntegrityCard } from '../components/integrity-card';
+import { ReadersCard } from '../components/readers';
+import { canListReaders } from '../lib/screen-readers';
 import { PasswordSheet } from '../components/PasswordSheet';
 import { PushAppCard } from '../components/push-app-card';
 import { Button, Card, Chip, Field, Input, MoreText, Page, Row, SectionTitle, Text } from '../components/ui';
@@ -21,6 +23,7 @@ import { DESKTOP } from '../lib/desktop';
 import { iconNumberOn, setIconNumberOn } from '../lib/icon-number';
 import { mark, t } from '../lib/i18n';
 import { myNameAt, setMyNameAt } from '../lib/my-name';
+import { onWindows } from '../lib/shell';
 import { CAN_KEEP_PRIVATE, keepPrivate, loadScreenPrivacyMode, lockKeeps, saveScreenPrivacyMode, type ScreenPrivacy } from '../lib/screen-privacy';
 import { PUSH_AVAILABLE } from '../lib/web-push';
 import { cleansLinks, loadCleansLinks, saveCleansLinks } from '../lib/link-clean';
@@ -74,6 +77,7 @@ const PARTS = {
   lastseen: mark('Last seen'),
   links: mark('Tracking in links'),
   adminlabel: mark("How the server's operator sees me"),
+  readers: mark('Apps that read the screen'),
   background: mark('In the background'),
   web: mark('This web app'),
   push: mark('Notifications while closed'),
@@ -454,8 +458,16 @@ export default function Security() {
               {screenPrivate === 'locked' && !locked ? `${t('It counts in a space with a password lock: this one has none, so screenshots of it work.')} ` : ''}
               {screenPrivate === 'off' ? '' : t('While it is on, hidden chats stay out of them too.')}{' '}
               {t('A chat set to keep screenshots out, and a photo seen once, stay out of them whatever this says.')}
+              {onWindows() ? ` ${t('On Windows this hides Erevos’s window from screenshots, recordings and a screen shared by another app. It does not stop a program that is already on the computer from reading it in other ways.')}` : ''}
             </Text>
           </Card>
+        </>
+      ) : null}
+
+      {canListReaders() && shows('readers') ? (
+        <>
+          {part ? null : <SectionTitle title={t('Apps that read the screen')} />}
+          <ReadersCard />
         </>
       ) : null}
 

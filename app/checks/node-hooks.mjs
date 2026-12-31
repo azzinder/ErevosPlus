@@ -12,6 +12,7 @@
 import { existsSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
+const COLLECTION = new URL('./collection-memory.ts', import.meta.url).href;
 const MEMORY = new URL('./secure-memory.ts', import.meta.url).href;
 const FILES = new URL('./files-memory.ts', import.meta.url).href;
 const SMS = new URL('./sms-none.ts', import.meta.url).href;
@@ -23,6 +24,8 @@ const CALL_AUDIO = new URL('./call-audio-memory.ts', import.meta.url).href;
 const CONTACTS = new URL('./contacts-none.ts', import.meta.url).href;
 const ICONS = new URL('./icons-memory.ts', import.meta.url).href;
 
+const VOICE = new URL('./voice-memory.ts', import.meta.url).href;
+
 const LIB = new URL('../lib/', import.meta.url).href;
 
 export async function resolve(specifier, context, next) {
@@ -32,11 +35,13 @@ export async function resolve(specifier, context, next) {
   if (specifier.endsWith('/lib/secure') || (inLib && specifier === './secure') || inLibAt('secure')) return { url: MEMORY, shortCircuit: true };
   if (specifier.endsWith('/lib/files') || (inLib && specifier === './files') || inLibAt('files')) return { url: FILES, shortCircuit: true };
   if (specifier.endsWith('/modules/erevos-sms')) return { url: SMS, shortCircuit: true };
+  if (specifier.endsWith('/modules/erevos-collection')) return { url: COLLECTION, shortCircuit: true };
   if (specifier.endsWith('/modules/erevos-device')) return { url: DEVICE, shortCircuit: true };
   if (specifier.endsWith('/modules/erevos-phone')) return { url: PHONE, shortCircuit: true };
   if (specifier.endsWith('/modules/erevos-call')) return { url: CALL_AUDIO, shortCircuit: true };
   if (specifier.endsWith('/modules/erevos-contacts')) return { url: CONTACTS, shortCircuit: true };
   if (specifier.endsWith('/modules/erevos-icons')) return { url: ICONS, shortCircuit: true };
+  if (inLib && specifier === './audio') return { url: VOICE, shortCircuit: true };
   if (specifier === 'expo-file-system') return { url: FOLDERS, shortCircuit: true };
   if (specifier.endsWith('/lib/panic') || (inLib && specifier === './panic')) return { url: PANIC, shortCircuit: true };
   if ((specifier.startsWith('./') || specifier.startsWith('../')) && context.parentURL?.startsWith('file:')) {

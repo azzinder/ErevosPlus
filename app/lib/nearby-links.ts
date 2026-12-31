@@ -13,13 +13,15 @@ import { onCallChange } from './calls';
 import { forgetBridges, setBridgeAsk } from './bridge';
 import { openHiddenPlace } from './hidden-contacts';
 import { t } from './i18n';
-import { nearby } from './nearby';
+import { nearby, SLOW_PREFIX } from './nearby';
 import { readForOthers } from './relay';
 import { ipWarningText } from './ip-warning';
-import { HAS_LINKS, onLinkEvent, resumeLora, SAMSUNG, sendLink, setAwareLinks, setDirectLinks, setLanLinks, setLinksQuiet, startLinks, stopLinks } from './radio';
+import { HAS_LINKS, linksSaver, onLinkEvent, onLinksSaver, resumeLora, SAMSUNG, sendLink, setAwareLinks, setDirectLinks, setFarLinks, setLanLinks, setLinksQuiet, startLinks, stopLinks } from './radio';
 import { nearbyChanged, openNearby } from './receiver';
 import { secureGet, secureSet } from './secure';
 import { spaceChatsNow } from './space-chats';
+import { counted } from './net-count';
+import { farBluetooth, onRest, restSeen, restUntil } from './nearby-rest';
 
 // The links to phones nearby while a space is open, whatever screen shows: the radio (Bluetooth,
 // Wi-Fi Aware, and a LoRa radio when one is set) and the same Wi-Fi or hotspot (lib/radio.ts). So
@@ -108,6 +110,7 @@ export function startNearbyLinks(): () => void {
       if (kind !== 'ble') nearby.linkUp(id); // 'ble' is presence only, not a data link
     }),
     onLinkEvent('onText', ({ peer, text }) => {
+      counted(peer.startsWith(SLOW_PREFIX) ? 'lora' : 'nearby', 0, text.length);
       const packet = nearby.frameIn(peer, text);
       if (packet) void openNearby(peer, packet);
     }),
@@ -120,18 +123,22 @@ export function startNearbyLinks(): () => void {
   // they are, as it may need them.
   const calm = () => {
     const call = currentCall();
-    setLinksQuiet(AppState.currentState !== 'active' || (call !== null && call.state === 'connected' && call.throughRelay));
+    // With Android's Battery Saver on, as in the background: the phone asked everything to spare.
+    setLinksQuiet(AppState.currentState !== 'active' || linksSaver() || (call !== null && call.state === 'connected' && call.throughRelay));
   };
   calm();
   const stopCalls = onCallChange(calm);
+  const stopSaver = onLinksSaver(calm);
   // With the battery mode Also nearby (or more), the radios are off while Erevos is in the
   // background (lib/battery-mode.ts), and start again as it shows.
   let paused = false;
   // Started as the settings say, or stopped when the links are off or paused; LoRa stays either way.
   const apply = async () => {
     const { on, lan, direct, aware } = await nearbySettings();
+    setFarLinks(await farBluetooth.load());
     if (!active) return;
-    linksUp = (on || held > 0) && !paused;
+    // At rest for a while (lib/nearby-rest.ts), unless a screen needs them.
+    linksUp = ((on && !restUntil()) || held > 0) && !paused;
     if (linksUp) startLinks({ lan, direct, aware });
     else {
       stopLinks();
@@ -151,9 +158,12 @@ export function startNearbyLinks(): () => void {
   };
   const quiet = AppState.addEventListener('change', (state) => {
     calm();
+    if (state === 'active') restSeen();
     void follow();
   });
   const stopBattery = onBatteryMode(() => void follow());
+  const stopRest = onRest(() => void apply());
+  const stopFar = farBluetooth.watch(() => setFarLinks(farBluetooth.on()));
   void nearbySettings().then(async ({ carrying }) => {
     if (!active) return;
     nearby.setCarrying(carrying);
@@ -180,6 +190,9 @@ export function startNearbyLinks(): () => void {
     quiet.remove();
     stopCalls();
     stopBattery();
+    stopSaver();
+    stopRest();
+    stopFar();
     setLinksQuiet(false);
     stopNearby();
     nearby.readForOthers = null;
@@ -207,7 +220,7 @@ export function holdNearbyLinks(): () => void {
     if (over) return;
     over = true;
     held -= 1;
-    if (held === 0 && linksUp && !nearbyLast) void applyLinks?.();
+    if (held === 0 && linksUp && (!nearbyLast || restUntil())) void applyLinks?.();
   };
 }
 

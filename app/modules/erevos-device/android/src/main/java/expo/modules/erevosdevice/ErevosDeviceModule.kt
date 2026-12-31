@@ -50,7 +50,7 @@ class ErevosDeviceModule : Module() {
     // Where the phone was found, once findPlace started looking: lat, lon, how near, metres (-1
     // when the phone does not say) and how long ago, seconds; or `error` "timeout" when nothing
     // came in time.
-    Events("onPlace", "onLivePlace", "onNfcTouch", "onScreenRecording", "onScreenShare", "onHelp", "onInstall")
+    Events("onPlace", "onLivePlace", "onNfcTouch", "onScreenRecording", "onScreenShare", "onHelp", "onInstall", "onShot", "onRead", "onCalendars")
 
     // Puts the text on the clipboard, on the main thread, as Android's clipboard wants. False when
     // there is no app context to reach it from.
@@ -107,6 +107,44 @@ class ErevosDeviceModule : Module() {
     Function("screenRecordingStop") {
       ScreenRecording.stop()
     }
+
+    // Whether this phone tells of screenshots (Shots.kt, Android 14 and later), and told of each as
+    // onShot from shotWatch until shotStop.
+    Function("shotCan") { Shots.can }
+
+    Function("shotWatch") { Shots.watch(appContext.currentActivity) }
+
+    Function("shotStop") { Shots.stop() }
+
+    // A message read aloud with a voice that is on the phone (ReadAloud.kt): how it goes is told as onRead.
+    Function("readAloud") { text: String, language: String ->
+      val app = context ?: return@Function false
+      ReadAloud.read(app, text, language) { what -> sendEvent("onRead", mapOf("what" to what)) }
+      true
+    }
+
+    Function("readStop") { ReadAloud.stop() }
+
+    // The phone's calendars, read only (PhoneCalendars.kt): which there are, their events' times, and
+    // told as onCalendars when something of them changed, from calendarsWatch until calendarsStop.
+    AsyncFunction("calendars") {
+      PhoneCalendars.list(context ?: throw IllegalStateException("no context"))
+    }
+
+    AsyncFunction("calendarTimes") { ids: List<String>, from: Double, to: Double ->
+      PhoneCalendars.times(context ?: throw IllegalStateException("no context"), ids, from.toLong(), to.toLong())
+    }
+
+    Function("calendarsWatch") {
+      val app = context
+      if (app == null || !PhoneCalendars.allowed(app)) false
+      else {
+        PhoneCalendars.watch(app) { sendEvent("onCalendars", emptyMap<String, Any>()) }
+        true
+      }
+    }
+
+    Function("calendarsStop") { PhoneCalendars.stop() }
 
     // The screen shown in a call (ScreenShare.kt, lib/screen-share.ts). Before Android asks the owner:
     // the channel of its notice, named `channel`, and what stops it, told as onScreenShare. False with no app context.
@@ -181,6 +219,12 @@ class ErevosDeviceModule : Module() {
       Unit
     }
 
+    // The apps that read the screen (Readers.kt, lib/screen-readers.ts), and Erevos kept from them.
+    Function("screenReaders") { context?.let { Readers.list(it) } ?: emptyList<Map<String, Any>>() }
+    Function("openReaders") { context?.let { Readers.open(it) } ?: false }
+    Function("shutReadersCan") { android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.UPSIDE_DOWN_CAKE }
+    Function("shutReaders") { on: Boolean -> SecureScreens.setShut(context, on) }
+
     // Screenshots set to Always (lib/screen-privacy.ts): kept on the phone, so a screen that opens
     // before the app's code runs, as the phone's call screen does, is kept out too.
     Function("setSecureAlways") { on: Boolean ->
@@ -206,6 +250,7 @@ class ErevosDeviceModule : Module() {
       ScreenShare.listener = { why -> sendEvent("onScreenShare", mapOf("why" to why)) }
       Help.listener = { how -> sendEvent("onHelp", how) }
       Installs.listener = { why -> sendEvent("onInstall", mapOf("why" to why)) }
+      Shots.listener = { sendEvent("onShot", emptyMap<String, Any>()) }
       ScreenRecording.listener = { recorded -> sendEvent("onScreenRecording", mapOf("recorded" to recorded)) }
     }
 
@@ -213,6 +258,10 @@ class ErevosDeviceModule : Module() {
       LivePlace.listener = null
       NfcTouch.listener = null
       NfcTouch.stop()
+      Shots.listener = null
+      Shots.stop()
+      ReadAloud.stop()
+      PhoneCalendars.stop()
       ScreenRecording.listener = null
       ScreenRecording.stop()
       ScreenShare.listener = null
@@ -625,6 +674,33 @@ class ErevosDeviceModule : Module() {
       NearbyApk.cancelReceiving()
     }
 
+    // A photo cut, drawn on and covered before it goes, and the faces in it (PhotoMarks.kt).
+    AsyncFunction("markPhoto") { uri: String, marks: String ->
+      context?.applicationContext?.let { PhotoMarks.draw(it, uri, marks) }
+    }
+
+    // What is around the owner blurred in a video call (AroundBlur.kt): the effect's name, for the
+    // camera's track to take, and whether it blurs now.
+    Function("aroundReady") {
+      AroundBlur.ready()
+      AroundBlur.NAME
+    }
+
+    Function("aroundBlur") { on: Boolean -> AroundBlur.on = on }
+
+    // A paper in a photo (PaperPage.kt): its corners, and the page between them drawn straight.
+    AsyncFunction("paperCorners") { uri: String ->
+      context?.applicationContext?.let { PaperPage.corners(it, uri) }
+    }
+
+    AsyncFunction("paperPage") { uri: String, corners: List<Double>, w: Int, h: Int, look: String ->
+      context?.applicationContext?.let { PaperPage.draw(it, uri, corners, w, h, look) }
+    }
+
+    AsyncFunction("findFaces") { uri: String ->
+      context?.applicationContext?.let { PhotoMarks.faces(it, uri) }
+    }
+
     // A voice message as Ogg/Opus (Voice.kt), on Android 10 and later: starting it (the file's uri,
     // or null where it cannot, and lib/audio.ts records AAC with expo-audio instead), how loud it
     // is as it goes, and stopping it (the finished file's uri, or null).
@@ -635,6 +711,11 @@ class ErevosDeviceModule : Module() {
 
     Function("voiceLevel") {
       Voice.level()
+    }
+
+    // Stopped for a moment, or on again, in the same recording.
+    Function("voicePause") { paused: Boolean ->
+      Voice.pause(paused)
     }
 
     AsyncFunction("voiceStop") {

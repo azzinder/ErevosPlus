@@ -118,7 +118,8 @@ import { isVerified } from '../lib/matrix-verify';
 import { cardFile } from '../lib/message-carry';
 import { useNetworkWhere, whereParams, type NetworkWhere } from '../lib/network-place';
 import { pickFile, TooLargeError } from '../lib/pick-file';
-import { CAN_TAKE_PHOTOS, pickPhoto } from '../lib/pick-photo';
+import { CAN_TAKE_PHOTOS, readyAndDrop } from '../lib/pick-photo';
+import { usePhotosSheet } from '../components/photos-sheet';
 import { pickVideo } from '../lib/pick-video';
 import { throughTor } from '../lib/relay';
 import { useSharedFiles, useSharedWords } from '../lib/shared-here';
@@ -414,6 +415,7 @@ function MatrixChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
   const voice = useVoiceCapture({ send: (audio, ms, waveform) => sendPicked(async () => voiceFile(audio, ms, waveform)), say: setNote });
   // How photos go, and whose contacts a contact card is chosen from (components/network-carry.tsx).
   const photos = usePhotoQuality();
+  const photosSheet = usePhotosSheet();
   const among = useNetworkAmong(where);
   // Tells the room we write, only when the account says so (app/matrix.tsx).
   const sayTyping = useSayTyping(!!state?.sayTyping && !!room && !room.invitedBy, (typing) => roomId && matrixTyped(roomId, typing));
@@ -603,7 +605,11 @@ function MatrixChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
     ]);
   }
 
-  const sendPhoto = (from: 'photos' | 'camera' = 'photos') => sendPicked(() => pickPhoto(from, photos.quality));
+  const sendPhoto = (from: 'photos' | 'camera' = 'photos') => sendPicked(async () => {
+      // Looked at first, and changed where wanted (components/photos-sheet.tsx).
+      const chosen = await photosSheet.ask(from, room?.name ?? '', { words: false, most: 1 });
+      return chosen && readyAndDrop(chosen.photos[0], photos.quality);
+    });
   // A video goes as Element sends one (m.video); a contact card as a .vcf file (m.file).
   const sendVideo = () =>
     sendPicked(async () => {
@@ -946,6 +952,7 @@ function MatrixChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
               </Row>
               <NetworkTrouble network="Matrix" problem={now.problem} needsYou={now.needsYou} tryAgain={matrixTryAgain} settings={{ pathname: '/matrix', params: whereParams(where) }} />
               {note ? <Text tone="muted">{note}</Text> : null}
+              {photosSheet.sheet}
               <NetworkPanel
                 open={panelOpen}
                 onClose={() => setAttaching(false)}

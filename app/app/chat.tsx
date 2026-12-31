@@ -14,7 +14,7 @@ import { takeCall, takeNumber } from '../lib/call-handoff';
 import { CAN_KEEP_PRIVATE, keepPrivate, loadScreenPrivacy } from '../lib/screen-privacy';
 import { hearOnceFile, isHearOnce, notYoursToSee } from '../lib/see-once';
 import { CAN_DIRECT, canLora, HAS_LINKS, HAS_RADIO, lora, SAMSUNG } from '../lib/radio';
-import { loraSent, loraSentState } from '../lib/lora-sent';
+import { loraSent, loraSentState, loraWhy } from '../lib/lora-sent';
 import { loraLaterOf, loraLaterSend, sendLoraLater } from '../lib/lora-later';
 import { hiddenLive, live, liveGroupOf } from '../lib/live-place';
 import { followGroupMap, tellGroup } from '../lib/group-live';
@@ -40,7 +40,7 @@ import { onSpaceCallLine, spaceCalls } from '../lib/space-calls';
 import { asksStraight, cameRef, canStraight, giveStraight, hiddenStraightFor, onFileAgain, straightSignal } from '../lib/space-straight';
 import { carriesStraight, hiddenLinks, hiddenLinksFor, linkSignal, linksFor, linksShownBy, onLinkTyping, sayStraight, sayTypingNow, setSayTyping, spaceLinks, takeStraight } from '../lib/space-typing';
 import { rtc } from '../lib/webrtc';
-import { canChangeVoice, clearLeftovers, playVoice, useVoiceRecorder, type VoicePlay } from '../lib/audio';
+import { canChangeVoice, clearLeftovers, playVoice, useVoiceRecorder } from '../lib/audio';
 import { healLine } from '../lib/chat-heal';
 import { VOICE_KINDS, VOICE_NAMES, type VoiceKind } from '../lib/voice-change';
 import { isWeakSecret, WEAK_SECRET } from '../lib/password-strength';
@@ -53,11 +53,12 @@ import { ICS_BYTES, isIcs, readIcs, writeIcs, type IcsEvent } from '../lib/ics';
 import { AUTO_TAKE, FileGoneError, fileSize, keepFile, OLD_MOST, offerRef, onRelay, PiecesMissingError, readFile, sendFile, takeFile, takeOffRelay, takesItself, uploadFile, bytesSource, refSource, sizeKind, type FileOffer, type Source } from '../lib/attachments';
 import { canRingInBackground, loadMessageNotices, loadRingInBackground, messageCameAt, messageGone, screenOfChat, screenOfHidden, showOnScreen, wantNotices } from '../lib/background';
 import { cleanFileName, cleanMime, deleteChunks, mimeOf, type FileKind, type FileMeta, type FileRef } from '../lock/attachment-files';
-import { CAN_TAKE_PHOTOS, NoCameraError, pickPhoto, type PhotoQuality } from '../lib/pick-photo';
+import { CAN_TAKE_PHOTOS, NoCameraError, type PhotoQuality, readyChosen, type ChosenPhoto } from '../lib/pick-photo';
 import { readQrPhoto } from '../lib/read-qr';
 import { answerIntro, introduce, introsAsked, introsMade, takeIntro, type IntroSend } from '../lib/intros';
 import { keepPieceFrom } from '../lib/pieces-kept';
 import { sendsWithPlace } from '../lib/photo-place';
+import { askVideo, mayCut } from '../lib/video-cut';
 import { pickSource, TooLargeError } from '../lib/pick-file';
 import { watchHiddenAway } from '../lib/hidden-away';
 import { isPicking } from '../lib/picking';
@@ -67,6 +68,10 @@ import { chatText, exportAsked, exportName, importedWritten } from '../lib/chat-
 import { measured as measuredLog, measuredSince, note as noteLog, notePlace, slowStep } from '../lib/debug-log';
 import { FileViewer, openRefWith, shownOf, useShownPhotos } from '../components/attachment';
 import { useGoesShown } from '../components/goes-banner';
+import { usePhotosSheet } from '../components/photos-sheet';
+import { usePaperScan } from '../components/paper-scan';
+import { CAN_SCAN } from '../lib/paper-scan';
+import { VoiceBar } from '../components/voice-bar';
 import { useVpnNow } from '../components/vpn-banner';
 import { CLEAR_BAR_WRAP, ClearActions } from '../components/clear-word';
 import { ComposerPanel, DraftComposer, IconButton, useDraft, type ComposerTile, type ComposerWay, type SendWay } from '../components/composer';
@@ -87,6 +92,7 @@ import { WelcomeInvite } from '../components/welcome-invite';
 import { ConnectStatus, MyQrCard, QrTile, WayCard } from '../components/connect-cards';
 import { Doors, Joined, Rest, type Door } from '../components/new-chat-doors';
 import { NearMe } from '../components/near-me';
+import { NearbyRest } from '../components/nearby-rest';
 import { TouchFlow } from '../components/touch-phones';
 import { FarCode } from '../components/shown-code';
 import { canPairWithCode, TheirCode } from '../components/their-code';
@@ -100,6 +106,7 @@ import { Halo } from '../components/halo';
 import { AVATAR_COLORS, AVATAR_SIGNS, KeyFace } from '../components/key-face';
 import { MessageList, type MessageListHandle } from '../components/message-list';
 import { nearRows, oursCame } from '../lib/message-list';
+import { gatherAlbums, type Gathered } from '../lib/albums';
 import { rowKeyOf, threadRows, type ThreadRow } from '../lib/thread-rows';
 import { Button, Chip, Field, Input, Page, Row, Sheet, Text, TextButton } from '../components/ui';
 import { TorSwitch } from '../components/tor-switch';
@@ -125,13 +132,21 @@ import { SketchSheet } from '../components/sketch-sheet';
 import { SKETCH_PICTURE, sketchName } from '../lib/sketch';
 import { SpeechPlaceProvider } from '../components/speech-language';
 import { SpeechSheet } from '../components/speech-sheet';
-import { nextRate } from '../lib/voice-wave';
+import { heardTurn, keepHeard, takeHeard } from '../lib/voice-kept';
+import { playRun, seekVoice, speedVoice, stopVoice, useVoiceNow, voiceRun } from '../lib/voice-now';
 import { TranslateSheet } from '../components/translate-sheet';
 import { canWriteOut } from '../lib/speech';
 import { canTranslate } from '../lib/translate';
 import { languageOf } from '../lib/translate-ways';
 import { whatGoes } from '../lib/ways';
 import { useWays } from '../lib/ways-read';
+import { handAppointment, onHanded, standing, takeAppointment, type Draft } from '../lib/appointment';
+import { changesToAsk, followSent } from '../lib/calendar-changes';
+import { CalendarAsks, NO_ASKS, type Asks } from '../components/calendar-asks';
+import { moveAppointed } from '../lib/appointed';
+import type { AgendaChats } from '../lib/agenda-chats';
+import { AppointmentsHere } from '../components/appointment-card';
+import { AppointmentSheet, type Proposed } from '../components/event-sheet';
 import { acts, checkedChoices, choose as chooseOption, contentOf, editableWords, joinedText, placeWords, pollWords, pollOpen, previewAfterEdit, stillEditable, threadRoots, threadSizes, threadWriters, withoutPreview, type Carried, type Content, type Place, type Poll } from '../lib/chat-parts';
 import { cardWords } from '../lib/card-share';
 import { wordsToSend } from '../lib/link-clean';
@@ -180,7 +195,7 @@ import { MyselfChat } from '../components/myself-chat';
 import { GroupChat } from '../components/group-chat';
 import { GroupsWhereProvider, type GroupsWhere } from '../components/groups-at';
 import { NewGroupForm } from '../components/new-group';
-import { armPlaceReminders, myNotes, onNotesChanged, type Note, type NotesAt } from '../lib/myself';
+import { armPlaceReminders, armReminders, myNotes, onNotesChanged, type Note, type NotesAt } from '../lib/myself';
 import { dropChat, mutedNotify, type ChatListPlace } from '../lib/chat-list';
 import { buildInbox, groupRows, matrixInboxRows, mergeRows, nostrInboxRows, telegramInboxRows, telegramKeptRows, xmppInboxRows, type InboxGroup, type InboxRow } from '../lib/inbox';
 import { telegramCallOn } from '../lib/telegram-ring';
@@ -202,6 +217,9 @@ import { openOwnSticker, type OwnSticker, type StickerPlace } from '../lock/stic
 import { makeChatPin, opensChat, RELOCK_MS } from '../lock/chat-pin';
 import { MAX_SMS_WAY } from '../lock/sms-data';
 import { mutedNow, type ChatNotify } from '../lock/chat-notify';
+import { canReadAloud, readAloud, spokenOf, stopReading } from '../lib/read-aloud';
+import { readTrouble } from '../components/read-aloud';
+import { CAN_TELL_SHOTS, shotContent, watchShots } from '../lib/shot-told';
 import { mayNudge, nudgeCame, nudgeContent, nudgeFresh } from '../lib/nudge';
 import { checkMove, moveChat } from '../lock/move-chat';
 import { ownSpaceKey, SamePasswordError } from '../lock/config';
@@ -224,10 +242,10 @@ import { setOpenHiddenPlace, useOpenHiddenPlace } from '../lib/hidden-contacts';
 import { giveLinkedName } from '../lib/linked-name';
 import { linkCard, onSealedChange, type Place as SealedPlace } from '../lib/sealed-contacts';
 import { linkedCardNumber, type Among, type Card as ContactCard } from '../lib/contact-book';
-import { History, isTag, newTag, WAITING, withMark, type LoraLater, type Mark, type Message as Kept, type Parts, type Route } from '../lock/history';
+import { appointedIn, History, isTag, newTag, WAITING, withMark, type LoraLater, type Mark, type Message as Kept, type Parts, type Route } from '../lock/history';
 import { currentSpace } from '../lock/keys';
 import { changedRelaySettings, loadCurrentSpaceData, loadHiddenData, loadSpaceData, NO_LENDING, relaySettingsOf, updateCurrentSpaceData, updateHiddenData, updateSpaceData, watchHiddenData, watchSpaceData, type Queue, type RelaySettings, type SpaceData } from '../lock/space-data';
-import { isGroupPacket, memberName, noteText, type GroupInfo } from '../lib/groups';
+import { appointedInGroup, isGroupPacket, memberName, noteText, type GroupInfo } from '../lib/groups';
 import { groupCallSignal, onGroupCallChange } from '../lib/group-calls';
 import { spaceGroups, takeGroupPacket, takeGroupSignal } from '../lib/space-groups';
 import {
@@ -753,10 +771,39 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   const [shownGroup, setShownGroup] = useState<string | null>(null);
   const [makingGroup, setMakingGroup] = useState(false);
   const [placeGroupList, setPlaceGroupList] = useState<InboxGroup[]>([]);
+  // What changed of the events of other calendars sent from these hidden chats, asked of the owner
+  // over them as they open, and by their Agenda (components/calendar-asks.tsx): nothing goes before Yes.
+  const [asks, setAsks] = useState<Asks>(NO_ASKS);
+  const asksAt = useRef(0);
+  const hiddenEvents = useRef<Pick<NonNullable<AgendaChats['hidden']>, 'send' | 'cancel'>>({ send: () => Promise.reject(new Error(notOpen())), cancel: () => Promise.reject(new Error(notOpen())) });
+  // These hidden chats' own, for an appointment proposed from their Agenda: it opens there, never outside.
+  const agendaFrom = useRef({ contacts: [] as ContactInfo[], groups: [] as InboxGroup[] });
+  const agendaChats = useMemo<AgendaChats>(
+    () => ({
+      list: async () => [
+        ...agendaFrom.current.contacts.filter((c) => !c.request).map((c) => ({ to: `${CONTACT_PREFIX}${c.identity}`, name: label(`${CONTACT_PREFIX}${c.identity}`, agendaFrom.current.contacts) })).sort((a, b) => a.name.localeCompare(b.name)),
+        ...agendaFrom.current.groups.filter((g) => g.status === 'in').map((g) => ({ to: `group:${g.id}`, name: g.name })),
+      ],
+      propose(to, draft) {
+        handAppointment(to, draft);
+        setMyselfShown(false);
+        if (to.startsWith('group:')) setShownGroup(to.slice('group:'.length));
+        else setSelected(to);
+      },
+      hidden: { send: (...what) => hiddenEvents.current.send(...what), cancel: (chat, i) => hiddenEvents.current.cancel(chat, i), asked: setAsks },
+    }),
+    [],
+  );
   useEffect(() => {
     if (!notesAt) return;
     let live = true;
-    const load = () => myNotes(notesAt).then((list) => live && setPlaceNotes(list), () => undefined);
+    const load = () =>
+      myNotes(notesAt).then((list) => {
+        if (!live) return;
+        setPlaceNotes(list);
+        // An appointment agreed meanwhile rings too, where the place's reminders do.
+        if (notesAt.arm) armReminders(list);
+      }, () => undefined);
     void load();
     const off = onNotesChanged(() => void load());
     return () => {
@@ -779,6 +826,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   const [directOn, setDirectOn] = useState(!SAMSUNG);
   const [awareOn, setAwareOn] = useState(!SAMSUNG);
   const [contacts, setContacts] = useState<ContactInfo[]>([]);
+  agendaFrom.current = { contacts, groups: placeGroupList };
   // Android asks whether Erevos may show notices once there is someone to hear from, so a first
   // message that comes in the background shows (FABLE! ο2; lib/background.ts wantNotices).
   const anyContact = contacts.length > 0;
@@ -1137,6 +1185,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   // In hidden chats: what a contact's phone could not take yet, though it went to their linked
   // devices, tried again for it while they stay open (lib/waiting.ts Owed).
   const owed = useRef(new Owed());
+  const photosSheet = usePhotosSheet();
+  const paperScan = usePaperScan();
   const recorder = useVoiceRecorder();
   // Walkie-talkie (Talkie): smaller recordings that play as they come where the chat is open.
   const talkRecorder = useVoiceRecorder(true);
@@ -1157,17 +1207,17 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   // Let go of on purpose (slid away), so nothing is said of it.
   const letGo = useRef(false);
   // A voice message stopped to listen to first (#145 Θ4), for the chat it was recorded in: in
-  // memory only, gone with the chat, and replaced by the next recording.
+  // memory only, waiting there if the chat is left (lib/voice-kept.ts), and replaced by the next recording.
   const [heard, setHeard] = useState<{ audio: Uint8Array; ms: number; peer: string } | null>(null);
   const [heardPlaying, setHeardPlaying] = useState(false);
-  // The voice message playing, and how to stop it.
-  const [playingId, setPlayingId] = useState<number | null>(null);
-  // How far the voice message playing has played, milliseconds.
+  // The voice message playing, in this chat or another (lib/voice-now.ts).
+  const sounding = useVoiceNow();
+  const voiceChat = (peer: string) => (hiddenKey ? `hidden:${pocket}:${peer}` : peer);
+  const voiceOf = (message: Message) => (sounding && sounding.tag === message.tag && sounding.chat === voiceChat(message.peer) ? sounding : null);
+  // How far the other sound playing (one imported, one to hear once) has played, milliseconds, and
+  // how to stop it, or the recording listened to.
   const [played, setPlayed] = useState(0);
   const stopPlaying = useRef<(() => void) | null>(null);
-  // The voice message playing, to move it or change its speed (#145 Ν), and how fast they play.
-  const voiceNow = useRef<VoicePlay | null>(null);
-  const [voiceRate, setVoiceRate] = useState(1);
   // Voice messages written out here (components/speech-sheet.tsx), by id, shown under each while the
   // chat is open: in memory only, never kept.
   const [wordsOf, setWordsOf] = useState<ReadonlyMap<number, string>>(new Map());
@@ -1297,6 +1347,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   // Where the phone was found, to send once it is looked at.
   const [placing, setPlacing] = useState(false);
   const [polling, setPolling] = useState(false);
+  // An appointment being proposed in the chat shown: a new one, or one handed over from the Agenda or its own card.
+  const [proposing, setProposing] = useState<{ draft: Draft | null } | null>(null);
   const [sketching, setSketching] = useState(false);
   // A contact's card being chosen to send (components/card-share.tsx).
   const [sharingCard, setSharingCard] = useState(false);
@@ -3226,6 +3278,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     if (received.shotsChanged) {
       setNote(received.noShots ? t('{name} blocked screenshots of this chat, on both phones.', { name }) : t('{name} allowed screenshots of this chat again.', { name }));
     }
+    if (received.tellShotsChanged) setNote(received.tellShots ? t('{name} turned on telling of screenshots in this chat, on both phones.', { name }) : t('{name} turned off telling of screenshots in this chat.', { name }));
     // Once gone, the notice no longer counts it (lib/background.ts).
     const gone = (tag: string | null) => () => void messageGone(screenOfChat(received.identity), tag, !hiddenKey).catch(() => undefined);
     if (received.erase && 'all' in received.erase) {
@@ -3598,9 +3651,11 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   // Goes to one of the chat's messages, by its tag, to one of the SMS among them, by its id, or to
   // one of what was imported (components/message-list.tsx draws it there if it is not), and lights it
   // a moment.
+  // One of photos sent together is in the row of the first.
+  const albumHomeNow = useRef(new Map<string, string>());
   function goTo(peer: string, tag: string) {
     const id = tag.startsWith(IMPORTED_TAG) || isSmsLine(tag) ? undefined : visible.find((m) => m.peer === peer && m.tag === tag)?.id;
-    const key = rowKeyOf(tag, id);
+    const key = albumHomeNow.current.get(tag) ?? rowKeyOf(tag, id);
     if (key === null || !thread.current?.toKey(key)) {
       setNote(t('That message is not on this phone.'));
       return;
@@ -3610,6 +3665,12 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
 
   async function copy(text: string) {
     setNote((await copyText(text)) ? t('Copied. Any app that reads the clipboard can read it now.') : t('Not copied.'));
+  }
+
+  // A message read aloud (lib/read-aloud.ts); pressed again, it stops.
+  const readable = (message: Message) => canReadAloud() && !!message.text && !message.sticker && !message.place && !message.poll && !message.air && !message.shot && !isCallLine(message.text);
+  function hear(message: Message) {
+    readAloud(`${message.peer}|${message.tag || message.id}`, spokenOf(shownLine(message.text), t('link')), (why) => setNote(readTrouble(why)));
   }
 
   // What can be done with a message, in its menu (held down).
@@ -3625,6 +3686,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       const said = shownLine(message.text);
       actions.push({ title: t('Translate'), onPress: () => setTranslating(said) });
     }
+    if (readable(message)) actions.push({ title: t('Read aloud'), onPress: () => hear(message) });
     // A call's recording is longer than what is written out at a time.
     if (message.voice && canWriteOut() && !isTaped(message)) {
       const voice = message.voice;
@@ -3652,7 +3714,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
             .catch(() => setIcsEvents([])),
       });
     }
-    if (message.mine && pollOpen(message) && theyHave(message)) actions.push({ title: t('End poll'), onPress: () => void endPoll(message) });
+    if (message.mine && pollOpen(message) && theyHave(message)) actions.push({ title: message.poll?.w ? t('Cancel the appointment') : t('End poll'), onPress: () => void endPoll(message) });
     if (message.file?.sticker && !message.file.from) actions.push({ title: t('Add to my stickers'), onPress: () => void addToStickers(message.file!) });
     // A photo or file that is here goes into this chat's own Collection too: the space's, or these hidden chats'.
     if (message.file && !message.file.sticker && !message.file.history && !message.file.once && !message.file.from && CAN_COLLECT && modules.has('collection')) actions.push({ title: t('Save to the Collection'), onPress: () => void saveToCollection(message.file!) });
@@ -3744,7 +3806,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   }
 
   // A message send() shows as Sending…, with what it needs to go: `at`, when Send was pressed.
-  type Going = { to: string; text: string; lasts: number; quiet: boolean; content?: Content & { text: string }; answer: Parts; answered: Message | null; shown: () => void; at: number };
+  type Going = { to: string; text: string; lasts: number; quiet: boolean; content?: Content & { text: string; under?: string }; answer: Parts; answered: Message | null; shown: () => void; at: number };
   // A voice message recorded while the chats were still opening, as sendVoice was given it.
   type Recorded = { audio: Uint8Array; ms: number; talk: boolean; to: string; forwarded: boolean; lasts: number; answer: Parts; at: number };
 
@@ -3886,7 +3948,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     if (air) sending = sending.then(() => send(undefined, false, air, initial));
     for (let shared = takeShared(initial); shared; shared = takeShared(initial)) {
       const one = shared;
-      sending = sending.then(() => sendAttachment(isSharedPhoto(one) ? 'photo' : 'file', () => readShared(one), initial));
+      sending = sending.then(() => sendAttachment(isSharedPhoto(one) ? 'photo' : 'file', () => readShared(one), initial, false, one.al ? { al: one.al } : undefined));
     }
   }, [e2e]);
 
@@ -3902,7 +3964,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     if (air) sending = sending.then(() => send(undefined, false, air, peer));
     for (let shared = takeShared(peer); shared; shared = takeShared(peer)) {
       const one = shared;
-      sending = sending.then(() => sendAttachment(isSharedPhoto(one) ? 'photo' : 'file', () => readShared(one), peer));
+      sending = sending.then(() => sendAttachment(isSharedPhoto(one) ? 'photo' : 'file', () => readShared(one), peer, false, one.al ? { al: one.al } : undefined));
     }
   }, [e2e, selected, arrival]);
 
@@ -3929,6 +3991,93 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     void send(undefined, false, { text: pollWords(poll), poll });
   }
 
+  // Proposes an appointment, which travels as a poll (lib/appointment.ts); one of another calendar's
+  // events is followed for its changes from then on: from hidden chats, to ask before one goes.
+  function sendAppointment({ poll, follow }: Proposed) {
+    const from = proposing?.draft;
+    const to = selected;
+    setProposing(null);
+    if (!to) return;
+    void (async () => {
+      await send(undefined, false, { text: pollWords(poll), poll }, to);
+      if (!follow || !from) return;
+      // Only one that went, or waits to: the owner may have said no to a question before it.
+      const kept = () => !!history.current?.messages().some((m) => m.peer === to && m.mine && m.poll?.w?.i === follow.i);
+      for (let n = 0; n < 20 && !kept(); n++) await new Promise((done) => setTimeout(done, 250));
+      if (kept()) await followSent(notesAt?.place ?? { holder: 'space', ...currentSpace() }, from, to, follow);
+    })().catch((error) => setNote(notSent(error)));
+  }
+
+  // A hidden chat's own way for a change of an event, and for ending one, once the owner said yes. Each
+  // throws when the chat did not keep it, so it is asked again.
+  hiddenEvents.current = {
+    async send(chat, words, { poll }) {
+      if (chat.startsWith('group:')) {
+        if (!placeGroups) throw new Error(notOpen());
+        await (await placeGroups.groups()).send(chat.slice('group:'.length), words, placeGroups.transport, { poll });
+        return;
+      }
+      if (!e2e || !history.current) throw new Error(notOpen());
+      const since = Date.now();
+      await send(0, false, { text: words, poll }, chat);
+      const kept = () => !!history.current?.messages().some((m) => m.peer === chat && m.mine && m.at >= since && m.poll?.w?.i === poll.w?.i && m.poll?.w?.at === poll.w?.at);
+      for (let n = 0; n < 20 && !kept(); n++) await new Promise((done) => setTimeout(done, 250));
+      if (!kept()) throw new Error(t('It stays here until you try again.'));
+    },
+    async cancel(chat, i) {
+      if (chat.startsWith('group:')) {
+        if (!placeGroups) throw new Error(notOpen());
+        const id = chat.slice('group:'.length);
+        const groups = await placeGroups.groups();
+        const first = appointedInGroup(await groups.messages(id)).filter((m) => m.w.i === i).sort((a, b) => a.at - b.at)[0];
+        if (!first || first.from !== '' || first.closed) return false;
+        await groups.mark(id, { t: 'close', tag: first.tag }, placeGroups.transport);
+        return true;
+      }
+      if (!e2e || !history.current) throw new Error(notOpen());
+      const first = history.current.messages().filter((m) => m.peer === chat && m.poll?.w?.i === i).sort((a, b) => a.at - b.at)[0];
+      if (!first?.mine || first.closed) return false;
+      await closePoll(first);
+      return true;
+    },
+  };
+  useEffect(() => {
+    if (!notesAt || callOnly || !shown || !loaded || !e2e || !appActive || myselfShown || Date.now() - asksAt.current < 10 * 60_000) return;
+    asksAt.current = Date.now();
+    let live = true;
+    let looking = true;
+    changesToAsk(notesAt.place)
+      .then((found) => {
+        if (live) setAsks(found);
+      }, () => undefined)
+      .finally(() => {
+        looking = false;
+      });
+    return () => {
+      live = false;
+      // Cut short: looked for again at once, or as they show next.
+      if (looking) asksAt.current = 0;
+    };
+  }, [notesAt, callOnly, shown, loaded, e2e, appActive, myselfShown]);
+
+  // How the shown chat's appointments stand, for their cards (components/appointment-card.tsx).
+  const appointments = useMemo(
+    () => ({ standing: standing(appointedIn(messages.filter((m) => m.peer === selected && m.poll?.w) as Kept[])), propose: (draft: Draft) => setProposing({ draft }) }),
+    [messages, selected],
+  );
+
+  // One handed over from the Agenda shows here before it goes.
+  useEffect(() => {
+    if (!e2e || !selected?.startsWith(CONTACT_PREFIX)) return;
+    const peer = selected;
+    const take = () => {
+      const draft = takeAppointment(peer);
+      if (draft) setProposing({ draft });
+    };
+    take();
+    return onHanded(take);
+  }, [e2e, selected]);
+
   // Chooses an option of a poll, or takes the choice back, on both phones, as a reaction goes.
   async function vote(message: Message, option: number) {
     if (!pollOpen(message)) return;
@@ -3948,12 +4097,11 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   // Ends a poll of ours, on both phones: it takes no more votes. An Erevos from before shows it still open.
   async function endPoll(message: Message) {
     if (!message.mine || !pollOpen(message)) return;
-    try {
-      await sendToContact(relayTarget(), message.peer.slice(CONTACT_PREFIX.length), '', { more: { close: { tag: message.tag } } });
-    } catch (error) {
-      setNote(notSent(error));
-      return;
-    }
+    await closePoll(message).catch((error) => setNote(notSent(error)));
+  }
+
+  async function closePoll(message: Pick<Message, 'peer' | 'tag'>) {
+    await sendToContact(relayTarget(), message.peer.slice(CONTACT_PREFIX.length), '', { more: { close: { tag: message.tag } } });
     const at = Date.now();
     setMessages((list) => list.map((m) => (m.peer === message.peer && m.tag === message.tag ? { ...m, closed: at } : m)));
     history.current?.close(message.peer, message.tag, true, at).catch(() => {
@@ -4057,6 +4205,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
         ? {
             at: placeGroups,
             stickers: () => stickerPlace,
+            notes: () => ({ holder: hiddenHolder(pocket), space: currentSpace().space, key: hiddenKey }),
             previews: async () => (await loadHiddenData(currentSpace().space, pocket, hiddenKey)).previews,
             previewsTor: async () => (await loadHiddenData(currentSpace().space, pocket, hiddenKey)).previewsTor === true,
             openGroup: setShownGroup,
@@ -4368,6 +4517,12 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
 
   // What the radio said of a message of ours that went over LoRa lately (lib/lora-sent.ts).
   function loraLine(tag: string): string | undefined {
+    const says = loraSays(tag);
+    const why = says ? loraWhy(tag, lora.state()) : '';
+    return why ? `${says} ${why}` : says;
+  }
+
+  function loraSays(tag: string): string | undefined {
     const state = loraSentState(tag);
     if (state === 'waiting') return t('It waits on your radio, which sends only so much each hour.');
     if (state === 'sent') return t('Your radio sent it; no other radio has said yet that it heard it.');
@@ -4440,7 +4595,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   // asks), or words forwarded, and what is typed stays; with `to`, to that chat, not the one shown.
   // When only LoRa or SMS can take it, and it is too much for them with its link's preview, the
   // words go without the preview rather than wait.
-  async function send(lasts = vanishing ? vanishFor : 0, quiet = false, content?: Content & { text: string }, to = selected) {
+  async function send(lasts = vanishing ? vanishFor : 0, quiet = false, content?: Content & { text: string; under?: string }, to = selected) {
     if (!content && editing && editing.peer === to) {
       await sendEdit(editing);
       return;
@@ -4469,7 +4624,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       return;
     }
     // A copy answers nothing.
-    const answer = content?.forwarded ? {} : answering(to);
+    const answer = content?.forwarded ? {} : content?.under ? { re: content.under } : answering(to);
     // Shown at once, with the field emptied, so a second press has nothing to send again. Not sent,
     // the words go back in the field.
     const shown = showSending(to, text, answer);
@@ -4529,7 +4684,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       }
       if (!canWait(error)) {
         if (before) await history.current?.remove(to, sealedAs).catch(() => undefined);
-        if (!content && !draft.text().trim()) {
+        // The words photos went with, too, are typed ones.
+        if ((!content || content.under) && !draft.text().trim()) {
           draft.set(text);
           if (answered) setReplying(answered);
           // Said over the bar, with Try again, in place of a note that goes by itself.
@@ -4604,7 +4760,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   // (lib/waiting.ts, holdLater), so it goes though this phone is off by then. While no relay can
   // take it, it waits here, and goes to the relay with the first look that reaches one (in hidden
   // chats, theirs). Says whether it is kept.
-  async function schedule(peer: string, at: number, what: { text?: string; voice?: VoiceRef; file?: FileRef; lasts?: number; quiet?: boolean; content?: Content }, safety = 0): Promise<boolean> {
+  async function schedule(peer: string, at: number, what: { text?: string; voice?: VoiceRef; file?: FileRef; lasts?: number; quiet?: boolean; content?: Content; answers?: Parts; under?: string }, safety = 0): Promise<string | false> {
     if (!e2e) {
       setNote(notOpen());
       return false;
@@ -4614,7 +4770,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     const tag = newTag();
     const lasts = once || timerOf(peer);
     const when = laterLabel(at);
-    const parts = { ...answering(peer), ...(content ? contentOf(content) : {}), ...(quiet ? { quiet } : {}) };
+    const parts = { ...(what.under ? { re: what.under } : (what.answers ?? answering(peer))), ...(content ? contentOf(content) : {}), ...(quiet ? { quiet } : {}) };
     const heldNote = safety
       ? t('Safety message kept. It goes on {when}, unless you open Erevos before then: each time you do, it moves on to {time} from then. Delete it here to stop it.', { when, time: timerLabel(safety * 3600) })
       : t('Scheduled for {when}. The server sends it then, even if this phone is off. Until then you can delete it here.', { when });
@@ -4628,7 +4784,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
           ? t('Safety message kept here. It is not safe yet: it goes to the server once one can be reached. Until then it cannot go without this phone.')
           : t('Scheduled for {when}. It goes to the server once one can be reached, and from there at that time, even if this phone is off then. Until then you can delete it here.', { when }),
     );
-    return true;
+    return tag;
   }
 
   // Keeps the words typed as a safety message (lib/safety.ts): they go `hours` from now, unless
@@ -5125,16 +5281,29 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       setTalking(true);
       // At the limit the walkie-talkie's goes as it always did; any other waits to be listened to or
       // sent, never sent unasked (FABLE! θ2).
-      longest.current = setTimeout(() => {
-        if (!talk) setNote(t('A voice message is a minute at most. It waits above the bar: listen to it, or send it.'));
-        void stopTalking(false, !talk);
-      }, MAX_VOICE_MS);
+      countLongest(talk, MAX_VOICE_MS);
       return true;
     });
     recording.current = started.catch((error) => {
       setNote(t('Cannot record. {error}', { error: errorText(error) }));
       return false;
     });
+  }
+
+  function countLongest(talk: boolean, ms: number) {
+    longest.current = setTimeout(() => {
+      if (!talk) setNote(t('A voice message is a minute at most. It waits above the bar: listen to it, or send it.'));
+      void stopTalking(false, !talk);
+    }, ms);
+  }
+
+  // Stops recording for a moment, or goes on: the pause does not count in the minute.
+  function pauseTalking(on: boolean): boolean {
+    if (!recorder.pause(on)) return false;
+    if (longest.current) clearTimeout(longest.current);
+    longest.current = null;
+    if (!on) countLongest(false, Math.max(0, MAX_VOICE_MS - recorder.length()));
+    return true;
   }
 
   // Stops recording and sends it, or, `cancel`led (slid away), lets it go, or, to `keep`, holds it
@@ -5178,7 +5347,6 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   function playHeard() {
     if (!heard) return;
     stopPlaying.current?.();
-    voiceNow.current = null;
     if (heardPlaying) return;
     const now = playVoice(heard.audio, () => {
       if (stopPlaying.current === now) stopPlaying.current = null;
@@ -5188,18 +5356,31 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     setHeardPlaying(true);
   }
 
-  // A recording whose chat closed or changed: stopped and let go, never sent (FABLE! θ1).
-  function abandonTalking() {
+  // A recording whose chat closed or changed: stopped, and never sent (FABLE! θ1). It waits in its
+  // chat to listen to or send (lib/voice-kept.ts); a hidden chat's, or the walkie-talkie's, is let
+  // go. Whether it is kept.
+  function abandonTalking(): boolean {
     holding.current = false;
     letGo.current = true;
     if (longest.current) clearTimeout(longest.current);
     longest.current = null;
     const started = recording.current;
+    const peer = talkingTo.current;
     recording.current = null;
     talkingTo.current = null;
     setTalking(false);
     const talk = recordingTalk.current;
-    if (started) void started.then((ok) => (ok ? (talk ? talkRecorder : recorder).stop() : undefined)).catch(() => undefined);
+    const keeps = !talk && !hiddenKey && !!peer && !!started;
+    const change = keeps && e2e && peer.startsWith(CONTACT_PREFIX) ? e2e.voiceOf(peer.slice(CONTACT_PREFIX.length)) : undefined;
+    const since = heardTurn();
+    if (started)
+      void started
+        .then((ok) => (ok ? (talk ? talkRecorder.stop() : recorder.stop(change)) : null))
+        .then((recorded) => {
+          if (keeps && recorded && recorded.ms >= MIN_VOICE_MS) keepHeard(peer, { audio: recorded.audio, ms: recorded.ms }, since);
+        })
+        .catch(() => undefined);
+    return keeps;
   }
 
   // Lets the kept voice message go, unsent.
@@ -5331,33 +5512,25 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     }
   }
 
-  // Plays a voice message, or stops it if it is the one playing.
+  // Plays a voice message, or stops it if it is the one playing. The ones right after it from the
+  // same side follow by themselves, and go on once the chat is left (lib/voice-now.ts), but for a
+  // hidden chat's.
   async function play(message: Message, from = 0) {
     stopPlaying.current?.();
-    voiceNow.current = null;
-    if ((playingId === message.id && !from) || !message.voice) return;
+    const was = voiceOf(message);
+    stopVoice();
+    if ((was && !from) || !message.voice) return;
+    const chat = messages.filter((m) => m.peer === message.peer);
+    const run = voiceRun(
+      chat,
+      chat.findIndex((m) => m.id === message.id),
+      (m) => !!m.voice && !scheduled(m),
+      (a, b) => a.mine === b.mine,
+    );
+    const list = (run.length > 0 ? run : [message]).map((m) => ({ tag: m.tag, ms: m.voice!.ms, load: () => loadClip(m.voice!) }));
     try {
-      const audio = await loadClip(message.voice);
-      if (!audio) {
-        setNote(t("This voice message's sound is gone."));
-        return;
-      }
-      setPlayingId(message.id);
-      setPlayed(Math.floor(from / 1000) * 1000);
-      const now = playVoice(
-        audio,
-        () => {
-          stopPlaying.current = null;
-          if (voiceNow.current === now) voiceNow.current = null;
-          setPlayingId((current) => (current === message.id ? null : current));
-        },
-        // In whole seconds, as it shows: the chat draws again once a second, not four times.
-        (ms) => setPlayed(Math.floor(ms / 1000) * 1000),
-        undefined,
-        { from, rate: voiceRate },
-      );
-      stopPlaying.current = now;
-      voiceNow.current = now;
+      const here = await playRun({ chat: voiceChat(message.peer), name: selectedName, hidden: !!hiddenKey }, list, from);
+      if (!here) setNote(t("This voice message's sound is gone."));
     } catch (error) {
       setNote(t('Cannot play it. {error}', { error: errorText(error) }));
     }
@@ -5628,11 +5801,59 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
 
   type Picked = { name: string; mime: string; source: Source; w?: number; h?: number; sticker?: true; hidden?: true; once?: true; tb?: string; close?: () => void };
 
+  // Photos sent together (lib/albums.ts), one after the other: what is asked and set once for all of
+  // them (when they go, how long they last, what they answer, whether they wait), and, once one of
+  // them is on its way, by which tag the first is (`tag`). `stopped`: the rest do not go.
+  type Together = { al?: string; later?: number | null; lasts?: number; parts?: Parts; waits?: true; tag?: string; stopped?: true };
+
+  async function sendPhotos(photos: ChosenPhoto[], words: string, how: { hidden?: true; once?: true } = {}, to = selectedContact) {
+    const plain = !how.hidden && !how.once;
+    const together: Together = plain && (photos.length > 1 || words) ? { al: toHex(randomBytes(8)) } : {};
+    let left = photos.length;
+    try {
+      for (const photo of photos) {
+        left--;
+        if (together.stopped) break;
+        await sendAttachment(
+          'photo',
+          async () => {
+            const made = await readyChosen(photo, quality);
+            return { name: made.name, mime: made.mime, source: bytesSource(made.bytes), w: made.w, h: made.h, ...how, ...(plain && made.tb ? { tb: made.tb } : {}) };
+          },
+          to,
+          false,
+          together,
+        );
+        photo.drop();
+      }
+    } finally {
+      for (const photo of photos) photo.drop();
+    }
+    if (together.stopped && left > 0) setNote(plural(left + 1, 'One photo was not sent.', '{n} photos were not sent.'));
+    if (!words) return;
+    // The words answer the first photo, which shows them under it. With none of them on its way,
+    // they are back in the field, not sent alone.
+    if (!together.tag || !to) {
+      if (!draft.text().trim()) draft.set(words);
+      return;
+    }
+    const later = together.later ?? null;
+    if (later !== null) await schedule(to, later, { text: words, lasts: together.lasts, under: together.tag });
+    else await send(together.lasts ?? 0, false, { text: words, under: together.tag }, to);
+  }
+
   // Sends a photo or file to the contact picked, or to `to` when it is `forwarded` there: its chunks
   // to our relay, then, end-to-end encrypted, where they are and their key. Kept here as it went.
   // If any of it cannot go, nothing is kept. A sticker made from a photo goes as a photo, marked.
-  async function sendAttachment(kind: FileKind, get: (most: number) => Promise<Picked | null>, to = selectedContact, forwarded = false) {
+  async function sendAttachment(kind: FileKind, get: (most: number) => Promise<Picked | null>, to = selectedContact, forwarded = false, together?: Together) {
     const peer = to;
+    // Until this one is on its way, those after it do not go.
+    const went = (tag: string) => {
+      if (!together) return;
+      together.tag ??= tag;
+      delete together.stopped;
+    };
+    if (together) together.stopped = true;
     const target = relayTarget();
     const own = ownRelay();
     // With no relay between the two, a photo goes in pieces through Nostr and any other file to a
@@ -5673,15 +5894,19 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       ...(picked.sticker ? { sticker: true as const } : picked.hidden ? { hidden: true as const, ...(picked.once ? { once: true as const } : {}) } : picked.once ? { once: true as const } : {}),
       // A photo's small preview, which their chat shows blurred until the photo is there.
       ...(picked.tb ? { tb: picked.tb } : {}),
+      ...(together?.al ? { al: together.al } : {}),
     };
     // Picked to go later (laterNow): kept here, and handed to the relay for then.
-    const later = forwarded ? null : takeLaterFor();
-    if (!forwarded && laterNow() !== null && later === null) {
+    const again = together?.later !== undefined;
+    const later = forwarded ? null : again ? together!.later! : takeLaterFor();
+    if (!forwarded && !again && laterNow() !== null && later === null) {
       picked.close?.();
       return;
     }
     // The stopwatch's time goes with it, now or later, and the stopwatch is off again.
-    const lasts = forwarded ? 0 : takeVanish();
+    const lasts = forwarded ? 0 : (together?.lasts ?? takeVanish());
+    const answers: Parts = forwarded ? { forwarded } : (together?.parts ?? answering(peer));
+    if (together) Object.assign(together, { later, lasts, parts: {} });
     if (later !== null) {
       try {
         if (picked.source.size > most) throw new TooLargeError();
@@ -5691,7 +5916,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
             setNote(what === 'photo' ? t('Encrypting the photo, {percent}%', { percent }) : t('Encrypting the file, {percent}%', { percent }));
           }
         });
-        await schedule(peer, later, { file: ref, lasts });
+        const kept = await schedule(peer, later, { file: ref, lasts, answers });
+        if (kept) went(kept);
       } catch (error) {
         setNote(error instanceof TooLargeError ? tooLargeToSend(most) : t('Not scheduled. {reason}', { reason: errorText(error) }));
       } finally {
@@ -5701,7 +5927,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     }
     let kept: FileRef | null = null;
     let offer: FileOffer | null = null;
-    const parts: Parts = forwarded ? { forwarded } : answering(peer);
+    const parts: Parts = answers;
     const identity = peer.slice(CONTACT_PREFIX.length);
     const sealedAs = newTag();
     // How far it came, for the line that says why it waits (lib/waiting-why.ts).
@@ -5767,6 +5993,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       const way = await handOver(e2e, target, identity, sealed, [sealed.packet], 'message', false, !!hiddenKey, false, wentStraight);
       addMessage(peer, '', true, sealed.tag, sealed.timer, undefined, sent.ref, 0, Date.now(), { ...parts, ...wayParts(way) });
       waitingGoes(peer, way);
+      went(sealed.tag);
       setReplying(null);
       kept = null;
       // Writing to a message request accepts it.
@@ -5794,6 +6021,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
           return { sealed, packets: [sealed.packet] };
         });
         setNote(owedNote(peer, error));
+        went(sealedAs);
         return;
       }
       if (kept) await deleteChunks(kept.id, kept.count).catch(() => undefined);
@@ -5810,10 +6038,11 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
         : nearby.hasSlow() && !hiddenKey
           ? t('Photos and files go through the server, which cannot be reached, and LoRa takes only text.')
           : t('Photos and files go through the server, which cannot be reached.');
-      if (!(await askToWait(what, reason))) {
+      if (!together?.waits && !(await askToWait(what, reason))) {
         setNote(t('Not sent.'));
         return;
       }
+      if (together) together.waits = true;
       try {
         const ref = await keepFile(picked.source, meta, (done, count) => {
           if (count > 1) {
@@ -5824,6 +6053,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
         const waitsAs = newTag();
         tryFailed(waitsAs, error, step, failedAt);
         addMessage(peer, '', true, waitsAs, lasts || timerOf(peer), undefined, ref, WAITING, Date.now(), parts);
+        went(waitsAs);
         setReplying(null);
         const waits = toNostr
           ? what === 'photo' ? t('The photo waits, and goes by itself once Nostr can take it.') : t('The file waits, and goes by itself once Nostr can take it.')
@@ -5845,19 +6075,37 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   }
 
   // A photo from the gallery or the camera; `hidden`, blurred till tapped; `once`, to see once (lib/see-once.ts).
+  // Looked at first, several together, with words (components/photos-sheet.tsx).
   function sendPhoto(from: 'photos' | 'camera', hidden = false, once = false) {
+    const to = selectedContact;
     afterSheet(() =>
-      void sendAttachment('photo', async () => {
-        const photo = await pickPhoto(from, quality);
-        return photo && { name: photo.name, mime: photo.mime, source: bytesSource(photo.bytes), w: photo.w, h: photo.h, ...(hidden || once ? { hidden: true as const } : {}), ...(once ? { once: true as const } : photo.tb && !hidden ? { tb: photo.tb } : {}) };
-      }),
+      void photosSheet
+        .ask(from, selectedName, once ? { words: false, most: 1 } : hidden ? { words: false } : {})
+        .then((chosen) => chosen && sendPhotosNow.current(chosen.photos, chosen.words, { ...(hidden || once ? { hidden: true as const } : {}), ...(once ? { once: true as const } : {}) }, to))
+        .catch((error) => setNote(error instanceof NoCameraError ? error.message : t('Cannot open it. {error}', { error: errorText(error) }))),
     );
   }
+  // As the chat is once the sheet closes, not as it was when it opened.
+  const sendPhotosNow = useRef(sendPhotos);
+  sendPhotosNow.current = sendPhotos;
+
+  // Papers photographed, as one PDF (components/paper-scan.tsx).
+  function sendScan() {
+    const to = selectedContact;
+    afterSheet(() =>
+      void paperScan
+        .ask(selectedName)
+        .then((made) => made && sendAttachmentNow.current('file', async () => ({ name: made.name, mime: 'application/pdf', source: bytesSource(made.bytes) }), to))
+        .catch((error) => setNote(error instanceof NoCameraError ? error.message : t('Cannot open it. {error}', { error: errorText(error) }))),
+    );
+  }
+  const sendAttachmentNow = useRef(sendAttachment);
+  sendAttachmentNow.current = sendAttachment;
 
   function sendPickedFile() {
     afterSheet(() =>
       void sendAttachment('file', async (most) => {
-        const picked = await pickSource(most, true);
+        const picked = await pickSource(most, true, mayCut() ? askVideo : undefined);
         if (!picked) return null;
         if (!(await sendsWithPlace(picked))) return null;
         const name = cleanFileName(picked.name);
@@ -6225,6 +6473,14 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     }
   }
 
+  // What the Agenda here holds of a chat that moved goes along with it: nothing of it stays.
+  // False when it could not, tried twice: its owner is told, as it would show in an Agenda it should not.
+  async function moveAgenda(peer: string, to: NotesAt['place'], there: History): Promise<boolean> {
+    const from = notesAt?.place ?? { holder: 'space' as const, ...currentSpace() };
+    const go = () => moveAppointed(from, to, peer, appointedIn(there.messages().filter((m) => m.peer === peer && m.poll?.w)));
+    return go().catch(go).then(() => true, () => false);
+  }
+
   // Moves a contact's chat into the space's hidden chats, which open with `pin` (or start with it,
   // new, when `fresh`): the contact, its messages and its look go there, sealed with their key, and
   // nothing of it stays here (lock/move-chat.ts). Their phone is told at once to write to the
@@ -6290,6 +6546,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       // Its imported chats go along, into the place's own.
       const hiddenArchive = await Archive.open(hiddenHolder(pocket), space, key);
       await moveChat(identity, { e2e, history: history.current, archive }, { e2e: hiddenChats, history: hiddenHistory, archive: hiddenArchive });
+      const along = await moveAgenda(peer, { holder: hiddenHolder(pocket), space, key }, hiddenHistory);
       await dropChat(chatListPlace, identity).catch(() => undefined);
       // #213: the groups they are in here suggest them as a contact no more, nor say they were one.
       await (placeGroups ? placeGroups.groups() : spaceGroups()).then((groups) => groups.quietEverywhere(identity)).catch(() => undefined);
@@ -6310,6 +6567,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       } catch {
         setNote(t('Moved to the hidden chats. Their phone learns where to write when you next write to them from there.'));
       }
+      if (!along) setNote(t('The chat moved, but its appointments stay in the Agenda here: delete them there.'));
       if (initial) leaveChat();
     } catch (error) {
       setMoveNote(
@@ -6356,6 +6614,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       const here = currentSpace();
       const spaceArchive = await Archive.open('space', here.space, here.key);
       await moveChat(identity, { e2e, history: history.current, archive }, { e2e: space.e2e, history: space.history, archive: spaceArchive });
+      const along = await moveAgenda(peer, { holder: 'space', ...here }, space.history);
       await dropChat(chatListPlace, identity).catch(() => undefined);
       setMessages((list) => list.filter((m) => m.peer !== peer));
       setContacts(e2e.contacts());
@@ -6371,6 +6630,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       } catch {
         setNote(t('Moved back to your chats. Their phone learns where to write when you next write to them from there.'));
       }
+      if (!along) setNote(t('The chat moved, but its appointments stay in the Agenda here: delete them there.'));
     } catch (error) {
       setMoveNote(t('Not moved. {error}', { error: errorText(error) }));
     } finally {
@@ -6441,6 +6701,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       const theirHistory = await History.open('space', other.space, other.key);
       const theirArchive = await Archive.open('space', other.space, other.key);
       await moveChat(identity, { e2e, history: history.current, archive }, { e2e: theirs, history: theirHistory, archive: theirArchive });
+      const along = await moveAgenda(peer, { holder: 'space', space: other.space, key: other.key }, theirHistory);
       await dropChat(chatListPlace, identity).catch(() => undefined);
       setMessages((list) => list.filter((m) => m.peer !== peer));
       setContacts(e2e.contacts());
@@ -6458,6 +6719,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       } catch {
         setNote(t('Moved to the other space. Their phone learns where to write when you next write to them from there.'));
       }
+      if (!along) setNote(t('The chat moved, but its appointments stay in the Agenda here: delete them there.'));
       if (initial) leaveChat();
     } catch (error) {
       setMoveNote(t('Not moved. {error}', { error: errorText(error) }));
@@ -6491,17 +6753,18 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   }
 
   // Blocks screenshots of a chat on both phones, or allows them again: told to them as the timer is.
-  async function changeShots(peer: string, on: boolean) {
+  // `tell`: not blocked, but told of in the chat (lib/shot-told.ts), or no longer.
+  async function changeShots(peer: string, on: boolean, tell?: boolean) {
     if (!e2e) return;
     const identity = peer.slice(CONTACT_PREFIX.length);
     try {
-      await e2e.setShots(identity, on);
+      await (tell === undefined ? e2e.setShots(identity, on) : e2e.setShotsTell(identity, tell));
       setContacts(e2e.contacts());
     } catch (error) {
       setNote(errorText(error));
       return;
     }
-    const set = on ? t('Screenshots of this chat are now blocked on both phones.') : t('Screenshots of this chat are allowed again.');
+    const set = tell !== undefined ? (tell ? t('A screenshot of this chat is told of in it from now on.') : t('Screenshots of this chat are no longer told of.')) : on ? t('Screenshots of this chat are now blocked on both phones.') : t('Screenshots of this chat are allowed again.');
     const target = relayTarget();
     try {
       if (!target) throw new Error(t('Type the server address in Server first.'));
@@ -6961,8 +7224,11 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       setMenuTurn((n) => n + 1);
       setMenuFor(message);
     },
+    react: (message, emoji) => history.current && theyHave(message) && void react(message, emoji),
+    hear: (message) => hear(message),
     goTo,
     vote: (message, option) => history.current && void vote(message, option),
+    endAppointment: (message) => history.current && void endPoll(message),
     paid: (message) => history.current && void markPaid(message),
     fasouli: toFasouli,
     // The list finds its messages by itself (components/message-list.tsx): no line says where it is.
@@ -6987,15 +7253,11 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     seek: (message, part) => {
       if (!message.voice) return;
       const at = Math.round(part * message.voice.ms);
-      if (playingId === message.id && voiceNow.current) {
-        voiceNow.current.seek(at);
-        setPlayed(Math.floor(at / 1000) * 1000);
-      } else void play(message, at);
+      if (voiceOf(message)) seekVoice(at);
+      else void play(message, at);
     },
     speed: () => {
-      const next = nextRate(voiceRate);
-      setVoiceRate(next);
-      voiceNow.current?.speed(next);
+      speedVoice();
     },
   };
   // The SMS with their number, among the messages by time (lib/sms-chat.ts): never in hidden chats.
@@ -7184,7 +7446,17 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     else if (message) goTo(message.peer, message.tag);
   };
   // The thread's rows for its list, the oldest first: what was imported, then the chat (lib/thread-rows.ts).
-  const rows = useMemo(() => threadRows(imported, lines), [imported, lines]);
+  // Photos sent together are one row of it, with the words they went with (lib/albums.ts).
+  const { rows, home: albumHome } = useMemo(
+    () =>
+      gatherAlbums(threadRows(imported, lines), (row) => {
+        if (row.kind !== 'line' || row.line.kind !== 'chat') return null;
+        const m = row.line.message;
+        return { message: m, view: { tag: m.tag, writer: m.mine ? 'me' : '', at: m.at, al: m.file?.al, re: m.re, words: !!m.text && !m.file && !m.voice && !m.sticker && !m.place && !m.poll && !m.pay && !m.card && !m.air } };
+      }),
+    [imported, lines],
+  );
+  albumHomeNow.current = albumHome;
   // The chat opened at a message (a starred one, or one found): gone to once the thread has settled.
   useEffect(() => {
     const wanted = goal.current;
@@ -7231,8 +7503,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     for (const i of nearRows(from, to, all.length, 15)) {
       const row = all[i];
       if (row.kind === 'line' && row.line.kind === 'chat') {
-        const file = row.line.message.file;
-        if (file?.kind === 'photo' && !file.from && !file.once) files.push(file);
+        for (const { file } of row.album ?? [row.line.message]) if (file?.kind === 'photo' && !file.from && !file.once) files.push(file);
       } else if (row.kind === 'imported') for (const file of row.message.files) if (file.kind === 'photo') files.push(file);
       if (files.length >= NEAR_PHOTOS) break;
     }
@@ -7350,18 +7621,31 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   const [placeArchive, setPlaceArchive] = useState(false);
   const [placeTarget, setPlaceTarget] = useState<InboxRow | null>(null);
   const selectedContact = selected?.startsWith(CONTACT_PREFIX) ? selected : null;
-  // A voice message kept to listen to goes with the chat it was recorded in, unsent.
-  // So does a recording still running for it, locked or not: stopped, and not sent anywhere.
+  // A voice message kept to listen to waits in the chat it was recorded in, unsent, until it opens
+  // again (a hidden chat's is let go), and so does a recording still running for it, locked or not:
+  // stopped, and not sent anywhere.
   useEffect(() => {
-    if (heard && heard.peer !== selectedContact) dropHeard();
-    if (recording.current && talkingTo.current !== selectedContact) {
-      abandonTalking();
-      setNote(t('Recording cancelled.'));
+    if (heard && heard.peer !== selectedContact) {
+      if (!hiddenKey) keepHeard(heard.peer, heard, heardTurn());
+      dropHeard();
     }
+    if (recording.current && talkingTo.current !== selectedContact) setNote(abandonTalking() ? t('Your recording waits in its chat: listen to it there, or send it.') : t('Recording cancelled.'));
+    const kept = selectedContact && !hiddenKey ? takeHeard(selectedContact) : null;
+    if (kept && selectedContact) setHeard({ ...kept, peer: selectedContact });
   }, [selectedContact]);
+  const heardWas = useRef(heard);
+  heardWas.current = heard;
   const abandonNow = useRef(abandonTalking);
   abandonNow.current = abandonTalking;
-  useEffect(() => () => abandonNow.current(), []);
+  useEffect(
+    () => () => {
+      abandonNow.current();
+      if (heardWas.current && !hiddenKey) keepHeard(heardWas.current.peer, heardWas.current, heardTurn());
+      // A hidden chat's voice messages go no further than its screen.
+      if (hiddenKey) stopVoice();
+    },
+    [],
+  );
   // A message request's first messages, looked at on this phone for what often comes with a scam
   // (lib/scam-shield.ts): only a word of care, nothing is blocked.
   const requestOf = selectedContact ? contacts.find((c) => c.request && `${CONTACT_PREFIX}${c.identity}` === selectedContact) : undefined;
@@ -7380,12 +7664,13 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     let sending = Promise.resolve();
     for (let shared = takeShared(peer); shared; shared = takeShared(peer)) {
       const one = shared;
-      sending = sending.then(() => sendAttachment(isSharedPhoto(one) ? 'photo' : 'file', () => readShared(one), peer));
+      sending = sending.then(() => sendAttachment(isSharedPhoto(one) ? 'photo' : 'file', () => readShared(one), peer, false, one.al ? { al: one.al } : undefined));
     }
   }, [focused, e2e, selectedContact]);
   const talkie = selectedContact ? talkies.has(selectedContact) : false;
   listening.current = shown && appActive && !gated ? selectedContact : null;
   const selectedTimer = contacts.find((c) => c.identity === selectedIdentity)?.timer ?? 0;
+  const selectedShotsTell = contacts.find((c) => c.identity === selectedIdentity)?.shotsTell ?? false;
   const selectedShots = contacts.find((c) => c.identity === selectedIdentity)?.shots ?? false;
   // Under the note that it was added, while its chat shows and it has no name: given one in its details (Rename), it goes.
   const connectShown = shown && !!connecting && selected === `${CONTACT_PREFIX}${connecting}` && canConnect && !contacts.find((c) => c.identity === connecting)?.name;
@@ -7593,6 +7878,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     },
     ...(CAN_TAKE_PHOTOS ? [{ key: 'once-camera', title: t('Camera, to see once'), icon: 'camera' as const, onPress: () => sendPhoto('camera', true, true) }] : []),
     { key: 'file', title: t('File'), icon: 'file', onPress: sendPickedFile },
+    ...(CAN_SCAN ? [{ key: 'scan', title: t('Scan a paper'), icon: 'file' as const, onPress: sendScan }] : []),
   );
   // From the Collection: the photos and files kept encrypted in this space, or in these hidden chats.
   if (CAN_COLLECT && modules.has('collection') && selectedContact) {
@@ -7605,6 +7891,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   );
   if (selectedContact) tiles.push({ key: 'nudge', title: t('Nudge'), icon: 'nudge', onPress: () => afterSheet(sendNudge) });
   if (CAN_PLACE) tiles.push({ key: 'place', title: t('Location'), icon: 'place', onPress: () => afterSheet(() => setPlacing(true)) });
+  if (selectedContact) tiles.push({ key: 'appointment', title: t('Appointment'), icon: 'appointment', onPress: () => afterSheet(() => setProposing({ draft: null })) });
   tiles.push({ key: 'poll', title: t('Poll'), icon: 'poll', onPress: () => afterSheet(() => setPolling(true)) });
   tiles.push({ key: 'card', title: t('Contact card'), icon: 'contact', onPress: () => afterSheet(() => setSharingCard(true)) });
   if (selectedContact) tiles.push({ key: 'reminder', title: t('Reminder'), icon: 'later', onPress: () => afterSheet(() => setRemindingThem(true)) });
@@ -7616,6 +7903,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     ? [
         ...(CAN_PLACE ? [{ key: 'place', word: t('location'), title: t('Location'), run: () => setPlacing(true) }] : []),
         { key: 'reminder', word: t('reminder'), title: t('Reminder'), run: () => setRemindingThem(true) },
+        { key: 'appointment', word: t('appointment'), title: t('Appointment'), run: () => setProposing({ draft: null }) },
         { key: 'poll', word: t('poll'), title: t('Poll'), run: () => setPolling(true) },
         ...(hiddenKey ? [] : [{ key: 'outing', word: t('outing'), title: t('New outing'), run: () => router.push('/outing?new=1') }]),
         { key: 'vanish', word: t('disappear'), title: t('Disappearing message'), run: () => setVanishing(true) },
@@ -7786,6 +8074,13 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     keepPrivate('shots', true);
     return () => keepPrivate('shots', false);
   }, [shotsBlocked]);
+  // What is read aloud stops as its chat is left, and with the hidden chats.
+  useEffect(() => stopReading, [selected, hiddenKey]);
+  // One that tells of screenshots says so, as the phone tells of one while it shows (lib/shot-told.ts).
+  const shotTaken = useRef(() => undefined as void);
+  shotTaken.current = () => void send(0, false, shotContent());
+  const shotsTold = shown && !!selectedContact && selectedShotsTell && !contacts.find((c) => c.identity === selectedIdentity)?.request;
+  useEffect(() => (shotsTold ? watchShots(() => shotTaken.current()) : undefined), [shotsTold, selectedContact]);
   const selectedAvatar = contacts.find((c) => c.identity === selectedIdentity)?.avatar ?? null;
   const said = contacts.find((c) => c.identity === selectedIdentity)?.said ?? '';
   // Muted for good or for now, from the details' round button as from the list (lib/chat-list.ts).
@@ -7830,7 +8125,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   if (myselfShown && notesAt) {
     return (
       <SwipeBack onBack={() => setMyselfShown(false)}>
-        <MyselfChat at={notesAt} onBack={() => setMyselfShown(false)} onLook={onLook} />
+        <MyselfChat at={notesAt} onBack={() => setMyselfShown(false)} onLook={onLook} chats={agendaChats} />
       </SwipeBack>
     );
   }
@@ -8178,6 +8473,15 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
               {t('Screenshots and screen recordings of this chat are blocked on both phones, on Android. Either of you can turn it on or off. Erevos on an iPhone, on a computer, in a browser or on Sailfish cannot block them, and nothing stops a photo of the screen taken with another camera.')}
               {selectedShots && !CAN_KEEP_PRIVATE ? ` ${t('Erevos here cannot block them.')}` : ''}
             </Text>
+            {selectedShots ? null : (
+              <>
+                <DetailRow title={t('Tell of screenshots')} checked={selectedShotsTell} onPress={() => void changeShots(selectedContact, false, !selectedShotsTell)} />
+                <Text variant="caption" tone="muted" style={styles.rowMore}>
+                  {t('A screenshot taken of this chat is said in it, to both of you. Only an Android 14 phone or later can tell, and only of one taken with the phone’s buttons: not of a recording, an older phone, a computer or another camera. So no word of one is no promise.')}
+                  {selectedShotsTell && !CAN_TELL_SHOTS ? ` ${t('This phone cannot tell of yours.')}` : ''}
+                </Text>
+              </>
+            )}
             {canNotifyChats ? (
               <>
                 <View style={styles.rule} />
@@ -8766,7 +9070,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
 
   // The thread's rows as its list draws them (components/message-list.tsx), each by its place among
   // the rows: what was imported, with its line above and «Continued in Erevos», then the chat.
-  const drawRow = (row: ThreadRow<Message, LinkedMessage>) => {
+  const drawRow = (row: ThreadRow<Message, LinkedMessage> & Gathered<Message>) => {
     if (row.kind === 'importedHead') {
       return (
         <Text variant="caption" tone="muted" style={styles.divider}>
@@ -8811,7 +9115,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     }
     const { line, index: i } = row;
     const before = i === 0 ? undefined : lines[i - 1];
-    const after = lines[i + 1];
+    // After photos sent together comes what is after the last of them.
+    const after = lines[i + (row.album?.length ?? 1) + (row.said ? 1 : 0)];
     const newDay = !before || dayOf(before.at) !== dayOf(line.at);
     // The last of a run from one side gets the bubble's tail, and room after it; an SMS and a
     // message of the chat are never one run.
@@ -8828,11 +9133,16 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
         name={selectedName}
         newDay={newDay}
         tail={tail}
-        lit={lit === message.id}
-        played={playingId === message.id ? played : null}
-        rate={playingId === message.id ? voiceRate : 1}
+        lit={lit === message.id || !!row.album?.some((m) => m.id === lit) || (!!row.said && row.said.id === lit)}
+        played={voiceOf(message)?.played ?? null}
+        rate={voiceOf(message)?.rate ?? 1}
         words={message.voice ? wordsOf.get(message.id) : undefined}
         photo={message.file ? photos[message.file.id] : undefined}
+        album={row.album}
+        said={row.said}
+        albumPhotos={row.album ? photos : undefined}
+        albumTaking={row.album ? taking : undefined}
+        chosenOnes={(row.album || row.said) && selection.on ? selection.chosen : undefined}
         taking={taking[`${message.peer}|${message.tag}`] ?? (message.file?.history ? shareShown[`${message.peer}|${message.tag}`] : undefined)}
         stranger={strangers.has(message.peer)}
         plays={lines.length - i <= PLAYS_LAST}
@@ -8852,7 +9162,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   };
   // Where the chat was left, as a row of the thread: the first of their messages that was new as it opened.
   const leftId = left.current.peer === selected && left.current.tag ? visible.find((m) => m.peer === selected && m.tag === left.current.tag)?.id : undefined;
-  const leftKey = leftId === undefined || !left.current.tag ? null : rowKeyOf(left.current.tag, leftId);
+  const leftKey = leftId === undefined || !left.current.tag ? null : (albumHome.get(left.current.tag) ?? rowKeyOf(left.current.tag, leftId));
 
   return (
     <SwipeBack onBack={goBack}>
@@ -9100,6 +9410,17 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                       <Row wrap>
                         <Chip label={t('Archived · {n}', { n: placeOrdered?.archived.length ?? 0 })} selected={placeArchive} onPress={() => setPlaceArchive(!placeArchive)} />
                       </Row>
+                    ) : null}
+                    {notesAt && !placeArchive ? (
+                      <CalendarAsks
+                        asks={asks}
+                        place={notesAt.place}
+                        nameOf={(chat) => (chat.startsWith('group:') ? placeGroupList.find((g) => `group:${g.id}` === chat)?.name : contacts.some((c) => `${CONTACT_PREFIX}${c.identity}` === chat) ? label(chat, contacts) : undefined)}
+                        send={(...what) => hiddenEvents.current.send(...what)}
+                        cancel={(chat, i) => hiddenEvents.current.cancel(chat, i)}
+                        onAsks={setAsks}
+                        onSaid={setNote}
+                      />
                     ) : null}
                     {placeNotes !== null && !placeArchive ? <MyselfRow notes={placeNotes} onOpen={() => setMyselfShown(true)} /> : null}
                     {((placeArchive ? placeOrdered?.archived : placeOrdered?.list) ?? []).map((row) => (
@@ -9577,6 +9898,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                               ? t('Erevos phones near this one find each other and talk with no internet, over Bluetooth and the ways below.')
                               : t('Off: Erevos looks for no phone nearby, and everything goes through the server. Turn it on to chat and call with no internet, beside each other or on the same Wi-Fi.')}
                           </Text>
+                          {nearbyOn ? <NearbyRest /> : null}
                           {nearbyOn && HAS_RADIO ? (
                             <>
                               <DetailRow title={t('Look with Wi-Fi Aware')} checked={awareOn} onPress={() => changeAware(!awareOn)} />
@@ -9774,6 +10096,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
             <SearchStep sign="✕" label={t('Close')} onPress={() => setSearching(null)} />
           </Row>
         ) : null}
+        <VoiceBar chat={selected ? voiceChat(selected) : null} />
         {pinnedNow ? (
           <Pinned
             line={messageLine(pinnedNow)}
@@ -9815,6 +10138,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
           ) : (
             // The one message list (components/message-list.tsx): only what is near the screen drawn,
             // from the newest up; the staircase, the arrows and the jumps to a message are its own.
+            <AppointmentsHere.Provider value={appointments}>
             <MessageList
               // Each opening is a list of its own: at its end, drawn to it, nothing kept from the one before.
               key={openKey}
@@ -9841,6 +10165,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
               // Few messages stay at the top, as they were (the list is drawn from its end up).
               contentStyle={[styles.threadContent, FROM_TOP]}
             />
+            </AppointmentsHere.Provider>
           )}
         </View>
         {note ? <Text variant="caption" style={styles.note}>{note}</Text> : null}
@@ -9882,6 +10207,12 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
               to={selectedName}
               maxLength={4000}
               enterSends
+              onEditLast={() => {
+                const last = editing ? undefined : messages.findLast((m) => m.peer === selectedContact && m.mine);
+                if (!last || !canEdit(last)) return false;
+                startEditing(last);
+                return true;
+              }}
               onSend={() => void send()}
               problem={
                 problem && problem.to === selectedContact
@@ -9913,7 +10244,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
               }
               sendWays={editing ? [] : sendWays}
               commands={editing ? [] : commands}
-              voice={{ recording: talking, start: startTalking, stop: (cancel) => void stopTalking(cancel), keep: talkie ? undefined : () => void stopTalking(false, true) }}
+              voice={{ recording: talking, start: startTalking, stop: (cancel) => void stopTalking(cancel), keep: talkie ? undefined : () => void stopTalking(false, true), pause: !talkie && recorder.canPause() ? pauseTalking : undefined }}
               heard={
                 heard && heard.peer === selectedContact && !editing
                   ? { ms: heard.ms, playing: heardPlaying, onPlay: playHeard, onSend: () => void sendHeard(), onDelete: dropHeard }
@@ -10055,6 +10386,9 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
         <ReminderForSheet visible={remindingThem && shown} onClose={() => setRemindingThem(false)} onSend={sendReminderFor} />
         <IcsSheet events={shown ? icsEvents : null} at={remindPlace(hiddenKey ? 'place' : 'space')} onClose={() => setIcsEvents(null)} say={setNote} />
         <PollSheet visible={polling && shown} onClose={() => setPolling(false)} onSend={sendPoll} />
+        <AppointmentSheet visible={proposing !== null && shown} draft={proposing?.draft ?? null} asks={!!hiddenKey} onSend={sendAppointment} onClose={() => setProposing(null)} />
+        {photosSheet.sheet}
+        {paperScan.sheet}
         <SketchSheet visible={sketching && shown} onClose={() => setSketching(false)} onSend={sendSketch} />
         {air.screens}
         <CardSheet visible={sharingCard && shown} onClose={() => setSharingCard(false)} onSend={sendCard} among={among} />
@@ -10139,6 +10473,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
           title={t('Notifications for {name}', { name: selectedName })}
           notify={selectedNotify}
           hidden={!!hiddenKey}
+          answers={!!selectedContact && !contacts.find((c) => c.identity === selectedIdentity)?.locked}
           onChange={changeNotify}
         />
         <PasswordSheet

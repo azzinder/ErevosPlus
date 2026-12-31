@@ -13,14 +13,19 @@ import { type FileRef } from '../lock/attachment-files';
 import { Attachment, comingText } from './attachment';
 import { Text, TextButton, Toggle } from './ui';
 import { LinkedText } from './linked-text';
+import { AlbumGrid } from './album-grid';
+import { FoldText } from './fold-text';
+import { PHOTO_WIDE } from '../lib/photo-box';
+import { useDoubleTap } from './double-tap';
 import { PlaceCard, PreviewCard, Quote, Reactions } from './message-parts';
 import { PhotoSticker, StickerView } from './stickers';
 import { EDITION } from '../lib/edition';
 import { PayCard } from './pay-card';
+import { AppointmentCard } from './appointment-card';
 import { PollCard } from './poll';
 import { AirCard, airHere } from './air-card';
 import { CardBubble } from './card-share';
-import { chosenStyle } from './select-bar';
+import { ChosenMark, chosenStyle } from './select-bar';
 import { smsFailed, smsLineId, smsMark } from '../lib/sms-chat';
 import { SmsExtras } from './sms-parts';
 import { messageLine } from '../lib/message-line';
@@ -31,6 +36,8 @@ import { isImportedSticker, isSound, isVoice } from '../lib/chat-media';
 import { type LinkedMessage } from '../lock/archive';
 import { radius, space, withAlpha, type Colors } from '../theme/colors';
 import { CLEAR_TEXT_SCALES, isClearColors } from '../theme/clear';
+import { canReadAloud } from '../lib/read-aloud';
+import { ReadButton } from './read-aloud';
 import { bubbleStyles, NO_GLOSS, THREAD_FLAT } from '../theme/bubbles';
 import { TheirsChosenInks, useColors, useMotion, useTheme } from '../theme/context';
 import { litGlow, personInk } from '../lib/person-colour';
@@ -195,8 +202,14 @@ export type RowActs = {
   play: (message: Message) => void;
   open: (message: Message) => void;
   menu: (message: Message) => void;
+  /** A double tap on it: the reaction chosen for that, or taking it back (components/double-tap.ts). */
+  react: (message: Message, emoji: string) => void;
+  /** Clear view's Read aloud under a message (components/read-aloud.tsx). */
+  hear: (message: Message) => void;
   goTo: (peer: string, tag: string) => void;
   vote: (message: Message, option: number) => void;
+  /** Ends an appointment of ours. */
+  endAppointment: (message: Message) => void;
   paid: (message: Message) => void;
   fasouli: (message: Message) => void;
   placed: (message: Message, y: number) => void;
@@ -232,8 +245,11 @@ export function steadyActs(latest: RefObject<RowActs | null>): RowActs {
     play: (message) => now().play(message),
     open: (message) => now().open(message),
     menu: (message) => now().menu(message),
+    react: (message, emoji) => now().react(message, emoji),
+    hear: (message) => now().hear(message),
     goTo: (peer, tag) => now().goTo(peer, tag),
     vote: (message, option) => now().vote(message, option),
+    endAppointment: (message) => now().endAppointment(message),
     paid: (message) => now().paid(message),
     fasouli: (message) => now().fasouli(message),
     placed: (message, y) => now().placed(message, y),
@@ -415,8 +431,15 @@ export type LineLook = { styles: ReturnType<typeof makeStyles>; b: ReturnType<ty
 
 // A message of the thread. It draws again only when what it shows changes, not each time the
 // chat does (a voice message playing, a note), which keeps a long thread light to scroll.
-export const MessageLine = memo(function MessageLine({ message, quoted, name, newDay, tail, lit, played, photo, taking, stranger = false, plays, canAnswer, waits, choosing = false, chosen = false, answers = 0, answerPeople, holds = false, rate = 1, words, styles, b, colors, acts }: LineLook & {
+export const MessageLine = memo(function MessageLine({ message, quoted, name, newDay, tail, lit, played, photo, taking, stranger = false, plays, canAnswer, waits, choosing = false, chosen = false, answers = 0, answerPeople, holds = false, rate = 1, words, album, said, albumPhotos, albumTaking, chosenOnes, styles, b, colors, acts }: LineLook & {
   message: Message;
+  /** Photos sent together with it, itself the first, in a grid (lib/albums.ts); and the words they went with, in the same bubble. */
+  album?: Message[];
+  said?: Message;
+  /** Those photos as they show, how far those that come are, and which of them are chosen. */
+  albumPhotos?: Record<string, string>;
+  albumTaking?: Record<string, string>;
+  chosenOnes?: ReadonlySet<number>;
   /** How fast voice messages play, shown beside the one playing (#145 Ν). */
   rate?: number;
   /** A voice message written out here, shown under it, in memory only. */
@@ -461,6 +484,11 @@ export const MessageLine = memo(function MessageLine({ message, quoted, name, ne
   // Ours that waits says what stopped its last try, as it happens (lib/waiting-why.ts).
   const held = useSyncExternalStore(onWhy, () => (message.mine && message.mark === WAITING && !message.sending ? whyWaits(message.tag) : null), () => null);
   const why = held ? whyLine(held) : '';
+  // Words, a place, a sticker: a double tap reacts.
+  const twice = useDoubleTap(canAnswer && !choosing ? (emoji) => acts.react(message, emoji) : undefined);
+  // Under photos sent together, the time and the ticks of the one furthest behind.
+  const together = [...(album ?? [message]), ...(said ? [said] : [])];
+  const slowest = together.reduce((a, m) => (m.mark < a.mark || (m.mark === a.mark && m.at > a.at) ? m : a));
   // A Thread (12-12): no bubble; the time, a line and a dot at the left, who wrote it above.
   const thread = useThreadView();
   // A sticker, built in or made from a photo, shows on its own, with no bubble.
@@ -481,7 +509,7 @@ export const MessageLine = memo(function MessageLine({ message, quoted, name, ne
             else acts.menu(message);
           }}
           accessibilityHint={t('Hold for more')}
-          style={[chosen ? chosenStyle(colors) : undefined, lit && styles.lit]}
+          style={[chosen ? chosenStyle(colors, 3, 0) : undefined, lit && styles.lit]}
         >
           <Text variant="caption" tone="muted" style={[styles.divider, styles.day]}>
             {[sharedLine(message.file.history, message.mine, name), status].filter(Boolean).join('  ·  ')}
@@ -494,16 +522,17 @@ export const MessageLine = memo(function MessageLine({ message, quoted, name, ne
     <View onLayout={lifted ? undefined : (event) => acts.placed(message, event.nativeEvent.layout.y)}>
       {newDay && message.at ? <DayMark at={message.at} /> : null}
       <Pressable
-        disabled={!choosing}
-        accessible={choosing}
+        disabled={!choosing || !!album}
+        accessible={choosing && !album}
         focusable={choosing}
         onPress={() => acts.choose(message)}
         onLongPress={() => acts.choose(message)}
         accessibilityRole={choosing ? 'checkbox' : undefined}
         accessibilityState={choosing ? { checked: chosen } : undefined}
         accessibilityLabel={choosing ? messageLine(message) : undefined}
-        style={chosen ? chosenStyle(colors) : undefined}
+        style={chosen ? chosenStyle(colors, 3, 0) : undefined}
       >
+        {choosing && !album ? <ChosenMark on={chosen} mine={message.mine} side={space.xs} /> : null}
         <Threaded
           clear={clear}
           thread={thread}
@@ -519,11 +548,12 @@ export const MessageLine = memo(function MessageLine({ message, quoted, name, ne
                 }
           }
         >
-        <View pointerEvents={choosing ? 'none' : 'auto'}>
+        <View pointerEvents={choosing ? (album ? 'box-none' : 'none') : 'auto'}>
           {clear ? <ClearWho message={message} name={name} colors={colors} /> : null}
           <TheirsChosenInks on={!message.mine && !!colors.bubbleTheirs && !thread && !clear}>
           <Pressable
-            onPress={message.voice ? () => acts.play(message) : message.file ? () => acts.open(message) : undefined}
+            disabled={choosing}
+            onPress={album ? undefined : message.voice ? () => acts.play(message) : message.file ? () => acts.open(message) : twice}
             onLongPress={() => {
               press();
               acts.menu(message);
@@ -537,7 +567,7 @@ export const MessageLine = memo(function MessageLine({ message, quoted, name, ne
               message.file?.kind === 'photo' && !stuck && styles.photoBubble,
               tail && !stuck && (message.mine ? [b.mineTail, styles.mineTail] : [b.theirsTail, styles.theirsTail]),
               stuck && styles.stickerBubble,
-              (message.myReaction || message.theirReaction) && styles.reacted,
+              together.some((m) => m.myReaction || m.theirReaction) && styles.reacted,
               clear && CLEAR_FLAT,
               thread && THREAD_FLAT,
               lit && litGlow(message.mine ? colors.primary : personInk(message.peer, colors), moving),
@@ -551,7 +581,10 @@ export const MessageLine = memo(function MessageLine({ message, quoted, name, ne
                 onPress={() => acts.goTo(message.peer, message.re!)}
               />
             ) : null}
-            {message.sticker ? (
+            {message.shot ? (
+              // Said in place of its words, as the line of a nudge is (lib/shot-told.ts).
+              <Text style={[ink, { fontStyle: 'italic' }]}>{message.mine ? t('📸 You took a screenshot of this chat') : t('📸 {name} took a screenshot of this chat', { name })}</Text>
+            ) : message.sticker ? (
               <>
                 <StickerView name={message.sticker} fallback={message.text} play={plays} tap onLongPress={() => acts.menu(message)} />
                 {/* The bell sent as a nudge (#192): said under it, who nudged whom. */}
@@ -576,6 +609,18 @@ export const MessageLine = memo(function MessageLine({ message, quoted, name, ne
                 onFasouli={message.pay.r ? () => acts.fasouli(message) : undefined}
                 ink={ink}
               />
+            ) : message.poll?.w ? (
+              <AppointmentCard
+                w={message.poll.w}
+                tag={message.tag}
+                mine={message.mine}
+                voters={[{ name, chose: message.theirVote ?? [] }]}
+                chose={message.myVote ?? []}
+                closed={!!message.closed}
+                onChoose={canAnswer ? (option) => acts.vote(message, option) : undefined}
+                onEnd={canAnswer && message.mine ? () => acts.endAppointment(message) : undefined}
+                ink={ink}
+              />
             ) : message.poll ? (
               <PollCard
                 poll={message.poll}
@@ -594,6 +639,16 @@ export const MessageLine = memo(function MessageLine({ message, quoted, name, ne
               <AirCard message={message} ink={ink} onPlay={() => acts.air(message)} onOpen={acts.airOpen} onLongPress={() => acts.menu(message)} />
             ) : message.seenOnce && !message.file ? (
               <Text style={[ink, { fontStyle: 'italic' }]}>{onceLine(message.mine, true, !!message.onceVoice)}</Text>
+            ) : album ? (
+              <AlbumGrid
+                photos={album.map((m) => ({ key: String(m.id), file: m.file, uri: m.file ? albumPhotos?.[m.file.id] : undefined, taking: stranger && m.file?.from ? 'stranger' : albumTaking?.[`${m.peer}|${m.tag}`], ...(choosing ? { chosen: !!chosenOnes?.has(m.id) } : {}) }))}
+                onOpen={(i) => (choosing ? acts.choose(album[i]) : acts.open(album[i]))}
+                onHold={(i) => {
+                  press();
+                  if (choosing) acts.choose(album[i]);
+                  else acts.menu(album[i]);
+                }}
+              />
             ) : message.file ? (
               <Attachment file={message.file} uri={photo} state={stranger && message.file.from && !taking ? 'stranger' : taking} ink={ink} mine={message.mine} />
             ) : message.voice && clear ? (
@@ -637,19 +692,37 @@ export const MessageLine = memo(function MessageLine({ message, quoted, name, ne
                 ) : null}
               </View>
             ) : (
-              <Text style={ink}>
+              <FoldText text={message.text} style={ink} open={lit}>
                 <LinkedText text={shownLine(message.text)} />
-              </Text>
+              </FoldText>
             )}
             {message.preview && !message.voice && !message.file && !stranger ? <PreviewCard preview={message.preview} ink={ink} /> : null}
-            <CaptionLine message={message} waits={waits} style={[ink, styles.time, message.mine ? b.mineTime : b.theirsTime, stuck && { color: colors.textMuted }]} />
+            {said ? (
+              // The words photos went with: a message of its own, with its own menu.
+              <Pressable
+                disabled={choosing && !album}
+                onPress={choosing ? () => acts.choose(said) : undefined}
+                onLongPress={() => {
+                  press();
+                  if (choosing) acts.choose(said);
+                  else acts.menu(said);
+                }}
+                style={{ maxWidth: PHOTO_WIDE, paddingHorizontal: space.xs, paddingTop: 4, ...(choosing && chosenOnes?.has(said.id) ? { backgroundColor: withAlpha(colors.primary, 0.3) } : {}) }}
+              >
+                <FoldText text={said.text} style={ink} open={lit}>
+                  <LinkedText text={shownLine(said.text)} />
+                </FoldText>
+              </Pressable>
+            ) : null}
+            <CaptionLine message={slowest} waits={waits} style={[ink, styles.time, message.mine ? b.mineTime : b.theirsTime, stuck && { color: colors.textMuted }]} />
             {why ? <Text style={[ink, styles.time, message.mine ? b.mineTime : b.theirsTime, stuck && { color: colors.textMuted }]}>{why}</Text> : null}
+            {clear && !choosing && canReadAloud() && !message.voice && !message.file && !message.place && !message.poll && !message.air && !message.sticker && !message.shot && message.text ? <ReadButton id={`${message.peer}|${message.tag || message.id}`} onPress={() => acts.hear(message)} /> : null}
             {clear && message.until ? <ClearVanish until={message.until} lasts={message.lasts} colors={colors} /> : null}
             {thread && message.until ? <ThreadVanish until={message.until} lasts={message.lasts} /> : null}
           </Pressable>
           </TheirsChosenInks>
           <Reactions
-            signs={[message.theirReaction, message.myReaction].filter((sign): sign is string => !!sign)}
+            signs={together.flatMap((m) => [m.theirReaction, m.myReaction]).filter((sign): sign is string => !!sign)}
             mine={message.myReaction}
             mineSide={message.mine && !thread}
             onPress={() => acts.menu(message)}
@@ -708,9 +781,9 @@ export const SmsLine = memo(function SmsLine({ sms: m, earlier, newDay, tail, li
           <Image key={p.uri} source={{ uri: p.uri }} style={styles.smsPicture} resizeMode="cover" accessibilityLabel={t('Picture')} />
         ))}
         {m.text ? (
-          <Text style={ink}>
+          <FoldText text={m.text} style={ink} open={lit}>
             <LinkedText text={m.text} />
-          </Text>
+          </FoldText>
         ) : null}
         <SmsExtras m={m} ink={ink} />
         {/* Marked plain: what the SMS screen says of every SMS, and its marks. */}
@@ -789,9 +862,9 @@ export const ImportedLine = memo(
             ),
           )}
           {message.text ? (
-            <Text style={ink}>
+            <FoldText text={message.text} style={ink} open={lit}>
               <LinkedText text={message.text} />
-            </Text>
+            </FoldText>
           ) : null}
           {missing ? <Text style={[ink, styles.files]}>{t('{files}, not imported', { files: missing })}</Text> : null}
           {message.at && !thread ? <Text style={[ink, styles.time, message.mine ? b.mineTime : b.theirsTime, stuck && { color: colors.textMuted }]}>{clock(message.at)}</Text> : null}

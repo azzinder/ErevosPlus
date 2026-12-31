@@ -21,6 +21,8 @@ import { accountNeverStraight, accountThroughTor } from '../lib/account-tor';
 import { hiddenKeep, ipGate } from '../components/ip-warning';
 import { IpStop } from '../lib/ip-warning';
 import { canXmppTor } from '../lib/xmpp-net';
+import { FoldText } from '../components/fold-text';
+import { useDoubleTap } from '../components/double-tap';
 import { StarredHere, useKeep } from '../components/keep-actions';
 import { Missing, ReactionChips } from '../components/matrix-message';
 import { MicButton, RecordingLine, useVoiceCapture } from '../components/matrix-voice';
@@ -76,7 +78,8 @@ import type { Nameable } from '../lib/mentions';
 import { cardFile, withNick } from '../lib/message-carry';
 import { actingWhere, useNetworkWhere, whereParams } from '../lib/network-place';
 import { pickFile } from '../lib/pick-file';
-import { CAN_TAKE_PHOTOS, pickPhoto } from '../lib/pick-photo';
+import { CAN_TAKE_PHOTOS, readyAndDrop } from '../lib/pick-photo';
+import { usePhotosSheet } from '../components/photos-sheet';
 import { useSharedFiles, useSharedWords } from '../lib/shared-here';
 import { pickVideo } from '../lib/pick-video';
 import { stickerMeta } from '../lib/own-stickers';
@@ -282,6 +285,7 @@ function XmppChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
   const [placing, setPlacing] = useState(false);
   // How photos go, and whose contacts a contact card is chosen from (components/network-carry.tsx).
   const photos = usePhotoQuality();
+  const photosSheet = usePhotosSheet();
   const among = useNetworkAmong(where);
   // Whether this phone makes the preview of a link it sends, and whether only through Tor (the space's settings).
   const [previews, setPreviews] = useState(false);
@@ -517,8 +521,10 @@ function XmppChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
     }
   }
   const sendPhoto = (from: 'photos' | 'camera' = 'photos') =>
+    // Looked at first, and changed where wanted (components/photos-sheet.tsx).
     sendPicked(async () => {
-      const photo = await pickPhoto(from, photos.quality);
+      const chosen = await photosSheet.ask(from, name, { words: false, most: 1 });
+      const photo = chosen && (await readyAndDrop(chosen.photos[0], photos.quality));
       return photo ? { bytes: photo.bytes, name: photo.name, mime: photo.mime } : null;
     });
   // A video and a contact card (a .vcf) go as files do, by the server's HTTP upload.
@@ -1040,6 +1046,7 @@ function XmppChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
               </Row>
               {now.online ? null : <NetworkTrouble network="XMPP" problem={now.problem} needsYou={now.needsYou} tryAgain={xmppTryAgain} settings={{ pathname: '/xmpp', params: whereParams(where) }} />}
               {note ? <Text tone="muted">{note}</Text> : null}
+              {photosSheet.sheet}
               <NetworkPanel
                 open={panelOpen}
                 onClose={() => setAttaching(false)}
@@ -1574,13 +1581,14 @@ function Bubble({ message, group, me, name = '', answered, chosen, onPress, onRe
         : [thread ? (!group && mine && message.state ? firstUp(whereWord({ mark: message.state === 'read' ? 2 : message.state === 'received' ? 1 : 0 })) : '') : `${when}${!group && mine && message.state ? ` ${MARKS[message.state]}` : ''}`, message.edited ? t('Edited') : '', starred ? '★' : ''].filter(Boolean).join('  ·  ');
   const reactions = reactionsShown(message);
   const file = message.file;
+  const twice = useDoubleTap(!file && !message.deleted ? onReact : undefined);
   return (
     // Chosen, it is washed across the thread (components/select-bar.tsx).
-    <View onLayout={onLayout} style={chosen ? chosenStyle(colors) : undefined}>
+    <View onLayout={onLayout} style={chosen ? chosenStyle(colors, space.md, THREAD_SIDE) : undefined}>
       <InThread on={thread} at={message.at} mine={mine} who={mine ? t('You') : group ? message.by || name : name} onLongPress={onMenu}>
       <View style={thread ? { gap: 4 } : { alignSelf: mine ? 'flex-end' : 'flex-start', maxWidth: '85%', gap: 4 }}>
         <Pressable
-          onPress={onPress}
+          onPress={onPress ?? twice}
           onLongPress={onMenu}
           disabled={!onMenu && !onPress}
           // One with buttons in it (Save) stays apart from them for a screen reader.
@@ -1618,9 +1626,9 @@ function Bubble({ message, group, me, name = '', answered, chosen, onPress, onRe
                   <PlaceCard place={placeIn(message)!} />
                 ) : (
                   // As XEP-0393 styles them (lib/text-style.ts), its web addresses tappable.
-                  <Text selectable={!onMenu} style={textSized(look.textSize, 16)}>
+                  <FoldText text={message.text} selectable={!onMenu} style={textSized(look.textSize, 16)}>
                     <LinkedText text={message.text} />
-                  </Text>
+                  </FoldText>
                 )}
                 {message.preview ? <PreviewCard preview={message.preview} /> : null}
               </>

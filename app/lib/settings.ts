@@ -122,6 +122,8 @@ export const SETTINGS: SettingsGroup[] = [
       { id: 'widget', title: mark('Widget'), detail: mark("The widget's buttons and their order"), href: '/appearance?part=widget', when: (place) => place.widget },
       // A short buzz for keys, Send and Enter (lib/haptics.ts).
       { id: 'touch', title: mark('Vibrate on touch'), detail: mark('A short buzz for keys, Send and Enter'), href: '/appearance?part=touch', when: phone },
+      // The computer's keys (lib/desk-keys.ts).
+      { id: 'keys', title: mark('Keys'), detail: mark('Search, the next chat, your last message, from the keyboard'), href: '/appearance?part=keys', when: (place) => place.web },
     ],
   },
   {
@@ -143,6 +145,8 @@ export const SETTINGS: SettingsGroup[] = [
         href: '/security?part=push',
         when: (place) => place.push,
       },
+      // From a headset or the car, and in a small window (app/calls.tsx).
+      { id: 'calls', title: mark('Calls'), detail: mark('From a headset or the car, and the small window'), href: '/calls', when: phone },
       // The web app's, with Web Push, and the phone's, with its messages notice (lib/icon-number.ts).
       {
         id: 'icon-number',
@@ -190,6 +194,8 @@ export const SETTINGS: SettingsGroup[] = [
       { id: 'panic', title: mark('Panic button'), detail: mark('Wipe Erevos at once, from here, a panic app or a panic password'), href: '/panic' },
       { id: 'calculator', title: mark('Calculator in place of Erevos'), detail: mark("Hide Erevos's icon behind a calculator that works"), href: '/appearance?part=icons', when: (place) => place.launcher },
       { id: 'screenshots', title: mark('Screenshots'), detail: mark('Let screenshots and screen recordings of Erevos, or keep them out'), href: '/security?part=screen', when: phone },
+      // The apps with Android's Accessibility permission (lib/screen-readers.ts).
+      { id: 'readers', title: mark('Apps that read the screen'), detail: mark('Which apps on this phone can see what you open'), href: '/security?part=readers', when: phone },
       { id: 'web-app', title: mark('This web app'), detail: mark('The signed release it runs, and its updates'), href: '/security?part=web', when: (place) => place.webApp },
     ],
   },

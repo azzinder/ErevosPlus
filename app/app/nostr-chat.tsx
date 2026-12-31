@@ -17,6 +17,8 @@ import { firstUp } from '../lib/chat-screen';
 import { whereWord } from '../lib/protection';
 import { KeyboardPaddedView } from '../components/keyboard';
 import { LinkedText } from '../components/linked-text';
+import { FoldText } from '../components/fold-text';
+import { useDoubleTap } from '../components/double-tap';
 import { keptName, StarredHere, useKeep } from '../components/keep-actions';
 import { Missing, type Answered } from '../components/matrix-message';
 import { MicButton, RecordingLine, useVoiceCapture, VoiceClip } from '../components/matrix-voice';
@@ -38,7 +40,7 @@ import type { NetworkRow } from '../lib/network-rows';
 import { NostrStickers } from '../components/nostr-stickers';
 import { beforePanel } from '../components/panel-close';
 import { PlaceSheet } from '../components/place-sheet';
-import { chosenStyle, SelectBar, selectAction, useSelection } from '../components/select-bar';
+import { ChosenMark, chosenStyle, SelectBar, selectAction, useSelection } from '../components/select-bar';
 import { Button, Input, OptionList, Page, Row, Sheet, Text } from '../components/ui';
 import { ask } from '../lib/alert';
 import { newDayAt } from '../lib/day-mark';
@@ -94,7 +96,8 @@ import { IpStop } from '../lib/ip-warning';
 import { NOSTR_FILE_MOST, type NostrDmFile } from '../lib/nostr-files';
 import { stickerMeta } from '../lib/own-stickers';
 import { pickFile, TooLargeError } from '../lib/pick-file';
-import { CAN_TAKE_PHOTOS, pickPhoto } from '../lib/pick-photo';
+import { CAN_TAKE_PHOTOS, readyAndDrop } from '../lib/pick-photo';
+import { usePhotosSheet } from '../components/photos-sheet';
 import { useSharedFiles, useSharedWords } from '../lib/shared-here';
 import { pickVideo } from '../lib/pick-video';
 import { placesIn } from '../lib/sms-parts';
@@ -213,6 +216,7 @@ function NostrChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
   // The sheet that sends where we are, how photos go, and whose contacts a contact card is chosen from.
   const [placing, setPlacing] = useState(false);
   const photos = usePhotoQuality();
+  const photosSheet = usePhotosSheet();
   const among = useNetworkAmong(where);
   // Choosing when what is typed goes, and the message a reminder is being set for (components/chat-writing.tsx).
   const [choosingLater, setChoosingLater] = useState(false);
@@ -400,7 +404,9 @@ function NostrChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
 
   const sendPhoto = (from: 'photos' | 'camera' = 'photos') =>
     sendPicked(async () => {
-      const photo = await pickPhoto(from, photos.quality);
+      // Looked at first, and changed where wanted (components/photos-sheet.tsx).
+      const chosen = await photosSheet.ask(from, name, { words: false, most: 1 });
+      const photo = chosen && (await readyAndDrop(chosen.photos[0], photos.quality));
       return photo ? { bytes: photo.bytes, name: photo.name, mime: photo.mime, ...(photo.w && photo.h ? { dim: `${photo.w}x${photo.h}` } : {}) } : null;
     });
   const sendVideo = () =>
@@ -678,6 +684,7 @@ function NostrChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
                 <MicButton voice={voice} disabled={sending} />
               </Row>
               {note ? <Text tone="muted">{note}</Text> : null}
+              {photosSheet.sheet}
               <NetworkPanel
                 open={panelOpen}
                 onClose={() => setAttaching(false)}
@@ -927,12 +934,14 @@ function Bubble({ state, fetchFile, message, group, people, name = '', answered,
   // Its words as they show: those named by their names, a place as a place (lib/message-carry.ts).
   const words = useMemo(() => (message.file ? '' : namesShown(message.text, people)), [message.file, message.text, people]);
   const place = message.file ? null : placeOnly(message.text);
+  const twice = useDoubleTap(!message.file ? onSign : undefined);
   const places = useMemo(() => (message.file ? [] : placesIn(message.text)), [message.file, message.text]);
   return (
-    <View onLayout={onLayout} style={chosen ? [{ padding: 2 }, chosenStyle(colors)] : undefined}>
+    <View onLayout={onLayout} style={chosen ? chosenStyle(colors, space.md, THREAD_SIDE) : undefined}>
+      {onChoose ? <ChosenMark on={!!chosen} mine={mine} side={chosen ? THREAD_SIDE : 0} /> : null}
       <InThread on={thread} at={message.at} mine={mine} who={mine ? t('You') : message.from ? personName(state, message.from) : name} onLongPress={onChoose ?? onMenu}>
       <Pressable
-        onPress={onChoose}
+        onPress={onChoose ?? twice}
         onLongPress={onChoose ?? onMenu}
         // One with buttons in it (Play, Save) stays apart from them for a screen reader.
         accessible={!file}
@@ -965,9 +974,9 @@ function Bubble({ state, fetchFile, message, group, people, name = '', answered,
           ) : (
             // Not selectable: holding the words opens the menu, which can copy them. In the chat's text size (theme/look.ts).
             <>
-              <Text style={textSized(look.textSize, 16)}>
+              <FoldText text={words} style={textSized(look.textSize, 16)}>
                 <LinkedText text={words} />
-              </Text>
+              </FoldText>
               {places.map((one, i) => (
                 <PlaceCard key={i} place={one} />
               ))}

@@ -12,6 +12,7 @@ import { photoUri, releaseUri } from '../lib/photo-uri';
 import { CAN_OPEN_FILE, openFileWith } from '../lib/open-with';
 import { isHearOnce, onceLine } from '../lib/see-once';
 import { keepPrivate } from '../lib/screen-privacy';
+import { photoBox } from '../lib/photo-box';
 import { doubleTapped, fitted, kept, moved, pinched, WHOLE, type Look, type Point, type Size } from '../lib/photo-zoom';
 import { CAN_CHOOSE_FOLDER } from '../lib/save-file';
 import { device } from '../modules/erevos-device';
@@ -25,7 +26,7 @@ import { plainError } from '../lib/error-text';
 // How much a photo's small preview is blurred as it shows in place of the photo: it is 32 pixels
 // at its longer side, so drawn this large it is soft already. On a phone the blur is counted in the
 // picture's own pixels, in a browser in those of the screen.
-const THUMB_BLUR = Platform.OS === 'web' ? 10 : 1;
+export const THUMB_BLUR = Platform.OS === 'web' ? 10 : 1;
 
 // Photos and files in a thread, a contact's (app/chat.tsx) or a group's (components/group-chat.tsx): each in
 // its bubble, and the one looked at on its own, to save. They are sent from the panel under the
@@ -112,8 +113,7 @@ export function Attachment({ file, uri, state, ink, mine }: { file: FileRef; uri
   const beingRead = usePhotoReading(file.kind === 'photo' && !file.from && !uri ? file.id : undefined);
   const status = comingText(file, state);
   if (file.kind === 'photo') {
-    const width = 240;
-    const height = Math.round(Math.min(320, Math.max(120, file.w && file.h ? (width * file.h) / file.w : 180)));
+    const { width, height, fills } = photoBox(file.w, file.h);
     // To see once: never drawn in the chat, even blurred (lib/see-once.ts).
     if (file.once)
       return (
@@ -149,7 +149,7 @@ export function Attachment({ file, uri, state, ink, mine }: { file: FileRef; uri
         </View>
       );
     return uri ? (
-      <Image source={{ uri }} style={{ width, height, borderRadius: radius.md, backgroundColor: quiet }} resizeMode="cover" resizeMethod="resize" accessibilityLabel={t('Photo')} />
+      <Image source={{ uri }} style={{ width, height, borderRadius: radius.md, backgroundColor: quiet }} resizeMode={fills ? 'cover' : 'contain'} resizeMethod="resize" accessibilityLabel={t('Photo')} />
     ) : (
       <View style={{ width, height, borderRadius: radius.md, backgroundColor: withAlpha(colors.text, 0.08), alignItems: 'center', justifyContent: 'center', padding: space.md }}>
         <Text style={[ink, { textAlign: 'center' }]}>{status ?? (missing ? t('Photo · not on this phone') : t('Photo · tap to see it'))}</Text>
