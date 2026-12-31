@@ -51,7 +51,7 @@ function built(): string[] {
 
 test('every notice of the Android app names no one, or looks first whether the screen is shown', () => {
   // These say how many, what kind, or what Erevos does: never who, nor what was written.
-  const nameless = ['erevoscall/Notices.kt', 'erevosdevice/Backups.kt', 'erevosdevice/Reminders.kt', 'erevosdevice/ScreenShare.kt', 'erevosdevice/Updates.kt'];
+  const nameless = ['erevoscall/Notices.kt', 'erevosdevice/Backups.kt', 'erevosdevice/Installs.kt', 'erevosdevice/Reminders.kt', 'erevosdevice/ScreenShare.kt', 'erevosdevice/Updates.kt'];
   const named: string[] = [];
   for (const file of built()) {
     const source = code(read(file));
