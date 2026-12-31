@@ -1338,8 +1338,10 @@ ali ne u javnim grupama ni u grupi s više od 30 drugih.
 U **SPEED**-u, dok je otvoren razgovor s kontaktom (ili grupa u kojoj je) i on je prikazan na mreži, mala posebna veza
 ide direktno između dva telefona, kao poziv, i **piše…** ide preko nje, tako da server nikad ne vidi kada pišete; svaki
 telefon vidi internet adresu drugog, kao u pozivu. Dok se ne otvori, i u ANONYMOUS i INVISIBLE, ide kao ranije šifrovano
-s kraja na kraj preko servera. **Reci kad pišem**, ispod **Posljednji put viđen** u detaljima razgovora, to isključuje za sve
-razgovore i grupe prostora. Skriveni razgovori, i njihove grupe, javljaju to kao ovi, direktno i u **SPEED**-u, bez obzira na prekidač.
+s kraja na kraj preko servera. **Reci kad pišem**, ispod **Posljednji put viđen** u detaljima razgovora, isključuje samo riječ
+**piše…**, za sve razgovore i grupe prostora. Na Androidu se veza ipak otvara, za [vaše poruke](#direct), pa telefon vašeg
+kontakta i dalje vidi vašu internet adresu. Nijedna veza se ne otvara kad je **Posljednji put viđen** isključeno, u
+razgovoru **Preko Tora** ili uz **Prikazuj me kao da nisam na mreži**, ni u ANONYMOUS ili INVISIBLE. Skriveni razgovori, i njihove grupe, javljaju to kao ovi, direktno i u **SPEED**-u, bez obzira na prekidač.
 
 **Zašto:** prisutnost na mreži javlja se samo između vas i kontakta čiji je razgovor otvoren, unutar šifriranja, pa
 server ne vidi ništa više od poruke s vremena na vrijeme između dvoje ljudi koji razgovaraju. Vrijeme kad ste
@@ -2571,7 +2573,7 @@ ekran, koji kaže ono što kaže ovaj odjeljak. Poruke su šifrirane s kraja na 
 **Ko vidi vašu internet adresu sa SPEED:**
 
 - Serveri koji nose ono što šaljete i vaše pozive: vaš, vašeg kontakta i onaj na koji vas kontakt pozove.
-- Telefon vašeg kontakta, u pozivu ili kad datoteka ide direktno, i pomoćni serveri, koji svakom telefonu kažu njegovu vlastitu adresu.
+- Telefon vašeg kontakta, u pozivu ili kad poruka ili datoteka ide direktno, i pomoćni serveri, koji svakom telefonu kažu njegovu vlastitu adresu.
 - Server koji je vaš kontakt izabrao za datoteku.
 - Javni Nostr serveri, kad se dva telefona upare kodom od 8 cifara.
 - [~] Radio stanica ili TV kanal iz Zbirke, dok se pušta.
@@ -2590,6 +2592,15 @@ Nijedan od njih ne vidi šta pišete ili govorite: to ostaje šifrirano s kraja 
 
 **Dobro je znati:**
 
+- **I poruke idu direktno** (Android): dok je razgovor na ekranu, oboje imate otvoren {=Erevos} i na **SPEED** ste,
+  ono što pišete, glasovne poruke, reakcije, izmjene, brisanja i ✓✓ idu direktno s vašeg telefona na telefon vašeg
+  kontakta, i u skrivenim razgovorima. Server tada ne vidi ništa od toga, osim šifrovanih kopija za povezane uređaje
+  koje neko od vas ima, a telefon vašeg kontakta vidi vašu adresu. Njihov telefon kaže kad je svaku sačuvao; ako 3
+  sekunde ne kaže ništa, ista poruka sama ide preko servera, i prikazuje se jednom. Držite poruku da vidite kojim je
+  putem otišla. Preko servera idu kao i uvijek kad je {=Erevos} tamo zatvoren ili u pozadini, kad je neko od vas
+  isključio **Posljednji put viđen**, u grupama, u razgovorima **Preko Tora**, s računara, uz **ANONYMOUS** ili
+  **INVISIBLE**, i uz uključen VPN aplikacije.{+ To važi samo za vlastite razgovore aplikacije
+  Erevos: ono što pišete u razgovoru druge mreže ide preko servera te mreže.}
 - **I fotografije i datoteke idu direktno** (Android): sve veće od 1 MB ide direktno s vašeg telefona na telefon vašeg
   kontakta, dok oboje imate otvoren {=Erevos} i na **SPEED** ste. To je najbrži put, naročito na istom Wi-Fi-ju. Datoteka
   tada ne ide ni preko jednog servera, osim šifrirane kopije za povezane uređaje koje neko od vas ima, a telefon vašeg

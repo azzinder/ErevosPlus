@@ -1401,7 +1401,10 @@ En **SPEED**, mientras está abierto el chat de un contacto (o un grupo en el qu
 enlace propio va directamente entre los dos teléfonos, como una llamada, y **escribiendo…** va por él, así que el servidor
 nunca ve cuándo escribes; cada teléfono ve la dirección de internet del otro, como en una llamada. Hasta que se abre, y en
 ANONYMOUS e INVISIBLE, va como antes cifrado de extremo a extremo a través del servidor. **Avisar cuando escribo**, bajo
-**Última vez** en los detalles de un chat, lo apaga para todos los chats y grupos del espacio. Los chats ocultos, y sus grupos, lo dicen como estos,
+**Última vez** en los detalles de un chat, solo quita la palabra **escribiendo…**, en todos los chats y grupos del espacio.
+En Android el enlace se abre igualmente, para [tus mensajes](#direct), así que el teléfono de tu contacto sigue viendo tu
+dirección de internet. No se abre ningún enlace con **Última vez** desactivado, en un chat **Por Tor** o con
+**Aparecer sin conexión**, ni en ANONYMOUS o INVISIBLE. Los chats ocultos, y sus grupos, lo dicen como estos,
 directamente también en **SPEED**, diga lo que diga el interruptor.
 
 **Por qué:** estar en línea solo se dice entre tú y un contacto cuyo chat está abierto, dentro del cifrado, así que el
@@ -2701,7 +2704,7 @@ pantalla, que dice lo que dice esta sección. Los mensajes están cifrados de ex
 
 - Los servidores que llevan lo que envías y tus llamadas: el tuyo, el de tu contacto, y uno al que te invita un
   contacto.
-- El teléfono de tu contacto, en una llamada o cuando un archivo va directo, y los servidores auxiliares, que dicen a cada teléfono su propia
+- El teléfono de tu contacto, en una llamada o cuando un mensaje o un archivo va directo, y los servidores auxiliares, que dicen a cada teléfono su propia
   dirección.
 - Un servidor que eligió tu contacto para un archivo.
 - Los servidores públicos de Nostr, cuando dos teléfonos se emparejan con un código de 8 dígitos.
@@ -2721,6 +2724,16 @@ Ninguno de ellos ve lo que escribes o dices: eso sigue cifrado de extremo a extr
 
 **Conviene saber:**
 
+- **Los mensajes también van directos** (Android): mientras el chat está en pantalla y los dos tenéis {=Erevos}
+  abierto y estáis en **SPEED**, lo que escribes, los mensajes de voz, las reacciones, las correcciones, los borrados
+  y los ✓✓ van directamente de tu teléfono al de tu contacto, también en los chats ocultos. El servidor no ve entonces
+  nada de eso, salvo copias cifradas para los dispositivos vinculados que tenga uno de los dos, y el teléfono de tu
+  contacto ve tu dirección. Su teléfono dice cuándo ha guardado cada uno; si no dice nada en 3 segundos, el mismo
+  mensaje va solo por el servidor, y se muestra una vez. Mantén pulsado un mensaje para ver por dónde fue. Van por el
+  servidor, como siempre, cuando {=Erevos} está cerrado o en segundo plano allí, cuando uno de los dos tiene **Última
+  vez** desactivado, en los grupos, en los chats **Por Tor**, desde ordenadores, con **ANONYMOUS** o **INVISIBLE**, y
+  con la VPN de la aplicación encendida.{+ Esto vale solo para los chats propios de Erevos: lo que
+  escribes en un chat de otra red va por los servidores de esa red.}
 - **Las fotos y los archivos también van directos** (Android): lo que pasa de 1 MB va directamente de tu teléfono al
   de tu contacto mientras los dos tenéis {=Erevos} abierto y estáis en **SPEED**. Es la vía más rápida, sobre todo en la
   misma wifi. El archivo no pasa entonces por ningún servidor, salvo una copia cifrada para los dispositivos
