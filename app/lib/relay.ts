@@ -219,6 +219,10 @@ export class RelayUnreachableError extends RelayError {
   /** How, when known, for the line under what waits (lib/waiting-why.ts): no answer in time, the
    *  connection ended on the way, Tor could not, or no Nostr server took it. */
   readonly how?: 'late' | 'lost' | 'tor' | 'nostr';
+  /** The relay closed the connection for policy, as at a token it took back, which it does before
+   *  it does what was asked: a request on a connection kept open is then asked on a new one, which
+   *  says what the relay refuses. */
+  undone?: true;
 
   constructor(message: string, how?: 'late' | 'lost' | 'tor' | 'nostr') {
     super(message);
@@ -415,11 +419,15 @@ export function setThroughTor(way: TorWay): void {
   const was = torWay;
   torWay = way;
   torRestUntil = 0;
-  if (way !== was) torWayListeners.forEach((listener) => listener());
+  if (way !== was) {
+    dropKeptLines();
+    torWayListeners.forEach((listener) => listener());
+  }
 }
 
 /** The app's own VPN went on or off (lib/vpn.ts): the same listeners hear it, as every connection open now goes the wrong way. */
 export function wayOutChanged(): void {
+  dropKeptLines();
   torWayListeners.forEach((listener) => listener());
 }
 
@@ -607,6 +615,8 @@ const replies = new Map<() => void, boolean>();
 onNetworkChange(() => {
   moves++;
   for (const sooner of [...replies.keys()]) sooner();
+  // Those kept open went with the network they were opened on, and say nothing.
+  dropKeptLines();
 });
 
 /**
@@ -670,6 +680,8 @@ let clearing = 0;
 /** The open space is stopped (`on`), or not: as it opens, and as it closes (false). */
 export function setRelayStopped(on: boolean): void {
   stopped = on;
+  // A space opened or closed: no connection of the one before stays open for the next.
+  dropKeptLines();
 }
 
 /** Whether the open space is stopped. */
@@ -771,6 +783,7 @@ export function pinRelay(url: string, key: Uint8Array, proven = false): void {
 /** Forgets the key kept for the relay at `url`, also where a space keeps it: for when its operator gave it a new one. */
 export function forgetRelayKey(url: string): void {
   const home = relayHome(url);
+  dropKeptLines(url);
   pins.delete(home);
   pqProven.delete(home);
   notPq.delete(home);
@@ -812,6 +825,7 @@ export function relayCheck(url: string): RelayCheck {
 
 /** For checks: forgets every relay's key and what each showed. */
 export function forgetRelayKeys(): void {
+  dropKeptLines();
   pins.clear();
   noChannel.clear();
   unproven.clear();
@@ -905,8 +919,10 @@ class Channel {
 /** A connection's messages, each answered before the next goes: straight, or through Tor. `rest`
  *  false while a channel opens: a failure through Tor then sends no request straight (viaTor). */
 interface Line {
-  call(bytes: Uint8Array, within: number, rest?: boolean): Promise<Uint8Array>;
+  call(bytes: Uint8Array, within: number, rest?: boolean, reads?: boolean): Promise<Uint8Array>;
   close(): void;
+  /** Whether it ended: closed from either side, lost, or given up as too late. */
+  over(): boolean;
 }
 
 /** A WebSocket's messages. */
@@ -932,7 +948,11 @@ class SocketLine implements Line {
     socket.onclose = (event) => {
       // Closed for policy, `unauthorized`: the relay did not take the token (RelayTokenError).
       const refused = event?.code === 1008 && event?.reason === 'unauthorized';
-      this.ended ??= refused ? new RelayTokenError(t('the server closed the connection'), true) : new RelayUnreachableError(t('the server closed the connection'), 'lost');
+      if (!this.ended) {
+        const ended = refused ? new RelayTokenError(t('the server closed the connection'), true) : new RelayUnreachableError(t('the server closed the connection'), 'lost');
+        if (event?.code === 1008) ended.undone = true;
+        this.ended = ended;
+      }
       answer(this.ended);
     };
   }
@@ -982,9 +1002,19 @@ class SocketLine implements Line {
     });
   }
 
+  over(): boolean {
+    return this.ended !== null;
+  }
+
+  // What still waits for its reply is answered at once: the socket itself says it closed only once
+  // the relay closes its side, and one that waits there for a message (WAIT) does so only as its
+  // seconds run out, so a wait ended from here would hold the look that asked for it until then.
   close(): void {
     this.ended ??= new RelayError('closed');
+    const waiting = this.waiting;
+    this.waiting = null;
     this.socket.close();
+    waiting?.(this.ended);
   }
 }
 
@@ -994,6 +1024,7 @@ class TorLine implements Line {
   // To a relay reached only through Tor (Relay.tor): its failures say nothing of the space's way.
   private readonly own: boolean;
   private ended: RelayError | null = null;
+  private waiting: ((error: RelayError) => void) | null = null;
 
   private constructor(id: Uint8Array, own: boolean) {
     this.id = id;
@@ -1011,7 +1042,8 @@ class TorLine implements Line {
     return new TorLine(await viaTor(open, !channel && !own), own);
   }
 
-  call(bytes: Uint8Array, within: number, rest = true): Promise<Uint8Array> {
+  // `_reads`: a WebSocket's (SocketLine).
+  call(bytes: Uint8Array, within: number, rest = true, _reads = false): Promise<Uint8Array> {
     if (this.ended) return Promise.reject(this.ended);
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => {
@@ -1020,21 +1052,38 @@ class TorLine implements Line {
         this.close();
         reject(this.ended);
       }, 2 * within);
+      const done = () => {
+        clearTimeout(timer);
+        if (this.waiting === end) this.waiting = null;
+      };
+      // Closed from here: answered at once, as a WebSocket's is (SocketLine.close).
+      const end = (error: RelayError) => {
+        done();
+        reject(error);
+      };
+      this.waiting = end;
       viaTor(() => tor().torCall(this.id, bytes), rest && !this.own)
         .catch((error: RelayError) => {
           this.ended ??= error;
           throw error;
         })
         .then(resolve, reject)
-        .finally(() => clearTimeout(timer));
+        .finally(done);
     });
+  }
+
+  over(): boolean {
+    return this.ended !== null;
   }
 
   close(): void {
     this.ended ??= new RelayError('closed');
+    const waiting = this.waiting;
+    this.waiting = null;
     tor()
       .torClose(this.id)
       .catch(() => undefined);
+    waiting?.(this.ended);
   }
 }
 
@@ -1202,6 +1251,247 @@ export function onRelayHeard(listener: () => void): () => void {
   return () => heardListeners.delete(listener);
 }
 
+// How long the relay took, for the log for testing (lib/debug-log-events.ts): a request answered on a
+// connection kept open ('ask', one round trip), and a connection opened with its first request
+// answered ('open'). With the relay's home address, which stays with whoever listens.
+const timeListeners = new Set<(what: 'ask' | 'open', ms: number, home: string) => void>();
+
+/** Has `listener` called with how long a request to a relay took ('ask'), or a connection to open with its first ('open'). Returns how to stop. */
+export function onRelayTime(listener: (what: 'ask' | 'open', ms: number, home: string) => void): () => void {
+  timeListeners.add(listener);
+  return () => timeListeners.delete(listener);
+}
+
+function tookAt(what: 'ask' | 'open', since: number, relay: Relay): void {
+  if (timeListeners.size === 0) return;
+  const ms = Date.now() - since;
+  const home = relayHome(relay.url);
+  timeListeners.forEach((listener) => {
+    try {
+      listener(what, ms, home);
+    } catch {
+      // Whoever listens never stands in the way of the request.
+    }
+  });
+}
+
+// Connections kept open. A request used to open a connection of its own: TCP, TLS, the WebSocket and
+// the channel's hello, four round trips before its own, so a message took about ten to cross (five
+// to go, five for the other phone to take it). A connection in a channel that answered a request is
+// now kept for the next one to the same place, and closed once nothing used it for a while.
+//
+// What the relay sees stays as it was (docs/threat-model.md): a connection is shared only by
+// requests to the same address and path, with the same token and on the same way (keptKey). So what
+// goes with the token (sends, the own queue) and what is read without one on `/read` (the contacts'
+// queues) never share one, nor do the queues of two spaces, or of two groups read apart through Tor;
+// and one with neither token nor way is not kept at all. Through Tor one lasts ten minutes or so at
+// most, so it ties no more together than its circuit did. One is not closed as Erevos goes out of
+// sight: it is left to run out, as the waits before it did.
+//
+// One that died says nothing, as when the phone's network sleeps. So: every one is dropped when the
+// network changes, the way out changes or the space closes; one not heard from for FRESH_MS is asked
+// the time first (one round trip, PROBE_MS at most) and given up if it does not say; a wait at the
+// relay goes only on one heard from just now; and a request that may be asked twice (it reads, or
+// waits) is asked again on a new connection when the kept one fails under it. A send is not: it may
+// have arrived, and fails as it did when its own connection was lost, for whoever sent it to try again.
+const FRESH_MS = 30_000;
+const PROBE_MS = 2000;
+const KEEP_IDLE_MS = 180_000;
+const KEEP_IDLE_MORE_MS = 60_000;
+const TOR_LIFE_MS = 8 * 60_000;
+const TOR_LIFE_MORE_MS = 4 * 60_000;
+// How many are kept to one place: one waits, one carries the rest. More would take places on the
+// relay, which lets in only so many connections at once.
+const MAX_KEPT = 2;
+// A wait takes its connection this much later than it was asked: what a wait just found is read
+// first, on the connection that just answered.
+const WAIT_YIELD_MS = 40;
+
+type Kept = { key: string; line: Line; channel: Channel; busy: boolean; heard: number; until: number; idle: ReturnType<typeof setTimeout> | null };
+const keptLines = new Map<string, Kept[]>();
+let keeping = true;
+// How many times those kept were dropped: a connection opened before the last time is not kept.
+let keptSince = 0;
+
+/** For the log for testing and for checks: connections opened in a channel, requests that went on one kept open, those asked the time first, and those given up. */
+export const lineCounts = { opened: 0, reused: 0, probed: 0, dropped: 0 };
+
+/** For checks: whether connections are kept open for the next request (they are, unless turned off). */
+export function setKeepLines(on: boolean): void {
+  keeping = on;
+  if (!on) dropKeptLines();
+}
+
+/** For checks: every connection kept open as if it was last heard from `ms` earlier than it was. */
+export function ageKeptLines(ms: number): void {
+  for (const list of keptLines.values()) for (const kept of list) kept.heard -= ms;
+}
+
+/** How many connections are kept open now. */
+export function keptLineCount(): number {
+  let count = 0;
+  for (const list of keptLines.values()) count += list.length;
+  return count;
+}
+
+/**
+ * Closes every connection kept open, or those to the relay at `url`: the next request opens its
+ * own. One a request is on now is left to answer it, as a request's own connection was, and closed
+ * then; one being opened now is closed once it answered, too.
+ */
+export function dropKeptLines(url?: string): void {
+  const home = url === undefined ? null : relayHome(url);
+  keptSince++;
+  for (const list of [...keptLines.values()]) {
+    for (const kept of [...list]) {
+      if (home !== null && kept.key.split('\n')[2] !== home) continue;
+      if (kept.busy) leave(kept);
+      else drop(kept);
+    }
+  }
+}
+
+// Requests that change nothing when asked twice: they read, wait, or ask what the relay is.
+const asksTwice = (bytes: Uint8Array) => [RECEIVE, ACK, WAIT, NEWS, WAIT_ANY, NEWS_ANY, TIME, KEY, PQ_KEY].includes(bytes[0]);
+// Whether a request waits at the relay for a while: one that only asks what is there now does not.
+const waitsThere = (bytes: Uint8Array) => {
+  const op = bytes[0];
+  if ((op === WAIT || op === NEWS) && bytes.length > 25) return bytes[25] > 0;
+  return (op === WAIT_ANY || op === NEWS_ANY) && bytes.length > 2 && bytes[bytes.length - 1] > 0;
+};
+
+// What a connection to `relay` may be shared by, or null when it is not kept: on a path other
+// relays use, or with neither a token nor a way of its own (`way`, the group of queues it reads,
+// named for its space: lib/contact-queues.ts bunches), as then nothing tied its requests together
+// before but the address they came from. Two spaces' queues so never share one, with Tor or without.
+function keptKey(relay: Relay, pin: Pin, tor: boolean, way?: string): string | null {
+  if (!keeping) return null;
+  const url = relay.url.trim().replace(/\/+$/, '');
+  const home = relayHome(url);
+  if (url.toLowerCase() !== home && !/\/read$/i.test(url)) return null;
+  const circuits = tor ? torWayOf(relay, way) : way;
+  if (!circuits && !relay.token) return null;
+  return [tor ? 'tor' : 'net', circuits ?? '', home, url.toLowerCase(), relay.token ?? '', toHex(pin.key)].join('\n');
+}
+
+// No longer one of those kept: no request after the one it may be on now takes it.
+function leave(kept: Kept): void {
+  if (kept.idle) clearTimeout(kept.idle);
+  kept.idle = null;
+  const list = keptLines.get(kept.key);
+  const at = list ? list.indexOf(kept) : -1;
+  if (!list || at < 0) return;
+  list.splice(at, 1);
+  if (list.length === 0) keptLines.delete(kept.key);
+  lineCounts.dropped++;
+}
+
+function drop(kept: Kept): void {
+  leave(kept);
+  kept.line.close();
+}
+
+// Free for the next request, until nothing asked for it for a while.
+function rest(kept: Kept): void {
+  kept.busy = false;
+  if (kept.line.over() || Date.now() >= kept.until || !keptLines.get(kept.key)?.includes(kept)) return drop(kept);
+  if (kept.idle) clearTimeout(kept.idle);
+  kept.idle = setTimeout(() => drop(kept), KEEP_IDLE_MS + Math.random() * KEEP_IDLE_MORE_MS);
+  // It keeps no check or command line waiting for it.
+  (kept.idle as { unref?: () => void }).unref?.();
+}
+
+function keep(key: string, line: Line, channel: Channel, tor: boolean): void {
+  const list = keptLines.get(key) ?? [];
+  if (line.over() || list.length >= MAX_KEPT) return line.close();
+  const kept: Kept = { key, line, channel, busy: false, heard: Date.now(), until: tor ? Date.now() + TOR_LIFE_MS + Math.random() * TOR_LIFE_MORE_MS : Infinity, idle: null };
+  list.push(kept);
+  keptLines.set(key, list);
+  rest(kept);
+}
+
+// One request in a kept connection's channel. Anything but its reply ends the connection: the
+// counts of the channel's messages no longer match, and the relay may still be at the request.
+async function callKept(kept: Kept, bytes: Uint8Array, within: number, signal?: AbortSignal): Promise<Uint8Array> {
+  const end = () => kept.line.close();
+  signal?.addEventListener('abort', end);
+  try {
+    if (signal?.aborted) throw new Ended();
+    const reply = kept.channel.open(await kept.line.call(kept.channel.seal(bytes), within, true, readsQueue(bytes)));
+    kept.heard = Date.now();
+    return reply;
+  } catch (error) {
+    drop(kept);
+    if (signal?.aborted) throw new Ended();
+    throw error;
+  } finally {
+    signal?.removeEventListener('abort', end);
+  }
+}
+
+// The free connection heard from last, taken for one request; null when none is free.
+function takeKept(key: string): Kept | null {
+  let best: Kept | null = null;
+  for (const kept of [...(keptLines.get(key) ?? [])]) {
+    if (kept.busy) continue;
+    if (kept.line.over() || Date.now() >= kept.until) drop(kept);
+    else if (!best || kept.heard > best.heard) best = kept;
+  }
+  if (!best) return null;
+  best.busy = true;
+  if (best.idle) clearTimeout(best.idle);
+  best.idle = null;
+  return best;
+}
+
+/**
+ * Asks `bytes` on a connection kept open for `key`: its reply, or null when none is there to ask on,
+ * and the request then opens its own. Throws what the request itself would have: Ended once
+ * `signal` ended it, or that the relay could not be reached, for a request that is not asked twice.
+ */
+async function onKept(key: string, bytes: Uint8Array, signal?: AbortSignal): Promise<Uint8Array | null> {
+  if (signal?.aborted) throw new Ended();
+  const waits = waitsThere(bytes);
+  if (waits) {
+    await new Promise((done) => setTimeout(done, WAIT_YIELD_MS));
+    if (signal?.aborted) throw new Ended();
+  }
+  for (;;) {
+    const kept = await liveKept(key, signal);
+    if (!kept) return null;
+    try {
+      const reply = await callKept(kept, bytes, answerWithin(bytes), signal);
+      lineCounts.reused++;
+      rest(kept);
+      return reply;
+    } catch (error) {
+      if (error instanceof Ended || !(error instanceof RelayUnreachableError) || !(asksTwice(bytes) || error.undone)) throw error;
+      // It read or waited, and may be asked again, or the relay closed before it did anything: on a
+      // new connection, as the kept one died under it.
+      return null;
+    }
+  }
+}
+
+// A free connection kept open for `key` that answers, taken (busy) for whoever asked; null when
+// there is none. One not heard from for a while says the time first, soon, or is taken for dead.
+async function liveKept(key: string, signal?: AbortSignal): Promise<Kept | null> {
+  for (;;) {
+    const kept = takeKept(key);
+    if (!kept) return null;
+    if (Date.now() - kept.heard <= FRESH_MS * answerScale) return kept;
+    try {
+      lineCounts.probed++;
+      const time = await callKept(kept, Uint8Array.of(TIME), PROBE_MS * answerScale, signal);
+      if (time[0] === OK) return kept;
+      drop(kept);
+    } catch (error) {
+      if (error instanceof Ended) throw error;
+      // Dead, and nothing of the request went: the next one kept, or a new one.
+    }
+  }
+}
+
 async function requestOnce(relay: Relay, bytes: Uint8Array, signal?: AbortSignal, way?: string): Promise<Uint8Array> {
   if (signal?.aborted) throw new Ended();
   refuseStopped(bytes);
@@ -1213,9 +1503,26 @@ async function requestOnce(relay: Relay, bytes: Uint8Array, signal?: AbortSignal
   if (relay.torChat) await torStarter?.();
   const pin = channelPin(relay);
   if (!pin) return plainRequest(relay, bytes, signal, way);
+  const tor = torTo(relay, false);
+  const key = keptKey(relay, pin, tor, way);
+  // One that waits at the relay says nothing of how long the relay takes.
+  const quick = !waitsThere(bytes);
+  if (key) {
+    const asked = Date.now();
+    const reply = await onKept(key, bytes, signal);
+    if (reply) {
+      if (quick) tookAt('ask', asked, relay);
+      return reply;
+    }
+  }
+  const since = keptSince;
+  const began = Date.now();
   try {
-    const { line, reply } = await openChannel(relay, pin, torTo(relay, false), bytes, signal, way);
-    line.close();
+    const { line, channel, reply } = await openChannel(relay, pin, tor, bytes, signal, way);
+    lineCounts.opened++;
+    if (quick) tookAt('open', began, relay);
+    if (key && !signal?.aborted && since === keptSince) keep(key, line, channel, tor);
+    else line.close();
     return reply;
   } catch (error) {
     if (!mayGoWithout(error, pin)) throw error;
@@ -2694,14 +3001,25 @@ export class RelaySession {
   // The channel its messages go in, when the relay's key is known (see Channels above).
   private readonly channel: Channel | null;
   private last: Promise<unknown> = Promise.resolve();
+  // The connection kept open (see Connections kept open) it borrowed, given back as it closes; or,
+  // for one it opened itself, where it is kept then for the next request (`after`).
+  private readonly kept: Kept | null;
+  private readonly after: { key: string; tor: boolean; since: number } | null;
+  // A request of it failed, or it closed: its connection is of no more use to it.
+  private failed = false;
+  private closed = false;
+  // Requests asked and not answered yet.
+  private pending = 0;
 
   /** The relay's address. */
   readonly url: string;
 
-  private constructor(url: string, line: Line, channel: Channel | null) {
+  private constructor(url: string, line: Line, channel: Channel | null, kept: Kept | null = null, after: { key: string; tor: boolean; since: number } | null = null) {
     this.url = url;
     this.line = line;
     this.channel = channel;
+    this.kept = kept;
+    this.after = after;
   }
 
   /** Opens it; `files` for the requests of files, which go through Tor only the way 'all'. */
@@ -2715,9 +3033,22 @@ export class RelaySession {
     const throughTor = torTo(relay, files);
     const pin = channelPin(relay);
     if (pin) {
+      // On the connection kept open for the phone's own requests there, when there is one free and
+      // this one would go the same way (files go through Tor only with the way Everything): a photo
+      // then does not wait for a connection to open. Its own otherwise, kept after for the next.
+      const key = throughTor === torTo(relay, false) ? keptKey(relay, pin, throughTor) : null;
+      const kept = key ? await liveKept(key) : null;
+      if (kept) {
+        lineCounts.reused++;
+        return new RelaySession(relay.url, kept.line, kept.channel, kept);
+      }
+      const since = keptSince;
       try {
         const { line, channel, reply } = await openChannel(relay, pin, throughTor, null);
-        if (reply[0] === OK) return new RelaySession(relay.url, line, channel);
+        if (reply[0] === OK) {
+          lineCounts.opened++;
+          return new RelaySession(relay.url, line, channel, null, key ? { key, tor: throughTor, since } : null);
+        }
         line.close();
         throw new RelayUnreachableError(t('cannot reach the server at {url}, or the token is wrong', { url: relay.url }));
       } catch (error) {
@@ -2738,25 +3069,51 @@ export class RelaySession {
       return Promise.reject(error);
     }
     const within = answerWithin(bytes);
+    if (this.closed) return Promise.reject(new RelayError('closed'));
+    this.pending++;
     // A reply that does not come in time ends the connection, and so every request after it; in a
     // channel, so does one it does not hold, as the counts of its messages no longer match.
     const reply = this.last.then(async () => {
       const channel = this.channel;
       if (!channel) return this.line.call(bytes, within);
       try {
-        return channel.open(await this.line.call(channel.seal(bytes), within));
+        const opened = channel.open(await this.line.call(channel.seal(bytes), within));
+        if (this.kept) this.kept.heard = Date.now();
+        return opened;
       } catch (error) {
-        this.line.close();
+        this.failed = true;
+        if (this.kept) drop(this.kept);
+        else this.line.close();
         throw error;
       }
     });
-    this.last = reply.catch(() => undefined);
+    this.last = reply.then(
+      () => void this.pending--,
+      () => void this.pending--,
+    );
     return reply;
   }
 
+  /**
+   * Done with it. A connection borrowed from those kept open goes back to them, and one it opened
+   * in a channel is kept for the next request, once what was asked on it is answered; one a request
+   * failed on, or with requests still not answered, closes, as does one with no channel.
+   */
   close(): void {
-    this.line.close();
+    if (this.closed) return;
+    this.closed = true;
+    // Whether every request asked on it was answered.
+    const idle = this.pending === 0;
+    if (this.kept) {
+      if (this.failed) return;
+      if (idle) rest(this.kept);
+      else drop(this.kept);
+      return;
+    }
+    if (idle && !this.failed && this.channel && this.after && this.after.since === keptSince && !this.line.over()) keep(this.after.key, this.line, this.channel, this.after.tor);
+    else this.line.close();
   }
+
 }
 
 /**

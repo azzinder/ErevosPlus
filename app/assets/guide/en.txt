@@ -1637,7 +1637,10 @@ Erevos remembers it:
   AVIF file, or a larger one, Erevos asks first, as it cannot take them out of it.
 - **90%** and **75%:** a new, smaller photo, quicker to send, that says nothing but its picture.
 
-Their photos and files up to 32 MB come by themselves; tap a bigger one to take it. Tap a photo to see it on the whole
+Their photos and files up to 32 MB come by themselves; tap a bigger one to take it.
+Until a photo is here, its place shows it small and blurred: that small picture came inside the encrypted
+message. A hidden photo and a photo to see once have none, nor does one from an older Erevos.
+Tap a photo to see it on the whole
 screen, with its size: two fingers or a double tap zoom in, one finger moves it while zoomed, and a tap hides or shows
 what is around it. Tap a file to save it. Erevos turns with the phone while the phone's **Auto-rotate** is on, and a
 photo shown on its own turns with it even when it is off. **Save** puts a copy in a folder you choose the first time,
@@ -5489,7 +5492,7 @@ Three screens under **Settings** → **For testing** are there to test the conne
 never what a message or a file says, nor names, numbers, addresses or keys. It stays only on this phone, encrypted in
 the space where you turned it on, for 24 hours, and it notes only while that space is open, nothing while hidden chats
 are open; turned off, all of it is deleted. **Share** sends it, as text, to the app you pick, such as a chat with
-whoever looks into the fault. It also notes each time Erevos, in front, is held up for half a second or more, and after what, so a slow screen can be found. And how smooth the chats are: how long a chat took to show its messages, and for each scroll with a finger its frames a second, its slowest frame and how many were slow, with how many messages the chat has, never which chat.
+whoever looks into the fault. It also notes each time Erevos, in front, is held up for half a second or more, and after what, so a slow screen can be found. And how smooth the chats are: how long a chat took to show its messages, and for each scroll with a finger its frames a second, its slowest frame and how many were slow, with how many messages the chat has, never which chat. And how fast things go: once a minute, for what ran in it, how many times and how long it took (a message sent, its way to this phone, the word that yours arrived, a photo sent or taken, the server's answer, a chat opening), never for whom.
 
 ## What is protected today {#privacy}
 

@@ -1769,7 +1769,10 @@ MB. Debajo, **Calidad de la foto** fija cómo van las fotos, y Erevos lo recuerd
   archivo HEIC o AVIF, o uno mayor, Erevos pregunta antes, porque no puede quitárselo.
 - **90%** y **75%:** una foto nueva, más pequeña, más rápida de enviar, que no dice nada más que su imagen.
 
-Sus fotos y archivos de hasta 32 MB llegan solos; toca uno más grande para recogerlo. Toca una foto para verla en toda
+Sus fotos y archivos de hasta 32 MB llegan solos; toca uno más grande para recogerlo.
+Hasta que una foto llega, su lugar la muestra pequeña y borrosa: esa imagen pequeña vino dentro del mensaje
+cifrado. Una foto oculta y una foto de una sola vista no la tienen, ni la de un Erevos más antiguo.
+Toca una foto para verla en toda
 la pantalla, con su tamaño: dos dedos o un doble toque la amplían, un dedo la mueve mientras está ampliada, y un toque
 oculta o muestra lo que hay alrededor. Toca un archivo para guardarlo. Erevos gira con el teléfono mientras **Girar
 automáticamente** está activado en él, y una foto vista sola gira incluso cuando está desactivado. **Guardar** pone
@@ -5934,7 +5937,7 @@ Tres pantallas en **Ajustes** → **Para pruebas** sirven para probar las conexi
 fallo: nunca lo que dice un mensaje o un archivo, ni nombres, números, direcciones o claves. Se queda solo en este
 teléfono, cifrado en el espacio donde lo activaste, durante 24 horas, y solo anota mientras ese espacio está abierto,
 nada mientras hay chats ocultos abiertos; al desactivarlo se borra todo. **Compartir** lo envía, como texto, a la app
-que elijas, por ejemplo a un chat con quien busca el fallo. También anota cada vez que Erevos, en primer plano, se queda parado medio segundo o más, y después de qué, para encontrar una pantalla lenta. Y lo fluidos que van los chats: cuánto tardó un chat en mostrar sus mensajes y, por cada desplazamiento con el dedo, los fotogramas por segundo, el fotograma más lento y cuántos fueron lentos, con cuántos mensajes tiene el chat, nunca qué chat.
+que elijas, por ejemplo a un chat con quien busca el fallo. También anota cada vez que Erevos, en primer plano, se queda parado medio segundo o más, y después de qué, para encontrar una pantalla lenta. Y lo fluidos que van los chats: cuánto tardó un chat en mostrar sus mensajes y, por cada desplazamiento con el dedo, los fotogramas por segundo, el fotograma más lento y cuántos fueron lentos, con cuántos mensajes tiene el chat, nunca qué chat. Y lo rápido que va todo: una vez por minuto, de lo que funcionó en él, cuántas veces y cuánto tardó (un mensaje enviado, su camino hasta este teléfono, el aviso de que el tuyo llegó, una foto enviada o recibida, la respuesta del servidor, la apertura de un chat), nunca para quién.
 
 ## Qué está protegido hoy {#privacy}
 

@@ -25,6 +25,28 @@ and 0.1.15 never came out.
   it in Erevos, with no web page. Erevos checks that it is signed as itself, and Android asks to install it (#285).
 - **Fingerprint or face not there** (Android): when the phone does not offer it to apps, the lock screen and **Lock and
   second password** say why and what to do, and look again when you come back; the option only disappeared (#287).
+- **Photos show at once, blurred, while they come**: a very small picture of the photo (32 pixels at its longer side)
+  travels inside the encrypted message and holds the photo's place in the chat until it is there. Not for a hidden photo
+  or one to see once, and an Erevos from before shows the photo as it did. The message that says where a photo is grows
+  to the size of a text of a few lines (#292).
+
+### Under the hood
+
+- **Messages go and come faster**: Erevos keeps its connection to the server open for a few minutes and sends the next
+  message on it, where each message, and each look for new ones, opened a connection of its own. Measured with the
+  app's own code against a real server on a line with 60 ms of delay: a message is on the other phone in 0.14 s where it
+  took 0.64 s, and 20 messages that waited show in 1.7 s where they took 6.4 s. Nothing changes on the server.
+  Connections with the phone's token and those that read contacts' queues stay apart, as before
+  (docs/threat-model.md) (#292).
+- **Photos and files wait less**: they go to the server and come from it on the connection already open, and one that
+  came shows as soon as it is on the phone; the server is told to let go of it after, where the phone waited for that
+  first (#292).
+- **The log for testing says how fast things go**: once a minute, for what ran in it, how many times and how long it
+  took: a message sent, its way from the other phone, the word that yours arrived, a photo sent or taken, the server's
+  answer on a connection kept open and on a new one, and a chat opening. Never for whom, nothing while hidden chats are
+  open, and of the server's answers not how many (#292).
+- **«Delivered» and «read» marks go at once**: they waited behind the app's own wait at the server, 12 seconds in the
+  middle case, and so did a message written just as one came in (#292).
 
 ## 3.1.4 (2026-12-29)
 

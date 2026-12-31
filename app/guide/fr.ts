@@ -1864,7 +1864,10 @@ souvient :
   pour un fichier HEIC ou AVIF, ou plus grand, Erevos demande d’abord, car il ne peut pas les en retirer.
 - **90%** et **75% :** une nouvelle photo, plus petite, plus rapide à envoyer, qui ne dit rien d’autre que son image.
 
-Leurs photos et fichiers jusqu’à 32 Mo arrivent tout seuls ; appuie sur un plus gros pour le récupérer. Appuie sur une
+Leurs photos et fichiers jusqu’à 32 Mo arrivent tout seuls ; appuie sur un plus gros pour le récupérer.
+Tant qu’une photo n’est pas là, sa place la montre petite et floue : cette petite image est venue dans le
+message chiffré. Une photo cachée et une photo à voir une fois n’en ont pas, ni celle d’un Erevos plus ancien.
+Appuie sur une
 photo pour la voir sur tout l’écran, avec sa taille : deux doigts ou un double appui zooment, un doigt la déplace tant
 qu’elle est zoomée, et un appui cache ou montre ce qu’il y a autour. Appuie sur un fichier pour l’enregistrer. Erevos
 tourne avec le téléphone tant que sa **Rotation automatique** est activée, et une photo montrée seule tourne même
@@ -6251,7 +6254,7 @@ Trois écrans sous **Réglages** → **Pour les tests** servent à tester les co
 puisse trouver une panne : jamais ce que dit un message ou un fichier, ni noms, numéros, adresses ou clés. Il reste
 seulement sur ce téléphone, chiffré dans l’espace où tu l’as activé, pendant 24 heures, et il note seulement pendant que
 cet espace est ouvert, rien pendant que des discussions cachées sont ouvertes ; désactivé, tout est supprimé.
-**Partager** l’envoie, en texte, à l’app que tu choisis, par exemple dans une discussion avec qui cherche la panne. Il note aussi chaque fois qu’Erevos, au premier plan, reste bloqué une demi-seconde ou plus, et après quoi, pour trouver un écran lent. Et la fluidité des discussions : combien de temps une discussion a mis à montrer ses messages et, pour chaque défilement au doigt, les images par seconde, l’image la plus lente et combien l’étaient, avec le nombre de messages de la discussion, jamais laquelle.
+**Partager** l’envoie, en texte, à l’app que tu choisis, par exemple dans une discussion avec qui cherche la panne. Il note aussi chaque fois qu’Erevos, au premier plan, reste bloqué une demi-seconde ou plus, et après quoi, pour trouver un écran lent. Et la fluidité des discussions : combien de temps une discussion a mis à montrer ses messages et, pour chaque défilement au doigt, les images par seconde, l’image la plus lente et combien l’étaient, avec le nombre de messages de la discussion, jamais laquelle. Et la vitesse de l’ensemble : une fois par minute, pour ce qui a tourné pendant celle-ci, combien de fois et en combien de temps (un message envoyé, son trajet jusqu’à ce téléphone, l’avis que le tien est arrivé, une photo envoyée ou reçue, la réponse du serveur, l’ouverture d’une discussion), jamais pour qui.
 
 ## Ce qui est protégé aujourd’hui {#privacy}
 
