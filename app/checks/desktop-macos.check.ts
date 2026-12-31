@@ -18,7 +18,7 @@ const MAC = read('.github/workflows/erevosplus-macos.yml');
 const RELEASE = read('.github/workflows/erevosgram.yml');
 
 test('erevosgram.yml builds Erevos+ for macOS with desktop on, and publishes it only once it is made', () => {
-  assert.match(RELEASE, /\n {2}desktop-macos:\n {4}if: \$\{\{ inputs\.desktop && !inputs\.bridge \}\}\n {4}uses: \.\/\.github\/workflows\/erevosplus-macos\.yml\n/);
+  assert.match(RELEASE, /\n {2}desktop-macos:\n {4}if: \$\{\{ inputs\.desktop && inputs\.macos && !inputs\.bridge \}\}\n {4}uses: \.\/\.github\/workflows\/erevosplus-macos\.yml\n/);
   assert.match(RELEASE, /\n {4}needs: \[[^\]]*\bdesktop-macos\]\n/);
   assert.match(RELEASE, /needs\.desktop-macos\.result == 'success'/);
   // Only Telegram's two secrets go to it, which it declares, not every one of the caller's.
@@ -32,6 +32,15 @@ test('erevosgram.yml builds Erevos+ for macOS with desktop on, and publishes it 
   assert.match(RELEASE, new RegExp(`MAC_NOTE='- \\*\\*macOS\\*\\* 13 or newer \\(Apple silicon and Intel\\): open ${file.replace(/\./g, '\\.')} `));
   assert.match(RELEASE, /\$LINUX_NOTE\n\n {10}\$MAC_NOTE\n\n {10}\$WINDOWS_NOTE\n/);
   assert.match(MAC, new RegExp(`cp desktop/dist/\\*\\.dmg up/${file.replace(/\./g, '\\.')}\n`));
+});
+
+test('a release can leave macOS out, only when told to, and its page then says so, as for Sailfish OS', () => {
+  assert.match(RELEASE, /\n {6}macos:\n {8}description: [^\n]+\n {8}type: boolean\n {8}default: true\n/);
+  // Out of the run it is neither waited for nor looked for; in it, a Mac's build that failed still stops the release.
+  assert.match(RELEASE, /\(!inputs\.macos \|\| needs\.desktop-macos\.result == 'success'\)/);
+  assert.match(RELEASE, /- if: \$\{\{ inputs\.desktop && inputs\.macos && !inputs\.bridge \}\}\n {8}uses: [^\n]+\n {8}with:\n {10}name: erevosplus-macos\n/);
+  assert.match(RELEASE, /\[ -f files\/erevos-plus-macos\.dmg \] \|\| MAC_NOTE='- \*\*macOS\*\*: not in this release\./);
+  assert.match(RELEASE, /\n {10}else\n {12}SAILFISH_NOTE='- \*\*Sailfish OS\*\*: not in this release\./);
 });
 
 test('each library is built on a Mac of each kind and joined for both, the app packed for both', () => {
