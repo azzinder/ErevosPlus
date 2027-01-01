@@ -1263,6 +1263,13 @@ en ese chat, y vuelve a añadir el enlace, escaneado de su propio teléfono. En 
 también dice cuándo cambió por última vez la lista de sus dispositivos: tus mensajes van también a cada lugar de ella,
 así que si no vinculó o desvinculó uno entonces, pregúntale.
 
+Si estáis lejos, llama al contacto desde el chat y toca **Verificar** en la llamada. En los dos teléfonos aparecen solas seis imágenes:
+leedlas en voz alta, en orden. Si son las mismas, tocad **Son las mismas** en los dos teléfonos; cada uno marca
+al otro por su cuenta y dice que se comprobó **en una llamada**. Si no lo son, puede que haya alguien en medio: no digas nada privado y probad una vez más.
+Las imágenes son nuevas cada vez, y nadie puede elegirlas. Di que sí solo si conoces la voz, porque una voz se puede
+falsificar. En persona es más seguro, por eso solo un contacto comprobado en persona puede ayudarte con Erevos Help. Las dos partes necesitan un {=Erevos} tan nuevo como este;
+no en un dispositivo vinculado ni en llamadas de grupo.
+
 Uno junto al otro, podéis comprobarlo con códigos en lugar de leer las cifras: bajo el número cada teléfono muestra un
 código QR. Toca **Hacer una foto de su código** y fotografía el código de su teléfono; luego deja que hagan lo mismo
 con el tuyo. Cuando coincide, la fila dice **Comprobado en persona**. Cada teléfono marca al otro solo por lo que vio
@@ -1580,6 +1587,17 @@ tiene una dirección push para las colas de todos tus contactos (ver [En un iPho
   un iPhone o un ordenador, y luego te añade. Cualquiera que lo vea puede escribirte, así que lo que envíe llega como
   solicitud de mensaje, que aceptas, rechazas o bloqueas. No da un lugar en tu servidor y vale mientras valga tu enlace de
   contacto: **Nuevo enlace de contacto** también lo anula.
+- Los **Enlaces con nombre**, en **Mi enlace**, en los chats del espacio, son para un anuncio, un club o una web. Toca **Nuevo
+  enlace con nombre** y di para qué es: ese nombre solo lo ves tú. Cada uno tiene su propia identidad, así que dos personas
+  con dos de ellos no pueden saber que eres la misma persona, ni tampoco quien tenga uno de ellos y tu enlace propio. Abre uno para compartirlo,
+  mostrar su código QR o eliminarlo. Quien escriba con él llega como solicitud de mensaje, que dice por qué enlace llegó.
+  {=Erevos} nunca le da tu nombre ni tu número, y desde ese chat no hay grupo ni presentación con esa persona. **Eliminar el
+  enlace** lo anula al instante para todos los que lo tienen: los chats que llegaron por él se quedan, y tus otros enlaces también.
+  Si alguien que ya tienes escribe con otro de tus enlaces, no se acepta, para que no sepa que eres tú; el enlace te lo
+  dice. Lo que aún puede delatarte: lo que escribes, la dirección de tu servidor, que va en cada enlace, si lo usan pocos, y en SPEED una
+  llamada o un chat abierto, que muestra a cada uno tu dirección de internet. Quien lleva tu servidor puede saber que los
+  enlaces son de un mismo teléfono. Si cambias de servidor, dejan de funcionar.
+  Dos de estos chats movidos al mismo lugar oculto comparten su cola, y desde entonces puede verse que son de la misma persona.
 - **En un ordenador vinculado** va al teléfono, que también lo elimina o lo bloquea y mueve sus colas, también las del
   ordenador. El teléfono guarda quién está bloqueado y se lo dice al ordenador: añadirlo ahí desde su enlace también te
   pide desbloquearlo, y **Desbloquear** también lo desbloquea en el teléfono.

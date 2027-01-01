@@ -251,6 +251,12 @@ Notes:
   tells it, so someone with that device's password sees the list, as on the phone. A group admin
   says its new queue with new keys, which members take only while they say the same admin, and in a
   public group the same key, so they cannot make it someone else.
+- **Links with a name** (`app/lib/e2e.ts` `addNamedLink`). Two people who hold two of them, or one and the space's own link, find no
+  key, queue, name or number in common. What can still tie them: the relay's address and key, the same in every link, when few use that
+  relay; how the owner writes; when the phone is online, as both can see it answer; on SPEED, or with Direct connections, its internet
+  address in a call or an open chat; and the Nostr relays chosen in Settings, if they are not the usual ones. The relay makes every queue with the
+  space's token, so it can tie them. Hidden places have one queue for all, so two such chats moved into the same one are told the
+  same queue, and can be tied by it from then on.
 - **One queue per space.** Every contact of a space writes to the same queue, so one relay sees all
   of them arrive there. The contact link names another once a contact was deleted or blocked, and
   the space's groups and public groups each read on one more, on the same relay and connection, so
@@ -418,6 +424,12 @@ Shizuku, an app the owner installs and starts, to run one part of Erevos (`TapeH
   space opens, the file shows that a call was recorded, when and about how long; and to someone shown another space, that there is one more, as with the locked camera.
   In the space it is encrypted as voice messages are, and in the backups.
 - **The phone company** carries a phone call and can hear it, as ever.
+
+## A contact checked in a call
+
+Six pictures, the same on both phones, say that nobody put keys of their own between the two accounts, except by a guess of one in 2^36 in
+each check. They say nothing of who speaks: whoever imitates a known voice, live, or holds the other person's unlocked phone, passes. So Erevos says
+«checked on a call» and never «in person», and a contact checked only so cannot help on the phone.
 
 ## The Agenda and calendars from elsewhere
 

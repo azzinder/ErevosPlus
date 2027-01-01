@@ -1217,6 +1217,13 @@ razgovoru i ponovo dodajte link, skeniran s telefona te osobe. Kad ta osoba pove
 njenih uređaja posljednji put promijenio: vaše poruke idu i na svako mjesto s tog popisa, pa ako ona tada nije
 povezala ili odvojila uređaj, pitajte je.
 
+Ako ste daleko, nazovite kontakt iz razgovora i u pozivu dodirnite **Provjeri**. Na oba telefona se sama pojavi šest slika:
+pročitajte ih naglas jedno drugome, redom. Ako su iste, dodirnite **Iste su** na oba telefona; svaki označava
+drugi za sebe i kaže da je provjereno **u pozivu**. Ako nisu, možda je neko između: ne govorite ništa privatno i pokušajte još jednom.
+Slike su svaki put nove i niko ih ne može izabrati. Recite da samo ako poznajete glas, jer se glas može
+lažirati. Uživo je sigurnije, zato vam s aplikacijom Erevos Help može pomoći samo kontakt provjeren uživo. Obje strane trebaju {=Erevos} nov kao ovaj;
+ne na povezanom uređaju, ni u grupnim pozivima.
+
 Jedan pored drugog, možete provjeriti i kodovima umjesto čitanja cifara: ispod broja svaki telefon prikazuje QR kod.
 Dodirnite **Fotografirajte njihov kod** i fotografirajte kod na telefonu te osobe, a zatim neka ona učini isto s vašim.
 Kad se podudara, red kaže **Provjereno uživo**. Svaki telefon označava drugi samo po onome što je sam vidio, i ništa
@@ -1517,6 +1524,16 @@ redove svih vaših kontakata (pogledajte [Na iPhoneu](#iphone)).
   iPhoneu ili računaru, a zatim vas dodaje. Svako ko ga vidi može vam pisati, pa ono što pošalje stiže kao zahtjev za
   razgovor, koji prihvatate, odbijate ili blokirate. Ne daje mjesto na vašem serveru i važi dok važi vaš link za kontakt:
   **Novi link za kontakt** ukida i njega.
+- **Linkovi s imenom**, pod **Moj link**, u razgovorima prostora, služe za oglas, klub ili stranicu. Dodirnite **Novi link s
+  imenom** i napišite za šta je: to ime vidite samo vi. Svaki ima svoj identitet, pa dvoje ljudi s dva takva linka ne mogu
+  znati da ste ista osoba, a ne može ni onaj ko ima jedan od njih i vaš vlastiti link. Otvorite ga da ga podijelite, pokažete njegov QR kod ili ga
+  obrišete. Ko piše preko njega stiže kao zahtjev za razgovor, koji kaže preko kojeg linka. {=Erevos} mu nikad ne daje vaše
+  ime ni broj, i iz tog razgovora s njim nema grupe ni upoznavanja. **Obriši link** ga odmah ukida za sve koji ga imaju:
+  razgovori koji su stigli preko njega ostaju, kao i vaši drugi linkovi. Ako neko koga već imate piše preko drugog vašeg
+  linka, to se ne prima, da ne sazna da ste to vi; link vam to kaže. Šta vas još može odati: ono što pišete, adresa vašeg
+  servera, koja je u svakom linku, ako ga malo ljudi koristi, i u SPEED-u poziv ili otvoren razgovor, koji svakome pokazuje vašu
+  internet adresu. Ko vodi vaš server može znati da su linkovi s istog telefona. Ako promijenite server, prestaju raditi.
+  Dva takva razgovora premještena na isto skriveno mjesto dijele njegov red, i otad se može vidjeti da su iste osobe.
 - **Na povezanom računaru** to ide na telefon, koji i sam briše ili blokira tu osobu i premješta svoje redove, a i
   redove računara. Telefon čuva ko je blokiran i to javlja računaru: dodavanje osobe tamo iz njenog linka i tamo traži
   da je odblokirate, a **Odblokiraj** je odblokira i na telefonu.

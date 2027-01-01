@@ -1180,6 +1180,13 @@ in person or on a call: if they match, no one is in between. If they differ, do 
 link again, scanned from their own phone. Once they have linked a device, it also says when the list of their devices
 last changed: your messages go to each place in it too, so if they did not link or unlink one then, ask them.
 
+Far from each other, call them from the chat and tap **Verify** in the call. Six pictures show on both phones by themselves:
+read them aloud to each other, in order. If they are the same, tap **They are the same** on both phones; each marks
+the other on its own, and says it was checked **on a call**. If they are not, someone may be in between: say nothing private and try once more. The
+pictures are new each time, and no one can choose them. Say yes only if you know the voice, because a voice can be
+faked. In person is surer, so only a contact checked in person can help you with Erevos Help. Both sides need an {=Erevos} as new as this one;
+not on a linked device, nor in group calls.
+
 Side by side, you can check with codes instead of reading the digits: under the number each phone shows a QR code.
 Tap **Take a photo of their code** and photograph the code on their phone, then let them do the same with yours. When
 it matches, the row says **Checked in person**. Each phone marks the other only by what it saw itself, and nothing is
@@ -1467,6 +1474,17 @@ push address for all your contacts' queues (see [On an iPhone](#iphone)).
   iPhone or a computer, and then adds you. Anyone who sees it can write to you, so what they send comes as a message
   request, which you accept, refuse or block. It gives no place on your server, and it works for as long as your contact
   link does: **New contact link** ends it too.
+- **Links with a name**, under **My link**, in the space's chats, are for an advert, a club or a site. Tap **New link with a
+  name** and say what it is for: only you see that name. Each has an identity of its own, so two people who have two of
+  them cannot tell you are the same person, and neither can someone who has one of them and your own link. Open one to
+  share it, show its QR code or delete it. Whoever writes with it comes as a message request that says which link they
+  came by. They never get your name or your number from {=Erevos}, and from that chat there is no group and no
+  introduction with them. **Delete the link** ends it at once, for everyone who has it: the chats that came by it stay, and so
+  do your other links. Someone you already have who writes with another of your links is not taken, so they do not
+  learn it is you; the link says so. What can still give you away: what you write, your server's address, which every link
+  says, when few people use it; and on SPEED, a call or an open chat, which shows each your internet address. Whoever runs your
+  server can tell the links are one phone's. They stop working if you change server.
+  Two of these chats moved into the same hidden place share its queue, and can be told to be one person's from then on.
 - **On a linked computer** it goes to the phone, which deletes or blocks them too and moves its queues, the computer's
   as well. The phone keeps who is blocked and tells the computer: adding them there from their link asks you to
   unblock them too, and **Unblock** unblocks them on the phone as well.

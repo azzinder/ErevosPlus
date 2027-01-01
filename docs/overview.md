@@ -33,7 +33,8 @@ cryptography. Do not rely on it to protect anyone yet.
   its own, and locks again when you leave it.
 - **Checking and introducing contacts.** Besides comparing a safety number, two phones can scan
   each other's QR codes under **Safety number**; each marks the contact **Checked in person**, with
-  the day, on its own phone only. Nothing is sent, so a contact cannot claim to be checked.
+  the day, on its own phone only. Nothing is sent, so a contact cannot claim to be checked. Far apart, **Verify** in a
+  call shows six pictures on both phones to read to each other; such a contact is marked checked **on a call**.
   **Introduce to a contact** asks two of your contacts, each in its own chat with you, and only if
   both say yes do they become contacts (a week to answer, at most). Whoever introduces could pass
   someone else off, so the new contact's safety number is checked as any other.
@@ -228,6 +229,8 @@ cryptography. Do not rely on it to protect anyone yet.
   contacts at once, with no message request. On Android a contact who is not in Erevos yet can be
   invited by SMS: a short link, good for 2 days, whose page offers them the app or the web app; the
   invite is after the # in the link, which no web server is sent.
+- **Links with a name**: under **My link**, links for an advert or a club, each with an identity and a queue of its own
+  (`app/lib/e2e.ts` `addNamedLink`), deleted one by one.
 - **Link for a website**: under **Your contact link**, a link that does not expire, to put on a web
   page such as a contact page. Its page offers Erevos to whoever has none yet, then adds you; what
   they send comes as a message request, and it gives no one a place on your relay.

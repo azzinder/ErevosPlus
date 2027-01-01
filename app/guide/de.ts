@@ -1339,6 +1339,13 @@ gescannt. Sobald der Kontakt ein Gerät verknüpft hat, sagt sie auch, wann sich
 geändert hat: Deine Nachrichten gehen auch an jede Stelle darin, also frag nach, wenn er da keines verknüpft oder
 getrennt hat.
 
+Seid ihr weit voneinander entfernt, ruf den Kontakt aus dem Chat an und tippe im Anruf auf **Verifizieren**. Auf beiden Handys erscheinen von selbst sechs Bilder:
+Lest sie einander laut vor, der Reihe nach. Sind sie gleich, tippt auf beiden Handys auf **Sie sind gleich**; jedes markiert
+das andere für sich und sagt, dass es **im Anruf** geprüft wurde. Sind sie es nicht, ist vielleicht jemand dazwischen: Sag nichts Privates und versucht es noch einmal.
+Die Bilder sind jedes Mal neu, und niemand kann sie aussuchen. Sag nur ja, wenn du die Stimme kennst, denn eine Stimme lässt sich
+fälschen. Persönlich ist es sicherer, deshalb kann dir nur ein persönlich geprüfter Kontakt mit Erevos Help helfen. Beide Seiten brauchen ein {=Erevos}, das so neu ist wie dieses;
+nicht auf einem verknüpften Gerät und nicht in Gruppenanrufen.
+
 Nebeneinander könnt ihr auch mit Codes prüfen, statt die Ziffern zu lesen: Unter der Nummer zeigt jedes Telefon einen
 QR-Code. Tippe auf **Code des Kontakts fotografieren** und fotografiere den Code auf dem Telefon deines Kontakts, dann
 macht er dasselbe mit deinem. Passt er, steht in der Zeile **Persönlich geprüft**. Jedes Telefon markiert das andere
@@ -1678,6 +1685,18 @@ für alle Warteschlangen deiner Kontakte (siehe [Auf einem iPhone](#iphone)).
   hat, auf Android, einem iPhone oder einem Computer, und fügt dich dann hinzu. Wer ihn sieht, kann dir schreiben,
   deshalb kommt, was jemand schickt, als Nachrichtenanfrage, die du annimmst, ablehnst oder blockierst. Er gibt keinen
   Platz auf deinem Server und gilt, solange dein Kontaktlink gilt: **Neuer Kontaktlink** beendet auch ihn.
+- **Links mit Namen**, unter **Mein Link**, in den Chats des Bereichs, sind für eine Anzeige, einen Verein oder eine Website.
+  Tippe auf **Neuer Link mit Namen** und schreibe, wofür er ist: Diesen Namen siehst nur du. Jeder hat eine eigene
+  Identität, sodass zwei Leute mit zwei davon nicht erkennen, dass du dieselbe Person bist, und auch niemand, der einen davon
+  und deinen eigenen Link hat. Öffne einen, um ihn zu teilen, seinen QR-Code zu zeigen oder ihn zu löschen. Wer damit
+  schreibt, kommt als Nachrichtenanfrage, die sagt, über welchen Link. {=Erevos} sagt der Person nie deinen Namen oder deine Nummer,
+  und aus diesem Chat heraus gibt es keine Gruppe und kein Bekanntmachen mit ihr. **Link löschen** beendet ihn sofort
+  für alle, die ihn haben: Die Chats, die darüber kamen, bleiben, ebenso deine anderen Links. Schreibt jemand, den du schon
+  hast, über einen anderen deiner Links, wird das nicht angenommen, damit niemand erfährt, dass du es bist; der Link sagt es dir. Was dich trotzdem
+  verraten kann: was du schreibst, die Adresse deines Servers, die in jedem Link steht, wenn ihn nur wenige nutzen, und bei SPEED ein
+  Anruf oder ein offener Chat, der jedem deine Internetadresse zeigt. Wer deinen Server betreibt, kann erkennen, dass die
+  Links zu einem Handy gehören. Wechselst du den Server, gelten sie nicht mehr.
+  Zwei solche Chats, die du an denselben versteckten Platz verschiebst, teilen sich dort eine Warteschlange und lassen sich von da an derselben Person zuordnen.
 - **Auf einem verknüpften Computer** geht es an das Telefon, das ihn ebenfalls löscht oder blockiert und seine
   Warteschlangen umziehen lässt, auch die des Computers. Das Telefon merkt sich, wer blockiert ist, und sagt es dem
   Computer: Wenn du ihn dort über seinen Link hinzufügst, wirst du auch gebeten, die Blockierung aufzuheben, und

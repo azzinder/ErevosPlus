@@ -1331,6 +1331,13 @@ téléphone. Dès que ton contact a associé un appareil, il dit aussi quand la 
 dernière fois : tes messages vont aussi à chaque élément de cette liste, donc s’il n’a pas associé ou dissocié
 d’appareil à ce moment-là, demande-lui.
 
+Si vous êtes loin l’un de l’autre, appelle le contact depuis la discussion et touche **Vérifier** dans l’appel. Six images s’affichent d’elles-mêmes sur les deux téléphones :
+lisez-les à voix haute, dans l’ordre. Si ce sont les mêmes, touchez **Ce sont les mêmes** sur les deux téléphones ; chacun marque
+l’autre de son côté et indique que c’était **lors d’un appel**. Sinon, quelqu’un est peut-être entre vous : ne dis rien de privé et réessayez une fois.
+Les images sont nouvelles à chaque fois, et personne ne peut les choisir. Dis oui seulement si tu connais la voix, car une voix peut être
+imitée. En personne, c’est plus sûr : seul un contact vérifié en personne peut donc t’aider avec Erevos Help. Les deux côtés ont besoin d’un {=Erevos} aussi récent que celui-ci ;
+pas sur un appareil associé, ni dans les appels de groupe.
+
 Côte à côte, vous pouvez vérifier avec des codes au lieu de lire les chiffres : sous le numéro, chaque téléphone
 montre un code QR. Touchez **Photographier son code** et photographiez le code de son téléphone, puis laissez-le faire
 de même avec le vôtre. Quand ça correspond, la ligne indique **Vérifié en personne**. Chaque téléphone marque l’autre
@@ -1664,6 +1671,18 @@ contacts (voir [Sur un iPhone](#iphone)).
   Android, un iPhone ou un ordinateur, puis t’ajoute. Quiconque le voit peut t’écrire, donc ce qu’on envoie arrive comme
   demande de message, que tu acceptes, refuses ou bloques. Il ne donne aucune place sur ton serveur et vaut tant que ton
   lien de contact vaut : **Nouveau lien de contact** l’annule aussi.
+- Les **Liens avec un nom**, sous **Mon lien**, dans les discussions de l’espace, servent pour une annonce, un club ou un site.
+  Touche **Nouveau lien avec un nom** et dis à quoi il sert : toi seul vois ce nom. Chacun a sa propre identité, si bien que deux
+  personnes avec deux d’entre eux ne peuvent pas savoir que tu es la même personne, ni quelqu’un qui a l’un d’eux et ton propre
+  lien. Ouvre-en un pour le partager, montrer son code QR ou le supprimer. Qui écrit avec lui arrive comme demande de message, qui dit
+  par quel lien. {=Erevos} ne lui donne jamais ton nom ni ton numéro, et depuis cette discussion il n’y a ni groupe ni
+  présentation avec cette personne. **Supprimer le lien** y met fin aussitôt pour tous ceux qui l’ont : les discussions venues par lui
+  restent, et tes autres liens aussi. Si quelqu’un que tu as déjà écrit avec un autre de tes liens, ce n’est pas pris,
+  pour ne pas révéler que c’est toi ; le lien te le dit. Ce qui peut encore te trahir : ce que tu écris, l’adresse de ton serveur,
+  que chaque lien contient, si peu de gens l’utilisent, et en SPEED un appel ou une discussion ouverte, qui montre à chacun ton
+  adresse internet. Qui gère ton serveur peut savoir que les liens viennent d’un même téléphone. Si tu changes de serveur,
+  ils ne marchent plus. Deux de ces discussions déplacées au même emplacement masqué partagent sa file, et on peut dès lors voir
+  qu’elles sont d’une même personne.
 - **Sur un ordinateur associé**, cela passe par le téléphone, qui le supprime ou le bloque aussi et déplace ses files,
   celle de l’ordinateur aussi. Le téléphone garde qui est bloqué et le dit à l’ordinateur : l’y ajouter depuis son lien
   te demande aussi de le débloquer, et **Débloquer** le débloque aussi sur le téléphone.

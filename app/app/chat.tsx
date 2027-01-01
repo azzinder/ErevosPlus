@@ -37,6 +37,7 @@ import { callsOffHere, callsOffNote } from '../lib/modes';
 import { callLineMessage, callSignal, endCallsOf, keptLineMessage, keepTaped, onCallChange, startCall as beginCall, tapeKeeping, type CallPlace } from '../lib/calls';
 import { inviteLine, isInviteCame, isTaped, shownLine } from '../lib/call-lines';
 import type { Taped } from '../lib/call-tape';
+import { checkHand, onCallCheck } from '../lib/call-check';
 import { onSpaceCallLine, spaceCalls } from '../lib/space-calls';
 import { asksStraight, cameRef, canStraight, giveStraight, hiddenStraightFor, onFileAgain, straightSignal } from '../lib/space-straight';
 import { carriesStraight, hiddenLinks, hiddenLinksFor, linkSignal, linksFor, linksShownBy, onLinkTyping, sayStraight, sayTypingNow, setSayTyping, spaceLinks, takeStraight } from '../lib/space-typing';
@@ -88,6 +89,7 @@ import { HiddenWaySheet } from '../components/hidden-way-sheet';
 import { RelayInvites } from '../components/relay-invites';
 import { RelaySignIn } from '../components/relay-signin';
 import { OwnServerCard, ServerChoice } from '../components/own-server';
+import { NamedLinks } from '../components/named-links';
 import { WebsiteLink } from '../components/website-link';
 import { WelcomeInvite } from '../components/welcome-invite';
 import { ConnectStatus, MyQrCard, QrTile, WayCard } from '../components/connect-cards';
@@ -1241,6 +1243,14 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       const kept = history.current;
       return (piece) => latest.current.keep(kept, peer, mine, piece);
     },
+    check: (peer) => {
+      const chats = latest.current.chats();
+      const kept = history.current;
+      return checkHand(async () => {
+        if (!chats || !kept || latest.current.chats() !== chats || history.current !== kept) throw new Error('Its chats closed.');
+        return chats;
+      }, peer.slice(CONTACT_PREFIX.length));
+    },
     name: (peer) => latest.current.name(peer),
     me: async () => latest.current.me(),
     ipKeep: () => latest.current.ipKeep(),
@@ -1272,6 +1282,17 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
     });
   }, []);
   useEffect(() => callChatChanged(), [messages]);
+  // A contact checked in a call (lib/call-check.ts) shows as such here at once.
+  useEffect(
+    () =>
+      onCallCheck(() => {
+        const chats = latest.current.chats();
+        if (!chats) return;
+        setContacts(chats.contacts());
+        setSafety((now) => now && { ...now, verified: chats.verifiedAt(now.peer.slice(CONTACT_PREFIX.length)), note: '' });
+      }),
+    [],
+  );
   const callPlace = hiddenKey ? hiddenCalls.current : spaceCalls;
   // Answered with no PIN: once the call it answered has come and ended, or none came in time, the
   // hidden chats close again, having shown nothing.
@@ -3295,7 +3316,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
       setNote(t('{name} deleted a message on both phones.', { name }));
     }
     if (received.added && received.request) {
-      setNote(t('Message request from {name}: they have your contact link. Accept it to answer, or refuse it.', { name }));
+      const by = e2e.cameBy(received.identity);
+      setNote(by ? t('Message request from {name}, by your link {link}. Accept it to answer, or refuse it.', { name, link: by }) : t('Message request from {name}: they have your contact link. Accept it to answer, or refuse it.', { name }));
     } else if (received.added) {
       setNote(t('New chat with {name}: they added your contact link. Compare the safety number with theirs.', { name }));
     }
@@ -7690,6 +7712,8 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   const talkie = selectedContact ? talkies.has(selectedContact) : false;
   listening.current = shown && appActive && !gated ? selectedContact : null;
   const selectedTimer = contacts.find((c) => c.identity === selectedIdentity)?.timer ?? 0;
+  // The named link they came by, '' once it is deleted (components/named-links.tsx).
+  const selectedLink = contacts.find((c) => c.identity === selectedIdentity)?.link;
   const selectedShotsTell = contacts.find((c) => c.identity === selectedIdentity)?.shotsTell ?? false;
   const selectedShots = contacts.find((c) => c.identity === selectedIdentity)?.shots ?? false;
   // Under the note that it was added, while its chat shows and it has no name: given one in its details (Rename), it goes.
@@ -7850,6 +7874,9 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
   // device, which is not told the phone's checks, only that it is encrypted.
   const selectedProtection: Protection =
     selectedIdentity && e2e?.verifiedAt(selectedIdentity) ? 'verified' : e2e?.onLinkedDevice() ? 'e2e' : 'unverified';
+
+  // Checked on a call and not in person (lib/call-check.ts): said as it is.
+  const selectedOnCall = !!selectedIdentity && e2e?.verifiedBy(selectedIdentity) === 'call';
 
   // Their devices changed and this phone has not taken it in (#187): the label and a line say so.
   const selectedDevicesAt = selectedIdentity && e2e ? e2e.devicesNew(selectedIdentity) : 0;
@@ -8785,7 +8812,9 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                 (safety?.peer === selectedContact ? safety.verified : (e2e?.verifiedAt(selectedContact.slice(CONTACT_PREFIX.length)) ?? 0))
                   ? e2e?.verifiedBy(selectedContact.slice(CONTACT_PREFIX.length)) === 'touch'
                     ? t('Verified by touch')
-                    : t('Verified')
+                    : selectedOnCall
+                      ? t('Verified on a call')
+                      : t('Verified')
                   : e2e?.onLinkedDevice()
                     ? // A check made on the phone is not told to its devices (FABLE! υ1): here, no word of it either way.
                       t('End-to-end encrypted')
@@ -8799,13 +8828,22 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                 <Text variant="caption" tone="muted">
                   {t('Compare it with theirs, in person or on a call: if both phones show the same, no one is in between.')}
                 </Text>
+                {safety.verified || e2e?.onLinkedDevice() ? null : (
+                  <Text variant="caption" tone="muted">
+                    {t('Far from each other? Call them here and tap Verify in the call: both phones show six pictures to compare.')}
+                  </Text>
+                )}
                 <WhyLink id="safety" />
                 <Text selectable variant="mono" style={styles.safety}>
                   {safety.number.split(' ').reduce((lines, group, i) => lines + (i === 0 ? '' : i % 4 === 0 ? '\n' : '  ') + group, '')}
                 </Text>
                 <Text variant="caption" tone={safety.verified ? undefined : 'muted'}>
                   {safety.verified
-                    ? e2e?.verifiedPq(safety.peer.slice(CONTACT_PREFIX.length))
+                    ? selectedOnCall
+                      ? e2e?.verifiedPq(safety.peer.slice(CONTACT_PREFIX.length))
+                        ? t('Checked on a call on {day}, by the same six pictures, with the post-quantum keys too. In person is surer.', { day: dayText(safety.verified) })
+                        : t('Checked on a call on {day}, by the same six pictures. In person is surer.', { day: dayText(safety.verified) })
+                      : e2e?.verifiedPq(safety.peer.slice(CONTACT_PREFIX.length))
                       ? t('Checked in person on {day}, by the code on their phone, with the post-quantum keys too.', { day: dayText(safety.verified) })
                       : t('Checked in person on {day}, by the code on their phone.', { day: dayText(safety.verified) })
                     : t('Not checked in person yet.')}
@@ -8855,14 +8893,21 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
               </View>
             ) : null}
             <View style={styles.rule} />
-            <DetailRow
+            {selectedLink !== undefined ? (
+              <Text variant="caption" tone="muted" style={styles.rowMore}>
+                {selectedLink
+                  ? t('They came by your link {name}, and know you only by it: they are not told your name or number, and you can be in no group or introduction with them here.', { name: selectedLink })
+                  : t('They came by a link you deleted, and know you only by it: they are not told your name or number, and you can be in no group or introduction with them here.')}
+              </Text>
+            ) : null}
+            {selectedLink === undefined ? <DetailRow
               title={t('Introduce to a contact')}
               open={introducing !== null}
               onPress={() => {
                 setIntroducing((now) => (now === null ? '' : null));
                 setIntroNote('');
               }}
-            />
+            /> : null}
             {introducing !== null ? (
               <View style={styles.rowMore}>
                 <Text variant="caption" tone="muted">
@@ -8870,7 +8915,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                 </Text>
                 <ContactPicker
                   contacts={contacts
-                    .filter((c) => !c.request && `${CONTACT_PREFIX}${c.identity}` !== selectedContact)
+                    .filter((c) => !c.request && c.link === undefined && `${CONTACT_PREFIX}${c.identity}` !== selectedContact)
                     .map((c) => ({ identity: c.identity, name: c.name }))}
                   chosen={new Set(introducing ? [introducing] : [])}
                   onToggle={(identity) => setIntroducing((now) => (now === identity ? '' : identity))}
@@ -9324,7 +9369,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                       <View style={styles.subtitle}>
                         {/* How the chat is protected, as every chat says it (#136); tapped, what that means. */}
                         {!selectedTyping ? (
-                          <ProtectionLabel level={selectedProtection} name={selectedName} short={!!headerSays} onVerify={() => verifySelected()} devicesAt={selectedDevicesAt} pq={pqNow} />
+                          <ProtectionLabel level={selectedProtection} name={selectedName} short={!!headerSays} onVerify={() => verifySelected()} devicesAt={selectedDevicesAt} pq={pqNow} onCall={selectedOnCall} />
                         ) : null}
                         {selectedOnline ? <View style={[styles.onlineDot, { backgroundColor: colors.success }]} /> : null}
                         {selectedTimer ? <TimerIcon color={colors.textMuted} size={11} /> : null}
@@ -9812,6 +9857,18 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
                     ) : null}
                   </View>
                 ) : null}
+                {/* Links with a name and an identity of their own, for an advert or a site (#305). */}
+                {e2e && mover.current && canWelcome && !linkHere() && !e2e.onLinkedDevice() ? (
+                  <NamedLinks
+                    e2e={e2e}
+                    mover={mover.current}
+                    relay={{ url: relayUrl.trim(), token: relayToken.trim() || undefined }}
+                    relayKey={ownRelayKey}
+                    nameOf={(identity) => label(`${CONTACT_PREFIX}${identity}`, contacts)}
+                    onNote={setNote}
+                    onChange={() => setContacts(e2e.contacts())}
+                  />
+                ) : null}
               </View>
             ) : door === 'blocked' ? (
               <View style={styles.section}>
@@ -9989,6 +10046,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
         ) : selectedContact && contacts.some((c) => c.request && `${CONTACT_PREFIX}${c.identity}` === selectedContact) ? (
           <View style={styles.panel}>
             <Text>{t('Message request')}</Text>
+            {selectedLink ? <Text variant="bodyStrong">{t('By your link {name}', { name: selectedLink })}</Text> : null}
             <Text variant="caption" tone="muted">
               {t('Someone with your contact link wrote to you. Until you accept, their phone is not told that their messages came or were read. Writing to them accepts too.')}
             </Text>
@@ -10046,7 +10104,7 @@ function Chat({ hiddenKey, pocket = 0, initial = null, at = null, initialCall = 
           <View style={styles.panel}>
             <Text>{t('Is this surely {name}?', { name: selectedName })}</Text>
             <Text variant="caption" tone="muted">
-              {t('Your messages are encrypted, but a name alone is no proof of who they are. When you meet, take a photo of the code on their phone. On a call, compare the safety number.')}
+              {t('Your messages are encrypted, but a name alone is no proof of who they are. When you meet, take a photo of the code on their phone. Far away, tap Verify in a call with them.')}
             </Text>
             <Row wrap>
               <TextButton

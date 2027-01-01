@@ -1263,6 +1263,13 @@ di quella chat, e aggiungi di nuovo il link, scansionato dal suo telefono. Quand
 anche quando è cambiato l’ultima volta l’elenco dei suoi dispositivi: i tuoi messaggi vanno anche a ogni voce di
 quell’elenco, quindi se in quel momento non ne ha collegato o scollegato uno, chiediglielo.
 
+Se siete lontani, chiama il contatto dalla chat e tocca **Verifica** nella chiamata. Su entrambi i telefoni compaiono da sole sei immagini:
+leggetele ad alta voce, in ordine. Se sono le stesse, toccate **Sono le stesse** su entrambi i telefoni; ognuno segna
+l’altro per conto suo e dice che è stato verificato **in una chiamata**. Se non lo sono, forse qualcuno è in mezzo: non dire nulla di privato e provate ancora una volta.
+Le immagini sono nuove ogni volta, e nessuno può sceglierle. Di’ di sì solo se conosci la voce, perché una voce si può
+imitare. Di persona è più sicuro, perciò solo un contatto verificato di persona può aiutarti con Erevos Help. Entrambe le parti hanno bisogno di un {=Erevos} recente quanto questo;
+non su un dispositivo collegato, né nelle chiamate di gruppo.
+
 Uno accanto all’altro, potete verificare con i codici invece di leggere le cifre: sotto il numero ogni telefono
 mostra un codice QR. Tocca **Fotografa il suo codice** e fotografa il codice sul suo telefono, poi lascia che faccia
 lo stesso con il tuo. Quando corrisponde, la riga dice **Verificato di persona**. Ogni telefono segna l’altro solo in
@@ -1579,6 +1586,17 @@ un indirizzo push per tutte le code dei tuoi contatti (vedi [Su iPhone](#iphone)
   iPhone o un computer, e poi ti aggiunge. Chiunque lo veda può scriverti, quindi ciò che invia arriva come richiesta di
   messaggio, che accetti, rifiuti o blocchi. Non dà un posto sul tuo server e vale finché vale il tuo link di contatto:
   **Nuovo link di contatto** annulla anche lui.
+- I **Link con un nome**, in **Il mio link**, nelle chat dello spazio, servono per un annuncio, un’associazione o un sito. Tocca
+  **Nuovo link con un nome** e scrivi a cosa serve: quel nome lo vedi solo tu. Ognuno ha una sua identità, così due persone
+  con due di essi non possono capire che sei la stessa persona, e nemmeno chi ne ha uno insieme al tuo link di sempre. Aprine uno per
+  condividerlo, mostrare il suo codice QR o eliminarlo. Chi scrive con quel link arriva come richiesta di messaggio, che
+  dice da quale link. {=Erevos} non gli dà mai il tuo nome o il tuo numero, e da quella chat non ci sono gruppi o presentazioni
+  con quella persona. **Elimina il link** lo chiude subito per tutti quelli che lo hanno: le chat arrivate da lì restano, e anche gli altri
+  tuoi link. Se qualcuno che hai già scrive con un altro tuo link, non viene accettato, per non far capire che sei tu; il link te
+  lo dice. Cosa può ancora tradirti: ciò che scrivi, l’indirizzo del tuo server, che è in ogni link, se lo usano in pochi, e in SPEED una
+  chiamata o una chat aperta, che mostra a ognuno il tuo indirizzo internet. Chi gestisce il tuo server può capire che i
+  link sono dello stesso telefono. Se cambi server, non funzionano più.
+  Due di queste chat spostate nello stesso posto nascosto ne condividono la coda, e da allora si può capire che sono della stessa persona.
 - **Su un computer collegato** passa al telefono, che a sua volta lo elimina o lo blocca e sposta le sue code, anche
   quella del computer. Il telefono tiene chi è bloccato e lo dice al computer: aggiungerlo lì dal suo link ti chiede di
   sbloccarlo anche lì, e **Sblocca** lo sblocca anche sul telefono.
