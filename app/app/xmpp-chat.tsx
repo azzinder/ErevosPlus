@@ -27,6 +27,7 @@ import { StarredHere, useKeep } from '../components/keep-actions';
 import { Missing, ReactionChips } from '../components/matrix-message';
 import { MicButton, RecordingLine, useVoiceCapture } from '../components/matrix-voice';
 import { MessageMenu, type MenuAction } from '../components/message-menu';
+import { PersonColourSheet } from '../components/person-colour-sheet';
 import { Pinned, PlaceCard, PreviewCard, Quote } from '../components/message-parts';
 import { PlaceSheet } from '../components/place-sheet';
 import { chosenStyle, SelectBar, selectAction, useSelection } from '../components/select-bar';
@@ -125,6 +126,7 @@ import {
   xmppSendFile,
   xmppSendSticker,
   xmppSetGuard,
+  xmppSetColour,
   xmppSetLook,
   xmppSetNotify,
   xmppSetPlain,
@@ -143,7 +145,7 @@ import { radius, space } from '../theme/colors';
 import { softBubble, textSized } from '../theme/bubbles';
 import type { ChatLook } from '../theme/chat-theme';
 import { BubbleInks, useColors, useTheme } from '../theme/context';
-import { personInk } from '../lib/person-colour';
+import { personDrawn, pickedColour, pickedEdge } from '../lib/person-colour';
 import { checkedLook } from '../theme/look';
 import { plainError } from '../lib/error-text';
 
@@ -236,7 +238,7 @@ export default function XmppChatScreen() {
 }
 
 function XmppChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
-  const colors = useColors();
+  const { colors, look } = useTheme();
   const insets = useSafeAreaInsets();
   const { jid: given, hidden, at } = useScreenParams<{ jid?: string; hidden?: string; at?: string }>();
   const back = useScreenBack();
@@ -257,6 +259,8 @@ function XmppChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
   const [replyId, setReplyId] = useState<string | null>(null);
   const [editId, setEditId] = useState<string | null>(null);
   const [menuFor, setMenuFor] = useState<string | null>(null);
+  // The member whose bubbles are being given a colour (components/person-colour-sheet.tsx).
+  const [colouring, setColouring] = useState<string | null>(null);
   // Whether the chat's own look shows its choices (components/chat-look.tsx).
   const [styling, setStyling] = useState(false);
   const [attaching, setAttaching] = useState(false);
@@ -694,6 +698,8 @@ function XmppChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
         remote: true,
       }),
     );
+    const by = chat?.room && !message.mine ? message.by : undefined;
+    if (by && !look.clear) actions.push({ title: t('Colour for {name}', { name: by }), onPress: () => setColouring(by) });
     actions.push(selectAction(() => selection.start(message.id)));
     actions.push({ title: t('Delete'), danger: true, onPress: () => remove([message]) });
     return actions;
@@ -852,6 +858,7 @@ function XmppChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
         <Bubble
           message={message}
           group={!!room}
+          colour={room && message.by ? pickedColour(chat?.colours, message.by) : ''}
           me={me}
           name={name}
           answered={answeredBy(message)}
@@ -1241,6 +1248,13 @@ function XmppChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
           )}
         </View>
       </Sheet>
+      <PersonColourSheet
+        who={shown ? colouring : null}
+        nameOf={(who) => who}
+        colours={chat?.colours}
+        choose={(who, hex) => void xmppSetColour(jid, who, hex).catch(fail)}
+        onClose={() => setColouring(null)}
+      />
       <MessageMenu
         visible={!!menuMessage && (menuable(menuMessage) || notSent(menuMessage)) && shown}
         onClose={() => setMenuFor(null)}
@@ -1533,9 +1547,11 @@ async function fetchFile(file: XmppFile): Promise<Uint8Array> {
   return xmppFile(file);
 }
 
-function Bubble({ message, group, me, name = '', answered, chosen, onPress, onReact, onMenu, onDuration, onLayout, starred }: {
+function Bubble({ message, group, colour = '', me, name = '', answered, chosen, onPress, onReact, onMenu, onDuration, onLayout, starred }: {
   message: XmppMessage;
   group: boolean;
+  /** In a group, the colour chosen for their bubbles here (lib/person-colour.ts), or ''. */
+  colour?: string;
   /** The person's name, over theirs in a Thread. */
   name?: string;
   /** The account's address, to see which reactions are ours. */
@@ -1559,6 +1575,8 @@ function Bubble({ message, group, me, name = '', answered, chosen, onPress, onRe
 }) {
   const { colors, look } = useTheme();
   const mine = message.mine;
+  // In their colour (#184), or all of it in the one chosen for them, as in Erevos's groups.
+  const their = personDrawn(colors, look, message.by ?? '', mine ? '' : colour);
   // A Thread (12-12): the time in the column at the left, the marks in words.
   const thread = threadOn(look);
   const when = new Date(message.at).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
@@ -1585,7 +1603,7 @@ function Bubble({ message, group, me, name = '', answered, chosen, onPress, onRe
   return (
     // Chosen, it is washed across the thread (components/select-bar.tsx).
     <View onLayout={onLayout} style={chosen ? chosenStyle(colors, space.md, THREAD_SIDE) : undefined}>
-      <InThread on={thread} at={message.at} mine={mine} who={mine ? t('You') : group ? message.by || name : name} onLongPress={onMenu}>
+      <InThread on={thread} at={message.at} mine={mine} who={mine ? t('You') : group ? message.by || name : name} whoColor={!mine && colour && !look.clear ? their.ink : undefined} onLongPress={onMenu}>
       <View style={thread ? { gap: 4 } : { alignSelf: mine ? 'flex-end' : 'flex-start', maxWidth: '85%', gap: 4 }}>
         <Pressable
           onPress={onPress ?? twice}
@@ -1595,12 +1613,11 @@ function Bubble({ message, group, me, name = '', answered, chosen, onPress, onRe
           accessible={!file}
           accessibilityState={onPress ? { selected: !!chosen } : undefined}
           accessibilityHint={onMenu && !onPress ? t('Hold for more') : undefined}
-          style={[{ alignSelf: mine ? 'flex-end' : 'flex-start', padding: space.sm + 2, gap: 2 }, softBubble(look.bubbles, colors, mine, look.chatView)]}
+          style={[{ alignSelf: mine ? 'flex-end' : 'flex-start', padding: space.sm + 2, gap: 2 }, softBubble(look.bubbles, their.colors, mine, look.chatView), pickedEdge(colors, look, their, mine ? '' : colour)]}
         >
-          <BubbleInks mine={mine}>
+          <BubbleInks mine={mine} colour={their.filled ? colour : ''}>
             {group && !mine && message.by && !thread ? (
-              // In their colour (#184), as in Erevos's groups.
-              <Text variant="caption" color={personInk(message.by, colors)} numberOfLines={1} style={{ fontWeight: '700' }}>
+              <Text variant="caption" color={their.ink} numberOfLines={1} style={{ fontWeight: '700' }}>
                 {message.by}
               </Text>
             ) : null}

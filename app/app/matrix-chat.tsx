@@ -20,6 +20,8 @@ import { MatrixStickers } from '../components/matrix-stickers';
 import { MatrixVerifyCard } from '../components/matrix-verify-card';
 import { MicButton, RecordingLine, useVoiceCapture } from '../components/matrix-voice';
 import { MessageMenu, type MenuAction } from '../components/message-menu';
+import { PersonColourSheet } from '../components/person-colour-sheet';
+import { pickedColour } from '../lib/person-colour';
 import { Pinned, Quote } from '../components/message-parts';
 import { ChatLookSheet, ChatScreen } from '../components/chat-look';
 import { ChatHistory, HistoryButtons, useHistoryTools } from '../components/chat-history';
@@ -100,6 +102,7 @@ import {
   matrixSendInThread,
   matrixSendSticker,
   matrixSetGuard,
+  matrixSetColour,
   matrixSetLook,
   matrixSetNotify,
   matrixSetRoomTor,
@@ -128,7 +131,7 @@ import { loadCurrentSpaceData } from '../lock/space-data';
 import { checkedChatNotify } from '../lock/chat-notify';
 import { space } from '../theme/colors';
 import type { ChatLook } from '../theme/chat-theme';
-import { useColors } from '../theme/context';
+import { useColors, useTheme } from '../theme/context';
 import { checkedLook } from '../theme/look';
 import { plainError } from '../lib/error-text';
 
@@ -222,7 +225,7 @@ export default function MatrixChatScreen() {
 
 function MatrixChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
   const router = useRouter();
-  const colors = useColors();
+  const { colors, look } = useTheme();
   const insets = useSafeAreaInsets();
   const { room: roomId, hidden, thread, at } = useScreenParams<{ room?: string; hidden?: string; thread?: string; at?: string }>();
   const back = useScreenBack();
@@ -234,6 +237,8 @@ function MatrixChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
   const [replyId, setReplyId] = useState<string | null>(null);
   const [editId, setEditId] = useState<string | null>(null);
   const [menuFor, setMenuFor] = useState<string | null>(null);
+  // The member whose bubbles are being given a colour (components/person-colour-sheet.tsx).
+  const [colouring, setColouring] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [earlier, setEarlier] = useState(false);
   // The sheets for a poll and a place, the message being sent on, whether this phone makes previews,
@@ -719,6 +724,7 @@ function MatrixChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
         remote: true,
       }),
     );
+    if (!room?.direct && message.sender !== me && !look.clear) actions.push({ title: t('Colour for {name}', { name: nameOf(message) }), onPress: () => setColouring(message.sender) });
     if (choosable(message)) actions.push(selectAction(() => selection.start(message.id)));
     if (!message.call && message.state !== 'sending') actions.push({ title: t('Delete'), danger: true, onPress: () => remove(message) });
     return actions;
@@ -811,6 +817,7 @@ function MatrixChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
           message={message}
           me={me}
           sender={room.members[message.sender]?.name || message.sender}
+          colour={room.direct ? '' : pickedColour(room.colours, message.sender)}
           answered={answeredBy(message)}
           names={(who) => room.members[who]?.name || who}
           onVote={(option) => vote(message, option)}
@@ -1088,6 +1095,13 @@ function MatrixChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
             ))}
         </ScrollView>
       </Sheet>
+      <PersonColourSheet
+        who={shown ? colouring : null}
+        nameOf={(who) => room.members[who]?.name || who}
+        colours={room.colours}
+        choose={(who, hex) => void matrixSetColour(roomId, who, hex).catch(fail)}
+        onClose={() => setColouring(null)}
+      />
       <MessageMenu
         visible={!!menuMessage && menuable(menuMessage) && shown}
         onClose={() => setMenuFor(null)}
