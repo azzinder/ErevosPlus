@@ -18,8 +18,11 @@ import { randomBytes } from '../lib/crypto';
 import { newKey } from '../lib/store-key';
 import { messengerMedia, msgFetched, msgSendFile, setMessengerNative } from '../lib/messenger-store';
 import { FilesGoing, sizeSent } from '../lib/telegram-files-going';
-import { runTelegram, setTelegramNative, stopTelegram, telegramBegin, telegramNow, telegramSendFile, telegramSendVoice, type TelegramNativeLike } from '../lib/telegram-store';
+import { showWhere } from '../lib/network-place';
+import { closeTelegramPlaces, followTelegramPlaces, runTelegram, setTelegramNative, stopTelegram, telegramBegin, telegramNow, telegramSendFile, telegramSendVoice, type TelegramNativeLike } from '../lib/telegram-store';
 import { setCurrentSpace } from '../lock/keys';
+import { hiddenHolder } from '../lock/sealed-file';
+import { checkedTelegram, saveTelegram } from '../lock/telegram-data';
 import { files } from './files-memory';
 
 const settle = (ms = 30) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -154,6 +157,48 @@ test('the space’s Telegram notes the files and voice messages it sends, and wh
       setTelegramNative(null);
     }
   });
+});
+
+test('the Telegram of hidden chats notes nothing of the files it sends, even with nothing else holding the log back', async () => {
+  const listeners: ((e: { slot: string; updates: string[] }) => void)[] = [];
+  const opened: string[] = [];
+  setTelegramNative({
+    async open(slot: string) {
+      opened.push(slot);
+      setTimeout(() => listeners.forEach((l) => l({ slot, updates: [JSON.stringify({ '@type': 'updateAuthorizationState', authorization_state: { '@type': 'authorizationStateReady' } })] })), 1);
+    },
+    send: async (_: string, text: string) => JSON.stringify((JSON.parse(text) as { '@type': string })['@type'] === 'sendMessage' ? answer(5, 200) : { '@type': 'ok' }),
+    close: async () => undefined,
+    wipe: async () => undefined,
+    addListener(event: string, l: never) {
+      if (event === 'onUpdates') listeners.push(l);
+      return { remove: () => undefined };
+    },
+  } as unknown as TelegramNativeLike);
+  try {
+    await logged(async () => {
+      const placeKey = newKey(randomBytes);
+      await saveTelegram(0, placeKey, checkedTelegram({ account: true }), hiddenHolder(1));
+      runTelegram();
+      followTelegramPlaces(0, [{ pocket: 1, key: placeKey }], 1);
+      const gone = showWhere('place');
+      try {
+        for (let i = 0; i < 100 && telegramNow('place').state?.auth.kind !== 'ready'; i++) await settle(5);
+        assert.equal(telegramNow('place').state?.auth.kind, 'ready');
+        // Its screen on top, and the log not told of hidden chats: only whose account it is keeps it out.
+        await telegramSendFile(7, '/cache/letter to maria.pdf', 'document');
+        await telegramSendVoice(7, { path: '/cache/v.ogg', seconds: 2, waveform: '' });
+        listeners.forEach((l) => l({ slot: opened[0], updates: [JSON.stringify(went(5))] }));
+        assert.deepEqual(said(), []);
+      } finally {
+        gone();
+      }
+    });
+  } finally {
+    closeTelegramPlaces();
+    stopTelegram();
+    setTelegramNative(null);
+  }
 });
 
 test('Signal, Session and Messenger note a file they send, and Messenger one it fetches', async () => {

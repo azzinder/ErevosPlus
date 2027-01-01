@@ -58,7 +58,7 @@ import {
   wrapText,
   type NostrDmState,
 } from '../lib/nostr-dm';
-import { openFile, setNostrHttp, type NostrDmFile } from '../lib/nostr-files';
+import { openFile, setNostrHttp, type NostrDmFile, type NostrHttp } from '../lib/nostr-files';
 import { inboxParts, nostrInboxRows, showsIn } from '../lib/inbox';
 import { lookUpNip05, NostrRelay, setNostrOpen } from '../lib/nostr-dm-net';
 import { networkNotify, networkUnreadAt, onNetworkMessage, onNetworkRead } from '../lib/network-notices';
@@ -77,7 +77,9 @@ import {
   nostrDmSendFile,
   nostrDmSendSticker,
   nostrDmSetFileServers,
+  nostrDmSetAccountTor,
   nostrDmSetSubject,
+  nostrDmSetTor,
   nostrDmNow,
   nostrDmRead,
   nostrDmSend,
@@ -585,7 +587,7 @@ test('a group of three, with its name and reactions, and a photo through a file 
   // A Blossom server: what it was given, and with which permission.
   const blobs = new Map<string, Uint8Array>();
   const permits: { pubkey: string; kind: number; tags: string[][] }[] = [];
-  setNostrHttp(async (method, url, headers, body) => {
+  const server: NostrHttp = async (method, url, headers, body) => {
     if (method === 'PUT' && url === 'https://files.example/upload' && body) {
       const token = headers.Authorization.replace(/^Nostr /, '').replace(/-/g, '+').replace(/_/g, '/');
       permits.push(JSON.parse(utf8Decode(fromBase64(token + '='.repeat((4 - (token.length % 4)) % 4)))));
@@ -596,7 +598,8 @@ test('a group of three, with its name and reactions, and a photo through a file 
     }
     const blob = method === 'GET' ? blobs.get(url.split('/').pop()!.replace(/\.bin$/, '')) : undefined;
     return blob ? { status: 200, bytes: blob } : { status: 404, bytes: new Uint8Array(0) };
-  });
+  };
+  setNostrHttp(server);
   const read = async (person: NostrDmState, inbox: FakeRelay) => {
     const r = await NostrRelay.open(inbox.url, null);
     for (const wrap of await r.query([{ kinds: [1059], '#p': [person.public] }])) await takeWrap(person, wrap);
@@ -687,6 +690,36 @@ test('a group of three, with its name and reactions, and a photo through a file 
     const changed = blobs.get(got.x)!.slice();
     changed[10] ^= 1;
     assert.throws(() => openFile(got, changed), /not the one/);
+
+    // A chat with its own way through Tor, then a whole account that goes only through it: with no
+    // Tor here a photo neither goes nor comes, and nothing is asked of its server straight.
+    const straight: string[] = [];
+    const fetchBefore = globalThis.fetch;
+    globalThis.fetch = (async (url: unknown) => {
+      straight.push(String(url));
+      return new Response('', { status: 404 });
+    }) as typeof fetch;
+    setNostrHttp(null);
+    try {
+      const again = { ...(mine.file as NostrDmFile), url: 'https://files.example/again.bin' };
+      const sends = () => nostrDmSendFile(group, { bytes: randomBytes(600), name: 'b.jpg', mime: 'image/jpeg' });
+      await nostrDmSetTor(group, true);
+      await assert.rejects(sends(), /Tor is not ready/);
+      await assert.rejects(nostrDmFile(again, group), /Tor is not ready/);
+      await nostrDmSetTor(group, false);
+      await nostrDmSetAccountTor('always');
+      await assert.rejects(sends(), /Tor is not ready/);
+      await assert.rejects(nostrDmFile(again, group), /Tor is not ready/);
+      assert.equal(straight.length, 0, straight.join(' '));
+      // Without either it is asked straight: what the check looks at is the way files go.
+      await nostrDmSetAccountTor('never');
+      await assert.rejects(nostrDmFile(again, group));
+      await assert.rejects(sends());
+      assert.ok(straight.length >= 2 && straight.every((url) => url.startsWith('https://files.example/')), straight.join(' '));
+    } finally {
+      globalThis.fetch = fetchBefore;
+      setNostrHttp(server);
+    }
 
     // The home list names the group as its members did, and says a photo came last.
     const row = nostrInboxRows(nostrDmNow().state!).find((r) => r.identity === `nostr:${group}`)!;
