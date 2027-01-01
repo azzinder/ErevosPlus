@@ -1511,7 +1511,7 @@ The Android app's Tor bridges (lyrebird) and the DNS road of its VPN (Soar) are 
 
 ### Android libraries
 
-Libraries that Erevos's own Android code declares (`group:name`). React Native and Expo also bring Google's AndroidX libraries (Apache-2.0) when the Android app is built. React Native WebRTC brings the WebRTC library (BSD-3-Clause, built by Jitsi), and Expo Blur brings Dimezis BlurView (Apache-2.0). Nordic's DFU library brings Google's Gson (Apache-2.0). 25 libraries.
+Libraries that Erevos's own Android code declares (`group:name`). React Native and Expo also bring Google's AndroidX libraries (Apache-2.0) when the Android app is built. React Native WebRTC brings the WebRTC library (BSD-3-Clause, built by Jitsi), and Expo Blur brings Dimezis BlurView (Apache-2.0). Nordic's DFU library brings Google's Gson (Apache-2.0). 27 libraries.
 
 | Library | Version | Licence |
 | --- | --- | --- |
@@ -1532,6 +1532,8 @@ Libraries that Erevos's own Android code declares (`group:name`). React Native a
 | [com.google.zxing:core](https://github.com/zxing/zxing) | 3.5.3 | Apache-2.0 |
 | [com.googlecode.libphonenumber:geocoder](https://github.com/google/libphonenumber) | 3.43 | Apache-2.0 |
 | [com.googlecode.libphonenumber:libphonenumber](https://github.com/google/libphonenumber) | 9.0.43 | Apache-2.0 |
+| [dev.rikka.shizuku:api](https://github.com/RikkaApps/Shizuku-API) | 13.1.5 | MIT |
+| [dev.rikka.shizuku:provider](https://github.com/RikkaApps/Shizuku-API) | 13.1.5 | MIT |
 | [io.github.pytgcalls:ntgcalls](https://github.com/pytgcalls/ntgcalls) | 3.0.5 | LGPL-3.0-only |
 | [io.github.zxing-cpp:android](https://github.com/zxing-cpp/zxing-cpp) | 3.1.1 | Apache-2.0 |
 | [no.nordicsemi.android:dfu](https://github.com/NordicSemiconductor/Android-DFU-Library) | 2.11.0 | BSD-3-Clause |
