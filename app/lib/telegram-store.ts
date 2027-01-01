@@ -21,6 +21,8 @@ import { onTorReady, onTorWay } from './relay';
 import { callsAroundVpn, callsNone, callsOffNote } from './modes';
 import { actingWhere, type NetworkWhere } from './network-place';
 import { PlaceLives, type PlaceKey } from './place-lives';
+import { colourChanges } from './network-colours';
+import type { PersonColours } from './person-colour';
 import { addHistory, applyUpdate, freshCounts, freshLeft, freshMessage, heardUnread, readLocally, newTgState, phoneRequest, readMessage, saidError, setLater, tdError, telegramKeys, textRequest, type TgList, type TgMessage, type TgState } from './telegram';
 import { entitiesOf } from './telegram-marks';
 import { TelegramCalls, type CallsNativeLike, type TgCall } from './telegram-calls';
@@ -1534,6 +1536,34 @@ export async function telegramSetChatNotify(chatId: number, next: ChatNotify | n
   else delete it.data.notify;
   await keep(it);
   told();
+}
+
+/** The colours chosen on this phone for people's bubbles in a group (lib/network-colours.ts), or undefined for none. */
+export function telegramColours(chatId: number, where: NetworkWhere = 'space'): PersonColours | undefined {
+  return acting(where)?.data?.colours?.[String(chatId)];
+}
+
+const changeColour = colourChanges();
+
+/** Gives someone's bubbles in a group a colour on this phone (lib/person-colour.ts), or the look's again with ''; Telegram knows nothing of it. */
+export async function telegramSetColour(chatId: number, who: string, hex: string, where: NetworkWhere = 'space'): Promise<void> {
+  const it = acting(where);
+  const data = it?.data;
+  if (!it || it.stopped || !data) throw new Error(t('Telegram is not running in this space.'));
+  await changeColour(
+    {
+      get: () => data.colours ?? {},
+      set: (all) => {
+        if (Object.keys(all).length) data.colours = all;
+        else delete data.colours;
+        told();
+      },
+      save: () => keep(it),
+    },
+    String(chatId),
+    who,
+    hex,
+  );
 }
 
 /** Whether a chat keeps out of screenshots on this phone. */

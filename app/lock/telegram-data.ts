@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL-3.0 section 7 apply: see AUTHORS.md.
 
+import { checkedChatColours, type ChatColours } from '../lib/network-colours';
 import type { SealBody, SealChat, SealData } from '../lib/telegram-seal';
 import type { StoreKey } from '../lib/store-key';
 
@@ -53,6 +54,8 @@ export type TelegramData = {
   shots?: number[];
   /** The chats' own notifications on this phone (lock/chat-notify.ts), by chat id: a sound, a ringtone, a mute for a while. */
   notify?: Record<string, ChatNotify>;
+  /** The colours chosen on this phone for people's bubbles in groups (lib/network-colours.ts), by chat id and then by who. */
+  colours?: ChatColours;
 };
 
 const EMPTY: TelegramData = { account: false, seal: { seen: [], chats: {} } };
@@ -105,6 +108,12 @@ function pinsOf(value: unknown): { pins?: Record<string, ChatPin> } {
   return Object.keys(pins).length ? { pins } : {};
 }
 
+// The colours of people's bubbles that are whole, by a chat id; none at all when none is.
+function coloursOf(value: unknown): { colours?: ChatColours } {
+  const colours = checkedChatColours(value, /^-?\d+$/);
+  return Object.keys(colours).length ? { colours } : {};
+}
+
 /** What was kept, with anything of the wrong shape left out (a damaged chat starts over). */
 export function checkedTelegram(value: unknown): TelegramData {
   if (!object(value)) return { ...EMPTY, seal: { seen: [], chats: {} } };
@@ -130,6 +139,7 @@ export function checkedTelegram(value: unknown): TelegramData {
     ...starsOf(value.stars),
     ...idsOf('shots', value.shots),
     ...notifyOf(value.notify),
+    ...coloursOf(value.colours),
     seal: {
       account: typeof seal.account === 'string' ? seal.account : undefined,
       seen: Array.isArray(seal.seen) ? seal.seen.filter((s): s is string => typeof s === 'string') : [],

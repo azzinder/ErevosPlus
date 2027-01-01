@@ -20,7 +20,7 @@ import { telegramLine } from '../lib/telegram-view';
 import { hideVideo, newVideoSlots, playsNow, showVideo, takeSlot } from '../lib/video-slots';
 import { radius, space } from '../theme/colors';
 import { softBubble, textSized } from '../theme/bubbles';
-import { PERSON_EDGE, personInk } from '../lib/person-colour';
+import { PERSON_EDGE, personDrawn } from '../lib/person-colour';
 import { ScreenModal } from './behind-lock';
 import { InThread } from './chat-thread-lines';
 import { threadOn } from './thread-row';
@@ -423,6 +423,8 @@ type BubbleProps = {
   group: boolean;
   /** Who wrote it, in a group, for a message that is not ours. */
   writer: string;
+  /** The colour chosen for their bubbles in this group here (lib/network-colours.ts), or ''. */
+  colour?: string;
   read: boolean;
   /** The message it answers, or null when that is not here. */
   answered?: Answer | null;
@@ -459,6 +461,7 @@ export const Bubble = memo(BubbleView, (a, b) =>
   (a.shown?.kind === 'text' ? a.shown.text : '') === (b.shown?.kind === 'text' ? b.shown.text : '') &&
   a.group === b.group &&
   a.writer === b.writer &&
+  a.colour === b.colour &&
   a.read === b.read &&
   (a.answered === undefined) === (b.answered === undefined) &&
   a.answered?.name === b.answered?.name &&
@@ -471,13 +474,15 @@ export const Bubble = memo(BubbleView, (a, b) =>
   !a.onMenu === !b.onMenu,
 );
 
-function BubbleView({ message, shown, group, writer, read, answered, forwardName, selecting, selected, starred, them, fetch, path, onMenu, onSelect, onReact, onVote, onThread, onPerson, onLink, onLayout }: BubbleProps) {
+function BubbleView({ message, shown, group, writer, colour = '', read, answered, forwardName, selecting, selected, starred, them, fetch, path, onMenu, onSelect, onReact, onVote, onThread, onPerson, onLink, onLayout }: BubbleProps) {
   const { colors, look } = useTheme();
   // Clear view (Κ4): who and when above it, in words; under it no time and no ticks (lib/clear-plus.ts).
   const clear = look.clear;
   // A photo or video sent hidden shows blurred until tapped, as a hidden photo in an Erevos chat.
   const [revealed, setRevealed] = useState(false);
   const mine = message.outgoing;
+  // In their colour (#184), or all of it in the one chosen for them (#298), as in Erevos's groups.
+  const their = personDrawn(colors, look, String(message.sender), writer && !mine ? colour : '');
   // Ours at the right, except in Clear view, where every message and its line start at the left (Κ4).
   // A Thread (components/thread-row.tsx): the time in the column at the left, who wrote it beside the dot, all from the left.
   const thread = threadOn(look);
@@ -508,7 +513,7 @@ function BubbleView({ message, shown, group, writer, read, answered, forwardName
   return (
     // Its place is measured around the Thread's row, so a jump to it lands on the whole line.
     <View onLayout={onLayout}>
-    <InThread on={thread} at={message.date * 1000} mine={mine} who={mine ? t('You') : writer || them || ''} whoColor={writer && !mine ? personInk(String(message.sender), colors) : undefined} onLongPress={selecting ? onSelect : onMenu}>
+    <InThread on={thread} at={message.date * 1000} mine={mine} who={mine ? t('You') : writer || them || ''} whoColor={writer && !mine ? their.ink : undefined} onLongPress={selecting ? onSelect : onMenu}>
     <View style={thread ? { gap: 4 } : { alignSelf: right ? 'flex-end' : 'flex-start', maxWidth: '85%', gap: 4 }}>
       {clear ? <ClearWhoLine who={mine ? t('You') : writer || them || ''} when={new Date(message.date * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} where={telegramWhere(message, group, read)} /> : null}
       <Pressable
@@ -521,16 +526,16 @@ function BubbleView({ message, shown, group, writer, read, answered, forwardName
         accessibilityHint={onMenu ? t('Hold for more') : undefined}
         style={[
           { alignSelf: right ? 'flex-end' : 'flex-start', padding: space.sm + 2, gap: 2, borderRadius: radius.md },
-          softBubble(look.bubbles, colors, mine, look.chatView),
-          // In a group each person has a colour (#184), at the edge of their messages; not in Clear view.
-          writer && !flat && !mine ? { borderLeftWidth: PERSON_EDGE, borderLeftColor: personInk(String(message.sender), colors) } : null,
+          softBubble(look.bubbles, their.colors, mine, look.chatView),
+          // In a group each person has a colour (#184), at the edge of their messages; not in Clear view, nor where the whole bubble is theirs.
+          writer && !flat && !mine && !their.filled ? { borderLeftWidth: PERSON_EDGE, borderLeftColor: their.ink } : null,
           // Last, so the tile's own edge (a pale tile has one) never hides that it is chosen.
           selected ? { borderWidth: 2, borderColor: colors.primary } : null,
         ]}
       >
-        <BubbleInks mine={mine}>
+        <BubbleInks mine={mine} colour={their.filled ? colour : ''}>
           {writer && !flat ? (
-            <Text variant="caption" color={personInk(String(message.sender), colors)} numberOfLines={1} style={{ fontWeight: '700' }}>
+            <Text variant="caption" color={their.ink} numberOfLines={1} style={{ fontWeight: '700' }}>
               {writer}
             </Text>
           ) : null}

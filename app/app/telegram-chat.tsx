@@ -20,6 +20,8 @@ import { openTelegramLink } from '../components/telegram-link-open';
 import { KeyboardPaddedView } from '../components/keyboard';
 import { PlaceSheet } from '../components/place-sheet';
 import { MessageMenu, type MenuAction } from '../components/message-menu';
+import { PersonColourSheet } from '../components/person-colour-sheet';
+import { pickedColour } from '../lib/person-colour';
 import { Quote } from '../components/message-parts';
 import { Bubble, fetchFile, fetchPath, hasFile, nameOfFile, TelegramPicture, typeOf } from '../components/telegram-bubble';
 import { CAN_COLLECT, importFromPath } from '../lib/collection-import';
@@ -96,6 +98,8 @@ import {
   telegramOpenChat,
   telegramRead,
   telegramSetChatPin,
+  telegramColours,
+  telegramSetColour,
   telegramSetStar,
   telegramStars,
   telegramSearch,
@@ -129,7 +133,7 @@ import { clearOld, telegramErevosSticker, telegramFileOf, telegramPickFile, tele
 import { useSharedFiles, useSharedWords } from '../lib/shared-here';
 import { telegramLine, telegramStatusLine } from '../lib/telegram-view';
 import { space } from '../theme/colors';
-import { useColors } from '../theme/context';
+import { useTheme } from '../theme/context';
 import { opensChat, RELOCK_MS } from '../lock/chat-pin';
 import { ownSpaceKey } from '../lock/config';
 import { keepPrivate } from '../lib/screen-privacy';
@@ -201,7 +205,7 @@ export default function TelegramChatScreen() {
 }
 
 function TelegramChat() {
-  const colors = useColors();
+  const { colors, look } = useTheme();
   const insets = useSafeAreaInsets();
   // In the computer's pane beside the list too (#215): what it shows comes from the pane there.
   const { id, hidden, kept: keptParam, at } = useScreenParams<{ id?: string; hidden?: string; kept?: string; at?: string }>();
@@ -226,6 +230,8 @@ function TelegramChat() {
   const [note, setNote] = useState('');
   const [replyId, setReplyId] = useState<number | null>(null);
   const [menuFor, setMenuFor] = useState<number | null>(null);
+  // Whose bubbles are being given a colour, in a group (components/person-colour-sheet.tsx).
+  const [colouring, setColouring] = useState<string | null>(null);
   // What Telegram lets this account do with the message whose menu is open (telegramCan).
   const [menuCan, setMenuCan] = useState<{ id: number; can: TgCan } | null>(null);
   const [seal, setSeal] = useState<SealInfo | null>(null);
@@ -539,6 +545,8 @@ function TelegramChat() {
   const writerOf = (m: TgMessage) => (m.outgoing ? t('You') : nameOf(state, m.sender) || chat.title);
   const group = chat.type === 'group' || chat.type === 'channel';
   const channel = chat.type === 'channel';
+  // The colours chosen here for people's bubbles in this group; a channel speaks with one voice.
+  const colours = chat.type === 'group' ? telegramColours(chatId, where) : undefined;
 
   function submit() {
     // Typed words go without the tracking in their links (lib/link-clean.ts) while that is on, as in every chat.
@@ -893,6 +901,7 @@ function TelegramChat() {
       const fileId = m.file;
       actions.push({ title: t('Save to the Collection'), onPress: () => void collect(m, fileId) });
     }
+    if (chat?.type === 'group' && !m.outgoing && m.sender && !look.clear) actions.push({ title: t('Colour for {name}', { name: writerOf(m) }), onPress: () => setColouring(String(m.sender)) });
     actions.push({ title: t('Select'), onPress: () => setSelecting([m.id]) });
     const words = s ? (s.kind === 'text' ? s.text : '') : m.kind === 'text' ? m.text : '';
     if (CAN_COPY && words) actions.push({ title: t('Copy'), onPress: () => void copy(words) });
@@ -984,6 +993,7 @@ function TelegramChat() {
           shown={shownOf(m)}
           group={group}
           writer={group && !m.outgoing ? writerOf(m) : ''}
+          colour={m.outgoing ? '' : pickedColour(colours, String(m.sender))}
           them={chat.title}
           read={m.outgoing && m.id <= chat.readOutbox}
           answered={m.replyTo ? (byId.has(m.replyTo) ? { name: writerOf(byId.get(m.replyTo)!), line: lineOf(byId.get(m.replyTo)!) } : null) : undefined}
@@ -1255,6 +1265,13 @@ function TelegramChat() {
             {note ? <Text tone="muted">{note}</Text> : null}
           </>
         }
+      />
+      <PersonColourSheet
+        who={shown ? colouring : null}
+        nameOf={(who) => nameOf(state, Number(who)) || (who === colouring ? chat.title : '')}
+        colours={colours}
+        choose={(who, hex) => void telegramSetColour(chatId, who, hex, where).catch(fail)}
+        onClose={() => setColouring(null)}
       />
       <MessageMenu
         visible={!!menuMessage && menuable(menuMessage) && shown && menuCan?.id === menuMessage.id}

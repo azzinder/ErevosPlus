@@ -14,6 +14,8 @@ import { NetworkListScreen, THREAD_FOOT, useNetworkList } from '../components/ne
 import { useListRise } from '../components/rise';
 import { MicButton, RecordingLine } from '../components/matrix-voice';
 import { MessageMenu, type MenuAction } from '../components/message-menu';
+import { PersonColourSheet } from '../components/person-colour-sheet';
+import { pickedColour } from '../lib/person-colour';
 import { Quote } from '../components/message-parts';
 import { Bubble, fetchFile, fetchPath } from '../components/telegram-bubble';
 import { ErevosStickerSheet, ReactSheet, StickerSheet } from '../components/telegram-sheets';
@@ -44,6 +46,8 @@ import {
   telegramSendStickerFile,
   telegramSendVoice,
   telegramShown,
+  telegramColours,
+  telegramSetColour,
   telegramThread,
   telegramVote,
   type TgSticker,
@@ -51,7 +55,7 @@ import {
 import { clearOld, telegramErevosSticker, telegramPickFile, telegramPickPhoto } from '../lib/telegram-out';
 import { telegramLine } from '../lib/telegram-view';
 import { space } from '../theme/colors';
-import { useColors } from '../theme/context';
+import { useTheme } from '../theme/context';
 
 // The replies to one message of a Telegram group (or the comments under a channel post, which live in
 // the channel's discussion group), opened from a message's menu or its replies button in
@@ -88,12 +92,14 @@ function ThreadScreen() {
   const [note, setNote] = useState('');
   const [replyId, setReplyId] = useState<number | null>(null);
   const [menuFor, setMenuFor] = useState<number | null>(null);
+  // Whose bubbles are being given a colour (components/person-colour-sheet.tsx), in the group the replies live in.
+  const [colouring, setColouring] = useState<string | null>(null);
   const [attach, setAttach] = useState(false);
   const [stickers, setStickers] = useState(false);
   const [erevosStickers, setErevosStickers] = useState(false);
   const [reacting, setReacting] = useState<{ id: number; emoji: string[] } | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const colors = useColors();
+  const { colors, look } = useTheme();
   const insets = useSafeAreaInsets();
 
   const state = now.state;
@@ -166,6 +172,7 @@ function ThreadScreen() {
   const at = thread?.chatId ?? chatId;
   const chat = state.chats[at];
   const byId = new Map(list.map((m) => [m.id, m]));
+  const colours = telegramColours(at, where);
   const writerOf = (m: TgMessage) => (m.outgoing ? t('You') : nameOf(state, m.sender) || chat?.title || '');
   const shownOf = (m: TgMessage) => telegramShown(at, m, where);
   const lineOf = (m: TgMessage) => telegramLine(m, shownOf(m)).trim().split('\n')[0] || t('Message');
@@ -275,6 +282,7 @@ function ThreadScreen() {
     if (m.sending !== 'failed') actions.push({ title: t('React'), onPress: () => void startReact(m) });
     const words = m.kind === 'text' ? m.text : '';
     if (CAN_COPY && words) actions.push({ title: t('Copy'), onPress: () => void copy(words) });
+    if (!m.outgoing && m.sender && !look.clear) actions.push({ title: t('Colour for {name}', { name: writerOf(m) }), onPress: () => setColouring(String(m.sender)) });
     if (m.sending !== 'failed') actions.push({ title: t('Delete'), danger: true, onPress: () => void remove(m) });
     return actions;
   }
@@ -302,6 +310,7 @@ function ThreadScreen() {
         shown={shownOf(m)}
         group
         writer={m.outgoing ? '' : writerOf(m)}
+        colour={m.outgoing ? '' : pickedColour(colours, String(m.sender))}
         read={false}
         answered={m.replyTo && m.replyTo !== thread?.threadId ? (byId.has(m.replyTo) ? { name: writerOf(byId.get(m.replyTo)!), line: lineOf(byId.get(m.replyTo)!) } : null) : undefined}
         forwardName={forwardNameOf(m)}
@@ -370,6 +379,13 @@ function ThreadScreen() {
             {note ? <Text tone="muted">{note}</Text> : null}
           </>
         }
+      />
+      <PersonColourSheet
+        who={colouring}
+        nameOf={(who) => nameOf(state, Number(who)) || (who === colouring ? (chat?.title ?? '') : '')}
+        colours={colours}
+        choose={(who, hex) => void telegramSetColour(at, who, hex, where).catch(fail)}
+        onClose={() => setColouring(null)}
       />
       <MessageMenu visible={!!menuMessage && menuable(menuMessage)} onClose={() => setMenuFor(null)} line={menuMessage ? lineOf(menuMessage) : ''} mine={!!menuMessage?.outgoing} actions={menuMessage ? actionsOf(menuMessage) : []} />
       <ReactSheet

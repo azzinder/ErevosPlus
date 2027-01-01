@@ -26,6 +26,7 @@ import { QUIET_MS } from './network-file';
 import { LinkedText, openLink } from './linked-text';
 import { NetworkChatNotify, useNetworkChatShown } from './network-chat-notify';
 import { MessageMenu, type MenuAction } from './message-menu';
+import { PersonColourSheet } from './person-colour-sheet';
 import { Quote, Reactions } from './message-parts';
 import { SessionCallButtons, SessionGroupButton } from './session-more';
 import { MicButton, RecordingLine, useVoiceCapture } from './matrix-voice';
@@ -48,7 +49,7 @@ import { callsOffNote } from '../lib/modes';
 import { RECONNECTING, SERVICE_NAMES, markOf, marksText, type MsgMessage, type MsgService } from '../lib/messenger';
 import { msgHistory } from '../lib/chat-history-plus';
 import { exportNetworkChat } from '../lib/network-export';
-import { messengerMediaThroughTor, messengerNow, msgDelete, msgNotifyOf, msgOpenChat, msgReact, msgReadChat, msgSetNotify, msgSend, msgSendFile, onMessengerChange, msgChatTor, msgSetChatTor, msgTryAgain, signalAroundVpn, signalCallStart, signalCallsNone, signalNewOf, signalNewSeen } from '../lib/messenger-store';
+import { messengerMediaThroughTor, messengerNow, msgColoursOf, msgDelete, msgNotifyOf, msgOpenChat, msgReact, msgReadChat, msgSetColour, msgSetNotify, msgSend, msgSendFile, onMessengerChange, msgChatTor, msgSetChatTor, msgTryAgain, signalAroundVpn, signalCallStart, signalCallsNone, signalNewOf, signalNewSeen } from '../lib/messenger-store';
 import { callPermissions } from '../lib/call-permissions';
 import { SignalVideoView } from '../modules/erevos-messenger';
 import { mimeOfName } from '../lib/matrix-media';
@@ -63,7 +64,7 @@ import { currentSpace } from '../lock/keys';
 import { openOwnSticker, type OwnSticker, type StickerPlace } from '../lock/sticker-data';
 import { space, withAlpha } from '../theme/colors';
 import { msgWhere } from '../lib/clear-plus';
-import { PERSON_EDGE, personInk } from '../lib/person-colour';
+import { PERSON_EDGE, personDrawn, pickedColour } from '../lib/person-colour';
 import { devicesWhen } from '../lib/protection';
 import { isKeyNote } from '../lib/signal-device';
 import { softBubble } from '../theme/bubbles';
@@ -118,7 +119,7 @@ export function MsgChatScreen({ service }: { service: MsgService }) {
 function MsgChat({ service }: { service: MsgService }) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { colors } = useTheme();
+  const { colors, look } = useTheme();
   // In the computer's pane beside the list too (#215): what it shows comes from the pane there.
   const { key: given } = useScreenParams<{ key?: string }>();
   const back = useScreenBack();
@@ -164,6 +165,8 @@ function MsgChat({ service }: { service: MsgService }) {
   const [draft, setDraft] = useState(handed);
   const [replyId, setReplyId] = useState<string | null>(null);
   const [menuFor, setMenuFor] = useState<string | null>(null);
+  // Whose bubbles are being given a colour, in a group (components/person-colour-sheet.tsx).
+  const [colouring, setColouring] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   // «+»: a file, or a sticker (the sheet below).
   const [more, setMore] = useState(false);
@@ -313,9 +316,14 @@ function MsgChat({ service }: { service: MsgService }) {
     ask(t('Delete this message?'), '', [{ text: t('Cancel'), style: 'cancel' }, ...choices]);
   }
 
+  // In a group: the colours chosen here for its people's bubbles, and each one's name as their messages have it.
+  const colours = chat?.group ? msgColoursOf(service, key) : undefined;
+  const namedAs = (who: string) => messages.find((m) => m.sender === who && m.name)?.name ?? '';
+
   const actions = (m: MsgMessage): MenuAction[] => [
     { title: t('Reply'), onPress: () => setReplyId(m.id) },
     ...(CAN_COPY && m.text ? [{ title: t('Copy'), onPress: () => void copyText(m.text) }] : []),
+    ...(chat?.group && !m.mine && m.sender && m.name && !look.clear ? [{ title: t('Colour for {name}', { name: m.name }), onPress: () => setColouring(m.sender) }] : []),
     { title: t('Delete'), danger: true, onPress: () => remove(m) },
   ];
 
@@ -336,7 +344,7 @@ function MsgChat({ service }: { service: MsgService }) {
       <View>
         {/* The day over the first message of each day, as in Erevos's own chats (#110). */}
         {newDayAt(messages[i - 1]?.ms, m.ms) ? <DayMark at={m.ms} /> : null}
-        <Bubble service={service} message={m} group={!!chat?.group} mark={markOf(m, chat)} them={chat?.name ?? ''} quoted={m.replyTo ? (byId.get(m.replyTo.id) ?? null) : null} onMenu={() => setMenuFor(m.id)} onSign={(sign) => void msgReact(service, m.id, sign).catch(fail)} />
+        <Bubble service={service} message={m} group={!!chat?.group} colour={m.mine ? '' : pickedColour(colours, m.sender)} mark={markOf(m, chat)} them={chat?.name ?? ''} quoted={m.replyTo ? (byId.get(m.replyTo.id) ?? null) : null} onMenu={() => setMenuFor(m.id)} onSign={(sign) => void msgReact(service, m.id, sign).catch(fail)} />
       </View>
     );
   };
@@ -519,6 +527,7 @@ function MsgChat({ service }: { service: MsgService }) {
         onPick={(sticker: OwnSticker) => void openOwnSticker(sticker).then((bytes) => sendSticker(bytes ? { bytes, mime: bytes[0] === 0x89 ? 'image/png' : 'image/jpeg' } : null), fail)}
         onBuiltIn={(sticker: StickerToSend) => void sendSticker(sticker)}
       />
+      <PersonColourSheet who={shown ? colouring : null} nameOf={namedAs} colours={colours} choose={(who, hex) => void msgSetColour(service, key, who, hex).catch(fail)} onClose={() => setColouring(null)} />
       <MessageMenu
         visible={!!menuMessage}
         onClose={() => setMenuFor(null)}
@@ -629,12 +638,14 @@ export function keyChangeTold(name: string, at: number, now = Date.now()): strin
 // the same message, so those are not compared (as Telegram's, components/telegram-bubble.tsx).
 const Bubble = memo(
   BubbleView,
-  (a, b) => a.service === b.service && a.message === b.message && a.group === b.group && a.mark === b.mark && a.them === b.them && a.quoted === b.quoted,
+  (a, b) => a.service === b.service && a.message === b.message && a.group === b.group && a.colour === b.colour && a.mark === b.mark && a.them === b.them && a.quoted === b.quoted,
 );
 
-function BubbleView({ service, message, group, mark, them, quoted, onMenu, onSign }: { service: MsgService; message: MsgMessage; group: boolean; mark: ReturnType<typeof markOf>; them: string; quoted: MsgMessage | null; onMenu: () => void; onSign: (sign: string) => void }) {
+function BubbleView({ service, message, group, colour, mark, them, quoted, onMenu, onSign }: { service: MsgService; message: MsgMessage; group: boolean; /** In a group, the colour chosen for their bubbles here, or ''. */ colour: string; mark: ReturnType<typeof markOf>; them: string; quoted: MsgMessage | null; onMenu: () => void; onSign: (sign: string) => void }) {
   const { colors, look } = useTheme();
   const mine = message.mine;
+  // In their colour (#184), or all of it in the one chosen for them (#298), as in Erevos's groups.
+  const their = personDrawn(colors, look, message.sender, group && !mine ? colour : '');
   const signs = Object.values(message.reactions);
   const time = new Date(message.ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   // Clear view (Κ4): who and when above it, in words; under it no time and no ticks (lib/clear-plus.ts).
@@ -653,13 +664,13 @@ function BubbleView({ service, message, group, mark, them, quoted, onMenu, onSig
     );
   }
   return (
-    <InThread on={thread} at={message.ms} mine={mine} who={mine ? t('You') : (group && message.name) || them} whoColor={group && !mine ? personInk(message.sender, colors) : undefined} onLongPress={onMenu}>
+    <InThread on={thread} at={message.ms} mine={mine} who={mine ? t('You') : (group && message.name) || them} whoColor={group && !mine ? their.ink : undefined} onLongPress={onMenu}>
     <Pressable onLongPress={onMenu} delayLongPress={300} accessibilityRole="text" accessibilityHint={t('Hold for more')}>
       {clear ? <ClearWhoLine who={mine ? t('You') : (group && message.name) || them} when={time} where={msgWhere(mark)} /> : null}
-      <View style={[thread ? { alignSelf: 'flex-start', padding: space.sm + 2, gap: 4 } : { alignSelf: right ? 'flex-end' : 'flex-start', maxWidth: '85%', padding: space.sm + 2, gap: 4 }, softBubble(look.bubbles, colors, mine, look.chatView), group && !mine && !flat ? { borderLeftWidth: PERSON_EDGE, borderLeftColor: personInk(message.sender, colors) } : null]}>
-        <BubbleInks mine={mine}>
+      <View style={[thread ? { alignSelf: 'flex-start', padding: space.sm + 2, gap: 4 } : { alignSelf: right ? 'flex-end' : 'flex-start', maxWidth: '85%', padding: space.sm + 2, gap: 4 }, softBubble(look.bubbles, their.colors, mine, look.chatView), group && !mine && !flat && !their.filled ? { borderLeftWidth: PERSON_EDGE, borderLeftColor: their.ink } : null]}>
+        <BubbleInks mine={mine} colour={their.filled ? colour : ''}>
           {group && !mine && message.name && !flat ? (
-            <Text variant="caption" color={personInk(message.sender, colors)} style={{ fontWeight: '700' }}>
+            <Text variant="caption" color={their.ink} style={{ fontWeight: '700' }}>
               {message.name}
             </Text>
           ) : null}

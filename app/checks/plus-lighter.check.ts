@@ -50,7 +50,7 @@ test('their chats and a Telegram thread are the one message list (his 12-14): on
   // The quote looked up once; lines memo.
   assert.match(msg, /quoted=\{m\.replyTo \? \(byId\.get\(m\.replyTo\.id\) \?\? null\) : null\}/);
   assert.doesNotMatch(msg, /messages\.find\(\(x\) => x\.id === m\.replyTo/);
-  assert.match(msg, /const Bubble = memo\(\n\s+BubbleView,\n\s+\(a, b\) => a\.service === b\.service && a\.message === b\.message && a\.group === b\.group && a\.mark === b\.mark && a\.them === b\.them && a\.quoted === b\.quoted,\n\);/);
+  assert.match(msg, /const Bubble = memo\(\n\s+BubbleView,\n\s+\(a, b\) => a\.service === b\.service && a\.message === b\.message && a\.group === b\.group && a\.colour === b\.colour && a\.mark === b\.mark && a\.them === b\.them && a\.quoted === b\.quoted,\n\);/);
 });
 
 test('the log notes their engines in states only', () => {
@@ -87,12 +87,12 @@ test('the test APK, too, carries lyrebird compressed', () => {
 test('Telegram, Messenger, Signal and Session bubbles take the tiles\' inks inside, as the other network chats', () => {
   for (const file of ['components/telegram-bubble.tsx', 'components/msg-chat.tsx']) {
     const code = read(file);
-    assert.match(code, /softBubble\(look\.bubbles, colors, mine, look\.chatView\)/, file);
-    assert.match(code, /<BubbleInks mine=\{mine\}>/, file);
+    assert.match(code, /softBubble\(look\.bubbles, their\.colors, mine, look\.chatView\)/, file);
+    assert.match(code, /<BubbleInks mine=\{mine\} colour=\{their\.filled \? colour : ''\}>/, file);
     assert.doesNotMatch(code, /accentText/, file);
   }
   // A chosen Telegram message keeps its mark over the tile's own edge.
-  assert.match(read('components/telegram-bubble.tsx'), /softBubble\(look\.bubbles, colors, mine, look\.chatView\),\n(?:.*\n){1,3}?\s+selected \? \{ borderWidth: 2, borderColor: colors\.primary \} : null,/);
+  assert.match(read('components/telegram-bubble.tsx'), /softBubble\(look\.bubbles, their\.colors, mine, look\.chatView\),\n(?:.*\n){1,3}?\s+selected \? \{ borderWidth: 2, borderColor: colors\.primary \} : null,/);
 });
 
 test('in Clear view the network chats say who and when above each message, and where ours is, in words (Κ4)', async () => {
@@ -138,11 +138,11 @@ test('Telegram groups and channels and Messenger, Signal and Session groups take
 
 test('each person has a colour of their own in the Telegram, Signal, Session and Messenger groups (#184)', () => {
   const tg = read('components/telegram-bubble.tsx');
-  assert.match(tg, /writer && !flat && !mine \? \{ borderLeftWidth: PERSON_EDGE, borderLeftColor: personInk\(String\(message\.sender\), colors\) \} : null,/);
-  assert.match(tg, /<Text variant="caption" color=\{personInk\(String\(message\.sender\), colors\)\} numberOfLines=\{1\} style=\{\{ fontWeight: '700' \}\}>/);
+  assert.match(tg, /writer && !flat && !mine && !their\.filled \? \{ borderLeftWidth: PERSON_EDGE, borderLeftColor: their\.ink \} : null,/);
+  assert.match(tg, /<Text variant="caption" color=\{their\.ink\} numberOfLines=\{1\} style=\{\{ fontWeight: '700' \}\}>/);
   const msg = read('components/msg-chat.tsx');
-  assert.match(msg, /group && !mine && !flat \? \{ borderLeftWidth: PERSON_EDGE, borderLeftColor: personInk\(message\.sender, colors\) \} : null/);
-  assert.match(msg, /<Text variant="caption" color=\{personInk\(message\.sender, colors\)\} style=\{\{ fontWeight: '700' \}\}>/);
+  assert.match(msg, /group && !mine && !flat && !their\.filled \? \{ borderLeftWidth: PERSON_EDGE, borderLeftColor: their\.ink \} : null/);
+  assert.match(msg, /<Text variant="caption" color=\{their\.ink\} style=\{\{ fontWeight: '700' \}\}>/);
 });
 
 test('Signal says «New device» when a safety number changes, until it is taken in (#187)', async () => {
@@ -186,14 +186,14 @@ test('Signal says «New device» when a safety number changes, until it is taken
 test('in a Thread the Telegram, Signal, Session and Messenger chats are lines of it too', () => {
   const tg = read('components/telegram-bubble.tsx');
   assert.match(tg, /const thread = threadOn\(look\);/);
-  assert.match(tg, /<InThread on=\{thread\} at=\{message\.date \* 1000\} mine=\{mine\} who=\{mine \? t\('You'\) : writer \|\| them \|\| ''\} whoColor=\{writer && !mine \? personInk\(String\(message\.sender\), colors\) : undefined\} onLongPress=\{selecting \? onSelect : onMenu\}>/);
+  assert.match(tg, /<InThread on=\{thread\} at=\{message\.date \* 1000\} mine=\{mine\} who=\{mine \? t\('You'\) : writer \|\| them \|\| ''\} whoColor=\{writer && !mine \? their\.ink : undefined\} onLongPress=\{selecting \? onSelect : onMenu\}>/);
   // Where ours is, in words, as the column at the left has the time.
   assert.match(tg, /\? \[thread \? telegramWhere\(message, group, read\) : '', message\.edited \? t\('Edited'\) : ''/);
   // Measured around the row, so a jump to a message lands on its whole line.
   assert.match(tg, /<View onLayout=\{onLayout\}>\n    <InThread /);
   const msg = read('components/msg-chat.tsx');
   assert.match(msg, /const thread = threadOn\(look\);/);
-  assert.match(msg, /<InThread on=\{thread\} at=\{message\.ms\} mine=\{mine\} who=\{mine \? t\('You'\) : \(group && message\.name\) \|\| them\} whoColor=\{group && !mine \? personInk\(message\.sender, colors\) : undefined\} onLongPress=\{onMenu\}>/);
+  assert.match(msg, /<InThread on=\{thread\} at=\{message\.ms\} mine=\{mine\} who=\{mine \? t\('You'\) : \(group && message\.name\) \|\| them\} whoColor=\{group && !mine \? their\.ink : undefined\} onLongPress=\{onMenu\}>/);
   assert.match(msg, /\{\[thread \? msgWhere\(mark\) : '', message\.edited \? t\('Edited'\) : ''\]\.filter\(Boolean\)\.join\('  ·  '\)\}/);
 });
 

@@ -9,6 +9,8 @@
 // engines: then nothing here starts and every service stays signed out.
 
 import type { MessengerNative } from '../modules/erevos-messenger';
+import { colourChanges, type ChatColours } from './network-colours';
+import type { PersonColours } from './person-colour';
 import { answerOf, applyEvent, countsAsNew, emptyMsgState, expired, keepRead, MSG_SERVICES, readJson, SERVICE_NAMES, type MsgService, type MsgState } from './messenger';
 import { keyChangeOf, withKeyChange, type KeyChange } from './signal-device';
 import { loadMsgOwn, saveMsgOwn, type MessengerWay, type MsgOwn } from '../lock/msg-own-data';
@@ -64,6 +66,9 @@ let ownKey: StoreKey | null = null;
 let messengerWay: MessengerWay = 'engine';
 // The Signal chats where someone's safety number changed, until taken in (lib/signal-device.ts).
 let signalNew: Record<string, KeyChange> = {};
+// The colours chosen for people's bubbles in their groups (lib/network-colours.ts), by home row.
+let colours: ChatColours = {};
+const changeColour = colourChanges();
 
 // Session rings its calls itself (modules/erevos-messenger): a muted chat's quietly, one with a
 // ringtone of its own with that. Told anew with each change.
@@ -91,6 +96,7 @@ async function readOwn(): Promise<void> {
     torChats = { messenger: kept.messengerTorChats, signal: kept.signalTorChats, session: kept.sessionTorChats };
     messengerWay = kept.messengerWay;
     signalNew = kept.signalNew;
+    colours = kept.colours;
     ownKey = key;
     tellSessionMuted();
     changed();
@@ -150,6 +156,36 @@ export async function msgSetNotify(service: MsgService, key: string, notify: Cha
   tellSessionMuted();
   changed();
 }
+
+/** The colours chosen for people's bubbles in a Messenger, Signal or Session group, or undefined for none. */
+export function msgColoursOf(service: MsgService, key: string): PersonColours | undefined {
+  return colours[`${service}:${key}`];
+}
+
+/** Gives someone's bubbles in a group a colour here (lib/person-colour.ts), or the look's again with ''. The engine is told nothing. */
+export function msgSetColour(service: MsgService, key: string, who: string, hex: string): Promise<void> {
+  return changeColour(
+    {
+      ready: async () => {
+        if (!ownKey) await readOwn();
+        if (!ownKey) throw new Error('not here');
+      },
+      get: () => colours,
+      set: (all) => {
+        colours = all;
+        changed();
+      },
+      save: async () => {
+        if (!ownKey) throw new Error('not here');
+        await saveMsgOwn(ownKey, ownData());
+      },
+    },
+    `${service}:${key}`,
+    who,
+    hex,
+  );
+}
+
 // What came before the engine was started (what the phone had not fetched yet, or fetches again) is
 // counted, but told of only once the service was started: its first count is taken as it is.
 const started = new Set<MsgService>();
@@ -474,6 +510,7 @@ export async function stopMessenger(): Promise<void> {
   torChoice = { ...NO_TOR };
   torChats = { messenger: [], signal: [], session: [] };
   messengerWay = 'engine';
+  colours = {};
   ownKey = null;
   if (!native || !opened) return;
   await native.close().catch(() => undefined);
@@ -1039,6 +1076,7 @@ function ownData(notify: MsgOwn = own, choice = torChoice, chats = torChats) {
     sessionTorChats: chats.session,
     messengerWay,
     signalNew,
+    colours,
   };
 }
 
