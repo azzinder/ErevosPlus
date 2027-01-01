@@ -8,6 +8,7 @@ import { BehindLock } from '../components/behind-lock';
 import { StatusBar } from 'expo-status-bar';
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { startAppointed } from '../lib/appointed';
+import { useDrawCounted } from '../lib/busy-draw';
 import { startReplies } from '../lib/notice-reply';
 import { clearChosen } from '../lib/photo-edit';
 import { followNow } from '../lib/calendar-now';
@@ -1200,6 +1201,7 @@ function Shell({ lang, phase, error, lockState, onUnlock, onHidden, onGone, onRe
   /** What the first start's setup chose. */
   onSetup: (choice: SetupChoice) => Promise<void>;
 }) {
+  useDrawCounted();
   const { colors, scheme, look } = useTheme();
   // Erevos+: what lies behind the screens, for the look of its own web pages (below). The space's
   // screens read theirs themselves (SpaceScreens), and are not drawn again with this.

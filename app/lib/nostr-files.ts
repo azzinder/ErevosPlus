@@ -4,7 +4,8 @@
 
 import { gcm } from '@noble/ciphers/aes.js';
 
-import { fromHex, randomBytes, sha256Bytes, toHex, utf8Decode, utf8Encode, aesGcmSeal } from './crypto';
+import { busy } from './busy';
+import { aesGcmOpen, aesGcmSeal, fromHex, randomBytes, sha256Bytes, toHex, utf8Decode, utf8Encode } from './crypto';
 import { t } from './i18n';
 import { netHttp, torChatHttp, torOnlyHttp, type Http, type HttpAnswer } from './net-http';
 
@@ -119,8 +120,10 @@ export function openFile(file: NostrDmFile, sealed: Uint8Array): Uint8Array {
   if (toHex(sha256Bytes(sealed)) !== file.x) throw new Error(t('This file is not the one that was sent.'));
   let bytes: Uint8Array;
   try {
-    // Any nonce length: some Nostr apps send 16 bytes.
-    bytes = gcm(fromHex(file.key), fromHex(file.nonce)).decrypt(sealed);
+    // Any nonce and key length: some Nostr apps send a nonce of 16 bytes. The native one, where the
+    // app has it, takes Erevos's own; JavaScript, which holds a phone still at each megabyte, the rest.
+    const [key, nonce] = [fromHex(file.key), fromHex(file.nonce)];
+    bytes = key.length === 32 && nonce.length === 12 ? aesGcmOpen(key, nonce, sealed) : busy('crypto', () => gcm(key, nonce).decrypt(sealed));
   } catch {
     throw new Error(t('This file could not be opened.'));
   }

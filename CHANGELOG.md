@@ -106,6 +106,8 @@ and 0.1.15 never came out.
   whole app stood still for about a second. The encryption of the connection to the server, and the writing of each piece
   for Android, ran in JavaScript; they now run in the Erevos core and in native code, each used only once it gives exactly
   what the JavaScript one gives. Nothing changes in what is sent, nor on the server (#299).
+- **Photos and files in Matrix and Nostr chats** (Android) are encrypted and opened by the phone's own AES too, where JavaScript held
+  the app still while it did. What is sent is the same (#299).
 - **Photos and files wait less**: they go to the server and come from it on the connection already open, and one that
   came shows as soon as it is on the phone; the server is told to let go of it after, where the phone waited for that
   first (#292).
@@ -113,6 +115,11 @@ and 0.1.15 never came out.
   took: a message sent, its way from the other phone, the word that yours arrived, a photo sent or taken, the server's
   answer on a connection kept open and on a new one, and a chat opening. Never for whom, nothing while hidden chats are
   open, and of the server's answers not how many (#292).
+- **The log for testing says what held Erevos up**: each time it is stuck for half a second or more, how long of that went
+  to encryption, to the phone's storage, to reading and writing what it keeps, to drawing, or to something else, and
+  stalls one after the other are one line with how many and the longest. Each photo or file notes its start and its end
+  or failure, in every network: roughly its size and how long it took, never its name nor whose. Nothing of hidden
+  chats: while they are open a stall says only how long it was (#299).
 - **«Delivered» and «read» marks go at once**: they waited behind the app's own wait at the server, 12 seconds in the
   middle case, and so did a message written just as one came in (#292).
 - **What went by each way**: Ways counts what was sent and received by each way, in memory only (#297).

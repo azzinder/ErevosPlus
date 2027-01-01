@@ -49,6 +49,7 @@ import { NetworkTrouble } from '../components/network-trouble';
 import { Button, Chip, Input, OptionList, Page, Row, Sheet, Text } from '../components/ui';
 import { WhoRead } from '../components/who-read';
 import { ask } from '../lib/alert';
+import { useDrawCounted } from '../lib/busy-draw';
 import { newDayAt } from '../lib/day-mark';
 import { vanishTimer } from '../lib/chat-rules';
 import { callPermissions } from '../lib/call-permissions';
@@ -224,6 +225,7 @@ export default function MatrixChatScreen() {
 }
 
 function MatrixChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
+  useDrawCounted();
   const router = useRouter();
   const { colors, look } = useTheme();
   const insets = useSafeAreaInsets();

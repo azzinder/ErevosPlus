@@ -8,7 +8,7 @@ import { loadNostrDm, saveNostrDm } from '../lock/nostr-dm-data';
 import type { Holder } from '../lock/sealed-file';
 import type { StickerPlace } from '../lock/sticker-data';
 import { checkedLook, type Look } from '../theme/look';
-import { slowStep } from './debug-log';
+import { notedFile, slowStep } from './debug-log';
 import { changeGuard, type GuardChange } from './chat-protect';
 import { canNostrChat } from './core';
 import { sha256Bytes, toHex } from './crypto';
@@ -1603,10 +1603,20 @@ export async function nostrDmSendFile(key: string, picked: NostrOutgoingFile, re
 // Sends a photo or file as nostrDmSendFile says; answers its id.
 async function sendPicked(it: Live & { state: NostrDmState }, key: string, picked: NostrOutgoingFile, replyTo?: string): Promise<string> {
   if (picked.bytes.length > NOSTR_FILE_MOST) throw new NostrFileTooLargeError();
-  const { sealed, file } = await sealFile(picked.bytes, picked.mime, picked.name, picked.dim, picked.durationMs);
-  const via = torWayOf(it.state, key);
-  const url = await uploadBlob(it.state.files?.length ? it.state.files : FILE_SERVERS, sealed, (kind, tags, content) => signedOnce(kind, tags, content), Date.now(), via ? chatTorHttp(via) : accountHttp(choiceOf(it.state)));
-  return sendFile(it, key, { ...file, url }, replyTo);
+  // Noted in the log for testing, never for a hidden place's account.
+  const sent = await notedFile(
+    'nostr',
+    'up',
+    picked.bytes.length,
+    async () => {
+      const { sealed, file } = await sealFile(picked.bytes, picked.mime, picked.name, picked.dim, picked.durationMs);
+      const via = torWayOf(it.state, key);
+      const url = await uploadBlob(it.state.files?.length ? it.state.files : FILE_SERVERS, sealed, (kind, tags, content) => signedOnce(kind, tags, content), Date.now(), via ? chatTorHttp(via) : accountHttp(choiceOf(it.state)));
+      return { ...file, url };
+    },
+    it.holder === 'space',
+  );
+  return sendFile(it, key, sent, replyTo);
 }
 
 async function sendFile(it: Live & { state: NostrDmState }, key: string, file: NostrDmFile, replyTo?: string): Promise<string> {
@@ -1790,7 +1800,7 @@ const fetched = fileCache(40 * 1024 * 1024);
 export function nostrDmFile(file: NostrDmFile, key?: string): Promise<Uint8Array> {
   const state = acting()?.state;
   const via = key && state ? torWayOf(state, key) : undefined;
-  return fetched.get(file.url, async () => openFile(file, await downloadBlob(file.url, false, via ? chatTorHttp(via) : accountHttp(choiceOf(state)))));
+  return fetched.get(file.url, () => notedFile('nostr', 'down', null, async () => openFile(file, await downloadBlob(file.url, false, via ? chatTorHttp(via) : accountHttp(choiceOf(state))))));
 }
 
 /** Sends the chat `key` through Tor by itself, on circuits of its own, whatever the space's Tor
