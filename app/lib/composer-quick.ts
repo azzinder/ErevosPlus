@@ -110,6 +110,7 @@ export const TILE_COLORS: Readonly<Record<string, string>> = {
   'once-camera': '#c2410c',
   'once-voice': '#4338ca',
   paper: '#8b5a2b',
+  stick: '#047857',
   nudge: '#b91c1c',
   card: '#a16207',
   // Erevos+: Telegram's own tiles, each near its kind's: its hidden photo as the hidden photo's, its
@@ -136,6 +137,7 @@ export const PANEL_ORDER: readonly string[] = [
   'file',
   'collection',
   'paper',
+  'stick',
   'sketch',
   'sticker',
   // Erevos+: Telegram's Erevos sticker, beside its stickers.
