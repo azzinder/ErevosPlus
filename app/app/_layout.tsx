@@ -88,6 +88,7 @@ import { forgetPlaceChats } from '../lib/place-chats';
 import { startPlaceReceiver } from '../lib/place-receiver';
 import { startShellWatch } from '../lib/shell-watch';
 import { hiddenAlone, keepSpaceRunning, lastGateTold, onHiddenAloneChange, onSpaceGatedChange, restartSpaceRunning, setHiddenAlone, setSpaceGated, spaceGated, startLater, stopSpaceRunning } from '../lib/space-running';
+import { stopTakes } from '../lib/file-takes';
 import { watchStoppedPlaces } from '../lib/forget-me';
 import { relayStopped, setRelayStopped } from '../lib/relay';
 import { forgetRelayLine } from '../lib/relay-line';
@@ -1888,6 +1889,8 @@ function closeSpace(): void {
   // kept to show (lib/sos-count.ts). Those that close it wait for it first (sosBeforeClose).
   sosClosed();
   forgetSosAlarms();
+  // What its chats were taking stops before its key goes (lib/file-takes.ts).
+  stopTakes();
   forgetSealedPhotos();
   collectionLocked();
   closeWebPages();

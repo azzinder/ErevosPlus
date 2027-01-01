@@ -1795,6 +1795,9 @@ export function nostrDmSetFileServers(servers: string[]): Promise<void> {
 // Files fetched while Erevos runs, so one looked at again is not fetched again (lib/file-cache.ts).
 const fetched = fileCache(40 * 1024 * 1024);
 
+/** Whether a message's photo or file is being fetched now, as when its chat was left while it came. */
+export const nostrDmFileGoing = (file: NostrDmFile): boolean => fetched.going(file.url);
+
 /** A message's photo or file, fetched from its server and opened, or kept from before; for the
  *  chat `key` sent through Tor by itself, on its own way. */
 export function nostrDmFile(file: NostrDmFile, key?: string): Promise<Uint8Array> {

@@ -48,6 +48,8 @@ type FileProps = {
   onMenu?: () => void;
   /** Told how long a sound lasts, once it was fetched and its file says, to keep it. */
   onDuration?: (ms: number) => void;
+  /** Whether it is being fetched already, asked for before its chat was left: shown so, and taken as it comes (#307). */
+  going?: () => boolean;
   /** A photo is fetched and shown at once, as Telegram's are, not on a tap. */
   auto?: boolean;
 };
@@ -59,7 +61,7 @@ export function NetworkFile(props: FileProps) {
 /** How long a photo fetched by itself stays a quiet box before its words come back (#222). */
 export const QUIET_MS = 3000;
 
-function FileShown({ name, type, size, dim, duration, fetch, onMenu, onDuration, auto }: FileProps) {
+function FileShown({ name, type, size, dim, duration, fetch, onMenu, onDuration, going, auto }: FileProps) {
   const [bytes, setBytes] = useState<Uint8Array | null>(null);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState('');
@@ -80,7 +82,7 @@ function FileShown({ name, type, size, dim, duration, fetch, onMenu, onDuration,
     [],
   );
   useEffect(() => {
-    if (auto && image) void get();
+    if ((auto && image) || going?.()) void get();
   }, []);
   // After a few seconds without it (a slow or cut network, the VPN down with Never without it), its
   // name, buttons and «Fetching…» come back, so the box does not look broken.
