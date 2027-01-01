@@ -14,10 +14,11 @@ import { test } from 'node:test';
 import { randomBytes } from '../lib/crypto';
 import { msgColoursOf, msgNotifyOf, msgSetColour, msgSetNotify, setMessengerNative, startMessenger, stopMessenger } from '../lib/messenger-store';
 import { checkedChatColours, colourChanges, MAX_COLOUR_CHATS, withChatColour, type ChatColours } from '../lib/network-colours';
-import { runTelegram, setTelegramNative, stopTelegram, telegramColours, telegramLeave, telegramNow, telegramSetColour, telegramSetShots, telegramShots } from '../lib/telegram-store';
+import { closeTelegramPlaces, followTelegramPlaces, runTelegram, setTelegramNative, stopTelegram, telegramColours, telegramLeave, telegramNow, telegramSetColour, telegramSetShots, telegramShots } from '../lib/telegram-store';
 import { MAX_PERSON_COLOURS } from '../lib/person-colour';
 import { setCurrentSpace } from '../lock/keys';
 import { checkedMsgOwnData, loadMsgOwn } from '../lock/msg-own-data';
+import { hiddenHolder } from '../lock/sealed-file';
 import { checkedTelegram, loadTelegram, saveTelegram } from '../lock/telegram-data';
 import { files } from './files-memory';
 
@@ -181,6 +182,45 @@ test('Telegram: kept with the space, told to nobody, and gone with the account',
     assert.equal(telegramColours(-7), undefined);
     assert.equal('colours' in (await loadTelegram(0, key)), false);
   } finally {
+    stopTelegram();
+    setCurrentSpace(null);
+    setTelegramNative(null);
+  }
+});
+
+test('hidden chats with a Telegram of their own have their own colours, and the space has its own', async () => {
+  files.clear();
+  setTelegramNative({
+    open: async () => undefined,
+    send: async () => undefined,
+    close: async () => undefined,
+    wipe: async () => undefined,
+    addListener: () => ({ remove: () => undefined }),
+  } as never);
+  const key = randomBytes(32);
+  const placeKey = randomBytes(32);
+  const show = (open: boolean) => followTelegramPlaces(0, [{ pocket: 1, key: placeKey }], open ? 1 : null);
+  try {
+    // The same group in both: two accounts of one person.
+    await saveTelegram(0, key, checkedTelegram({ account: false, colours: { '-7': { '42': RED } } }));
+    await saveTelegram(0, placeKey, checkedTelegram({ account: false }), hiddenHolder(1));
+    setCurrentSpace(0, key);
+    runTelegram();
+    show(true);
+    for (let i = 0; i < 100 && !(telegramNow().loaded && telegramNow('place').loaded); i++) await settle(5);
+    assert.equal(telegramColours(-7, 'place'), undefined, 'not the space\'s');
+    await telegramSetColour(-7, '42', BLUE, 'place');
+    assert.deepEqual(telegramColours(-7, 'place'), { '42': BLUE });
+    assert.deepEqual(telegramColours(-7), { '42': RED }, 'nor the hidden chats\' in the space');
+    assert.deepEqual((await loadTelegram(0, placeKey, hiddenHolder(1))).colours, { '-7': { '42': BLUE } });
+    assert.deepEqual((await loadTelegram(0, key)).colours, { '-7': { '42': RED } });
+    // Closed, they say nothing and take nothing.
+    show(false);
+    assert.equal(telegramColours(-7, 'place'), undefined);
+    await assert.rejects(telegramSetColour(-7, '42', RED, 'place'), /Telegram is not running/);
+    assert.deepEqual((await loadTelegram(0, placeKey, hiddenHolder(1))).colours, { '-7': { '42': BLUE } });
+  } finally {
+    closeTelegramPlaces();
     stopTelegram();
     setCurrentSpace(null);
     setTelegramNative(null);
