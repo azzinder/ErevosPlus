@@ -70,6 +70,9 @@ export async function fetchPath(fileId: number, where: NetworkWhere, asked = fal
   return notedFile('telegram', 'down', now?.size || null, come, where === 'space' && (asked || (now?.size ?? 0) >= 100_000));
 }
 
+/** Whether Telegram is fetching a file now, as when its chat was left while it came (#307). */
+export const fileGoing = (fileId: number, where: NetworkWhere): boolean => telegramNow(where).state?.files[fileId]?.downloading === true;
+
 /** A downloaded file's bytes. */
 export async function fetchFile(fileId: number, where: NetworkWhere): Promise<Uint8Array> {
   const uri = await fetchPath(fileId, where, true);
@@ -445,6 +448,8 @@ type BubbleProps = {
   selecting?: boolean;
   selected?: boolean;
   fetch: (fileId: number) => Promise<Uint8Array>;
+  /** Whether a file is being fetched already (fileGoing). */
+  going?: (fileId: number) => boolean;
   path: (fileId: number) => Promise<string>;
   onMenu?: () => void;
   onSelect?: () => void;
@@ -485,7 +490,7 @@ export const Bubble = memo(BubbleView, (a, b) =>
   !a.onMenu === !b.onMenu,
 );
 
-function BubbleView({ message, shown, group, writer, colour = '', read, answered, forwardName, selecting, selected, starred, them, fetch, path, onMenu, onSelect, onReact, onVote, onThread, onPerson, onLink, onLayout }: BubbleProps) {
+function BubbleView({ message, shown, group, writer, colour = '', read, answered, forwardName, selecting, selected, starred, them, fetch, going, path, onMenu, onSelect, onReact, onVote, onThread, onPerson, onLink, onLayout }: BubbleProps) {
   const { colors, look } = useTheme();
   // Clear view (Κ4): who and when above it, in words; under it no time and no ticks (lib/clear-plus.ts).
   const clear = look.clear;
@@ -561,7 +566,7 @@ function BubbleView({ message, shown, group, writer, colour = '', read, answered
           ) : file && MOVING.includes(file.kind) && TelegramMediaView ? (
             <MovingMedia message={file} path={path} fetch={fetch} onMenu={onMenu} />
           ) : file ? (
-            <NetworkFile name={nameOfFile(file)} type={typeOf(file)} dim={file.width && file.height ? `${file.width}x${file.height}` : undefined} fetch={() => fetch(file.file!)} onMenu={onMenu} auto={file.kind === 'photo'} />
+            <NetworkFile name={nameOfFile(file)} type={typeOf(file)} dim={file.width && file.height ? `${file.width}x${file.height}` : undefined} fetch={() => fetch(file.file!)} going={() => going?.(file.file!) === true} onMenu={onMenu} auto={file.kind === 'photo'} />
           ) : null}
           {sticker ? (
             message.animated ? (

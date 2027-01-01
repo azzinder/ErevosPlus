@@ -320,6 +320,8 @@ function NostrChat({ onLook }: { onLook: (chat: ChatLook | null) => void }) {
   }
   // Before a file of theirs is fetched from the server they chose without Tor: said once for the chat.
   async function fetchTheirs(file: NostrDmFile, mine: boolean): Promise<Uint8Array> {
+    // On its way already, asked about then: waited for, with no second question as the chat opens (#307).
+    if (nostrDmFileGoing(file)) return nostrDmFile(file, key);
     if (!mine && key && !throughTorNow() && !(await ipGate({ network: 'Nostr', act: 'file', of: `nostr:${key}`, ...ipKeep() }, canNostrTor() ? { label: t('Through Tor for this chat'), run: () => nostrDmSetTor(key, true) } : undefined))) {
       throw new IpStop();
     }

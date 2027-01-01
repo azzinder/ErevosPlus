@@ -23,7 +23,7 @@ import { MessageMenu, type MenuAction } from '../components/message-menu';
 import { PersonColourSheet } from '../components/person-colour-sheet';
 import { pickedColour } from '../lib/person-colour';
 import { Quote } from '../components/message-parts';
-import { Bubble, fetchFile, fetchPath, hasFile, nameOfFile, TelegramPicture, typeOf } from '../components/telegram-bubble';
+import { Bubble, fetchFile, fetchPath, fileGoing, hasFile, nameOfFile, TelegramPicture, typeOf } from '../components/telegram-bubble';
 import { CAN_COLLECT, importFromPath } from '../lib/collection-import';
 import { hiddenCollection, spaceCollection } from '../lib/collection-place';
 import { useModules } from '../lib/modules';
@@ -1003,6 +1003,7 @@ function TelegramChat() {
           selecting={selecting !== null}
           selected={!!selecting?.includes(m.id)}
           fetch={(fileId) => fetchFile(fileId, where)}
+          going={(fileId) => fileGoing(fileId, where)}
           path={(fileId) => fetchPath(fileId, where)}
           onMenu={menuable(m) ? () => setMenuFor(m.id) : undefined}
           onSelect={() => setSelecting((now) => (now === null ? now : now.includes(m.id) ? now.filter((x) => x !== m.id) : [...now, m.id]))}

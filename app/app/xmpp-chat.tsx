@@ -1535,6 +1535,8 @@ type Answer = { name: string; line: string; onPress: () => void };
  * first, once a server (lib/ip-warning.ts); not gone on, it is not fetched.
  */
 async function fetchFile(file: XmppFile): Promise<Uint8Array> {
+  // On its way already, asked about then: waited for, with no second question as its chat opens (#307).
+  if (xmppFileGoing(file)) return xmppFile(file);
   const account = xmppActingTor();
   if (account && !accountThroughTor(account.way, true) && !fileOfOwnServer(file, account.jid)) {
     let host = '';

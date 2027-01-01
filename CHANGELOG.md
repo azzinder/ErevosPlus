@@ -131,6 +131,8 @@ and 0.1.15 never came out.
   in groups too, and Matrix, XMPP and Nostr chats say the file is still being fetched. In hidden chats a file
   that comes from your server stops as they close, and the next tap goes on from there; one on its way from another
   server (a file server, or hidden chats' Matrix, XMPP and Nostr) ends first, and is not kept (#307).
+- **A Telegram file on its way says so** as its chat opens again. Telegram's engine goes on with it once the chat is left,
+  and once hidden chats close too (#307).
 
 ### Under the hood
 

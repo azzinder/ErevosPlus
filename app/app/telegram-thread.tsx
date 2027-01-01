@@ -17,7 +17,7 @@ import { MessageMenu, type MenuAction } from '../components/message-menu';
 import { PersonColourSheet } from '../components/person-colour-sheet';
 import { pickedColour } from '../lib/person-colour';
 import { Quote } from '../components/message-parts';
-import { Bubble, fetchFile, fetchPath } from '../components/telegram-bubble';
+import { Bubble, fetchFile, fetchPath, fileGoing } from '../components/telegram-bubble';
 import { ErevosStickerSheet, ReactSheet, StickerSheet } from '../components/telegram-sheets';
 import { useTelegramVoice } from '../components/telegram-voice';
 import { Button, Input, Page, Row, Text, TextButton } from '../components/ui';
@@ -317,6 +317,7 @@ function ThreadScreen() {
         answered={m.replyTo && m.replyTo !== thread?.threadId ? (byId.has(m.replyTo) ? { name: writerOf(byId.get(m.replyTo)!), line: lineOf(byId.get(m.replyTo)!) } : null) : undefined}
         forwardName={forwardNameOf(m)}
         fetch={(fileId) => fetchFile(fileId, where)}
+        going={(fileId) => fileGoing(fileId, where)}
         path={(fileId) => fetchPath(fileId, where)}
         onMenu={menuable(m) ? () => setMenuFor(m.id) : undefined}
         onReact={(emoji, mine, custom) => react(m.id, emoji, mine, custom)}
