@@ -17,6 +17,7 @@ import { msgSendGate, msgTorOn } from './msg-ip';
 import { ChatScreen } from './chat-look';
 import { DayMark, InThread } from './chat-thread-lines';
 import { threadOn } from './thread-row';
+import { useDrawCounted } from '../lib/busy-draw';
 import { newDayAt } from '../lib/day-mark';
 import type { NetworkRow } from '../lib/network-rows';
 import { useListRise } from './rise';
@@ -49,7 +50,7 @@ import { callsOffNote } from '../lib/modes';
 import { RECONNECTING, SERVICE_NAMES, markOf, marksText, type MsgMessage, type MsgService } from '../lib/messenger';
 import { msgHistory } from '../lib/chat-history-plus';
 import { exportNetworkChat } from '../lib/network-export';
-import { messengerMediaThroughTor, messengerNow, msgColoursOf, msgDelete, msgNotifyOf, msgOpenChat, msgReact, msgReadChat, msgSetColour, msgSetNotify, msgSend, msgSendFile, onMessengerChange, msgChatTor, msgSetChatTor, msgTryAgain, signalAroundVpn, signalCallStart, signalCallsNone, signalNewOf, signalNewSeen } from '../lib/messenger-store';
+import { messengerMediaThroughTor, messengerNow, msgColoursOf, msgDelete, msgNotifyOf, msgOpenChat, msgReact, msgReadChat, msgSetColour, msgSetNotify, msgSend, msgFetched, msgSendFile, onMessengerChange, msgChatTor, msgSetChatTor, msgTryAgain, signalAroundVpn, signalCallStart, signalCallsNone, signalNewOf, signalNewSeen } from '../lib/messenger-store';
 import { callPermissions } from '../lib/call-permissions';
 import { SignalVideoView } from '../modules/erevos-messenger';
 import { mimeOfName } from '../lib/matrix-media';
@@ -117,6 +118,7 @@ export function MsgChatScreen({ service }: { service: MsgService }) {
 }
 
 function MsgChat({ service }: { service: MsgService }) {
+  useDrawCounted();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { colors, look } = useTheme();
@@ -228,7 +230,7 @@ function MsgChat({ service }: { service: MsgService }) {
   async function sendBytes(bytes: Uint8Array, name: string, mime: string) {
     const out = await msgWriteOut(bytes, name);
     try {
-      await msgSendFile(service, key, out.path, mime, name);
+      await msgSendFile(service, key, out.path, bytes.length, mime, name);
     } finally {
       await out.drop().catch(() => undefined);
     }
@@ -608,9 +610,7 @@ async function openAttachment(service: MsgService, a: { url: string; link: strin
   const bytes = async (): Promise<Uint8Array> => {
     if (a.url.startsWith('file://')) return msgFileBytes(a.url);
     if (viaEngine) return (await msgThroughEngine(a.url)).bytes();
-    const answer = await fetch(a.url);
-    if (!answer.ok) throw new Error(t('The file could not be fetched.'));
-    return new Uint8Array(await answer.arrayBuffer());
+    return msgFetched(service, a.url);
   };
   if (CAN_OPEN_FILE) {
     await openFileWith(name, a.mime, await bytes());

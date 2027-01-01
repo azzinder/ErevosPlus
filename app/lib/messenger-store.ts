@@ -31,7 +31,8 @@ import type { ChatNotify } from '../lock/chat-notify';
 import { addNetwork, hearing } from './network-notices';
 import { sessionCallTexts } from './session-calls';
 import { readSignalCall, readSignalTrouble, type SignalCall } from './signal-calls';
-import { noteError } from './debug-log';
+import { busyFrom } from './busy';
+import { notedFile, noteError } from './debug-log';
 import type { StoreKey } from './store-key';
 
 let native: MessengerNative | null = null;
@@ -368,6 +369,8 @@ function open(): Promise<void> {
     const engines = native;
     subscription = engines.addListener('onEvent', ({ service, json }) => {
       if (service !== 'messenger' && service !== 'signal' && service !== 'session') return;
+      // Counted as read, for what the log for testing says of a stall (lib/busy.ts).
+      const read = busyFrom('data');
       try {
         const event = service === 'signal' ? keyNoteSaid(readJson(json)) : readJson(json);
         if (service === 'signal' && takeSignalCall(event)) return;
@@ -381,6 +384,8 @@ function open(): Promise<void> {
         hearNow(service);
       } catch {
         // An event that does not read changes nothing.
+      } finally {
+        read();
       }
     });
     opened = engines
@@ -850,9 +855,18 @@ export async function msgSend(service: MsgService, key: string, text: string, re
   await msgCall(service, 'sendText', { thread: key, text, ...(replyTo ? { replyTo } : {}) });
 }
 
-/** Sends a file (a path on the phone) to a chat. */
-export async function msgSendFile(service: MsgService, key: string, path: string, mime: string, name?: string, caption?: string): Promise<void> {
-  await msgCall(service, 'sendMedia', { thread: key, path, mime, ...(name ? { name } : {}), ...(caption ? { caption } : {}) });
+/** A file fetched from its link by the app itself, as Messenger's are while it does not go through Tor; noted in the log for testing. */
+export function msgFetched(service: MsgService, url: string): Promise<Uint8Array> {
+  return notedFile(service, 'down', null, async () => {
+    const answer = await fetch(url);
+    if (!answer.ok) throw new Error(t('The file could not be fetched.'));
+    return new Uint8Array(await answer.arrayBuffer());
+  });
+}
+
+/** Sends a file (a path on the phone, of `size` bytes) to a chat, noted in the log for testing. */
+export async function msgSendFile(service: MsgService, key: string, path: string, size: number, mime: string, name?: string, caption?: string): Promise<void> {
+  await notedFile(service, 'up', size, () => msgCall(service, 'sendMedia', { thread: key, path, mime, ...(name ? { name } : {}), ...(caption ? { caption } : {}) }));
 }
 
 /** Reacts to a message; '' takes the reaction back. */
@@ -1226,7 +1240,7 @@ export function messengerMediaThroughTor(): boolean {
  * its account goes, to `path` on the phone (never by the app straight). Returns the path.
  */
 export async function messengerMedia(url: string, path: string): Promise<string> {
-  await msgCall('messenger', 'fetch', { url, path });
+  await notedFile('messenger', 'down', null, () => msgCall('messenger', 'fetch', { url, path }));
   return path;
 }
 

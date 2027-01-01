@@ -51,6 +51,7 @@ import { wordsToSend } from '../lib/link-clean';
 import { LaterPicker } from '../components/later-picker';
 import { DayCalendar } from '../components/chat-media';
 import { telegramCallGate, telegramSendGate } from '../components/telegram-ip';
+import { useDrawCounted } from '../lib/busy-draw';
 import { dayKey } from '../lib/chat-media';
 import { TelegramVideoView } from '../modules/erevos-telegram';
 import { useNetworkWhere, whereParams, type NetworkWhere } from '../lib/network-place';
@@ -205,6 +206,7 @@ export default function TelegramChatScreen() {
 }
 
 function TelegramChat() {
+  useDrawCounted();
   const { colors, look } = useTheme();
   const insets = useSafeAreaInsets();
   // In the computer's pane beside the list too (#215): what it shows comes from the pane there.
@@ -918,7 +920,7 @@ function TelegramChat() {
       const place = where === 'place' || keptHere ? (hiddenOpen ? hiddenCollection(hiddenOpen) : null) : spaceCollection();
       if (!place) return;
       setNote(t('Fetching…'));
-      await importFromPath(place, await fetchPath(fileId, where), nameOfFile(m), typeOf(m));
+      await importFromPath(place, await fetchPath(fileId, where, true), nameOfFile(m), typeOf(m));
       setNote(t('Saved to the Collection.'));
     } catch (error) {
       setNote(t('Not added. {error}', { error: plainError(error) }));

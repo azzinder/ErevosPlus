@@ -16,6 +16,7 @@ import { telegramCustomEmoji, telegramDownload, telegramNow, type TgSticker } fr
 import { TelegramMediaView, TelegramStickerView, telegramFileUri } from '../modules/erevos-telegram';
 import { saveBytes } from '../lib/save-file';
 import { telegramWhere } from '../lib/clear-plus';
+import { notedFile } from '../lib/debug-log';
 import { telegramLine } from '../lib/telegram-view';
 import { hideVideo, newVideoSlots, playsNow, showVideo, takeSlot } from '../lib/video-slots';
 import { radius, space } from '../theme/colors';
@@ -46,22 +47,32 @@ import { Button, Row, Text, TextButton } from './ui';
 
 const MARKS = { sent: '✓', read: '✓✓' } as const;
 
-/** A downloaded file's address, once Telegram has fetched it to the phone: a file:// link, or on a computer the shell's (modules/erevos-telegram). */
-export async function fetchPath(fileId: number, where: NetworkWhere): Promise<string> {
+/**
+ * A downloaded file's address, once Telegram has fetched it to the phone: a file:// link, or on a
+ * computer the shell's (modules/erevos-telegram). `asked`: a tap asked for it, not a chat that shows its pictures.
+ */
+export async function fetchPath(fileId: number, where: NetworkWhere, asked = false): Promise<string> {
   const get = () => telegramNow(where).state?.files[fileId];
-  if (!get()?.done) await telegramDownload(fileId);
-  for (let waited = 0; ; waited++) {
-    const f = get();
-    if (f?.done && f.path) return telegramFileUri(f.path);
-    if (waited > 8 && f && !f.downloading) throw new Error(t('The file could not be fetched.'));
-    if (waited > 2400) throw new Error(t('The file could not be fetched.'));
-    await new Promise((resolve) => setTimeout(resolve, 250));
-  }
+  const now = get();
+  if (now?.done && now.path) return telegramFileUri(now.path);
+  const come = async () => {
+    if (!now?.done) await telegramDownload(fileId);
+    for (let waited = 0; ; waited++) {
+      const f = get();
+      if (f?.done && f.path) return telegramFileUri(f.path);
+      if (waited > 8 && f && !f.downloading) throw new Error(t('The file could not be fetched.'));
+      if (waited > 2400) throw new Error(t('The file could not be fetched.'));
+      await new Promise((resolve) => setTimeout(resolve, 250));
+    }
+  };
+  // Noted in the log for testing, never for a hidden place's account. Small ones nobody asked for are
+  // not: stickers and stills come by dozens as a chat shows.
+  return notedFile('telegram', 'down', now?.size || null, come, where === 'space' && (asked || (now?.size ?? 0) >= 100_000));
 }
 
 /** A downloaded file's bytes. */
 export async function fetchFile(fileId: number, where: NetworkWhere): Promise<Uint8Array> {
-  const uri = await fetchPath(fileId, where);
+  const uri = await fetchPath(fileId, where, true);
   if (uri.startsWith('file://')) return new File(uri).bytes();
   const answer = await fetch(uri);
   if (!answer.ok) throw new Error(t('The file could not be fetched.'));

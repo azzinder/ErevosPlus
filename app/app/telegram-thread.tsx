@@ -22,6 +22,7 @@ import { ErevosStickerSheet, ReactSheet, StickerSheet } from '../components/tele
 import { useTelegramVoice } from '../components/telegram-voice';
 import { Button, Input, Page, Row, Text, TextButton } from '../components/ui';
 import { ask } from '../lib/alert';
+import { useDrawCounted } from '../lib/busy-draw';
 import { CAN_COPY, copyText } from '../lib/clipboard';
 import { t } from '../lib/i18n';
 import { wordsToSend } from '../lib/link-clean';
@@ -79,6 +80,7 @@ export default function TelegramThreadScreen() {
 }
 
 function ThreadScreen() {
+  useDrawCounted();
   const router = useRouter();
   const { id, message, hidden, kept: keptParam } = useLocalSearchParams<{ id?: string; message?: string; hidden?: string; kept?: string }>();
   // A chat of the space's account kept in the hidden chats (telegramHideChat) opens from there with `kept`.

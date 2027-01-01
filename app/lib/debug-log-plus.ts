@@ -14,7 +14,8 @@ import { onTelegramChange, telegramNow } from './telegram-store';
 // words; how Meta refused Messenger's sign-in, as one of a few fixed words), and the stage of a
 // Signal call, with why it ended (RingRTC's own word) and which of its steps failed
 // (lib/messenger-store.ts, its words cleaned by cleanError). Never a chat, a name, a number or
-// what was said.
+// what was said. Files in the four are noted where they go and come (lib/telegram-files-going.ts,
+// lib/messenger-store.ts msgSendFile, components/telegram-bubble.tsx fetchPath).
 // Only the space's: what is kept in hidden chats is never noted here.
 
 type Seen = Record<string, string>;

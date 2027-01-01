@@ -28,6 +28,8 @@ import { entitiesOf } from './telegram-marks';
 import { TelegramCalls, type CallsNativeLike, type TgCall } from './telegram-calls';
 import { HeldError, isWire, TelegramSeal, type SealInfo, type Shown } from './telegram-seal';
 import { onVpnNow } from './vpn-now';
+import { busy } from './busy';
+import { FilesGoing } from './telegram-files-going';
 import { copyKey, type StoreKey } from './store-key';
 
 // The open space's Telegram as the screens use it (the ErevosGram build: app/telegram.tsx,
@@ -67,6 +69,8 @@ type Live = {
   state: TgState;
   seal: TelegramSeal;
   calls: TelegramCalls;
+  /** Files on their way to Telegram, followed for the log for testing. */
+  going: FilesGoing;
   /** The pocket of a hidden place's own account; undefined for the space's. */
   pocket?: number;
   /** The call that rang with no name, as this hidden place did not show, until it is answered or gone; and the ring it made, if it did. */
@@ -160,7 +164,12 @@ function endRing(it: Live): void {
   if (ring && hiddenRinging() === ring) setHiddenRinging(null);
 }
 
+// Telegram sends many as a space opens: counted as read, for what the log for testing says of a stall (lib/busy.ts).
 function take(slot: string, updates: string[]): void {
+  busy('data', () => takeAll(slot, updates));
+}
+
+function takeAll(slot: string, updates: string[]): void {
   const it = every().find((x) => x.slot === slot && !x.stopped);
   if (!it) return;
   let changed = false;
@@ -175,6 +184,7 @@ function take(slot: string, updates: string[]): void {
       ringClosed(it);
       continue;
     }
+    it.going.take(update);
     const wasReady = it.state.auth.kind === 'ready';
     if (applyUpdate(it.state, update)) changed = true;
     // Signed in now (or again): the chats come as updates once asked for. Asked at the start
@@ -313,7 +323,7 @@ function start(holder: Holder, space: number, key: StoreKey, pocket?: number): L
   const calls = new TelegramCalls((body) => request(it, body), callSound, told, Date.now, (around) => (callsNone() || (callsAroundVpn() && !around) ? callsOffNote() : null));
   // A hidden place's tell only of its place, with no name (hearing).
   const heard = hearing(pocket === undefined ? undefined : { space, pocket }, (where) => chatNotify(it, where));
-  Object.assign(it, { holder, space, key: copyKey(key), slot, dbKey, data: null, state: newTgState(), seal, calls, pocket, heard, hushUntil: 0, startedAt: Date.now(), lastHeard: null, fresh: new Map(), shown: new Map(), loaded: false, running: false, stopped: false, problem: '', saving: Promise.resolve() });
+  Object.assign(it, { holder, space, key: copyKey(key), slot, dbKey, data: null, state: newTgState(), seal, calls, going: new FilesGoing(), pocket, heard, hushUntil: 0, startedAt: Date.now(), lastHeard: null, fresh: new Map(), shown: new Map(), loaded: false, running: false, stopped: false, problem: '', saving: Promise.resolve() });
   seal.onChange(told);
   loadTelegram(space, key, holder)
     .then(async (data) => {
@@ -469,6 +479,7 @@ function callSound(): CallsNativeLike | null {
 function end(it: Live): void {
   void it.calls.stop().catch(() => undefined);
   endRing(it);
+  it.going.stop();
   it.stopped = true;
   if (it.running && native) void native.close(it.slot).catch(() => undefined);
   it.running = false;
@@ -789,6 +800,13 @@ export async function telegramEdit(chatId: number, messageId: number, text: stri
 /** What a file sent to a Telegram chat is sent as: a photo, a video, or a file as it is. */
 export type TgSendKind = 'photo' | 'video' | 'document';
 
+// Sends a message with a file, noted in the log for testing when it starts and when Telegram says it
+// went (lib/telegram-files-going.ts): never for a hidden place's account.
+function sendWithFile(body: Record<string, unknown>): Promise<void> {
+  const it = need();
+  return it.going.send(() => request(it, body), it.holder === 'space');
+}
+
 /**
  * Sends a file of the phone (a path TDLib can read) to a chat, with words under it. Telegram can read
  * files even in a chat with ErevosGram encryption, which covers only text: the screen says so first.
@@ -803,7 +821,7 @@ export async function telegramSendFile(chatId: number, path: string, kind: TgSen
       : kind === 'video'
         ? { '@type': 'inputMessageVideo', video: { '@type': 'inputVideo', video: file, added_sticker_file_ids: [], duration: 0, width: 0, height: 0, supports_streaming: true }, caption: text, has_spoiler: spoiler }
         : { '@type': 'inputMessageDocument', document: { '@type': 'inputDocument', document: file, disable_content_type_detection: false }, caption: text };
-  await request(need(), {
+  await sendWithFile({
     '@type': 'sendMessage',
     chat_id: chatId,
     ...topic(threadId),
@@ -828,7 +846,7 @@ export type TgVoiceOut = { path: string; seconds: number; waveform: string };
 
 /** Sends a recorded voice message. Like a file, Telegram can read it even in an encrypted chat. */
 export async function telegramSendVoice(chatId: number, voice: TgVoiceOut, replyTo?: number, threadId?: number): Promise<void> {
-  await request(need(), {
+  await sendWithFile({
     '@type': 'sendMessage',
     chat_id: chatId,
     ...topic(threadId),
@@ -991,7 +1009,7 @@ export async function telegramSendSticker(chatId: number, file: number, emoji = 
  * its file. Telegram can read it even in an encrypted chat.
  */
 export async function telegramSendStickerFile(chatId: number, path: string, emoji = '', replyTo?: number, threadId?: number): Promise<void> {
-  await request(need(), {
+  await sendWithFile({
     '@type': 'sendMessage',
     chat_id: chatId,
     ...topic(threadId),
