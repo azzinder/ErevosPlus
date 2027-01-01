@@ -110,7 +110,8 @@ and 0.1.15 never came out.
   the app still while it did. What is sent is the same (#299).
 - **No stand-still after the password or fingerprint** (Android): with a large Collection, Erevos stood still for a second
   and a half at each unlock, and once as it opened, while it looked in its folder for what its camera took while locked.
-  It asked Android about every file there, one by one; now it takes only their names, and the screen answers meanwhile (#299).
+  It asked Android about every file there, one by one; now it takes only their names, and the screen answers meanwhile. In Erevos+ so does
+  a Telegram chat as it opens, when it looks for the copies of sent files that are a day old (#299).
 - **Photos and files wait less**: they go to the server and come from it on the connection already open, and one that
   came shows as soon as it is on the phone; the server is told to let go of it after, where the phone waited for that
   first (#292).

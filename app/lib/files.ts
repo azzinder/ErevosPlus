@@ -152,8 +152,8 @@ export async function writeBytes(name: string, bytes: Uint8Array): Promise<void>
   else blobs.set(name, bytes);
 }
 
-/** The names in the app's own folder on a phone, read away from the thread the screen answers on (lib/file-list.ts). */
-const phoneNames = (folder: string): Promise<string[]> => (require('expo-file-system/legacy') as typeof import('expo-file-system/legacy')).readDirectoryAsync(folder);
+/** The names in a folder of the app's own on a phone, read away from the thread the screen answers on (lib/file-list.ts). */
+export const phoneNames = (folder: string): Promise<string[]> => (require('expo-file-system/legacy') as typeof import('expo-file-system/legacy')).readDirectoryAsync(folder);
 
 /** The names of the files whose names start with `prefix`. */
 export async function listFiles(prefix: string): Promise<string[]> {

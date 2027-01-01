@@ -6,6 +6,7 @@ import { requestRecordingPermissionsAsync } from 'expo-audio';
 import { File, Paths } from 'expo-file-system';
 
 import { randomBytes, toHex } from './crypto';
+import { phoneNames } from './files';
 import { t } from './i18n';
 import { fileName } from './imports';
 import { pickPhoto, type PhotoQuality } from './pick-photo';
@@ -13,6 +14,7 @@ import { stickerImage } from './sticker-image';
 import { stickerOf } from './stickers';
 import { TooLargeError } from './pick-file';
 import { whilePicking } from './picking';
+import { deleteOldCopies, OUT } from './telegram-out-old';
 import { telegramNative } from '../modules/erevos-telegram';
 import type { TgSendKind, TgVoiceOut } from './telegram-store';
 
@@ -22,21 +24,12 @@ import type { TgSendKind, TgVoiceOut } from './telegram-store';
 // reads the copy while it uploads, which goes on after sendMessage answers, so a copy is deleted
 // once a day has passed: by a later pick, or when a Telegram chat is opened.
 
-const OUT = 'erevos-tg-out-';
-const KEEP_MS = 24 * 60 * 60 * 1000;
-
 export { TELEGRAM_MOST } from './telegram';
 import { TELEGRAM_MOST } from './telegram';
 
-/** Deletes the copies made to send that are a day old: at each pick, and when a Telegram chat opens. */
+/** Deletes the copies made to send that are a day old: at each pick, and when a Telegram chat opens. Nothing waits for it. */
 export function clearOld(now = Date.now()): void {
-  try {
-    for (const entry of Paths.cache.list()) {
-      if (entry instanceof File && entry.name.startsWith(OUT) && now - (entry.modificationTime ?? now) > KEEP_MS) entry.delete();
-    }
-  } catch {
-    // Tried again with the next pick.
-  }
+  void deleteOldCopies({ File, Paths }, phoneNames, now);
 }
 
 // A name that is safe as the end of a path: Telegram shows it as the file's name.
