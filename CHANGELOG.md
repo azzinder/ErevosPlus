@@ -133,6 +133,10 @@ and 0.1.15 never came out.
   server (a file server, or hidden chats' Matrix, XMPP and Nostr) ends first, and is not kept (#307).
 - **A Telegram file on its way says so** as its chat opens again. Telegram's engine goes on with it once the chat is left,
   and once hidden chats close too (#307).
+- **A photo, video or file you send shows in the chat at once**, with how much of it has gone on it: until now it showed
+  only once all of it had, so of three photos sent together nothing showed at first, and if you left the chat and came back
+  meanwhile, one that went after showed only the next time you opened it. Leave the chat and come back, and it still
+  shows how far it is, except in hidden chats that closed. In groups too (#308).
 
 ### Under the hood
 
