@@ -201,6 +201,8 @@ Of 228 features: Erevos Lite 173, Erevos 211, Erevos+ 228.
 | Notes as lists to tick and with headings, a PIN of their own, earlier versions <sub>Changed on two devices, joined line by line or compared side by side</sub> | ✓ | ✓ | ✓ |
 | Drawings and handwriting as notes, with a finger or a pen | ✓ | ✓ | ✓ |
 | Notes to and from Joplin and Markdown (.jex, .md, .zip) <sub>No network; what is saved out is not encrypted</sub> | ✓ | ✓ | ✓ |
+| Notes as one web page (.html), to read or print on any computer <sub>It says first that the page is not encrypted</sub> | ✓ | ✓ | ✓ |
+| Timeline: a year of notes on one page, by month and folder, up to three set apart at its top | ✓ | ✓ | ✓ |
 | Reminders from outside: any message, a calendar file (.ics), words shared from another app <sub>And a reminder sent to a contact as a calendar file</sub> | ✓ | ✓ | ✓ |
 | Media, links and files by month, with a calendar | ✓ | ✓ | ✓ |
 | Export a chat as a text file <sub>Hidden and imported ones too</sub> | ✓ | ✓ | ✓ |
@@ -445,6 +447,7 @@ Of 228 features: Erevos Lite 173, Erevos 211, Erevos+ 228.
 | People map and Thread: the home as a map of people, the chats as a line of time | ✓ | ✓ | ✓ |
 | Easy-read view: large letters, strong colours, no motion | ✓ | ✓ | ✓ |
 | Widget and unread count on the icon | ✓ | ✓ | ✓ |
+| Widget for a quick note, opened after the password | ✓ | ✓ | ✓ |
 | Phone, SMS, Camera and Contacts icons in eleven forms and your colours <sub>Android; Lite: the Contacts icon</sub> | ✓ | ✓ | ✓ |
 | Icons that take their colour from the theme, and change with it <sub>Android; Lite: the Erevos and Contacts icons</sub> | ✓ | ✓ | ✓ |
 | Starts as soon as the phone does, with battery options | ✓ | ✓ | ✓ |

@@ -60,7 +60,7 @@ import { startIntegrityAlarm } from '../lib/integrity';
 import { startNearbyLinks } from '../lib/nearby-links';
 import { startSmsWay } from '../lib/sms-way';
 import { startLiveRun } from '../lib/live-run';
-import { dropLink, hrefLink, keepLink, linkHref, linkMove, linkParts, lockingKeepsLink, onLinkHeld, onlyPartOf, onlyShows, outsideHref, peekLink, RELOCK_MS, screenLink, screenParams, setupKeepsLink, takeLink, type OnlyPart } from '../lib/open-link';
+import { dropLink, hrefLink, keepLink, linkHref, linkMove, linkOnce, linkParts, lockingKeepsLink, onLinkHeld, onlyPartOf, onlyShows, outsideHref, peekLink, RELOCK_MS, screenLink, screenParams, setupKeepsLink, takeLink, type OnlyPart } from '../lib/open-link';
 import { phoneOpensLocked } from '../lib/phone-open';
 import { forgetHistory } from '../lib/phone-log';
 import { noticeLanguage, noticeSeen } from '../lib/push-notice';
@@ -1701,8 +1701,9 @@ function OpenLink() {
   useEffect(() => {
     if (!ready) return;
     const open = () => {
-      const href = takeLink();
-      if (!href) return;
+      const held = takeLink();
+      if (!held) return;
+      const href = linkOnce(held);
       const only = lockNow.current.only;
       if (only && onlyPartOf(href) !== only) {
         // An icon, the widget or a notice, for something else: the password again, as when Erevos
