@@ -1761,7 +1761,7 @@ Reaktionen, Antworten, Anheftungen und Bearbeitungen reisen innerhalb der Versch
 - **Doppeltippen:** Zweimal schnell auf eine Nachricht tippen sendet deine schnelle Reaktion, zu Beginn ein Herz, noch zweimal nimmt sie zurück. Wähle
   eine andere oder keine unter **Einstellungen** → **Darstellung**.
 - **Vorlesen:** Eine Stimme des Telefons oder Computers liest die Nachricht vor. Genutzt wird nur eine Stimme auf dem Gerät, nie eine, die einen Server fragt;
-  fehlt sie, sagt Erevos, wo du sie installierst.
+  fehlt sie, sagt Erevos es, und unter Android öffnet **Stimme hinzufügen** die Seite des Telefons, auf der du sie herunterlädst.
 - **Lange Nachrichten** stehen eingeklappt da, mit **Mehr zeigen** darunter.
 - [+] **In den Chats anderer Netzwerke:** Doppeltippen und eingeklappte lange Nachrichten gibt es auch in Matrix, XMPP und Nostr, nicht in Telegram,
   Signal, Session und Messenger. **Vorlesen** gibt es nur in den eigenen Chats und Gruppen von Erevos.

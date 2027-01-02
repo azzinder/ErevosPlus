@@ -1661,7 +1661,7 @@ Reazioni, risposte, messaggi fissati e modifiche viaggiano dentro la crittografi
 - **Doppio tocco:** due tocchi rapidi su un messaggio inviano la tua reazione rapida, all’inizio un cuore, e altri due la ritirano. Scegline
   un’altra, o nessuna, in **Impostazioni** → **Aspetto**.
 - **Leggi ad alta voce:** una voce del telefono o del computer legge il messaggio. Si usa solo una voce tenuta sul dispositivo, mai una che chieda a un server;
-  se manca, Erevos dice dove installarla.
+  se manca, Erevos lo dice, e su Android **Aggiungi una voce** apre la schermata del telefono da cui scaricarla.
 - **I messaggi lunghi** si vedono ripiegati, con **Mostra altro** sotto.
 - [+] **Nelle chat delle altre reti:** il doppio tocco e i messaggi lunghi ripiegati ci sono anche in Matrix, XMPP e Nostr, non in Telegram,
   Signal, Session e Messenger. **Leggi ad alta voce** c’è solo nelle chat e nei gruppi propri di Erevos.
