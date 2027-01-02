@@ -29,14 +29,15 @@ test('a pause between tries ends early when woken, and says so; one left alone e
 });
 
 test('XMPP and Matrix pause between tries through it, and start the waits over when woken', () => {
-  for (const [path, name] of [
-    ['lib/xmpp-store.ts', 'xmppTryAgain'],
-    ['lib/matrix-store.ts', 'matrixTryAgain'],
+  // XMPP's accounts each have waits of their own, all woken by it.
+  for (const [path, name, naps, wake] of [
+    ['lib/xmpp-store.ts', 'xmppTryAgain', 'it\\.naps', 'wakeAll\\(\\)'],
+    ['lib/matrix-store.ts', 'matrixTryAgain', 'tries', 'tries\\.wake\\(\\)'],
   ] as const) {
     const text = source(path);
-    assert.match(text, /wait = \(await tries\.sleep\(wait\)\) \? 2000 : Math\.min\(wait \* 2, /, path);
+    assert.match(text, new RegExp(`wait = \\(await ${naps}\\.sleep\\(wait\\)\\) \\? 2000 : Math\\.min\\(wait \\* 2, `), path);
     assert.doesNotMatch(text, /setTimeout\(resolve, wait\)/, path);
-    assert.match(text, new RegExp(`export function ${name}\\(\\): void \\{\\n  tries\\.wake\\(\\);`), path);
+    assert.match(text, new RegExp(`export function ${name}\\(\\): void \\{\\n  ${wake};`), path);
   }
   assert.match(source('lib/telegram-store.ts'), /export async function telegramTryAgain\(\)/);
   assert.match(source('lib/messenger-store.ts'), /export async function msgTryAgain\(service: MsgService\)/);
@@ -83,7 +84,7 @@ test('a problem only the person can fix says so, with no «Try again», and a ta
   assert.match(matrix, /it\.problem = t\('The Matrix server signed this device out\. Sign in again\.'\);\n\s+it\.needsYou = it\.problem;/);
   assert.match(matrix, /it\.problem = t\('A backup was restored here: sign in to Matrix again[^']*'\);\n\s+it\.needsYou = it\.problem;/);
   const xmpp = source('lib/xmpp-store.ts');
-  assert.match(xmpp, /if \(error\.condition === 'not-authorized'\) it\.needsYou = it\.problem;/);
+  assert.match(xmpp, /if \(condition === 'not-authorized'\) it\.needsYou = it\.problem;/);
   assert.doesNotMatch(xmpp, /condition === 'conflict'\) it\.needsYou/);
   assert.match(xmpp, /!live\.running && live\.problem !== live\.needsYou\) void loop\(live\);/);
   const telegram = source('lib/telegram-store.ts');

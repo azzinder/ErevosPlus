@@ -7,11 +7,18 @@
 // account that must not go straight is never connected straight or over a WebSocket.
 
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { existsSync } from "node:fs";
+import { createRequire } from "node:module";
+import { after, test } from "node:test";
 
 import type { AccountTor } from "../lib/account-tor";
+import { setCore, type Core } from "../lib/core";
+import { randomBytes } from "../lib/crypto";
 import { XmppConnection, xmppTorWay, type XmppChat } from "../lib/xmpp";
 import { connectXmpp, xmppThroughTor, type XmppServer } from "../lib/xmpp-net";
+import { runXmpp, setXmppConnect, stopXmpp, xmppNow, xmppSend, xmppSetPlain, xmppSetTor, xmppSignIn } from "../lib/xmpp-store";
+import { setCurrentSpace } from "../lock/keys";
+import { DOMAIN, PASSWORD, person, Server } from "./xmpp-server";
 
 const STOP = new Error("stop here");
 
@@ -102,4 +109,57 @@ test("only through Tor: a WebSocket, or a build that makes no connections of its
     /only through Tor/,
   );
   assert.equal(xmppThroughTor("always"), false);
+});
+
+const built = new URL("./.core/erevos_ffi.js", import.meta.url);
+const coreReady = existsSync(built);
+after(() => setCore(null));
+
+async function until(done: () => boolean, what: string, most = 8000): Promise<void> {
+  for (const end = Date.now() + most; !done(); ) {
+    if (Date.now() > end) assert.fail(`waited in vain for ${what}`);
+    await new Promise((resolve) => setTimeout(resolve, 5));
+  }
+}
+
+test("another Tor way in the middle of a message: a new session, never the one before gone on with over the other way, and the message goes once", { skip: !coreReady }, async () => {
+  const wasm = createRequire(import.meta.url)(built.pathname) as Record<string, (...args: never[]) => unknown>;
+  setCore(Object.fromEntries(Object.entries(wasm).map(([name, fn]) => [name, async (...args: never[]) => fn(...args)])) as unknown as Core);
+  for (const heard of [true, false]) {
+    const server = new Server();
+    server.manages = true;
+    const ben = await person(server, "ben");
+    const ways: (AccountTor | undefined)[] = [];
+    setXmppConnect(async (_domain, _server, tor) => {
+      ways.push(tor);
+      return server.connect();
+    });
+    setCurrentSpace(11, randomBytes(32));
+    const to = `ben@${DOMAIN}`;
+    const link = () => [...server.bound.entries()].find(([full]) => full.startsWith(`ann@${DOMAIN}`))![1];
+    try {
+      runXmpp();
+      await until(() => xmppNow().loaded, "the account to load");
+      await xmppSignIn(`ann@${DOMAIN}`, PASSWORD);
+      await until(() => xmppNow().online, "the connection");
+      await xmppSetPlain(to, true);
+      // The server has it but its word of it is lost, or it never had it.
+      if (heard) link().deaf = true;
+      else link().dead = true;
+      await xmppSend(to, "halfway");
+      await until(() => !heard || server.seen.some((s) => s.includes("halfway")), "the server to have it");
+      assert.equal(xmppNow().state!.chats[to].messages[0].state, "sending");
+      await xmppSetTor("space");
+      await until(() => xmppNow().online && ways.at(-1) === "space", "the other way");
+      await until(() => xmppNow().state!.chats[to].messages[0].state === "sent", "the message sent");
+      assert.deepEqual(ways, [...ways.slice(0, -1).map(() => "never"), "space"]);
+      assert.ok(!link().heard.some((s) => s.name === "resume"));
+      assert.equal(server.seen.filter((s) => s.includes("halfway")).length, 1);
+    } finally {
+      stopXmpp();
+      setXmppConnect(undefined);
+      setCurrentSpace(null);
+      ben.connection.close();
+    }
+  }
 });

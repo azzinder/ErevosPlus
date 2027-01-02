@@ -145,4 +145,22 @@ export const xmpp: Record<string, string> = {
     "Sempre pelo Tor",
   "This XMPP account goes only through Tor, which this server address cannot.":
     "Esta conta XMPP passa só pelo Tor, o que este endereço de servidor não permite.",
+  "Someone may be between you and the XMPP server: the sign-in could not be tied to this connection. Nothing was signed in.":
+    "Talvez haja alguém entre você e o servidor XMPP: não foi possível amarrar a entrada a esta conexão. Nada foi conectado.",
+  "The XMPP server says the name or the password is wrong. If you did not change it, someone may be between you and the server: try from another network.":
+    "O servidor XMPP diz que o nome ou a senha estão errados. Se você não a mudou, talvez haja alguém entre você e o servidor: tente de outra rede.",
+  "Was {name} before":
+    "Antes se chamava {name}",
+  "Not the one who had this name before":
+    "Não é quem tinha este nome antes",
+  "Try from another network first, such as mobile data instead of Wi-Fi.":
+    "Tente primeiro de outra rede, como dados móveis em vez de Wi-Fi.",
+  "Sign in anyway":
+    "Entrar mesmo assim",
+  "Sign in anyway?":
+    "Entrar mesmo assim?",
+  "If someone is in between, they can see who you talk with, read what is not encrypted, and act as you on the XMPP server. Choose this only if it says so on every network and you know why, such as a server behind a service that opens its connections.":
+    "Se houver alguém no meio, essa pessoa pode ver com quem você fala, ler o que não está criptografado e agir como você no servidor XMPP. Escolha isto só se aparecer em todas as redes e você souber por quê, como um servidor atrás de um serviço que abre as conexões dele.",
+  "You chose to sign in without checking that no one is between you and the XMPP server.":
+    "Você escolheu entrar sem verificar que não há ninguém entre você e o servidor XMPP.",
 };

@@ -45,17 +45,18 @@ import {
   publishOmemo,
   renameXmppContact,
   renewDevice,
-  sendKeepAlive,
   sendXmppFile,
   sendXmppText,
   sendXmppTyping,
   setXmppAvatar,
+  settleUnsent,
   signInXmpp,
   registerXmpp,
   changeXmppPassword,
   deleteXmppAccount,
   signOutXmpp,
   startSession,
+  takeSent,
   takeStanza,
   XmppConnection,
   XmppError,
@@ -85,6 +86,8 @@ import {
 import type { connectXmpp, XmppServer } from './xmpp-net';
 import { keepXmppPush, startXmppPush, stopXmppPush } from './xmpp-push';
 import { onRulesTick } from './chat-rules';
+import { onNetworkChange } from './network-change';
+import { IN_BETWEEN } from './xmpp-sasl';
 import { sweepXmppRules, xmppRulesDue } from './xmpp-rules';
 import { ensureTor } from './tor';
 import { accountTorOf, type AccountTor } from './account-tor';
@@ -128,7 +131,22 @@ type Live = {
   fresh: boolean;
   /** Whether its push while closed (lib/xmpp-push.ts) was looked at this run. */
   pushChecked: boolean;
+  /** Its waits, for the next try or the next look at the connection: cut short when something happened. */
+  naps: WakeEarly;
+  /** The problem above when someone may be between this phone and the server (lib/xmpp-sasl.ts): the screen offers to sign in all the same. */
+  between: string;
+  /** It stopped trying, as the server refused the password. */
+  refused: boolean;
+  /** How many times a refused password was tried again by itself since the account last connected. */
+  again: number;
 };
+
+/** After a connection that held this long, the first try to go on comes at once. */
+const STEADY_MS = 10_000;
+/** How many times a refused password is tried again by itself, as the network changes. */
+const AGAIN_MOST = 2;
+/** How long the server may say nothing after the phone's network changed: then the connection was on the network that went. */
+const CHANGED_MS = 10_000;
 
 let live: Live | null = null;
 // The hidden places' own accounts that run: the open hidden chats', and those receiving while closed.
@@ -150,9 +168,9 @@ export function setXmppConnect(next: typeof connectXmpp | undefined): void {
 }
 
 /** The open space's account as it is now, or the open hidden place's: null while it loads, or when there is none. */
-export function xmppNow(where: NetworkWhere = 'space'): { loaded: boolean; state: XmppState | null; problem: string; online: boolean; needsYou: boolean } {
+export function xmppNow(where: NetworkWhere = 'space'): { loaded: boolean; state: XmppState | null; problem: string; online: boolean; needsYou: boolean; between: boolean } {
   const it = where === 'place' ? places.shown() : live;
-  return { loaded: it?.loaded ?? false, state: it?.state ?? null, problem: it?.problem ?? '', online: Boolean(it?.connection?.isOpen), needsYou: !!it?.problem && it.problem === it.needsYou };
+  return { loaded: it?.loaded ?? false, state: it?.state ?? null, problem: it?.problem ?? '', online: Boolean(it?.connection?.isOpen), needsYou: !!it?.problem && it.problem === it.needsYou, between: !!it?.problem && it.problem === it.between };
 }
 
 /** The account the screen on top acts on. */
@@ -254,6 +272,7 @@ function drain(it: Live, connection: XmppConnection, quiet = false): Promise<voi
     for (const stanza of connection.take()) {
       await takeStanza(it.state, connection, stanza, taken).catch(() => undefined);
     }
+    takeSent(it.state, connection);
     if (taken.republish) await publishOmemo(it.state, connection).catch(() => undefined);
   }, quiet);
 }
@@ -283,81 +302,155 @@ const HELD_FOR = 10 * 60_000;
 const heldDue = (it: Live, now = Date.now()): boolean => (checkedWriting(it.state?.writing).later ?? []).some((held) => held.at <= now + 10_000 && held.at > now - HELD_FOR);
 
 /** Stays connected while the space is open: connects, waits for the connection to end, and
- *  connects again after a pause that grows while the server cannot be reached. */
+ *  connects again. Where the server kept the session (XEP-0198) it goes on with it at once, with
+ *  nothing fetched again; else it begins a new one, after a pause that grows while the server
+ *  cannot be reached. */
 async function loop(it: Live): Promise<void> {
   if (it.running) return;
   it.running = true;
+  it.refused = false;
   let wait = 2000;
+  // The session before, to go on with, or to take over what it could not say went.
+  let was: { connection: XmppConnection; state: XmppState } | null = null;
   try {
     while (it.state && stillOpen(it)) {
       const state = it.state;
+      // Another account, or none, since.
+      if (was && was.state !== state) {
+        was.connection.close();
+        was = null;
+      }
       // Out of sight on Sailfish OS: connected again as Erevos shows (onSight below).
       if (letsGo(it)) {
-        await tries.sleep(lookEvery);
+        await it.naps.sleep(lookEvery);
         continue;
       }
       try {
         if (xmppTorWay(state) === 'always') await torStarted();
+        const before: XmppConnection | null = was?.connection ?? null;
         // Connecting slowly is noted (lib/debug-log.ts slowStep): never for a hidden place's account.
-        const connection = await timedStep('net', 'xmpp-connect', () => XmppConnection.open(state, connect), it.holder === 'space' ? undefined : false);
+        const connection: XmppConnection = await timedStep('net', 'xmpp-connect', () => XmppConnection.open(state, connect, before), it.holder === 'space' ? undefined : false);
         if (!stillOpen(it) || it.state !== state) {
           connection.close();
           continue;
         }
         it.connection = connection;
-        await changeAccount(it, () => startSession(state, connection));
-        // Just signed in: the archive's newest messages, from before, came with the session.
-        if (it.fresh) {
-          await drain(it, connection, true);
-          it.fresh = false;
-        }
-        connection.listen(() => void drain(it, connection));
-        if (!it.pushChecked && it.holder === 'space' && state.push) {
-          it.pushChecked = true;
-          void keepPush(it, connection);
-        }
-        if (it.problem) it.problem = '';
+        was = { connection, state };
+        if (connection !== before) await begin(it, state, connection);
+        it.problem = '';
+        it.again = 0;
         told();
         wait = 2000;
-        // While it is open: a ping when the server has said nothing for a while, so a connection
+        const since = Date.now();
+        connection.whenDown(() => it.naps.wake());
+        // While it is open: a look when the server has said nothing for a while, so a connection
         // that died quietly is known.
         while (connection.isOpen && stillOpen(it) && it.state === state) {
-          await new Promise((resolve) => setTimeout(resolve, lookEvery));
+          await it.naps.sleep(lookEvery);
           if (letsGo(it)) {
             // What is being sent or taken goes first.
             await it.queue.catch(() => undefined);
             if (letsGo(it)) break;
           }
-          if (connection.isOpen && Date.now() - connection.lastHeard > 240_000) {
-            await sendKeepAlive(connection).catch(() => connection.close());
-          }
+          if (Date.now() - connection.lastHeard > 240_000) connection.check();
         }
         if (connection.error) throw connection.error;
-        connection.close();
-        if (it.connection === connection) it.connection = null;
+        // Let go of out of sight, closed for another Tor way, or ended: a new session next.
+        if (!connection.waiting || !stillOpen(it) || it.state !== state) {
+          connection.close();
+          if (it.connection === connection) it.connection = null;
+          continue;
+        }
+        told();
+        // One that falls again and again is not tried without a pause.
+        if (Date.now() - since < STEADY_MS) await it.naps.sleep(wait);
       } catch (error) {
-        it.connection = null;
+        // One that never fully began is over; one that waits for a connection is gone on with.
+        if (was?.connection.isOpen) was.connection.close();
+        if (!was?.connection.waiting) it.connection = null;
+        it.problem = reason(error);
+        const condition = error instanceof XmppError ? error.condition : '';
+        if (condition === IN_BETWEEN) it.between = it.problem;
+        told();
         // The server no longer takes the password: the account is kept, and asks for it again.
-        if (error instanceof XmppError && (error.condition === 'not-authorized' || error.condition === 'conflict')) {
-          it.problem = reason(error);
+        if (condition === 'not-authorized' || condition === 'conflict') {
+          it.refused = condition === 'not-authorized';
           // A refused password needs the person; signed in elsewhere as this device does not:
           // «Try again» (xmppTryAgain) takes the device back, as no try is made by itself.
-          if (error.condition === 'not-authorized') it.needsYou = it.problem;
+          if (condition === 'not-authorized') it.needsYou = it.problem;
           told();
           return;
         }
-        it.problem = reason(error);
-        told();
         // «Try again» (xmppTryAgain) cuts the wait short, and the waits start over.
-        wait = (await tries.sleep(wait)) ? 2000 : Math.min(wait * 2, 120_000);
+        wait = (await it.naps.sleep(wait)) ? 2000 : Math.min(wait * 2, 120_000);
       }
     }
   } finally {
+    was?.connection.close();
     it.connection?.close();
     it.connection = null;
     it.running = false;
     told();
   }
+}
+
+/** What a new session begins with: what came meanwhile, then what of ours has not gone. */
+async function begin(it: Live, state: XmppState, connection: XmppConnection): Promise<void> {
+  await changeAccount(it, () => startSession(state, connection));
+  // Just signed in: the archive's newest messages, from before, came with the session.
+  if (it.fresh) {
+    await drain(it, connection, true);
+    it.fresh = false;
+  }
+  connection.listen(() => void drain(it, connection));
+  await changeAccount(it, () => settleUnsent(state, connection));
+  if (!it.pushChecked && it.holder === 'space' && state.push) {
+    it.pushChecked = true;
+    void keepPush(it, connection);
+  }
+}
+
+// The phone's network changed: a connection made on the one before may be dead without a word, so
+// it is looked at now, and one waiting for its next try has it now. A password the server refused
+// is tried again where the sign-in is tied to the connection, as someone in between on the network
+// before makes the server refuse it too: twice at most, as servers shut out who tries too often.
+onNetworkChange(() => {
+  for (const it of [live, ...places.all()]) {
+    if (!it || it.stopped) continue;
+    if (it.connection?.isOpen) it.connection.check(CHANGED_MS);
+    else if (it.running) it.naps.wake();
+    else if (it.refused && it.state?.binding === 'on' && it.again < AGAIN_MOST) {
+      it.again += 1;
+      void loop(it);
+    }
+  }
+});
+
+/**
+ * Signs in all the same where someone may be between this phone and the server, as the person chose
+ * on the XMPP screen: from now on this account's sign-in is not tied to its connection.
+ */
+export async function xmppSignInAnyway(): Promise<void> {
+  const it = need();
+  await changeAccount(it, async () => {
+    it.state.binding = 'off';
+  });
+  it.problem = '';
+  it.naps.wake();
+  told();
+  void loop(it);
+}
+
+/** Ties the account's sign-in to its connection again, and connects anew to do it. */
+export async function xmppTieAgain(): Promise<void> {
+  const it = need();
+  await changeAccount(it, async () => {
+    delete it.state.binding;
+  });
+  it.connection?.close();
+  it.naps.wake();
+  told();
+  void loop(it);
 }
 
 // Once a run, once connected: the push while closed as it should be now, as the space moved to another
@@ -413,9 +506,12 @@ export async function xmppSetPush(on: boolean): Promise<void> {
   await followDoor(it.space, it.key).catch(() => undefined);
 }
 
-const tries = new WakeEarly();
+// A try waiting to be made, of every account, is made now.
+const wakeAll = () => {
+  for (const it of [live, ...places.all()]) it?.naps.wake();
+};
 // Shown again on Sailfish OS: connected at once.
-onSight(() => tries.wake());
+onSight(wakeAll);
 
 /**
  * «Try again» on a connection problem (components/network-trouble.tsx): a try waiting to be made
@@ -423,7 +519,7 @@ onSight(() => tries.wake());
  * tries once more.
  */
 export function xmppTryAgain(): void {
-  tries.wake();
+  wakeAll();
   // A password the server refused: the same one again does not help (the card offers no «Try again» then).
   if (live && !live.stopped && live.state && !live.running && live.problem !== live.needsYou) void loop(live);
 }
@@ -471,12 +567,13 @@ export function closeXmppPlaces(): void {
 function end(it: Live): void {
   it.stopped = true;
   it.connection?.close();
+  it.naps.wake();
 }
 
 function start(holder: Holder, space: number, key: StoreKey, pocket?: number): Live {
   // A hidden place's muted chats tell of nothing (lib/network-notices.ts).
   const heard = hearing(pocket === undefined ? undefined : { space, pocket }, (where) => checkedChatNotify(it.state?.chats[where.slice('xmpp:'.length)]?.notify));
-  const it: Live = { holder, space, key, state: null, loaded: false, problem: '', stopped: false, running: false, connection: null, queue: Promise.resolve(), saving: null, heard, fresh: false, pushChecked: false };
+  const it: Live = { holder, space, key, state: null, loaded: false, problem: '', stopped: false, running: false, connection: null, queue: Promise.resolve(), saving: null, heard, fresh: false, pushChecked: false, naps: new WakeEarly(), between: '', refused: false, again: 0 };
   loadXmpp(space, key, holder)
     .then(async (state) => {
       // Restored from a backup since it was last here: it goes on as a new device of the account.
@@ -506,8 +603,7 @@ export function stopXmpp(): void {
   pictures.clear();
   closeXmppPlaces();
   if (!live) return;
-  live.stopped = true;
-  live.connection?.close();
+  end(live);
   live = null;
   told();
 }
@@ -523,12 +619,13 @@ function online(it: Live): XmppConnection {
   return it.connection;
 }
 
-/** Signs the open space in to XMPP: `jid` as name@example.org, `server` a host[:port] when its DNS does not say. */
-export async function xmppSignIn(jid: string, password: string, server = '', tor: AccountTor = 'never'): Promise<void> {
+/** Signs the open space in to XMPP: `jid` as name@example.org, `server` a host[:port] when its
+ *  DNS does not say; `anyway`, even where someone may be in between (lib/xmpp-sasl.ts). */
+export async function xmppSignIn(jid: string, password: string, server = '', tor: AccountTor = 'never', anyway = false): Promise<void> {
   const it = acting();
   if (!it || it.stopped) throw new Error(t('There is no XMPP account in this space.'));
   if (tor === 'always') await torStarted();
-  await signInWith(it, jid, password, serverOf(server), tor);
+  await signInWith(it, jid, password, serverOf(server), tor, anyway);
 }
 
 // Tor started for an account that goes only through it (Always, lib/account-tor.ts), whatever the space's way.
@@ -542,8 +639,8 @@ async function torStarted(): Promise<void> {
 
 // Signs `it` in, as a new resource with an OMEMO device of its own. Answers whether it kept the
 // account: not when one was signed in to meanwhile, which stays.
-async function signInWith(it: Live, jid: string, password: string, given: XmppServer | undefined, tor: AccountTor = 'never'): Promise<boolean> {
-  const { state, connection } = await signInXmpp(jid, password, given, connect, tor);
+async function signInWith(it: Live, jid: string, password: string, given: XmppServer | undefined, tor: AccountTor = 'never', anyway = false): Promise<boolean> {
+  const { state, connection } = await signInXmpp(jid, password, given, connect, tor, anyway);
   state.restored = await lastRestore();
   let kept = false;
   await changeAccount(it, async () => {
